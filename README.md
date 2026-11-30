@@ -71,6 +71,8 @@ Edit one YAML file per service or provider. Start with [Linear](catalog/services
 
 Run `bun run import:reference /path/to/reference-checkout` to reproduce the import from the pinned revision. Supply a full commit SHA as a second argument to update the source revision, then review the changed definitions and regenerate the exports.
 
+The importer checks every candidate before writing. A removed upstream entry or a collision with a local ID stops the import. Resolve the affected entries in a separate catalog change. An upstream display-name change follows the source when the local name matches its old source name. Local name overrides are preserved. Keep the old Git objects available when names differ so the importer can tell the two cases apart.
+
 Reference settings describe per-connection values such as a region, tenant host, or account identifier. Related caveats describe limits in the reference definition. Hosts supply the values and implement the corresponding setup.
 
 Generation and import check credential fields, HTTPS endpoint templates, and event verifier definitions. An invalid definition reports the field that needs attention. These checks establish structure. Vendor compatibility and credential permissions require separate verification.
