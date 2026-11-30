@@ -23,6 +23,158 @@ export const referenceSurfaces = ["api", "mcp", "cli", "events", "channel"]
 const credentialTypes = ["oauth", "oauth_discovered", "secret", "client_credentials"]
 const settingId = /^[a-z][a-z0-9_]*$/u
 const gapCapability = /^[a-z]+(?:\.[a-z0-9_]+)+$/u
+const placeholder = /\{[A-Za-z][A-Za-z0-9_.-]*\}/gu
+const nonempty = value => typeof value === "string" && value.trim() !== ""
+
+function requireText(value, path) {
+  if (!nonempty(value)) throw new Error(`${path}: expected nonempty text`)
+}
+
+function requireHttps(value, path) {
+  if (typeof value === "string" && value.startsWith("https://") && !/\s/u.test(value)) {
+    const sample = value.replace(placeholder, "example.invalid")
+    if (!/[{}]/u.test(sample) && URL.canParse(sample) && new URL(sample).hostname !== "") return
+  }
+  throw new Error(`${path}: expected an HTTPS URL or a balanced HTTPS template`)
+}
+
+function validateCredential(credential, path) {
+  if (!isMapping(credential) || !credentialTypes.includes(credential.type)) {
+    throw new Error(`${path}.type: expected a recognized credential type`)
+  }
+  requireText(credential.label, `${path}.label`)
+  if (credential.type === "secret") {
+    if (!Array.isArray(credential.fields) || credential.fields.length === 0) {
+      throw new Error(`${path}.fields: expected a nonempty field array`)
+    }
+    const fieldIds = new Set()
+    for (const [index, field] of credential.fields.entries()) {
+      const at = `${path}.fields.${index}`
+      if (!isMapping(field)) throw new Error(`${at}: expected a field mapping`)
+      requireText(field.id, `${at}.id`)
+      requireText(field.label, `${at}.label`)
+      if (fieldIds.has(field.id)) throw new Error(`${at}.id: duplicate credential field`)
+      fieldIds.add(field.id)
+      if (field.secret !== undefined && typeof field.secret !== "boolean") {
+        throw new Error(`${at}.secret: expected a boolean`)
+      }
+    }
+    return
+  }
+  if (credential.type === "oauth") requireHttps(credential.authorization_url, `${path}.authorization_url`)
+  if (credential.type === "oauth_discovered") requireHttps(credential.discover, `${path}.discover`)
+  if (credential.type !== "oauth_discovered" || credential.token_url !== undefined) {
+    requireHttps(credential.token_url, `${path}.token_url`)
+  }
+  if (credential.scopes !== undefined &&
+      (!Array.isArray(credential.scopes) || credential.scopes.some(scope => typeof scope !== "string"))) {
+    throw new Error(`${path}.scopes: expected an array of strings`)
+  }
+}
+
+function validateAccepts(accepts, path) {
+  if (accepts === undefined) return
+  if (!Array.isArray(accepts)) throw new Error(`${path}: expected an array`)
+  for (const [index, acceptance] of accepts.entries()) {
+    const at = `${path}.${index}`
+    if (!isMapping(acceptance)) throw new Error(`${at}: expected an acceptance mapping`)
+    requireText(acceptance.credential, `${at}.credential`)
+    const { send } = acceptance
+    if (send === undefined) continue
+    validateSend(send, `${at}.send`)
+  }
+}
+
+function validateSend(send, path) {
+  if (!isMapping(send)) throw new Error(`${path}: expected a send mapping`)
+  if (send.basic !== undefined) {
+    if (!isMapping(send.basic)) throw new Error(`${path}.basic: expected username and password`)
+    requireText(send.basic.username, `${path}.basic.username`)
+    if (typeof send.basic.password !== "string") throw new Error(`${path}.basic.password: expected text`)
+    return
+  }
+  if (send.path !== undefined) {
+    if (typeof send.path !== "string" || !/^\/[^/?#.]*\{[A-Za-z0-9_]+\}[^/?#.]*$/u.test(send.path)) {
+      throw new Error(`${path}.path: expected a single path segment with a credential placeholder`)
+    }
+    return
+  }
+  requireText(send.header, `${path}.header`)
+  if (typeof send.value !== "string") throw new Error(`${path}.value: expected text`)
+}
+
+function requireTolerance(value, path) {
+  if (value !== "host" && (!Number.isFinite(value) || value < 0)) {
+    throw new Error(`${path}: expected a nonnegative number or host`)
+  }
+}
+
+function validateTimestamp(timestamp, path) {
+  if (!isMapping(timestamp)) throw new Error(`${path}: expected timestamp settings`)
+  if (timestamp.unit !== "s" && timestamp.unit !== "ms") {
+    throw new Error(`${path}.unit: expected s or ms`)
+  }
+  requireTolerance(timestamp.tolerance_seconds, `${path}.tolerance_seconds`)
+  if (timestamp.value !== undefined) requireText(timestamp.value, `${path}.value`)
+}
+
+function validateVerifier(verifier, path) {
+  if (!isMapping(verifier)) throw new Error(`${path}: expected a verifier mapping`)
+  switch (verifier.type) {
+    case "hmac_sha1":
+    case "hmac_sha256":
+    case "ed25519":
+      requireText(verifier.encoding, `${path}.encoding`)
+      requireText(verifier.signed_content, `${path}.signed_content`)
+      if (verifier.header === undefined) {
+        requireText(verifier.body_field, `${path}.body_field`)
+      } else {
+        requireText(verifier.header, `${path}.header`)
+        requireText(verifier.header_format, `${path}.header_format`)
+      }
+      break
+    case "token":
+      if (verifier.body_field === undefined) requireText(verifier.header, `${path}.header`)
+      else requireText(verifier.body_field, `${path}.body_field`)
+      break
+    case "standard_webhooks":
+      requireTolerance(verifier.tolerance_seconds, `${path}.tolerance_seconds`)
+      break
+    case "jwt":
+    case "jws":
+      for (const key of ["header", "algorithm", "issuer"]) {
+        requireText(verifier[key], `${path}.${key}`)
+      }
+      if (verifier.type === "jwt") requireText(verifier.keys, `${path}.keys`)
+      if (!isMapping(verifier.claims)) throw new Error(`${path}.claims: expected a mapping`)
+      break
+    default:
+      throw new Error(`${path}.type: expected a recognized verifier`)
+  }
+  if (verifier.timestamp !== undefined) validateTimestamp(verifier.timestamp, `${path}.timestamp`)
+}
+
+function validateSurface(name, surface, path) {
+  validateAccepts(surface.accepts, `${path}.accepts`)
+  if (name === "mcp") requireHttps(surface.url, `${path}.url`)
+  if (name === "api") {
+    for (const key of ["base_url", "url", "description"]) {
+      if (surface[key] !== undefined) requireHttps(surface[key], `${path}.${key}`)
+    }
+  }
+  if (name === "channel" && surface.base !== undefined &&
+      !/^\{body\.[A-Za-z][A-Za-z0-9_.-]*\}$/u.test(surface.base)) {
+    requireHttps(surface.base, `${path}.base`)
+  }
+  if (name === "events") {
+    validateVerifier(surface.verify, `${path}.verify`)
+    if (surface.more_verify !== undefined) {
+      if (!Array.isArray(surface.more_verify)) throw new Error(`${path}.more_verify: expected an array`)
+      surface.more_verify.forEach((verifier, index) =>
+        validateVerifier(verifier, `${path}.more_verify.${index}`))
+    }
+  }
+}
 
 function validateSettingReferences(value, declared, path) {
   if (typeof value === "string") {
@@ -69,15 +221,16 @@ function validateSettings(reference) {
   }
 }
 
-function validateCredentialReferences(value, credentials) {
+function validateCredentialReferences(value, credentials, path) {
   if (value === null || typeof value !== "object") return
   for (const [key, field] of Object.entries(value)) {
+    const at = `${path}.${key}`
     if (key === "credential") {
       if (typeof field !== "string" || !Object.hasOwn(credentials, field)) {
-        throw new Error(`Unknown credential ${String(field)}`)
+        throw new Error(`${at}: expected a declared credential`)
       }
     } else {
-      validateCredentialReferences(field, credentials)
+      validateCredentialReferences(field, credentials, at)
     }
   }
 }
@@ -101,9 +254,7 @@ export function validateReference(reference, folder, file) {
   }
 
   for (const [name, credential] of Object.entries(reference.credentials)) {
-    if (!isMapping(credential) || !credentialTypes.includes(credential.type)) {
-      throw new Error(`Invalid credential ${name}`)
-    }
+    validateCredential(credential, `reference.credentials.${name}`)
   }
   for (const [name, source] of Object.entries(reference.sources)) {
     if (
@@ -122,16 +273,19 @@ export function validateReference(reference, folder, file) {
       (reference.kind !== "direct" && reference.kind !== "gateway") ||
       !Array.isArray(reference.speaks) ||
       reference.speaks.length === 0 ||
-      reference.speaks.some(protocol =>
-        !isMapping(protocol) ||
-        typeof protocol.format !== "string" ||
-        typeof protocol.base_url !== "string",
-      ) ||
       (reference.models !== undefined && !isMapping(reference.models))
     ) {
       throw new Error("Invalid provider protocols")
     }
-    validateCredentialReferences({ speaks: reference.speaks, models: reference.models }, reference.credentials)
+    for (const [index, protocol] of reference.speaks.entries()) {
+      const at = `reference.speaks.${index}`
+      if (!isMapping(protocol)) throw new Error(`${at}: expected a protocol mapping`)
+      requireText(protocol.format, `${at}.format`)
+      requireHttps(protocol.base_url, `${at}.base_url`)
+    }
+    validateCredentialReferences(
+      { speaks: reference.speaks, models: reference.models }, reference.credentials, "reference",
+    )
     return
   }
 
@@ -148,11 +302,11 @@ export function validateReference(reference, folder, file) {
       !referenceSurfaces.includes(name) ||
       (name === "cli"
         ? !Array.isArray(surface) || surface.length === 0 || !surface.every(isMapping)
-        : !isMapping(surface)) ||
-      (name === "mcp" && typeof surface.url !== "string")
+        : !isMapping(surface))
     ) {
       throw new Error(`Invalid service surface ${name}`)
     }
+    validateSurface(name, surface, `reference.surfaces.${name}`)
   }
-  validateCredentialReferences(reference.surfaces, reference.credentials)
+  validateCredentialReferences(reference.surfaces, reference.credentials, "reference.surfaces")
 }
