@@ -17,6 +17,7 @@
     "src"
   ],
   "exports": {
+    "./connectors": "./src/connectors.ts",
     "./providers": "./src/providers.ts"
   },
   "scripts": {

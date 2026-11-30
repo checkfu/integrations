@@ -1,6 +1,6 @@
 # Checkfu Integrations
 
-A shared catalog for the services that [Checkfu](https://github.com/checkfu/checkfu) and other software connect to. The catalog contains model provider definitions for OpenAI, Anthropic, and OpenRouter.
+A shared catalog for the services that [Checkfu](https://github.com/checkfu/checkfu) and other software connect to. It contains model provider definitions and hosted MCP connector definitions.
 
 ## Install
 
@@ -21,6 +21,16 @@ const baseURL = endpoints["openai-completions"]
 
 Each definition supplies a service name, SDK base URLs by inference format, and the authentication scheme. Your application supplies the credentials and sends the requests. For the current endpoints and authentication requirements, see the [OpenAI](https://platform.openai.com/docs/api-reference/authentication), [Anthropic](https://platform.claude.com/docs/en/manage-claude/authentication), and [OpenRouter](https://openrouter.ai/docs/api/api-reference/anthropic-messages/create-messages) API documentation.
 
+## Connectors
+
+```ts
+import { connectors } from "@checkfu/integrations/connectors"
+
+const { url, transport, auth } = connectors.linear.mcp
+```
+
+Use the URL with a Streamable HTTP MCP client. The catalog lists the authentication methods the service supports. Your application handles OAuth discovery or attaches a separately stored bearer token to requests to the connector URL. See the [Linear MCP documentation](https://linear.app/docs/mcp) for supported credentials.
+
 ## Contribute
 
 ```sh
@@ -31,7 +41,7 @@ bun run typecheck
 bun run test
 ```
 
-Provider definitions live in [src/providers.ts](src/providers.ts). For a new provider or route, include the vendor documentation for its endpoint and authentication in the pull request. Tests use no provider accounts or API keys.
+Provider definitions live in [src/providers.ts](src/providers.ts). Connector definitions live in [src/connectors.ts](src/connectors.ts). For a new entry or route, include the vendor documentation for its endpoint and authentication in the pull request. Tests use no service accounts or API keys.
 
 The integration order is providers, connectors for agent tools, triggers for incoming events, and channels for conversations.
 

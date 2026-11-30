@@ -27,3 +27,4 @@ jobs:
           cd "$(mktemp -d)"
           bun add --ignore-scripts "$artifact"
           bun -e 'import { providers } from "@checkfu/integrations/providers"; if (!providers.openai) process.exit(1)'
+          bun -e 'import { connectors } from "@checkfu/integrations/connectors"; if (!connectors.linear) process.exit(1)'
