@@ -36,7 +36,7 @@ async function render(folder, exportName, typeName, project) {
   const data = JSON.stringify(Object.fromEntries(entries.filter(([, entry]) => entry !== null)), null, 2)
   const contents = [
     `// Generated from catalog/${folder}/ by bun run generate.`,
-    `import type { ${typeName} } from "../${exportName}.ts"`,
+    `import type { ${typeName} } from "../${exportName}.js"`,
     "",
     `export const ${exportName} = ${data} as const satisfies Readonly<Record<string, ${typeName}>>`,
     "",

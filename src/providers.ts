@@ -1,4 +1,4 @@
-import { providers } from "./generated/providers.ts"
+import { providers } from "./generated/providers.js"
 
 export { providers }
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { createHmac, generateKeyPairSync, randomBytes, sign } from "node:crypto"
-import { test } from "bun:test"
+import { test } from "node:test"
 import { discordReplyRequest, verifyDiscordInteraction } from "@checkfu/integrations/channels"
 import { verifyWebhookDelivery } from "@checkfu/integrations/triggers"
 

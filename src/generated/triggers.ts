@@ -1,5 +1,5 @@
 // Generated from catalog/triggers/ by bun run generate.
-import type { TriggerDefinition } from "../triggers.ts"
+import type { TriggerDefinition } from "../triggers.js"
 
 export const triggers = {
   "webhook": {

@@ -1,10 +1,10 @@
 # Checkfu Integrations
 
-A shared catalog for the services that [Checkfu](https://github.com/checkfu/checkfu) and other software connect to. It contains model provider definitions and hosted MCP connector definitions.
+A standalone catalog and protocol library for model providers, MCP connectors, incoming webhooks, and channels. Hosts such as [Checkfu](https://github.com/checkfu/checkfu) use it to discover capabilities and verify protocol messages.
 
 ## Install
 
-Install the TypeScript source with Bun.
+Install the package with Bun. Git snapshots include JavaScript modules and TypeScript declarations. The modules run in Bun and Node.js 22 or newer and use standard Web Crypto and Fetch APIs.
 
 ```sh
 bun add github:checkfu/integrations
@@ -35,7 +35,9 @@ Use the URL with a Streamable HTTP MCP client. The catalog lists the supported a
 
 ## Incoming events and channels
 
-The [generic signed webhook](catalog/triggers/webhook.yaml) uses Standard Webhooks. The `@checkfu/integrations/webhooks` export verifies native GitHub, Linear, and Notion deliveries and returns a verified event, account, and deduplication ID. The [Discord channel](catalog/services/discord.yaml) uses signed interactions. The host manages setup, grants, and routing. Each catalog surface describes what this library can provide to a host. [Standard Webhooks](https://www.standardwebhooks.com/) · [Discord interactions](https://docs.discord.com/developers/interactions/receiving-and-responding)
+The [generic signed webhook](catalog/triggers/webhook.yaml) uses Standard Webhooks. The `@checkfu/integrations/webhooks` export verifies native GitHub, Linear, and Notion deliveries and returns a verified event, account, and deduplication ID. The [Discord channel](catalog/services/discord.yaml) uses signed interactions. Its reply builder returns a standard Fetch request with redirects disabled through manual handling. The host sends the request and handles the response.
+
+Hosts own credential storage, replay protection, permissions, routing, and deployment. Each catalog surface describes what this library can provide to a host. [Standard Webhooks](https://www.standardwebhooks.com/) · [Discord interactions](https://docs.discord.com/developers/interactions/receiving-and-responding)
 
 ## Contribute
 
@@ -44,11 +46,12 @@ git clone https://github.com/checkfu/integrations.git
 cd integrations
 bun install --frozen-lockfile
 bun run generate
+bun run build
 bun run typecheck
 bun run test
 ```
 
-Edit one YAML file per service or provider. Start with [Linear](catalog/services/linear.yaml) for an MCP connector or follow an existing file in [catalog/providers](catalog/providers). Keep the filename and `id` in sync and run `bun run generate` after editing the catalog. Commit the YAML and the generated TypeScript together so anyone can install directly from Git. CI checks that the generated files match the catalog.
+Edit one YAML file per service or provider. Start with [Linear](catalog/services/linear.yaml) for an MCP connector or follow an existing file in [catalog/providers](catalog/providers). Keep the filename and `id` in sync. After editing, run `bun run generate` and `bun run build`, then commit the YAML and generated files together so anyone can install directly from Git. CI checks reproducible output and runs the same protocol tests under Bun and Node.js.
 
 For a new entry or route, include the vendor documentation for its endpoint and authentication in the pull request. Tests use no service accounts or API keys.
 

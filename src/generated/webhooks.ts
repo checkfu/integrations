@@ -1,5 +1,5 @@
 // Generated from catalog/services/ by bun run generate.
-import type { WebhookDefinition } from "../webhooks.ts"
+import type { WebhookDefinition } from "../webhooks.js"
 
 export const webhooks = {
   "github": {

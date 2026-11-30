@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { createHmac, randomBytes } from "node:crypto"
-import { test } from "bun:test"
+import { test } from "node:test"
 import { readNotionChallenge, verifyNativeWebhook } from "@checkfu/integrations/webhooks"
 
 const account = "ae69a7ad-9d20-459f-9d46-152f5376b8a3"

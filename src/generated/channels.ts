@@ -1,5 +1,5 @@
 // Generated from catalog/services/ by bun run generate.
-import type { ChannelDefinition } from "../channels.ts"
+import type { ChannelDefinition } from "../channels.js"
 
 export const channels = {
   "discord": {

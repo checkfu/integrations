@@ -1,5 +1,5 @@
 // Generated from catalog/providers/ by bun run generate.
-import type { ProviderDefinition } from "../providers.ts"
+import type { ProviderDefinition } from "../providers.js"
 
 export const providers = {
   "anthropic": {

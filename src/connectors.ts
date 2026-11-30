@@ -1,4 +1,4 @@
-import { connectors } from "./generated/connectors.ts"
+import { connectors } from "./generated/connectors.js"
 
 export { connectors }
 
