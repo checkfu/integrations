@@ -1,0 +1,8 @@
+{
+  "outcome": "propose-production-plan",
+  "reason": "A deterministic structural preview can surface changes and conflicts before the writing importer runs.",
+  "openQuestions": [
+    "Which structural field groups are most useful in day-to-day catalog review?",
+    "Should the production interface keep text and JSON output in the importer or expose a standalone command?"
+  ]
+}
