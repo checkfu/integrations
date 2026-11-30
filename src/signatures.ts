@@ -1,5 +1,16 @@
 const utf8 = new TextEncoder()
 
+export function decodeHex(value: string, byteLength: number): Uint8Array<ArrayBuffer> | null {
+  if (value.length !== byteLength * 2 || !/^[\da-f]+$/iu.test(value)) return null
+  const bytes = new Uint8Array(byteLength)
+  for (let i = 0; i < byteLength; i++) bytes[i] = Number.parseInt(value.slice(i * 2, i * 2 + 2), 16)
+  return bytes
+}
+
+export function encodeHex(bytes: Uint8Array): string {
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("")
+}
+
 export function signedBytes(prefix: string, body: Uint8Array): Uint8Array<ArrayBuffer> {
   const header = utf8.encode(prefix)
   const bytes = new Uint8Array(header.length + body.length)

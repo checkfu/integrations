@@ -64,3 +64,6 @@ await render("services", "channels", "ChannelDefinition", ({ name, surfaces }) =
   surfaces.channel === undefined ? null : { name, channel: surfaces.channel },
 )
 await render("triggers", "triggers", "TriggerDefinition", definition => definition)
+await render("services", "webhooks", "WebhookDefinition", ({ name, surfaces }) =>
+  surfaces.webhook === undefined ? null : { name, ...surfaces.webhook },
+)

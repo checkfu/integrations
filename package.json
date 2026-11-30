@@ -21,7 +21,8 @@
     "./channels": "./src/channels.ts",
     "./connectors": "./src/connectors.ts",
     "./providers": "./src/providers.ts",
-    "./triggers": "./src/triggers.ts"
+    "./triggers": "./src/triggers.ts",
+    "./webhooks": "./src/webhooks.ts"
   },
   "scripts": {
     "generate": "bun scripts/generate.mjs",

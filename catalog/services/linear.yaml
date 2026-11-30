@@ -10,3 +10,9 @@ surfaces:
       - bearer
     oauthDefaultScopes:
       - read
+  webhook:
+    protocol: linear-hmac
+    setup: import
+    events:
+      - Issue.create
+      - Issue.update

@@ -1,0 +1,17 @@
+format: 1
+id: github
+name: GitHub
+surfaces:
+  mcp:
+    url: https://api.githubcopilot.com/mcp/
+    transport: streamable-http
+    auth:
+      - bearer
+  webhook:
+    protocol: github-hmac
+    setup: generate
+    events:
+      - issues.opened
+      - issues.closed
+      - pull_request.opened
+      - pull_request.closed

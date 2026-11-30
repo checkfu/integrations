@@ -23,7 +23,7 @@ Each definition supplies a service name, SDK base URLs by inference format, and 
 
 ## Connectors
 
-Browse the [Linear service definition](catalog/services/linear.yaml).
+The catalog includes MCP connectors for [GitHub](catalog/services/github.yaml), [Linear](catalog/services/linear.yaml), and [Notion](catalog/services/notion.yaml).
 
 ```ts
 import { connectors } from "@checkfu/integrations/connectors"
@@ -33,9 +33,11 @@ const { url, transport, auth } = connectors.linear.mcp
 
 Use the URL with a Streamable HTTP MCP client. The catalog lists the supported authentication methods and suggested OAuth scopes, where available. Your application handles OAuth discovery or attaches a separately stored bearer token to requests to the connector URL. See the [Linear MCP documentation](https://linear.app/docs/mcp) for supported credentials and scopes.
 
-## Contribute
+## Incoming events and channels
 
-For incoming deliveries, use [the signed webhook trigger](catalog/triggers/webhook.yaml) or [the Discord channel](catalog/services/discord.yaml). The `@checkfu/integrations/triggers` and `@checkfu/integrations/channels` imports verify the original request bytes. The host authorizes the configured source, deduplicates delivery IDs, and dispatches the automation. [Standard Webhooks](https://www.standardwebhooks.com/) · [Discord interactions](https://docs.discord.com/developers/interactions/receiving-and-responding)
+The [generic signed webhook](catalog/triggers/webhook.yaml) uses Standard Webhooks. The `@checkfu/integrations/webhooks` export verifies native GitHub, Linear, and Notion deliveries and returns a verified event, account, and deduplication ID. The [Discord channel](catalog/services/discord.yaml) uses signed interactions. The host manages setup, grants, and routing. Each catalog surface describes what this library can provide to a host. [Standard Webhooks](https://www.standardwebhooks.com/) · [Discord interactions](https://docs.discord.com/developers/interactions/receiving-and-responding)
+
+## Contribute
 
 ```sh
 git clone https://github.com/checkfu/integrations.git
