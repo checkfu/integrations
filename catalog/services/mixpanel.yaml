@@ -1,0 +1,55 @@
+format: 1
+id: mixpanel
+name: Mixpanel
+reference:
+  revision: 0621be370cd4d86c32c310390df03f5a64b1a105
+  path: catalog/checked/mixpanel.yaml
+  domain: mixpanel.com
+  categories:
+    - analytics
+  surfaces:
+    mcp:
+      url: https://{region.mcp}/mcp
+      accepts:
+        - credential: sign_in
+  credentials:
+    sign_in:
+      type: oauth_discovered
+      label: Sign in with Mixpanel
+      permissions: What the signed-in person can see and do in Mixpanel through the MCP server. Users sign
+        in through a browser with their Mixpanel credentials.
+      discover: https://{region.mcp}/mcp
+  sources:
+    brand:
+      read: 2026-11-29
+      from:
+        - https://mixpanel.com/home/
+        - https://docs.mixpanel.com/docs/what-is-mixpanel
+        - https://mixpanel.com/pricing/
+        - https://docs.mixpanel.com/changelogs
+        - https://mixpanel.com/legal/terms-of-use/
+    credentials:
+      read: 2026-11-29
+      from:
+        - https://docs.mixpanel.com/docs/mcp
+        - https://docs.mixpanel.com/reference/service-accounts
+    mcp:
+      read: 2026-11-29
+      from:
+        - https://docs.mixpanel.com/docs/mcp
+    api:
+      read: 2026-11-29
+      from:
+        - https://docs.mixpanel.com/llms.txt
+        - https://docs.mixpanel.com/openapi/query.openapi.yaml
+        - https://docs.mixpanel.com/openapi/service-accounts.openapi.yaml
+        - https://docs.mixpanel.com/reference/overview
+    settings:
+      read: 2026-11-30
+      from:
+        - https://docs.mixpanel.com/docs/mcp
+    events:
+      read: 2026-11-29
+      from:
+        - https://docs.mixpanel.com/docs/cohort-sync/webhooks.md
+        - https://docs.mixpanel.com/docs/real-time-event-streams/setup.md

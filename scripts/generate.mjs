@@ -1,47 +1,31 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises"
-import { parse } from "yaml"
+import { readDefinition, validateReference } from "./catalog-yaml.mjs"
 
 const check = process.argv.includes("--check")
 const source = new URL("../catalog/", import.meta.url)
 const output = new URL("../src/generated/", import.meta.url)
 
-async function render(folder, exportName, typeName, project) {
+async function readFolder(folder) {
   const directory = new URL(`${folder}/`, source)
   const files = (await readdir(directory)).filter(file => file.endsWith(".yaml")).sort()
-  const entries = await Promise.all(
+  return Promise.all(
     files.map(async file => {
       const path = `catalog/${folder}/${file}`
       try {
-        const document = parse(await readFile(new URL(file, directory), "utf8"))
-        if (document === null || typeof document !== "object" || Array.isArray(document)) {
-          throw new Error("Expected a YAML mapping")
-        }
+        const document = readDefinition(file, await readFile(new URL(file, directory), "utf8"))
         const { format, id, ...definition } = document
-        if (
-          format !== 1 ||
-          typeof id !== "string" ||
-          !/^[a-z][a-z0-9-]*$/u.test(id) ||
-          file !== `${id}.yaml`
-        ) {
-          throw new Error("Expected format 1 and an id matching the filename")
-        }
-        return [id, project(definition)]
+        validateReference(definition.reference, folder, file)
+        return [id, definition]
       } catch (error) {
         throw new Error(`${path}: ${error.message}`, { cause: error })
       }
     }),
   )
 
-  const target = new URL(`${exportName}.ts`, output)
-  const data = JSON.stringify(Object.fromEntries(entries.filter(([, entry]) => entry !== null)), null, 2)
-  const contents = [
-    `// Generated from catalog/${folder}/ by bun run generate.`,
-    `import type { ${typeName} } from "../${exportName}.js"`,
-    "",
-    `export const ${exportName} = ${data} as const satisfies Readonly<Record<string, ${typeName}>>`,
-    "",
-  ].join("\n")
+}
 
+async function emit(exportName, contents) {
+  const target = new URL(`${exportName}.ts`, output)
   if (check) {
     const current = await readFile(target, "utf8").catch(error => {
       if (error.code === "ENOENT") return null
@@ -55,15 +39,81 @@ async function render(folder, exportName, typeName, project) {
   await writeFile(target, contents)
 }
 
+function render(entries, folder, exportName, typeName, project) {
+  const projected = entries.map(([id, definition]) => [id, project(definition)])
+  const data = JSON.stringify(Object.fromEntries(projected.filter(([, entry]) => entry !== null)), null, 2)
+  return emit(exportName, [
+    `// Generated from catalog/${folder}/ by bun run generate.`,
+    `import type { ${typeName} } from "../${exportName}.js"`,
+    "",
+    `export const ${exportName} = ${data} as const satisfies Readonly<Record<string, ${typeName}>>`,
+    "",
+  ].join("\n"))
+}
+
+function serviceCapabilities({ surfaces, reference }) {
+  const upstream = reference?.surfaces
+  const capabilities = []
+  if (upstream?.api) capabilities.push({ kind: "connector", surface: "api" })
+  if (surfaces?.mcp || upstream?.mcp) capabilities.push({ kind: "connector", surface: "mcp" })
+  if (upstream?.cli) capabilities.push({ kind: "connector", surface: "cli" })
+  if (surfaces?.webhook || upstream?.events) capabilities.push({ kind: "trigger", surface: "webhook" })
+  if (surfaces?.channel || upstream?.channel) capabilities.push({ kind: "channel", surface: "channel" })
+  return capabilities
+}
+
+function directoryEntry(id, { name, reference }, capabilities) {
+  if (capabilities.length === 0) throw new Error(`No catalog capabilities for ${id}`)
+  return {
+    id,
+    name,
+    domain: reference?.domain,
+    categories: reference?.categories,
+    source: reference && `https://github.com/andyrewlee/integrations/blob/${reference.revision}/${reference.path}`,
+    capabilities,
+  }
+}
+
+function renderCatalog(providers, services, triggers) {
+  const entries = [
+    ...providers.map(([id, definition]) =>
+      directoryEntry(id, definition, [{ kind: "provider", surface: "inference" }]),
+    ),
+    ...services.map(([id, definition]) => directoryEntry(id, definition, serviceCapabilities(definition))),
+    ...triggers.map(([id, definition]) => {
+      const surface = definition.kind === "schedule" ? "schedule" : "webhook"
+      return directoryEntry(id, definition, [{ kind: "trigger", surface }])
+    }),
+  ].sort((left, right) => left.id.localeCompare(right.id, "en"))
+  if (new Set(entries.map(entry => entry.id)).size !== entries.length) {
+    throw new Error("Catalog IDs must be unique across services, providers, and built-in triggers")
+  }
+  return emit("catalog", [
+    "// Generated from catalog/ by bun run generate.",
+    'import type { CatalogEntry } from "../catalog.js"',
+    "",
+    `export const catalog: readonly CatalogEntry[] = ${JSON.stringify(entries, null, 2)}`,
+    "",
+  ].join("\n"))
+}
+
 if (!check) await mkdir(output, { recursive: true })
-await render("providers", "providers", "ProviderDefinition", definition => definition)
-await render("services", "connectors", "ConnectorDefinition", ({ name, surfaces }) =>
-  surfaces.mcp === undefined ? null : { name, mcp: surfaces.mcp },
-)
-await render("services", "channels", "ChannelDefinition", ({ name, surfaces }) =>
-  surfaces.channel === undefined ? null : { name, channel: surfaces.channel },
-)
-await render("triggers", "triggers", "TriggerDefinition", definition => definition)
-await render("services", "webhooks", "WebhookDefinition", ({ name, surfaces }) =>
-  surfaces.webhook === undefined ? null : { name, ...surfaces.webhook },
-)
+const [providers, services, triggers] = await Promise.all(["providers", "services", "triggers"].map(readFolder))
+await Promise.all([
+  render(providers, "providers", "providers", "ProviderDefinition", ({ reference, ...definition }) =>
+    definition.endpoints === undefined ? null : definition,
+  ),
+  render(services, "services", "connectors", "ConnectorDefinition", ({ name, surfaces }) =>
+    surfaces?.mcp === undefined ? null : { name, mcp: surfaces.mcp },
+  ),
+  render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces }) =>
+    surfaces?.channel === undefined ? null : { name, channel: surfaces.channel },
+  ),
+  render(triggers, "triggers", "triggers", "TriggerDefinition", definition =>
+    definition.kind === "schedule" ? null : definition,
+  ),
+  render(services, "services", "webhooks", "WebhookDefinition", ({ name, surfaces }) =>
+    surfaces?.webhook === undefined ? null : { name, ...surfaces.webhook },
+  ),
+  renderCatalog(providers, services, triggers),
+])

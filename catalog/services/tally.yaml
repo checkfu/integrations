@@ -1,0 +1,124 @@
+format: 1
+id: tally
+name: Tally
+reference:
+  revision: 0621be370cd4d86c32c310390df03f5a64b1a105
+  path: catalog/checked/tally.yaml
+  domain: tally.so
+  categories:
+    - forms
+  surfaces:
+    mcp:
+      url: https://api.tally.so/mcp
+      accepts:
+        - credential: sign_in
+        - credential: api_key
+          send:
+            header: Authorization
+            value: Bearer {token}
+    api:
+      type: openapi
+      description: https://developers.tally.so/api-reference/openapi.json
+      base_url: https://api.tally.so
+      accepts:
+        - credential: api_key
+          send:
+            header: Authorization
+            value: Bearer {token}
+      check:
+        request: GET /users/me
+        account: "{fullName}"
+    events:
+      accepts:
+        - credential: signing_secret
+      setup:
+        - Publish the form, open its Integrations tab, and choose Connect for Webhooks.
+        - "Endpoint URL: {events_url}"
+        - Turn on the signing secret option and enter the signing secret, then save.
+      verify:
+        type: hmac_sha256
+        encoding: base64
+        header: Tally-Signature
+        header_format: "{signature}"
+        signed_content: "{body}"
+      event_type: "{body.eventType}"
+      event_id: "{body.eventId}"
+      occurred_at:
+        value: "{body.createdAt}"
+        unit: iso
+      subscribe:
+        credential: api_key
+        request: POST /webhooks
+        inputs:
+          - id: form_id
+            label: Form ID
+            help: The ID of the form to send responses from.
+        body:
+          formId: "{form_id}"
+          url: "{events_url}"
+          eventTypes: "{types}"
+          signingSecret: "{secret}"
+        secret:
+          generate: true
+        id: "{id}"
+        unsubscribe: DELETE /webhooks/{subscription_id}
+      types:
+        - type: FORM_RESPONSE
+          summary: A new form submission.
+  credentials:
+    sign_in:
+      type: oauth_discovered
+      label: Sign in with Tally
+      permissions: What the signed-in person can see and do in Tally through the MCP server. This sign-in
+        works on the MCP server only, not on the API.
+      discover: https://api.tally.so/mcp
+    api_key:
+      type: secret
+      label: API key
+      permissions: Everything the key's owner can do in Tally. A key is created in the context of the
+        owner's own user.
+      fields:
+        - id: token
+          label: API key
+          secret: true
+          placeholder: tly-...
+          help: Create one in Tally under Settings, then API keys (tally.so/settings/api-keys). It is shown
+            once.
+    signing_secret:
+      type: secret
+      label: Webhook signing secret
+      permissions: Proves an event came from Tally. Grants no access to Tally.
+      fields:
+        - id: secret
+          label: Signing secret
+          secret: true
+          help: Any long random text. Enter the same value as the signing secret of the webhook in Tally.
+  sources:
+    brand:
+      read: 2026-11-29
+      from:
+        - https://tally.so/help/press-kit
+        - https://tally.so/llms.txt
+        - https://developers.tally.so/api-reference/introduction.md
+    mcp:
+      read: 2026-11-29
+      from:
+        - https://developers.tally.so/api-reference/mcp.md
+    api:
+      read: 2026-11-29
+      from:
+        - https://developers.tally.so/api-reference/introduction.md
+        - https://developers.tally.so/api-reference/api-keys.md
+        - https://developers.tally.so/api-reference/endpoint/users/me/get.md
+        - https://developers.tally.so/api-reference/openapi.json
+    credentials:
+      read: 2026-11-29
+      from:
+        - https://developers.tally.so/api-reference/api-keys.md
+        - https://tally.so/help/webhooks
+    events:
+      read: 2026-11-29
+      from:
+        - https://tally.so/help/webhooks
+        - https://developers.tally.so/api-reference/endpoint/webhooks/post.md
+        - https://developers.tally.so/api-reference/endpoint/webhooks/delete.md

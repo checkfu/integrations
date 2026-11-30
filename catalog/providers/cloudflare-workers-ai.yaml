@@ -1,0 +1,29 @@
+format: 1
+id: cloudflare-workers-ai
+name: Cloudflare Workers AI
+reference:
+  revision: 0621be370cd4d86c32c310390df03f5a64b1a105
+  path: catalog/providers/cloudflare-workers-ai.yaml
+  domain: cloudflare.com
+  kind: direct
+  speaks:
+    - format: openai-completions
+      base_url: https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1
+      send:
+        header: Authorization
+        value: Bearer {token}
+  credentials:
+    api_token:
+      type: secret
+      label: Cloudflare API token
+      permissions: What the token was created with. Running models needs Workers AI access on the account.
+      fields:
+        - id: token
+          label: API token
+          secret: true
+  sources:
+    speaks:
+      read: 2026-11-29
+      from:
+        - https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/
+        - https://developers.cloudflare.com/api/resources/ai/subresources/models/methods/list/
