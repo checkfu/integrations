@@ -35,6 +35,8 @@ Use the URL with a Streamable HTTP MCP client. The catalog lists the supported a
 
 ## Contribute
 
+For incoming deliveries, use [the signed webhook trigger](catalog/triggers/webhook.yaml) or [the Discord channel](catalog/services/discord.yaml). The `@checkfu/integrations/triggers` and `@checkfu/integrations/channels` imports verify the original request bytes. The host authorizes the configured source, deduplicates delivery IDs, and dispatches the automation. [Standard Webhooks](https://www.standardwebhooks.com/) · [Discord interactions](https://docs.discord.com/developers/interactions/receiving-and-responding)
+
 ```sh
 git clone https://github.com/checkfu/integrations.git
 cd integrations

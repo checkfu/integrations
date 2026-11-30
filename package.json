@@ -18,8 +18,10 @@
     "src"
   ],
   "exports": {
+    "./channels": "./src/channels.ts",
     "./connectors": "./src/connectors.ts",
-    "./providers": "./src/providers.ts"
+    "./providers": "./src/providers.ts",
+    "./triggers": "./src/triggers.ts"
   },
   "scripts": {
     "generate": "bun scripts/generate.mjs",

@@ -33,7 +33,7 @@ async function render(folder, exportName, typeName, project) {
   )
 
   const target = new URL(`${exportName}.ts`, output)
-  const data = JSON.stringify(Object.fromEntries(entries), null, 2)
+  const data = JSON.stringify(Object.fromEntries(entries.filter(([, entry]) => entry !== null)), null, 2)
   const contents = [
     `// Generated from catalog/${folder}/ by bun run generate.`,
     `import type { ${typeName} } from "../${exportName}.ts"`,
@@ -57,7 +57,10 @@ async function render(folder, exportName, typeName, project) {
 
 if (!check) await mkdir(output, { recursive: true })
 await render("providers", "providers", "ProviderDefinition", definition => definition)
-await render("services", "connectors", "ConnectorDefinition", ({ name, surfaces }) => ({
-  name,
-  mcp: surfaces.mcp,
-}))
+await render("services", "connectors", "ConnectorDefinition", ({ name, surfaces }) =>
+  surfaces.mcp === undefined ? null : { name, mcp: surfaces.mcp },
+)
+await render("services", "channels", "ChannelDefinition", ({ name, surfaces }) =>
+  surfaces.channel === undefined ? null : { name, channel: surfaces.channel },
+)
+await render("triggers", "triggers", "TriggerDefinition", definition => definition)
