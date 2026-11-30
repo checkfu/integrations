@@ -1,14 +1,16 @@
 # Checkfu Integrations
 
-A shared catalog for the services that [Checkfu](https://github.com/checkfu/checkfu) and other software connect to. The first release contains model provider definitions for OpenAI, Anthropic, and OpenRouter.
+A shared catalog for the services that [Checkfu](https://github.com/checkfu/checkfu) and other software connect to. The catalog contains model provider definitions for OpenAI, Anthropic, and OpenRouter.
 
 ## Install
 
-With Node.js 22 or later, install the package from its GitHub release.
+Install the TypeScript source with Bun.
 
 ```sh
-npm install https://github.com/checkfu/integrations/releases/download/v0.1.0/checkfu-integrations-0.1.0.tgz
+bun add github:checkfu/integrations
 ```
+
+Append `#` and a full commit SHA to pin the same catalog across installs.
 
 ```ts
 import { providers } from "@checkfu/integrations/providers"
@@ -24,12 +26,12 @@ Each definition supplies a service name, SDK base URLs by inference format, and 
 ```sh
 git clone https://github.com/checkfu/integrations.git
 cd integrations
-npm ci
-npm test
-npm pack
+bun install --frozen-lockfile
+bun run typecheck
+bun run test
 ```
 
-Provider definitions live in [src/providers.ts](src/providers.ts). For a new provider or route, include the vendor documentation for its endpoint and authentication in the pull request. Tests use no provider accounts or API keys. `npm pack` builds a tarball with JavaScript and TypeScript declarations for testing in another app.
+Provider definitions live in [src/providers.ts](src/providers.ts). For a new provider or route, include the vendor documentation for its endpoint and authentication in the pull request. Tests use no provider accounts or API keys.
 
 The integration order is providers, connectors for agent tools, triggers for incoming events, and channels for conversations.
 

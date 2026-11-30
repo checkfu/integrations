@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { test } from "node:test"
+import { test } from "bun:test"
 import { providers } from "@checkfu/integrations/providers"
 
 test("provider endpoints are HTTPS base URLs without credentials or query parameters", () => {
