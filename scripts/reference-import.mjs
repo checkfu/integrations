@@ -22,3 +22,146 @@ export function projectReference(input, { revision, path, folder }) {
     sources,
   }
 }
+import { execFileSync, spawnSync } from "node:child_process"
+import { readdir, readFile } from "node:fs/promises"
+import { Document, parseDocument } from "yaml"
+import { readDefinition, validateReference } from "./catalog-yaml.mjs"
+
+const folders = ["providers", "services"]
+const fileName = /^[a-z][a-z0-9-]*\.yaml$/u
+const fullRevision = /^[0-9a-f]{40}$/u
+const keyFor = ({ folder, file }) => `${folder}/${file}`
+
+
+function indexRecords(records, label) {
+  const paths = new Map()
+  const files = new Map()
+  for (const record of records) {
+    const { folder, file, input } = record
+    if (!folders.includes(folder) || !fileName.test(file) ||
+        (input !== undefined && file !== `${input.id}.yaml`)) {
+      throw new Error(`Invalid ${label} catalog record`)
+    }
+    const key = keyFor(record)
+    if (files.has(file)) throw new Error(`Duplicate ${label} catalog id or path at ${key}`)
+    paths.set(key, record)
+    files.set(file, record)
+  }
+  return { paths, files }
+}
+
+function parseDefinition(record, source) {
+  try {
+    return readDefinition(record.file, source)
+  } catch {
+    throw new Error(`${keyFor(record)}: expected a valid YAML definition matching its filename`)
+  }
+}
+
+function checkReference(reference, record) {
+  try {
+    validateReference(reference, record.folder, record.file)
+  } catch (error) {
+    throw new Error(`${keyFor(record)}: ${error.message}`, { cause: error })
+  }
+}
+
+export function planReferenceUpdate({ upstream, current, previous }) {
+  const incoming = indexRecords(upstream, "upstream").paths
+  const local = indexRecords(current, "local")
+  const old = indexRecords(previous, "previous").paths
+  const changes = []
+  const conflicts = []
+  const notices = []
+
+  const inventory = [...new Set([...incoming.keys(), ...local.paths.keys()])].sort()
+  for (const key of inventory) {
+    const next = incoming.get(key)
+    const existing = local.paths.get(key)
+    const definition = existing === undefined ? undefined : parseDefinition(existing, existing.source)
+    if (definition?.reference !== undefined) checkReference(definition.reference, existing)
+
+    if (next === undefined) {
+      if (definition.reference !== undefined) {
+        const { folder, file } = existing
+        const runtime = folder === "services"
+          ? Object.hasOwn(definition, "surfaces")
+          : Object.hasOwn(definition, "endpoints") || Object.hasOwn(definition, "auth")
+        conflicts.push({ code: "removed-reference", folder, file, runtime })
+      }
+      continue
+    }
+
+    const { folder, file, input } = next
+    const reference = projectReference(input, next)
+    checkReference(reference, next)
+    const sameId = local.files.get(file)
+    if ((definition !== undefined && definition.reference === undefined) ||
+        (existing === undefined && sameId !== undefined && sameId.folder !== folder)) {
+      conflicts.push({ code: "local-id-collision", folder, file, existingFolder: sameId.folder })
+      continue
+    }
+
+    const document = existing === undefined
+      ? new Document({ format: 1, id: input.id, name: input.name })
+      : parseDocument(existing.source)
+    if (definition !== undefined && definition.name !== input.name) {
+      const previousName = old.get(key)?.input.name
+      if (previousName === undefined) {
+        conflicts.push({ code: "previous-name-unavailable", folder, file })
+        continue
+      }
+      if (definition.name === previousName) document.set("name", input.name)
+      else notices.push({ code: "local-name-preserved", folder, file })
+    }
+    document.set("reference", reference)
+    const contents = document.toString({ lineWidth: 100 })
+    if (contents !== existing?.source) {
+      changes.push({ folder, file, action: existing === undefined ? "add" : "update", contents })
+    }
+  }
+  return { changes, conflicts, notices }
+}
+
+/** Read the committed upstream and local snapshots without changing either checkout. */
+export async function readReferenceInputs({ checkout, revision, catalog }) {
+  if (!checkout || !fullRevision.test(revision)) throw new Error("Expected a reference checkout and full commit SHA")
+  const git = (...args) => execFileSync("git", ["-C", checkout, ...args], { encoding: "utf8" })
+  const sourceFolders = { checked: "services", providers: "providers" }
+  const tree = git("ls-tree", "-rz", "--name-only", revision, "catalog/checked", "catalog/providers")
+  const upstream = tree.split("\0").filter(path => path.endsWith(".yaml")).sort().map(path => {
+    const [, source, file, extra] = path.split("/")
+    const folder = sourceFolders[source]
+    if (extra !== undefined || folder === undefined || !fileName.test(file)) {
+      throw new Error("Upstream YAML must have a catalog folder and an ID filename")
+    }
+    return { folder, file, path, revision, input: parseDefinition({ folder, file }, git("show", `${revision}:${path}`)) }
+  })
+  for (const folder of folders) {
+    if (!upstream.some(record => record.folder === folder)) throw new Error(`No upstream YAML for ${folder} at ${revision}`)
+  }
+  const current = (await Promise.all(folders.map(async folder => {
+    const directory = new URL(`${folder}/`, catalog)
+    const files = (await readdir(directory)).filter(file => file.endsWith(".yaml")).sort()
+    return Promise.all(files.map(async file => ({
+      folder, file, source: await readFile(new URL(file, directory), "utf8"),
+    })))
+  }))).flat()
+  const incoming = indexRecords(upstream, "upstream").paths
+  const previous = []
+  for (const record of current) {
+    const candidate = incoming.get(keyFor(record))
+    if (candidate === undefined) continue
+    const definition = parseDefinition(record, record.source)
+    const { reference } = definition
+    if (reference === undefined || definition.name === candidate.input.name) continue
+    checkReference(reference, record)
+    const result = spawnSync("git", ["-C", checkout, "show", `${reference.revision}:${reference.path}`],
+      { encoding: "utf8" })
+    if (result.error !== undefined) throw result.error
+    if (result.status === 0) {
+      previous.push({ folder: record.folder, file: record.file, input: parseDefinition(record, result.stdout) })
+    }
+  }
+  return { upstream, current, previous }
+}

@@ -70,15 +70,16 @@ test("the CLI preserves the runtime overlay and emits deterministic YAML", async
       "catalog/providers/model.yaml": provider("model"),
     })
     const revision = commit()
-    await writeFiles(destination, {
-      "catalog/services/regional.yaml": [
-        "format: 1", "id: regional", "name: Regional service",
-        "# Keep the runtime endpoint.", "surfaces:", "  mcp:", "    url: https://runtime.example.com/mcp", "",
-      ].join("\n"),
-    })
     const first = runImport(revision)
     assert.equal(first.status, 0, first.stderr)
     const catalog = join(destination, "catalog")
+    const initial = (await snapshot(catalog))["services/regional.yaml"]
+    await writeFiles(catalog, {
+      "services/regional.yaml": initial.replace(/^reference:/mu, [
+        "# Keep the runtime endpoint.", "surfaces:", "  mcp:", "    url: https://runtime.example.com/mcp", "reference:",
+      ].join("\n")),
+    })
+    assert.equal(runImport(revision).status, 0)
     const contents = await snapshot(catalog)
     const yaml = contents["services/regional.yaml"]
     assert.match(yaml, /^# Keep the runtime endpoint\.$/mu)
