@@ -1,3 +1,7 @@
+import { connectors } from "./generated/connectors.ts"
+
+export { connectors }
+
 export type ConnectorAuth = "oauth" | "bearer"
 
 export interface ConnectorDefinition {
@@ -9,17 +13,5 @@ export interface ConnectorDefinition {
     readonly oauthDefaultScopes?: ReadonlyArray<string>
   }
 }
-
-export const connectors = {
-  linear: {
-    name: "Linear",
-    mcp: {
-      url: "https://mcp.linear.app/mcp",
-      transport: "streamable-http",
-      auth: ["oauth", "bearer"],
-      oauthDefaultScopes: ["read"],
-    },
-  },
-} as const satisfies Readonly<Record<string, ConnectorDefinition>>
 
 export type ConnectorId = keyof typeof connectors

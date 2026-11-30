@@ -23,6 +23,8 @@ Each definition supplies a service name, SDK base URLs by inference format, and 
 
 ## Connectors
 
+Browse the [Linear service definition](catalog/services/linear.yaml).
+
 ```ts
 import { connectors } from "@checkfu/integrations/connectors"
 
@@ -37,11 +39,14 @@ Use the URL with a Streamable HTTP MCP client. The catalog lists the supported a
 git clone https://github.com/checkfu/integrations.git
 cd integrations
 bun install --frozen-lockfile
+bun run generate
 bun run typecheck
 bun run test
 ```
 
-Provider definitions live in [src/providers.ts](src/providers.ts). Connector definitions live in [src/connectors.ts](src/connectors.ts). For a new entry or route, include the vendor documentation for its endpoint and authentication in the pull request. Tests use no service accounts or API keys.
+Edit one YAML file per service or provider. Start with [Linear](catalog/services/linear.yaml) for an MCP connector or follow an existing file in [catalog/providers](catalog/providers). Keep the filename and `id` in sync and run `bun run generate` after editing the catalog. Commit the YAML and the generated TypeScript together so anyone can install directly from Git. CI checks that the generated files match the catalog.
+
+For a new entry or route, include the vendor documentation for its endpoint and authentication in the pull request. Tests use no service accounts or API keys.
 
 The integration order is providers, connectors for agent tools, triggers for incoming events, and channels for conversations.
 
