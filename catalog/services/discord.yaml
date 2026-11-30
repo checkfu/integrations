@@ -1,0 +1,8 @@
+format: 1
+id: discord
+name: Discord
+surfaces:
+  channel:
+    protocol: discord-interactions
+    apiBaseUrl: https://discord.com/api/v10
+    toleranceSeconds: 300
