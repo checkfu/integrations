@@ -54,6 +54,6 @@ export function discordReplyRequest(applicationId: string, token: string, reply:
     method: "PATCH",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
-    redirect: "error",
+    redirect: "manual",
   })
 }
