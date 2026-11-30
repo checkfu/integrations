@@ -38,11 +38,11 @@ test("verifies a Discord interaction with a generated application key", async ()
   assert.equal(await verifyDiscordInteraction(Buffer.from("{}"), headers, key, now), false)
 })
 
-test("Discord replies edit the original interaction and disable mentions and redirects", async () => {
+test("Discord replies edit the original interaction without following redirects or pinging mentions", async () => {
   const reply = discordReplyRequest("123", "test_token", "@everyone")
   assert.equal(reply.url, "https://discord.com/api/v10/webhooks/123/test_token/messages/@original")
   assert.equal(reply.method, "PATCH")
-  assert.equal(reply.redirect, "error")
+  assert.equal(reply.redirect, "manual")
   assert.deepEqual(await reply.json(), { content: "@everyone", allowed_mentions: { parse: [] } })
   assert.throws(() => discordReplyRequest("123", "../unsafe", "response"), /Invalid Discord/)
 })
