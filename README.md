@@ -62,13 +62,12 @@ Hosts own credential storage, replay protection, permissions, routing, and deplo
 git clone https://github.com/checkfu/integrations.git
 cd integrations
 bun install --frozen-lockfile
-bun run generate
-bun run build
-bun run typecheck
-bun run test
+bun run verify
 ```
 
-Edit one YAML file per service or provider. Start with [Linear](catalog/services/linear.yaml) for an MCP connector or follow an existing file in [catalog/providers](catalog/providers). Keep the filename and `id` in sync. Runtime fields live alongside the imported `reference` metadata. After editing, run `bun run generate` and `bun run build`, then commit the YAML and generated files together so anyone can install directly from Git. CI checks reproducible output and runs the same protocol tests under Bun and Node.js.
+Edit one YAML file per service or provider. Start with [Linear](catalog/services/linear.yaml) for an MCP connector or follow an existing file in [catalog/providers](catalog/providers). Keep the filename and `id` in sync. Runtime fields live alongside the imported `reference` metadata. After editing YAML, run `bun run generate`, then run `bun run verify` and commit the YAML and generated files together so anyone can install directly from Git.
+
+`bun run verify` checks generated source, rebuilds the distribution, runs the type checker, and tests under Bun and Node.js. Use `bun run test` for a fresh build and the Bun suite. Use `bun run test:built` or `bun run test:node` after an explicit build to exercise the existing distribution. CI runs the full verification, checks distribution freshness, and smoke-tests an installed package.
 
 Run `bun run import:reference /path/to/reference-checkout` to reproduce the import from the pinned revision. Supply a full commit SHA as a second argument to update the source revision, then review the changed definitions and regenerate the exports.
 
