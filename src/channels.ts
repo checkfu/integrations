@@ -1,5 +1,5 @@
-import { channels } from "./generated/channels.ts"
-import { decodeHex, isFreshTimestamp, signedBytes } from "./signatures.ts"
+import { channels } from "./generated/channels.js"
+import { decodeHex, isFreshTimestamp, signedBytes } from "./signatures.js"
 
 export { channels }
 

@@ -11,20 +11,21 @@
     "url": "https://github.com/checkfu/integrations.git"
   },
   "engines": {
-    "bun": ">=1.4.0"
+    "node": ">=22"
   },
   "files": [
     "catalog",
-    "src"
+    "dist"
   ],
   "exports": {
-    "./channels": "./src/channels.ts",
-    "./connectors": "./src/connectors.ts",
-    "./providers": "./src/providers.ts",
-    "./triggers": "./src/triggers.ts",
-    "./webhooks": "./src/webhooks.ts"
+    "./channels": { "types": "./dist/channels.d.ts", "default": "./dist/channels.js" },
+    "./connectors": { "types": "./dist/connectors.d.ts", "default": "./dist/connectors.js" },
+    "./providers": { "types": "./dist/providers.d.ts", "default": "./dist/providers.js" },
+    "./triggers": { "types": "./dist/triggers.d.ts", "default": "./dist/triggers.js" },
+    "./webhooks": { "types": "./dist/webhooks.d.ts", "default": "./dist/webhooks.js" }
   },
   "scripts": {
+    "build": "bun scripts/build.mjs",
     "generate": "bun scripts/generate.mjs",
     "generate:check": "bun scripts/generate.mjs --check",
     "typecheck": "tsc",

@@ -1,5 +1,5 @@
-import { webhooks } from "./generated/webhooks.ts"
-import { decodeHex, encodeHex } from "./signatures.ts"
+import { webhooks } from "./generated/webhooks.js"
+import { decodeHex, encodeHex } from "./signatures.js"
 
 export { webhooks }
 

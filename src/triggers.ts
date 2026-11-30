@@ -1,5 +1,5 @@
-import { triggers } from "./generated/triggers.ts"
-import { decodeBase64, isFreshTimestamp, signedBytes } from "./signatures.ts"
+import { triggers } from "./generated/triggers.js"
+import { decodeBase64, isFreshTimestamp, signedBytes } from "./signatures.js"
 
 export { triggers }
 

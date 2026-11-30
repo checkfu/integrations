@@ -1,5 +1,5 @@
 // Generated from catalog/services/ by bun run generate.
-import type { ConnectorDefinition } from "../connectors.ts"
+import type { ConnectorDefinition } from "../connectors.js"
 
 export const connectors = {
   "github": {
