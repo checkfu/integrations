@@ -73,6 +73,8 @@ Run `bun run import:reference /path/to/reference-checkout` to reproduce the impo
 
 Reference settings describe per-connection values such as a region, tenant host, or account identifier. Related caveats describe limits in the reference definition. Hosts supply the values and implement the corresponding setup.
 
+Generation and import check credential fields, HTTPS endpoint templates, and event verifier definitions. An invalid definition reports the field that needs attention. These checks establish structure. Vendor compatibility and credential permissions require separate verification.
+
 For a new entry or route, include the vendor documentation for its endpoint and authentication in the pull request. Tests use no service accounts or API keys.
 
 The integration order is providers, connectors for agent tools, triggers for incoming events, and channels for conversations.

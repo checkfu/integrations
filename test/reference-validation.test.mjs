@@ -1,0 +1,149 @@
+import assert from "node:assert/strict"
+import { readdirSync, readFileSync } from "node:fs"
+import { test } from "node:test"
+import { readDefinition, validateReference } from "../scripts/catalog-yaml.mjs"
+import { projectReference } from "../scripts/reference-import.mjs"
+import { inputRecord, provider, service } from "./fixtures/reference-import/fixture.mjs"
+
+const catalogUrl = new URL("../catalog/", import.meta.url)
+const catalog = ["providers", "services", "triggers"].flatMap(folder => {
+  const directory = new URL(`${folder}/`, catalogUrl)
+  return readdirSync(directory).filter(file => file.endsWith(".yaml")).map(file => ({
+    folder,
+    file,
+    ...readDefinition(file, readFileSync(new URL(file, directory), "utf8")),
+  }))
+})
+
+test("all reference YAML satisfies the generator's structural checks", () => {
+  for (const { folder, file, reference } of catalog) {
+    assert.doesNotThrow(() => validateReference(reference, folder, file), `${folder}/${file}`)
+  }
+})
+
+function referenceFixture() {
+  const input = service("example")
+  Object.assign(input.credentials, {
+    oauth: { type: "oauth", label: "OAuth", authorization_url: "https://auth.example.com/start", token_url: "https://auth.example.com/token" },
+    dynamic: { type: "oauth_discovered", label: "Discovery", discover: "https://example.com/mcp" },
+    client: { type: "client_credentials", label: "Service account", token_url: "https://auth.example.com/token" },
+  })
+  input.surfaces.api = { base_url: "https://example.com", accepts: [{ credential: "oauth", send: { header: "Authorization", value: "Bearer {token}" } }] }
+  input.surfaces.events = { verify: { type: "hmac_sha256", encoding: "hex", signed_content: "{body}",
+    header: "x-signature", header_format: "{signature}", timestamp: { unit: "ms", tolerance_seconds: "host" } } }
+  const record = inputRecord(input)
+  return projectReference(input, record)
+}
+
+const wrongFields = [
+  ["credentials.oauth.label", ""],
+  ["credentials.oauth.authorization_url", undefined],
+  ["credentials.oauth.token_url", undefined],
+  ["credentials.oauth.scopes", "read"],
+  ["credentials.dynamic.discover", undefined],
+  ["credentials.client.token_url", "http://example.com"],
+  ["credentials.client.scopes", [42]],
+  ["credentials.secret.fields", []],
+  ["credentials.secret.fields.0", "token"],
+  ["credentials.secret.fields.0.id", ""],
+  ["credentials.secret.fields.0.label", ""],
+  ["credentials.secret.fields.0.secret", "yes"],
+  ["credentials.secret.fields.1", { id: "token", label: "Duplicate" }],
+  ["surfaces.mcp.url", "https://"],
+  ["surfaces.mcp.url", "https://{tenant/mcp"],
+  ["surfaces.mcp.url", "https://{invalid placeholder}/mcp"],
+  ["surfaces.api.base_url", "http://example.com"],
+  ["surfaces.api.accepts", { credential: "oauth" }],
+  ["surfaces.api.accepts.0", "oauth"],
+  ["surfaces.api.accepts.0.credential", "unknown"],
+  ["surfaces.api.accepts.0.send.header", ""],
+  ["surfaces.api.accepts.0.send.value", 42],
+  ["surfaces.events.verify", undefined],
+  ["surfaces.events.verify", {}],
+  ["surfaces.events.verify.type", "unknown"],
+  ["surfaces.events.verify.encoding", ""],
+  ["surfaces.events.verify.signed_content", false],
+  ["surfaces.events.verify.header_format", undefined],
+  ["surfaces.events.verify.timestamp.unit", "minutes"],
+  ["surfaces.events.verify.timestamp.tolerance_seconds", -1],
+  ["surfaces.events.verify.timestamp.tolerance_seconds", Infinity],
+  ["surfaces.events.verify.timestamp.value", {}],
+]
+
+test("required credential, endpoint, and verifier fields identify their path on failure", async t => {
+  const valid = referenceFixture()
+  validateReference(valid, "services", "example.yaml")
+  for (const [path, replacement] of wrongFields) {
+    await t.test(`invalid ${path} ${String(replacement)}`, () => {
+      const malformed = structuredClone(valid)
+      const segments = path.split(".")
+      const key = segments.pop()
+      const parent = segments.reduce((value, segment) => value[segment], malformed)
+      if (replacement === undefined) delete parent[key]
+      else parent[key] = replacement
+      assert.throws(() => validateReference(malformed, "services", "example.yaml"), error => {
+        const expectedPath = `reference.${path}`
+        assert.ok(error.message.includes(expectedPath), error.message)
+        return true
+      })
+    })
+  }
+})
+
+test("provider protocol bases are URLs and preserve valid address placeholders", () => {
+  const input = provider("model")
+  const record = inputRecord(input, "a".repeat(40), "providers")
+  const reference = projectReference(input, record)
+  validateReference(reference, record.folder, record.file)
+  reference.speaks[0].base_url = "https://example.com/{account_id}}/v1"
+  assert.throws(() => validateReference(reference, record.folder, record.file), /reference\.speaks\.0\.base_url/u)
+})
+
+test("preserves source variants for compound signatures, body tokens, and token claims", () => {
+  for (const [id, type] of [
+    ["mailgun", "hmac_sha256"], ["persona", "hmac_sha256"], ["zoho-crm", "token"],
+    ["render", "standard_webhooks"], ["gmail", "jwt"], ["netlify", "jws"], ["discord", "ed25519"],
+  ]) {
+    const { reference, folder, file } = catalog.find(entry => entry.id === id)
+    assert.equal(reference.surfaces.events.verify.type, type)
+    validateReference(reference, folder, file)
+  }
+  const teams = catalog.find(entry => entry.id === "microsoft-teams")
+  assert.equal(teams.reference.surfaces.channel.base, "{body.serviceUrl}")
+  validateReference(teams.reference, teams.folder, teams.file)
+})
+
+test("verification variants require their own fields", async t => {
+  for (const [id, path, value] of [
+    ["mailgun", "body_field", undefined],
+    ["zoho-crm", "body_field", ""],
+    ["render", "tolerance_seconds", "unknown"],
+    ["gmail", "keys", ""],
+    ["gmail", "claims", []],
+    ["netlify", "algorithm", ""],
+    ["netlify", "issuer", undefined],
+  ]) {
+    await t.test(`${id} ${path}`, () => {
+      const { reference, folder, file } = catalog.find(entry => entry.id === id)
+      const malformed = structuredClone(reference)
+      malformed.surfaces.events.verify[path] = value
+      assert.throws(() => validateReference(malformed, folder, file), error =>
+        error.message.includes(`reference.surfaces.events.verify.${path}`))
+    })
+  }
+})
+
+test("preserves the upstream Basic and path credential send forms", () => {
+  for (const [id, variant, malformed] of [
+    ["mailgun", "basic", { username: "example", password: false }],
+    ["telegram", "path", "/multiple/segments/{token}"],
+  ]) {
+    const { reference, folder, file } = catalog.find(entry => entry.id === id)
+    const entry = structuredClone(reference)
+    const send = entry.surfaces.api.accepts.find(acceptance => acceptance.send?.[variant] !== undefined).send
+    validateReference(entry, folder, file)
+    send[variant] = malformed
+    assert.throws(() => validateReference(entry, folder, file), error =>
+      error.message.includes(`send.${variant}`))
+  }
+})
