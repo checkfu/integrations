@@ -25,7 +25,7 @@ jobs:
       - run: npm test
       - name: Install and load the packed package
         run: |
-          artifact="$(npm pack --pack-destination "$RUNNER_TEMP")"
+          artifact="$(npm pack --silent --pack-destination "$RUNNER_TEMP")"
           cd "$(mktemp -d)"
           npm install --ignore-scripts "$RUNNER_TEMP/$artifact"
           node --input-type=module -e 'import { providers } from "@checkfu/integrations/providers"; if (!providers.openai) process.exit(1)'
