@@ -22,12 +22,8 @@ jobs:
         with:
           node-version: 22
       - run: bun install --frozen-lockfile
-      - run: bun run generate:check
-      - run: bun run build
+      - run: bun run verify
       - run: test -z "$(git status --porcelain --untracked-files=all -- dist)"
-      - run: bun run typecheck
-      - run: bun run test
-      - run: node --test test/*.test.mjs
       - name: Load the installed package
         run: |
           artifact="$(bun pm pack --quiet --destination "$RUNNER_TEMP")"
