@@ -1,9 +1,0 @@
-{
-  "outcome": "propose-production-plan",
-  "reason": "A host picker can label definition and helper coverage without repeating the mapping between discovery capabilities and runtime exports.",
-  "openQuestions": [
-    "Should runtime membership be generated in a separate lightweight export?",
-    "How should a future channel advertise helper names for its own protocol?",
-    "Should hosts request a single descriptor by ID to limit bundle costs?"
-  ]
-}
