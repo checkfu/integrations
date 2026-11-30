@@ -6,7 +6,7 @@ export async function verifyWebhookDelivery(body, headers, secret, nowMs = Date.
     const id = headers.get("webhook-id");
     const timestamp = headers.get("webhook-timestamp");
     const signatures = headers.get("webhook-signature");
-    if (id === null || !/^[A-Za-z0-9_-]{1,128}$/u.test(id) ||
+    if (id === null || id === "" || id.includes(".") ||
         timestamp === null || !isFreshTimestamp(timestamp, triggers.webhook.toleranceSeconds, nowMs) ||
         signatures === null || signatures.length > 1024 ||
         !secret.startsWith("whsec_")) {
