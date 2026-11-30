@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm test
+      - name: Install and load the packed package
+        run: |
+          artifact="$(npm pack --pack-destination "$RUNNER_TEMP")"
+          cd "$(mktemp -d)"
+          npm install --ignore-scripts "$RUNNER_TEMP/$artifact"
+          node --input-type=module -e 'import { providers } from "@checkfu/integrations/providers"; if (!providers.openai) process.exit(1)'
