@@ -18,6 +18,7 @@
     "dist"
   ],
   "exports": {
+    "./catalog": { "types": "./dist/catalog.d.ts", "default": "./dist/catalog.js" },
     "./channels": { "types": "./dist/channels.d.ts", "default": "./dist/channels.js" },
     "./connectors": { "types": "./dist/connectors.d.ts", "default": "./dist/connectors.js" },
     "./providers": { "types": "./dist/providers.d.ts", "default": "./dist/providers.js" },
@@ -26,6 +27,7 @@
   },
   "scripts": {
     "build": "bun scripts/build.mjs",
+    "import:reference": "bun scripts/import-reference.mjs",
     "generate": "bun scripts/generate.mjs",
     "generate:check": "bun scripts/generate.mjs --check",
     "typecheck": "tsc",

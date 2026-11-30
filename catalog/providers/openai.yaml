@@ -5,3 +5,41 @@ endpoints:
   openai-responses: https://api.openai.com/v1
 auth:
   kind: bearer
+reference:
+  revision: 0621be370cd4d86c32c310390df03f5a64b1a105
+  path: catalog/providers/openai.yaml
+  domain: openai.com
+  kind: direct
+  speaks:
+    - format: openai-responses
+      base_url: https://api.openai.com/v1
+      send:
+        header: Authorization
+        value: Bearer {key}
+    - format: openai-completions
+      base_url: https://api.openai.com/v1
+      send:
+        header: Authorization
+        value: Bearer {key}
+  models:
+    request: GET https://api.openai.com/v1/models
+    send:
+      header: Authorization
+      value: Bearer {key}
+    id: "{id}"
+  credentials:
+    api_key:
+      type: secret
+      label: OpenAI API key
+      permissions: Everything the key's project allows. Usage is billed to that project.
+      fields:
+        - id: key
+          label: API key
+          secret: true
+          help: Create one on the API keys page of the OpenAI platform.
+  sources:
+    speaks:
+      read: 2026-11-29
+      from:
+        - https://platform.openai.com/docs/api-reference/authentication
+        - https://raw.githubusercontent.com/openai/openai-openapi/refs/heads/manual_spec/openapi.yaml

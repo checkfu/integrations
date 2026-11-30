@@ -12,6 +12,23 @@ bun add github:checkfu/integrations
 
 Append `#` and a full commit SHA to pin the same catalog across installs.
 
+## Browse the catalog
+
+`@checkfu/integrations/catalog` exports the complete directory and indexes for providers, connectors, triggers, and channels.
+
+```ts
+import { catalog, catalogByKind } from "@checkfu/integrations/catalog"
+
+const linear = catalog.find(entry => entry.id === "linear")
+const channels = catalogByKind.channel
+```
+
+One service can appear in several indexes. Each entry lists the capabilities described in its YAML. The package includes the YAML under `catalog/`, with endpoint, authentication, and source information where available. The discovery entries describe vendor capabilities. The runtime exports below contain the definitions and protocol helpers implemented by this package.
+
+The directory includes 109 checked service definitions and 12 model provider definitions from the [pinned reference catalog](https://github.com/andyrewlee/integrations/tree/0621be370cd4d86c32c310390df03f5a64b1a105/catalog), plus the built-in signed webhook and schedule entries. The imported definitions come from Andrew Lee and the reference repository contributors under [Apache 2.0](https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/LICENSE). The import retains capability and credential metadata, source URLs and dates, and a link to the original YAML. CI validates the definitions and generated indexes. The tests exercise the runtime adapters with fixtures.
+
+## Providers
+
 ```ts
 import { providers } from "@checkfu/integrations/providers"
 
@@ -51,7 +68,9 @@ bun run typecheck
 bun run test
 ```
 
-Edit one YAML file per service or provider. Start with [Linear](catalog/services/linear.yaml) for an MCP connector or follow an existing file in [catalog/providers](catalog/providers). Keep the filename and `id` in sync. After editing, run `bun run generate` and `bun run build`, then commit the YAML and generated files together so anyone can install directly from Git. CI checks reproducible output and runs the same protocol tests under Bun and Node.js.
+Edit one YAML file per service or provider. Start with [Linear](catalog/services/linear.yaml) for an MCP connector or follow an existing file in [catalog/providers](catalog/providers). Keep the filename and `id` in sync. Runtime fields live alongside the imported `reference` metadata. After editing, run `bun run generate` and `bun run build`, then commit the YAML and generated files together so anyone can install directly from Git. CI checks reproducible output and runs the same protocol tests under Bun and Node.js.
+
+Run `bun run import:reference /path/to/reference-checkout` to reproduce the import from the pinned revision. Supply a full commit SHA as a second argument to update the source revision, then review the changed definitions and regenerate the exports.
 
 For a new entry or route, include the vendor documentation for its endpoint and authentication in the pull request. Tests use no service accounts or API keys.
 

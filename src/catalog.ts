@@ -1,0 +1,31 @@
+import { catalog } from "./generated/catalog.js"
+
+export { catalog }
+
+export type CatalogKind = "provider" | "connector" | "trigger" | "channel"
+
+export type CatalogCapability =
+  | { readonly kind: "provider"; readonly surface: "inference" }
+  | { readonly kind: "connector"; readonly surface: "api" | "mcp" | "cli" }
+  | { readonly kind: "trigger"; readonly surface: "webhook" | "schedule" }
+  | { readonly kind: "channel"; readonly surface: "channel" }
+
+export interface CatalogEntry {
+  readonly id: string
+  readonly name: string
+  readonly domain?: string
+  readonly categories?: readonly string[]
+  readonly source?: string
+  readonly capabilities: readonly CatalogCapability[]
+}
+
+export const catalogByKind: Readonly<Record<CatalogKind, readonly CatalogEntry[]>> = {
+  provider: entriesFor("provider"),
+  connector: entriesFor("connector"),
+  trigger: entriesFor("trigger"),
+  channel: entriesFor("channel"),
+}
+
+function entriesFor(kind: CatalogKind): readonly CatalogEntry[] {
+  return catalog.filter(entry => entry.capabilities.some(capability => capability.kind === kind))
+}

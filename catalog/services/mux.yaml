@@ -1,0 +1,153 @@
+format: 1
+id: mux
+name: Mux
+reference:
+  revision: 0621be370cd4d86c32c310390df03f5a64b1a105
+  path: catalog/checked/mux.yaml
+  domain: mux.com
+  categories:
+    - video
+  surfaces:
+    api:
+      type: actions
+      base_url: https://api.mux.com
+      accepts:
+        - credential: access_token
+          send:
+            basic:
+              username: "{token_id}"
+              password: "{token_secret}"
+      check:
+        request: GET /system/v1/whoami
+        account: "{data.organization_name}"
+      actions:
+        - name: whoami
+          request: GET /system/v1/whoami
+          summary: Retrieve information about the current access token, including its organization and
+            environment.
+        - name: list_webhooks
+          request: GET /system/v1/webhooks
+          summary: List the webhooks of the environment.
+        - name: create_webhook
+          request: POST /system/v1/webhooks
+          summary: Create a webhook with an address. Needs System write permission; the signing_secret is
+            returned only in this answer.
+          input:
+            address:
+              type: string
+              required: true
+              description: The URL where Mux should send webhook notifications. Must be unique among the
+                environment's webhooks.
+        - name: get_webhook
+          request: GET /system/v1/webhooks/{WEBHOOK_ID}
+          summary: Retrieve a webhook.
+        - name: update_webhook
+          request: PATCH /system/v1/webhooks/{WEBHOOK_ID}
+          summary: Update a webhook.
+          input:
+            address:
+              type: string
+              description: The URL where Mux should send webhook notifications. Must be unique among the
+                environment's webhooks.
+            enabled:
+              type: boolean
+              description: Whether Mux attempts to deliver notifications to this webhook.
+        - name: delete_webhook
+          request: DELETE /system/v1/webhooks/{WEBHOOK_ID}
+          summary: Delete a webhook.
+          input: {}
+    events:
+      accepts:
+        - credential: signing_secret
+      requires: A Mux environment; webhooks are scoped per environment, so one set up in an environment
+        fires only for it.
+      setup:
+        - In the Mux Dashboard, open Settings, Webhooks (dashboard.mux.com/settings/webhooks), in
+          the environment whose events you want.
+        - "Enter this as the webhook URL: {events_url}"
+        - Copy the webhook's signing secret into the box below.
+      verify:
+        type: hmac_sha256
+        encoding: hex
+        header: Mux-Signature
+        header_format: t={timestamp},v1={signature}
+        signed_content: "{timestamp}.{body}"
+        timestamp:
+          unit: s
+          tolerance_seconds: host
+      event_type: "{body.type}"
+      event_id: "{body.id}"
+      occurred_at:
+        value: "{body.created_at}"
+        unit: iso
+      subscribe:
+        credential: access_token
+        request: POST /system/v1/webhooks
+        body:
+          address: "{events_url}"
+        secret:
+          from_response: "{data.signing_secret}"
+        id: "{data.id}"
+        unsubscribe: DELETE /system/v1/webhooks/{subscription_id}
+  credentials:
+    access_token:
+      type: secret
+      label: Mux access token
+      permissions: Whatever permissions were chosen for the token when it was created, within one
+        environment (Video, Data, System, and read or write on each). Webhooks need System
+        permissions.
+      two_secrets:
+        fields:
+          - token_id
+          - token_secret
+        reason: Mux authenticates API requests with HTTP Basic, the access token ID as the username and the
+          access token secret key as the password.
+        join: basic_pair
+      fields:
+        - id: token_id
+          label: Access token ID
+          secret: true
+          help: Created under Settings, API Access Tokens in the Mux Dashboard, for the environment you want.
+            The secret key is shown only when the token is created.
+        - id: token_secret
+          label: Access token secret key
+          secret: true
+          help: Shown once when the access token is created. Creating or deleting a webhook through the API
+            needs a token with System write permission.
+    signing_secret:
+      type: secret
+      label: Webhook signing secret
+      permissions: Proves an event came from Mux. Grants no access to Mux.
+      fields:
+        - id: secret
+          label: Signing secret
+          secret: true
+          help: Shown on the webhook's page in the Mux Dashboard webhook settings. A webhook created through
+            the API returns it once, in the create response. Each webhook has its own.
+  sources:
+    brand:
+      read: 2026-11-29
+      from:
+        - https://www.mux.com
+        - https://www.mux.com/llms.txt
+        - https://www.mux.com/terms
+    credentials:
+      read: 2026-11-29
+      from:
+        - https://www.mux.com/docs/core/make-api-requests
+        - https://www.mux.com/docs/core/verify-webhook-signatures
+        - https://www.mux.com/docs/core/manage-webhooks
+    api:
+      read: 2026-11-29
+      from:
+        - https://www.mux.com/docs/core/make-api-requests
+        - https://www.mux.com/docs/api-reference/system.txt
+        - https://www.mux.com/docs/api-reference/system/webhooks/create-webhook
+        - https://www.mux.com/docs/api-reference/system/utilities/get-whoami
+    events:
+      read: 2026-11-29
+      from:
+        - https://www.mux.com/docs/core/verify-webhook-signatures
+        - https://www.mux.com/docs/core/listen-for-webhooks.md
+        - https://www.mux.com/docs/core/manage-webhooks
+        - https://www.mux.com/docs/webhook-reference

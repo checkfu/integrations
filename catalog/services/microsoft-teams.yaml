@@ -1,0 +1,169 @@
+format: 1
+id: microsoft-teams
+name: Microsoft Teams
+reference:
+  revision: 0621be370cd4d86c32c310390df03f5a64b1a105
+  path: catalog/checked/microsoft-teams.yaml
+  domain: microsoft.com
+  categories:
+    - messaging
+  surfaces:
+    api:
+      type: actions
+      base_url: https://smba.trafficmanager.net
+      accepts:
+        - credential: bot
+      actions:
+        - name: send_to_conversation
+          request: POST /teams/v3/conversations/{conversationId}/activities
+          summary: 'Sends an activity (message) to the specified conversation; it is appended to the end of
+            the conversation. The body is an Activity, such as {"type": "message", "text": "..."}.'
+          input:
+            type:
+              type: string
+              required: true
+              description: The activity's type; message for a message.
+            text:
+              type: string
+              description: The text of the message.
+      refused:
+        - status: 401
+    events:
+      by_hand: true
+      accepts:
+        - credential: app_id
+      requires: An Azure Bot resource with the Microsoft Teams channel, whose messaging endpoint Teams can
+        reach over HTTPS, and a Teams app whose manifest names the bot's App ID.
+      setup:
+        - Copy the bot's Microsoft App ID into the box below and connect.
+        - "In Azure, enter this address as the web address where your bot is hosted: {events_url}"
+        - "On the Azure Bot resource blade, open Channels and select Microsoft Teams: agree to the
+          terms of service, select the cloud environment on the Messaging tab, and select Apply."
+        - Add the bot to Teams as part of a Teams app whose manifest lists its App ID as botId, with
+          the scopes personal, team and groupChat.
+      verify:
+        type: jwt
+        header: Authorization
+        keys: https://login.botframework.com/v1/.well-known/keys
+        algorithm: RS256
+        issuer: https://api.botframework.com
+        skew_seconds: 300
+        keys_max_age_seconds: 86400
+        claims:
+          serviceurl: "{body.serviceUrl}"
+        endorsement: "{body.channelId}"
+      event_type: "{body.type}"
+      event_id: "{body.id}"
+      occurred_at:
+        value: "{body.timestamp}"
+        unit: iso
+      types:
+        - type: message
+          summary: A person sent the bot a message, in a personal chat, a group chat or a channel.
+    channel:
+      route: "{body.channelData.tenant.id}"
+      base: "{body.serviceUrl}"
+      messages:
+        - event: message
+          when:
+            "{body.conversation.conversationType}": personal
+          kind: direct
+          space: "{body.conversation.id}"
+          id: "{body.id}"
+          sender: "{body.from.id}"
+          text: "{body.text}"
+        - event: message
+          when:
+            "{body.conversation.conversationType}": groupChat
+          kind: shared
+          space: "{body.conversation.id}"
+          id: "{body.id}"
+          sender: "{body.from.id}"
+          text: "{body.text}"
+        - event: message
+          when:
+            "{body.conversation.conversationType}": channel
+          kind: shared
+          space: "{body.conversation.id}"
+          id: "{body.id}"
+          sender: "{body.from.id}"
+          text: "{body.text}"
+      reply:
+        credential: bot
+        request: POST /v3/conversations/{address.space}/activities
+        body:
+          type: message
+          text: "{text}"
+        error: "{body.error.message}"
+  credentials:
+    bot:
+      type: client_credentials
+      label: Bot's App ID and password
+      permissions: "Acts as the bot itself, with no person signing in: it can send messages into the Teams
+        conversations the bot is part of, through the Bot Connector service. It cannot read anything
+        the bot was not sent."
+      token_url: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token
+      scopes:
+        - https://api.botframework.com/.default
+      client:
+        setup:
+          - "In the Azure portal, create an Azure Bot resource: Create a resource, search for bot,
+            choose the Azure Bot card, then Create. Under Microsoft App ID, manage the bot's
+            identity as a single-tenant app."
+          - Open the bot's Configuration blade, choose Manage next to Microsoft App ID, then
+            Certificates + secrets, and create a new client secret. Record its value at once.
+          - Enter the Microsoft App ID as the client ID and the secret's value as the client secret
+            below, and the bot's tenant ID as the App tenant ID.
+    app_id:
+      type: secret
+      label: Microsoft App ID
+      permissions: "Says which bot a request from the Bot Connector is meant for: a token addressed to
+        another bot is refused. Grants no access to Teams."
+      fields:
+        - id: app_id
+          label: Microsoft App ID
+          pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+          placeholder: 00000000-0000-0000-0000-000000000000
+          help: The same Microsoft App ID as above, which you can copy from the Azure Bot's Configuration
+            blade.
+  sources:
+    brand:
+      read: 2026-11-29
+      from:
+        - https://www.microsoft.com/en-us/microsoft-teams/group-chat-software
+        - https://learn.microsoft.com/en-us/microsoftteams/platform/
+        - https://learn.microsoft.com/en-us/microsoftteams/platform/developer-announcements
+        - https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks
+    settings:
+      read: 2026-11-29
+      from:
+        - https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-authentication
+        - https://learn.microsoft.com/en-us/azure/bot-service/bot-service-quickstart-registration
+    credentials:
+      read: 2026-11-29
+      from:
+        - https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-authentication
+        - https://learn.microsoft.com/en-us/azure/bot-service/bot-service-quickstart-registration
+        - https://learn.microsoft.com/en-us/microsoft-365/extensibility/schema/root-bots?view=m365-app-1.31
+    api:
+      read: 2026-11-29
+      from:
+        - https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-api-reference
+        - https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-send-and-receive-messages
+        - https://learn.microsoft.com/en-us/microsoftteams/platform/bots/build-conversational-capability
+    events:
+      read: 2026-11-29
+      from:
+        - https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-authentication
+        - https://login.botframework.com/v1/.well-known/openidconfiguration
+        - https://raw.githubusercontent.com/microsoft/botframework-sdk/main/specs/botframework-activity/botframework-activity.md
+        - https://learn.microsoft.com/en-us/azure/bot-service/bot-service-quickstart-registration
+        - https://learn.microsoft.com/en-us/azure/bot-service/channel-connect-teams
+        - https://raw.githubusercontent.com/microsoft/botbuilder-js/main/libraries/botframework-connector/src/auth/authenticationConstants.ts
+    channel:
+      read: 2026-11-29
+      from:
+        - https://learn.microsoft.com/en-us/microsoftteams/platform/bots/build-conversational-capability
+        - https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/channel-and-group-conversations
+        - https://learn.microsoft.com/en-us/previous-versions/microsoftteams/platform/resources/bot-v3/bot-conversations/bots-conv-channel
+        - https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-send-and-receive-messages
