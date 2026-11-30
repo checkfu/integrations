@@ -90,6 +90,17 @@ reference:
           summary: DM read event with user and target.
         - type: tweet_delete_events
           summary: Notice of deleted Posts for compliance.
+  gaps:
+    - surface: events
+      needs: events.handshake_computed_response
+      detail: X sends a GET with a crc_token and expects response_token, the base64 HMAC-SHA256 of it
+        under the client secret, prefixed with sha256=. A handshake cannot compute one, so X never
+        validates the address.
+    - surface: events
+      needs: events.subscribe_several_ways
+      detail: A webhook is registered with POST /2/webhooks, but users are then subscribed through a
+        separate Account Activity request that needs OAuth 1.0a tokens, and the delete request was
+        not read, so no subscribe is written.
   credentials:
     mcp_sign_in:
       type: oauth_discovered

@@ -247,6 +247,22 @@ reference:
           summary: A workspace upload request is completed.
         - type: workspace-upload-request-sent
           summary: A workspace upload request is sent.
+  settings:
+    - id: environment
+      label: Environment
+      choices:
+        - value: production
+          label: Production
+          hosts:
+            account: account.docusign.com
+            mcp: mcp.docusign.com
+            api: www.docusign.net
+        - value: demo
+          label: Demo
+          hosts:
+            account: account-d.docusign.com
+            mcp: mcp-d.docusign.com
+            api: demo.docusign.net
   credentials:
     oauth_app:
       type: oauth

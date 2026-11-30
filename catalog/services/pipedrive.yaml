@@ -24,6 +24,13 @@ reference:
         - credential: app
       check:
         request: GET /api/v1/users/me
+  settings:
+    - id: company
+      label: Pipedrive company domain
+      placeholder: mycompany
+      help: The first part of your Pipedrive address. If the address is https://mycompany.pipedrive.com,
+        enter mycompany.
+      pattern: ^[A-Za-z0-9-]+$
   credentials:
     mcp_login:
       type: oauth_discovered

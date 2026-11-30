@@ -95,6 +95,19 @@ reference:
           type: message
           text: "{text}"
         error: "{body.error.message}"
+  settings:
+    - id: tenant
+      label: App tenant ID
+      pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+      placeholder: 00000000-0000-0000-0000-000000000000
+      help: The bot's App Tenant ID, which you can copy from the Azure Bot's Configuration blade.
+  gaps:
+    - surface: api
+      needs: settings.dotted_path_value
+      detail: A multi-tenant bot asks for its token at login.microsoftonline.com/botframework.com, and a
+        setting cannot hold a value with dots, so only single-tenant bots are described. A bot whose
+        identity is a user-assigned managed identity gets its token from its host's MSI endpoint
+        instead, which is not described.
   credentials:
     bot:
       type: client_credentials

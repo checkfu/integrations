@@ -300,6 +300,31 @@ reference:
           summary: Contacts converting from Visitors to Users
         - type: data_connector.execution.completed
           summary: Data Connector action execution completed
+  settings:
+    - id: region
+      label: Region
+      choices:
+        - value: us
+          label: US
+          hosts:
+            mcp: mcp.intercom.com
+            api: api.intercom.io
+            app: app.intercom.com
+        - value: eu
+          label: EU
+          hosts:
+            mcp: mcp.eu.intercom.com
+            api: api.eu.intercom.io
+            app: app.eu.intercom.com
+        - value: au
+          label: Australia
+          surfaces:
+            - api
+            - events
+          hosts:
+            api: api.au.intercom.io
+            app: app.au.intercom.com
+      default: us
   credentials:
     sign_in:
       type: oauth_discovered

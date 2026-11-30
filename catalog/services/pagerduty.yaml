@@ -126,6 +126,17 @@ reference:
           summary: Sent when a service is deleted.
         - type: service.updated
           summary: Sent when a service is updated.
+  settings:
+    - id: host
+      label: PagerDuty service region
+      placeholder: pagerduty.com
+      help: Enter pagerduty.com if your PagerDuty account is in the US service region, or eu.pagerduty.com
+        if it is in the EU service region. EU-based accounts have eu in their web address, such as
+        your-subdomain.eu.pagerduty.com.
+      host:
+        suffixes:
+          - pagerduty.com
+          - eu.pagerduty.com
   credentials:
     sign_in:
       type: oauth_discovered

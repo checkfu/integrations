@@ -29,6 +29,13 @@ reference:
               password: "{token}"
       check:
         request: GET /wiki/rest/api/space
+  settings:
+    - id: site
+      label: Confluence site
+      placeholder: your-domain
+      help: The first part of your Confluence address. If the address is
+        https://your-domain.atlassian.net, enter your-domain.
+      pattern: ^[A-Za-z0-9-]+$
   credentials:
     mcp_sign_in:
       type: oauth_discovered

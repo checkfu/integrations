@@ -751,6 +751,13 @@ reference:
         - type: variants/out_of_stock
           summary: Occurs whenever a variant becomes out of stock. Online channels receive this webhook only
             when the variant becomes out of stock online. Requires the read_products scope.
+  settings:
+    - id: shop
+      label: Store subdomain
+      placeholder: your-development-store
+      help: The first part of your store's myshopify.com address. If the address is
+        your-development-store.myshopify.com, enter your-development-store.
+      pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
   credentials:
     access_token:
       type: secret

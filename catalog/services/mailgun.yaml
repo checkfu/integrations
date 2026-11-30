@@ -64,6 +64,22 @@ reference:
             in the Mailgun control panel.
         - type: complained
           summary: The email recipient clicked on the spam complaint button within their email client.
+  settings:
+    - id: region
+      label: Mailgun region
+      choices:
+        - value: us
+          label: US
+          hosts:
+            api: api.mailgun.net
+        - value: eu
+          label: EU
+          hosts:
+            api: api.eu.mailgun.net
+        - value: au
+          label: AU (Contract only)
+          hosts:
+            api: api.au.mailgun.net
   credentials:
     signing_key:
       type: secret

@@ -166,6 +166,13 @@ reference:
           summary: Sent when an app's access to objects is blocked.
         - type: app_access_to_objects_in_container_blocked
           summary: Sent when an app's access to objects in a container is blocked.
+  settings:
+    - id: site
+      label: Jira site
+      placeholder: your-domain
+      help: The first part of your Jira address. If the address is https://your-domain.atlassian.net,
+        enter your-domain.
+      pattern: ^[A-Za-z0-9-]+$
   credentials:
     mcp_sign_in:
       type: oauth_discovered

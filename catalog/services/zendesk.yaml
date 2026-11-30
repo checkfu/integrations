@@ -361,6 +361,13 @@ reference:
         credential: app
         secret:
           from_response: "{signing_secret.secret}"
+  settings:
+    - id: subdomain
+      label: Zendesk subdomain
+      placeholder: mondocam
+      help: The first part of your Zendesk address. If the address is https://mondocam.zendesk.com, enter
+        mondocam. Use your Zendesk core subdomain, not a host-mapped one.
+      pattern: ^[A-Za-z0-9-]+$
   credentials:
     app:
       type: oauth

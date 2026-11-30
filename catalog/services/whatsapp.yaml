@@ -122,6 +122,13 @@ reference:
             body: "{text}"
         id: "{body.messages.0.id}"
         error: "{body.error.message}"
+  settings:
+    - id: phone_number_id
+      label: Phone number ID
+      pattern: ^[0-9]+$
+      placeholder: "106540352242922"
+      help: The business phone number's ID, shown in the Meta App Dashboard under WhatsApp, API Setup. It
+        is not the phone number itself.
   credentials:
     access_token:
       type: secret

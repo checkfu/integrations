@@ -20,6 +20,16 @@ reference:
       check:
         request: GET /api/v2/tenants/settings
         name: "{friendly_name}"
+  settings:
+    - id: tenant_domain
+      label: Auth0 tenant domain
+      placeholder: example-tenant.auth0.com
+      help: The domain of your tenant, such as example-tenant.auth0.com or, with a region,
+        example-tenant.au.auth0.com, or a custom domain of your tenant such as login.example.com.
+      host:
+        suffixes:
+          - auth0.com
+        owner_named: true
   credentials:
     management_token:
       type: secret

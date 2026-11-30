@@ -31,6 +31,13 @@ reference:
           request: GET /api/users/@me/
           summary: Get the authenticated user (Retrieve users with @me as the uuid); needs the user:read
             scope.
+  settings:
+    - id: region
+      label: PostHog Cloud region
+      placeholder: us
+      help: Enter us for US Cloud (us.posthog.com) or eu for EU Cloud (eu.posthog.com). Self-hosted
+        installations are not covered.
+      pattern: ^(us|eu)$
   credentials:
     api_key:
       type: secret

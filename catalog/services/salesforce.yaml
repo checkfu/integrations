@@ -12,6 +12,21 @@ reference:
       url: https://api.salesforce.com/platform/mcp/v1/d/{my_domain}/platform/sobject-all
       accepts:
         - credential: app
+  settings:
+    - id: my_domain
+      label: My Domain name
+      placeholder: mycompany
+      help: The first part of your org's My Domain address. If your org is at mycompany.my.salesforce.com,
+        enter mycompany. In Setup, search for My Domain to see it.
+      pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
+  gaps:
+    - surface: settings
+      needs: settings.path_choice
+      detail: Only the production address with a My Domain name is covered. In the MCP address, sandbox
+        orgs use /d/{mydomainname}--{sandboxname}/sandbox/, Developer Edition orgs
+        /d/{mydomainname}/develop/ and scratch orgs /d/{mydomainname}/scratch/, path parts that
+        differ by org type; a host setting cannot stand in a path, so a host setting does not close
+        this. The page also says sandboxes use different OAuth endpoints (test.salesforce.com).
   credentials:
     app:
       type: oauth

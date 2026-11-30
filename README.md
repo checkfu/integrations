@@ -71,6 +71,8 @@ Edit one YAML file per service or provider. Start with [Linear](catalog/services
 
 Run `bun run import:reference /path/to/reference-checkout` to reproduce the import from the pinned revision. Supply a full commit SHA as a second argument to update the source revision, then review the changed definitions and regenerate the exports.
 
+Reference settings describe per-connection values such as a region, tenant host, or account identifier. Related caveats describe limits in the reference definition. Hosts supply the values and implement the corresponding setup.
+
 For a new entry or route, include the vendor documentation for its endpoint and authentication in the pull request. Tests use no service accounts or API keys.
 
 The integration order is providers, connectors for agent tools, triggers for incoming events, and channels for conversations.

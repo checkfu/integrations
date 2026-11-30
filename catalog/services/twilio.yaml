@@ -68,6 +68,13 @@ reference:
           From: "{address.route}"
           Body: "{text}"
         id: "{body.sid}"
+  settings:
+    - id: account_sid
+      label: Account SID
+      pattern: ^AC[0-9a-fA-F]{32}$
+      placeholder: AC00000000000000000000000000000000
+      help: Your account's SID, on the Twilio Console dashboard. Replies are sent as messages of this
+        account.
   credentials:
     basic:
       type: secret

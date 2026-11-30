@@ -12,6 +12,10 @@ reference:
       send:
         header: Authorization
         value: Bearer {token}
+  settings:
+    - id: account_id
+      label: Cloudflare account ID
+      help: Shown on the Workers AI page of the Cloudflare dashboard.
   credentials:
     api_token:
       type: secret

@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process"
 import { readFile, writeFile } from "node:fs/promises"
 import { Document, parseDocument } from "yaml"
 import { readDefinition, validateReference } from "./catalog-yaml.mjs"
+import { projectReference } from "./reference-import.mjs"
 
 const checkout = process.argv[2]
 const revision = process.argv[3] ?? "0621be370cd4d86c32c310390df03f5a64b1a105"
@@ -25,20 +26,7 @@ for (const path of files) {
   if (!path.endsWith(".yaml") || file === undefined) continue
   const input = readDefinition(file, git("show", `${revision}:${path}`))
   const folder = sourceFolder === "checked" ? "services" : "providers"
-  const sources = Object.fromEntries(
-    Object.entries(input.sources).map(([key, { read, from }]) => [key, { read, from }]),
-  )
-  const publicDefinition = folder === "services"
-    ? { categories: input.categories, surfaces: input.surfaces }
-    : { kind: input.kind, speaks: input.speaks, models: input.models }
-  const reference = {
-    revision,
-    path,
-    domain: input.domain,
-    ...publicDefinition,
-    credentials: input.credentials,
-    sources,
-  }
+  const reference = projectReference(input, { revision, path, folder, file })
   validateReference(reference, folder, file)
 
   const target = new URL(`../catalog/${folder}/${file}`, import.meta.url)

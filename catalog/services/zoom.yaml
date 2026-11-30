@@ -49,6 +49,69 @@ reference:
         header_format: v0={signature}
         signed_content: v0:{header.x-zm-request-timestamp}:{body}
       event_type: "{body.event}"
+  settings:
+    - id: region
+      label: Region
+      choices:
+        - value: global
+          label: Global
+          hosts:
+            mcp: mcp.zoom.us
+            api: api.zoom.us
+        - value: au
+          label: Australia
+          hosts:
+            mcp: mcp-au.zoom.us
+            api: api-au.zoom.us
+        - value: ca
+          label: Canada
+          hosts:
+            mcp: mcp-ca.zoom.us
+            api: api-ca.zoom.us
+        - value: eu
+          label: European Union
+          hosts:
+            mcp: mcp-eu.zoom.us
+            api: api-eu.zoom.us
+        - value: in
+          label: India
+          hosts:
+            mcp: mcp-in.zoom.us
+            api: api-in.zoom.us
+        - value: sa
+          label: Saudi Arabia
+          hosts:
+            mcp: mcp-sa.zoom.us
+            api: api-sa.zoom.us
+        - value: sg
+          label: Singapore
+          hosts:
+            mcp: mcp-sg.zoom.us
+            api: api-sg.zoom.us
+        - value: us
+          label: United States
+          hosts:
+            mcp: mcp-us.zoom.us
+            api: api-us.zoom.us
+        - value: uk
+          label: UK
+          hosts:
+            api: api-uk.zoom.us
+          surfaces:
+            - api
+            - events
+  gaps:
+    - surface: events
+      needs: events.handshake_computed_response
+      detail: Zoom asks for endpoint.url_validation, answered with the plainToken and an encryptedToken
+        that is its HMAC-SHA-256 under the secret token. A handshake can echo a value but not
+        compute one, so the address cannot be validated by Zoom's own check.
+    - surface: events
+      needs: events.subscribe_secret_from_credential
+      detail: Zoom's POST /v2/marketplace/app/event_subscription returns only event_subscription_id;
+        events are signed with the app's own secret token, which already exists, so the subscription
+        cannot be written. It also needs an app token from the client_credentials grant (see the
+        sign-in gap), so webhooks are still created by hand.
   credentials:
     oauth_app:
       type: oauth

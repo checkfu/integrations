@@ -62,6 +62,24 @@ reference:
           summary: A group call, sent when a source forwards one to the Webhooks destination.
         - type: delete
           summary: A deletion request was created for an affected source that has webhooks enabled.
+  settings:
+    - id: region
+      label: Region
+      choices:
+        - value: us
+          label: US-based Workspaces
+          hosts:
+            api: api.segmentapis.com
+          surfaces:
+            - api
+            - events
+        - value: eu
+          label: EU-based Workspaces
+          hosts:
+            api: eu1.api.segmentapis.com
+          surfaces:
+            - api
+            - events
   credentials:
     api_token:
       type: secret

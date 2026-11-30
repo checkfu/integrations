@@ -86,6 +86,13 @@ reference:
       check:
         request: GET /api/v4/users/me
         account: "{username}"
+  settings:
+    - id: host
+      label: Mattermost host
+      placeholder: chat.example.com
+      help: The host name of your Mattermost server's Site URL, without https:// and without a path.
+      host:
+        owner_named: true
   credentials:
     personal_access_token:
       type: secret

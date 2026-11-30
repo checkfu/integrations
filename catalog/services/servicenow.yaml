@@ -78,6 +78,16 @@ reference:
                 - "true"
                 - "false"
                 - all
+  settings:
+    - id: host
+      label: Instance host
+      placeholder: myinstance.service-now.com
+      help: The host name of your ServiceNow instance, without https:// and without a path, such as
+        myinstance.service-now.com or the custom domain you set up for it.
+      host:
+        owner_named: true
+        suffixes:
+          - service-now.com
   credentials:
     oauth_app:
       type: oauth

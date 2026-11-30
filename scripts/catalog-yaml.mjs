@@ -21,6 +21,53 @@ export function readDefinition(file, source) {
 export const referenceSurfaces = ["api", "mcp", "cli", "events", "channel"]
 
 const credentialTypes = ["oauth", "oauth_discovered", "secret", "client_credentials"]
+const settingId = /^[a-z][a-z0-9_]*$/u
+const gapCapability = /^[a-z]+(?:\.[a-z0-9_]+)+$/u
+
+function validateSettingReferences(value, declared, path) {
+  if (typeof value === "string") {
+    for (const [, id] of value.matchAll(/\{settings\.([^{}]*)\}/gu)) {
+      if (!declared.has(id)) throw new Error(`${path}: refers to an undeclared setting`)
+    }
+  } else if (value !== null && typeof value === "object") {
+    for (const [key, field] of Object.entries(value)) {
+      validateSettingReferences(field, declared, `${path}.${key}`)
+    }
+  }
+}
+
+function validateSettings(reference) {
+  const declared = new Set()
+  if (reference.settings !== undefined) {
+    if (!Array.isArray(reference.settings)) throw new Error("reference.settings: expected an array")
+    for (const [index, field] of reference.settings.entries()) {
+      const path = `reference.settings.${index}`
+      if (!isMapping(field) || typeof field.id !== "string" || !settingId.test(field.id) ||
+          typeof field.label !== "string" || field.label.trim() === "" || field.secret === true) {
+        throw new Error(`${path}: expected a named non-secret setting`)
+      }
+      if (declared.has(field.id)) throw new Error(`${path}.id: duplicate setting`)
+      declared.add(field.id)
+      if (field.choices !== undefined && (
+        !Array.isArray(field.choices) || field.choices.length === 0 ||
+        field.choices.some(choice => !isMapping(choice) || typeof choice.value !== "string" ||
+          typeof choice.label !== "string" || !isMapping(choice.hosts))
+      )) throw new Error(`${path}.choices: expected named host choices`)
+      if (field.host !== undefined && !isMapping(field.host)) {
+        throw new Error(`${path}.host: expected host rules`)
+      }
+    }
+  }
+  if (reference.gaps !== undefined && (
+    !Array.isArray(reference.gaps) || reference.gaps.some(gap => !isMapping(gap) ||
+      ![...referenceSurfaces, "sign-in", "settings"].includes(gap.surface) ||
+      typeof gap.needs !== "string" || !gapCapability.test(gap.needs) ||
+      typeof gap.detail !== "string" || gap.detail.trim() === "")
+  )) throw new Error("reference.gaps: expected capability caveats")
+  for (const key of ["credentials", "surfaces", "speaks", "models"]) {
+    validateSettingReferences(reference[key], declared, `reference.${key}`)
+  }
+}
 
 function validateCredentialReferences(value, credentials) {
   if (value === null || typeof value !== "object") return
@@ -69,6 +116,7 @@ export function validateReference(reference, folder, file) {
       throw new Error(`Invalid sources for ${name}`)
     }
   }
+  validateSettings(reference)
   if (provider) {
     if (
       (reference.kind !== "direct" && reference.kind !== "gateway") ||

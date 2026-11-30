@@ -12,6 +12,30 @@ reference:
       url: https://{region.mcp}/mcp
       accepts:
         - credential: sign_in
+  settings:
+    - id: region
+      label: Region
+      choices:
+        - value: us
+          label: US
+          hosts:
+            mcp: mcp.mixpanel.com
+        - value: eu
+          label: EU
+          hosts:
+            mcp: mcp-eu.mixpanel.com
+        - value: in
+          label: IN
+          hosts:
+            mcp: mcp-in.mixpanel.com
+  gaps:
+    - surface: api
+      needs: settings.choices
+      detail: The entry has no api surface yet, so there is nothing to apply a region setting to. When one
+        is written, its regional servers differ in the host name (api.mixpanel.com,
+        api-eu.mixpanel.com, api-in.mixpanel.com; the query description uses a host variable with
+        mixpanel, eu.mixpanel and in.mixpanel), so each option of the region setting will need an
+        api host quoted from the pages.
   credentials:
     sign_in:
       type: oauth_discovered

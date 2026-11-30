@@ -103,6 +103,13 @@ reference:
           summary: One of the monitored fields on an employee record changes.
         - type: employee.deleted
           summary: An employee record is deleted.
+  settings:
+    - id: subdomain
+      label: BambooHR company domain
+      placeholder: mycompany
+      help: The text before .bamboohr.com in your company's BambooHR address. If the address is
+        https://mycompany.bamboohr.com, enter mycompany.
+      pattern: ^[A-Za-z0-9-]+$
   credentials:
     api_key:
       type: secret
