@@ -1,0 +1,12 @@
+format: 1
+id: linear
+name: Linear
+surfaces:
+  mcp:
+    url: https://mcp.linear.app/mcp
+    transport: streamable-http
+    auth:
+      - oauth
+      - bearer
+    oauthDefaultScopes:
+      - read

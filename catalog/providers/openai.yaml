@@ -1,0 +1,7 @@
+format: 1
+id: openai
+name: OpenAI
+endpoints:
+  openai-responses: https://api.openai.com/v1
+auth:
+  kind: bearer
