@@ -6,6 +6,7 @@ export interface ConnectorDefinition {
     readonly url: string
     readonly transport: "streamable-http"
     readonly auth: ReadonlyArray<ConnectorAuth>
+    readonly oauthDefaultScopes?: ReadonlyArray<string>
   }
 }
 
@@ -16,6 +17,7 @@ export const connectors = {
       url: "https://mcp.linear.app/mcp",
       transport: "streamable-http",
       auth: ["oauth", "bearer"],
+      oauthDefaultScopes: ["read"],
     },
   },
 } as const satisfies Readonly<Record<string, ConnectorDefinition>>

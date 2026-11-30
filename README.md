@@ -29,7 +29,7 @@ import { connectors } from "@checkfu/integrations/connectors"
 const { url, transport, auth } = connectors.linear.mcp
 ```
 
-Use the URL with a Streamable HTTP MCP client. The catalog lists the authentication methods the service supports. Your application handles OAuth discovery or attaches a separately stored bearer token to requests to the connector URL. See the [Linear MCP documentation](https://linear.app/docs/mcp) for supported credentials.
+Use the URL with a Streamable HTTP MCP client. The catalog lists the supported authentication methods and suggested OAuth scopes, where available. Your application handles OAuth discovery or attaches a separately stored bearer token to requests to the connector URL. See the [Linear MCP documentation](https://linear.app/docs/mcp) for supported credentials and scopes.
 
 ## Contribute
 

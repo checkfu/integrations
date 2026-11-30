@@ -19,5 +19,6 @@ test("the Linear connector uses Streamable HTTP with OAuth or a bearer token", (
     url: "https://mcp.linear.app/mcp",
     transport: "streamable-http",
     auth: ["oauth", "bearer"],
+    oauthDefaultScopes: ["read"],
   })
 })
