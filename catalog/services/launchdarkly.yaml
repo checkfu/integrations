@@ -57,6 +57,19 @@ reference:
         signed_content: "{body}"
       event_type: "{body.kind}"
       event_id: "{body._id}"
+  settings:
+    - id: host
+      label: LaunchDarkly instance
+      placeholder: app.launchdarkly.com
+      help: The host of your LaunchDarkly instance, which is the base URI of its REST API;
+        app.launchdarkly.com for the commercial instance, app.eu.launchdarkly.com for the EU
+        instance or app.launchdarkly.us for the federal instance. The hosted MCP server is not
+        available on the EU and federal instances.
+      host:
+        suffixes:
+          - app.launchdarkly.com
+          - app.eu.launchdarkly.com
+          - app.launchdarkly.us
   credentials:
     sign_in:
       type: oauth_discovered

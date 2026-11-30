@@ -56,6 +56,19 @@ reference:
       occurred_at:
         value: "{event.published}"
         unit: iso
+  settings:
+    - id: host
+      label: Okta org domain
+      placeholder: acme.okta.com
+      help: "Your org's whole Okta address, without https://. For https://acme.okta.com enter
+        acme.okta.com. An org on okta.com, oktapreview.com or okta-emea.com can be entered. An org
+        that reaches Okta only through a custom domain, or on another Okta domain, cannot be entered
+        yet: Okta's pages do not say its OAuth sign-in addresses answer on a custom domain."
+      host:
+        suffixes:
+          - okta.com
+          - oktapreview.com
+          - okta-emea.com
   credentials:
     api_token:
       type: secret

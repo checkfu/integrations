@@ -71,6 +71,17 @@ reference:
           summary: Sent for a Synthetics monitor.
         - type: trace_analytics_alert
           summary: Sent for a Trace Analytics monitor.
+  settings:
+    - id: site
+      label: Datadog site
+      placeholder: datadoghq.com
+      help: The site parameter of your Datadog organization, such as datadoghq.com (US1),
+        us3.datadoghq.com or datadoghq.eu. In Datadog, your site is listed at the top of the My
+        Preferences page. The US1-FED and US2-FED sites are not supported by the MCP server.
+      host:
+        suffixes:
+          - datadoghq.com
+          - datadoghq.eu
   credentials:
     sign_in:
       type: oauth_discovered

@@ -112,6 +112,17 @@ reference:
           summary: A GitLab Duo flow that references the webhook starts, finishes, or fails. An experiment
             behind a feature flag that is disabled by default, and not selected in the webhook's
             Trigger section.
+  settings:
+    - id: host
+      label: GitLab host
+      placeholder: gitlab.com
+      help: "The host of your GitLab: gitlab.com for GitLab.com, or the host name of your GitLab
+        Self-Managed or GitLab Dedicated instance (your instance URL without https://)."
+      host:
+        suffixes:
+          - gitlab.com
+        owner_named: true
+      default: gitlab.com
   credentials:
     sign_in:
       type: oauth_discovered

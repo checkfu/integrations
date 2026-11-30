@@ -26,6 +26,14 @@ reference:
               password: X
       check:
         request: GET /api/v2/agents/me
+  settings:
+    - id: subdomain
+      label: Freshdesk subdomain
+      placeholder: acme
+      help: The first part of your Freshdesk address. If the address is https://acme.freshdesk.com, enter
+        acme. Freshdesk says custom domains are not supported for the MCP endpoint, so use the
+        freshdesk.com address.
+      pattern: ^[A-Za-z0-9-]+$
   credentials:
     api_key:
       type: secret

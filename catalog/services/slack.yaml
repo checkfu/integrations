@@ -307,6 +307,15 @@ reference:
           ok: true
         id: "{body.ts}"
         error: "{body.error}"
+  gaps:
+    - surface: settings
+      needs: settings.choices
+      detail: GovSlack runs on slack-gov.com and has no MCP server or Real-time Search API, which a choice
+        of Slack or GovSlack could express. It is left out because Slack's GovSlack page gives only
+        https://slack-gov.com/oauth/v2/authorize and says to call API endpoints on slack-gov.com,
+        and does not say that the user-token authorization address (/oauth/v2_user/authorize) or its
+        token method the entry uses is served there, so an option would rest on a host swap the
+        pages do not state.
   credentials:
     app:
       type: oauth

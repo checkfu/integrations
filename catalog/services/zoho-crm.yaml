@@ -42,6 +42,33 @@ reference:
         type: token
         body_field: token
       event_type: "{body.module}.{body.operation}"
+  settings:
+    - id: accounts_host
+      label: Zoho accounts host
+      placeholder: accounts.zoho.com
+      help: The accounts address of the data center your Zoho account is in, such as accounts.zoho.com
+        (US) or accounts.zoho.eu (EU).
+      host:
+        suffixes:
+          - accounts.zoho.com
+          - accounts.zoho.com.au
+          - accounts.zoho.eu
+          - accounts.zoho.in
+          - accounts.zoho.com.cn
+          - accounts.zoho.jp
+          - accounts.zoho.sa
+          - accounts.zohocloud.ca
+    - id: api_host
+      label: Zoho API host
+      placeholder: www.zohoapis.com
+      help: The API domain of your data center. Zoho's pages give www.zohoapis.com (the sample
+        api_domain), www.zohoapis.eu and www.zohoapis.com.cn; for another data center, use the
+        api_domain Zoho returns with the token, if it is one of these.
+      host:
+        suffixes:
+          - www.zohoapis.com
+          - www.zohoapis.eu
+          - www.zohoapis.com.cn
   credentials:
     sign_in:
       type: oauth

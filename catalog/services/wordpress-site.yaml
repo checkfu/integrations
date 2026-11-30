@@ -20,6 +20,13 @@ reference:
       check:
         request: GET /wp-json/wp/v2/users/me
         account: "{name}"
+  settings:
+    - id: host
+      label: Site host
+      placeholder: example.com
+      help: The host name of your WordPress site, without https:// and without a path.
+      host:
+        owner_named: true
   credentials:
     application_password:
       type: secret

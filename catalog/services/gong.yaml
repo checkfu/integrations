@@ -35,6 +35,17 @@ reference:
             includeAvatars:
               type: boolean
               description: Set to true to return avatars.
+  settings:
+    - id: host
+      label: Gong API host
+      placeholder: company-17.api.gong.io
+      help: The host of your company's API base address, shown in Gong at
+        https://app.gong.io/company/api-authentication?currentTab=MY_API_TAB (a technical
+        administrator can open it). If the base URL is https://company-17.api.gong.io, enter
+        company-17.api.gong.io.
+      host:
+        suffixes:
+          - api.gong.io
   credentials:
     api_key:
       type: secret

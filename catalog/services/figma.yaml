@@ -92,6 +92,27 @@ reference:
         env: FIGMA_ACCESS_TOKEN
         hosts:
           - api.figma.com
+  settings:
+    - id: version
+      label: Version
+      choices:
+        - value: common
+          label: Figma
+          hosts:
+            api: api.figma.com
+            mcp: mcp.figma.com
+        - value: government
+          label: Figma for Government
+          hosts:
+            api: api.figma-gov.com
+            mcp: mcp.figma-gov.com
+  gaps:
+    - surface: settings
+      needs: settings.choices
+      detail: Figma for Government gives no sign-in page address for an OAuth app, only the API and MCP
+        addresses, so with that version chosen the own-app sign-in still sends people to
+        www.figma.com/oauth. The event setup steps and the Code Connect command-line tool also still
+        name api.figma.com.
   credentials:
     sign_in:
       type: oauth_discovered

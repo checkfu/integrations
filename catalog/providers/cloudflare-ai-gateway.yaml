@@ -17,6 +17,12 @@ reference:
       send:
         header: cf-aig-authorization
         value: Bearer {token}
+  settings:
+    - id: account_id
+      label: Cloudflare account ID
+    - id: gateway_id
+      label: Gateway name
+      help: The name of the gateway in the AI Gateway section of the Cloudflare dashboard.
   credentials:
     gateway_token:
       type: secret

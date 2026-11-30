@@ -190,6 +190,13 @@ reference:
         - type: delete
           summary: A document matching the webhook's filter was deleted; unpublishing a document also fires
             it.
+  settings:
+    - id: project_id
+      label: Sanity project ID
+      placeholder: abc123xy
+      help: The ID of the Sanity project, shown in the project's settings at sanity.io/manage. Webhooks
+        are created per project, at an address that starts with this ID.
+      pattern: ^[A-Za-z0-9-]+$
   credentials:
     sign_in:
       type: oauth_discovered
