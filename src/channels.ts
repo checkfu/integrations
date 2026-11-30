@@ -1,5 +1,5 @@
 import { channels } from "./generated/channels.ts"
-import { isFreshTimestamp, signedBytes } from "./signatures.ts"
+import { decodeHex, isFreshTimestamp, signedBytes } from "./signatures.ts"
 
 export { channels }
 
@@ -17,13 +17,6 @@ export const isDiscordId = (value: unknown): value is string =>
 
 const validToken = (value: unknown): value is string =>
   typeof value === "string" && /^[A-Za-z0-9._~-]{3,512}$/u.test(value)
-
-const decodeHex = (value: string, byteLength: number): Uint8Array<ArrayBuffer> | null => {
-  if (value.length !== byteLength * 2 || !/^[\da-f]+$/iu.test(value)) return null
-  const bytes = new Uint8Array(byteLength)
-  for (let i = 0; i < byteLength; i++) bytes[i] = Number.parseInt(value.slice(i * 2, i * 2 + 2), 16)
-  return bytes
-}
 
 export const isDiscordPublicKey = (value: string): boolean => decodeHex(value, 32) !== null
 

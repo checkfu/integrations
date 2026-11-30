@@ -2,6 +2,16 @@
 import type { ConnectorDefinition } from "../connectors.ts"
 
 export const connectors = {
+  "github": {
+    "name": "GitHub",
+    "mcp": {
+      "url": "https://api.githubcopilot.com/mcp/",
+      "transport": "streamable-http",
+      "auth": [
+        "bearer"
+      ]
+    }
+  },
   "linear": {
     "name": "Linear",
     "mcp": {
@@ -13,6 +23,16 @@ export const connectors = {
       ],
       "oauthDefaultScopes": [
         "read"
+      ]
+    }
+  },
+  "notion": {
+    "name": "Notion",
+    "mcp": {
+      "url": "https://mcp.notion.com/mcp",
+      "transport": "streamable-http",
+      "auth": [
+        "oauth"
       ]
     }
   }
