@@ -28,6 +28,7 @@
   "scripts": {
     "build": "bun scripts/build.mjs",
     "import:reference": "bun scripts/import-reference.mjs",
+    "preview:reference": "bun scripts/preview-reference.mjs",
     "generate": "bun scripts/generate.mjs",
     "generate:check": "bun scripts/generate.mjs --check",
     "typecheck": "tsc",

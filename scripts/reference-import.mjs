@@ -145,9 +145,16 @@ async function readCatalogFolder(catalog, folder) {
 }
 
 /** Read the committed upstream and local snapshots without changing either checkout. */
-export async function readReferenceInputs({ checkout, revision, catalog }) {
+export async function readReferenceInputs({ checkout, revision, catalog, offline = false }) {
   if (!checkout || !fullRevision.test(revision)) throw new Error("Expected a reference checkout and full commit SHA")
-  const git = (...args) => execFileSync("git", ["-C", checkout, ...args], { encoding: "utf8" })
+  const gitOptions = {
+    encoding: "utf8",
+    ...(offline ? {
+      stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, GIT_NO_LAZY_FETCH: "1", GIT_OPTIONAL_LOCKS: "0" },
+    } : {}),
+  }
+  const git = (...args) => execFileSync("git", ["-C", checkout, ...args], gitOptions)
   const sourceFolders = { checked: "services", providers: "providers" }
   const tree = git("ls-tree", "-rz", "--name-only", revision, "catalog/checked", "catalog/providers")
   const upstream = tree.split("\0").filter(path => path.endsWith(".yaml")).sort().map(path => {
@@ -180,7 +187,7 @@ export async function readReferenceInputs({ checkout, revision, catalog }) {
     if (reference === undefined || definition.name === candidate.input.name) continue
     checkReference(reference, record)
     const result = spawnSync("git", ["-C", checkout, "show", `${reference.revision}:${reference.path}`],
-      { encoding: "utf8" })
+      gitOptions)
     if (result.error !== undefined) throw result.error
     if (result.status === 0) {
       previous.push({ folder: record.folder, file: record.file, input: parseDefinition(record, result.stdout) })
