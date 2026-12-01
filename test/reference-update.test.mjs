@@ -51,6 +51,37 @@ test("rejects duplicate paths and IDs before planning", () => {
   }), /Duplicate local/u)
 })
 
+test("reserves every built-in trigger ID across the managed catalog folders", () => {
+  const triggerIds = ["webhook", "schedule", "fixture-trigger"]
+  const reserved = triggerIds.map(id => ({ folder: "triggers", file: `${id}.yaml` }))
+  for (const [folder, definition] of [["providers", provider], ["services", service]]) {
+    for (const id of triggerIds) {
+      const collision = inputRecord(definition(id), revision, folder)
+      const inputs = {
+        upstream: [collision, change("independent")],
+        current: id === "fixture-trigger" ? [managed(collision)] : [],
+        previous: [],
+        reserved,
+      }
+      const before = structuredClone(inputs)
+      const plan = planReferenceUpdate(inputs)
+      assert.deepEqual(plan.conflicts, [{
+        code: "local-id-collision", folder, file: collision.file, existingFolder: "triggers",
+      }])
+      assert.deepEqual(plan.changes.map(({ file }) => file), ["independent.yaml"])
+      assert.deepEqual(inputs, before)
+    }
+  }
+})
+
+test("rejects invalid and duplicate trigger reservations", () => {
+  const trigger = { folder: "triggers", file: "fixture-trigger.yaml" }
+  const plan = reserved => planReferenceUpdate({ upstream: [], current: [], previous: [], reserved })
+  assert.throws(() => plan([trigger, trigger]), /Duplicate reserved catalog id/u)
+  assert.throws(() => plan([{ ...trigger, folder: "services" }]), /Invalid reserved catalog record/u)
+  assert.throws(() => plan([{ ...trigger, file: "../fixture-trigger.yaml" }]), /Invalid reserved catalog record/u)
+})
+
 test("reports removals, possible renames, and local ID collisions", () => {
   const old = inputRecord(service("old", "Same name"))
   const collision = inputRecord(service("collision"))
@@ -164,6 +195,53 @@ test("the writing CLI performs zero writes on removals, local collisions, and in
     const invalid = runImport(commit())
     assert.notEqual(invalid.status, 0)
     assert.match(invalid.stderr, /services\/z-last\.yaml: reference\.surfaces\.mcp\.url/u)
+    assert.deepEqual(await snapshot(catalog), before)
+  })
+})
+
+for (const id of ["webhook", "schedule", "fixture-trigger"]) {
+  for (const [folder, sourceFolder, definition] of [
+    ["providers", "providers", provider], ["services", "checked", service],
+  ]) {
+    test(`the writing CLI refuses all writes when ${folder} would collide with ${id}`, async () => {
+      await withReferenceFixture(async ({ checkout, destination, commit, runImport }) => {
+        await writeFiles(checkout, {
+          [checkedPath("tracked")]: service("tracked"),
+          [providerPath]: provider("model"),
+        })
+        assert.equal(runImport(commit()).status, 0)
+        const catalog = join(destination, "catalog")
+        const trigger = `triggers/${id}.yaml`
+        await writeFiles(catalog, { [trigger]: { format: 1, id, name: "Trigger fixture" } })
+        const before = await snapshot(catalog)
+        await writeFiles(checkout, {
+          [`catalog/${sourceFolder}/${id}.yaml`]: definition(id),
+          [checkedPath("tracked")]: service("tracked", "Changed name"),
+          [checkedPath("added")]: service("added"),
+        })
+        const result = runImport(commit())
+        assert.equal(result.status, 1, result.stderr)
+        assert.ok(result.stderr.includes(`${folder}/${id}.yaml local-id-collision`))
+        assert.deepEqual(await snapshot(catalog), before)
+        assert.ok(Object.hasOwn(before, trigger))
+        assert.equal(Object.hasOwn(before, localPath("added")), false)
+      })
+    })
+  }
+}
+
+test("invalid trigger YAML prevents all import writes", async () => {
+  await withReferenceFixture(async ({ checkout, destination, commit, runImport }) => {
+    await writeFiles(checkout, {
+      [checkedPath("added")]: service("added"),
+      [providerPath]: provider("model"),
+    })
+    const catalog = join(destination, "catalog")
+    await writeFiles(catalog, { "triggers/webhook.yaml": { format: 1, id: "wrong-id", name: "Broken" } })
+    const before = await snapshot(catalog)
+    const result = runImport(commit())
+    assert.equal(result.status, 1, result.stderr)
+    assert.match(result.stderr, /triggers\/webhook\.yaml: expected a valid YAML definition/u)
     assert.deepEqual(await snapshot(catalog), before)
   })
 })

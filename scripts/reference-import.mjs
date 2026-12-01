@@ -50,6 +50,18 @@ function indexRecords(records, label) {
   return { paths, files }
 }
 
+function reservedTriggerFiles(records) {
+  const files = new Set()
+  for (const { folder, file } of records) {
+    if (folder !== "triggers" || typeof file !== "string" || !fileName.test(file)) {
+      throw new Error("Invalid reserved catalog record")
+    }
+    if (files.has(file)) throw new Error(`Duplicate reserved catalog id at ${folder}/${file}`)
+    files.add(file)
+  }
+  return files
+}
+
 function parseDefinition(record, source) {
   try {
     return readDefinition(record.file, source)
@@ -66,10 +78,11 @@ function checkReference(reference, record) {
   }
 }
 
-export function planReferenceUpdate({ upstream, current, previous }) {
+export function planReferenceUpdate({ upstream, current, previous, reserved = [] }) {
   const incoming = indexRecords(upstream, "upstream").paths
   const local = indexRecords(current, "local")
   const old = indexRecords(previous, "previous").paths
+  const reservedFiles = reservedTriggerFiles(reserved)
   const changes = []
   const conflicts = []
   const notices = []
@@ -95,10 +108,10 @@ export function planReferenceUpdate({ upstream, current, previous }) {
     const { folder, file, input } = next
     const reference = projectReference(input, next)
     checkReference(reference, next)
-    const sameId = local.files.get(file)
+    const existingFolder = reservedFiles.has(file) ? "triggers" : local.files.get(file)?.folder
     if ((definition !== undefined && definition.reference === undefined) ||
-        (existing === undefined && sameId !== undefined && sameId.folder !== folder)) {
-      conflicts.push({ code: "local-id-collision", folder, file, existingFolder: sameId.folder })
+        (existingFolder !== undefined && existingFolder !== folder)) {
+      conflicts.push({ code: "local-id-collision", folder, file, existingFolder })
       continue
     }
 
@@ -123,6 +136,14 @@ export function planReferenceUpdate({ upstream, current, previous }) {
   return { changes, conflicts, notices }
 }
 
+async function readCatalogFolder(catalog, folder) {
+  const directory = new URL(`${folder}/`, catalog)
+  const files = (await readdir(directory)).filter(file => file.endsWith(".yaml")).sort()
+  return Promise.all(files.map(async file => ({
+    folder, file, source: await readFile(new URL(file, directory), "utf8"),
+  })))
+}
+
 /** Read the committed upstream and local snapshots without changing either checkout. */
 export async function readReferenceInputs({ checkout, revision, catalog }) {
   if (!checkout || !fullRevision.test(revision)) throw new Error("Expected a reference checkout and full commit SHA")
@@ -140,13 +161,15 @@ export async function readReferenceInputs({ checkout, revision, catalog }) {
   for (const folder of folders) {
     if (!upstream.some(record => record.folder === folder)) throw new Error(`No upstream YAML for ${folder} at ${revision}`)
   }
-  const current = (await Promise.all(folders.map(async folder => {
-    const directory = new URL(`${folder}/`, catalog)
-    const files = (await readdir(directory)).filter(file => file.endsWith(".yaml")).sort()
-    return Promise.all(files.map(async file => ({
-      folder, file, source: await readFile(new URL(file, directory), "utf8"),
-    })))
-  }))).flat()
+  const [managed, triggerRecords] = await Promise.all([
+    Promise.all(folders.map(folder => readCatalogFolder(catalog, folder))),
+    readCatalogFolder(catalog, "triggers"),
+  ])
+  const current = managed.flat()
+  const reserved = triggerRecords.map(({ folder, file, source }) => {
+    parseDefinition({ folder, file }, source)
+    return { folder, file }
+  })
   const incoming = indexRecords(upstream, "upstream").paths
   const previous = []
   for (const record of current) {
@@ -163,5 +186,5 @@ export async function readReferenceInputs({ checkout, revision, catalog }) {
       previous.push({ folder: record.folder, file: record.file, input: parseDefinition(record, result.stdout) })
     }
   }
-  return { upstream, current, previous }
+  return { upstream, current, previous, reserved }
 }
