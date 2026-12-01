@@ -2,7 +2,7 @@
   "name": "@checkfu/integrations",
   "version": "0.0.1",
   "description": "Integration catalogs for Checkfu and other TypeScript and JavaScript hosts.",
-  "license": "Apache-2.0",
+  "license": "MIT",
   "type": "module",
   "packageManager": "bun@1.4.2",
   "sideEffects": false,

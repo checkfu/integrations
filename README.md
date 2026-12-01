@@ -25,7 +25,7 @@ const channels = catalogByKind.channel
 
 One service can appear in several indexes. Each entry lists the capabilities described in its YAML. The package includes the YAML under `catalog/`, with endpoint, authentication, and source information where available. The discovery entries describe vendor capabilities. The runtime exports below contain the definitions and protocol helpers implemented by this package.
 
-The directory includes 109 checked service definitions and 12 model provider definitions from the [pinned reference catalog](https://github.com/andyrewlee/integrations/tree/0621be370cd4d86c32c310390df03f5a64b1a105/catalog), plus the built-in signed webhook and schedule entries. The imported definitions come from Andrew Lee and the reference repository contributors under [Apache 2.0](https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/LICENSE). The import retains capability and credential metadata, source URLs and dates, and a link to the original YAML. CI validates the definitions and generated indexes. The tests exercise the runtime adapters with fixtures.
+The directory includes 109 checked service definitions and 12 model provider definitions from the [pinned reference catalog](https://github.com/andyrewlee/integrations/tree/0621be370cd4d86c32c310390df03f5a64b1a105/catalog), plus the built-in signed webhook and schedule entries. Andrew Lee wrote the imported definitions and first published them in the reference repository under [Apache 2.0](https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/LICENSE). This package distributes them under MIT. The import retains capability and credential metadata, source URLs and dates, and a link to the original YAML. CI validates the definitions and generated indexes. The tests exercise the runtime adapters with fixtures.
 
 ## Providers
 
@@ -89,4 +89,4 @@ For a new entry or route, include the vendor documentation for its endpoint and 
 
 The integration order is providers, connectors for agent tools, triggers for incoming events, and channels for conversations.
 
-[Apache 2.0](LICENSE)
+[MIT](LICENSE)
