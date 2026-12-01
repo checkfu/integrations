@@ -69,7 +69,15 @@ Edit one YAML file per service or provider. Start with [Linear](catalog/services
 
 `bun run verify` checks generated source, rebuilds the distribution, runs the type checker, and tests under Bun and Node.js. Use `bun run test` for a fresh build and the Bun suite. Use `bun run test:built` or `bun run test:node` after an explicit build to exercise the existing distribution. CI runs the full verification, checks distribution freshness, and smoke-tests an installed package.
 
-Run `bun run import:reference /path/to/reference-checkout` to reproduce the import from the pinned revision. Supply a full commit SHA as a second argument to update the source revision, then review the changed definitions and regenerate the exports.
+Preview a reference update before importing it. Pass a local checkout and a full Git commit SHA.
+
+```sh
+bun run preview:reference /path/to/reference-checkout <full-commit-sha> --json
+```
+
+Omit `--json` for a text report. The command prints changed field paths and conflicts and leaves both checkouts untouched. Exit `0` means no conflicts, `2` means conflicts need review, and `1` means the comparison could not run. Pass `--as-of YYYY-MM-DD --max-age-days N` together to report how long ago sources were reviewed.
+
+Resolve any conflicts separately, then pass the same SHA to `bun run import:reference /path/to/reference-checkout <full-commit-sha>`. Omit the SHA to reproduce the pinned import. Review the changed definitions and regenerate the exports.
 
 The importer checks every candidate before writing. A removed upstream entry or a collision with a local ID stops the import. Resolve the affected entries in a separate catalog change. An upstream display-name change follows the source when the local name matches its old source name. Local name overrides are preserved. Keep the old Git objects available when names differ so the importer can tell the two cases apart.
 
