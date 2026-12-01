@@ -62,6 +62,7 @@ export async function withReferenceFixture(run) {
       mkdir(checkout),
       mkdir(join(destination, "catalog", "services"), { recursive: true }),
       mkdir(join(destination, "catalog", "providers"), { recursive: true }),
+      mkdir(join(destination, "catalog", "triggers"), { recursive: true }),
     ])
     await cp(join(repository, "scripts"), join(destination, "scripts"), { recursive: true })
     await symlink(join(repository, "node_modules"), join(destination, "node_modules"), "junction")
