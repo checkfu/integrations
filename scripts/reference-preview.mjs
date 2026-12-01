@@ -76,11 +76,13 @@ export function previewReferenceUpdate(inputs, { revision, age } = {}) {
   const local = new Map(inputs.current.map(record => [keyFor(record), record.source]))
   const changes = plan.changes.map(({ folder, file, action, contents }) => {
     const source = local.get(keyFor({ folder, file }))
+    const before = source === undefined ? {} : parse(source, { logLevel: "error" })
+    const after = parse(contents, { logLevel: "error" })
     return {
       folder,
       id: file.slice(0, -5),
       action,
-      fields: summarizeFields(source === undefined ? {} : parse(source), parse(contents)),
+      fields: summarizeFields(before, after),
     }
   })
   const conflicts = plan.conflicts.map(({ folder, file, code, runtime, existingFolder }) => ({

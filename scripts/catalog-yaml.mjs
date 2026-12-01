@@ -3,7 +3,8 @@ import { parse } from "yaml"
 export const isMapping = value => value !== null && typeof value === "object" && !Array.isArray(value)
 
 export function readDefinition(file, source) {
-  const document = parse(source)
+  // Omit warning excerpts while still rejecting invalid YAML.
+  const document = parse(source, { logLevel: "error" })
   if (
     !isMapping(document) ||
     document.format !== 1 ||
