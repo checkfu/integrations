@@ -107,6 +107,9 @@ async function hashes(directory) {
 
 const checked = id => `catalog/checked/${id}.yaml`
 const providerFile = "catalog/providers/model.yaml"
+const failureDiagnostic = "Preview failed. Check the arguments, catalog structure, and available Git objects.\n"
+const warningValue = "fixture-private-warning-value"
+const warningField = `notes: !unresolved ${warningValue}\n`
 
 async function previewFixture(fixture, args, forbidden = []) {
   const { checkout, destination } = fixture
@@ -116,9 +119,89 @@ async function previewFixture(fixture, args, forbidden = []) {
   })
   assert.ifError(result.error)
   assert.deepEqual(await Promise.all([hashes(checkout), hashes(destination)]), before)
-  for (const value of forbidden) assert.equal((result.stdout + result.stderr).includes(value), false)
+  for (const value of forbidden) {
+    assert.equal((result.stdout + result.stderr).includes(value), false, "preview printed a fixture value")
+  }
   return result
 }
+
+async function quietPreview(fixture, revision) {
+  const args = [fixture.checkout, revision]
+  const json = await previewFixture(fixture, [...args, "--json"], [warningValue])
+  assert.equal(json.status, 0)
+  assert.equal(json.stderr, "")
+  const report = JSON.parse(json.stdout)
+  assert.equal(report.revision, revision)
+  assert.deepEqual(report.conflicts, [])
+
+  const plain = await previewFixture(fixture, args, [warningValue])
+  assert.equal(plain.status, 0)
+  assert.equal(plain.stderr, "")
+  assert.equal(plain.stdout, renderReferencePreviewText(report) + "\n")
+  return report
+}
+
+test("the preview CLI omits parser warnings from upstream definitions", async () => {
+  await withReferenceFixture(async fixture => {
+    await writeFiles(fixture.checkout, {
+      [checked("tracked")]: stringify(service("tracked")) + warningField,
+      [providerFile]: provider("model"),
+    })
+    const report = await quietPreview(fixture, fixture.commit())
+    assert.deepEqual(report.changes.map(({ id, action }) => [id, action]), [["model", "add"], ["tracked", "add"]])
+  })
+})
+
+test("the preview CLI compares a warning-bearing local overlay without printing values", async () => {
+  await withReferenceFixture(async fixture => {
+    const { checkout, destination, commit, runImport } = fixture
+    await writeFiles(checkout, { [checked("tracked")]: service("tracked"), [providerFile]: provider("model") })
+    assert.equal(runImport(commit()).status, 0)
+    const overlay = "catalog/services/tracked.yaml"
+    const original = await readFile(join(destination, overlay), "utf8")
+    await writeFiles(destination, { [overlay]: original + warningField })
+    const updated = service("tracked")
+    updated.surfaces.mcp.url = "https://example.com/new-mcp"
+    await writeFiles(checkout, { [checked("tracked")]: updated })
+
+    const report = await quietPreview(fixture, commit())
+    const change = report.changes.find(({ id }) => id === "tracked")
+    assert.equal(change?.action, "update")
+    assert.deepEqual(change.fields.endpoints, ["reference.surfaces.mcp.url"])
+    assert.deepEqual(change.fields.other, [])
+  })
+})
+
+test("the preview CLI omits parser warnings from reserved trigger definitions", async () => {
+  await withReferenceFixture(async fixture => {
+    const { checkout, destination, commit, runImport } = fixture
+    await writeFiles(checkout, { [checked("tracked")]: service("tracked"), [providerFile]: provider("model") })
+    const revision = commit()
+    assert.equal(runImport(revision).status, 0)
+    await writeFiles(destination, {
+      "catalog/triggers/schedule.yaml": stringify({ format: 1, id: "schedule", name: "Schedule" }) + warningField,
+    })
+    const report = await quietPreview(fixture, revision)
+    assert.deepEqual(report.changes, [])
+  })
+})
+
+test("the preview CLI omits parser warnings when looking up a previous name", async () => {
+  await withReferenceFixture(async fixture => {
+    const { checkout, commit, runImport } = fixture
+    await writeFiles(checkout, {
+      [checked("tracked")]: stringify(service("tracked", "Original name")) + warningField,
+      [providerFile]: provider("model"),
+    })
+    assert.equal(runImport(commit()).status, 0)
+    await writeFiles(checkout, { [checked("tracked")]: service("tracked", "Updated name") })
+    const report = await quietPreview(fixture, commit())
+    const change = report.changes.find(({ id }) => id === "tracked")
+    assert.equal(change?.action, "update")
+    assert.deepEqual(change.fields.other, ["name"])
+    assert.deepEqual(report.notices, [])
+  })
+})
 
 test("the preview CLI reports a no-op, then deterministic changes in text and JSON without writes", async () => {
   await withReferenceFixture(async fixture => {
@@ -215,8 +298,30 @@ test("the preview CLI hides parser and Git details when a comparison fails", asy
       const result = await previewFixture(fixture, [...args, "--json"], [sentinel])
       assert.equal(result.status, 1)
       assert.equal(result.stdout, "")
-      assert.equal(result.stderr, "Preview failed. Check the arguments, catalog structure, and available Git objects.\n")
+      assert.equal(result.stderr, failureDiagnostic)
     }
   })
 })
+
+for (const [invalidDocument, invalidSuffix] of [
+  ["syntax errors", "invalid: [\n"],
+  ["multiple documents", "---\nname: Second document\n"],
+]) {
+  test(`the preview CLI rejects ${invalidDocument} without printing parser warnings`, async () => {
+    await withReferenceFixture(async fixture => {
+      const { checkout, commit } = fixture
+      await writeFiles(checkout, {
+        [checked("tracked")]: stringify(service("tracked")) + warningField + invalidSuffix,
+        [providerFile]: provider("model"),
+      })
+      const revision = commit()
+      for (const flags of [[], ["--json"]]) {
+        const result = await previewFixture(fixture, [checkout, revision, ...flags], [warningValue])
+        assert.equal(result.status, 1)
+        assert.equal(result.stdout, "")
+        assert.equal(result.stderr, failureDiagnostic)
+      }
+    })
+  })
+}
 

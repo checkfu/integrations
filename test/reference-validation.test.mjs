@@ -21,6 +21,23 @@ test("all reference YAML satisfies the generator's structural checks", () => {
   }
 })
 
+const definition = "format: 1\nid: example\nname: Example\n"
+
+test("reading YAML with a parser warning preserves the parsed value", () => {
+  const parsed = readDefinition("example.yaml", definition + "notes: !unresolved fixture-value\n")
+  assert.equal(parsed.notes, "fixture-value")
+})
+
+for (const [invalidDocument, invalidSuffix] of [
+  ["invalid syntax", "notes: [\n"],
+  ["duplicate keys", "name: Duplicate\n"],
+  ["multiple documents", "---\nname: Second document\n"],
+]) {
+  test(`reading YAML rejects ${invalidDocument}`, () => {
+    assert.throws(() => readDefinition("example.yaml", definition + invalidSuffix))
+  })
+}
+
 function referenceFixture() {
   const input = service("example")
   Object.assign(input.credentials, {
