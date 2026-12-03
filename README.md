@@ -50,6 +50,25 @@ const { url, transport, auth } = connectors.linear.mcp
 
 Use the URL with a Streamable HTTP MCP client. The catalog lists the supported authentication methods and suggested OAuth scopes, where available. Your application handles OAuth discovery or attaches a separately stored bearer token to requests to the connector URL. See the [Linear MCP documentation](https://linear.app/docs/mcp) for supported credentials and scopes.
 
+## Tool catalogs
+
+Use `@checkfu/integrations/tool-catalog` to present the tools your application has discovered. Supply definitions from an MCP client's `tools/list` response or any source with tool names. Each result keeps the original definition and exact callable name.
+
+```ts
+import { searchToolCatalog } from "@checkfu/integrations/tool-catalog"
+
+const tools = [
+  { name: "listIssues", description: "Show issues in the repository." },
+  { name: "createIssue", description: "Open a new issue." },
+]
+const page = searchToolCatalog(tools, "list issues", { limit: 20 })
+const next = page.nextOffset === null
+  ? null
+  : searchToolCatalog(tools, "list issues", { limit: 20, offset: page.nextOffset })
+```
+
+Search prefers a name match over a title or description match and accepts camel case, underscores, hyphens, and spaces. An empty query lists the available tools in input order. Queries have a 256-character limit and pages have a 100-entry limit. Keep the input catalog stable when paging. The results contain only tools the caller supplied. The host supplies the connection and decides what each user or agent may access.
+
 ## Incoming events and channels
 
 The [generic signed webhook](catalog/triggers/webhook.yaml) uses Standard Webhooks. The verifier returns the exact authenticated delivery ID. IDs are opaque, nonempty strings that exclude the signing delimiter (`.`). Apply the host's transport and storage limits when using them as idempotency keys. The `@checkfu/integrations/webhooks` export verifies native GitHub, Linear, and Notion deliveries and returns a verified event, account, and deduplication ID. The [Discord channel](catalog/services/discord.yaml) uses signed interactions. Its reply builder returns a standard Fetch request with redirects disabled through manual handling. The host sends the request and handles the response.

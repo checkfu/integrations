@@ -31,5 +31,6 @@ jobs:
           bun add --ignore-scripts "$artifact"
           bun -e 'import { providers } from "@checkfu/integrations/providers"; if (!providers.openai) process.exit(1)'
           bun -e 'import { connectors } from "@checkfu/integrations/connectors"; if (!connectors.linear) process.exit(1)'
+          node --input-type=module -e 'import { searchToolCatalog } from "@checkfu/integrations/tool-catalog"; if (searchToolCatalog([{ name: "listIssues" }], "list issues").items[0]?.name !== "listIssues") process.exit(1)'
           node --input-type=module -e 'import { catalogByKind } from "@checkfu/integrations/catalog"; if (!catalogByKind.channel.some(entry => entry.id === "discord")) process.exit(1)'
           node --input-type=module -e 'import { discordReplyRequest } from "@checkfu/integrations/channels"; if (discordReplyRequest("123", "fixture", "reply").redirect !== "manual") process.exit(1)'
