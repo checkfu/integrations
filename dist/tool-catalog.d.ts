@@ -1,0 +1,19 @@
+export interface ToolCatalogEntry {
+    readonly name: string;
+    readonly title?: string;
+    readonly description?: string;
+}
+export interface ToolCatalogPageOptions {
+    readonly offset?: number;
+    readonly limit?: number;
+}
+export interface ToolCatalogPage<T extends ToolCatalogEntry> {
+    readonly items: readonly T[];
+    readonly total: number;
+    readonly nextOffset: number | null;
+}
+/**
+ * Searches entries supplied by the caller and returns one page of the original entries.
+ * An empty query lists the catalog in input order. Ties retain that same order.
+ */
+export declare function searchToolCatalog<T extends ToolCatalogEntry>(tools: readonly T[], query: string, { offset, limit }?: ToolCatalogPageOptions): ToolCatalogPage<T>;
