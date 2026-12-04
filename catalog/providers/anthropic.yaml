@@ -3,7 +3,7 @@ id: anthropic
 name: Anthropic
 endpoints:
   # The Messages client appends /v1/messages.
-  anthropic-messages: https://api.anthropic.com
+  anthropic-messages: null
 auth:
   kind: api_key_header
   header: x-api-key

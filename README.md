@@ -77,10 +77,10 @@ Search prefers a name match over a title or description match and accepts camel 
 
 ### Run the MCP catalog example
 
-Run these commands in a new project. The package contains the example from version 0.0.2 onward.
+Run these commands in a new project.
 
 ```sh
-npm install @checkfu/integrations@0.0.2 @modelcontextprotocol/client@2.4.0
+npm install @checkfu/integrations @modelcontextprotocol/client@2.4.0
 node node_modules/@checkfu/integrations/examples/mcp-catalog.mjs
 ```
 
@@ -101,7 +101,7 @@ bun install --frozen-lockfile
 bun run verify
 ```
 
-Edit one YAML file per service or provider. Start with [Linear](catalog/services/linear.yaml) for an MCP connector or follow an existing file in [catalog/providers](catalog/providers). Keep the filename and `id` in sync. Runtime fields live alongside the imported `reference` metadata. After editing YAML, run `bun run generate`, then run `bun run verify` and commit the YAML and generated files together so anyone can install directly from Git.
+Edit one YAML file per service or provider. Start with [Linear](catalog/services/linear.yaml) for an MCP connector or follow an existing file in [catalog/providers](catalog/providers). Keep the filename and `id` in sync. Set a runtime provider endpoint to `null` to use the corresponding base URL from `reference.speaks`. Give it a URL when the reference does not describe that route. After editing YAML, run `bun run generate`, then run `bun run verify` and commit the YAML and generated files together so anyone can install directly from Git.
 
 `bun run verify` checks generated source, rebuilds the distribution, runs the type checker, and tests under Bun and Node.js. Use `bun run test` for a fresh build and the Bun suite. Use `bun run test:built` or `bun run test:node` after an explicit build to exercise the existing distribution. CI installs the release tarball in clean Node and Bun projects and checks the public types, the MCP example, and signed event verification.
 
