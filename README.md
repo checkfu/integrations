@@ -4,13 +4,19 @@ A standalone catalog and protocol library for model providers, MCP connectors, i
 
 ## Install
 
-Install the package with Bun. Git snapshots include JavaScript modules and TypeScript declarations. The modules run in Bun and Node.js 22 or newer and use standard Web Crypto and Fetch APIs.
+The package includes JavaScript modules and TypeScript declarations for Bun and Node.js 22 or newer. It uses standard Web Crypto and Fetch APIs.
 
 ```sh
-bun add github:checkfu/integrations
+npm install @checkfu/integrations
+# Or with Bun
+bun add @checkfu/integrations
 ```
 
-Append `#` and a full commit SHA to pin the same catalog across installs.
+To try an unpublished catalog change, install a Git snapshot by its full commit SHA.
+
+```sh
+bun add 'github:checkfu/integrations#<full-commit-sha>'
+```
 
 ## Browse the catalog
 
@@ -52,7 +58,7 @@ Use the URL with a Streamable HTTP MCP client. The catalog lists the supported a
 
 ## Tool catalogs
 
-Use `@checkfu/integrations/tool-catalog` to present the tools your application has discovered. Supply definitions from an MCP client's `tools/list` response or any source with tool names. Each result keeps the original definition and exact callable name.
+Use [`searchToolCatalog`](src/tool-catalog.ts) from `@checkfu/integrations/tool-catalog` to present the tools your application has discovered. Supply definitions from an MCP client's `tools/list` response or any source with tool names. Each result keeps the original definition and exact callable name.
 
 ```ts
 import { searchToolCatalog } from "@checkfu/integrations/tool-catalog"
@@ -69,9 +75,20 @@ const next = page.nextOffset === null
 
 Search prefers a name match over a title or description match and accepts camel case, underscores, hyphens, and spaces. An empty query lists the available tools in input order. Queries have a 256-character limit and pages have a 100-entry limit. Keep the input catalog stable when paging. The results contain only tools the caller supplied. The host supplies the connection and decides what each user or agent may access.
 
+### Run the MCP catalog example
+
+Run these commands in a new project. The package contains the example from version 0.0.2 onward.
+
+```sh
+npm install @checkfu/integrations@0.0.2 @modelcontextprotocol/client@2.4.0
+node node_modules/@checkfu/integrations/examples/mcp-catalog.mjs
+```
+
+For Bun, use `bun add` and run the same script with `bun`. The [example](examples/mcp-catalog.mjs) uses a local MCP endpoint with a generated bearer token and a second endpoint with anonymous access. It reads two pages from each endpoint, ranks matching tools, and prints the exact name and schemas of the selected tool. The server's request log verifies zero tool invocations. The example requires no provider account.
+
 ## Incoming events and channels
 
-The [generic signed webhook](catalog/triggers/webhook.yaml) uses Standard Webhooks. The verifier returns the exact authenticated delivery ID. IDs are opaque, nonempty strings that exclude the signing delimiter (`.`). Apply the host's transport and storage limits when using them as idempotency keys. The `@checkfu/integrations/webhooks` export verifies native GitHub, Linear, and Notion deliveries and returns a verified event, account, and deduplication ID. The [Discord channel](catalog/services/discord.yaml) uses signed interactions. Its reply builder returns a standard Fetch request with redirects disabled through manual handling. The host sends the request and handles the response.
+The [generic signed webhook](catalog/triggers/webhook.yaml) uses Standard Webhooks. The verifier returns the exact authenticated delivery ID. IDs are opaque, nonempty strings that exclude the signing delimiter (`.`). Apply the host's transport and storage limits when using them as idempotency keys. [`verifyNativeWebhook`](src/webhooks.ts) from `@checkfu/integrations/webhooks` verifies native GitHub, Linear, and Notion deliveries and returns a verified event, account, and deduplication ID. The [Discord channel](catalog/services/discord.yaml) uses signed interactions. Its reply builder returns a standard Fetch request with redirects disabled through manual handling. The host sends the request and handles the response.
 
 Hosts own credential storage, replay protection, permissions, routing, and deployment. Each catalog surface describes what this library can provide to a host. [Standard Webhooks](https://www.standardwebhooks.com/) · [Discord interactions](https://docs.discord.com/developers/interactions/receiving-and-responding)
 
@@ -86,7 +103,12 @@ bun run verify
 
 Edit one YAML file per service or provider. Start with [Linear](catalog/services/linear.yaml) for an MCP connector or follow an existing file in [catalog/providers](catalog/providers). Keep the filename and `id` in sync. Runtime fields live alongside the imported `reference` metadata. After editing YAML, run `bun run generate`, then run `bun run verify` and commit the YAML and generated files together so anyone can install directly from Git.
 
-`bun run verify` checks generated source, rebuilds the distribution, runs the type checker, and tests under Bun and Node.js. Use `bun run test` for a fresh build and the Bun suite. Use `bun run test:built` or `bun run test:node` after an explicit build to exercise the existing distribution. CI runs the full verification, checks distribution freshness, and smoke-tests an installed package.
+`bun run verify` checks generated source, rebuilds the distribution, runs the type checker, and tests under Bun and Node.js. Use `bun run test` for a fresh build and the Bun suite. Use `bun run test:built` or `bun run test:node` after an explicit build to exercise the existing distribution. CI installs the release tarball in clean Node and Bun projects and checks the public types, the MCP example, and signed event verification.
+
+```sh
+archive="$(npm pack --ignore-scripts --silent)"
+bun run verify:installed "$archive"
+```
 
 Preview a reference update before importing it. Pass a local checkout and a full Git commit SHA.
 

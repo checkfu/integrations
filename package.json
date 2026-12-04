@@ -1,6 +1,6 @@
 {
   "name": "@checkfu/integrations",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Integration catalogs for Checkfu and other TypeScript and JavaScript hosts.",
   "license": "MIT",
   "type": "module",
@@ -19,7 +19,8 @@
   },
   "files": [
     "catalog",
-    "dist"
+    "dist",
+    "examples"
   ],
   "exports": {
     "./catalog": { "types": "./dist/catalog.d.ts", "default": "./dist/catalog.js" },
@@ -40,7 +41,8 @@
     "test:built": "bun test ./test/*.test.mjs",
     "test:node": "node --test test/*.test.mjs",
     "test": "bun run generate:check && bun run build && bun run test:built",
-    "verify": "bun run generate:check && bun run build && bun run typecheck && bun run test:built && bun run test:node"
+    "verify": "bun run generate:check && bun run build && bun run typecheck && bun run test:built && bun run test:node",
+    "verify:installed": "node scripts/verify-installed.mjs"
   },
   "devDependencies": {
     "typescript": "7.0.2",

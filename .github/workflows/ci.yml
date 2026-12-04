@@ -34,19 +34,13 @@ jobs:
           [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$GITHUB_REF_NAME" == "v$(node -p "require('./package.json').version")" ]]
           git merge-base --is-ancestor HEAD origin/main
-      - name: Load the installed npm package
+      - name: Verify the npm package in clean Node and Bun projects
         run: |
           directory="$RUNNER_TEMP/package"
           mkdir -p "$directory"
           artifact="$(npm pack --ignore-scripts --pack-destination "$directory" --silent)"
           (cd "$directory" && sha256sum "$artifact" > SHA256SUMS)
-          cd "$(mktemp -d)"
-          bun add --ignore-scripts "$directory/$artifact"
-          bun -e 'import { providers } from "@checkfu/integrations/providers"; if (!providers.openai) process.exit(1)'
-          bun -e 'import { connectors } from "@checkfu/integrations/connectors"; if (!connectors.linear) process.exit(1)'
-          node --input-type=module -e 'import { searchToolCatalog } from "@checkfu/integrations/tool-catalog"; if (searchToolCatalog([{ name: "listIssues" }], "list issues").items[0]?.name !== "listIssues") process.exit(1)'
-          node --input-type=module -e 'import { catalogByKind } from "@checkfu/integrations/catalog"; if (!catalogByKind.channel.some(entry => entry.id === "discord")) process.exit(1)'
-          node --input-type=module -e 'import { discordReplyRequest } from "@checkfu/integrations/channels"; if (discordReplyRequest("123", "fixture", "reply").redirect !== "manual") process.exit(1)'
+          bun run verify:installed "$directory/$artifact"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: verified-package
