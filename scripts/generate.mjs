@@ -51,6 +51,19 @@ function render(entries, folder, exportName, typeName, project) {
   ].join("\n"))
 }
 
+function runtimeProvider({ name, endpoints, auth, reference }) {
+  if (endpoints === undefined) return null
+  const routes = Object.entries(endpoints).map(([format, endpoint]) => {
+    if (endpoint !== null) return [format, endpoint]
+    const matches = reference?.speaks?.filter((route) => route.format === format) ?? []
+    if (matches.length !== 1 || typeof matches[0].base_url !== "string") {
+      throw new Error(`${name} must define one reference base URL for the ${format} endpoint`)
+    }
+    return [format, matches[0].base_url]
+  })
+  return { name, endpoints: Object.fromEntries(routes), auth }
+}
+
 function serviceCapabilities({ surfaces, reference }) {
   const upstream = reference?.surfaces
   const capabilities = []
@@ -100,9 +113,7 @@ function renderCatalog(providers, services, triggers) {
 if (!check) await mkdir(output, { recursive: true })
 const [providers, services, triggers] = await Promise.all(["providers", "services", "triggers"].map(readFolder))
 await Promise.all([
-  render(providers, "providers", "providers", "ProviderDefinition", ({ reference, ...definition }) =>
-    definition.endpoints === undefined ? null : definition,
-  ),
+  render(providers, "providers", "providers", "ProviderDefinition", runtimeProvider),
   render(services, "services", "connectors", "ConnectorDefinition", ({ name, surfaces }) =>
     surfaces?.mcp === undefined ? null : { name, mcp: surfaces.mcp },
   ),
