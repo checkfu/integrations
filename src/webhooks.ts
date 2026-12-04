@@ -1,13 +1,19 @@
 import { webhooks } from "./generated/webhooks.js"
-import { decodeHex, encodeHex } from "./signatures.js"
+import { decodeBase64, decodeHex, encodeHex, isFreshTimestamp, signedBytes, verifyStandardDelivery } from "./signatures.js"
 
 export { webhooks }
 
 export type NativeWebhookId = keyof typeof webhooks
 
+type EndpointProtocol = "svix-hmac" | "polar-hmac" | "stripe-hmac" | "paddle-hmac"
+type AccountProtocol = "github-hmac" | "linear-hmac" | "notion-hmac"
+
+/** The verifier used a destination-specific secret for providers without a signed account field. */
+export const WEBHOOK_ENDPOINT_ACCOUNT = "endpoint"
+
 export interface WebhookDefinition {
   readonly name: string
-  readonly protocol: "github-hmac" | "linear-hmac" | "notion-hmac"
+  readonly protocol: AccountProtocol | EndpointProtocol
   readonly setup: "generate" | "import" | "challenge"
   readonly events: ReadonlyArray<string>
 }
@@ -46,7 +52,7 @@ const signatureHeaders = {
   github: "x-hub-signature-256",
   linear: "linear-signature",
   notion: "x-notion-signature",
-} as const satisfies Record<NativeWebhookId, string>
+} as const
 
 function readGitHubEvent(data: Readonly<Record<string, unknown>>, id: string): WebhookReceipt {
   if (!isRecord(data.repository) || typeof data.repository.id !== "number" ||
@@ -84,6 +90,95 @@ function readNotionEvent(data: Readonly<Record<string, unknown>>): WebhookReceip
   }
 }
 
+const endpointSignature = {
+  "stripe-hmac": { header: "stripe-signature", separator: ",", time: "t", signature: "v1", join: ".", tolerance: 300 },
+  "paddle-hmac": { header: "paddle-signature", separator: ";", time: "ts", signature: "h1", join: ":", tolerance: 5 },
+} as const
+
+async function verifyTimedBody(
+  protocol: keyof typeof endpointSignature,
+  body: Uint8Array,
+  headers: Headers,
+  key: Uint8Array<ArrayBuffer>,
+  nowMs: number,
+): Promise<boolean> {
+  const definition = endpointSignature[protocol]
+  const header = headers.get(definition.header)
+  if (header === null || header.length > 1024) return false
+  const fields = header.split(definition.separator).flatMap(part => {
+    const field = part.trim()
+    const equals = field.indexOf("=")
+    return equals < 0 ? [] : [[field.slice(0, equals), field.slice(equals + 1)] as const]
+  })
+  const times = fields.filter(([name]) => name === definition.time).map(([, value]) => value)
+  const [time] = times
+  if (times.length !== 1 || time === undefined || !isFreshTimestamp(time, definition.tolerance, nowMs)) return false
+  const message = signedBytes(time + definition.join, body)
+  const mac = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["verify"])
+  for (const [name, signature] of fields) {
+    const value = name === definition.signature && signature !== undefined ? decodeHex(signature, 32) : null
+    if (value !== null && await crypto.subtle.verify("HMAC", mac, value, message)) return true
+  }
+  return false
+}
+
+function standardSecret(secret: string) {
+  const raw = secret.startsWith("whsec_") ? decodeBase64(secret.slice("whsec_".length)) : null
+  return raw !== null && raw.length >= 24 && raw.length <= 64 ? raw : null
+}
+
+export function isWebhookEndpointSecret(source: NativeWebhookId, secret: string): boolean {
+  const { protocol } = webhooks[source]
+  if (!/^[!-~]{16,512}$/u.test(secret)) return false
+  if (protocol === "svix-hmac") {
+    return standardSecret(secret) !== null
+  }
+  if (protocol === "polar-hmac" || protocol === "stripe-hmac") return secret.startsWith("whsec_")
+  return protocol === "paddle-hmac" && secret.startsWith("pdl_ntfset_")
+}
+
+async function verifyEndpointWebhook(
+  source: NativeWebhookId,
+  protocol: EndpointProtocol,
+  body: Uint8Array,
+  headers: Headers,
+  secret: string,
+  nowMs: number,
+): Promise<WebhookReceipt> {
+  if (!isWebhookEndpointSecret(source, secret)) return invalid
+  let authenticatedId: string | null = null
+  if (protocol === "svix-hmac" || protocol === "polar-hmac") {
+    const prefix = protocol === "svix-hmac" ? "svix-" : "webhook-"
+    const id = headers.get(prefix + "id")
+    if (id === null || !/^[a-z\d_-]{1,256}$/iu.test(id)) return invalid
+    const fields = {
+      id,
+      timestamp: headers.get(prefix + "timestamp"),
+      signatures: headers.get(prefix + "signature"),
+    }
+    const standard = standardSecret(secret)
+    if (standard !== null) {
+      authenticatedId = await verifyStandardDelivery(body, fields, standard, nowMs, 300)
+    }
+    // Polar also supports secrets issued before it switched to base64 key material.
+    if (authenticatedId === null && protocol === "polar-hmac") {
+      authenticatedId = await verifyStandardDelivery(body, fields, encoder.encode(secret), nowMs, 300)
+    }
+    if (authenticatedId === null) return invalid
+  } else if (!await verifyTimedBody(protocol, body, headers, encoder.encode(secret), nowMs)) {
+    return invalid
+  }
+
+  const payload = parseObject(body)
+  if (payload === null) return invalid
+  const event = protocol === "paddle-hmac" ? payload.event_type : payload.type
+  const id = authenticatedId ?? (protocol === "paddle-hmac" ? payload.event_id : payload.id)
+  const events: ReadonlyArray<string> = webhooks[source].events
+  if (typeof event !== "string" || !events.includes(event) ||
+    typeof id !== "string" || !/^[a-z\d_-]{1,256}$/iu.test(id)) return ignored
+  return { type: "event", id, account: WEBHOOK_ENDPOINT_ACCOUNT, event }
+}
+
 /** Verify exact bytes and return only the authenticated data needed to select and deduplicate a trigger. */
 export async function verifyNativeWebhook(
   source: NativeWebhookId,
@@ -92,6 +187,9 @@ export async function verifyNativeWebhook(
   secret: string,
   nowMs = Date.now(),
 ): Promise<WebhookReceipt> {
+  if (source !== "github" && source !== "linear" && source !== "notion") {
+    return verifyEndpointWebhook(source, webhooks[source].protocol, body, headers, secret, nowMs)
+  }
   const signature = headers.get(signatureHeaders[source])
   if (signature === null || (source !== "linear" && !signature.startsWith("sha256="))) return invalid
   const hex = source === "linear" ? signature : signature.slice("sha256=".length)

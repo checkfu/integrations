@@ -33,3 +33,31 @@ export function decodeBase64(value: string): Uint8Array<ArrayBuffer> | null {
     return null
   }
 }
+
+/** Verify a Standard Webhooks signature using the transport's decoded key and header values. */
+export async function verifyStandardDelivery(
+  body: Uint8Array,
+  { id, timestamp, signatures }: {
+    readonly id: string | null
+    readonly timestamp: string | null
+    readonly signatures: string | null
+  },
+  secret: Uint8Array<ArrayBuffer>,
+  nowMs: number,
+  toleranceSeconds: number,
+): Promise<string | null> {
+  if (
+    id === null || id === "" || id.includes(".") ||
+    timestamp === null || !isFreshTimestamp(timestamp, toleranceSeconds, nowMs) ||
+    signatures === null || signatures.length > 1024
+  ) {
+    return null
+  }
+  const key = await crypto.subtle.importKey("raw", secret, { name: "HMAC", hash: "SHA-256" }, false, ["verify"])
+  const message = signedBytes(`${id}.${timestamp}.`, body)
+  for (const signature of signatures.split(/\s+/u)) {
+    const value = signature.startsWith("v1,") ? decodeBase64(signature.slice(3)) : null
+    if (value?.length === 32 && await crypto.subtle.verify("HMAC", key, value, message)) return id
+  }
+  return null
+}

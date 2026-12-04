@@ -1,6 +1,14 @@
 format: 1
 id: clerk
 name: Clerk
+surfaces:
+  webhook:
+    protocol: svix-hmac
+    setup: import
+    events:
+      - user.created
+      - user.updated
+      - user.deleted
 reference:
   revision: 0621be370cd4d86c32c310390df03f5a64b1a105
   path: catalog/checked/clerk.yaml

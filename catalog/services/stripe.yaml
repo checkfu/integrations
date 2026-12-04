@@ -1,6 +1,14 @@
 format: 1
 id: stripe
 name: Stripe
+surfaces:
+  webhook:
+    protocol: stripe-hmac
+    setup: import
+    events:
+      - checkout.session.completed
+      - payment_intent.payment_failed
+      - charge.refunded
 reference:
   revision: 0621be370cd4d86c32c310390df03f5a64b1a105
   path: catalog/checked/stripe.yaml

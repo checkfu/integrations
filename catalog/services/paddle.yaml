@@ -1,6 +1,14 @@
 format: 1
 id: paddle
 name: Paddle
+surfaces:
+  webhook:
+    protocol: paddle-hmac
+    setup: import
+    events:
+      - transaction.completed
+      - transaction.payment_failed
+      - subscription.canceled
 reference:
   revision: 0621be370cd4d86c32c310390df03f5a64b1a105
   path: catalog/checked/paddle.yaml
