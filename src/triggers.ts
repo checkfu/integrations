@@ -1,5 +1,5 @@
 import { triggers } from "./generated/triggers.js"
-import { decodeBase64, isFreshTimestamp, signedBytes } from "./signatures.js"
+import { decodeBase64, verifyStandardDelivery } from "./signatures.js"
 
 export { triggers }
 
@@ -16,24 +16,12 @@ export async function verifyWebhookDelivery(
   secret: string,
   nowMs = Date.now(),
 ): Promise<string | null> {
-  const id = headers.get("webhook-id")
-  const timestamp = headers.get("webhook-timestamp")
-  const signatures = headers.get("webhook-signature")
-  if (
-    id === null || id === "" || id.includes(".") ||
-    timestamp === null || !isFreshTimestamp(timestamp, triggers.webhook.toleranceSeconds, nowMs) ||
-    signatures === null || signatures.length > 1024 ||
-    !secret.startsWith("whsec_")
-  ) {
-    return null
-  }
-  const bytes = decodeBase64(secret.slice("whsec_".length))
-  if (bytes === null || bytes.length < 24 || bytes.length > 64) return null
-  const key = await crypto.subtle.importKey("raw", bytes, { name: "HMAC", hash: "SHA-256" }, false, ["verify"])
-  const message = signedBytes(`${id}.${timestamp}.`, body)
-  for (const signature of signatures.split(/\s+/u)) {
-    const value = signature.startsWith("v1,") ? decodeBase64(signature.slice(3)) : null
-    if (value?.length === 32 && await crypto.subtle.verify("HMAC", key, value, message)) return id
-  }
-  return null
+  if (!secret.startsWith("whsec_")) return null
+  const key = decodeBase64(secret.slice("whsec_".length))
+  if (key === null || key.length < 24 || key.length > 64) return null
+  return verifyStandardDelivery(body, {
+    id: headers.get("webhook-id"),
+    timestamp: headers.get("webhook-timestamp"),
+    signatures: headers.get("webhook-signature"),
+  }, key, nowMs, triggers.webhook.toleranceSeconds)
 }

@@ -1,6 +1,14 @@
 format: 1
 id: polar
 name: Polar
+surfaces:
+  webhook:
+    protocol: polar-hmac
+    setup: import
+    events:
+      - order.paid
+      - order.refunded
+      - subscription.canceled
 reference:
   revision: 0621be370cd4d86c32c310390df03f5a64b1a105
   path: catalog/checked/polar.yaml
