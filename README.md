@@ -73,7 +73,7 @@ const next = page.nextOffset === null
   : searchToolCatalog(tools, "list issues", { limit: 20, offset: page.nextOffset })
 ```
 
-Search prefers a name match over a title or description match and accepts camel case, underscores, hyphens, and spaces. An empty query lists the available tools in input order. Queries have a 256-character limit and pages have a 100-entry limit. Keep the input catalog stable when paging. The results contain only tools the caller supplied. The host supplies the connection and decides what each user or agent may access.
+Search ranks each tool by how many query terms it matches and where: a name match counts more than a title match, and a title match more than a description match. An exact tool name comes first. Words such as "the", "for", and "tool" are ignored, plural and verb endings match the base word, and common verbs match their synonyms ("make" finds `create_artboard`) at a lower weight. Tools that match at least one term are included. Pass `{ match: "all" }` to include only tools that match every term, which suits a filter that narrows as the user types. Search accepts camel case, underscores, hyphens, and spaces. An empty query lists the available tools in input order. Queries have a 256-character limit and pages have a 100-entry limit. Keep the input catalog stable when paging. The results contain only tools the caller supplied. The host supplies the connection and decides what each user or agent may access.
 
 ### Run the MCP catalog example
 

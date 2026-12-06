@@ -10,14 +10,16 @@ const entries = [
   { name: "list_issue" },
 ]
 
-test("keeps exact callable names first and ranks names above titles and descriptions", () => {
-  const names = query => searchToolCatalog(entries, query).items.map(({ name }) => name)
+test("match all keeps exact callable names first and requires every term", () => {
+  const names = query => searchToolCatalog(entries, query, { match: "all" }).items.map(({ name }) => name)
   assert.deepEqual(names("lookupIssue"), ["lookupIssue", "mcp__tracker__lookup_issue"])
   assert.deepEqual(names("lookup_issue"), names("lookup-issue"))
   assert.deepEqual(names("look issue"), [
     "lookupIssue", "mcp__tracker__lookup_issue", "find", "get_item",
   ])
   assert.equal(searchToolCatalog(entries, "lookupIssue").items[0], entries[2])
+  assert.deepEqual(names("nothing matches"), [])
+  assert.deepEqual(names("GitHub"), [])
 })
 
 test("returns stable pages and includes every match once", () => {
@@ -53,4 +55,47 @@ test("bounds page inputs and searchable fields", () => {
   const entry = { name: "read", description: "x".repeat(4096) + " excluded" }
   assert.deepEqual(searchToolCatalog([entry], "excluded").items, [])
   assert.deepEqual(searchToolCatalog([entry], "read").items, [entry])
+})
+
+const design = [
+  { name: "list_artboards", description: "Show every artboard in the file." },
+  { name: "update_styles", description: "Change shared text styles." },
+  { name: "create_artboard", description: "Add an artboard to the canvas." },
+  { name: "delete_artboard" },
+]
+
+const names = (tools, query, options) => searchToolCatalog(tools, query, options).items.map(({ name }) => name)
+
+test("matches GitHub as one word or as camel case parts", () => {
+  const tools = [
+    { name: "search_code", title: "Search GitHub code" },
+    { name: "mcp__github__create_issue" },
+    { name: "list_projects" },
+  ]
+  assert.deepEqual(names(tools, "GitHub"), ["mcp__github__create_issue", "search_code"])
+  assert.deepEqual(names(tools, "github"), ["mcp__github__create_issue", "search_code"])
+  assert.deepEqual(names(tools, "git hub"), ["search_code", "mcp__github__create_issue"])
+})
+
+test("ranks partial matches instead of requiring every term", () => {
+  const tools = [
+    { name: "listIssues", description: "List issues in a GitHub repository." },
+    { name: "createIssue", description: "Create an issue in a GitHub repository." },
+    { name: "createRelease" },
+  ]
+  assert.equal(names(tools, "Emulated GitHub createIssue")[0], "createIssue")
+  assert.deepEqual(names(design, "make a new artboard").slice(0, 1), ["create_artboard"])
+  assert.deepEqual(names(design, "create artboard and update styles").slice(0, 2), [
+    "update_styles", "create_artboard",
+  ])
+  assert.deepEqual(names(design, "artboards"), ["list_artboards", "create_artboard", "delete_artboard"])
+  assert.deepEqual(names(design, "removing artboard")[0], "delete_artboard")
+})
+
+test("ignores stop words and keeps input order for ties", () => {
+  assert.deepEqual(searchToolCatalog(design, "the tools for my api"), { items: [], total: 0, nextOffset: null })
+  assert.deepEqual(names(design, "the artboard"), names(design, "artboard"))
+  const tied = [{ name: "b_search" }, { name: "a_search" }, { name: "c_search" }]
+  assert.deepEqual(names(tied, "search"), ["b_search", "a_search", "c_search"])
+  assert.deepEqual(names(design, "update_styles"), ["update_styles"])
 })
