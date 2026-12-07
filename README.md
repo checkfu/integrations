@@ -70,7 +70,7 @@ if (result.ok && result.event === "issues.opened") {
 }
 ```
 
-For GitHub, trusted event names are inferred from issue and pull-request payloads. Other event names come from the claimed header. Use the trusted fields to route and deduplicate deliveries. For an opaque Standard Webhooks delivery, `verifyStandardWebhook` returns the signed ID. The [Discord channel](catalog/services/discord.yaml) uses signed interactions, and its reply builder returns a request with manual redirect handling. The host sends the reply.
+For GitHub, trusted event names are inferred from issue and pull-request payloads. Other event names come from the claimed header. Use the trusted fields to route and deduplicate deliveries. For Standard Webhooks, `verifyStandardWebhook` returns the signed ID. Use `generateWebhookSecret` to provision a key and `signStandardWebhook` to sign a delivery with the current and previous keys. In fixtures, `signedRequest` from `@checkfu/integrations/testing` builds the raw bytes and headers for a supported webhook. The [Discord channel](catalog/services/discord.yaml) uses signed interactions, and its reply builder returns a request with manual redirect handling. The host sends the reply.
 
 Hosts own credential storage, replay protection, permissions, routing, and deployment. Each catalog surface describes what this library can provide to a host. [Standard Webhooks](https://www.standardwebhooks.com/) · [Discord interactions](https://docs.discord.com/developers/interactions/receiving-and-responding)
 

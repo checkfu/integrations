@@ -1,5 +1,7 @@
 import { webhooks } from "./generated/webhooks.js"
-import { decodeBase64, decodeHex, encodeHex, isFreshTimestamp, signedBytes, verifyStandardDelivery } from "./signatures.js"
+import { decodeHex, decodeStandardSigningSecret, encodeBase64, encodeHex, isFreshTimestamp, signHmacSha256, signedBytes, standardSignatureLimit, verifyStandardDelivery } from "./signatures.js"
+
+import { endpointSignature, signatureHeaders } from "./webhook-protocols.js"
 
 export { webhooks }
 
@@ -66,12 +68,6 @@ export function readNotionChallenge(body: Uint8Array): string | null {
   return typeof token === "string" && /^[A-Za-z0-9_-]{20,512}$/u.test(token) ? token : null
 }
 
-const signatureHeaders = {
-  "github-hmac": "x-hub-signature-256",
-  "linear-hmac": "linear-signature",
-  "notion-hmac": "x-notion-signature",
-} as const
-
 function eventName(type: string | null, action: string | null): string | null {
   return type === null || action === null ? type : `${type}.${action}`
 }
@@ -106,11 +102,6 @@ async function readLinearEvent(data: Readonly<Record<string, unknown>>, headers:
   }
 }
 
-const endpointSignature = {
-  "stripe-hmac": { header: "stripe-signature", separator: ",", time: "t", signature: "v1", join: ".", tolerance: 300 },
-  "paddle-hmac": { header: "paddle-signature", separator: ";", time: "ts", signature: "h1", join: ":", tolerance: 5 },
-} as const
-
 async function verifyTimedBody(
   protocol: keyof typeof endpointSignature,
   { body, headers }: WebhookRequest,
@@ -137,9 +128,8 @@ async function verifyTimedBody(
   return "signature"
 }
 
-function standardSecret(secret: string) {
-  const raw = secret.startsWith("whsec_") ? decodeBase64(secret.slice("whsec_".length)) : null
-  return raw !== null && raw.length >= 24 && raw.length <= 64 ? raw : null
+function prefixedStandardSecret(secret: string) {
+  return secret.startsWith("whsec_") ? decodeStandardSigningSecret(secret) : null
 }
 
 function isNativeWebhookId(source: string): source is NativeWebhookId {
@@ -149,7 +139,7 @@ function isNativeWebhookId(source: string): source is NativeWebhookId {
 export function isWebhookEndpointSecret(source: string, secret: string): boolean {
   if (!isNativeWebhookId(source) || !/^[!-~]{16,512}$/u.test(secret)) return false
   const { protocol } = webhooks[source]
-  if (protocol === "svix-hmac") return standardSecret(secret) !== null
+  if (protocol === "svix-hmac") return prefixedStandardSecret(secret) !== null
   if (protocol === "polar-hmac") return secret.startsWith("whsec_") || secret.startsWith("polar_whs_")
   if (protocol === "stripe-hmac") return secret.startsWith("whsec_")
   return protocol === "paddle-hmac" && secret.startsWith("pdl_ntfset_")
@@ -183,7 +173,7 @@ async function authenticateEndpoint(
   if (protocol === "stripe-hmac" || protocol === "paddle-hmac") {
     return verifyTimedBody(protocol, request, encoder.encode(secret), nowMs)
   }
-  const key = standardSecret(secret)
+  const key = prefixedStandardSecret(secret)
   if (protocol === "svix-hmac") {
     return key === null ? "secret" : authenticateStandard(request, key, "svix-", nowMs, true)
   }
@@ -224,6 +214,33 @@ async function withSecrets(
   return failure
 }
 
+export type SignStandardWebhookInput = {
+  readonly id: string
+  readonly timestampSeconds: number
+  readonly payload: string | Uint8Array
+  readonly secrets: WebhookSecrets
+}
+
+export async function signStandardWebhook({ id, timestampSeconds, payload, secrets }: SignStandardWebhookInput): Promise<string> {
+  if (id.trim() !== id || id === "" || /[.\r\n\0]/u.test(id)) throw new Error("Invalid webhook delivery id.")
+  if (!Number.isSafeInteger(timestampSeconds) || timestampSeconds < 0) throw new Error("Invalid webhook timestamp.")
+
+  const content = signedBytes(`${id}.${timestampSeconds}.`, typeof payload === "string" ? encoder.encode(payload) : payload)
+  const signatures: string[] = []
+  for (const secret of typeof secrets === "string" ? [secrets] : secrets) {
+    const key = decodeStandardSigningSecret(secret)
+    if (key === null) throw new Error("Invalid webhook signing secret.")
+    signatures.push("v1," + encodeBase64(await signHmacSha256(key, content)))
+  }
+  const header = signatures.join(" ")
+  if (header === "" || header.length > standardSignatureLimit) throw new Error("Invalid number of webhook signing secrets.")
+  return header
+}
+
+export function generateWebhookSecret(): string {
+  return "whsec_" + encodeBase64(crypto.getRandomValues(new Uint8Array(32)))
+}
+
 /** Verify a Standard Webhooks delivery, including its signed opaque id. */
 export async function verifyStandardWebhook(
   request: WebhookRequest,
@@ -231,7 +248,7 @@ export async function verifyStandardWebhook(
   { nowMs = Date.now() }: { readonly nowMs?: number } = {},
 ): Promise<WebhookVerification> {
   const authenticated = await withSecrets(secrets, async secret => {
-    const key = standardSecret(secret)
+    const key = decodeStandardSigningSecret(secret)
     return key === null ? "secret" : authenticateStandard(request, key, "webhook-", nowMs, false)
   })
   if (typeof authenticated === "string") return { ok: false, reason: authenticated }

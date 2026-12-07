@@ -1,7 +1,8 @@
 import assert from "node:assert/strict"
-import { createHmac, generateKeyPairSync, randomBytes, sign } from "node:crypto"
+import { generateKeyPairSync, randomBytes, sign } from "node:crypto"
 import { test } from "node:test"
 import { discordReplyRequest, verifyDiscordInteraction } from "@checkfu/integrations/channels"
+import { signedRequest } from "@checkfu/integrations/testing"
 import { verifyStandardWebhook } from "@checkfu/integrations/webhooks"
 
 async function verifiedStandardId(body, headers, secret, nowMs) {
@@ -13,16 +14,12 @@ const now = 1_800_000_000_000
 const timestamp = String(now / 1000)
 const body = Buffer.from('{"text":"café"}\n')
 
-test("verifies the webhook delivery ID, raw bytes, and timestamp with an independent signer", async () => {
+test("verifies the webhook delivery ID, raw bytes, and timestamp on a signed request", async () => {
   const key = randomBytes(32)
   const secret = "whsec_" + key.toString("base64")
   const id = "delivery_1"
-  const signature = createHmac("sha256", key).update(`${id}.${timestamp}.`).update(body).digest("base64")
-  const headers = new Headers({
-    "webhook-id": id,
-    "webhook-timestamp": timestamp,
-    "webhook-signature": "v1,invalid v1," + signature,
-  })
+  const { headers } = await signedRequest("webhook", body, secret, { id, nowMs: now })
+  headers.set("webhook-signature", "v1,invalid " + headers.get("webhook-signature"))
   assert.equal(await verifiedStandardId(body, headers, secret, now), id)
   assert.equal(await verifiedStandardId(body, headers, secret, now + 301_000), null)
   assert.equal(await verifiedStandardId(Buffer.from("{}"), headers, secret, now), null)

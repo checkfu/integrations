@@ -1,7 +1,9 @@
 import assert from "node:assert/strict"
-import { createHmac, generateKeyPairSync, randomBytes, sign } from "node:crypto"
+import { generateKeyPairSync, randomBytes, sign } from "node:crypto"
 import { test } from "node:test"
+import { Webhook } from "standardwebhooks"
 import { discordReplyRequest, verifyDiscordInteraction } from "@checkfu/integrations/channels"
+import { signedRequest } from "@checkfu/integrations/testing"
 import { readNotionChallenge, verifyWebhook, verifyStandardWebhook } from "@checkfu/integrations/webhooks"
 
 async function verifiedStandardId(body, headers, secret, nowMs) {
@@ -41,12 +43,11 @@ const native = {
   },
 }
 
-function nativeReceipt(source, bytes, edit = () => {}, verifySecret = secret) {
+async function nativeReceipt(source, bytes, edit = () => {}, verifySecret = secret) {
   const { header, prefix } = native[source]
-  const mac = createHmac("sha256", secret).update(bytes).digest("hex")
-  const headers = new Headers({ [header]: prefix + mac })
-  edit(headers, header, prefix, mac)
-  return verifyWebhook(source, { body: bytes, headers }, verifySecret, { nowMs: now })
+  const request = await signedRequest(source, bytes, secret)
+  edit(request.headers, header, prefix, request.headers.get(header).slice(prefix.length))
+  return verifyWebhook(source, request, verifySecret, { nowMs: now })
 }
 
 for (const [source, fixture] of Object.entries(native)) {
@@ -135,9 +136,10 @@ const webhookKey = randomBytes(32)
 const webhookSecret = key => "whsec_" + key.toString("base64")
 const timestamp = String(now / 1000)
 function standardHeaders(time, key = webhookKey) {
-  const mac = createHmac("sha256", key).update(`receipt.${time}.`).update(body).digest("base64")
+  const signer = new Webhook(key, { format: "raw" })
+  const signingTime = Number.isNaN(Number(time)) ? now : Number(time) * 1000
   return new Headers({
-    "webhook-id": "receipt", "webhook-timestamp": time, "webhook-signature": "v1," + mac,
+    "webhook-id": "receipt", "webhook-timestamp": time, "webhook-signature": signer.sign("receipt", new Date(signingTime), body),
   })
 }
 
@@ -159,7 +161,8 @@ test("Standard Webhooks and Discord enforce both 300-second edges", async t => {
       assert.equal(await verifyDiscordInteraction(body, discordHeaders(time), discordKey, now), fresh)
     })
   }
-  assert.equal(await verifiedStandardId(body, standardHeaders("invalid"), webhookSecret(webhookKey), now), null)
+  assert.deepEqual(await verifyStandardWebhook({ body, headers: standardHeaders("invalid") }, webhookSecret(webhookKey), { nowMs: now }),
+    { ok: false, reason: "timestamp" })
   assert.equal(await verifyDiscordInteraction(body, discordHeaders("invalid"), discordKey, now), false)
 })
 

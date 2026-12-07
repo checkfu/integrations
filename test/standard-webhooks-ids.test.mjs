@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
-import { createHmac, randomBytes } from "node:crypto"
+import { randomBytes } from "node:crypto"
 import { test } from "node:test"
+import { Webhook } from "standardwebhooks"
 import { verifyStandardWebhook } from "@checkfu/integrations/webhooks"
 
 async function verifiedStandardId(body, headers, secret, nowMs) {
@@ -15,14 +16,11 @@ const secret = "whsec_" + key.toString("base64")
 const body = Buffer.from('{"action":"created"}\n')
 
 function signedHeaders(id) {
-  const signature = createHmac("sha256", key)
-    .update(`${id}.${timestamp}.`)
-    .update(body)
-    .digest("base64")
+  const signature = new Webhook(key, { format: "raw" }).sign(id, new Date(now), body)
   return new Headers({
     "webhook-id": id,
     "webhook-timestamp": timestamp,
-    "webhook-signature": "v1," + signature,
+    "webhook-signature": signature,
   })
 }
 

@@ -1,5 +1,6 @@
 import { webhooks } from "./generated/webhooks.js";
-import { decodeBase64, decodeHex, encodeHex, isFreshTimestamp, signedBytes, verifyStandardDelivery } from "./signatures.js";
+import { decodeHex, decodeStandardSigningSecret, encodeBase64, encodeHex, isFreshTimestamp, signHmacSha256, signedBytes, standardSignatureLimit, verifyStandardDelivery } from "./signatures.js";
+import { endpointSignature, signatureHeaders } from "./webhook-protocols.js";
 export { webhooks };
 const unclaimed = Object.freeze({ event: null, id: null });
 const encoder = new TextEncoder();
@@ -30,11 +31,6 @@ export function readNotionChallenge(body) {
     const token = data.verification_token;
     return typeof token === "string" && /^[A-Za-z0-9_-]{20,512}$/u.test(token) ? token : null;
 }
-const signatureHeaders = {
-    "github-hmac": "x-hub-signature-256",
-    "linear-hmac": "linear-signature",
-    "notion-hmac": "x-notion-signature",
-};
 function eventName(type, action) {
     return type === null || action === null ? type : `${type}.${action}`;
 }
@@ -67,10 +63,6 @@ async function readLinearEvent(data, headers, nowMs) {
         payload: data,
     };
 }
-const endpointSignature = {
-    "stripe-hmac": { header: "stripe-signature", separator: ",", time: "t", signature: "v1", join: ".", tolerance: 300 },
-    "paddle-hmac": { header: "paddle-signature", separator: ";", time: "ts", signature: "h1", join: ":", tolerance: 5 },
-};
 async function verifyTimedBody(protocol, { body, headers }, key, nowMs) {
     const definition = endpointSignature[protocol];
     const header = headers.get(definition.header);
@@ -94,9 +86,8 @@ async function verifyTimedBody(protocol, { body, headers }, key, nowMs) {
     }
     return "signature";
 }
-function standardSecret(secret) {
-    const raw = secret.startsWith("whsec_") ? decodeBase64(secret.slice("whsec_".length)) : null;
-    return raw !== null && raw.length >= 24 && raw.length <= 64 ? raw : null;
+function prefixedStandardSecret(secret) {
+    return secret.startsWith("whsec_") ? decodeStandardSigningSecret(secret) : null;
 }
 function isNativeWebhookId(source) {
     return Object.hasOwn(webhooks, source);
@@ -106,7 +97,7 @@ export function isWebhookEndpointSecret(source, secret) {
         return false;
     const { protocol } = webhooks[source];
     if (protocol === "svix-hmac")
-        return standardSecret(secret) !== null;
+        return prefixedStandardSecret(secret) !== null;
     if (protocol === "polar-hmac")
         return secret.startsWith("whsec_") || secret.startsWith("polar_whs_");
     if (protocol === "stripe-hmac")
@@ -130,7 +121,7 @@ async function authenticateEndpoint(source, protocol, request, secret, nowMs) {
     if (protocol === "stripe-hmac" || protocol === "paddle-hmac") {
         return verifyTimedBody(protocol, request, encoder.encode(secret), nowMs);
     }
-    const key = standardSecret(secret);
+    const key = prefixedStandardSecret(secret);
     if (protocol === "svix-hmac") {
         return key === null ? "secret" : authenticateStandard(request, key, "svix-", nowMs, true);
     }
@@ -168,10 +159,31 @@ async function withSecrets(secrets, authenticate) {
     }
     return failure;
 }
+export async function signStandardWebhook({ id, timestampSeconds, payload, secrets }) {
+    if (id.trim() !== id || id === "" || /[.\r\n\0]/u.test(id))
+        throw new Error("Invalid webhook delivery id.");
+    if (!Number.isSafeInteger(timestampSeconds) || timestampSeconds < 0)
+        throw new Error("Invalid webhook timestamp.");
+    const content = signedBytes(`${id}.${timestampSeconds}.`, typeof payload === "string" ? encoder.encode(payload) : payload);
+    const signatures = [];
+    for (const secret of typeof secrets === "string" ? [secrets] : secrets) {
+        const key = decodeStandardSigningSecret(secret);
+        if (key === null)
+            throw new Error("Invalid webhook signing secret.");
+        signatures.push("v1," + encodeBase64(await signHmacSha256(key, content)));
+    }
+    const header = signatures.join(" ");
+    if (header === "" || header.length > standardSignatureLimit)
+        throw new Error("Invalid number of webhook signing secrets.");
+    return header;
+}
+export function generateWebhookSecret() {
+    return "whsec_" + encodeBase64(crypto.getRandomValues(new Uint8Array(32)));
+}
 /** Verify a Standard Webhooks delivery, including its signed opaque id. */
 export async function verifyStandardWebhook(request, secrets, { nowMs = Date.now() } = {}) {
     const authenticated = await withSecrets(secrets, async (secret) => {
-        const key = standardSecret(secret);
+        const key = decodeStandardSigningSecret(secret);
         return key === null ? "secret" : authenticateStandard(request, key, "webhook-", nowMs, false);
     });
     if (typeof authenticated === "string")

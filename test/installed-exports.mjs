@@ -1,9 +1,10 @@
 import assert from "node:assert/strict"
-import { createHash, createHmac, randomBytes } from "node:crypto"
+import { createHash, randomBytes } from "node:crypto"
 import { catalogByKind } from "@checkfu/integrations/catalog"
 import { discordReplyRequest } from "@checkfu/integrations/channels"
 import { connectors } from "@checkfu/integrations/connectors"
 import { providers } from "@checkfu/integrations/providers"
+import { signedRequest } from "@checkfu/integrations/testing"
 import { verifyWebhook } from "@checkfu/integrations/webhooks"
 
 assert.ok(Object.values(providers).some(provider => Object.keys(provider.endpoints).length > 0))
@@ -17,8 +18,7 @@ const event = { organizationId, type: "Issue", action: "create", data: { id: "fi
 const now = Date.now()
 const body = Buffer.from(JSON.stringify({ ...event, webhookTimestamp: now }))
 const secret = randomBytes(32).toString("hex")
-const signature = createHmac("sha256", secret).update(body).digest("hex")
-const headers = new Headers({ "linear-signature": signature })
+const { headers } = await signedRequest("linear", body, secret, { nowMs: now })
 const expected = {
   ok: true,
   proof: "signature",
