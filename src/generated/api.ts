@@ -1407,6 +1407,56 @@ export const api = {
     ],
     "credentialLabels": {}
   },
+  "gravity-forms": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{host}/wp-json/gf/v2",
+      "accepts": [
+        {
+          "credential": "read_key",
+          "send": {
+            "basic": {
+              "username": "{consumer_key}",
+              "password": "{consumer_secret}"
+            }
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /forms/{form_id}?_fields=id&_envelope=1",
+        "expect": {
+          "status": 200
+        },
+        "response_fields": [
+          "body.id"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_form",
+          "request": "GET /forms/{form_id}",
+          "summary": "Read the configured form and its field definitions."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "WordPress host",
+        "placeholder": "forms.example.org",
+        "host": {
+          "owner_named": true
+        }
+      },
+      {
+        "id": "form_id",
+        "label": "Existing form ID",
+        "placeholder": "1",
+        "pattern": "^[0-9]+$"
+      }
+    ],
+    "credentialLabels": {}
+  },
   "greenhouse": {
     "api": {
       "type": "actions",
@@ -1835,6 +1885,38 @@ export const api = {
       "access_token": "Access token"
     }
   },
+  "jina-ai": {
+    "api": {
+      "type": "openapi",
+      "description": "https://api.jina.ai/openapi.json",
+      "base_url": "https://api.jina.ai",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v1/batches?limit=1",
+        "response_fields": [
+          "length"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_models",
+          "request": "GET /v1/models",
+          "summary": "Read the available models, supported inputs, and pricing without running inference."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Jina AI API key"
+    }
+  },
   "jira": {
     "api": {
       "type": "openapi",
@@ -2120,6 +2202,50 @@ export const api = {
     },
     "credentialLabels": {}
   },
+  "magento": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{host}/rest/{store_code}",
+      "accepts": [
+        {
+          "credential": "customer_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /V1/customers/me?fields=id",
+        "account": "{id}"
+      },
+      "actions": [
+        {
+          "name": "read_customer_profile",
+          "request": "GET /V1/customers/me?fields=id,firstname,lastname",
+          "summary": "Read the current customer's ID and name."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "Magento storefront host",
+        "host": {
+          "owner_named": true
+        }
+      },
+      {
+        "id": "store_code",
+        "label": "Store view code",
+        "default": "default",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+      }
+    ],
+    "credentialLabels": {
+      "customer_token": "Magento customer access token"
+    }
+  },
   "mailchimp": {
     "api": {
       "type": "openapi",
@@ -2390,6 +2516,33 @@ export const api = {
       "access_token": "Dataverse access token"
     }
   },
+  "microsoft-entra-id": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://graph.microsoft.com",
+      "accepts": [
+        {
+          "credential": "graph_sign_in",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v1.0/me?$select=id,displayName",
+        "account": "{id}"
+      },
+      "actions": [
+        {
+          "name": "read_signed_in_profile",
+          "request": "GET /v1.0/me?$select=id,displayName",
+          "summary": "Read the name and directory ID of the signed-in user."
+        }
+      ]
+    },
+    "credentialLabels": {}
+  },
   "microsoft-excel": {
     "api": {
       "type": "actions",
@@ -2422,6 +2575,42 @@ export const api = {
         "id": "workbook_item_id",
         "label": "Workbook drive item ID",
         "help": "Use an .xlsx workbook in your OneDrive for Business."
+      }
+    ],
+    "credentialLabels": {}
+  },
+  "microsoft-sharepoint": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://graph.microsoft.com",
+      "accepts": [
+        {
+          "credential": "graph_sign_in",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v1.0/sites/{site_id}",
+        "response_fields": [
+          "id"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_site",
+          "request": "GET /v1.0/sites/{site_id}",
+          "summary": "Read metadata for the configured SharePoint site."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "site_id",
+        "label": "SharePoint site ID",
+        "help": "Copy the site ID from Microsoft Graph, including the hostname and both GUIDs."
       }
     ],
     "credentialLabels": {}
@@ -3385,6 +3574,56 @@ export const api = {
       "server_token": "Postmark server API token"
     }
   },
+  "qdrant": {
+    "api": {
+      "type": "openapi",
+      "description": "https://raw.githubusercontent.com/qdrant/qdrant/v1.20.3/docs/redoc/master/openapi.json",
+      "base_url": "https://{cluster_host}",
+      "accepts": [
+        {
+          "credential": "database_key",
+          "send": {
+            "header": "api-key",
+            "value": "{api_key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /collections/{collection_name}/exists",
+        "expect": {
+          "status": "ok",
+          "result.exists": true
+        }
+      },
+      "actions": [
+        {
+          "name": "get_collection",
+          "request": "GET /collections/{collection_name}",
+          "summary": "Read configuration and health of the selected collection."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "cluster_host",
+        "label": "Qdrant Managed Cloud cluster host",
+        "placeholder": "example.us-east-1.aws.cloud.qdrant.io",
+        "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+\\.[a-z0-9-]+\\.cloud\\.qdrant\\.io$",
+        "host": {
+          "suffixes": [
+            "cloud.qdrant.io"
+          ]
+        }
+      },
+      {
+        "id": "collection_name",
+        "label": "Existing collection name"
+      }
+    ],
+    "credentialLabels": {
+      "database_key": "Qdrant Cloud database read-only key"
+    }
+  },
   "razorpay": {
     "api": {
       "type": "actions",
@@ -3478,6 +3717,33 @@ export const api = {
     "credentialLabels": {
       "api_key": "Resend API key"
     }
+  },
+  "ringcentral": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://platform.ringcentral.com",
+      "accepts": [
+        {
+          "credential": "ringex_oauth",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /restapi/v1.0/account/~/extension/~",
+        "account": "{id}"
+      },
+      "actions": [
+        {
+          "name": "list_one_extension_phone_number",
+          "request": "GET /restapi/v1.0/account/~/extension/~/phone-number?page=1&perPage=1",
+          "summary": "Read one available phone number for the current extension. The number may be shared by the company."
+        }
+      ]
+    },
+    "credentialLabels": {}
   },
   "sanity": {
     "api": {

@@ -1241,6 +1241,26 @@ export const catalog = [
         ]
     },
     {
+        "id": "gravity-forms",
+        "name": "Gravity Forms",
+        "domain": "gravityforms.com",
+        "categories": [
+            "forms"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "greenhouse",
         "name": "Greenhouse",
         "domain": "greenhouse.io",
@@ -1465,6 +1485,28 @@ export const catalog = [
         ]
     },
     {
+        "id": "jina-ai",
+        "name": "Jina AI",
+        "domain": "jina.ai",
+        "categories": [
+            "infrastructure",
+            "documentation"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "jira",
         "name": "Jira",
         "domain": "atlassian.com",
@@ -1666,6 +1708,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "magento",
+        "name": "Magento",
+        "domain": "adobe.com",
+        "categories": [
+            "commerce"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "mailchimp",
         "name": "Mailchimp",
         "domain": "mailchimp.com",
@@ -1738,11 +1795,42 @@ export const catalog = [
         ]
     },
     {
+        "id": "microsoft-entra-id",
+        "name": "Microsoft Entra ID",
+        "domain": "microsoft.com",
+        "categories": [
+            "authentication"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "microsoft-excel",
         "name": "Microsoft Excel",
         "domain": "microsoft.com",
         "categories": [
             "spreadsheets"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "microsoft-sharepoint",
+        "name": "Microsoft SharePoint",
+        "domain": "sharepoint.com",
+        "categories": [
+            "documents",
+            "productivity"
         ],
         "capabilities": [
             {
@@ -2240,6 +2328,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "qdrant",
+        "name": "Qdrant",
+        "domain": "qdrant.tech",
+        "categories": [
+            "databases"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "quickbooks",
         "name": "QuickBooks Online",
         "domain": "intuit.com",
@@ -2339,6 +2443,31 @@ export const catalog = [
                 "kind": "trigger",
                 "surface": "webhook",
                 "supported": true
+            }
+        ]
+    },
+    {
+        "id": "ringcentral",
+        "name": "RingCentral RingEX",
+        "domain": "ringcentral.com",
+        "categories": [
+            "communications"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            },
+            {
+                "kind": "trigger",
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },

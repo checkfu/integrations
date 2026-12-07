@@ -87,21 +87,21 @@ rank,service,group,directories_listing_it,catalog_id_today
 86,Perplexity AI,1: in 3 or 4 directories,3,perplexity
 87,Mistral AI,1: in 3 or 4 directories,3,mistral
 88,Pinecone,1: in 3 or 4 directories,3,pinecone
-89,Microsoft Entra ID,1: in 3 or 4 directories,3,
+89,Microsoft Entra ID,1: in 3 or 4 directories,3,microsoft-entra-id
 90,Confluence,1: in 3 or 4 directories,3,confluence
 91,Databricks,1: in 3 or 4 directories,3,databricks
 92,Hugging Face,1: in 3 or 4 directories,3,hugging-face
-93,Jina AI,1: in 3 or 4 directories,3,
-94,Microsoft SharePoint,1: in 3 or 4 directories,3,
+93,Jina AI,1: in 3 or 4 directories,3,jina-ai
+94,Microsoft SharePoint,1: in 3 or 4 directories,3,microsoft-sharepoint
 95,Okta,1: in 3 or 4 directories,3,okta
-96,Qdrant,1: in 3 or 4 directories,3,
+96,Qdrant,1: in 3 or 4 directories,3,qdrant
 97,Vercel,1: in 3 or 4 directories,3,vercel
-98,Gravity Forms,2: in 2 directories,2,
+98,Gravity Forms,2: in 2 directories,2,gravity-forms
 99,PayPal,2: in 2 directories,2,paypal
 100,Google Analytics,2: in 2 directories,2,google-analytics
-101,Magento (Adobe Commerce),2: in 2 directories,2,
+101,Magento (Adobe Commerce),2: in 2 directories,2,magento
 102,Mixpanel,2: in 2 directories,2,mixpanel
-103,RingCentral,2: in 2 directories,2,
+103,RingCentral,2: in 2 directories,2,ringcentral
 104,Eventbrite,2: in 2 directories,2,
 105,Campaign Monitor,2: in 2 directories,2,
 106,Twitch,2: in 2 directories,2,twitch

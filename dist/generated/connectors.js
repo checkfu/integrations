@@ -35,6 +35,7 @@ import connector_google_drive from "./connectors/google-drive.js";
 import connector_google_sheets from "./connectors/google-sheets.js";
 import connector_google_slides from "./connectors/google-slides.js";
 import connector_google_tasks from "./connectors/google-tasks.js";
+import connector_gravity_forms from "./connectors/gravity-forms.js";
 import connector_helpscout from "./connectors/helpscout.js";
 import connector_highlevel from "./connectors/highlevel.js";
 import connector_hubspot from "./connectors/hubspot.js";
@@ -42,6 +43,7 @@ import connector_hugging_face from "./connectors/hugging-face.js";
 import connector_hunter from "./connectors/hunter.js";
 import connector_incidentio from "./connectors/incidentio.js";
 import connector_intercom from "./connectors/intercom.js";
+import connector_jina_ai from "./connectors/jina-ai.js";
 import connector_jira from "./connectors/jira.js";
 import connector_jotform from "./connectors/jotform.js";
 import connector_klaviyo from "./connectors/klaviyo.js";
@@ -62,6 +64,7 @@ import connector_polar from "./connectors/polar.js";
 import connector_posthog from "./connectors/posthog.js";
 import connector_render from "./connectors/render.js";
 import connector_resend from "./connectors/resend.js";
+import connector_ringcentral from "./connectors/ringcentral.js";
 import connector_salesforce from "./connectors/salesforce.js";
 import connector_sanity from "./connectors/sanity.js";
 import connector_sentry from "./connectors/sentry.js";
@@ -117,6 +120,7 @@ export const connectors = {
     "google-sheets": connector_google_sheets,
     "google-slides": connector_google_slides,
     "google-tasks": connector_google_tasks,
+    "gravity-forms": connector_gravity_forms,
     "helpscout": connector_helpscout,
     "highlevel": connector_highlevel,
     "hubspot": connector_hubspot,
@@ -124,6 +128,7 @@ export const connectors = {
     "hunter": connector_hunter,
     "incidentio": connector_incidentio,
     "intercom": connector_intercom,
+    "jina-ai": connector_jina_ai,
     "jira": connector_jira,
     "jotform": connector_jotform,
     "klaviyo": connector_klaviyo,
@@ -144,6 +149,7 @@ export const connectors = {
     "posthog": connector_posthog,
     "render": connector_render,
     "resend": connector_resend,
+    "ringcentral": connector_ringcentral,
     "salesforce": connector_salesforce,
     "sanity": connector_sanity,
     "sentry": connector_sentry,
