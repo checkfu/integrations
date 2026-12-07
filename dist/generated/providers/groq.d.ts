@@ -4,6 +4,8 @@ declare const _default: {
     readonly name: "Groq";
     readonly reference: {
         readonly domain: "groq.com";
+        readonly environment: "GROQ_API_KEY";
+        readonly key_prefix: "gsk_";
         readonly kind: "direct";
         readonly speaks: readonly [{
             readonly format: "openai-completions";
@@ -34,6 +36,10 @@ declare const _default: {
             };
         };
         readonly sources: {
+            readonly credential_conventions: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://console.groq.com/docs/quickstart", "https://console.groq.com/docs/production-readiness/security-onboarding"];
+            };
             readonly speaks: {
                 readonly read: "2026-11-29";
                 readonly from: readonly ["https://console.groq.com/docs/openai", "https://console.groq.com/docs/models"];

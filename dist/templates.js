@@ -1,3 +1,4 @@
+import { encodeBase64 } from "./signatures.js";
 const settingPlaceholder = /\{(?:settings\.)?([a-z][a-z0-9_]*)(?:\.([a-z][a-z0-9_]*))?\}/gu;
 const valuePlaceholder = /\{([A-Za-z][A-Za-z0-9_]*)\}/gu;
 const dnsName = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)*[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?$/iu;
@@ -64,4 +65,32 @@ export function integrationUrl(template, fields = [], values = {}) {
         throw new Error("An integration address cannot include credentials, a query, or a fragment.");
     }
     return url;
+}
+const utf8 = new TextEncoder();
+export function headersForCredential(send, values) {
+    const headers = new Headers();
+    const set = (name, value) => {
+        try {
+            headers.set(name, value);
+        }
+        catch {
+            throw new Error(`Invalid connector header: ${name}`);
+        }
+    };
+    if (send === undefined || "path" in send)
+        return headers;
+    if ("basic" in send) {
+        const username = fillCredential(send.basic.username, values);
+        if (username.includes(":"))
+            throw new Error("Basic authentication usernames cannot contain a colon.");
+        const password = fillCredential(send.basic.password, values);
+        set("authorization", "Basic " + encodeBase64(utf8.encode(username + ":" + password)));
+    }
+    else {
+        set(send.header, fillCredential(send.value, values));
+        for (const [name, template] of Object.entries(send.headers ?? {})) {
+            set(name, fillCredential(template, values));
+        }
+    }
+    return headers;
 }

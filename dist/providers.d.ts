@@ -1,15 +1,19 @@
 import { providers } from "./generated/providers.js";
+import type { ProviderDefinition as CatalogProvider, ProviderFormat, ProviderRoute, SettingField } from "./definition.js";
+import type { Values } from "./templates.js";
 export { providers };
-export type ProviderFormat = "anthropic-messages" | "openai-responses" | "openai-completions";
-export type ProviderAuth = {
-    readonly kind: "bearer";
-} | {
-    readonly kind: "api_key_header";
-    readonly header: string;
-};
+export { providerNames } from "./generated/provider-names.js";
+export type { ProviderFormat };
 export interface ProviderDefinition {
     readonly name: string;
-    readonly endpoints: Readonly<Partial<Record<ProviderFormat, string>>>;
-    readonly auth: ProviderAuth;
+    readonly routes: Readonly<Partial<Record<ProviderFormat, ProviderRoute>>>;
+    readonly settings?: readonly SettingField[];
+    readonly environment: string;
+    readonly key_prefix: string | null;
 }
 export type ProviderId = keyof typeof providers;
+export type ProviderInput = string | ProviderDefinition | CatalogProvider;
+export declare function providerRequest(source: ProviderInput, format: ProviderFormat, key: string, settings?: Values): {
+    readonly baseURL: string;
+    readonly headers: Headers;
+};

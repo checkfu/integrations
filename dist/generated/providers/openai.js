@@ -2,14 +2,10 @@ export default {
     "format": 1,
     "id": "openai",
     "name": "OpenAI",
-    "endpoints": {
-        "openai-responses": null
-    },
-    "auth": {
-        "kind": "bearer"
-    },
     "reference": {
         "domain": "openai.com",
+        "environment": "OPENAI_API_KEY",
+        "key_prefix": null,
         "kind": "direct",
         "speaks": [
             {
@@ -53,6 +49,12 @@ export default {
             }
         },
         "sources": {
+            "credential_conventions": {
+                "read": "2026-12-07",
+                "from": [
+                    "https://developers.openai.com/api/docs/quickstart"
+                ]
+            },
             "speaks": {
                 "read": "2026-11-29",
                 "from": [

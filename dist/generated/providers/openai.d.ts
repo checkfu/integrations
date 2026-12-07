@@ -2,14 +2,10 @@ declare const _default: {
     readonly format: 1;
     readonly id: "openai";
     readonly name: "OpenAI";
-    readonly endpoints: {
-        readonly "openai-responses": null;
-    };
-    readonly auth: {
-        readonly kind: "bearer";
-    };
     readonly reference: {
         readonly domain: "openai.com";
+        readonly environment: "OPENAI_API_KEY";
+        readonly key_prefix: null;
         readonly kind: "direct";
         readonly speaks: readonly [{
             readonly format: "openai-responses";
@@ -48,6 +44,10 @@ declare const _default: {
             };
         };
         readonly sources: {
+            readonly credential_conventions: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://developers.openai.com/api/docs/quickstart"];
+            };
             readonly speaks: {
                 readonly read: "2026-11-29";
                 readonly from: readonly ["https://platform.openai.com/docs/api-reference/authentication", "https://raw.githubusercontent.com/openai/openai-openapi/refs/heads/manual_spec/openapi.yaml"];

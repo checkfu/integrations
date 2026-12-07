@@ -7,6 +7,8 @@ export default {
   "name": "Cloudflare Workers AI",
   "reference": {
     "domain": "cloudflare.com",
+    "environment": "CLOUDFLARE_API_KEY",
+    "key_prefix": null,
     "kind": "direct",
     "speaks": [
       {
@@ -40,6 +42,12 @@ export default {
       }
     },
     "sources": {
+      "credential_conventions": {
+        "read": "2026-12-07",
+        "from": [
+          "https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/"
+        ]
+      },
       "speaks": {
         "read": "2026-11-29",
         "from": [

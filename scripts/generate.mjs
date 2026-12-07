@@ -77,17 +77,14 @@ async function renderDefinitions(folder, entries, type) {
   ))
 }
 
-function runtimeProvider({ name, endpoints, auth, reference }) {
-  if (endpoints === undefined) return null
-  const routes = Object.entries(endpoints).map(([format, endpoint]) => {
-    if (endpoint !== null) return [format, endpoint]
-    const matches = reference?.speaks?.filter((route) => route.format === format) ?? []
-    if (matches.length !== 1 || typeof matches[0].base_url !== "string") {
-      throw new Error(`${name} must define one reference base URL for the ${format} endpoint`)
-    }
-    return [format, matches[0].base_url]
-  })
-  return { name, endpoints: Object.fromEntries(routes), auth }
+function runtimeProvider({ name, reference }) {
+  const { speaks, settings, environment, key_prefix } = reference
+  if (typeof environment !== "string" || !(typeof key_prefix === "string" || key_prefix === null)) {
+    throw new Error(`${name} must declare credential conventions with vendor evidence.`)
+  }
+  const routes = Object.fromEntries(speaks.map(({ format, ...route }) => [format, route]))
+  if (Object.keys(routes).length !== speaks.length) throw new Error(`${name} lists a provider format twice.`)
+  return { name, routes, settings, environment, key_prefix }
 }
 
 function serviceCapabilities(id, { surfaces, reference }) {
@@ -120,7 +117,7 @@ function directoryEntry(id, { name, reference }, capabilities) {
 function renderCatalog(providers, services) {
   const entries = [
     ...providers.map(([id, definition]) =>
-      directoryEntry(id, definition, [{ kind: "provider", surface: "inference", supported: definition.endpoints !== undefined }]),
+      directoryEntry(id, definition, [{ kind: "provider", surface: "inference", supported: (definition.reference?.speaks?.length ?? 0) > 0 }]),
     ),
     ...services.map(([id, definition]) => directoryEntry(id, definition, serviceCapabilities(id, definition))),
     { id: "webhook", name: "Signed webhook", capabilities: [{ kind: "trigger", surface: "webhook", supported: true }] },
@@ -160,6 +157,11 @@ if (stale) {
     renderDefinitions("services", services, "ServiceDefinition"),
     renderDefinitions("providers", providers, "ProviderDefinition"),
     render(providers, "providers", "providers", "ProviderDefinition", runtimeProvider),
+    emit("provider-names", [
+      "// Generated from catalog/providers/ by bun run generate.",
+      `export const providerNames = ${JSON.stringify(Object.fromEntries(providers.map(([id, { name }]) => [id, name])), null, 2)} as const`,
+      "",
+    ].join("\n")),
     render(services, "services", "connectors", "ConnectorDefinition", ({ name, reference }) => {
       const mcp = reference?.surfaces?.mcp
       if (mcp === undefined) return null

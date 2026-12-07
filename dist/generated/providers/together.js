@@ -4,6 +4,8 @@ export default {
     "name": "Together AI",
     "reference": {
         "domain": "together.ai",
+        "environment": "TOGETHER_API_KEY",
+        "key_prefix": null,
         "kind": "gateway",
         "speaks": [
             {
@@ -29,6 +31,12 @@ export default {
             }
         },
         "sources": {
+            "credential_conventions": {
+                "read": "2026-12-07",
+                "from": [
+                    "https://docs.together.ai/docs/quickstart"
+                ]
+            },
             "speaks": {
                 "read": "2026-11-29",
                 "from": [

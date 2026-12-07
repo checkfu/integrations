@@ -3,6 +3,8 @@ id: vercel-ai-gateway
 name: Vercel AI Gateway
 reference:
   domain: vercel.com
+  environment: AI_GATEWAY_API_KEY
+  key_prefix: null
   kind: gateway
   speaks:
     - format: openai-completions
@@ -34,6 +36,10 @@ reference:
           secret: true
           help: Create one under AI Gateway, API keys, in your Vercel team.
   sources:
+    credential_conventions:
+      read: 2026-12-07
+      from:
+        - https://vercel.com/docs/ai-gateway/authentication-and-byok
     speaks:
       read: 2026-11-29
       from:

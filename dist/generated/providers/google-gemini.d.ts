@@ -4,6 +4,8 @@ declare const _default: {
     readonly name: "Google Gemini API";
     readonly reference: {
         readonly domain: "google.com";
+        readonly environment: "GEMINI_API_KEY";
+        readonly key_prefix: null;
         readonly kind: "direct";
         readonly speaks: readonly [{
             readonly format: "gemini-generate-content";
@@ -41,6 +43,10 @@ declare const _default: {
             };
         };
         readonly sources: {
+            readonly credential_conventions: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://aistudio.google.com/docs/get-started"];
+            };
             readonly speaks: {
                 readonly read: "2026-11-29";
                 readonly from: readonly ["https://aistudio.google.com/docs/openai.md"];

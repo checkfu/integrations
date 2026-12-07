@@ -2,15 +2,10 @@ declare const _default: {
     readonly format: 1;
     readonly id: "anthropic";
     readonly name: "Anthropic";
-    readonly endpoints: {
-        readonly "anthropic-messages": null;
-    };
-    readonly auth: {
-        readonly kind: "api_key_header";
-        readonly header: "x-api-key";
-    };
     readonly reference: {
         readonly domain: "anthropic.com";
+        readonly environment: "ANTHROPIC_API_KEY";
+        readonly key_prefix: "sk-ant-";
         readonly kind: "direct";
         readonly speaks: readonly [{
             readonly format: "anthropic-messages";
@@ -48,6 +43,10 @@ declare const _default: {
             };
         };
         readonly sources: {
+            readonly credential_conventions: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://platform.claude.com/docs/en/get-api-key"];
+            };
             readonly speaks: {
                 readonly read: "2026-11-29";
                 readonly from: readonly ["https://platform.claude.com/docs/en/api/overview", "https://platform.claude.com/docs/en/api/models/list"];

@@ -116,7 +116,7 @@ test("provider protocol bases are URLs and preserve valid address placeholders",
     domain: "example.com",
     kind: "direct",
     credentials: {},
-    speaks: [{ format: "openai-completions", base_url: "https://example.com/{account_id}/v1" }],
+    speaks: [{ format: "openai-completions", base_url: "https://example.com/{account_id}/v1", send: { header: "Authorization", value: "Bearer {key}" } }],
     settings: [{ id: "account_id", label: "Account ID" }],
     sources: { api: { read: "2026-11-30", from: ["https://docs.example.com"] } },
   }

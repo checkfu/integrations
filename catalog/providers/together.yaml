@@ -3,6 +3,8 @@ id: together
 name: Together AI
 reference:
   domain: together.ai
+  environment: TOGETHER_API_KEY
+  key_prefix: null
   kind: gateway
   speaks:
     - format: openai-completions
@@ -19,6 +21,10 @@ reference:
           label: API key
           secret: true
   sources:
+    credential_conventions:
+      read: 2026-12-07
+      from:
+        - https://docs.together.ai/docs/quickstart
     speaks:
       read: 2026-11-29
       from:

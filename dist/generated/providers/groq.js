@@ -4,6 +4,8 @@ export default {
     "name": "Groq",
     "reference": {
         "domain": "groq.com",
+        "environment": "GROQ_API_KEY",
+        "key_prefix": "gsk_",
         "kind": "direct",
         "speaks": [
             {
@@ -38,6 +40,13 @@ export default {
             }
         },
         "sources": {
+            "credential_conventions": {
+                "read": "2026-12-07",
+                "from": [
+                    "https://console.groq.com/docs/quickstart",
+                    "https://console.groq.com/docs/production-readiness/security-onboarding"
+                ]
+            },
             "speaks": {
                 "read": "2026-11-29",
                 "from": [

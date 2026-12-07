@@ -1,5 +1,4 @@
 import type { ChannelDefinition } from "./channels.js"
-import type { ProviderDefinition as RuntimeProvider } from "./providers.js"
 import type { WebhookDefinition } from "./webhooks.js"
 
 export type JsonValue = null | boolean | number | string | readonly JsonValue[] | JsonObject
@@ -264,10 +263,23 @@ export interface ServiceDefinition extends DefinitionIdentity {
   }
 }
 
+export type ProviderFormat =
+  | "anthropic-messages"
+  | "gemini-generate-content"
+  | "openai-responses"
+  | "openai-completions"
+
+export interface ProviderRoute {
+  readonly base_url: string
+  readonly send: Exclude<CredentialSend, { readonly path: string }>
+}
+
 export interface ProviderDefinition extends DefinitionIdentity {
   readonly reference: VendorReference & {
     readonly kind: "direct" | "gateway"
-    readonly speaks: readonly { readonly format: string; readonly base_url: string; readonly send?: CredentialSend }[]
+    readonly environment?: string
+    readonly key_prefix?: string | null
+    readonly speaks: readonly (ProviderRoute & { readonly format: ProviderFormat })[]
     readonly models?: {
       readonly request?: string
       readonly send?: CredentialSend
@@ -280,8 +292,6 @@ export interface ProviderDefinition extends DefinitionIdentity {
       readonly context_window?: string
     }
   }
-  readonly endpoints?: Readonly<Record<string, string | null>>
-  readonly auth?: RuntimeProvider["auth"]
 }
 
 export type Definition = ServiceDefinition | ProviderDefinition
