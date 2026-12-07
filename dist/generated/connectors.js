@@ -14,6 +14,7 @@ import connector_bitly from "./connectors/bitly.js";
 import connector_box from "./connectors/box.js";
 import connector_brandfetch from "./connectors/brandfetch.js";
 import connector_brevo from "./connectors/brevo.js";
+import connector_browserless from "./connectors/browserless.js";
 import connector_buffer from "./connectors/buffer.js";
 import connector_calcom from "./connectors/calcom.js";
 import connector_calendly from "./connectors/calendly.js";
@@ -98,6 +99,7 @@ import connector_sentry from "./connectors/sentry.js";
 import connector_serpapi from "./connectors/serpapi.js";
 import connector_seven from "./connectors/seven.js";
 import connector_slack from "./connectors/slack.js";
+import connector_smartlead from "./connectors/smartlead.js";
 import connector_smartsheet from "./connectors/smartsheet.js";
 import connector_square from "./connectors/square.js";
 import connector_stripe from "./connectors/stripe.js";
@@ -133,6 +135,7 @@ export const connectors = {
     "box": connector_box,
     "brandfetch": connector_brandfetch,
     "brevo": connector_brevo,
+    "browserless": connector_browserless,
     "buffer": connector_buffer,
     "calcom": connector_calcom,
     "calendly": connector_calendly,
@@ -217,6 +220,7 @@ export const connectors = {
     "serpapi": connector_serpapi,
     "seven": connector_seven,
     "slack": connector_slack,
+    "smartlead": connector_smartlead,
     "smartsheet": connector_smartsheet,
     "square": connector_square,
     "stripe": connector_stripe,

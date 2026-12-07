@@ -115,6 +115,37 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "algolia",
+    "name": "Algolia",
+    "domain": "algolia.com",
+    "categories": [
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "amazon-bedrock",
+    "name": "Amazon Bedrock",
+    "domain": "aws.amazon.com",
+    "categories": [
+      "infrastructure"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "amazon-dynamodb",
     "name": "Amazon DynamoDB",
     "domain": "aws.amazon.com",
@@ -249,6 +280,23 @@ export const catalog: readonly CatalogEntry[] = [
       "documents",
       "design"
     ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "apollo",
+    "name": "Apollo.io",
+    "domain": "apollo.io",
+    "categories": [
+      "sales",
+      "crm"
+    ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -607,6 +655,26 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "browserless",
+    "name": "Browserless",
+    "domain": "browserless.io",
+    "categories": [
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
       }
     ]
   },
@@ -3880,6 +3948,35 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "channel",
         "surface": "channel",
         "supported": true
+      }
+    ]
+  },
+  {
+    "id": "smartlead",
+    "name": "Smartlead",
+    "domain": "smartlead.ai",
+    "categories": [
+      "email",
+      "marketing",
+      "sales"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": true,
+        "manualSetup": true
       }
     ]
   },

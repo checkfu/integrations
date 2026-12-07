@@ -299,6 +299,25 @@ export const webhook_setup = {
       "inbox.draft.deleted"
     ]
   },
+  "smartlead": {
+    "name": "Smartlead",
+    "requiresAccount": false,
+    "events": [
+      "EMAIL_SENT",
+      "FIRST_EMAIL_SENT",
+      "EMAIL_OPEN",
+      "EMAIL_LINK_CLICK",
+      "EMAIL_REPLY",
+      "EMAIL_BOUNCE",
+      "LEAD_UNSUBSCRIBED",
+      "LEAD_CATEGORY_UPDATED",
+      "CAMPAIGN_STATUS_CHANGED",
+      "MANUAL_STEP_REACHED",
+      "MANUAL_REPLY_SENT",
+      "UNTRACKED_REPLIES"
+    ],
+    "requires": "A saved webhook on an eligible Smartlead plan and permission to manage its security settings."
+  },
   "stripe": {
     "name": "Stripe",
     "requiresAccount": false,

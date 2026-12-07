@@ -162,3 +162,11 @@ the runtime in a private fixture. Zendesk is withdrawing access to incremental
 ticket exports for third-party integrations. The documented Tickets API
 alternative still needs a check for equivalent change tracking before a
 Zendesk catalog poll can be enabled.
+
+## 2026-12-07 · Replace retired Airtop with Browserless
+
+Airtop's former documentation, API, and account portal no longer provide a
+working integration. The [current Airtop homepage](https://www.airtop.ai/)
+announces a future product. Move Browserless from the reserve into rank 202.
+Its read-only MCP Connector has a documented bearer setup. Browserless REST
+and OAuth qualification are tracked separately.

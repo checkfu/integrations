@@ -231,6 +231,20 @@ export const mcp_setup = {
             }
         ]
     },
+    "browserless": {
+        "name": "Browserless",
+        "url": "https://mcp.browserless.io/mcp/connector",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "header",
+                "label": "Browserless API token",
+                "permissions": "A Browserless API token grants access to the account's Browserless services. The read-only Connector exposes public web reads, text exports, search, site maps, and performance audits. Browser-backed calls consume account units. Free plans reject new requests after the allowance is exhausted, and paid plans can incur overage charges.",
+                "header": "Authorization",
+                "format": "bearer"
+            }
+        ]
+    },
     "buffer": {
         "name": "Buffer",
         "url": "https://mcp.buffer.com/mcp",
@@ -1737,6 +1751,29 @@ export const mcp_setup = {
                     "On the same page, under Scopes, add these as user scopes: canvases:read, canvases:write, channels:history, channels:read, channels:write, chat:write, emoji:read, files:read, files:write, groups:history, groups:read, groups:write, im:history, im:read, im:write, lists:read, lists:write, mpim:history, mpim:read, mpim:write, reactions:read, reactions:write, search:read.files, search:read.im, search:read.mpim, search:read.private, search:read.public, search:read.users, users:read, users:read.email.",
                     "Open Basic Information and, under App Credentials, copy the Client ID and Client Secret into the boxes below."
                 ]
+            }
+        ]
+    },
+    "smartlead": {
+        "name": "Smartlead",
+        "url": "https://mcp.smartlead.ai/mcp",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to Smartlead MCP",
+                "permissions": "Authorizing creates a dedicated MCP API key in the approving account. Available tools can read outreach and inbox data, change campaigns, send mail, and spend credits. Delete that key in Smartlead to revoke the connection.",
+                "clientSetup": [
+                    "Use a paid Smartlead account and sign in to Smartlead to approve the connection.",
+                    "Register a public OAuth client dynamically and use S256 PKCE with this connection's callback URL."
+                ]
+            },
+            {
+                "kind": "header",
+                "label": "Smartlead admin API key",
+                "permissions": "Has full account API access, including actions that change campaigns or send mail. The account key check accepts main account keys. Client API keys have separate access and return 404 from that check.",
+                "header": "Authorization",
+                "format": "bearer"
             }
         ]
     },
