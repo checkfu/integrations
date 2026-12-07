@@ -188,6 +188,26 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In the repository or organization, open Settings, then Webhooks, and choose Add webhook.", "Payload URL: {events_url}", "Set the content type to application/json.", "Enter the webhook secret, choose which events to send, and save."];
     };
+    readonly grafana: {
+        readonly name: "Grafana";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "X-Grafana-Alerting-Signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{timestamp}:{body}";
+            readonly timestamp: {
+                readonly value: "{header.X-Grafana-Alerting-Timestamp}";
+                readonly unit: "s";
+                readonly tolerance_seconds: 300;
+            };
+        }];
+        readonly fields: {
+            readonly event: "{body.status}";
+        };
+        readonly instructions: readonly ["In Alerting > Contact points add a Webhook contact point with this HTTPS URL: {events_url}", "Open HMAC Signature. Enter the shared secret. Use X-Grafana-Alerting-Signature for the signature header and set X-Grafana-Alerting-Timestamp as the timestamp header.", "Keep the standard notification payload for firing and resolved events. Send the contact point test and review its receipt."];
+    };
     readonly "hugging-face": {
         readonly name: "Hugging Face";
         readonly setup: "import";
