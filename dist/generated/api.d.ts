@@ -2279,6 +2279,25 @@ export declare const api: {
             readonly api_key: "Firecrawl team API key";
         };
     };
+    readonly fireflies: {
+        readonly api: {
+            readonly type: "graphql";
+            readonly url: "https://api.fireflies.ai/graphql";
+            readonly headers: {
+                readonly "Content-Type": "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Fireflies.ai API key";
+        };
+    };
     readonly "form-io": {
         readonly api: {
             readonly type: "actions";
@@ -2501,6 +2520,33 @@ export declare const api: {
             readonly api_token: "Front API token";
         };
     };
+    readonly gamma: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://public-api.gamma.app";
+            readonly url: "https://developers.gamma.app/workspace/get-me.md";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-API-KEY";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1.0/me";
+                readonly account: "{userId} in {workspaceId}";
+                readonly response_fields: readonly ["userId", "workspaceId"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_standard_theme";
+                readonly request: "GET /v1.0/themes?type=standard&limit=1";
+                readonly summary: "Read the first page of built-in Gamma themes with at most one theme. Returns a theme ID, name, type, color and tone keywords when present, and pagination metadata.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Gamma API key";
+        };
+    };
     readonly getresponse: {
         readonly api: {
             readonly type: "actions";
@@ -2681,6 +2727,46 @@ export declare const api: {
             }];
         };
         readonly credentialLabels: {};
+    };
+    readonly "google-agent-search": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://discoveryengine.googleapis.com";
+            readonly url: "https://docs.cloud.google.com/generative-ai-app-builder/docs/reference/rest/v1/projects.locations.collections.engines/get";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/projects/{project_id}/locations/global/collections/default_collection/engines/{engine_id}?fields=name,displayName,solutionType,dataStoreIds";
+                readonly response_fields: readonly ["name", "displayName"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_search_app";
+                readonly request: "GET /v1/projects/{project_id}/locations/global/collections/default_collection/engines/{engine_id}?fields=name,displayName,solutionType,dataStoreIds";
+                readonly summary: "Read configuration metadata for the selected global Agent Search app.";
+                readonly response_media_type: "application/json";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "project_id";
+            readonly label: "Google Cloud project ID";
+            readonly placeholder: "catalog-project";
+            readonly pattern: "^[a-z][a-z0-9-]{4,28}[a-z0-9]$";
+            readonly help: "Copy the project ID from the Google Cloud project selector.";
+        }, {
+            readonly id: "engine_id";
+            readonly label: "Agent Search app ID";
+            readonly placeholder: "catalog-search";
+            readonly pattern: "^[a-z0-9][a-z0-9_-]{0,62}$";
+            readonly help: "Use the app ID shown in Google Cloud AI Applications for the app in the global location and default collection.";
+        }];
+        readonly credentialLabels: {
+            readonly access_token: "Google Cloud access token";
+        };
     };
     readonly "google-analytics": {
         readonly api: {
@@ -2957,6 +3043,41 @@ export declare const api: {
         }];
         readonly credentialLabels: {};
     };
+    readonly "google-vertex-ai": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{location}-aiplatform.googleapis.com/v1";
+            readonly accepts: readonly [{
+                readonly credential: "google_oauth";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /projects/{project_id}/locations/{location}/endpoints?pageSize=1&readMask=name";
+                readonly response_fields: readonly ["endpoints.0.name"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_endpoint";
+                readonly request: "GET /projects/{project_id}/locations/{location}/endpoints?pageSize=1&readMask=name,displayName,createTime,updateTime";
+                readonly summary: "Read the resource name, display name, and timestamps of at most one visible endpoint in the configured project and region.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "project_id";
+            readonly label: "Google Cloud project ID";
+            readonly pattern: "^[a-z][a-z0-9-]{4,28}[a-z0-9]$";
+            readonly help: "Enter the project ID that contains your deployed endpoints.";
+        }, {
+            readonly id: "location";
+            readonly placeholder: "us-central1";
+            readonly label: "Google Cloud endpoint region";
+            readonly pattern: "^[a-z]+(?:-[a-z]+){1,3}[0-9]+$";
+            readonly help: "Enter the region of those endpoints, such as us-central1.";
+        }];
+        readonly credentialLabels: {};
+    };
     readonly "google-workspace-admin": {
         readonly api: {
             readonly type: "discovery";
@@ -3060,6 +3181,35 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly service_account_token: "Grafana instance service account token";
+        };
+    };
+    readonly granola: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://public-api.granola.ai/v1";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /folders?page_size=1";
+                readonly expect: {
+                    readonly "folders.0.object": "folder";
+                    readonly hasMore: readonly [true, false];
+                };
+                readonly response_fields: readonly ["folders.0.id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_folder";
+                readonly request: "GET /folders?page_size=1";
+                readonly summary: "Read the first visible folder's ID, name, and hierarchy metadata without retrieving any notes or transcripts.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Granola API key";
         };
     };
     readonly "gravity-forms": {

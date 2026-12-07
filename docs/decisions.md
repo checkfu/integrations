@@ -204,3 +204,12 @@ exactly at the preceding end. Cursor advancement stops if the ordered page
 or receipt cannot be validated, or if the vendor's 10,000-record cap would
 prevent another page. Responses only describe new incident creation. Live
 tests of concurrent visibility changes remain pending.
+
+
+## 2026-12-07 · Replace Google Custom Search with Agent Search
+
+Google closed Custom Search JSON API to new customers and gives existing
+customers until January 1, 2027 to transition. Rank 222 now refers to its
+documented site-search successor, Google Agent Search. The catalog reads
+the metadata of one configured global app through Discovery Engine. This
+scope leaves public-web queries and regional apps for separate qualification.
