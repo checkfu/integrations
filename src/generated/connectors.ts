@@ -1,4 +1,5 @@
 // Generated from catalog/services/ by bun run generate.
+import connector_affinity from "./connectors/affinity.js"
 import connector_airtable from "./connectors/airtable.js"
 import connector_asana from "./connectors/asana.js"
 import connector_attio from "./connectors/attio.js"
@@ -33,6 +34,7 @@ import connector_figma from "./connectors/figma.js"
 import connector_freshdesk from "./connectors/freshdesk.js"
 import connector_freshservice from "./connectors/freshservice.js"
 import connector_front from "./connectors/front.js"
+import connector_getresponse from "./connectors/getresponse.js"
 import connector_github from "./connectors/github.js"
 import connector_gitlab from "./connectors/gitlab.js"
 import connector_gmail from "./connectors/gmail.js"
@@ -108,6 +110,7 @@ import connector_zendesk from "./connectors/zendesk.js"
 import connector_zoom from "./connectors/zoom.js"
 
 export const connectors = {
+  "affinity": connector_affinity,
   "airtable": connector_airtable,
   "asana": connector_asana,
   "attio": connector_attio,
@@ -142,6 +145,7 @@ export const connectors = {
   "freshdesk": connector_freshdesk,
   "freshservice": connector_freshservice,
   "front": connector_front,
+  "getresponse": connector_getresponse,
   "github": connector_github,
   "gitlab": connector_gitlab,
   "gmail": connector_gmail,

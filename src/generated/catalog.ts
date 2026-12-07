@@ -42,6 +42,26 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "affinity",
+    "name": "Affinity",
+    "domain": "affinity.co",
+    "categories": [
+      "crm"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "airtable",
     "name": "Airtable",
     "domain": "airtable.com",
@@ -840,6 +860,26 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "copper",
+    "name": "Copper",
+    "domain": "copper.com",
+    "categories": [
+      "crm"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": false
+      }
+    ]
+  },
+  {
     "id": "customer-io",
     "name": "Customer.io",
     "domain": "customer.io",
@@ -1327,6 +1367,27 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "getresponse",
+    "name": "GetResponse",
+    "domain": "getresponse.com",
+    "categories": [
+      "email",
+      "marketing"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "ghost",
     "name": "Ghost",
     "domain": "ghost.org",
@@ -1493,6 +1554,21 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics",
       "databases"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "google-books",
+    "name": "Google Books",
+    "domain": "books.google.com",
+    "categories": [
+      "documents"
     ],
     "capabilities": [
       {
@@ -3810,6 +3886,21 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "tapfiliate",
+    "name": "Tapfiliate",
+    "domain": "tapfiliate.com",
+    "categories": [
+      "marketing"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },

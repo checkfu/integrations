@@ -27,6 +27,18 @@ on the exact OpenAPI file before advertising its import. Exercise negative
 inputs for named reads with a claimed resource bound, including vendor aliases
 or wildcard syntax where documented.
 
+For a credential check, verify that the operation requires the intended
+credential. When public access is possible, check an appropriate public
+example without the credential. Return an account identity only if the vendor
+defines the response field as that identity. Record the exact fields or
+resources a named read can expose, including any personalization returned
+when a request carries the user's credential.
+
+For MCP, verify the authorization server and resource metadata together.
+Read the general-client setup guide and record plan eligibility, who can
+approve a client, and callback or consent restrictions in the setup. Track
+client registration, real consent, and tool access as separate evidence.
+
 Assign matching ranked IDs only after these checks pass. Record duplicates,
 retired services, and reserve replacements in [decisions.md](decisions.md).
 Have a fresh reviewer recheck five randomly selected definitions field by

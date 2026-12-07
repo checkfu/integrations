@@ -711,3 +711,74 @@ test("Quickbase binds the chosen region, realm, application and table for both r
   assert.equal(action.headers.get("qb-realm-hostname"), "fixture.quickbase.com")
   assert.throws(() => api.checkRequest("quickbase", "user_token", { ...settings, realm: "outside.test" }), /realm/u)
 })
+
+test("Affinity checks the API-key grant and returns the checked tenant identity", async () => {
+  const request = api.checkRequest("affinity", "api_key")
+  assert.equal(request.url, "https://api.affinity.co/v2/auth/whoami")
+  assert.equal(request.headers.get("x-affinity-api-version"), "2026-09-17")
+  const receipt = { grant: { type: "api-key" }, tenant: { id: "fixture" }, user: { id: 24 } }
+  assert.deepEqual(await api.readCheck("affinity", Response.json(receipt)), { ok: true, account: "fixture" })
+  assert.deepEqual(await api.readCheck("affinity", Response.json({
+    ...receipt, grant: { type: "oauth" },
+  })), { ok: false, account: null })
+  assert.equal(api.actionRequest("affinity", "get_list_metadata", { list_id: 42 }).url,
+    "https://api.affinity.co/v2/lists/42")
+  assert.equal(mcp.connectors.affinity.mcp.registration, "client_id_document")
+})
+
+test("GetResponse checks account access and limits the named list read", async () => {
+  assert.equal(api.checkRequest("getresponse", "api_key").url,
+    "https://api.getresponse.com/v3/accounts?fields=accountId")
+  assert.deepEqual(await api.readCheck("getresponse", Response.json({ accountId: "fixture" })),
+    { ok: true, account: "fixture" })
+  assert.equal(api.actionRequest("getresponse", "list_one_contact_list", {}).url,
+    "https://api.getresponse.com/v3/campaigns?perPage=1&fields=campaignId%2Cname")
+  assert.throws(() => api.actionRequest("getresponse", "list_one_contact_list", { perPage: 25 }), /Unexpected/u)
+  assert.equal(mcp.connectors.getresponse.mcp.registration, "dynamic")
+})
+
+test("Google Books checks an authenticated predefined shelf and reads one volume", async () => {
+  const check = api.checkRequest("google-books", "google_oauth")
+  assert.equal(check.url, "https://www.googleapis.com/books/v1/mylibrary/bookshelves/0")
+  assert.deepEqual(await api.readCheck("google-books", Response.json({ kind: "books#bookshelf", id: 0 })),
+    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("google-books", Response.json({ kind: "books#volume", id: 0 })),
+    { ok: false, account: null })
+  const volume = new URL(api.actionRequest("google-books", "get_volume", { volume_id: "zyTCAlFPjgYC" }).url)
+  assert.equal(volume.origin + volume.pathname, "https://www.googleapis.com/books/v1/volumes/zyTCAlFPjgYC")
+  assert.deepEqual(Object.fromEntries(volume.searchParams), {
+    fields: "kind,id,volumeInfo(title,subtitle,authors,publisher,publishedDate,infoLink)",
+  })
+  assert.throws(() => api.actionRequest("google-books", "get_volume", { volume_id: "fixture", fields: "userInfo" }),
+    /Unexpected/u)
+})
+
+test("Copper scopes the credential check to the account and retains the key-owner read", async () => {
+  const settings = { user_email: "owner@example.test" }
+  const request = api.checkRequest("copper", "api_key", settings)
+  assert.equal(request.url, "https://api.copper.com/developer_api/v1/account")
+  assert.equal(request.headers.get("x-pw-application"), "developer_api")
+  assert.equal(request.headers.get("x-pw-useremail"), settings.user_email)
+  assert.deepEqual(api.credentialSend("copper", "api_key"), {
+    header: "X-PW-AccessToken", value: "{token}",
+  })
+  assert.throws(() => api.checkRequest("copper", "api_key", { user_email: "owner" }), /user_email/u)
+  assert.deepEqual(await api.readCheck("copper", Response.json({
+    id: 42, name: "Fixture Co", primary_timezone: "America/New_York",
+  })), { ok: true, account: "42" })
+  assert.deepEqual(await api.readCheck("copper", Response.json({ id: 24, email: settings.user_email })),
+    { ok: false, account: null })
+  assert.equal(api.actionRequest("copper", "get_current_api_user", {}, settings).url,
+    "https://api.copper.com/developer_api/v1/users/me")
+})
+
+test("Tapfiliate checks only the configured program without returning an account identity", async () => {
+  const settings = { program_id: "fixture-program" }
+  const request = api.checkRequest("tapfiliate", "advertiser_key", settings)
+  assert.equal(request.url, "https://api.tapfiliate.com/1.6/programs/fixture-program/")
+  assert.deepEqual(await api.readCheck("tapfiliate", Response.json({ id: settings.program_id, status: "archived" })),
+    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("tapfiliate", Response.json({ code: 401 }, { status: 401 })),
+    { ok: false, account: null })
+  assert.equal(api.actionRequest("tapfiliate", "get_program", {}, settings).url, request.url)
+})

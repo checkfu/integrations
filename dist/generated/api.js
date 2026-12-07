@@ -96,6 +96,52 @@ export const api = {
         },
         "credentialLabels": {}
     },
+    "affinity": {
+        "api": {
+            "type": "actions",
+            "url": "https://developer.affinity.co/api-reference/2026-09-17/lists/get-metadata-on-a-single-list.md",
+            "base_url": "https://api.affinity.co/v2",
+            "headers": {
+                "X-Affinity-Api-Version": "2026-09-17"
+            },
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /auth/whoami",
+                "account": "{tenant.id}",
+                "response_fields": [
+                    "user.id"
+                ],
+                "expect": {
+                    "grant.type": "api-key"
+                }
+            },
+            "actions": [
+                {
+                    "name": "get_list_metadata",
+                    "request": "GET /lists/{list_id}",
+                    "summary": "Read configuration and metadata for one list by numeric ID.",
+                    "input": {
+                        "list_id": {
+                            "type": "integer",
+                            "description": "Numeric ID of a list shared with the API key owner.",
+                            "required": true
+                        }
+                    }
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_key": "Affinity API key"
+        }
+    },
     "airtable": {
         "api": {
             "type": "actions",
@@ -1246,6 +1292,53 @@ export const api = {
             "token": "Contentful personal access token"
         }
     },
+    "copper": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.copper.com/developer_api/v1",
+            "headers": {
+                "Content-Type": "application/json",
+                "X-PW-Application": "developer_api",
+                "X-PW-UserEmail": "{user_email}"
+            },
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "X-PW-AccessToken",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /account",
+                "account": "{id}",
+                "response_fields": [
+                    "name",
+                    "primary_timezone"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_current_api_user",
+                    "request": "GET /users/me",
+                    "summary": "Read the Copper user who owns the selected API key."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "user_email",
+                "label": "Copper API key owner's email",
+                "placeholder": "owner@example.com",
+                "pattern": "^[^@\\s]+@[^@\\s]+$",
+                "help": "Use the email address of the Copper administrator who generated the API key."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Copper Developer API key"
+        }
+    },
     "customer-io": {
         "api": {
             "type": "actions",
@@ -2150,6 +2243,35 @@ export const api = {
             "api_token": "Front API token"
         }
     },
+    "getresponse": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.getresponse.com/v3",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "X-Auth-Token",
+                        "value": "api-key {key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /accounts?fields=accountId",
+                "account": "{accountId}"
+            },
+            "actions": [
+                {
+                    "name": "list_one_contact_list",
+                    "request": "GET /campaigns?perPage=1&fields=campaignId,name",
+                    "summary": "Read the ID and name of at most one GetResponse contact list."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_key": "GetResponse API key"
+        }
+    },
     "ghost": {
         "api": {
             "type": "actions",
@@ -2397,6 +2519,44 @@ export const api = {
                 "label": "BigQuery dataset ID"
             }
         ],
+        "credentialLabels": {}
+    },
+    "google-books": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://www.googleapis.com/books/v1",
+            "url": "https://developers.google.com/books/docs/v1/using",
+            "accepts": [
+                {
+                    "credential": "google_oauth",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /mylibrary/bookshelves/0",
+                "expect": {
+                    "kind": "books#bookshelf",
+                    "id": 0
+                }
+            },
+            "actions": [
+                {
+                    "name": "get_volume",
+                    "request": "GET /volumes/{volume_id}?fields=kind,id,volumeInfo(title,subtitle,authors,publisher,publishedDate,infoLink)",
+                    "summary": "Read one Google Books volume's public bibliographic metadata without personalization fields.",
+                    "input": {
+                        "volume_id": {
+                            "type": "string",
+                            "required": true,
+                            "description": "Google Books volume identifier."
+                        }
+                    }
+                }
+            ]
+        },
         "credentialLabels": {}
     },
     "google-calendar": {
@@ -6884,6 +7044,46 @@ export const api = {
         },
         "credentialLabels": {
             "api_key": "API key"
+        }
+    },
+    "tapfiliate": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.tapfiliate.com/1.6",
+            "url": "https://developers.tapfiliate.com/",
+            "accepts": [
+                {
+                    "credential": "advertiser_key",
+                    "send": {
+                        "header": "X-Api-Key",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /programs/{program_id}/",
+                "response_fields": [
+                    "id"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_program",
+                    "request": "GET /programs/{program_id}/",
+                    "summary": "Read the configured Tapfiliate program, including archived status where applicable."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "program_id",
+                "label": "Tapfiliate program ID",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+                "help": "Enter the program identifier from the URL of its dashboard page."
+            }
+        ],
+        "credentialLabels": {
+            "advertiser_key": "Tapfiliate advertiser API key"
         }
     },
     "telegram": {

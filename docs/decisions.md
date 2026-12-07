@@ -115,3 +115,11 @@ Checkfu currently decodes JSON for import. Keep those files as source
 references and expose the explicit API requests. The Elasticsearch action
 uses a checked concrete-index setting, and APITemplate.io's operation
 refusal covers equivalent safe encodings of its documented route.
+
+## 2026-12-07 · Evidence for bounded reads and MCP prerequisites
+
+Google Cloud Storage returned bucket metadata anonymously. Google Books
+can return personalization under the lite projection, and Copper's user
+record identifies a user instead of an account. Verify each credential
+check against the operation's access model and inspect the actual
+response fields. Record MCP client eligibility with the OAuth evidence.
