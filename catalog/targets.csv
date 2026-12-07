@@ -167,11 +167,11 @@ rank,service,group,directories_listing_it,catalog_id_today
 166,BambooHR,2: in 2 directories,2,bamboohr
 167,Segment,2: in 2 directories,2,segment
 168,Sentry,2: in 2 directories,2,sentry
-169,Splunk,2: in 2 directories,2,
-170,Google Cloud Storage,2: in 2 directories,2,
-171,Chargebee,2: in 2 directories,2,
-172,Formstack,2: in 2 directories,2,
-173,Webex,2: in 2 directories,2,
+169,Splunk,2: in 2 directories,2,splunk
+170,Google Cloud Storage,2: in 2 directories,2,google-cloud-storage
+171,Chargebee,2: in 2 directories,2,chargebee
+172,Formstack,2: in 2 directories,2,formstack
+173,Webex,2: in 2 directories,2,webex
 174,Freshservice,2: in 2 directories,2,
 175,Paddle,2: in 2 directories,2,paddle
 176,Quickbase,2: in 2 directories,2,

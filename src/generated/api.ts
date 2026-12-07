@@ -955,6 +955,58 @@ export const api = {
       "api_key": "Campaign Monitor account API key"
     }
   },
+  "chargebee": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{settings.site_host}/api/v2",
+      "body": "form",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "basic": {
+              "username": "{key}",
+              "password": ""
+            }
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /configurations",
+        "expect": {
+          "configurations.0.object": "configuration"
+        },
+        "account": "{configurations.0.domain}",
+        "response_fields": [
+          "configurations.0.domain"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_product_catalog_items",
+          "request": "GET /items?limit=2",
+          "summary": "List up to two of the most recently created items on a Chargebee Product Catalog 2.0 site."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "site_host",
+        "label": "Chargebee site hostname",
+        "placeholder": "your-site-test.chargebee.com",
+        "help": "Enter your Chargebee Billing site's hostname, including its test suffix if applicable. Use the API key from that same site.",
+        "host": {
+          "suffixes": [
+            "chargebee.com"
+          ]
+        },
+        "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.chargebee\\.com$"
+      }
+    ],
+    "credentialLabels": {
+      "api_key": "Chargebee Billing read-only API key"
+    }
+  },
   "circleci": {
     "api": {
       "type": "openapi",
@@ -1890,6 +1942,49 @@ export const api = {
       "user_session": "Form.io user session JWT"
     }
   },
+  "formstack": {
+    "api": {
+      "type": "actions",
+      "url": "https://developers.formstack.com/reference/api-overview",
+      "base_url": "https://www.formstack.com/api/v2025",
+      "accepts": [
+        {
+          "credential": "personal_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /forms?pageNumber=1&pageSize=10",
+        "expect": {
+          "pagination.pageNumber": 1
+        },
+        "response_fields": [
+          "pagination.totalElements"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_form",
+          "request": "GET /forms/{id}",
+          "summary": "Read details for one visible form by numeric ID. Fields are omitted by default.",
+          "input": {
+            "id": {
+              "type": "integer",
+              "in": "path",
+              "required": true,
+              "description": "Numeric Formstack form ID."
+            }
+          }
+        }
+      ]
+    },
+    "credentialLabels": {
+      "personal_token": "Formstack Forms V2025 personal access token"
+    }
+  },
   "freshdesk": {
     "api": {
       "type": "actions",
@@ -2228,6 +2323,37 @@ export const api = {
         "request": "GET /v1/spaces"
       }
     },
+    "credentialLabels": {}
+  },
+  "google-cloud-storage": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://storage.googleapis.com/storage/v1",
+      "accepts": [
+        {
+          "credential": "google_oauth",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "name": "get_bucket_metadata",
+          "request": "GET /b/{bucket}?projection=noAcl&fields=kind,name,location,storageClass",
+          "summary": "Read the configured bucket's name, location, and default storage class."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "bucket",
+        "label": "Cloud Storage bucket name",
+        "pattern": "^(?=[a-z0-9])(?=.{3,222}$)(?:[a-z0-9_-]{1,63}\\.)*[a-z0-9_-]{0,62}[a-z0-9]$",
+        "help": "Enter the bucket name shown in the Cloud Storage console, without gs:// or an object path."
+      }
+    ],
     "credentialLabels": {}
   },
   "google-contacts": {
@@ -6317,6 +6443,50 @@ export const api = {
       "pat": "Snowflake programmatic access token"
     }
   },
+  "splunk": {
+    "api": {
+      "type": "actions",
+      "url": "https://help.splunk.com/en/splunk-enterprise/leverage-rest-apis/rest-api-user-manual/10.4/rest-api-user-manual/basic-concepts-about-the-splunk-platform-rest-api",
+      "base_url": "https://{management_host}:8089/services",
+      "accepts": [
+        {
+          "credential": "management_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /authentication/current-context?output_mode=json",
+        "response_fields": [
+          "entry.0.content.username"
+        ],
+        "account": "{entry.0.content.username}"
+      },
+      "actions": [
+        {
+          "name": "list_one_saved_search",
+          "request": "GET /saved/searches?count=1&offset=0&output_mode=json",
+          "summary": "Read at most one saved-search configuration in the token user's default app context without dispatching a search."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "management_host",
+        "label": "Splunk management hostname",
+        "placeholder": "deployment.splunkcloud.com",
+        "help": "Enter the hostname only. Use the Splunk Cloud Platform deployment hostname under splunkcloud.com or the owner-provided Splunk Enterprise management hostname. Both requests use HTTPS on port 8089.",
+        "host": {
+          "owner_named": true
+        }
+      }
+    ],
+    "credentialLabels": {
+      "management_token": "Splunk platform authentication token"
+    }
+  },
   "spotify": {
     "api": {
       "type": "actions",
@@ -6860,6 +7030,36 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Access token"
+    }
+  },
+  "webex": {
+    "api": {
+      "type": "actions",
+      "url": "https://developer.webex.com/messaging/docs/api/v1/people",
+      "base_url": "https://webexapis.com/v1",
+      "accepts": [
+        {
+          "credential": "access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /people/me",
+        "account": "{id}"
+      },
+      "actions": [
+        {
+          "name": "get_my_profile",
+          "request": "GET /people/me",
+          "summary": "Read the signed-in Webex user's profile."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "access_token": "Webex REST bearer token"
     }
   },
   "webflow": {

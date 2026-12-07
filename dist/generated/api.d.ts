@@ -786,6 +786,48 @@ export declare const api: {
             readonly api_key: "Campaign Monitor account API key";
         };
     };
+    readonly chargebee: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{settings.site_host}/api/v2";
+            readonly body: "form";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{key}";
+                        readonly password: "";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /configurations";
+                readonly expect: {
+                    readonly "configurations.0.object": "configuration";
+                };
+                readonly account: "{configurations.0.domain}";
+                readonly response_fields: readonly ["configurations.0.domain"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_product_catalog_items";
+                readonly request: "GET /items?limit=2";
+                readonly summary: "List up to two of the most recently created items on a Chargebee Product Catalog 2.0 site.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "site_host";
+            readonly label: "Chargebee site hostname";
+            readonly placeholder: "your-site-test.chargebee.com";
+            readonly help: "Enter your Chargebee Billing site's hostname, including its test suffix if applicable. Use the API key from that same site.";
+            readonly host: {
+                readonly suffixes: readonly ["chargebee.com"];
+            };
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.chargebee\\.com$";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Chargebee Billing read-only API key";
+        };
+    };
     readonly circleci: {
         readonly api: {
             readonly type: "openapi";
@@ -1587,6 +1629,43 @@ export declare const api: {
             readonly user_session: "Form.io user session JWT";
         };
     };
+    readonly formstack: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.formstack.com/reference/api-overview";
+            readonly base_url: "https://www.formstack.com/api/v2025";
+            readonly accepts: readonly [{
+                readonly credential: "personal_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /forms?pageNumber=1&pageSize=10";
+                readonly expect: {
+                    readonly "pagination.pageNumber": 1;
+                };
+                readonly response_fields: readonly ["pagination.totalElements"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_form";
+                readonly request: "GET /forms/{id}";
+                readonly summary: "Read details for one visible form by numeric ID. Fields are omitted by default.";
+                readonly input: {
+                    readonly id: {
+                        readonly type: "integer";
+                        readonly in: "path";
+                        readonly required: true;
+                        readonly description: "Numeric Formstack form ID.";
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly personal_token: "Formstack Forms V2025 personal access token";
+        };
+    };
     readonly freshdesk: {
         readonly api: {
             readonly type: "actions";
@@ -1871,6 +1950,31 @@ export declare const api: {
                 readonly request: "GET /v1/spaces";
             };
         };
+        readonly credentialLabels: {};
+    };
+    readonly "google-cloud-storage": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://storage.googleapis.com/storage/v1";
+            readonly accepts: readonly [{
+                readonly credential: "google_oauth";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly actions: readonly [{
+                readonly name: "get_bucket_metadata";
+                readonly request: "GET /b/{bucket}?projection=noAcl&fields=kind,name,location,storageClass";
+                readonly summary: "Read the configured bucket's name, location, and default storage class.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "bucket";
+            readonly label: "Cloud Storage bucket name";
+            readonly pattern: "^(?=[a-z0-9])(?=.{3,222}$)(?:[a-z0-9_-]{1,63}\\.)*[a-z0-9_-]{0,62}[a-z0-9]$";
+            readonly help: "Enter the bucket name shown in the Cloud Storage console, without gs:// or an object path.";
+        }];
         readonly credentialLabels: {};
     };
     readonly "google-contacts": {
@@ -5216,6 +5320,42 @@ export declare const api: {
             readonly pat: "Snowflake programmatic access token";
         };
     };
+    readonly splunk: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://help.splunk.com/en/splunk-enterprise/leverage-rest-apis/rest-api-user-manual/10.4/rest-api-user-manual/basic-concepts-about-the-splunk-platform-rest-api";
+            readonly base_url: "https://{management_host}:8089/services";
+            readonly accepts: readonly [{
+                readonly credential: "management_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /authentication/current-context?output_mode=json";
+                readonly response_fields: readonly ["entry.0.content.username"];
+                readonly account: "{entry.0.content.username}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_saved_search";
+                readonly request: "GET /saved/searches?count=1&offset=0&output_mode=json";
+                readonly summary: "Read at most one saved-search configuration in the token user's default app context without dispatching a search.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "management_host";
+            readonly label: "Splunk management hostname";
+            readonly placeholder: "deployment.splunkcloud.com";
+            readonly help: "Enter the hostname only. Use the Splunk Cloud Platform deployment hostname under splunkcloud.com or the owner-provided Splunk Enterprise management hostname. Both requests use HTTPS on port 8089.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
+        readonly credentialLabels: {
+            readonly management_token: "Splunk platform authentication token";
+        };
+    };
     readonly spotify: {
         readonly api: {
             readonly type: "actions";
@@ -5690,6 +5830,32 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly access_token: "Access token";
+        };
+    };
+    readonly webex: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developer.webex.com/messaging/docs/api/v1/people";
+            readonly base_url: "https://webexapis.com/v1";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /people/me";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_my_profile";
+                readonly request: "GET /people/me";
+                readonly summary: "Read the signed-in Webex user's profile.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly access_token: "Webex REST bearer token";
         };
     };
     readonly webflow: {

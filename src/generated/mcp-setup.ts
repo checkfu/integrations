@@ -606,6 +606,17 @@ export const mcp_setup = {
       }
     ]
   },
+  "google-cloud-storage": {
+    "name": "Google Cloud Storage",
+    "url": "https://storage.googleapis.com/storage/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Cloud Storage MCP"
+      }
+    ]
+  },
   "google-contacts": {
     "name": "Google Contacts",
     "url": "https://people.googleapis.com/mcp/v1",
@@ -1438,6 +1449,17 @@ export const mcp_setup = {
       {
         "kind": "oauth",
         "label": "Sign in with Vercel"
+      }
+    ]
+  },
+  "webex": {
+    "name": "Webex",
+    "url": "https://mcp.webexapis.com/mcp/webex-messaging",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Webex Messaging MCP"
       }
     ]
   },

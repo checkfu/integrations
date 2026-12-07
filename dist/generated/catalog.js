@@ -598,6 +598,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "chargebee",
+        "name": "Chargebee",
+        "domain": "chargebee.com",
+        "categories": [
+            "payments"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "checkr",
         "name": "Checkr",
         "domain": "checkr.com",
@@ -1210,6 +1225,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "formstack",
+        "name": "Formstack",
+        "domain": "formstack.com",
+        "categories": [
+            "forms"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "freshdesk",
         "name": "Freshdesk",
         "domain": "freshdesk.com",
@@ -1478,6 +1509,26 @@ export const catalog = [
                 "kind": "trigger",
                 "surface": "webhook",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "google-cloud-storage",
+        "name": "Google Cloud Storage",
+        "domain": "cloud.google.com",
+        "categories": [
+            "storage"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
             }
         ]
     },
@@ -3557,6 +3608,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "splunk",
+        "name": "Splunk",
+        "domain": "splunk.com",
+        "categories": [
+            "analytics",
+            "monitoring"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "spotify",
         "name": "Spotify",
         "domain": "spotify.com",
@@ -3930,6 +3997,28 @@ export const catalog = [
             {
                 "kind": "provider",
                 "surface": "inference",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "webex",
+        "name": "Webex",
+        "domain": "webex.com",
+        "categories": [
+            "chat",
+            "video-conferencing"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
                 "supported": true
             }
         ]

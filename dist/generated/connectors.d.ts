@@ -1158,6 +1158,34 @@ export declare const connectors: {
             };
         };
     };
+    readonly "google-cloud-storage": {
+        readonly name: "Google Cloud Storage";
+        readonly mcp: {
+            readonly url: "https://storage.googleapis.com/storage/mcp";
+            readonly registration: "preregistered";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_login";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_login: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Cloud Storage MCP";
+                readonly discover: "https://storage.googleapis.com/storage/mcp";
+                readonly registration: "preregistered";
+                readonly permissions: "Requires the Cloud Storage API, roles/mcp.toolUser in the Google Cloud project, and the permissions for the chosen operation. Review the consent scope and use an identity with only the intended operation permissions.";
+                readonly client: {
+                    readonly setup: readonly ["Create a Google OAuth client for the MCP host.", "Register the MCP host callback in that client: {redirect_url}"];
+                };
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "bucket";
+            readonly label: "Cloud Storage bucket name";
+            readonly pattern: "^(?=[a-z0-9])(?=.{3,222}$)(?:[a-z0-9_-]{1,63}\\.)*[a-z0-9_-]{0,62}[a-z0-9]$";
+            readonly help: "Enter the bucket name shown in the Cloud Storage console, without gs:// or an object path.";
+        }];
+    };
     readonly "google-contacts": {
         readonly name: "Google Contacts";
         readonly mcp: {
@@ -2766,6 +2794,28 @@ export declare const connectors: {
                 readonly label: "Sign in with Vercel";
                 readonly permissions: "Vercel says a connection to its MCP server has the same access as your Vercel user account, in the teams you grant it during sign-in. Your existing Vercel permissions still apply. This sign-in works on the MCP server only, not on the API.";
                 readonly discover: "https://mcp.vercel.com";
+            };
+        };
+    };
+    readonly webex: {
+        readonly name: "Webex";
+        readonly mcp: {
+            readonly url: "https://mcp.webexapis.com/mcp/webex-messaging";
+            readonly registration: "preregistered";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_login";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_login: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Webex Messaging MCP";
+                readonly permissions: "An organization administrator must enable the server in Control Hub. OAuth clients register spark:mcp and the required tool scopes up front. Messaging advertises read and write scopes for messages, rooms, memberships, and webhooks.";
+                readonly discover: "https://mcp.webexapis.com/mcp/webex-messaging";
+                readonly registration: "preregistered";
+                readonly client: {
+                    readonly setup: readonly ["Register a Webex integration with your callback, spark:mcp, and the scopes needed for the selected tools. Enable the Messaging MCP server before connecting."];
+                };
             };
         };
     };

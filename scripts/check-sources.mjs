@@ -24,7 +24,7 @@ async function fetchDocument(url) {
   let current = new URL(url)
   for (let redirects = 0; redirects <= 4; redirects++) {
     current.hash = ""
-    const response = await send(current.href, { method: "GET", headers: {} })
+    const response = await send(current.href, { method: "GET", headers: { accept: "*/*" } })
     if (response?.status === 200) return response
     const location = response?.headers.get("location")
     if (response === null || response.status < 300 || response.status >= 400 || location == null) {
