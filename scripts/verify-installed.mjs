@@ -12,7 +12,6 @@ if (path === undefined) throw new Error("Supply the npm tarball to install and v
 const archive = await realpath(path)
 const sha256 = createHash("sha256").update(await readFile(archive)).digest("hex")
 const root = await mkdtemp(join(tmpdir(), "integrations-installed-"))
-const mcpClient = "@modelcontextprotocol/client@2.4.0"
 const tsc = fileURLToPath(new URL("../node_modules/.bin/tsc", import.meta.url))
 const environments = [
   { name: "Node", runtime: process.execPath, installer: "npm", args: ["install", "--ignore-scripts", "--no-audit", "--no-fund"] },
@@ -26,7 +25,7 @@ try {
     const consumer = join(root, name.toLowerCase())
     await mkdir(consumer)
     await writeFile(join(consumer, "package.json"), '{"name":"integration-example","private":true,"type":"module"}\n')
-    run(installer, [...args, archive, mcpClient], consumer)
+    run(installer, [...args, archive], consumer)
     const scope = join(consumer, "node_modules", "@checkfu")
     assert.deepEqual(await readdir(scope), ["integrations"])
     const installed = join(scope, "integrations")
@@ -39,13 +38,7 @@ try {
       "--target", "ES2022", "--module", "NodeNext", "installed-types.ts",
     ], consumer)
     run(runtime, ["installed-exports.mjs"], consumer)
-    const report = JSON.parse(run(runtime, [join(installed, "examples", "mcp-catalog.mjs")], consumer))
-    assert.deepEqual(report.results.map(({ route, listedPages }) => [route, listedPages]), [
-      ["authenticated", 2],
-      ["public", 2],
-    ])
-    assert.equal(report.toolCalls, 0)
-    process.stdout.write(`${name} ${run(runtime, ["--version"], consumer).trim()} verified types, exports, signed delivery, and two catalog pages per authorization mode.\n`)
+    process.stdout.write(`${name} ${run(runtime, ["--version"], consumer).trim()} verified types, exports and signed delivery.\n`)
   }
   process.stdout.write(`Verified archive SHA-256 ${sha256}\n`)
 } finally {

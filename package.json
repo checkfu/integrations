@@ -19,15 +19,13 @@
   },
   "files": [
     "catalog",
-    "dist",
-    "examples"
+    "dist"
   ],
   "exports": {
     "./catalog": { "types": "./dist/catalog.d.ts", "default": "./dist/catalog.js" },
     "./channels": { "types": "./dist/channels.d.ts", "default": "./dist/channels.js" },
     "./connectors": { "types": "./dist/connectors.d.ts", "default": "./dist/connectors.js" },
     "./providers": { "types": "./dist/providers.d.ts", "default": "./dist/providers.js" },
-    "./tool-catalog": { "types": "./dist/tool-catalog.d.ts", "default": "./dist/tool-catalog.js" },
     "./triggers": { "types": "./dist/triggers.d.ts", "default": "./dist/triggers.js" },
     "./webhooks": { "types": "./dist/webhooks.d.ts", "default": "./dist/webhooks.js" }
   },
