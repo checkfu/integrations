@@ -1,25 +1,14 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises"
-import { isIP } from "node:net"
 import { parseArgs } from "node:util"
 import { connectors, fromRegistryEntry } from "@checkfu/integrations/connectors"
+import { addressKey, registryOwnsAddress } from "./index-records.mjs"
+
+export { addressKey, registryOwnsAddress } from "./index-records.mjs"
 
 const official = "https://registry.modelcontextprotocol.io/v0.1/servers"
 const officialMeta = "io.modelcontextprotocol.registry/official"
 const today = new Date().toISOString().slice(0, 10)
 const folder = new URL("../catalog/index/", import.meta.url)
-
-export function addressKey(value) {
-  if (value.includes("{") || value.includes("}")) return null
-  const url = new URL(value)
-  return url.host.toLowerCase() + url.pathname.toLowerCase().replace(/\/+$/u, "")
-}
-
-export function registryOwnsAddress(id, domain) {
-  const namespace = id.split("/")[0].toLowerCase()
-  if (namespace.startsWith("io.github.") || !namespace.includes(".") || isIP(domain)) return false
-  const verified = namespace.split(".").reverse().join(".")
-  return domain === verified || domain.endsWith("." + verified)
-}
 
 export function candidate(entry, found = today) {
   if (entry?._meta?.[officialMeta]?.status !== "active" ||

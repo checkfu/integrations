@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { readDefinition, validateReference } from "./catalog-yaml.mjs"
 import { webhookEvidence } from "./webhook-evidence.mjs"
 import { webhookPlan } from "./webhook-plans.mjs"
+import { verifiedIndex } from "./index-records.mjs"
 
 const [flag, days, ...extra] = process.argv.slice(2)
 const check = flag === "--check"
@@ -191,6 +192,23 @@ function reportStaleSources(folders, maxAgeDays) {
   for (const source of stale.sort()) console.log(source)
 }
 
+async function renderIndex(services) {
+  const contents = await readFile(new URL("index/official.jsonl", source), "utf8").catch(error => {
+    if (error.code === "ENOENT") return ""
+    throw error
+  })
+  const curated = services.flatMap(([, { reference }]) =>
+    reference.surfaces.mcp === undefined ? [] : [reference.surfaces.mcp.url])
+  const entries = verifiedIndex(contents, curated)
+  return emit("index", [
+    "// Generated from catalog/index/ by bun run generate.",
+    'import type { IndexedConnector } from "../index.js"',
+    "",
+    `export const indexedConnectors: readonly IndexedConnector[] = ${JSON.stringify(entries)}`,
+    "",
+  ].join("\n"))
+}
+
 const [providers, services] = await Promise.all(["providers", "services"].map(readFolder))
 if (stale) {
   reportStaleSources([["providers", providers], ["services", services]], Number(days))
@@ -211,5 +229,6 @@ if (stale) {
     ),
     render(services, "services", "webhooks", "WebhookDefinition", (definition, id) => webhookPlan(id, definition)),
     renderCatalog(providers, services),
+    renderIndex(services),
   ])
 }
