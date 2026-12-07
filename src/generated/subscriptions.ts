@@ -298,6 +298,53 @@ export const subscriptions = {
       "unsubscribe": "DELETE /repos/{owner}/{repo}/hooks/{subscription_id}"
     }
   },
+  "mautic": {
+    "base": "https://{host}",
+    "settings": [
+      {
+        "id": "host",
+        "label": "Mautic hostname",
+        "placeholder": "mautic.example.com",
+        "help": "Enter the hostname of your HTTPS Mautic site with the REST API enabled at /api.",
+        "host": {
+          "owner_named": true
+        }
+      }
+    ],
+    "types": [
+      {
+        "type": "mautic.lead_post_save_new"
+      },
+      {
+        "type": "mautic.lead_post_save_update"
+      }
+    ],
+    "subscribe": {
+      "credential": "access_token",
+      "request": "POST /api/hooks/new",
+      "inputs": [
+        {
+          "id": "name",
+          "label": "Webhook name"
+        }
+      ],
+      "body": {
+        "name": "{name}",
+        "webhookUrl": "{events_url}",
+        "triggers": "{types}",
+        "secret": "{secret}",
+        "isPublished": true
+      },
+      "secret": {
+        "generate": true
+      },
+      "expect": {
+        "hook.isPublished": true
+      },
+      "id": "{hook.id}",
+      "unsubscribe": "DELETE /api/hooks/{subscription_id}/delete"
+    }
+  },
   "resend": {
     "base": "https://api.resend.com",
     "types": [

@@ -90,6 +90,32 @@ export declare const connectors: {
             readonly pattern: "^[A-Za-z0-9-]+$";
         }];
     };
+    readonly baserow: {
+        readonly name: "Baserow";
+        readonly mcp: {
+            readonly url: "https://api.baserow.io/mcp";
+            readonly registration: "client_id_document";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_login";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_login: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Baserow MCP";
+                readonly discover: "https://api.baserow.io/mcp";
+                readonly registration: "client_id_document";
+                readonly permissions: "Choose one workspace and grant only the needed tools. The documented direct integrations select read tools by default.";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "table_id";
+            readonly label: "Baserow table ID";
+            readonly placeholder: "12345";
+            readonly pattern: "^[1-9][0-9]{0,18}$";
+            readonly help: "Enter the table ID shown in the table URL or API documentation.";
+        }];
+    };
     readonly bitbucket: {
         readonly name: "Bitbucket Cloud";
         readonly mcp: {
@@ -1644,6 +1670,38 @@ export declare const connectors: {
             };
         };
     };
+    readonly nocodb: {
+        readonly name: "NocoDB";
+        readonly mcp: {
+            readonly url: "https://app.nocodb.com/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_login";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_login: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to NocoDB MCP";
+                readonly discover: "https://app.nocodb.com/mcp";
+                readonly registration: "dynamic";
+                readonly permissions: "On the authorization screen, restrict access to the intended projects and select only the needed read tools.";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "base_id";
+            readonly label: "NocoDB base ID";
+            readonly placeholder: "pfixture";
+            readonly pattern: "^p_?[A-Za-z0-9]{1,63}$";
+            readonly help: "Copy the base ID starting with p from the table URL.";
+        }, {
+            readonly id: "table_id";
+            readonly label: "NocoDB table ID";
+            readonly placeholder: "mfixture";
+            readonly pattern: "^m[A-Za-z0-9]{1,63}$";
+            readonly help: "Copy the table ID starting with m from the table URL.";
+        }];
+    };
     readonly notion: {
         readonly name: "Notion";
         readonly mcp: {
@@ -2310,6 +2368,42 @@ export declare const connectors: {
                 readonly discover: "https://public-api.wordpress.com/wpcom/v2/mcp/v1";
             };
         };
+    };
+    readonly wrike: {
+        readonly name: "Wrike";
+        readonly mcp: {
+            readonly url: "https://mcp.wrike.com/v2";
+            readonly accepts: readonly [{
+                readonly credential: "permanent_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+        };
+        readonly credentials: {
+            readonly permanent_token: {
+                readonly type: "secret";
+                readonly label: "Wrike Permanent Access Token";
+                readonly permissions: "The token inherits the permissions of the user who creates it. The REST credential check and account action use read endpoints.";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "Permanent Access Token";
+                    readonly secret: true;
+                    readonly help: "Create the token in the API tab under Apps & Integrations in your Wrike profile.";
+                }];
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "api_host";
+            readonly label: "Wrike account hostname";
+            readonly help: "Copy the hostname from your Wrike account URL. Use the hostname where the token's account is hosted.";
+            readonly placeholder: "www.wrike.com";
+            readonly pattern: "^(?:www|app-(?:eu|us2|ap))\\.wrike\\.com$";
+            readonly host: {
+                readonly suffixes: readonly ["wrike.com"];
+            };
+        }];
     };
     readonly x: {
         readonly name: "X";

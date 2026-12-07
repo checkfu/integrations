@@ -254,6 +254,27 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "baserow",
+    "name": "Baserow",
+    "domain": "baserow.io",
+    "categories": [
+      "databases"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "bitbucket",
     "name": "Bitbucket Cloud",
     "domain": "bitbucket.org",
@@ -848,6 +869,22 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "firebase",
+    "name": "Firebase",
+    "domain": "firebase.google.com",
+    "categories": [
+      "databases",
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },
@@ -1835,6 +1872,26 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "mautic",
+    "name": "Mautic",
+    "domain": "mautic.org",
+    "categories": [
+      "marketing"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": false
+      }
+    ]
+  },
+  {
     "id": "microsoft-dataverse",
     "name": "Microsoft Dynamics 365 (Dataverse)",
     "domain": "dynamics.com",
@@ -2048,6 +2105,27 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "nocodb",
+    "name": "NocoDB",
+    "domain": "nocodb.com",
+    "categories": [
+      "databases"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
       }
     ]
   },
@@ -3233,6 +3311,27 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "wrike",
+    "name": "Wrike",
+    "domain": "wrike.com",
+    "categories": [
+      "project-management"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
         "supported": true
       }
     ]

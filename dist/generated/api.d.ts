@@ -306,6 +306,39 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly baserow: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://api.baserow.io/api/schema.json";
+            readonly base_url: "https://api.baserow.io";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Token {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/database/rows/table/{table_id}/?size=1";
+                readonly response_fields: readonly ["results"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_row";
+                readonly request: "GET /api/database/rows/table/{table_id}/?size=1&user_field_names=true";
+                readonly summary: "Read up to one row from the selected table using the table's field names.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "table_id";
+            readonly label: "Baserow table ID";
+            readonly placeholder: "12345";
+            readonly pattern: "^[1-9][0-9]{0,18}$";
+            readonly help: "Enter the table ID shown in the table URL or API documentation.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Baserow database token";
+        };
+    };
     readonly bitbucket: {
         readonly api: {
             readonly type: "openapi";
@@ -851,6 +884,36 @@ export declare const api: {
         readonly credentialLabels: {
             readonly token: "Personal access token";
         };
+    };
+    readonly firebase: {
+        readonly api: {
+            readonly type: "discovery";
+            readonly description: "https://firebase.googleapis.com/$discovery/rest?version=v1beta1";
+            readonly base_url: "https://firebase.googleapis.com";
+            readonly accepts: readonly [{
+                readonly credential: "management_oauth";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1beta1/projects/{project_id}?fields=projectId";
+                readonly account: "{projectId}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_web_app";
+                readonly request: "GET /v1beta1/projects/{project_id}/webApps?pageSize=1&fields=apps(appId,displayName)";
+                readonly summary: "Read the ID and display name of up to one active web app registered in the selected Firebase project.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "project_id";
+            readonly label: "Firebase project ID";
+            readonly placeholder: "my-firebase-project";
+            readonly help: "Enter the project ID shown in Project settings in the Firebase console.";
+        }];
+        readonly credentialLabels: {};
     };
     readonly freshdesk: {
         readonly api: {
@@ -2125,6 +2188,48 @@ export declare const api: {
             readonly personal_access_token: "Personal access token";
         };
     };
+    readonly mautic: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/users/self";
+                readonly account: "{id}";
+                readonly response_fields: readonly ["username"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_segment";
+                readonly request: "GET /api/segments/{segment_id}";
+                readonly summary: "Read the details of one contact segment by ID.";
+                readonly input: {
+                    readonly segment_id: {
+                        readonly type: "integer";
+                        readonly description: "The Mautic segment ID.";
+                        readonly required: true;
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Mautic hostname";
+            readonly placeholder: "mautic.example.com";
+            readonly help: "Enter the hostname of your HTTPS Mautic site with the REST API enabled at /api.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
+        readonly credentialLabels: {
+            readonly access_token: "Mautic OAuth access token";
+        };
+    };
     readonly "microsoft-dataverse": {
         readonly api: {
             readonly type: "actions";
@@ -2432,6 +2537,45 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly token: "Personal access token";
+        };
+    };
+    readonly nocodb: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://nocodb.com/apis/v3/swagger-v3.json";
+            readonly base_url: "https://app.nocodb.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "xc-token";
+                    readonly value: "{key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v3/data/{base_id}/{table_id}/records?pageSize=1";
+                readonly response_fields: readonly ["records"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_record";
+                readonly request: "GET /api/v3/data/{base_id}/{table_id}/records?pageSize=1";
+                readonly summary: "Read up to one record from the selected NocoDB table.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "base_id";
+            readonly label: "NocoDB base ID";
+            readonly placeholder: "pfixture";
+            readonly pattern: "^p_?[A-Za-z0-9]{1,63}$";
+            readonly help: "Copy the base ID starting with p from the table URL.";
+        }, {
+            readonly id: "table_id";
+            readonly label: "NocoDB table ID";
+            readonly placeholder: "mfixture";
+            readonly pattern: "^m[A-Za-z0-9]{1,63}$";
+            readonly help: "Copy the table ID starting with m from the table URL.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "NocoDB API token";
         };
     };
     readonly notion: {
@@ -4287,6 +4431,49 @@ export declare const api: {
             };
         };
         readonly credentialLabels: {};
+    };
+    readonly wrike: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://developers.wrike.com/openapi/wrike_api_v4_ver154.yaml";
+            readonly base_url: "https://{api_host}/api/v4";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "permanent_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /contacts?me=true";
+                readonly expect: {
+                    readonly kind: "contacts";
+                    readonly "data.0.me": true;
+                };
+                readonly account: "{data.0.id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_current_account";
+                readonly request: "GET /account";
+                readonly summary: "Read the current Wrike account.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "api_host";
+            readonly label: "Wrike account hostname";
+            readonly help: "Copy the hostname from your Wrike account URL. Use the hostname where the token's account is hosted.";
+            readonly placeholder: "www.wrike.com";
+            readonly pattern: "^(?:www|app-(?:eu|us2|ap))\\.wrike\\.com$";
+            readonly host: {
+                readonly suffixes: readonly ["wrike.com"];
+            };
+        }];
+        readonly credentialLabels: {
+            readonly permanent_token: "Wrike Permanent Access Token";
+        };
     };
     readonly x: {
         readonly api: {

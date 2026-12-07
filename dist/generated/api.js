@@ -376,6 +376,47 @@ export const api = {
         },
         "credentialLabels": {}
     },
+    "baserow": {
+        "api": {
+            "type": "openapi",
+            "description": "https://api.baserow.io/api/schema.json",
+            "base_url": "https://api.baserow.io",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Token {key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/database/rows/table/{table_id}/?size=1",
+                "response_fields": [
+                    "results"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_one_row",
+                    "request": "GET /api/database/rows/table/{table_id}/?size=1&user_field_names=true",
+                    "summary": "Read up to one row from the selected table using the table's field names."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "table_id",
+                "label": "Baserow table ID",
+                "placeholder": "12345",
+                "pattern": "^[1-9][0-9]{0,18}$",
+                "help": "Enter the table ID shown in the table URL or API documentation."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Baserow database token"
+        }
+    },
     "bitbucket": {
         "api": {
             "type": "openapi",
@@ -1010,6 +1051,42 @@ export const api = {
         "credentialLabels": {
             "token": "Personal access token"
         }
+    },
+    "firebase": {
+        "api": {
+            "type": "discovery",
+            "description": "https://firebase.googleapis.com/$discovery/rest?version=v1beta1",
+            "base_url": "https://firebase.googleapis.com",
+            "accepts": [
+                {
+                    "credential": "management_oauth",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v1beta1/projects/{project_id}?fields=projectId",
+                "account": "{projectId}"
+            },
+            "actions": [
+                {
+                    "name": "list_one_web_app",
+                    "request": "GET /v1beta1/projects/{project_id}/webApps?pageSize=1&fields=apps(appId,displayName)",
+                    "summary": "Read the ID and display name of up to one active web app registered in the selected Firebase project."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "project_id",
+                "label": "Firebase project ID",
+                "placeholder": "my-firebase-project",
+                "help": "Enter the project ID shown in Project settings in the Firebase console."
+            }
+        ],
+        "credentialLabels": {}
     },
     "freshdesk": {
         "api": {
@@ -2564,6 +2641,56 @@ export const api = {
             "personal_access_token": "Personal access token"
         }
     },
+    "mautic": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{host}",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/users/self",
+                "account": "{id}",
+                "response_fields": [
+                    "username"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_segment",
+                    "request": "GET /api/segments/{segment_id}",
+                    "summary": "Read the details of one contact segment by ID.",
+                    "input": {
+                        "segment_id": {
+                            "type": "integer",
+                            "description": "The Mautic segment ID.",
+                            "required": true
+                        }
+                    }
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "host",
+                "label": "Mautic hostname",
+                "placeholder": "mautic.example.com",
+                "help": "Enter the hostname of your HTTPS Mautic site with the REST API enabled at /api.",
+                "host": {
+                    "owner_named": true
+                }
+            }
+        ],
+        "credentialLabels": {
+            "access_token": "Mautic OAuth access token"
+        }
+    },
     "microsoft-dataverse": {
         "api": {
             "type": "actions",
@@ -2942,6 +3069,54 @@ export const api = {
         },
         "credentialLabels": {
             "token": "Personal access token"
+        }
+    },
+    "nocodb": {
+        "api": {
+            "type": "openapi",
+            "description": "https://nocodb.com/apis/v3/swagger-v3.json",
+            "base_url": "https://app.nocodb.com",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "xc-token",
+                        "value": "{key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/v3/data/{base_id}/{table_id}/records?pageSize=1",
+                "response_fields": [
+                    "records"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_one_record",
+                    "request": "GET /api/v3/data/{base_id}/{table_id}/records?pageSize=1",
+                    "summary": "Read up to one record from the selected NocoDB table."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "base_id",
+                "label": "NocoDB base ID",
+                "placeholder": "pfixture",
+                "pattern": "^p_?[A-Za-z0-9]{1,63}$",
+                "help": "Copy the base ID starting with p from the table URL."
+            },
+            {
+                "id": "table_id",
+                "label": "NocoDB table ID",
+                "placeholder": "mfixture",
+                "pattern": "^m[A-Za-z0-9]{1,63}$",
+                "help": "Copy the table ID starting with m from the table URL."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "NocoDB API token"
         }
     },
     "notion": {
@@ -5183,6 +5358,57 @@ export const api = {
             }
         },
         "credentialLabels": {}
+    },
+    "wrike": {
+        "api": {
+            "type": "openapi",
+            "description": "https://developers.wrike.com/openapi/wrike_api_v4_ver154.yaml",
+            "base_url": "https://{api_host}/api/v4",
+            "headers": {
+                "Accept": "application/json"
+            },
+            "accepts": [
+                {
+                    "credential": "permanent_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /contacts?me=true",
+                "expect": {
+                    "kind": "contacts",
+                    "data.0.me": true
+                },
+                "account": "{data.0.id}"
+            },
+            "actions": [
+                {
+                    "name": "get_current_account",
+                    "request": "GET /account",
+                    "summary": "Read the current Wrike account."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "api_host",
+                "label": "Wrike account hostname",
+                "help": "Copy the hostname from your Wrike account URL. Use the hostname where the token's account is hosted.",
+                "placeholder": "www.wrike.com",
+                "pattern": "^(?:www|app-(?:eu|us2|ap))\\.wrike\\.com$",
+                "host": {
+                    "suffixes": [
+                        "wrike.com"
+                    ]
+                }
+            }
+        ],
+        "credentialLabels": {
+            "permanent_token": "Wrike Permanent Access Token"
+        }
     },
     "x": {
         "api": {

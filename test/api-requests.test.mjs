@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs"
 import { test } from "node:test"
 import { parse } from "yaml"
 import * as api from "@checkfu/integrations/api"
+import * as mcp from "@checkfu/integrations/connectors"
 
 const files = new URL("../catalog/services/", import.meta.url)
 const services = readdirSync(files).filter(name => name.endsWith(".yaml")).map(name =>
@@ -263,4 +264,39 @@ test("Rocket.Chat sends its token and user ID together and requires a successful
   assert.deepEqual(await api.readCheck("rocket-chat", Response.json({ success: false, _id: "u_fixture" })), {
     ok: false, account: null,
   })
+})
+
+test("Baserow and NocoDB use bounded confirmed reads with separate REST and MCP credentials", async () => {
+  const cases = [
+    ["baserow", { table_id: "42" }, "https://api.baserow.io/api/database/rows/table/42/?size=1",
+      { header: "Authorization", value: "Token {key}" }, "results", "https://api.baserow.io/api/schema.json", "https://api.baserow.io/mcp", "client_id_document"],
+    ["nocodb", { base_id: "pfixture", table_id: "mfixture" },
+      "https://app.nocodb.com/api/v3/data/pfixture/mfixture/records?pageSize=1",
+      { header: "xc-token", value: "{key}" }, "records", "https://nocodb.com/apis/v3/swagger-v3.json", "https://app.nocodb.com/mcp", "dynamic"],
+  ]
+  for (const [service, settings, url, send, field, document, remote, registration] of cases) {
+    const check = api.checkRequest(service, "api_key", settings)
+    assert.equal(check.url, url, service)
+    assert.equal(check.method, "GET", service)
+    assert.equal(check.headers.has(send.header), false, service)
+    assert.deepEqual(api.credentialSend(service, "api_key"), send, service)
+    assert.equal(api.openApi(service, settings).documentUrl, document, service)
+    assert.equal(mcp.mcpUrl(service), remote, service)
+    assert.equal(mcp.connectors[service].mcp.registration, registration, service)
+    assert.throws(() => mcp.credentialSend(service, "api_key"), /does not accept credential/u)
+    assert.deepEqual(await api.readCheck(service, Response.json({ [field]: [] })), { ok: true, account: null }, service)
+    assert.deepEqual(await api.readCheck(service, Response.json({ wrong: [] })), { ok: false, account: null }, service)
+    assert.deepEqual(await api.readCheck(service, Response.json({ [field]: [] }, { status: 401 })), {
+      ok: false, account: null,
+    }, service)
+  }
+})
+
+test("NocoDB setup accepts the v3 OpenAPI base identifier format", () => {
+  const setting = api.apiSetup("nocodb").settings.find(({ id }) => id === "base_id")
+  assert.ok(setting?.pattern)
+  const pattern = new RegExp(setting.pattern, "u")
+  assert.equal(pattern.test("p_abc123def456"), true)
+  assert.equal(pattern.test("piyxuny9lbd499b"), true)
+  assert.equal(pattern.test("p_/other"), false)
 })

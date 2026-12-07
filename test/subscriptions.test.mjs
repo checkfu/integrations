@@ -116,3 +116,22 @@ test("Telegram prepares the bot's webhook lifecycle and checks the result envelo
     assert.equal(remove.body, null)
   }
 })
+
+// Mautic can create a disabled webhook when the user lacks publish permission.
+// https://devdocs.mautic.org/en/7.3/rest_api/webhooks.html#create-webhook
+test("Mautic registration confirms publication before accepting the receipt", async () => {
+  const settings = { host: "mautic.example.com" }
+  const prepared = subscribeRequest("mautic", {
+    url: endpoint, inputs: { name: "Contact updates" }, events: ["mautic.lead_post_save_new"],
+    secret: "example-signing-secret", settings,
+  })
+  assert.equal(prepared.request.url, "https://mautic.example.com/api/hooks/new")
+  assert.equal((await prepared.request.json()).isPublished, true)
+  for (const hook of [{ id: 2, isPublished: false }, { id: 2 }]) {
+    await assert.rejects(readSubscription("mautic", Response.json({ hook }, { status: 201 })), /subscription response/u)
+  }
+  const receipt = await readSubscription("mautic", Response.json({ hook: { id: 2, isPublished: true } }, { status: 201 }))
+  assert.deepEqual(receipt, { id: "2", secret: null, expiresAt: null })
+  assert.equal(unsubscribeRequest("mautic", { ...receipt, settings, inputs: { name: "Contact updates" } }).url,
+    "https://mautic.example.com/api/hooks/2/delete")
+})
