@@ -1,6 +1,6 @@
 import type { EventVerifier, EventsSurface, ServiceDefinition } from "./definition.js"
 import type { WebhookDefinition } from "./webhooks.js"
-import type { HmacVerifier } from "./webhook-hmac.js"
+import { isHmacType, type HmacVerifier } from "./webhook-hmac.ts"
 import type { SharedToken } from "./webhook-token.js"
 import { isMapping } from "./validation.ts"
 import { ed25519Plan } from "./webhook-ed25519.ts"
@@ -30,7 +30,7 @@ function executableVerifier(spec: EventVerifier): ExecutableVerifier {
   const { type, encoding, header, header_format, signed_content } = spec
   if (type === "standard_webhooks") return { ...spec, type }
   if (type === "ed25519") return ed25519Plan(spec)
-  if (type !== "hmac_sha256" && type !== "hmac_sha1") {
+  if (!isHmacType(type)) {
     throw new Error(`Unsupported verifier: ${spec.type}`)
   }
   const format = inputs(header_format)

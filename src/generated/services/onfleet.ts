@@ -79,7 +79,8 @@ export default {
         "from": [
           "https://docs.onfleet.com/reference/secrets",
           "https://docs.onfleet.com/reference/validation",
-          "https://docs.onfleet.com/reference/create-webhook"
+          "https://docs.onfleet.com/reference/create-webhook",
+          "https://docs.onfleet.com/reference/webhook-payload-examples"
         ],
         "quote": "Each webhook request contains a signature from Onfleet in X-Onfleet-Signature header."
       },
@@ -98,8 +99,8 @@ export default {
       },
       {
         "surface": "events",
-        "needs": "events.onfleet_sha512_and_challenge",
-        "detail": "Onfleet uses HMAC SHA-512 over the raw delivery body with a hex-decoded secret. Registration challenges the HTTPS receiver using a GET with a check query parameter before activation. The verifier, registration and a vendor-signed delivery are unqualified."
+        "needs": "events.onfleet_vendor_delivery_and_get_challenge",
+        "detail": "Private definitions can verify HMAC SHA-512 over the raw body with a hex-decoded secret. Onfleet publishes unsigned payload examples and challenges the HTTPS receiver using a GET with a check query parameter before activation. Native support still needs a vendor-signed delivery and a compatible registration challenge."
       },
       {
         "surface": "mcp",

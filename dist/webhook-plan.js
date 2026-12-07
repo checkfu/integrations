@@ -1,3 +1,4 @@
+import { isHmacType } from "./webhook-hmac.js";
 import { isMapping } from "./validation.js";
 import { ed25519Plan } from "./webhook-ed25519.js";
 import { jwtPlan } from "./webhook-jwt.js";
@@ -20,7 +21,7 @@ function executableVerifier(spec) {
         return { ...spec, type };
     if (type === "ed25519")
         return ed25519Plan(spec);
-    if (type !== "hmac_sha256" && type !== "hmac_sha1") {
+    if (!isHmacType(type)) {
         throw new Error(`Unsupported verifier: ${spec.type}`);
     }
     const format = inputs(header_format);
