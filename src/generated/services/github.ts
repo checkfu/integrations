@@ -73,6 +73,7 @@ export default {
               "label": "Repository name"
             }
           ],
+          "page_size_parameter": "per_page",
           "query": {
             "state": "all",
             "sort": "updated",
@@ -123,6 +124,7 @@ export default {
               "label": "Repository name"
             }
           ],
+          "page_size_parameter": "per_page",
           "query": {
             "sort": "updated",
             "direction": "asc",
@@ -172,6 +174,7 @@ export default {
               "label": "Repository name"
             }
           ],
+          "page_size_parameter": "per_page",
           "query": {
             "sort": "updated",
             "direction": "asc",

@@ -1,14 +1,24 @@
 import { readJson } from "./json-response.js"
 import type { ApiInput } from "./api.js"
 import { apiRequest } from "./api.js"
-import type { PollDefinition } from "./definition.js"
+import type { FormField, PollDefinition, SettingField } from "./definition.js"
 import { polling } from "./generated/polling.js"
+import { settingNames } from "./templates.js"
 import type { Values } from "./templates.js"
 
 type PollSource = ApiInput
 
 export interface PollService {
   readonly polls: readonly PollDefinition[]
+  readonly settings?: readonly SettingField[]
+}
+
+export interface PollSetup {
+  readonly id: string
+  readonly summary: string
+  readonly credential: string
+  readonly inputs: readonly FormField[]
+  readonly settings: readonly SettingField[]
 }
 
 export interface PollOptions {
@@ -16,6 +26,7 @@ export interface PollOptions {
   readonly settings?: Values
   readonly cursor: string | null
   readonly nowMs?: number
+  readonly maxPageSize?: number
 }
 
 export interface PollItem {
@@ -40,11 +51,27 @@ type Cursor = {
   readonly page: number
 }
 
+function serviceOf(source: PollSource): PollService | undefined {
+  if (typeof source === "string") {
+    return Object.hasOwn(polling, source) ? polling[source as keyof typeof polling] : undefined
+  }
+  const { api, poll: polls } = source.reference.surfaces
+  if (polls === undefined) return undefined
+  const names = settingNames(api?.base_url ?? "")
+  return { polls, settings: source.reference.settings?.filter(({ id }) => names.has(id)) ?? [] }
+}
+
+export function pollSetups(source: PollSource): readonly PollSetup[] {
+  const service = serviceOf(source)
+  if (service === undefined) return []
+  const settings = service.settings ?? []
+  return service.polls.map(({ id, summary, credential, inputs = [] }) => ({
+    id, summary, credential, inputs, settings,
+  }))
+}
+
 function definition(source: PollSource, id: string): PollDefinition {
-  const entries = typeof source === "string"
-    ? (Object.hasOwn(polling, source) ? polling[source as keyof typeof polling].polls : undefined)
-    : source.reference.surfaces.poll
-  const poll = entries?.find(entry => entry.id === id)
+  const poll = serviceOf(source)?.polls.find(entry => entry.id === id)
   if (poll === undefined) throw new Error("Unknown catalog poll.")
   return poll
 }
@@ -117,8 +144,19 @@ function nextPage(headers: Headers, parameter: string, current: number): number 
   return page
 }
 
+function pageSize(poll: PollDefinition, limit: number | undefined) {
+  if (limit === undefined) return undefined
+  const parameter = poll.page_size_parameter
+  const defaultSize = parameter === undefined ? undefined : poll.query?.[parameter]
+  if (parameter === undefined || typeof defaultSize !== "number" || !Number.isSafeInteger(defaultSize) ||
+    defaultSize < 1 || defaultSize > 100 || parameter === poll.cursor.parameter || parameter === poll.cursor.page_parameter ||
+    !Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new Error("Invalid catalog poll page size.")
+  return { parameter, value: Math.min(defaultSize, limit) }
+}
+
 export function pollRequest(source: PollSource, id: string, options: PollOptions): Request {
   const poll = definition(source, id)
+  const size = pageSize(poll, options.maxPageSize)
   const cursor = decode(options.cursor, options.nowMs ?? Date.now(), poll.cursor.precision_ms)
   const [method, path] = poll.request.split(" ")
   if (method !== "GET" || path === undefined) throw new Error("Invalid catalog poll request.")
@@ -135,6 +173,7 @@ export function pollRequest(source: PollSource, id: string, options: PollOptions
     method, path: target,
     query: {
       ...poll.query,
+      ...(size === undefined ? {} : { [size.parameter]: size.value }),
       [poll.cursor.parameter]: watermark,
       ...(cursor.page > 1 ? { [poll.cursor.page_parameter]: cursor.page } : {}),
     },
@@ -145,7 +184,9 @@ export function readPollPage(source: PollSource, id: string, payload: unknown, h
   const poll = definition(source, id)
   const current = decode(options.cursor, options.nowMs ?? Date.now(), poll.cursor.precision_ms)
   const page = field(payload, poll.items)
-  if (!Array.isArray(page) || page.length > 100) throw new Error("Invalid catalog poll page.")
+  if (!Array.isArray(page) || page.length > (pageSize(poll, options.maxPageSize)?.value ?? 100)) {
+    throw new Error("Invalid catalog poll page.")
+  }
 
   const items: PollItem[] = []
   let latestAt = current.latest.at

@@ -288,6 +288,7 @@ export interface PollDefinition {
     readonly request: string;
     readonly inputs?: readonly FormField[];
     readonly query?: Readonly<Record<string, string | number | boolean>>;
+    readonly page_size_parameter?: string;
     readonly items: string;
     readonly item_id: string;
     readonly occurred_at: {

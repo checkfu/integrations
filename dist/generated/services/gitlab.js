@@ -67,6 +67,7 @@ export default {
                             "pattern": "^[0-9]+$"
                         }
                     ],
+                    "page_size_parameter": "per_page",
                     "query": {
                         "order_by": "updated_at",
                         "sort": "asc",
@@ -115,6 +116,7 @@ export default {
                             "pattern": "^[0-9]+$"
                         }
                     ],
+                    "page_size_parameter": "per_page",
                     "query": {
                         "order_by": "updated_at",
                         "sort": "asc",
@@ -164,6 +166,7 @@ export default {
                             "pattern": "^[0-9]+$"
                         }
                     ],
+                    "page_size_parameter": "per_page",
                     "query": {
                         "order_by": "updated_at",
                         "sort": "asc",
@@ -212,6 +215,7 @@ export default {
                             "pattern": "^[0-9]+$"
                         }
                     ],
+                    "page_size_parameter": "per_page",
                     "query": {
                         "order_by": "updated_at",
                         "sort": "asc",

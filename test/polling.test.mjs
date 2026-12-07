@@ -109,3 +109,34 @@ test("GitHub comment polls separate issues from review comments and keep edited 
     assert.deepEqual(retry, { items: [], cursor: afterEdit.cursor })
   }
 })
+
+test("poll setup describes the inputs, endpoint settings, and the exact credential", async () => {
+  const { pollSetups } = await import("@checkfu/integrations/polling")
+  const gitlab = (await import("@checkfu/integrations/services/gitlab")).default
+  const setups = pollSetups("gitlab")
+  assert.deepEqual(pollSetups(gitlab), setups)
+  const custom = structuredClone(gitlab)
+  custom.reference.settings.push({ id: "unused", label: "Unrelated setting" })
+  assert.deepEqual(pollSetups(custom), setups)
+  const mergeRequests = setups.find(setup => setup.id === "updated_merge_requests")
+  assert.equal(mergeRequests.credential, "legacy_token")
+  assert.deepEqual(mergeRequests.settings.map(setting => setting.id), ["host"])
+  assert.deepEqual(mergeRequests.inputs.map(input => input.id), ["project_id"])
+  assert.equal(pollSetups("github")[0].credential, "token")
+  assert.deepEqual(pollSetups("github")[0].settings, [])
+  assert.deepEqual(pollSetups("toString"), [])
+})
+
+test("hosts can bound a catalog poll page without changing the vendor's default", async () => {
+  const options = { inputs: { owner: "fixture", repo: "sample" }, cursor: null, nowMs: Date.parse("2026-12-07T12:00:00Z") }
+  const original = new URL(pollRequest("github", "updated_issues", options).url)
+  const smaller = new URL(pollRequest("github", "updated_issues", { ...options, maxPageSize: 25 }).url)
+  assert.equal(original.searchParams.get("per_page"), "100")
+  assert.equal(smaller.searchParams.get("per_page"), "25")
+  assert.equal(smaller.searchParams.get("since"), original.searchParams.get("since"))
+  assert.throws(() => pollRequest("github", "updated_issues", { ...options, maxPageSize: 0 }), /page size/u)
+  await assert.rejects(readPoll("github", "updated_issues", Response.json([
+    { id: 1, updated_at: "2026-12-07T12:00:01Z" },
+    { id: 2, updated_at: "2026-12-07T12:00:02Z" },
+  ]), { ...options, maxPageSize: 1 }), /page/u)
+})

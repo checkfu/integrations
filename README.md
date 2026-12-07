@@ -166,6 +166,17 @@ requests for GitHub, Resend, Airtable, and Telegram. `subscribeRequest` returns 
 the host supplies, holds, or receives the signing secret. The host sends the
 request, seals its secret, and schedules renewals if the response expires.
 
+## Poll for changes
+
+`pollSetups(source)` describes each recipe's inputs, endpoint settings, and
+credential ID. `pollRequest(source, id, options)` builds the request without
+credentials. Use those same options with `readPoll(source, id, response, options)`
+and save the returned cursor after processing the page. The host owns scheduling,
+credential attachment, and durable checkpointing. Start with a null cursor and
+the same explicit `nowMs` for the first request and its response. For recipes
+that declare a page size parameter, use a consistent `maxPageSize` to limit
+the requested and accepted items per page.
+
 ## Contribute
 
 ```sh
