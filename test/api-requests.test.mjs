@@ -448,3 +448,22 @@ test("Grist profile checks reject the anonymous user even when the endpoint retu
   assert.deepEqual(await api.readCheck("grist", Response.json({ id: 101, name: "Helga Hufflepuff" })),
     { ok: true, account: "101" })
 })
+
+test("Customer.io reads one configured automation in the designated credential region", async () => {
+  assert.deepEqual(api.credentialSend("customer-io", "app_key"), {
+    header: "Authorization", value: "Bearer {token}",
+  })
+  for (const [region, host] of [["us", "api.customer.io"], ["eu", "api-eu.customer.io"]]) {
+    const settings = { region, campaign_id: "42" }
+    const request = api.checkRequest("customer-io", "app_key", settings)
+    assert.equal(request.url, "https://" + host + "/v1/campaigns/42")
+    assert.equal(request.headers.has("authorization"), false)
+    assert.equal(api.actionRequest("customer-io", "get_automation", {}, settings).url, request.url)
+    assert.throws(() => api.actionRequest("customer-io", "get_automation", { campaign_id: "77" }, settings), /Unexpected/u)
+  }
+  assert.deepEqual(await api.readCheck("customer-io", Response.json({ campaign: { id: 42 } })),
+    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("customer-io", Response.json({ error: "unauthorized" })),
+    { ok: false, account: null })
+  assert.equal(mcp.mcpUrl("customer-io", { region: "eu" }), "https://mcp-eu.customer.io/mcp")
+})

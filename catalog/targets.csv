@@ -140,11 +140,11 @@ rank,service,group,directories_listing_it,catalog_id_today
 139,Raindrop,2: in 2 directories,2,raindrop
 140,Grist,2: in 2 directories,2,grist
 141,Dropcontact,2: in 2 directories,2,dropcontact
-142,Bitly,2: in 2 directories,2,
-143,Google Workspace Admin,2: in 2 directories,2,
-144,Toggl Track,2: in 2 directories,2,
-145,Ghost,2: in 2 directories,2,
-146,Customer.io,2: in 2 directories,2,
+142,Bitly,2: in 2 directories,2,bitly
+143,Google Workspace Admin,2: in 2 directories,2,google-workspace-admin
+144,Toggl Track,2: in 2 directories,2,toggl-track
+145,Ghost,2: in 2 directories,2,ghost
+146,Customer.io,2: in 2 directories,2,customer-io
 147,Metabase,2: in 2 directories,2,
 148,MailerLite,2: in 2 directories,2,
 149,Hacker News,2: in 2 directories,2,

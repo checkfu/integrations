@@ -578,6 +578,43 @@ export const api = {
         },
         "credentialLabels": {}
     },
+    "bitly": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api-ssl.bitly.com/v4",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /user",
+                "account": "{login}"
+            },
+            "actions": [
+                {
+                    "name": "get_group",
+                    "request": "GET /groups/{group_guid}",
+                    "summary": "Read one Bitly group by its GUID.",
+                    "input": {
+                        "group_guid": {
+                            "type": "string",
+                            "description": "The Bitly GUID of the group to read.",
+                            "required": true,
+                            "in": "path"
+                        }
+                    }
+                }
+            ]
+        },
+        "credentialLabels": {
+            "access_token": "Bitly access token"
+        }
+    },
     "box": {
         "api": {
             "type": "openapi",
@@ -1027,6 +1064,70 @@ export const api = {
         },
         "credentialLabels": {
             "token": "Contentful personal access token"
+        }
+    },
+    "customer-io": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.customer.io/integrations/api/app/tag/automations/getcampaigns/",
+            "base_url": "https://{region.api}",
+            "accepts": [
+                {
+                    "credential": "app_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v1/campaigns/{campaign_id}",
+                "response_fields": [
+                    "campaign.id"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_automation",
+                    "request": "GET /v1/campaigns/{campaign_id}",
+                    "summary": "Read details for the configured automation."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "Customer.io data region",
+                "default": "us",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "United States",
+                        "hosts": {
+                            "api": "api.customer.io",
+                            "mcp": "mcp.customer.io"
+                        }
+                    },
+                    {
+                        "value": "eu",
+                        "label": "European Union",
+                        "hosts": {
+                            "api": "api-eu.customer.io",
+                            "mcp": "mcp-eu.customer.io"
+                        }
+                    }
+                ]
+            },
+            {
+                "id": "campaign_id",
+                "label": "Automation ID",
+                "help": "Select the numeric ID of an existing automation in the connected workspace.",
+                "placeholder": "42",
+                "pattern": "^[1-9][0-9]{0,18}$"
+            }
+        ],
+        "credentialLabels": {
+            "app_key": "Customer.io private workspace key"
         }
     },
     "databricks": {
@@ -1617,6 +1718,13 @@ export const api = {
             "api_token": "Front API token"
         }
     },
+    "ghost": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.ghost.org/content-api"
+        },
+        "credentialLabels": {}
+    },
     "github": {
         "api": {
             "type": "openapi",
@@ -2024,6 +2132,39 @@ export const api = {
                 "label": "Google Cloud project ID"
             }
         ],
+        "credentialLabels": {}
+    },
+    "google-workspace-admin": {
+        "api": {
+            "type": "discovery",
+            "description": "https://admin.googleapis.com/$discovery/rest?version=directory_v1",
+            "base_url": "https://admin.googleapis.com",
+            "accepts": [
+                {
+                    "credential": "google_oauth",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /admin/directory/v1/users?customer=my_customer&viewType=admin_view&maxResults=1&fields=kind",
+                "expect": {
+                    "kind": [
+                        "admin#directory#users",
+                        "directory#users"
+                    ]
+                }
+            },
+            "actions": [
+                {
+                    "name": "list_directory_users",
+                    "request": "GET /admin/directory/v1/users?customer=my_customer&viewType=admin_view&maxResults=5&fields=users(id,primaryEmail)",
+                    "summary": "Read the IDs and primary email addresses of up to five users visible to the connected Workspace admin."
+                }
+            ]
+        },
         "credentialLabels": {}
     },
     "gotify": {
@@ -5879,6 +6020,37 @@ export const api = {
         },
         "credentialLabels": {
             "token": "Personal API token"
+        }
+    },
+    "toggl-track": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.track.toggl.com/api/v9",
+            "accepts": [
+                {
+                    "credential": "api_token",
+                    "send": {
+                        "basic": {
+                            "username": "{token}",
+                            "password": "api_token"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /me?with_related_data=false",
+                "account": "{id}"
+            },
+            "actions": [
+                {
+                    "name": "read_current_time_entry",
+                    "request": "GET /me/time_entries/current",
+                    "summary": "Read the authenticated user's single running time entry when one exists."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_token": "Toggl Track API token"
         }
     },
     "trello": {

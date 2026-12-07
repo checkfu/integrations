@@ -150,6 +150,32 @@ export declare const connectors: {
             };
         };
     };
+    readonly bitly: {
+        readonly name: "Bitly";
+        readonly mcp: {
+            readonly url: "https://api-ssl.bitly.com/v4/mcp";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+        };
+        readonly credentials: {
+            readonly access_token: {
+                readonly type: "secret";
+                readonly label: "Bitly access token";
+                readonly permissions: "The token acts as the Bitly user who generated it. The credential check and group action use read endpoints.";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "Access token";
+                    readonly secret: true;
+                    readonly help: "Generate a generic access token in your Bitly API settings.";
+                }];
+            };
+        };
+    };
     readonly box: {
         readonly name: "Box";
         readonly mcp: {
@@ -512,6 +538,51 @@ export declare const connectors: {
                 readonly discover: "https://mcp.contentful.com/mcp";
             };
         };
+    };
+    readonly "customer-io": {
+        readonly name: "Customer.io";
+        readonly mcp: {
+            readonly url: "https://{region.mcp}/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_oauth";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_oauth: {
+                readonly type: "oauth_discovered";
+                readonly label: "Customer.io MCP sign-in";
+                readonly discover: "https://{region.mcp}/mcp";
+                readonly registration: "dynamic";
+                readonly permissions: "Sign in to the account that has access to the intended workspace. MCP tools can use account data according to granted access and workspace AI settings.";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Customer.io data region";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "United States";
+                readonly hosts: {
+                    readonly api: "api.customer.io";
+                    readonly mcp: "mcp.customer.io";
+                };
+            }, {
+                readonly value: "eu";
+                readonly label: "European Union";
+                readonly hosts: {
+                    readonly api: "api-eu.customer.io";
+                    readonly mcp: "mcp-eu.customer.io";
+                };
+            }];
+        }, {
+            readonly id: "campaign_id";
+            readonly label: "Automation ID";
+            readonly help: "Select the numeric ID of an existing automation in the connected workspace.";
+            readonly placeholder: "42";
+            readonly pattern: "^[1-9][0-9]{0,18}$";
+        }];
     };
     readonly datadog: {
         readonly name: "Datadog";

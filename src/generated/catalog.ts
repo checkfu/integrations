@@ -367,6 +367,27 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "bitly",
+    "name": "Bitly",
+    "domain": "bitly.com",
+    "categories": [
+      "marketing"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "box",
     "name": "Box",
     "domain": "box.com",
@@ -726,6 +747,27 @@ export const catalog: readonly CatalogEntry[] = [
     "domain": "contentful.com",
     "categories": [
       "cms"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "customer-io",
+    "name": "Customer.io",
+    "domain": "customer.io",
+    "categories": [
+      "email",
+      "marketing"
     ],
     "capabilities": [
       {
@@ -1112,6 +1154,22 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "ghost",
+    "name": "Ghost",
+    "domain": "ghost.org",
+    "categories": [
+      "cms",
+      "website-builder"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      }
+    ]
+  },
+  {
     "id": "github",
     "name": "GitHub",
     "domain": "github.com",
@@ -1480,6 +1538,21 @@ export const catalog: readonly CatalogEntry[] = [
     "domain": "cloud.google.com",
     "categories": [
       "productivity"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "google-workspace-admin",
+    "name": "Google Workspace Admin",
+    "domain": "google.com",
+    "categories": [
+      "authentication"
     ],
     "capabilities": [
       {
@@ -3380,6 +3453,28 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "toggl-track",
+    "name": "Toggl Track",
+    "domain": "toggl.com",
+    "categories": [
+      "productivity",
+      "project-management"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
         "supported": true
       }
     ]

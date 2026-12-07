@@ -35,6 +35,11 @@ export declare const mcp_setup: {
         readonly url: "https://mcp.atlassian.com/v2/mcp";
         readonly settings: readonly [];
     };
+    readonly bitly: {
+        readonly name: "Bitly";
+        readonly url: "https://api-ssl.bitly.com/v4/mcp";
+        readonly settings: readonly [];
+    };
     readonly box: {
         readonly name: "Box";
         readonly url: "https://mcp.box.com";
@@ -99,6 +104,30 @@ export declare const mcp_setup: {
         readonly name: "Contentful";
         readonly url: "https://mcp.contentful.com/mcp";
         readonly settings: readonly [];
+    };
+    readonly "customer-io": {
+        readonly name: "Customer.io";
+        readonly url: "https://{region.mcp}/mcp";
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Customer.io data region";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "United States";
+                readonly hosts: {
+                    readonly api: "api.customer.io";
+                    readonly mcp: "mcp.customer.io";
+                };
+            }, {
+                readonly value: "eu";
+                readonly label: "European Union";
+                readonly hosts: {
+                    readonly api: "api-eu.customer.io";
+                    readonly mcp: "mcp-eu.customer.io";
+                };
+            }];
+        }];
     };
     readonly datadog: {
         readonly name: "Datadog";
