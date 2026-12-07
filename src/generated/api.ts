@@ -552,6 +552,7 @@ export const api = {
       "type": "openapi",
       "description": "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json",
       "base_url": "https://{site}.atlassian.net",
+      "document_base_url": "https://{site}.atlassian.net/wiki/api/v2",
       "accepts": [
         {
           "credential": "api_token",
@@ -564,7 +565,11 @@ export const api = {
         }
       ],
       "check": {
-        "request": "GET /wiki/rest/api/space"
+        "request": "GET /wiki/rest/api/user/current",
+        "expect": {
+          "type": "known"
+        },
+        "account": "{accountId}"
       }
     },
     "settings": [
@@ -3480,7 +3485,10 @@ export const api = {
       ],
       "check": {
         "request": "GET /v1/account",
-        "account": "{id}"
+        "account": "{id}",
+        "expect": {
+          "object": "account"
+        }
       }
     }
   },

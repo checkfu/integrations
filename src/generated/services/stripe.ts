@@ -62,7 +62,10 @@ export default {
         ],
         "check": {
           "request": "GET /v1/account",
-          "account": "{id}"
+          "account": "{id}",
+          "expect": {
+            "object": "account"
+          }
         }
       },
       "events": {
@@ -1296,7 +1299,7 @@ export default {
         ]
       },
       "mcp": {
-        "read": "2027-01-11",
+        "read": "2026-12-07",
         "from": [
           "https://docs.stripe.com/mcp",
           "https://mcp.stripe.com/.well-known/oauth-protected-resource",
@@ -1305,9 +1308,10 @@ export default {
         ]
       },
       "api": {
-        "read": "2026-11-28",
+        "read": "2026-12-07",
         "from": [
           "https://docs.stripe.com/api",
+          "https://docs.stripe.com/api/accounts/retrieve",
           "https://docs.stripe.com/api/authentication",
           "https://docs.stripe.com/api.md",
           "https://docs.stripe.com/api/authentication.md",

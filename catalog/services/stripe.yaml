@@ -39,6 +39,8 @@ reference:
       check:
         request: GET /v1/account
         account: "{id}"
+        expect:
+          object: account
     events:
       accepts:
         - credential: signing_secret
@@ -754,16 +756,17 @@ reference:
         - https://stripe.com/legal/marks
         - https://stripe.com
     mcp:
-      read: 2027-01-11
+      read: 2026-12-07
       from:
         - https://docs.stripe.com/mcp
         - https://mcp.stripe.com/.well-known/oauth-protected-resource
         - https://access.stripe.com/.well-known/oauth-authorization-server/mcp
         - https://docs.stripe.com/mcp.md
     api:
-      read: 2026-11-28
+      read: 2026-12-07
       from:
         - https://docs.stripe.com/api
+        - https://docs.stripe.com/api/accounts/retrieve
         - https://docs.stripe.com/api/authentication
         - https://docs.stripe.com/api.md
         - https://docs.stripe.com/api/authentication.md

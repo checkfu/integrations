@@ -25,6 +25,7 @@ declare const _default: {
                 readonly type: "openapi";
                 readonly description: "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json";
                 readonly base_url: "https://{site}.atlassian.net";
+                readonly document_base_url: "https://{site}.atlassian.net/wiki/api/v2";
                 readonly accepts: readonly [{
                     readonly credential: "api_token";
                     readonly send: {
@@ -35,7 +36,11 @@ declare const _default: {
                     };
                 }];
                 readonly check: {
-                    readonly request: "GET /wiki/rest/api/space";
+                    readonly request: "GET /wiki/rest/api/user/current";
+                    readonly expect: {
+                        readonly type: "known";
+                    };
+                    readonly account: "{accountId}";
                 };
             };
         };
@@ -71,8 +76,8 @@ declare const _default: {
             };
             readonly api_token: {
                 readonly type: "secret";
-                readonly label: "Personal API token (REST API)";
-                readonly permissions: "Everything the token's owner can do in Confluence through the REST API. Atlassian's basic-auth page mentions no scopes for these tokens. It can be revoked at any time in the owner's Atlassian account.";
+                readonly label: "Unscoped personal API token (REST API)";
+                readonly permissions: "Everything the token's owner can do in Confluence through the REST API. Scoped tokens use the Atlassian API gateway with a Cloud ID.";
                 readonly fields: readonly [{
                     readonly id: "email";
                     readonly label: "Atlassian account email";
@@ -82,7 +87,7 @@ declare const _default: {
                     readonly id: "token";
                     readonly label: "API token";
                     readonly secret: true;
-                    readonly help: "Create one at id.atlassian.com/manage/api-tokens.";
+                    readonly help: "Select Create API token without scopes at id.atlassian.com/manage/api-tokens.";
                 }];
             };
         };
@@ -96,12 +101,12 @@ declare const _default: {
                 readonly from: readonly ["https://support.atlassian.com/atlassian-ai-gateway/docs/get-started-with-the-atlassian-remote-mcp-server/", "https://support.atlassian.com/atlassian-ai-gateway/docs/configure-authentication-via-api-token/", "https://mcp.atlassian.com/.well-known/oauth-protected-resource"];
             };
             readonly credentials: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://developer.atlassian.com/cloud/confluence/basic-auth-for-rest-apis/", "https://support.atlassian.com/atlassian-ai-gateway/docs/configure-authentication-via-api-token/", "https://developer.atlassian.com/cloud/confluence/oauth-2-3lo-apps.md", "https://developer.atlassian.com/cloud/confluence/scopes-for-oauth-2-3LO-and-forge-apps.md"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://developer.atlassian.com/cloud/confluence/basic-auth-for-rest-apis/", "https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/", "https://support.atlassian.com/atlassian-ai-gateway/docs/configure-authentication-via-api-token/", "https://developer.atlassian.com/cloud/confluence/oauth-2-3lo-apps.md", "https://developer.atlassian.com/cloud/confluence/scopes-for-oauth-2-3LO-and-forge-apps.md"];
             };
             readonly api: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json", "https://developer.atlassian.com/cloud/confluence/basic-auth-for-rest-apis/"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json", "https://developer.atlassian.com/cloud/confluence/rest/v1/api-group-users/#api-wiki-rest-api-user-current-get"];
             };
             readonly events: {
                 readonly read: "2026-11-29";

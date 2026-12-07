@@ -38,9 +38,11 @@ are available as typed JavaScript objects through the per-definition exports.
 
 - The `api` surface describes the API `type`, `base_url`, `url`, OpenAPI
   `description` and `more_descriptions`, request `body` format, and `headers`.
+  `document_base_url` overrides the API base for imported OpenAPI operations.
   `reads`, `writes`, and `refused` record access and response behavior.
 - `check` describes the credential check `request` and any expected response
-  in `expect`. The `account` and `name` templates read the identity.
+  in `expect`. The `account` and `name` templates read the identity. When
+  `account` is declared, the response must provide its identifier.
 - `actions` lists named requests. An action has `name`, `request`, `summary`,
   and optional `input`. Input fields describe their `type`, `description`,
   `required` status, `enum`, and placement `in` the request.

@@ -204,7 +204,7 @@ function validateSurface(name, surface, path) {
     if (name === "mcp")
         requireHttps(surface.url, `${path}.url`);
     if (name === "api") {
-        for (const key of ["base_url", "url", "description"]) {
+        for (const key of ["base_url", "document_base_url", "url", "description"]) {
             if (surface[key] !== undefined)
                 requireHttps(surface[key], `${path}.${key}`);
         }

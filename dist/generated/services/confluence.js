@@ -30,6 +30,7 @@ export default {
                 "type": "openapi",
                 "description": "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json",
                 "base_url": "https://{site}.atlassian.net",
+                "document_base_url": "https://{site}.atlassian.net/wiki/api/v2",
                 "accepts": [
                     {
                         "credential": "api_token",
@@ -42,7 +43,11 @@ export default {
                     }
                 ],
                 "check": {
-                    "request": "GET /wiki/rest/api/space"
+                    "request": "GET /wiki/rest/api/user/current",
+                    "expect": {
+                        "type": "known"
+                    },
+                    "account": "{accountId}"
                 }
             }
         },
@@ -83,8 +88,8 @@ export default {
             },
             "api_token": {
                 "type": "secret",
-                "label": "Personal API token (REST API)",
-                "permissions": "Everything the token's owner can do in Confluence through the REST API. Atlassian's basic-auth page mentions no scopes for these tokens. It can be revoked at any time in the owner's Atlassian account.",
+                "label": "Unscoped personal API token (REST API)",
+                "permissions": "Everything the token's owner can do in Confluence through the REST API. Scoped tokens use the Atlassian API gateway with a Cloud ID.",
                 "fields": [
                     {
                         "id": "email",
@@ -96,7 +101,7 @@ export default {
                         "id": "token",
                         "label": "API token",
                         "secret": true,
-                        "help": "Create one at id.atlassian.com/manage/api-tokens."
+                        "help": "Select Create API token without scopes at id.atlassian.com/manage/api-tokens."
                     }
                 ]
             }
@@ -120,19 +125,20 @@ export default {
                 ]
             },
             "credentials": {
-                "read": "2026-11-29",
+                "read": "2026-12-07",
                 "from": [
                     "https://developer.atlassian.com/cloud/confluence/basic-auth-for-rest-apis/",
+                    "https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/",
                     "https://support.atlassian.com/atlassian-ai-gateway/docs/configure-authentication-via-api-token/",
                     "https://developer.atlassian.com/cloud/confluence/oauth-2-3lo-apps.md",
                     "https://developer.atlassian.com/cloud/confluence/scopes-for-oauth-2-3LO-and-forge-apps.md"
                 ]
             },
             "api": {
-                "read": "2026-11-29",
+                "read": "2026-12-07",
                 "from": [
                     "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json",
-                    "https://developer.atlassian.com/cloud/confluence/basic-auth-for-rest-apis/"
+                    "https://developer.atlassian.com/cloud/confluence/rest/v1/api-group-users/#api-wiki-rest-api-user-current-get"
                 ]
             },
             "events": {

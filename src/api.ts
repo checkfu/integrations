@@ -178,7 +178,10 @@ export async function readCheck(source: ApiInput, response: Response): Promise<{
     api.refused?.some(rule => rule.status === response.status && matches(json, rule.where ?? {}))) {
     return { ok: false, account: null }
   }
-  return { ok: true, account: accountFrom(json, check.account ?? check.name) }
+  const account = accountFrom(json, check.account ?? check.name)
+  return check.account !== undefined && account === null
+    ? { ok: false, account: null }
+    : { ok: true, account }
 }
 
 export interface ApiActionTool {
@@ -276,10 +279,11 @@ export function openApi(source: ApiInput, settings: Values = {}) {
     }
     return address.href
   })
+  const base = api.document_base_url ?? api.base_url
   return {
     documentUrl: documents[0]!,
     moreDocuments: documents.slice(1),
-    baseUrl: api.base_url === undefined ? null : integrationUrl(api.base_url, definition.settings, settings).href,
+    baseUrl: base === undefined ? null : integrationUrl(base, definition.settings, settings).href,
     encoding: api.body === "form" ? "form" as const : "json" as const,
     reads: api.reads ?? [],
     refused: api.refused ?? [],

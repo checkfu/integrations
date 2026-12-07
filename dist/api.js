@@ -168,7 +168,10 @@ export async function readCheck(source, response) {
         api.refused?.some(rule => rule.status === response.status && matches(json, rule.where ?? {}))) {
         return { ok: false, account: null };
     }
-    return { ok: true, account: accountFrom(json, check.account ?? check.name) };
+    const account = accountFrom(json, check.account ?? check.name);
+    return check.account !== undefined && account === null
+        ? { ok: false, account: null }
+        : { ok: true, account };
 }
 function actionInputs(action, settings) {
     const declared = { ...action.input };
@@ -265,10 +268,11 @@ export function openApi(source, settings = {}) {
         }
         return address.href;
     });
+    const base = api.document_base_url ?? api.base_url;
     return {
         documentUrl: documents[0],
         moreDocuments: documents.slice(1),
-        baseUrl: api.base_url === undefined ? null : integrationUrl(api.base_url, definition.settings, settings).href,
+        baseUrl: base === undefined ? null : integrationUrl(base, definition.settings, settings).href,
         encoding: api.body === "form" ? "form" : "json",
         reads: api.reads ?? [],
         refused: api.refused ?? [],
