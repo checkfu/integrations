@@ -1,6 +1,6 @@
 import { apiRequest } from "./api.js"
 import type { ChannelDefinition } from "./channels.js"
-import type { JsonObject } from "./definition.js"
+import type { JsonObject, ServiceDefinition } from "./definition.js"
 import { channels } from "./generated/channels.js"
 import { readJson } from "./json-response.js"
 import { bodyValue, isRecord, nonempty, readValue, renderValue } from "./webhook-values.js"
@@ -25,7 +25,16 @@ export interface ChannelDelivery {
   readonly messages: readonly ChannelMessage[]
 }
 
-function definition(source: string) {
+export type CatalogChannelSource = string | ServiceDefinition
+
+function definition(source: CatalogChannelSource) {
+  if (typeof source !== "string") {
+    const channel = source.surfaces?.channel
+    const rules = source.reference.surfaces.channel
+    if (channel?.protocol !== "catalog" || rules === undefined ||
+        !Number.isSafeInteger(channel.maxReplyCharacters) || channel.maxReplyCharacters < 1) return null
+    return { rules, maxReplyCharacters: channel.maxReplyCharacters }
+  }
   const entry: ChannelDefinition | undefined = Object.hasOwn(channels, source) ? channels[source as keyof typeof channels] : undefined
   return entry?.channel.protocol === "catalog" && entry.surface !== undefined
     ? { rules: entry.surface, maxReplyCharacters: entry.channel.maxReplyCharacters } : null
@@ -42,13 +51,13 @@ function conditionsMatch(conditions: JsonObject | undefined, render: (template: 
 
 /** Authenticate the delivery before interpreting the configured text message. */
 export async function receiveChannel(
-  source: string, request: WebhookRequest, secrets: WebhookSecrets, { nowMs = Date.now() } = {},
+  source: CatalogChannelSource, request: WebhookRequest, secrets: WebhookSecrets, { nowMs = Date.now() } = {},
 ): Promise<ChannelDelivery | null> {
   const channel = definition(source)
   if (channel === null) return null
   const verified = await verifyWebhook(source, request, secrets, { nowMs })
   if (!verified.ok) return null
-  const event = verified.event ?? verified.claimed.event
+  const event = verified.proof === "signature" ? verified.event : verified.claimed.event
   const render = (template: string) => renderValue(template, name =>
     name.startsWith("body.") ? textValue(bodyValue(verified.payload, name.slice(5))) : null)
   const account = channel.rules.route !== undefined && verified.proof === "signature" ? render(channel.rules.route) : null
@@ -68,7 +77,7 @@ export async function receiveChannel(
 }
 
 /** Prepare a reply and report the credential that the host must attach when sending it. */
-export function channelReplyRequest(source: string, address: ChannelAddress, text: string) {
+export function channelReplyRequest(source: CatalogChannelSource, address: ChannelAddress, text: string) {
   const channel = definition(source)
   if (channel === null) throw new Error("Unknown catalog channel.")
   if (address.space === "" || address.space.length > 256 || (address.thread?.length ?? 0) > 256 ||
@@ -89,7 +98,7 @@ export function channelReplyRequest(source: string, address: ChannelAddress, tex
   return { credential: reply.credential, request: apiRequest(source, { method, path, body }) }
 }
 
-export async function readChannelReply(source: string, response: Response) {
+export async function readChannelReply(source: CatalogChannelSource, response: Response) {
   const channel = definition(source)
   if (channel === null) throw new Error("Unknown catalog channel.")
   if (!response.ok || response.redirected) {
