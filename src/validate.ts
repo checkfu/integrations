@@ -1,13 +1,16 @@
 import type { Definition, ProviderDefinition, ServiceDefinition } from "./definition.js"
 import { isMapping, validateReference } from "./validation.js"
 import { webhookPlan } from "./webhook-plan.js"
-import { webhookFromForm } from "./webhook-forms.js"
-import type { WebhookFormKind, WebhookFormValues } from "./webhook-forms.js"
+import { forms as webhookForms, webhookFromForm } from "./webhook-forms.js"
+import { mcpForm, mcpFromForm } from "./mcp-form.js"
+import type { FormValues } from "./form-fields.js"
+import type { WebhookFormKind } from "./webhook-forms.js"
 
-export { forms } from "./webhook-forms.js"
+export const forms = { ...webhookForms, mcp: mcpForm }
 export { allowedHosts } from "./allowed-hosts.js"
 export type { OutboundHost } from "./allowed-hosts.js"
-export type { GuidedField, WebhookFormKind, WebhookFormValues } from "./webhook-forms.js"
+export type { FormValues, GuidedField } from "./form-fields.js"
+export type { WebhookFormKind, WebhookFormValues } from "./webhook-forms.js"
 
 export type {
   ApiAction,
@@ -86,8 +89,9 @@ export function defineProvider<const T extends ProviderDefinition>(definition: T
   return definition
 }
 
+export type GuidedFormKind = WebhookFormKind | "mcp"
 
 /** Create a private service. The host collects and holds the credential separately. */
-export function fromForm(kind: WebhookFormKind, values: WebhookFormValues): ServiceDefinition {
-  return defineService(webhookFromForm(kind, values))
+export function fromForm(kind: GuidedFormKind, values: FormValues): ServiceDefinition {
+  return defineService(kind === "mcp" ? mcpFromForm(values) : webhookFromForm(kind, values))
 }

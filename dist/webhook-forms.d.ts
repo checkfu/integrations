@@ -1,11 +1,5 @@
-import type { FormField, ServiceDefinition } from "./definition.js";
-export interface GuidedField extends FormField {
-    readonly required?: boolean;
-    readonly options?: readonly {
-        readonly value: string;
-        readonly label: string;
-    }[];
-}
+import type { ServiceDefinition } from "./definition.js";
+import type { FormValues, GuidedField } from "./form-fields.js";
 export declare const forms: {
     webhook: {
         standard_webhooks: {
@@ -35,5 +29,5 @@ export declare const forms: {
     };
 };
 export type WebhookFormKind = keyof typeof forms.webhook;
-export type WebhookFormValues = Readonly<Partial<Record<string, string>>>;
+export type WebhookFormValues = FormValues;
 export declare function webhookFromForm(kind: WebhookFormKind, input: WebhookFormValues): ServiceDefinition;
