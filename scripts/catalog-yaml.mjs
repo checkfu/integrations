@@ -21,6 +21,56 @@ export function readDefinition(file, source) {
 
 export const referenceSurfaces = ["api", "mcp", "cli", "events", "channel"]
 
+const serviceCategories = new Set([
+  "accounting",
+  "analytics",
+  "authentication",
+  "background-checks",
+  "calendar",
+  "chat",
+  "ci-cd",
+  "cms",
+  "code-hosting",
+  "commerce",
+  "communications",
+  "crm",
+  "customer-support",
+  "databases",
+  "design",
+  "documentation",
+  "documents",
+  "e-signature",
+  "email",
+  "error-monitoring",
+  "feature-flags",
+  "files",
+  "forms",
+  "hosting",
+  "hr",
+  "identity-verification",
+  "incident-management",
+  "infrastructure",
+  "issue-tracking",
+  "it-service-management",
+  "marketing",
+  "messaging",
+  "monitoring",
+  "payments",
+  "productivity",
+  "project-management",
+  "recruiting",
+  "sales",
+  "scheduling",
+  "social",
+  "spreadsheets",
+  "storage",
+  "streaming",
+  "video",
+  "video-conferencing",
+  "website-builder",
+  "whiteboards",
+])
+
 const credentialTypes = ["oauth", "oauth_discovered", "secret", "client_credentials"]
 const settingId = /^[a-z][a-z0-9_]*$/u
 const gapCapability = /^[a-z]+(?:\.[a-z0-9_]+)+$/u
@@ -292,11 +342,13 @@ export function validateReference(reference, folder, file) {
 
   if (
     !Array.isArray(reference.categories) ||
-    reference.categories.some(category => typeof category !== "string") ||
     !isMapping(reference.surfaces) ||
     Object.keys(reference.surfaces).length === 0
   ) {
     throw new Error("Invalid service categories or surfaces")
+  }
+  for (const category of reference.categories) {
+    if (!serviceCategories.has(category)) throw new Error(`Unknown service category: ${category}`)
   }
   for (const [name, surface] of Object.entries(reference.surfaces)) {
     if (

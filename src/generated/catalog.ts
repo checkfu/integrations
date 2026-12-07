@@ -149,7 +149,7 @@ export const catalog: readonly CatalogEntry[] = [
     "name": "Basecamp",
     "domain": "basecamp.com",
     "categories": [
-      "project management"
+      "project-management"
     ],
     "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/basecamp.yaml",
     "capabilities": [
@@ -1539,7 +1539,7 @@ export const catalog: readonly CatalogEntry[] = [
     "name": "PagerDuty",
     "domain": "pagerduty.com",
     "categories": [
-      "incident management"
+      "incident-management"
     ],
     "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/pagerduty.yaml",
     "capabilities": [
@@ -1930,7 +1930,7 @@ export const catalog: readonly CatalogEntry[] = [
     "name": "Smartsheet",
     "domain": "smartsheet.com",
     "categories": [
-      "project management"
+      "project-management"
     ],
     "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/smartsheet.yaml",
     "capabilities": [
@@ -2003,7 +2003,7 @@ export const catalog: readonly CatalogEntry[] = [
     "name": "Supabase",
     "domain": "supabase.com",
     "categories": [
-      "database"
+      "databases"
     ],
     "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/supabase.yaml",
     "capabilities": [
@@ -2103,7 +2103,7 @@ export const catalog: readonly CatalogEntry[] = [
     "name": "Trello",
     "domain": "trello.com",
     "categories": [
-      "project management"
+      "project-management"
     ],
     "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/trello.yaml",
     "capabilities": [

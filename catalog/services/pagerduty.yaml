@@ -6,7 +6,7 @@ reference:
   path: catalog/checked/pagerduty.yaml
   domain: pagerduty.com
   categories:
-    - incident management
+    - incident-management
   surfaces:
     mcp:
       url: https://mcp.{host}/mcp

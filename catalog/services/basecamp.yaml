@@ -6,7 +6,7 @@ reference:
   path: catalog/checked/basecamp.yaml
   domain: basecamp.com
   categories:
-    - project management
+    - project-management
   surfaces:
     api:
       type: openapi

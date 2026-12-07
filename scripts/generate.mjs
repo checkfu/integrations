@@ -1,7 +1,12 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises"
 import { readDefinition, validateReference } from "./catalog-yaml.mjs"
 
-const check = process.argv.includes("--check")
+const [flag, days, ...extra] = process.argv.slice(2)
+const check = flag === "--check"
+const stale = flag === "--stale"
+if (stale && (!/^\d+$/u.test(days ?? "") || !Number.isSafeInteger(Number(days)) || extra.length > 0)) {
+  throw new Error("Usage: bun run generate --stale <days>")
+}
 const source = new URL("../catalog/", import.meta.url)
 const output = new URL("../src/generated/", import.meta.url)
 
@@ -110,21 +115,39 @@ function renderCatalog(providers, services, triggers) {
   ].join("\n"))
 }
 
-if (!check) await mkdir(output, { recursive: true })
+function reportStaleSources(folders, maxAgeDays) {
+  const cutoff = Date.now() - maxAgeDays * 86_400_000
+  const stale = []
+  for (const [folder, entries] of folders) {
+    for (const [id, definition] of entries) {
+      for (const [area, { read, from }] of Object.entries(definition.reference?.sources ?? {})) {
+        if (Date.parse(read) >= cutoff) continue
+        for (const url of from) stale.push(`${read} ${folder}/${id}.yaml ${area} ${url}`)
+      }
+    }
+  }
+  for (const source of stale.sort()) console.log(source)
+}
+
 const [providers, services, triggers] = await Promise.all(["providers", "services", "triggers"].map(readFolder))
-await Promise.all([
-  render(providers, "providers", "providers", "ProviderDefinition", runtimeProvider),
-  render(services, "services", "connectors", "ConnectorDefinition", ({ name, surfaces }) =>
-    surfaces?.mcp === undefined ? null : { name, mcp: surfaces.mcp },
-  ),
-  render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces }) =>
-    surfaces?.channel === undefined ? null : { name, channel: surfaces.channel },
-  ),
-  render(triggers, "triggers", "triggers", "TriggerDefinition", definition =>
-    definition.kind === "schedule" ? null : definition,
-  ),
-  render(services, "services", "webhooks", "WebhookDefinition", ({ name, surfaces }) =>
-    surfaces?.webhook === undefined ? null : { name, ...surfaces.webhook },
-  ),
-  renderCatalog(providers, services, triggers),
-])
+if (stale) {
+  reportStaleSources([["providers", providers], ["services", services], ["triggers", triggers]], Number(days))
+} else {
+  if (!check) await mkdir(output, { recursive: true })
+  await Promise.all([
+    render(providers, "providers", "providers", "ProviderDefinition", runtimeProvider),
+    render(services, "services", "connectors", "ConnectorDefinition", ({ name, surfaces }) =>
+      surfaces?.mcp === undefined ? null : { name, mcp: surfaces.mcp },
+    ),
+    render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces }) =>
+      surfaces?.channel === undefined ? null : { name, channel: surfaces.channel },
+    ),
+    render(triggers, "triggers", "triggers", "TriggerDefinition", definition =>
+      definition.kind === "schedule" ? null : definition,
+    ),
+    render(services, "services", "webhooks", "WebhookDefinition", ({ name, surfaces }) =>
+      surfaces?.webhook === undefined ? null : { name, ...surfaces.webhook },
+    ),
+    renderCatalog(providers, services, triggers),
+  ])
+}
