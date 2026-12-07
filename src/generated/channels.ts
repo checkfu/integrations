@@ -7,7 +7,8 @@ export const channels = {
     "channel": {
       "protocol": "discord-interactions",
       "apiBaseUrl": "https://discord.com/api/v10",
-      "toleranceSeconds": 300
+      "toleranceSeconds": 300,
+      "maxReplyCharacters": 2000
     }
   },
   "slack": {

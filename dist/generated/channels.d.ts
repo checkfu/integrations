@@ -5,6 +5,7 @@ export declare const channels: {
             readonly protocol: "discord-interactions";
             readonly apiBaseUrl: "https://discord.com/api/v10";
             readonly toleranceSeconds: 300;
+            readonly maxReplyCharacters: 2000;
         };
     };
     readonly slack: {

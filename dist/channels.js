@@ -15,7 +15,8 @@ export async function verifyDiscordInteraction(body, headers, publicKey, nowMs =
 export function discordReplyRequest(applicationId, token, reply) {
     if (!isDiscordId(applicationId) || !validToken(token))
         throw new Error("Invalid Discord reply credentials.");
-    const content = reply.length > 2000 ? reply.slice(0, 1999).replace(/[\uD800-\uDBFF]$/u, "") + "…" : reply;
+    const limit = channels.discord.channel.maxReplyCharacters;
+    const content = reply.length > limit ? reply.slice(0, limit - 1).replace(/[\uD800-\uDBFF]$/u, "") + "…" : reply;
     return new Request(`${channels.discord.channel.apiBaseUrl}/webhooks/${applicationId}/${encodeURIComponent(token)}/messages/@original`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },

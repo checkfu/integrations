@@ -9,7 +9,8 @@ export default {
     "channel": {
       "protocol": "discord-interactions",
       "apiBaseUrl": "https://discord.com/api/v10",
-      "toleranceSeconds": 300
+      "toleranceSeconds": 300,
+      "maxReplyCharacters": 2000
     }
   },
   "reference": {
@@ -245,8 +246,9 @@ export default {
         ]
       },
       "channel": {
-        "read": "2026-11-29",
+        "read": "2026-12-07",
         "from": [
+          "https://docs.discord.com/developers/resources/message#create-message",
           "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/interactions/receiving-and-responding.mdx",
           "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/resources/webhook.mdx",
           "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/resources/message.mdx"
