@@ -1,4 +1,20 @@
 export declare const webhooks: {
+    readonly bitbucket: {
+        readonly name: "Bitbucket Cloud";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "X-Hub-Signature";
+            readonly header_format: "sha256={signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly claimedEvent: "{header.X-Event-Key}";
+            readonly claimedId: "{header.X-Request-UUID}";
+        };
+        readonly instructions: readonly ["In the repository, open Repository settings, then Webhooks under Workflow, and choose Add webhook.", "Enter a title.", "URL: {events_url}", "Enter the secret. Bitbucket cannot show it again once the webhook is saved.", "Choose the triggers to send (the default is Repository push) and save."];
+    };
     readonly checkr: {
         readonly name: "Checkr";
         readonly setup: "import";

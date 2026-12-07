@@ -578,12 +578,12 @@ Tick each off as it merges, and note the release it shipped in.
 | | **Stage 2. Width from data** | | | |
 | 9 | Connectors: every curated server | integrations, then checkfu | medium | Integrations #45 and #49. Checkfu #1731 and #1734 cover existing presets and hosted admission. |
 | 10 | Providers: all 12 | integrations, then checkfu | medium | Integrations #46; Checkfu #1731 consumes route authentication and destinations. |
-| 11 | Verify by scheme, five schemes; add sources one at a time | integrations | medium, then tiny each | HMAC, Standard Webhooks, and shared tokens are catalog-driven. Slack, Shopify, Checkr, and Telegram have vendor evidence. Ed25519, JWT, and more sources are pending. |
-| 12 | Handshakes, header lists and setup steps | integrations, then checkfu | small | Package implements Notion capture and signed Slack echo. Checkfu wiring is pending. |
+| 11 | Verify by scheme, five schemes; add sources one at a time | integrations | medium, then tiny each | HMAC, Standard Webhooks, and shared tokens are catalog-driven. Vendor checks include Slack, Shopify, Checkr, Telegram, Hugging Face, and Bitbucket. Ed25519, JWT, and additional sources are pending. |
+| 12 | Handshakes, header lists and setup steps | integrations, then checkfu | small | Package implements Notion capture and signed Slack echo. Checkfu #1745 merged the public handshake endpoint. |
 | 13 | The MCP index | integrations, then checkfu | medium | Checkfu #1737 adds opt-in Dashboard discovery. The package refresh verifies public OAuth metadata and has 1,476 active entries. |
-| 14 | Register, renew and remove webhooks at the vendor | integrations, then checkfu | medium | Integrations #52 implements three vendor request builders. Checkfu lifecycle is pending. |
+| 14 | Register, renew and remove webhooks at the vendor | integrations, then checkfu | medium | The package qualifies four vendor request builders, including Telegram in #72. Checkfu lifecycle is pending. |
 | 15 | Polling triggers | integrations, then checkfu | medium | Seven vendor examples cover GitHub issues, conversations, review comments, and four GitLab project resources. Checkfu trigger is pending. |
-| 16 | API requests, credential checks and actions | integrations, then checkfu | medium | Integrations #54 ships the package APIs. Checkfu product setup is pending. |
+| 16 | API requests, credential checks and actions | integrations, then checkfu | medium | Integrations #54 ships the package APIs. Checkfu #1741 adds private Dashboard credential checks. Governed tool setup is pending. |
 | 23 | Seed the catalog to 500 services (numbered last because it was added last; runs in waves from here on) | integrations | large, in batches | The first five sourced batches bring the ranked catalog to 153. Every batch ran the source gate and an independent sample. The fourth and fifth batches were corrected and re-reviewed after their first samples flagged vendor-field mismatches. |
 | | *A good point to publish to npm* | | | |
 | | **Stage 3. Channels and custom** | | | |

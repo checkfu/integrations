@@ -5,6 +5,11 @@ export default {
   "format": 1,
   "id": "bitbucket",
   "name": "Bitbucket Cloud",
+  "surfaces": {
+    "webhook": {
+      "setup": "import"
+    }
+  },
   "reference": {
     "domain": "bitbucket.org",
     "categories": [
@@ -266,12 +271,13 @@ export default {
         ]
       },
       "events": {
-        "read": "2026-11-29",
+        "read": "2026-12-07",
         "from": [
           "https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/",
           "https://support.atlassian.com/bitbucket-cloud/docs/event-payloads/",
           "https://api.bitbucket.org/swagger.json"
-        ]
+        ],
+        "quote": "The signature will be the HMAC of the body using the hash specified in method."
       },
       "api": {
         "read": "2026-11-29",

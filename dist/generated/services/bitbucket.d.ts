@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "bitbucket";
     readonly name: "Bitbucket Cloud";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "bitbucket.org";
         readonly categories: readonly ["code-hosting"];
@@ -201,8 +206,9 @@ declare const _default: {
                 readonly from: readonly ["https://bitbucket.org/product", "https://www.atlassian.com/legal/trademark", "https://atlassian.design/foundations/logos", "https://developer.atlassian.com/cloud/bitbucket/index.md", "https://www.atlassian.com/software/bitbucket/pricing", "https://support.atlassian.com/bitbucket-cloud/"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-07";
                 readonly from: readonly ["https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/", "https://support.atlassian.com/bitbucket-cloud/docs/event-payloads/", "https://api.bitbucket.org/swagger.json"];
+                readonly quote: "The signature will be the HMAC of the body using the hash specified in method.";
             };
             readonly api: {
                 readonly read: "2026-11-29";

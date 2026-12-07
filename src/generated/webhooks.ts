@@ -2,6 +2,30 @@
 import type { WebhookDefinition } from "../webhooks.js"
 
 export const webhooks = {
+  "bitbucket": {
+    "name": "Bitbucket Cloud",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "hex",
+        "header": "X-Hub-Signature",
+        "header_format": "sha256={signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {
+      "claimedEvent": "{header.X-Event-Key}",
+      "claimedId": "{header.X-Request-UUID}"
+    },
+    "instructions": [
+      "In the repository, open Repository settings, then Webhooks under Workflow, and choose Add webhook.",
+      "Enter a title.",
+      "URL: {events_url}",
+      "Enter the secret. Bitbucket cannot show it again once the webhook is saved.",
+      "Choose the triggers to send (the default is Repository push) and save."
+    ]
+  },
   "checkr": {
     "name": "Checkr",
     "setup": "import",
