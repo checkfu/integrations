@@ -337,6 +337,19 @@ export declare const webhooks: {
         };
         readonly claimedEventKeys: readonly ["message", "edited_message", "channel_post", "edited_channel_post", "business_connection", "business_message", "edited_business_message", "deleted_business_messages", "guest_message", "message_reaction", "message_reaction_count", "inline_query", "chosen_inline_result", "callback_query", "widget_query", "shared_widget_query", "shipping_query", "pre_checkout_query", "purchased_paid_media", "poll", "poll_answer", "my_chat_member", "chat_member", "chat_join_request", "chat_boost", "removed_chat_boost", "managed_bot", "subscription", "stopped_message_generation"];
     };
+    readonly "toggl-track": {
+        readonly name: "Toggl Track";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "X-Webhook-Signature-256";
+            readonly header_format: "sha256={signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {};
+        readonly instructions: readonly ["In Toggl Track, open Integrations → Webhooks and select the workspace and events for the subscription.", "Use this callback URL: {events_url}", "Enter a signing secret or copy the generated Signing Secret for this subscription.", "Complete Toggl Track's asynchronous validation using the validation code from the PING delivery."];
+    };
     readonly typeform: {
         readonly name: "Typeform";
         readonly setup: "import";

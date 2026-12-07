@@ -5,6 +5,7 @@ import connector_attio from "./connectors/attio.js";
 import connector_bamboohr from "./connectors/bamboohr.js";
 import connector_baserow from "./connectors/baserow.js";
 import connector_bitbucket from "./connectors/bitbucket.js";
+import connector_bitly from "./connectors/bitly.js";
 import connector_box from "./connectors/box.js";
 import connector_brevo from "./connectors/brevo.js";
 import connector_calcom from "./connectors/calcom.js";
@@ -18,6 +19,7 @@ import connector_cloudflare from "./connectors/cloudflare.js";
 import connector_coda from "./connectors/coda.js";
 import connector_confluence from "./connectors/confluence.js";
 import connector_contentful from "./connectors/contentful.js";
+import connector_customer_io from "./connectors/customer-io.js";
 import connector_datadog from "./connectors/datadog.js";
 import connector_deepl from "./connectors/deepl.js";
 import connector_digitalocean from "./connectors/digitalocean.js";
@@ -99,6 +101,7 @@ export const connectors = {
     "bamboohr": connector_bamboohr,
     "baserow": connector_baserow,
     "bitbucket": connector_bitbucket,
+    "bitly": connector_bitly,
     "box": connector_box,
     "brevo": connector_brevo,
     "calcom": connector_calcom,
@@ -112,6 +115,7 @@ export const connectors = {
     "coda": connector_coda,
     "confluence": connector_confluence,
     "contentful": connector_contentful,
+    "customer-io": connector_customer_io,
     "datadog": connector_datadog,
     "deepl": connector_deepl,
     "digitalocean": connector_digitalocean,

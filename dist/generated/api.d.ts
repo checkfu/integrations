@@ -474,6 +474,39 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly bitly: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api-ssl.bitly.com/v4";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /user";
+                readonly account: "{login}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_group";
+                readonly request: "GET /groups/{group_guid}";
+                readonly summary: "Read one Bitly group by its GUID.";
+                readonly input: {
+                    readonly group_guid: {
+                        readonly type: "string";
+                        readonly description: "The Bitly GUID of the group to read.";
+                        readonly required: true;
+                        readonly in: "path";
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly access_token: "Bitly access token";
+        };
+    };
     readonly box: {
         readonly api: {
             readonly type: "openapi";
@@ -855,6 +888,58 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly token: "Contentful personal access token";
+        };
+    };
+    readonly "customer-io": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.customer.io/integrations/api/app/tag/automations/getcampaigns/";
+            readonly base_url: "https://{region.api}";
+            readonly accepts: readonly [{
+                readonly credential: "app_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/campaigns/{campaign_id}";
+                readonly response_fields: readonly ["campaign.id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_automation";
+                readonly request: "GET /v1/campaigns/{campaign_id}";
+                readonly summary: "Read details for the configured automation.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Customer.io data region";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "United States";
+                readonly hosts: {
+                    readonly api: "api.customer.io";
+                    readonly mcp: "mcp.customer.io";
+                };
+            }, {
+                readonly value: "eu";
+                readonly label: "European Union";
+                readonly hosts: {
+                    readonly api: "api-eu.customer.io";
+                    readonly mcp: "mcp-eu.customer.io";
+                };
+            }];
+        }, {
+            readonly id: "campaign_id";
+            readonly label: "Automation ID";
+            readonly help: "Select the numeric ID of an existing automation in the connected workspace.";
+            readonly placeholder: "42";
+            readonly pattern: "^[1-9][0-9]{0,18}$";
+        }];
+        readonly credentialLabels: {
+            readonly app_key: "Customer.io private workspace key";
         };
     };
     readonly databricks: {
@@ -1357,6 +1442,13 @@ export declare const api: {
             readonly api_token: "Front API token";
         };
     };
+    readonly ghost: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.ghost.org/content-api";
+        };
+        readonly credentialLabels: {};
+    };
     readonly github: {
         readonly api: {
             readonly type: "openapi";
@@ -1693,6 +1785,32 @@ export declare const api: {
             readonly id: "project_id";
             readonly label: "Google Cloud project ID";
         }];
+        readonly credentialLabels: {};
+    };
+    readonly "google-workspace-admin": {
+        readonly api: {
+            readonly type: "discovery";
+            readonly description: "https://admin.googleapis.com/$discovery/rest?version=directory_v1";
+            readonly base_url: "https://admin.googleapis.com";
+            readonly accepts: readonly [{
+                readonly credential: "google_oauth";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /admin/directory/v1/users?customer=my_customer&viewType=admin_view&maxResults=1&fields=kind";
+                readonly expect: {
+                    readonly kind: readonly ["admin#directory#users", "directory#users"];
+                };
+            };
+            readonly actions: readonly [{
+                readonly name: "list_directory_users";
+                readonly request: "GET /admin/directory/v1/users?customer=my_customer&viewType=admin_view&maxResults=5&fields=users(id,primaryEmail)";
+                readonly summary: "Read the IDs and primary email addresses of up to five users visible to the connected Workspace admin.";
+            }];
+        };
         readonly credentialLabels: {};
     };
     readonly gotify: {
@@ -4851,6 +4969,33 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly token: "Personal API token";
+        };
+    };
+    readonly "toggl-track": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.track.toggl.com/api/v9";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{token}";
+                        readonly password: "api_token";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /me?with_related_data=false";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "read_current_time_entry";
+                readonly request: "GET /me/time_entries/current";
+                readonly summary: "Read the authenticated user's single running time entry when one exists.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_token: "Toggl Track API token";
         };
     };
     readonly trello: {

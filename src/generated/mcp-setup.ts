@@ -40,6 +40,11 @@ export const mcp_setup = {
     "url": "https://mcp.atlassian.com/v2/mcp",
     "settings": []
   },
+  "bitly": {
+    "name": "Bitly",
+    "url": "https://api-ssl.bitly.com/v4/mcp",
+    "settings": []
+  },
   "box": {
     "name": "Box",
     "url": "https://mcp.box.com",
@@ -104,6 +109,35 @@ export const mcp_setup = {
     "name": "Contentful",
     "url": "https://mcp.contentful.com/mcp",
     "settings": []
+  },
+  "customer-io": {
+    "name": "Customer.io",
+    "url": "https://{region.mcp}/mcp",
+    "settings": [
+      {
+        "id": "region",
+        "label": "Customer.io data region",
+        "default": "us",
+        "choices": [
+          {
+            "value": "us",
+            "label": "United States",
+            "hosts": {
+              "api": "api.customer.io",
+              "mcp": "mcp.customer.io"
+            }
+          },
+          {
+            "value": "eu",
+            "label": "European Union",
+            "hosts": {
+              "api": "api-eu.customer.io",
+              "mcp": "mcp-eu.customer.io"
+            }
+          }
+        ]
+      }
+    ]
   },
   "datadog": {
     "name": "Datadog",

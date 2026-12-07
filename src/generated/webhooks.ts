@@ -496,6 +496,26 @@ export const webhooks = {
       "stopped_message_generation"
     ]
   },
+  "toggl-track": {
+    "name": "Toggl Track",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "hex",
+        "header": "X-Webhook-Signature-256",
+        "header_format": "sha256={signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {},
+    "instructions": [
+      "In Toggl Track, open Integrations → Webhooks and select the workspace and events for the subscription.",
+      "Use this callback URL: {events_url}",
+      "Enter a signing secret or copy the generated Signing Secret for this subscription.",
+      "Complete Toggl Track's asynchronous validation using the validation code from the PING delivery."
+    ]
+  },
   "typeform": {
     "name": "Typeform",
     "setup": "import",
