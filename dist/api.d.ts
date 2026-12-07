@@ -1,0 +1,38 @@
+import type { ApiSurface, CredentialSend, JsonValue, ServiceDefinition, SettingField } from "./definition.js";
+import type { Values } from "./templates.js";
+export interface ApiDefinition {
+    readonly api: ApiSurface;
+    readonly settings?: readonly SettingField[];
+}
+export type ApiInput = string | ServiceDefinition;
+type QueryScalar = string | number | boolean;
+export interface ApiRequestOptions {
+    readonly method: string;
+    readonly path: string;
+    readonly query?: Readonly<Record<string, QueryScalar | readonly QueryScalar[]>>;
+    readonly body?: JsonValue;
+}
+export declare function apiRequest(source: ApiInput, options: ApiRequestOptions, settings?: Values): Request;
+export declare function credentialSend(source: ApiInput, credential: string): CredentialSend | undefined;
+export declare function credentialHeaders(source: ApiInput, credential: string, values: Values): Headers;
+export declare function checkRequest(source: ApiInput, credential: string, settings?: Values): Request;
+export declare function readCheck(source: ApiInput, response: Response): Promise<{
+    readonly ok: boolean;
+    readonly account: string | null;
+}>;
+export interface ApiActionTool {
+    readonly name: string;
+    readonly description: string;
+    readonly inputSchema: JsonValue;
+}
+export declare function actions(source: ApiInput): readonly ApiActionTool[];
+export declare function actionRequest(source: ApiInput, name: string, input: Readonly<Record<string, JsonValue>>, settings?: Values): Request;
+export declare function openApi(source: ApiInput, settings?: Values): {
+    documentUrl: string;
+    moreDocuments: string[];
+    baseUrl: string | null;
+    encoding: "form" | "json";
+    reads: readonly string[];
+    refused: readonly import("./definition.js").JsonObject[];
+} | null;
+export {};

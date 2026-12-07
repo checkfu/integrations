@@ -10,7 +10,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -47,7 +47,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -77,7 +77,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -97,7 +97,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -122,7 +122,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -137,7 +137,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -162,7 +162,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -177,7 +177,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -202,7 +202,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -227,7 +227,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -267,7 +267,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -292,7 +292,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -337,7 +337,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -362,7 +362,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -387,7 +387,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -412,7 +412,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -476,7 +476,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -496,7 +496,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -548,7 +548,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -568,7 +568,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -593,7 +593,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -618,7 +618,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -643,7 +643,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -668,7 +668,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -698,7 +698,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -718,7 +718,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -743,7 +743,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -773,7 +773,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -798,7 +798,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -823,7 +823,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -843,7 +843,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -858,7 +858,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -883,7 +883,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -928,7 +928,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1000,7 +1000,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1020,7 +1020,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -1052,7 +1052,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1077,7 +1077,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1102,7 +1102,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1127,7 +1127,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1152,7 +1152,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1192,7 +1192,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1217,7 +1217,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1242,7 +1242,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -1262,7 +1262,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -1312,7 +1312,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -1327,7 +1327,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -1347,7 +1347,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1367,7 +1367,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -1392,7 +1392,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1459,7 +1459,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -1479,7 +1479,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1504,7 +1504,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1534,7 +1534,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -1554,7 +1554,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -1598,7 +1598,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -1618,7 +1618,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1643,7 +1643,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1668,7 +1668,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -1683,7 +1683,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1708,7 +1708,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1728,7 +1728,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1753,7 +1753,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1773,7 +1773,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -1808,7 +1808,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -1828,7 +1828,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1853,7 +1853,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1893,7 +1893,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1918,7 +1918,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -1938,7 +1938,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -1953,7 +1953,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -1983,7 +1983,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -2018,7 +2018,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -2048,7 +2048,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -2073,7 +2073,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -2098,7 +2098,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -2128,7 +2128,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -2148,7 +2148,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -2173,7 +2173,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -2198,7 +2198,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -2235,7 +2235,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -2255,7 +2255,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -2280,7 +2280,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -2300,7 +2300,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -2325,7 +2325,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -2367,7 +2367,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -2403,7 +2403,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -2428,7 +2428,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -2448,7 +2448,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -2463,7 +2463,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -2500,7 +2500,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -2520,7 +2520,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -2535,7 +2535,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",
@@ -2560,7 +2560,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",
@@ -2580,7 +2580,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "connector",

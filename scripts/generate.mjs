@@ -134,7 +134,7 @@ function serviceCapabilities(id, definition) {
   const { surfaces, reference } = definition
   const upstream = reference?.surfaces
   const capabilities = []
-  if (upstream?.api) capabilities.push({ kind: "connector", surface: "api", supported: false })
+  if (upstream?.api) capabilities.push({ kind: "connector", surface: "api", supported: upstream.api.base_url !== undefined })
   if (upstream?.mcp) capabilities.push({ kind: "connector", surface: "mcp", supported: true })
   if (upstream?.cli) capabilities.push({ kind: "connector", surface: "cli", supported: false })
   if (surfaces?.webhook || upstream?.events) {
@@ -231,6 +231,9 @@ if (stale) {
       const { response_example, ...subscribe } = events.subscribe
       return { base: api.base_url, settings: reference.settings, types: events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })), subscribe }
     }),
+    render(services, "services", "api", "ApiDefinition", ({ reference }) =>
+      reference.surfaces.api === undefined ? null : { api: reference.surfaces.api, settings: reference.settings },
+    ),
     render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces }) =>
       surfaces?.channel === undefined ? null : { name, channel: surfaces.channel },
     ),

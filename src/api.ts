@@ -1,0 +1,310 @@
+import { api as apiCatalog } from "./generated/api.js"
+import type { ApiAction, ApiSurface, CredentialSend, JsonValue, ServiceDefinition, SettingField } from "./definition.js"
+import { fillCredential, headersForCredential, integrationUrl } from "./templates.js"
+import type { Values } from "./templates.js"
+
+export interface ApiDefinition {
+  readonly api: ApiSurface
+  readonly settings?: readonly SettingField[]
+}
+
+export type ApiInput = string | ServiceDefinition
+type QueryScalar = string | number | boolean
+
+export interface ApiRequestOptions {
+  readonly method: string
+  readonly path: string
+  readonly query?: Readonly<Record<string, QueryScalar | readonly QueryScalar[]>>
+  readonly body?: JsonValue
+}
+
+const safeMethods = new Set(["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"])
+const fields = /\{([A-Za-z][A-Za-z0-9_-]*)\}/gu
+
+function apiOf(source: ApiInput): ApiDefinition {
+  if (typeof source === "string") {
+    if (!Object.hasOwn(apiCatalog, source)) throw new Error("This service does not describe an API.")
+    return apiCatalog[source as keyof typeof apiCatalog]
+  }
+  const { api } = source.reference.surfaces
+  const { settings } = source.reference
+  if (api === undefined) throw new Error("This service does not describe an API.")
+  return { api, ...(settings === undefined ? {} : { settings }) }
+}
+
+function templateValue(values: Values, name: string): string {
+  const value = Object.hasOwn(values, name) ? values[name] : undefined
+  if (value === undefined || value === "") throw new Error(`Missing API path or query input: ${name}`)
+  return value
+}
+
+function pathWith(path: string, values: Values): string {
+  return path.replace(fields, (matched, name: string, offset: number) => {
+    const raw = templateValue(values, name)
+    const quoted = path[offset - 1] === "'" && path[offset + matched.length] === "'"
+    const value = quoted ? raw.replaceAll("'", "''") : raw
+    return encodeURIComponent(value).replace(/[!'()*]/gu, character =>
+      "%" + character.charCodeAt(0).toString(16).toUpperCase())
+  })
+}
+
+function safePath(path: string): boolean {
+  if (!path.startsWith("/") || /[\\?#{}\s]/u.test(path) || path.includes("//")) return false
+  try {
+    return path.split("/").every(segment => {
+      const value = decodeURIComponent(segment)
+      return value !== "." && value !== ".." && !/[\\/%\u0000-\u001f\u007f]/u.test(value)
+    })
+  } catch {
+    return false
+  }
+}
+
+function formValue(form: URLSearchParams, name: string, value: JsonValue): void {
+  if (Array.isArray(value)) {
+    for (const [index, item] of value.entries()) formValue(form, `${name}[${index}]`, item)
+  } else if (value !== null && typeof value === "object") {
+    for (const [key, nested] of Object.entries(value)) formValue(form, `${name}[${key}]`, nested)
+  } else {
+    form.append(name, value === null ? "" : String(value))
+  }
+}
+
+function requestBody(value: JsonValue, form: boolean, headers: Headers): string | URLSearchParams {
+  if (!form) {
+    if (!headers.has("content-type")) headers.set("content-type", "application/json")
+    return JSON.stringify(value)
+  }
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("The API request needs an object to encode its form body.")
+  }
+  const encoded = new URLSearchParams()
+  for (const [name, item] of Object.entries(value)) formValue(encoded, name, item)
+  return encoded
+}
+
+export function apiRequest(source: ApiInput, options: ApiRequestOptions, settings: Values = {}): Request {
+  const definition = apiOf(source)
+  const { api } = definition
+  const method = options.method.toUpperCase()
+  if (api.base_url === undefined) throw new Error("This API does not describe a base address.")
+  if (!safeMethods.has(method)) throw new Error("Unsupported API method.")
+  if (!safePath(options.path)) throw new Error("Expected a relative API path with safe segments.")
+  if (api.refused?.some(rule => rule.method === method && rule.path === options.path)) {
+    throw new Error("The API definition refuses this operation.")
+  }
+  const base = integrationUrl(api.base_url, definition.settings, settings)
+  const url = new URL(base.href.replace(/\/$/u, "") + options.path)
+  for (const [name, input] of Object.entries(options.query ?? {})) {
+    for (const value of Array.isArray(input) ? input : [input]) url.searchParams.append(name, String(value))
+  }
+  const headers = new Headers()
+  for (const [name, value] of Object.entries(api.headers ?? {})) headers.set(name, fillCredential(value, settings))
+  return new Request(url, {
+    method, headers, redirect: "manual",
+    ...(options.body === undefined ? {} : { body: requestBody(options.body, api.body === "form", headers) }),
+  })
+}
+
+export function credentialSend(source: ApiInput, credential: string): CredentialSend | undefined {
+  const accepted = apiOf(source).api.accepts?.find(value => value.credential === credential)
+  if (accepted === undefined) throw new Error("This API does not accept the requested credential.")
+  return accepted.send
+}
+
+export function credentialHeaders(source: ApiInput, credential: string, values: Values): Headers {
+  return headersForCredential(credentialSend(source, credential), values)
+}
+
+function checkParts(template: string, values: Values): ApiRequestOptions {
+  const [method, relative] = template.split(" ")
+  if (method === undefined || relative === undefined) throw new Error("Invalid API check definition.")
+  const [path = "", query] = relative.split("?", 2)
+  const params = new URLSearchParams(query)
+  const parsed = Object.fromEntries([...new Set(params.keys())].map(name => [
+    name, params.getAll(name).map(value => value.replace(fields, (_, field: string) => templateValue(values, field))),
+  ]))
+  return { method, path: pathWith(path, values), query: parsed }
+}
+
+export function checkRequest(source: ApiInput, credential: string, settings: Values = {}): Request {
+  credentialSend(source, credential)
+  const check = apiOf(source).api.check
+  if (check === undefined) throw new Error("This API does not describe a credential check.")
+  return apiRequest(source, checkParts(check.request, settings), settings)
+}
+
+function at(value: unknown, path: string): unknown {
+  let cursor = value
+  for (const name of path.split(".")) {
+    if (cursor === null || typeof cursor !== "object" || !Object.hasOwn(cursor, name)) return undefined
+    cursor = (cursor as Record<string, unknown>)[name]
+  }
+  return cursor
+}
+
+function matches(value: unknown, expected: JsonValue): boolean {
+  if (Array.isArray(expected)) return expected.some(option => matches(value, option))
+  if (expected !== null && typeof expected === "object") {
+    return Object.entries(expected).every(([path, nested]) => matches(at(value, path), nested))
+  }
+  return value === expected
+}
+
+function accountFrom(payload: unknown, template: string | undefined): string | null {
+  if (template === undefined) return null
+  let missing = false
+  const account = template.replace(/\{([^{}]+)\}/gu, (_, path: string) => {
+    const value = at(payload, path)
+    if ((typeof value === "string" && value !== "") || (typeof value === "number" && Number.isFinite(value))) return String(value)
+    missing = true
+    return ""
+  })
+  return missing || account === "" ? null : account
+}
+
+async function readJson(response: Response): Promise<unknown> {
+  if (response.body === null) return null
+  const reader = response.body.getReader()
+  const decode = new TextDecoder("utf-8", { fatal: true })
+  let size = 0
+  let result = ""
+  try {
+    for (;;) {
+      const part = await reader.read()
+      if (part.done) return JSON.parse(result + decode.decode())
+      size += part.value.byteLength
+      if (size > 128 * 1024) {
+        await reader.cancel()
+        return null
+      }
+      result += decode.decode(part.value, { stream: true })
+    }
+  } catch {
+    return null
+  } finally {
+    reader.releaseLock()
+  }
+}
+
+export async function readCheck(source: ApiInput, response: Response): Promise<{ readonly ok: boolean; readonly account: string | null }> {
+  const { api } = apiOf(source)
+  const check = api.check
+  if (check === undefined) throw new Error("This API does not describe a credential check.")
+  if (!response.ok || response.redirected) {
+    await response.body?.cancel().catch(() => undefined)
+    return { ok: false, account: null }
+  }
+  const json = await readJson(response)
+  if (json === null || typeof json !== "object" ||
+    (check.expect !== undefined && !matches(json, check.expect)) ||
+    api.refused?.some(rule => rule.status === response.status && matches(json, rule.where ?? {}))) {
+    return { ok: false, account: null }
+  }
+  return { ok: true, account: accountFrom(json, check.account ?? check.name) }
+}
+
+export interface ApiActionTool {
+  readonly name: string
+  readonly description: string
+  readonly inputSchema: JsonValue
+}
+
+function actionInputs(action: ApiAction, settings: readonly SettingField[] | undefined) {
+  const declared = { ...action.input }
+  for (const [, field] of action.request.matchAll(fields)) {
+    if (field === undefined || settings?.some(setting => setting.id === field)) continue
+    declared[field] = { ...declared[field], type: declared[field]?.type ?? "string", required: true }
+  }
+  return declared
+}
+
+export function actions(source: ApiInput): readonly ApiActionTool[] {
+  const definition = apiOf(source)
+  return (definition.api.actions ?? []).map((action) => {
+    const { name, summary } = action
+    const fields = Object.entries(actionInputs(action, definition.settings))
+    return {
+      name,
+      description: summary,
+      inputSchema: {
+        type: "object",
+        properties: Object.fromEntries(fields.map(([key, { type, description, enum: choices }]) => [
+          key, { type, ...(description === undefined ? {} : { description }), ...(choices === undefined ? {} : { enum: choices }) },
+        ])),
+        required: fields.filter(([, field]) => field.required).map(([key]) => key),
+        additionalProperties: false,
+      },
+    }
+  })
+}
+
+function actionField(value: JsonValue, type: string): boolean {
+  switch (type) {
+    case "integer": return typeof value === "number" && Number.isSafeInteger(value)
+    case "number": return typeof value === "number" && Number.isFinite(value)
+    case "object": return value !== null && typeof value === "object" && !Array.isArray(value)
+    case "array": return Array.isArray(value)
+    default: return typeof value === type
+  }
+}
+
+export function actionRequest(source: ApiInput, name: string, input: Readonly<Record<string, JsonValue>>, settings: Values = {}): Request {
+  const definition = apiOf(source)
+  const action = definition.api.actions?.find(action => action.name === name)
+  if (action === undefined) throw new Error("Unknown API action.")
+  const [method, template] = action.request.split(" ")
+  if (method === undefined || template === undefined) throw new Error("Invalid API action definition.")
+  const inputs = actionInputs(action, definition.settings)
+  if (Object.keys(input).some(key => !Object.hasOwn(inputs, key))) throw new Error("Unexpected API action input.")
+  const pathArgs = { ...settings }
+  const query = new URLSearchParams()
+  const body: Record<string, JsonValue> = Object.create(null) as Record<string, JsonValue>
+  const unfilled = new Set(Array.from(template.matchAll(fields), ([, field]) => field))
+  for (const [key, field] of Object.entries(inputs)) {
+    const value = Object.hasOwn(input, key) ? input[key] : undefined
+    if (value === undefined) {
+      if (field.required) throw new Error(`Missing API action input: ${key}`)
+      continue
+    }
+    if (!actionField(value, field.type) || (field.enum !== undefined && !field.enum.some(choice => choice === value))) {
+      throw new Error(`Invalid API action input: ${key}`)
+    }
+    if (unfilled.has(key)) {
+      if (typeof value !== "string" && typeof value !== "number") throw new Error(`Invalid API path input: ${key}`)
+      pathArgs[key] = String(value)
+    } else if (field.in === "query" || method === "GET" || method === "HEAD") {
+      formValue(query, key, value)
+    } else {
+      body[key] = value
+    }
+  }
+  const prepared = checkParts(action.request, pathArgs)
+  const combined = { ...prepared.query }
+  for (const key of new Set(query.keys())) combined[key] = query.getAll(key)
+  return apiRequest(source, {
+    method, path: prepared.path, query: combined,
+    ...(Object.keys(body).length === 0 ? {} : { body }),
+  }, settings)
+}
+
+export function openApi(source: ApiInput, settings: Values = {}) {
+  const definition = apiOf(source)
+  const { api } = definition
+  if (api.type !== "openapi" || api.description === undefined) return null
+  const documents = [api.description, ...(api.more_descriptions ?? [])].map(document => {
+    const address = URL.parse(document)
+    if (address?.protocol !== "https:" || address.username !== "" || address.password !== "") {
+      throw new Error("Expected a public HTTPS OpenAPI document address.")
+    }
+    return address.href
+  })
+  return {
+    documentUrl: documents[0]!,
+    moreDocuments: documents.slice(1),
+    baseUrl: api.base_url === undefined ? null : integrationUrl(api.base_url, definition.settings, settings).href,
+    encoding: api.body === "form" ? "form" as const : "json" as const,
+    reads: api.reads ?? [],
+    refused: api.refused ?? [],
+  }
+}

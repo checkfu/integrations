@@ -35,7 +35,7 @@ test("the directory covers every YAML entry and indexes each capability", () => 
 test("a service belongs to each matching index with one entry per capability", () => {
   const github = catalog.find(entry => entry.id === "github")
   assert.deepEqual(github?.capabilities, [
-    { kind: "connector", surface: "api", supported: false },
+    { kind: "connector", surface: "api", supported: true },
     { kind: "connector", surface: "mcp", supported: true },
     { kind: "connector", surface: "cli", supported: false },
     { kind: "trigger", surface: "webhook", supported: true },

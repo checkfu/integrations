@@ -44,9 +44,9 @@ const rows = [
   ["Webhook subscriptions", withFields("events", "subscribe"), serviceSurfaces.filter(({events}) => events?.subscribe?.response_example !== undefined).length, "Request and response fixtures"],
   ["Polling triggers", listed("polling"), 0, ""],
   ["Services with an API base", withFields("api", "base_url"), supported("api"), ""],
-  ["Credential checks", withFields("api", "check"), 0, ""],
-  ["API actions", explicitlyListedActions, 0, ""],
-  ["Linked OpenAPI documents", serviceSurfaces.filter(({ api }) => api?.type === "openapi").length, 0, ""],
+  ["Credential checks", withFields("api", "check"), withFields("api", "check"), "Request and response fixtures"],
+  ["API actions", explicitlyListedActions, explicitlyListedActions, "Request builders"],
+  ["Linked OpenAPI documents", serviceSurfaces.filter(({ api }) => api?.type === "openapi").length, serviceSurfaces.filter(({ api }) => api?.type === "openapi" && api.description !== undefined).length, "Import metadata"],
   ["Channels", listed("channel"), supported("channel"), "Interaction SDK check"],
   ["Custom definition types", "—", 0, ""],
 ]

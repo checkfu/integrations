@@ -1,0 +1,3869 @@
+export const api = {
+    "airtable": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.airtable.com",
+            "accepts": [
+                {
+                    "credential": "token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "app"
+                }
+            ],
+            "check": {
+                "request": "GET /v0/meta/whoami",
+                "account": "{id}"
+            },
+            "actions": [
+                {
+                    "name": "get_user_info",
+                    "request": "GET /v0/meta/whoami",
+                    "summary": "Get the id of the token's owner, and its scopes when signed in with OAuth."
+                },
+                {
+                    "name": "list_bases",
+                    "request": "GET /v0/meta/bases",
+                    "summary": "List the bases the token can reach, with their names and permission levels."
+                },
+                {
+                    "name": "list_webhook_payloads",
+                    "request": "GET /v0/bases/{baseId}/webhooks/{webhookId}/payloads",
+                    "summary": "List the changes recorded by a webhook, from a cursor. Also extends the webhook by 7 days."
+                }
+            ]
+        }
+    },
+    "asana": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/Asana/openapi/master/defs/asana_oas.yaml",
+            "base_url": "https://app.asana.com",
+            "accepts": [
+                {
+                    "credential": "token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "api_app"
+                }
+            ],
+            "check": {
+                "request": "GET /api/1.0/users/me",
+                "account": "{data.name}"
+            }
+        }
+    },
+    "ashby": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.ashbyhq.com",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "basic": {
+                            "username": "{key}",
+                            "password": ""
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "POST /apiKey.info",
+                "account": "{results.title}"
+            },
+            "actions": [
+                {
+                    "name": "api_key_info",
+                    "request": "POST /apiKey.info",
+                    "summary": "Return details about the API key that made the request (title, creation time, scopes).",
+                    "input": {}
+                },
+                {
+                    "name": "create_webhook",
+                    "request": "POST /webhook.create",
+                    "summary": "Create a webhook setting from webhookType, requestUrl and secretToken (all required). Needs the apiKeysWrite permission.",
+                    "input": {
+                        "webhookType": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The type of webhook to create",
+                            "enum": [
+                                "applicationSubmit",
+                                "applicationUpdate",
+                                "candidateHire",
+                                "candidateStageChange",
+                                "candidateDelete",
+                                "candidateMerge",
+                                "candidateRecentEmailMessagesUpdated",
+                                "interviewPlanTransition",
+                                "interviewScheduleCreate",
+                                "interviewScheduleUpdate",
+                                "jobCreate",
+                                "jobUpdate",
+                                "jobPostingUpdate",
+                                "jobPostingDelete",
+                                "jobPostingPublish",
+                                "jobPostingUnpublish",
+                                "openingCreate",
+                                "openingDelete",
+                                "openingUpdate",
+                                "offerCreate",
+                                "offerUpdate",
+                                "offerDelete",
+                                "pushToHRIS",
+                                "surveySubmit",
+                                "takeHomeAssignmentAssigned",
+                                "takeHomeAssignmentCancelled",
+                                "takeHomeAssignmentCompleted",
+                                "takeHomeAssignmentSubmitted",
+                                "signatureRequestUpdate"
+                            ]
+                        },
+                        "requestUrl": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The URL the webhook will send requests to"
+                        },
+                        "secretToken": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The secret token used to sign the webhook request."
+                        }
+                    }
+                },
+                {
+                    "name": "delete_webhook",
+                    "request": "POST /webhook.delete",
+                    "summary": "Delete a webhook setting by its webhookId. Needs the apiKeysWrite permission.",
+                    "input": {
+                        "webhookId": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The id of the webhook setting to delete"
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "attio": {
+        "api": {
+            "type": "openapi",
+            "description": "https://api.attio.com/openapi/api",
+            "base_url": "https://api.attio.com",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "app",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {access_token}"
+                    }
+                }
+            ],
+            "refused": [
+                {
+                    "status": 200,
+                    "where": {
+                        "active": false
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v2/self",
+                "expect": {
+                    "active": true
+                },
+                "account": "{workspace_name}"
+            }
+        }
+    },
+    "auth0": {
+        "api": {
+            "type": "openapi",
+            "description": "https://auth0.com/docs/oas/management/v2/management-api-oas.json",
+            "base_url": "https://{tenant_domain}",
+            "accepts": [
+                {
+                    "credential": "management_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/v2/tenants/settings",
+                "name": "{friendly_name}"
+            }
+        },
+        "settings": [
+            {
+                "id": "tenant_domain",
+                "label": "Auth0 tenant domain",
+                "placeholder": "example-tenant.auth0.com",
+                "help": "The domain of your tenant, such as example-tenant.auth0.com or, with a region, example-tenant.au.auth0.com, or a custom domain of your tenant such as login.example.com.",
+                "host": {
+                    "suffixes": [
+                        "auth0.com"
+                    ],
+                    "owner_named": true
+                }
+            }
+        ]
+    },
+    "bamboohr": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{subdomain}.bamboohr.com",
+            "headers": {
+                "Accept": "application/json"
+            },
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "basic": {
+                            "username": "{key}",
+                            "password": "x"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/v1/employees/directory"
+            },
+            "actions": [
+                {
+                    "name": "get_employees_directory",
+                    "request": "GET /api/v1/employees/directory",
+                    "summary": "Get the company directory: a fields list (id, type, name) and the employees, each keyed by field id. Optional query onlyCurrent (default true); false includes future-dated hires."
+                },
+                {
+                    "name": "create_webhook",
+                    "request": "POST /api/v1/webhooks",
+                    "summary": "Create a webhook. Body: name, url (https) and format (json or form-encoded) are required; monitorFields (field names, required unless events is given without employee.updated), postFields, includeCompanyDomain and events (employee.created, employee.updated, employee.deleted, employee_with_fields.created, employee_with_fields.updated, employee_with_fields.deleted, company.updated, company.deleted, company-integrations.updated; the employee_with_fields and employee kinds cannot be mixed). The answer holds the privateKey, shown only once.",
+                    "input": {
+                        "name": {
+                            "type": "string",
+                            "required": true,
+                            "description": "A name for the webhook."
+                        },
+                        "url": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The https address the webhook delivers to."
+                        },
+                        "format": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The format of the deliveries.",
+                            "enum": [
+                                "json",
+                                "form-encoded"
+                            ]
+                        },
+                        "monitorFields": {
+                            "type": "array",
+                            "description": "The field names to watch; required unless events is given without employee.updated."
+                        },
+                        "events": {
+                            "type": "array",
+                            "description": "The events to deliver; the employee_with_fields and employee kinds cannot be mixed."
+                        }
+                    }
+                },
+                {
+                    "name": "delete_webhook",
+                    "request": "DELETE /api/v1/webhooks/{id}",
+                    "summary": "Delete a webhook by its id. Only the credentials that created it can delete it.",
+                    "input": {}
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "subdomain",
+                "label": "BambooHR company domain",
+                "placeholder": "mycompany",
+                "help": "The text before .bamboohr.com in your company's BambooHR address. If the address is https://mycompany.bamboohr.com, enter mycompany.",
+                "pattern": "^[A-Za-z0-9-]+$"
+            }
+        ]
+    },
+    "basecamp": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/basecamp/basecamp-sdk/main/openapi.json",
+            "base_url": "https://3.basecampapi.com",
+            "accepts": [
+                {
+                    "credential": "sign_in"
+                }
+            ],
+            "check": {
+                "request": "GET /authorization.json",
+                "account": "{accounts.0.name}"
+            }
+        }
+    },
+    "bitbucket": {
+        "api": {
+            "type": "openapi",
+            "description": "https://api.bitbucket.org/swagger.json",
+            "base_url": "https://api.bitbucket.org",
+            "accepts": [
+                {
+                    "credential": "api_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "consumer"
+                }
+            ],
+            "check": {
+                "request": "GET /2.0/user",
+                "account": "{display_name}"
+            }
+        }
+    },
+    "box": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/box/box-openapi/main/openapi.json",
+            "base_url": "https://api.box.com",
+            "accepts": [
+                {
+                    "credential": "dev_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "oauth_app"
+                }
+            ],
+            "check": {
+                "request": "GET /2.0/users/me",
+                "account": "{login}"
+            }
+        }
+    },
+    "brevo": {
+        "api": {
+            "type": "openapi",
+            "description": "https://developers.brevo.com/openapi/accounts-and-settings.json",
+            "more_descriptions": [
+                "https://developers.brevo.com/openapi/email-api.json",
+                "https://developers.brevo.com/openapi/transactional-sms.json",
+                "https://developers.brevo.com/openapi/transactional-whatsapp.json",
+                "https://developers.brevo.com/openapi/marketing-campaigns.json",
+                "https://developers.brevo.com/openapi/contact-management.json",
+                "https://developers.brevo.com/openapi/events.json",
+                "https://developers.brevo.com/openapi/object-management.json",
+                "https://developers.brevo.com/openapi/sales-crm.json",
+                "https://developers.brevo.com/openapi/conversations.json",
+                "https://developers.brevo.com/openapi/ecommerce.json",
+                "https://developers.brevo.com/openapi/loyalty.json",
+                "https://developers.brevo.com/openapi/wallet.json"
+            ],
+            "base_url": "https://api.brevo.com",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "api-key",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v3/account",
+                "name": "{companyName}"
+            }
+        }
+    },
+    "calcom": {
+        "api": {
+            "type": "openapi",
+            "description": "https://cal.com/docs/api-reference/v2/openapi.json",
+            "base_url": "https://api.cal.com",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v2/me",
+                "account": "{data.email}"
+            }
+        }
+    },
+    "calendly": {
+        "api": {
+            "type": "openapi",
+            "description": "https://developer.calendly.com/openapi/calendly-api.yaml",
+            "base_url": "https://api.calendly.com",
+            "accepts": [
+                {
+                    "credential": "token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "oauth_app"
+                }
+            ],
+            "check": {
+                "request": "GET /users/me",
+                "account": "{resource.name}"
+            }
+        }
+    },
+    "circleci": {
+        "api": {
+            "type": "openapi",
+            "description": "https://circleci.com/docs/api/v2/openapi.json",
+            "base_url": "https://circleci.com",
+            "accepts": [
+                {
+                    "credential": "api_token",
+                    "send": {
+                        "header": "Circle-Token",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/v2/me"
+            }
+        }
+    },
+    "clerk": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/clerk/openapi-specs/main/bapi/2025-11-10.yml",
+            "base_url": "https://api.clerk.com",
+            "accepts": [
+                {
+                    "credential": "secret_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v1/instance",
+                "account": "{id}"
+            }
+        }
+    },
+    "clickup": {
+        "api": {
+            "type": "openapi",
+            "description": "https://developer.clickup.com/openapi/clickup-api-v2-reference.json",
+            "base_url": "https://api.clickup.com",
+            "accepts": [
+                {
+                    "credential": "token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "{token}"
+                    }
+                },
+                {
+                    "credential": "api_app"
+                }
+            ],
+            "check": {
+                "request": "GET /api/v2/user",
+                "account": "{user.username}"
+            }
+        }
+    },
+    "cloudflare": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.cloudflare.com",
+            "accepts": [
+                {
+                    "credential": "api_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /client/v4/user/tokens/verify"
+            },
+            "actions": [
+                {
+                    "name": "verify_token",
+                    "request": "GET /client/v4/user/tokens/verify",
+                    "summary": "Fetch the current status of the token sent in the Authorization header; a valid token answers with a result holding its id and status active."
+                }
+            ]
+        }
+    },
+    "confluence": {
+        "api": {
+            "type": "openapi",
+            "description": "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json",
+            "base_url": "https://{site}.atlassian.net",
+            "accepts": [
+                {
+                    "credential": "api_token",
+                    "send": {
+                        "basic": {
+                            "username": "{email}",
+                            "password": "{token}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /wiki/rest/api/space"
+            }
+        },
+        "settings": [
+            {
+                "id": "site",
+                "label": "Confluence site",
+                "placeholder": "your-domain",
+                "help": "The first part of your Confluence address. If the address is https://your-domain.atlassian.net, enter your-domain.",
+                "pattern": "^[A-Za-z0-9-]+$"
+            }
+        ]
+    },
+    "contentful": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.contentful.com",
+            "accepts": [
+                {
+                    "credential": "token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /users/me",
+                "account": "{email}"
+            }
+        }
+    },
+    "digitalocean": {
+        "api": {
+            "type": "openapi",
+            "description": "https://api-engineering.nyc3.digitaloceanspaces.com/spec-ci/DigitalOcean-public.v2.yaml",
+            "base_url": "https://api.digitalocean.com",
+            "accepts": [
+                {
+                    "credential": "token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "app",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {access_token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v2/account",
+                "account": "{account.email}"
+            }
+        }
+    },
+    "discord": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/discord/discord-api-spec/main/specs/openapi.json",
+            "base_url": "https://discord.com",
+            "headers": {
+                "User-Agent": "DiscordBot ({host_url}, {host_version})"
+            },
+            "accepts": [
+                {
+                    "credential": "bot_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bot {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/v10/users/@me",
+                "account": "{username}"
+            }
+        }
+    },
+    "docusign": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/docusign/OpenAPI-Specifications/master/esignature.rest.swagger-v2.1.json",
+            "base_url": "https://{environment.api}",
+            "accepts": [
+                {
+                    "credential": "oauth_app"
+                }
+            ],
+            "check": {
+                "request": "GET /restapi/v2.1/current_user/password_rules",
+                "account": "{userId}"
+            }
+        },
+        "settings": [
+            {
+                "id": "environment",
+                "label": "Environment",
+                "choices": [
+                    {
+                        "value": "production",
+                        "label": "Production",
+                        "hosts": {
+                            "account": "account.docusign.com",
+                            "mcp": "mcp.docusign.com",
+                            "api": "www.docusign.net"
+                        }
+                    },
+                    {
+                        "value": "demo",
+                        "label": "Demo",
+                        "hosts": {
+                            "account": "account-d.docusign.com",
+                            "mcp": "mcp-d.docusign.com",
+                            "api": "demo.docusign.net"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "dropbox": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.dropboxapi.com",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "POST /2/users/get_current_account",
+                "account": "{name.display_name}"
+            }
+        }
+    },
+    "facebook-messenger": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://graph.facebook.com",
+            "accepts": [
+                {
+                    "credential": "page_access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "actions": [
+                {
+                    "name": "send_message",
+                    "request": "POST /v27.0/me/messages",
+                    "summary": "Sends a message from the Page to a person, by the Page-scoped ID they wrote from.",
+                    "input": {
+                        "recipient": {
+                            "type": "object",
+                            "required": true,
+                            "description": "Who the message is for: {\"id\": \"<PSID>\"}, the Page-scoped ID of the person."
+                        },
+                        "messaging_type": {
+                            "type": "string",
+                            "required": true,
+                            "description": "RESPONSE for a response to a received message; the page also names updates and tagged messages."
+                        },
+                        "message": {
+                            "type": "object",
+                            "required": true,
+                            "description": "The message, such as {\"text\": \"Hello, world!\"}."
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v27.0/me",
+                "account": "{name}"
+            }
+        }
+    },
+    "figma": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/figma/rest-api-spec/refs/heads/main/openapi/openapi.yaml",
+            "base_url": "https://{version.api}",
+            "accepts": [
+                {
+                    "credential": "token",
+                    "send": {
+                        "header": "X-Figma-Token",
+                        "value": "{token}"
+                    }
+                },
+                {
+                    "credential": "oauth_app"
+                }
+            ],
+            "check": {
+                "request": "GET /v1/me",
+                "account": "{handle}"
+            }
+        },
+        "settings": [
+            {
+                "id": "version",
+                "label": "Version",
+                "choices": [
+                    {
+                        "value": "common",
+                        "label": "Figma",
+                        "hosts": {
+                            "api": "api.figma.com",
+                            "mcp": "mcp.figma.com"
+                        }
+                    },
+                    {
+                        "value": "government",
+                        "label": "Figma for Government",
+                        "hosts": {
+                            "api": "api.figma-gov.com",
+                            "mcp": "mcp.figma-gov.com"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "freshdesk": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{subdomain}.freshdesk.com",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "basic": {
+                            "username": "{token}",
+                            "password": "X"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/v2/agents/me"
+            }
+        },
+        "settings": [
+            {
+                "id": "subdomain",
+                "label": "Freshdesk subdomain",
+                "placeholder": "acme",
+                "help": "The first part of your Freshdesk address. If the address is https://acme.freshdesk.com, enter acme. Freshdesk says custom domains are not supported for the MCP endpoint, so use the freshdesk.com address.",
+                "pattern": "^[A-Za-z0-9-]+$"
+            }
+        ]
+    },
+    "front": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/frontapp/front-api-specs/main/core-api/core-api.json",
+            "base_url": "https://api2.frontapp.com",
+            "accepts": [
+                {
+                    "credential": "api_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "api_oauth"
+                }
+            ],
+            "check": {
+                "request": "GET /me",
+                "name": "name"
+            }
+        }
+    },
+    "github": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json",
+            "base_url": "https://api.github.com",
+            "headers": {
+                "Accept": "application/vnd.github+json"
+            },
+            "accepts": [
+                {
+                    "credential": "token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "app"
+                }
+            ],
+            "check": {
+                "request": "GET /user",
+                "account": "{login}"
+            }
+        }
+    },
+    "gitlab": {
+        "api": {
+            "type": "openapi",
+            "description": "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml",
+            "base_url": "https://{host}",
+            "writes": [
+                "getApiV4ProjectsIdMergeRequestsMergeRequestIidMergeRef"
+            ],
+            "accepts": [
+                {
+                    "credential": "fine_grained_token",
+                    "send": {
+                        "header": "PRIVATE-TOKEN",
+                        "value": "{token}"
+                    }
+                },
+                {
+                    "credential": "legacy_token",
+                    "send": {
+                        "header": "PRIVATE-TOKEN",
+                        "value": "{token}"
+                    }
+                },
+                {
+                    "credential": "app"
+                }
+            ],
+            "check": {
+                "request": "GET /api/v4/user",
+                "account": "{username}"
+            }
+        },
+        "settings": [
+            {
+                "id": "host",
+                "label": "GitLab host",
+                "placeholder": "gitlab.com",
+                "help": "The host of your GitLab: gitlab.com for GitLab.com, or the host name of your GitLab Self-Managed or GitLab Dedicated instance (your instance URL without https://).",
+                "host": {
+                    "suffixes": [
+                        "gitlab.com"
+                    ],
+                    "owner_named": true
+                },
+                "default": "gitlab.com"
+            }
+        ]
+    },
+    "gmail": {
+        "api": {
+            "type": "discovery",
+            "description": "https://gmail.googleapis.com/$discovery/rest?version=v1",
+            "base_url": "https://gmail.googleapis.com",
+            "accepts": [
+                {
+                    "credential": "api_sign_in"
+                }
+            ],
+            "check": {
+                "request": "GET /gmail/v1/users/me/profile",
+                "account": "{emailAddress}"
+            }
+        }
+    },
+    "gong": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{host}",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "basic": {
+                            "username": "{access_key}",
+                            "password": "{access_key_secret}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v2/users"
+            },
+            "actions": [
+                {
+                    "name": "list_users",
+                    "request": "GET /v2/users",
+                    "summary": "List the company's Gong users, including inactive users, up to 100 per response.",
+                    "input": {
+                        "cursor": {
+                            "type": "string",
+                            "description": "The `records.cursor` value from the previous response. Provide it to get the next page of results."
+                        },
+                        "includeAvatars": {
+                            "type": "boolean",
+                            "description": "Set to true to return avatars."
+                        }
+                    }
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "host",
+                "label": "Gong API host",
+                "placeholder": "company-17.api.gong.io",
+                "help": "The host of your company's API base address, shown in Gong at https://app.gong.io/company/api-authentication?currentTab=MY_API_TAB (a technical administrator can open it). If the base URL is https://company-17.api.gong.io, enter company-17.api.gong.io.",
+                "host": {
+                    "suffixes": [
+                        "api.gong.io"
+                    ]
+                }
+            }
+        ]
+    },
+    "google-analytics": {
+        "api": {
+            "type": "discovery",
+            "description": "https://analyticsadmin.googleapis.com/$discovery/rest?version=v1beta",
+            "more_descriptions": [
+                "https://analyticsadmin.googleapis.com/$discovery/rest?version=v1alpha"
+            ],
+            "base_url": "https://analyticsadmin.googleapis.com",
+            "accepts": [
+                {
+                    "credential": "api_sign_in"
+                }
+            ],
+            "check": {
+                "request": "GET /v1beta/accountSummaries",
+                "account": "{accountSummaries.0.displayName}"
+            }
+        }
+    },
+    "google-calendar": {
+        "api": {
+            "type": "discovery",
+            "description": "https://calendar-json.googleapis.com/$discovery/rest?version=v3",
+            "base_url": "https://www.googleapis.com",
+            "accepts": [
+                {
+                    "credential": "api_sign_in"
+                }
+            ],
+            "check": {
+                "request": "GET /calendar/v3/calendars/primary",
+                "account": "{id}"
+            }
+        }
+    },
+    "google-chat": {
+        "api": {
+            "type": "discovery",
+            "description": "https://chat.googleapis.com/$discovery/rest?version=v1",
+            "base_url": "https://chat.googleapis.com",
+            "accepts": [
+                {
+                    "credential": "api_sign_in"
+                }
+            ],
+            "check": {
+                "request": "GET /v1/spaces"
+            }
+        }
+    },
+    "google-drive": {
+        "api": {
+            "type": "discovery",
+            "description": "https://www.googleapis.com/discovery/v1/apis/drive/v3/rest",
+            "base_url": "https://www.googleapis.com",
+            "accepts": [
+                {
+                    "credential": "api_sign_in"
+                }
+            ],
+            "check": {
+                "request": "GET /drive/v3/about?fields=user",
+                "account": "{user.emailAddress}"
+            }
+        }
+    },
+    "google-tasks": {
+        "api": {
+            "type": "discovery",
+            "description": "https://tasks.googleapis.com/$discovery/rest?version=v1",
+            "base_url": "https://tasks.googleapis.com",
+            "accepts": [
+                {
+                    "credential": "api_sign_in"
+                }
+            ],
+            "check": {
+                "request": "GET /tasks/v1/users/@me/lists"
+            }
+        }
+    },
+    "greenhouse": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://harvest.greenhouse.io",
+            "accepts": [
+                {
+                    "credential": "harvest"
+                }
+            ],
+            "check": {
+                "request": "GET /v3/users"
+            },
+            "actions": [
+                {
+                    "name": "list_users",
+                    "request": "GET /v3/users",
+                    "summary": "List users. Optional query: per_page (1 to 500, default 100), ids, created_at, updated_at, deactivated, primary_email, office_ids, department_ids, fields, show_service_accounts. Next page: pass the cursor from the previous response's header as cursor, with no other parameters."
+                },
+                {
+                    "name": "list_jobs",
+                    "request": "GET /v3/jobs",
+                    "summary": "List jobs. Optional query: per_page (1 to 500, default 100), ids, status (open, draft, closed), created_at, updated_at, opened_at, closed_at, requisition_id, department_id, office_id, confidential, fields. Next page: pass the cursor from the previous response's header as cursor, with no other parameters."
+                },
+                {
+                    "name": "list_candidates",
+                    "request": "GET /v3/candidates",
+                    "summary": "List candidates. Optional query: per_page (1 to 500, default 100), ids, email, tag, created_at, updated_at, last_activity_at, private, custom_field_option_id, fields. Next page: pass the cursor from the previous response's header as cursor, with no other parameters."
+                }
+            ]
+        }
+    },
+    "helpscout": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.helpscout.net",
+            "accepts": [
+                {
+                    "credential": "oauth_app"
+                },
+                {
+                    "credential": "app_credentials"
+                }
+            ],
+            "check": {
+                "request": "GET /v2/users/me",
+                "name": "email"
+            },
+            "actions": [
+                {
+                    "name": "get_current_user",
+                    "request": "GET /v2/users/me",
+                    "summary": "Retrieve information about the authenticated user."
+                },
+                {
+                    "name": "create_webhook",
+                    "request": "POST /v2/webhooks",
+                    "summary": "Create a webhook. Body: url, events and secret (at most 40 characters) are required; notification, label, payloadVersion (V2 or V3) and mailboxIds are optional.",
+                    "input": {
+                        "url": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The address the webhook delivers to."
+                        },
+                        "events": {
+                            "type": "array",
+                            "required": true,
+                            "description": "The events to deliver."
+                        },
+                        "secret": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The secret the deliveries are signed with, at most 40 characters."
+                        },
+                        "notification": {
+                            "type": "boolean",
+                            "description": "Whether this is a notification webhook."
+                        },
+                        "label": {
+                            "type": "string",
+                            "description": "A label for the webhook."
+                        },
+                        "payloadVersion": {
+                            "type": "string",
+                            "description": "The payload version.",
+                            "enum": [
+                                "V2",
+                                "V3"
+                            ]
+                        },
+                        "mailboxIds": {
+                            "type": "array",
+                            "description": "The mailboxes the webhook is for."
+                        }
+                    }
+                },
+                {
+                    "name": "delete_webhook",
+                    "request": "DELETE /v2/webhooks/{webhookId}",
+                    "summary": "Delete a webhook.",
+                    "input": {}
+                }
+            ]
+        }
+    },
+    "hubspot": {
+        "api": {
+            "type": "openapi",
+            "description": "https://api.hubspot.com/public/api/spec/v2/specs/release/165137/version/2026-09",
+            "more_descriptions": [
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/138942/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211232/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211234/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/178981/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/160272/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211236/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165138/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165139/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211251/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165141/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165145/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165146/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165147/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211252/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165150/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165152/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211254/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211255/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165157/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165158/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165160/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165161/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165192/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165166/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211231/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165168/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211261/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165170/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165172/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/165173/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211265/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/75320/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211266/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211267/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211268/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211269/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211270/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/143236/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/122230/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211277/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211271/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211272/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211273/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/216499/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211274/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/211275/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/183672/version/2026-09",
+                "https://api.hubspot.com/public/api/spec/v2/specs/release/179638/version/2026-09"
+            ],
+            "base_url": "https://api.hubapi.com",
+            "reads": [
+                "post-_crm_objects_2026-09_objectType_search__crm_objects_2026-09-beta_objectType_search",
+                "post-_crm_objects_2026-09_objectType_batch_read__crm_objects_2026-09-beta_objectType_batch_read"
+            ],
+            "accepts": [
+                {
+                    "credential": "token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "app"
+                }
+            ],
+            "check": {
+                "request": "GET /crm/objects/2026-09/contacts?limit=1"
+            }
+        }
+    },
+    "incidentio": {
+        "api": {
+            "type": "openapi",
+            "description": "https://api.incident.io/v1/openapiV3.json",
+            "base_url": "https://api.incident.io",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v1/identity",
+                "name": "{identity.name}"
+            }
+        }
+    },
+    "intercom": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/intercom/Intercom-OpenAPI/main/descriptions/2.18/api.intercom.io.yaml",
+            "base_url": "https://{region.api}",
+            "headers": {
+                "Intercom-Version": "2.18"
+            },
+            "reads": [
+                "PreviewMergeContact"
+            ],
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "app"
+                }
+            ],
+            "check": {
+                "request": "GET /me",
+                "account": "{app.name}"
+            }
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "Region",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "US",
+                        "hosts": {
+                            "mcp": "mcp.intercom.com",
+                            "api": "api.intercom.io",
+                            "app": "app.intercom.com"
+                        }
+                    },
+                    {
+                        "value": "eu",
+                        "label": "EU",
+                        "hosts": {
+                            "mcp": "mcp.eu.intercom.com",
+                            "api": "api.eu.intercom.io",
+                            "app": "app.eu.intercom.com"
+                        }
+                    },
+                    {
+                        "value": "au",
+                        "label": "Australia",
+                        "surfaces": [
+                            "api",
+                            "events"
+                        ],
+                        "hosts": {
+                            "api": "api.au.intercom.io",
+                            "app": "app.au.intercom.com"
+                        }
+                    }
+                ],
+                "default": "us"
+            }
+        ]
+    },
+    "jira": {
+        "api": {
+            "type": "openapi",
+            "description": "https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json",
+            "base_url": "https://{site}.atlassian.net",
+            "accepts": [
+                {
+                    "credential": "api_token",
+                    "send": {
+                        "basic": {
+                            "username": "{email}",
+                            "password": "{token}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /rest/api/3/myself",
+                "account": "{displayName}"
+            }
+        },
+        "settings": [
+            {
+                "id": "site",
+                "label": "Jira site",
+                "placeholder": "your-domain",
+                "help": "The first part of your Jira address. If the address is https://your-domain.atlassian.net, enter your-domain.",
+                "pattern": "^[A-Za-z0-9-]+$"
+            }
+        ]
+    },
+    "klaviyo": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/stable.json",
+            "base_url": "https://a.klaviyo.com",
+            "headers": {
+                "revision": "2026-10-15"
+            },
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Klaviyo-API-Key {token}"
+                    }
+                },
+                {
+                    "credential": "app"
+                }
+            ],
+            "check": {
+                "request": "GET /api/accounts",
+                "account": "{data[0].attributes.contact_information.organization_name}"
+            }
+        }
+    },
+    "launchdarkly": {
+        "api": {
+            "type": "openapi",
+            "description": "https://app.launchdarkly.com/api/v2/openapi.json",
+            "base_url": "https://{host}",
+            "accepts": [
+                {
+                    "credential": "api_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/v2/caller-identity"
+            }
+        },
+        "settings": [
+            {
+                "id": "host",
+                "label": "LaunchDarkly instance",
+                "placeholder": "app.launchdarkly.com",
+                "help": "The host of your LaunchDarkly instance, which is the base URI of its REST API; app.launchdarkly.com for the commercial instance, app.eu.launchdarkly.com for the EU instance or app.launchdarkly.us for the federal instance. The hosted MCP server is not available on the EU and federal instances.",
+                "host": {
+                    "suffixes": [
+                        "app.launchdarkly.com",
+                        "app.eu.launchdarkly.com",
+                        "app.launchdarkly.us"
+                    ]
+                }
+            }
+        ]
+    },
+    "lemonsqueezy": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.lemonsqueezy.com",
+            "headers": {
+                "Accept": "application/vnd.api+json",
+                "Content-Type": "application/vnd.api+json"
+            },
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v1/users/me",
+                "account": "{data.attributes.name}"
+            },
+            "actions": [
+                {
+                    "name": "get_user",
+                    "request": "GET /v1/users/me",
+                    "summary": "Get the user the API key belongs to."
+                },
+                {
+                    "name": "list_stores",
+                    "request": "GET /v1/stores",
+                    "summary": "List the stores of the account."
+                },
+                {
+                    "name": "list_orders",
+                    "request": "GET /v1/orders",
+                    "summary": "List orders; optional filter[store_id], filter[user_email] and filter[order_number]."
+                },
+                {
+                    "name": "list_subscriptions",
+                    "request": "GET /v1/subscriptions",
+                    "summary": "List subscriptions; optional filters store_id, order_id, order_item_id, product_id, variant_id, user_email and status, written filter[product_id] and so on."
+                },
+                {
+                    "name": "list_webhooks",
+                    "request": "GET /v1/webhooks",
+                    "summary": "List webhooks; optional filter[store_id]."
+                },
+                {
+                    "name": "create_webhook",
+                    "request": "POST /v1/webhooks",
+                    "summary": "Create a webhook from a JSON:API body of type webhooks with attributes url, events and secret (all required) and optional test_mode, and a store relationship.",
+                    "input": {
+                        "data": {
+                            "type": "object",
+                            "required": true,
+                            "description": "The JSON:API resource object: type (webhooks), attributes (url, events and secret required; optional test_mode, true to create the webhook in test mode) and relationships (store, as data with type stores and the store id)."
+                        }
+                    }
+                },
+                {
+                    "name": "delete_webhook",
+                    "request": "DELETE /v1/webhooks/{id}",
+                    "summary": "Delete a webhook; answers 204 No Content.",
+                    "input": {}
+                }
+            ]
+        }
+    },
+    "line": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.line.me",
+            "accepts": [
+                {
+                    "credential": "channel_access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "actions": [
+                {
+                    "name": "push_message",
+                    "request": "POST /v2/bot/message/push",
+                    "summary": "Sends messages to a user, group chat or multi-person chat, by its ID, at any time.",
+                    "input": {
+                        "to": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The ID of the user, group chat or multi-person chat to send to."
+                        },
+                        "messages": {
+                            "type": "array",
+                            "required": true,
+                            "description": "Message objects, such as {\"type\": \"text\", \"text\": \"Hello\"}; up to five in one request."
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v2/bot/info"
+            }
+        }
+    },
+    "linear": {
+        "api": {
+            "type": "graphql",
+            "url": "https://api.linear.app/graphql",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "{token}"
+                    }
+                }
+            ]
+        }
+    },
+    "mailchimp": {
+        "api": {
+            "type": "openapi",
+            "description": "https://api.mailchimp.com/schema/openapi/OpenAPI.json?expand",
+            "base_url": "https://api.mailchimp.com",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {key}"
+                    }
+                },
+                {
+                    "credential": "app",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {access_token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /3.0/",
+                "name": "{account_name}"
+            },
+            "refused": [
+                {
+                    "status": 403
+                }
+            ]
+        }
+    },
+    "mailgun": {
+        "api": {
+            "type": "openapi",
+            "description": "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml?download",
+            "base_url": "https://{region.api}",
+            "body": "form",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "basic": {
+                            "username": "api",
+                            "password": "{key}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v4/domains"
+            }
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "Mailgun region",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "US",
+                        "hosts": {
+                            "api": "api.mailgun.net"
+                        }
+                    },
+                    {
+                        "value": "eu",
+                        "label": "EU",
+                        "hosts": {
+                            "api": "api.eu.mailgun.net"
+                        }
+                    },
+                    {
+                        "value": "au",
+                        "label": "AU (Contract only)",
+                        "hosts": {
+                            "api": "api.au.mailgun.net"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "mattermost": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{host}",
+            "accepts": [
+                {
+                    "credential": "personal_access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "app"
+                }
+            ],
+            "actions": [
+                {
+                    "name": "GetUser",
+                    "request": "GET /api/v4/users/me",
+                    "summary": "Get the signed-in user. Sensitive information is sanitized out."
+                },
+                {
+                    "name": "GetTeamsForUser",
+                    "request": "GET /api/v4/users/{user_id}/teams",
+                    "summary": "Get a list of teams that a user is on."
+                },
+                {
+                    "name": "GetChannelsForTeamForUser",
+                    "request": "GET /api/v4/users/{user_id}/teams/{team_id}/channels",
+                    "summary": "Get all the channels on a team for a user.",
+                    "input": {
+                        "include_deleted": {
+                            "type": "boolean",
+                            "description": "Defines if deleted channels should be returned or not."
+                        },
+                        "last_delete_at": {
+                            "type": "integer",
+                            "description": "Filters the deleted channels by this time in epoch format. Does not have any effect if include_deleted is set to false."
+                        }
+                    }
+                },
+                {
+                    "name": "GetPostsForChannel",
+                    "request": "GET /api/v4/channels/{channel_id}/posts",
+                    "summary": "Get a page of posts in a channel. since must not be used with before, after, page or per_page.",
+                    "input": {
+                        "page": {
+                            "type": "integer",
+                            "description": "The page to select."
+                        },
+                        "per_page": {
+                            "type": "integer",
+                            "description": "The number of posts per page."
+                        },
+                        "since": {
+                            "type": "integer",
+                            "description": "Provide a non-zero value in Unix time milliseconds to select posts modified after that time."
+                        },
+                        "before": {
+                            "type": "string",
+                            "description": "A post id to select the posts that came before this one."
+                        },
+                        "after": {
+                            "type": "string",
+                            "description": "A post id to select the posts that came after this one."
+                        }
+                    }
+                },
+                {
+                    "name": "GetPostThread",
+                    "request": "GET /api/v4/posts/{post_id}/thread",
+                    "summary": "Get a post and the rest of the posts in the same thread."
+                },
+                {
+                    "name": "CreatePost",
+                    "request": "POST /api/v4/posts",
+                    "summary": "Create a new post in a channel. To create the post as a comment on another post, provide root_id.",
+                    "input": {
+                        "channel_id": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The channel ID to post in."
+                        },
+                        "message": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The message contents, can be formatted with Markdown."
+                        },
+                        "root_id": {
+                            "type": "string",
+                            "description": "The post ID to comment on."
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/v4/users/me",
+                "account": "{username}"
+            }
+        },
+        "settings": [
+            {
+                "id": "host",
+                "label": "Mattermost host",
+                "placeholder": "chat.example.com",
+                "help": "The host name of your Mattermost server's Site URL, without https:// and without a path.",
+                "host": {
+                    "owner_named": true
+                }
+            }
+        ]
+    },
+    "microsoft-teams": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://smba.trafficmanager.net",
+            "accepts": [
+                {
+                    "credential": "bot"
+                }
+            ],
+            "actions": [
+                {
+                    "name": "send_to_conversation",
+                    "request": "POST /teams/v3/conversations/{conversationId}/activities",
+                    "summary": "Sends an activity (message) to the specified conversation; it is appended to the end of the conversation. The body is an Activity, such as {\"type\": \"message\", \"text\": \"...\"}.",
+                    "input": {
+                        "type": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The activity's type; message for a message."
+                        },
+                        "text": {
+                            "type": "string",
+                            "description": "The text of the message."
+                        }
+                    }
+                }
+            ],
+            "refused": [
+                {
+                    "status": 401
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "tenant",
+                "label": "App tenant ID",
+                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "placeholder": "00000000-0000-0000-0000-000000000000",
+                "help": "The bot's App Tenant ID, which you can copy from the Azure Bot's Configuration blade."
+            }
+        ]
+    },
+    "miro": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/miroapp/api-clients/main/packages/generator/spec.json",
+            "base_url": "https://api.miro.com",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v1/oauth-token",
+                "account": "{user.name}"
+            }
+        }
+    },
+    "monday": {
+        "api": {
+            "type": "graphql",
+            "url": "https://api.monday.com/v2",
+            "headers": {
+                "API-Version": "2026-10"
+            },
+            "accepts": [
+                {
+                    "credential": "api_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "{token}"
+                    }
+                }
+            ]
+        }
+    },
+    "mux": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.mux.com",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "basic": {
+                            "username": "{token_id}",
+                            "password": "{token_secret}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /system/v1/whoami",
+                "account": "{data.organization_name}"
+            },
+            "actions": [
+                {
+                    "name": "whoami",
+                    "request": "GET /system/v1/whoami",
+                    "summary": "Retrieve information about the current access token, including its organization and environment."
+                },
+                {
+                    "name": "list_webhooks",
+                    "request": "GET /system/v1/webhooks",
+                    "summary": "List the webhooks of the environment."
+                },
+                {
+                    "name": "create_webhook",
+                    "request": "POST /system/v1/webhooks",
+                    "summary": "Create a webhook with an address. Needs System write permission; the signing_secret is returned only in this answer.",
+                    "input": {
+                        "address": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The URL where Mux should send webhook notifications. Must be unique among the environment's webhooks."
+                        }
+                    }
+                },
+                {
+                    "name": "get_webhook",
+                    "request": "GET /system/v1/webhooks/{WEBHOOK_ID}",
+                    "summary": "Retrieve a webhook."
+                },
+                {
+                    "name": "update_webhook",
+                    "request": "PATCH /system/v1/webhooks/{WEBHOOK_ID}",
+                    "summary": "Update a webhook.",
+                    "input": {
+                        "address": {
+                            "type": "string",
+                            "description": "The URL where Mux should send webhook notifications. Must be unique among the environment's webhooks."
+                        },
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Whether Mux attempts to deliver notifications to this webhook."
+                        }
+                    }
+                },
+                {
+                    "name": "delete_webhook",
+                    "request": "DELETE /system/v1/webhooks/{WEBHOOK_ID}",
+                    "summary": "Delete a webhook.",
+                    "input": {}
+                }
+            ]
+        }
+    },
+    "netlify": {
+        "api": {
+            "type": "openapi",
+            "description": "https://open-api.netlify.com/swagger.json",
+            "base_url": "https://api.netlify.com",
+            "accepts": [
+                {
+                    "credential": "token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/v1/sites"
+            }
+        }
+    },
+    "notion": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/makenotion/notion-mcp-server/9a8a94cdfaaaac98fa5a7023ad76257bbd26ed3e/scripts/notion-openapi.json",
+            "base_url": "https://api.notion.com",
+            "headers": {
+                "Notion-Version": "2025-09-03"
+            },
+            "reads": [
+                "post-search",
+                "query-data-source"
+            ],
+            "accepts": [
+                {
+                    "credential": "integration_secret",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v1/users/me",
+                "account": "{name}"
+            }
+        }
+    },
+    "okta": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml",
+            "base_url": "https://{host}",
+            "accepts": [
+                {
+                    "credential": "api_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "SSWS {token}"
+                    }
+                },
+                {
+                    "credential": "oauth_app"
+                }
+            ],
+            "check": {
+                "request": "GET /api/v1/org",
+                "name": "{companyName}"
+            }
+        },
+        "settings": [
+            {
+                "id": "host",
+                "label": "Okta org domain",
+                "placeholder": "acme.okta.com",
+                "help": "Your org's whole Okta address, without https://. For https://acme.okta.com enter acme.okta.com. An org on okta.com, oktapreview.com or okta-emea.com can be entered. An org that reaches Okta only through a custom domain, or on another Okta domain, cannot be entered yet: Okta's pages do not say its OAuth sign-in addresses answer on a custom domain.",
+                "host": {
+                    "suffixes": [
+                        "okta.com",
+                        "oktapreview.com",
+                        "okta-emea.com"
+                    ]
+                }
+            }
+        ]
+    },
+    "onedrive": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://graph.microsoft.com",
+            "accepts": [
+                {
+                    "credential": "entra_app"
+                }
+            ],
+            "check": {
+                "request": "GET /v1.0/me",
+                "account": "{userPrincipalName}"
+            },
+            "actions": [
+                {
+                    "name": "list_root_children",
+                    "request": "GET /v1.0/me/drive/root/children",
+                    "summary": "List the files and folders in the root of the signed-in person's OneDrive (200 per page; follow @odata.nextLink)."
+                },
+                {
+                    "name": "list_children",
+                    "request": "GET /v1.0/me/drive/items/{item-id}/children",
+                    "summary": "List the children of a folder, given its item id. Only items with a folder or package facet have children."
+                },
+                {
+                    "name": "get_item",
+                    "request": "GET /v1.0/me/drive/items/{item-id}",
+                    "summary": "Get the metadata of a file or folder by item id."
+                },
+                {
+                    "name": "search",
+                    "request": "GET /v1.0/me/drive/root/search(q='{search-text}')",
+                    "summary": "Search the signed-in person's drive by file name, metadata or content."
+                },
+                {
+                    "name": "create_folder_in_root",
+                    "request": "POST /v1.0/me/drive/root/children",
+                    "summary": "Create a folder in the root of the drive. The body is a driveItem such as name, an empty folder object and @microsoft.graph.conflictBehavior.",
+                    "input": {
+                        "name": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The name of the new folder."
+                        },
+                        "folder": {
+                            "type": "object",
+                            "required": true,
+                            "description": "An empty folder object, which makes the item a folder."
+                        },
+                        "@microsoft.graph.conflictBehavior": {
+                            "type": "string",
+                            "description": "What to do when an item with the same name exists."
+                        }
+                    }
+                },
+                {
+                    "name": "create_folder",
+                    "request": "POST /v1.0/me/drive/items/{parent-item-id}/children",
+                    "summary": "Create a folder under a parent item. The body is a driveItem such as name, an empty folder object and @microsoft.graph.conflictBehavior.",
+                    "input": {
+                        "name": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The name of the new folder."
+                        },
+                        "folder": {
+                            "type": "object",
+                            "required": true,
+                            "description": "An empty folder object, which makes the item a folder."
+                        },
+                        "@microsoft.graph.conflictBehavior": {
+                            "type": "string",
+                            "description": "What to do when an item with the same name exists."
+                        }
+                    }
+                },
+                {
+                    "name": "delete_item",
+                    "request": "DELETE /v1.0/me/drive/items/{item-id}",
+                    "summary": "Delete an item. It goes to the recycle bin; the answer is 204 with no body.",
+                    "input": {}
+                },
+                {
+                    "name": "create_sharing_link",
+                    "request": "POST /v1.0/me/drive/items/{item-id}/createLink",
+                    "summary": "Create a sharing link. The body holds type (view, edit or embed) and optionally scope (anonymous, organization or users).",
+                    "input": {
+                        "type": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The kind of link.",
+                            "enum": [
+                                "view",
+                                "edit",
+                                "embed"
+                            ]
+                        },
+                        "scope": {
+                            "type": "string",
+                            "description": "Who the link works for.",
+                            "enum": [
+                                "anonymous",
+                                "organization",
+                                "users"
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "outlook": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://graph.microsoft.com",
+            "accepts": [
+                {
+                    "credential": "sign_in"
+                }
+            ],
+            "check": {
+                "request": "GET /v1.0/me",
+                "account": "{userPrincipalName}"
+            },
+            "actions": [
+                {
+                    "name": "list_messages",
+                    "request": "GET /v1.0/me/messages",
+                    "summary": "List messages in the signed-in user's mailbox. Takes OData query parameters such as $top (1 to 1000, default 10), $select, $filter and $orderby; follow @odata.nextLink for the next page."
+                },
+                {
+                    "name": "get_message",
+                    "request": "GET /v1.0/me/messages/{id}",
+                    "summary": "Get one message by its id. $select limits the properties returned."
+                },
+                {
+                    "name": "send_mail",
+                    "request": "POST /v1.0/me/sendMail",
+                    "summary": "Send a message as the signed-in user. The body holds message (required) and optionally saveToSentItems; answers 202 with no body.",
+                    "input": {
+                        "message": {
+                            "type": "object",
+                            "required": true,
+                            "description": "The message to send."
+                        },
+                        "saveToSentItems": {
+                            "type": "boolean",
+                            "description": "Whether to save the message in Sent Items."
+                        }
+                    }
+                },
+                {
+                    "name": "reply_to_message",
+                    "request": "POST /v1.0/me/messages/{id}/reply",
+                    "summary": "Reply to the sender of a message. The body holds comment, or a message with the body, but not both; answers 202 with no body and saves the reply in Sent Items.",
+                    "input": {
+                        "comment": {
+                            "type": "string",
+                            "description": "A comment to include. Give comment or message, not both."
+                        },
+                        "message": {
+                            "type": "object",
+                            "description": "A message holding the body of the reply. Give comment or message, not both."
+                        }
+                    }
+                },
+                {
+                    "name": "list_events",
+                    "request": "GET /v1.0/me/events",
+                    "summary": "List events in the signed-in user's default calendar, as single instances and series masters, not expanded occurrences. Takes OData query parameters."
+                },
+                {
+                    "name": "list_calendar_view",
+                    "request": "GET /v1.0/me/calendar/calendarView?startDateTime={startDateTime}&endDateTime={endDateTime}",
+                    "summary": "List the events, including occurrences of recurring ones, between two ISO 8601 times. A time with no offset is read as UTC."
+                },
+                {
+                    "name": "create_event",
+                    "request": "POST /v1.0/me/events",
+                    "summary": "Create an event in the default calendar. The body holds subject, body, start and end (each a dateTime and timeZone), location and attendees; answers 201 with the event.",
+                    "input": {
+                        "subject": {
+                            "type": "string",
+                            "description": "The subject of the event."
+                        },
+                        "body": {
+                            "type": "object",
+                            "description": "The body of the event."
+                        },
+                        "start": {
+                            "type": "object",
+                            "description": "The start, as a dateTime and a timeZone."
+                        },
+                        "end": {
+                            "type": "object",
+                            "description": "The end, as a dateTime and a timeZone."
+                        },
+                        "location": {
+                            "type": "object",
+                            "description": "The location of the event."
+                        },
+                        "attendees": {
+                            "type": "array",
+                            "description": "The attendees of the event."
+                        }
+                    }
+                },
+                {
+                    "name": "update_event",
+                    "request": "PATCH /v1.0/me/events/{id}",
+                    "summary": "Change an event. The body holds only the properties to change, such as subject, start, end, attendees, location, body or showAs; answers 200 with the event.",
+                    "input": {
+                        "subject": {
+                            "type": "string",
+                            "description": "The subject of the event."
+                        },
+                        "body": {
+                            "type": "object",
+                            "description": "The body of the event."
+                        },
+                        "start": {
+                            "type": "object",
+                            "description": "The start, as a dateTime and a timeZone."
+                        },
+                        "end": {
+                            "type": "object",
+                            "description": "The end, as a dateTime and a timeZone."
+                        },
+                        "location": {
+                            "type": "object",
+                            "description": "The location of the event."
+                        },
+                        "attendees": {
+                            "type": "array",
+                            "description": "The attendees of the event."
+                        },
+                        "showAs": {
+                            "type": "string",
+                            "description": "The status to show for the event."
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "paddle": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/PaddleHQ/paddle-openapi/main/v1/openapi.yaml",
+            "base_url": "https://api.paddle.com",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /",
+                "account": "{data.caller.account.name}"
+            },
+            "refused": [
+                {
+                    "status": 403
+                }
+            ]
+        }
+    },
+    "pagerduty": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json",
+            "base_url": "https://api.{host}",
+            "headers": {
+                "Accept": "application/vnd.pagerduty+json;version=2"
+            },
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Token token={token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /abilities"
+            }
+        },
+        "settings": [
+            {
+                "id": "host",
+                "label": "PagerDuty service region",
+                "placeholder": "pagerduty.com",
+                "help": "Enter pagerduty.com if your PagerDuty account is in the US service region, or eu.pagerduty.com if it is in the EU service region. EU-based accounts have eu in their web address, such as your-subdomain.eu.pagerduty.com.",
+                "host": {
+                    "suffixes": [
+                        "pagerduty.com",
+                        "eu.pagerduty.com"
+                    ]
+                }
+            }
+        ]
+    },
+    "paypal": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/notifications_webhooks_v1.json",
+            "more_descriptions": [
+                "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/checkout_orders_v2.json",
+                "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payment_v2.json",
+                "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/shipping_shipment_tracking_v1.json",
+                "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/catalogs_products_v1.json",
+                "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/customer_disputes_v1.json",
+                "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/invoicing_v2.json",
+                "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/customer_partner_referrals_v2.json",
+                "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payment-experience_web_experience_profiles_v1.json",
+                "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/vault_payment_tokens_v3.json",
+                "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payouts_batch_v1.json",
+                "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/billing_subscriptions_v1.json",
+                "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/reporting_transactions_v1.json"
+            ],
+            "base_url": "https://api-m.paypal.com",
+            "accepts": [
+                {
+                    "credential": "app"
+                }
+            ],
+            "check": {
+                "request": "GET /v1/notifications/webhooks"
+            }
+        }
+    },
+    "persona": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/persona-id/persona-openapi/main/2026-09-29/openapi-bundled.yaml",
+            "base_url": "https://api.withpersona.com",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/v1/api-keys"
+            }
+        }
+    },
+    "pipedrive": {
+        "api": {
+            "type": "openapi",
+            "description": "https://developers.pipedrive.com/docs/api/v1/openapi.yaml",
+            "base_url": "https://{company}.pipedrive.com",
+            "accepts": [
+                {
+                    "credential": "api_token",
+                    "send": {
+                        "header": "x-api-token",
+                        "value": "{token}"
+                    }
+                },
+                {
+                    "credential": "app"
+                }
+            ],
+            "check": {
+                "request": "GET /api/v1/users/me"
+            }
+        },
+        "settings": [
+            {
+                "id": "company",
+                "label": "Pipedrive company domain",
+                "placeholder": "mycompany",
+                "help": "The first part of your Pipedrive address. If the address is https://mycompany.pipedrive.com, enter mycompany.",
+                "pattern": "^[A-Za-z0-9-]+$"
+            }
+        ]
+    },
+    "polar": {
+        "api": {
+            "type": "openapi",
+            "description": "https://polar.sh/docs/openapi/2026-10.openapi.json",
+            "base_url": "https://api.polar.sh",
+            "headers": {
+                "Polar-Version": "2026-10"
+            },
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v1/organizations/",
+                "account": "{items.0.name}"
+            }
+        }
+    },
+    "posthog": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{region}.posthog.com",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/users/@me/",
+                "account": "{email}"
+            },
+            "actions": [
+                {
+                    "name": "get_current_user",
+                    "request": "GET /api/users/@me/",
+                    "summary": "Get the authenticated user (Retrieve users with @me as the uuid); needs the user:read scope."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "PostHog Cloud region",
+                "placeholder": "us",
+                "help": "Enter us for US Cloud (us.posthog.com) or eu for EU Cloud (eu.posthog.com). Self-hosted installations are not covered.",
+                "pattern": "^(us|eu)$"
+            }
+        ]
+    },
+    "postmark": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.postmarkapp.com",
+            "headers": {
+                "Accept": "application/json"
+            },
+            "accepts": [
+                {
+                    "credential": "server_token",
+                    "send": {
+                        "header": "X-Postmark-Server-Token",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /server",
+                "account": "{Name}"
+            },
+            "actions": [
+                {
+                    "name": "get_server",
+                    "request": "GET /server",
+                    "summary": "Get the server the token belongs to, including its name."
+                },
+                {
+                    "name": "list_webhooks",
+                    "request": "GET /webhooks",
+                    "summary": "List the webhooks on the server."
+                },
+                {
+                    "name": "get_webhook",
+                    "request": "GET /webhooks/{Id}",
+                    "summary": "Get one webhook by its ID."
+                },
+                {
+                    "name": "create_webhook",
+                    "request": "POST /webhooks",
+                    "summary": "Create a webhook with a Url, optional MessageStream, HttpAuth, HttpHeaders and Triggers.",
+                    "input": {
+                        "Url": {
+                            "type": "string",
+                            "required": true,
+                            "description": "Your webhook URL."
+                        },
+                        "MessageStream": {
+                            "type": "string",
+                            "description": "The message stream the webhook is tied to; defaults to outbound if omitted."
+                        },
+                        "HttpAuth": {
+                            "type": "object",
+                            "description": "Custom HTTP Auth username and password pair, as Username and Password."
+                        },
+                        "HttpHeaders": {
+                            "type": "array",
+                            "description": "Custom HTTP header name and value pairs, each an object with Name and Value."
+                        },
+                        "Triggers": {
+                            "type": "object",
+                            "description": "The events to enable. Open (Enabled, PostFirstOpenOnly), Click (Enabled), Delivery (Enabled), Bounce (Enabled, IncludeContent), SpamComplaint (Enabled, IncludeContent) and SubscriptionChange (Enabled)."
+                        },
+                        "Verify": {
+                            "type": "boolean",
+                            "description": "Defaults to true. If true, the endpoint is tested against each enabled event before saving; if false, the webhook is saved unverified and receives no events until verified."
+                        }
+                    }
+                },
+                {
+                    "name": "edit_webhook",
+                    "request": "PUT /webhooks/{Id}",
+                    "summary": "Edit a webhook.",
+                    "input": {
+                        "Url": {
+                            "type": "string",
+                            "description": "Your webhook URL."
+                        },
+                        "HttpAuth": {
+                            "type": "object",
+                            "description": "Custom HTTP Auth username and password pair to add, as Username and Password."
+                        },
+                        "HttpHeaders": {
+                            "type": "array",
+                            "description": "Custom HTTP header name and value pairs to add, each an object with Name and Value."
+                        },
+                        "Triggers": {
+                            "type": "object",
+                            "description": "The events to change, using the same sub-objects as on create; triggers not given stay unchanged."
+                        },
+                        "Verify": {
+                            "type": "boolean",
+                            "description": "Defaults to true. If true, the endpoint is tested against each enabled event before saving."
+                        }
+                    }
+                },
+                {
+                    "name": "delete_webhook",
+                    "request": "DELETE /webhooks/{Id}",
+                    "summary": "Delete a webhook.",
+                    "input": {}
+                }
+            ]
+        }
+    },
+    "razorpay": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.razorpay.com",
+            "accepts": [
+                {
+                    "credential": "api_keys",
+                    "send": {
+                        "basic": {
+                            "username": "{key_id}",
+                            "password": "{key_secret}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v1/payments?count=1"
+            },
+            "actions": [
+                {
+                    "name": "list_payments",
+                    "request": "GET /v1/payments",
+                    "summary": "List payments, with optional from and to (Unix seconds), count (default 10, maximum 100) and skip."
+                },
+                {
+                    "name": "get_payment",
+                    "request": "GET /v1/payments/{id}",
+                    "summary": "Fetch one payment by its ID."
+                },
+                {
+                    "name": "list_orders",
+                    "request": "GET /v1/orders",
+                    "summary": "List orders, with optional authorized, receipt, from, to, count (default 10, maximum 100) and skip."
+                }
+            ]
+        }
+    },
+    "render": {
+        "api": {
+            "type": "openapi",
+            "description": "https://api-docs.render.com/openapi/render-public-api-1.json",
+            "base_url": "https://api.render.com",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v1/owners"
+            }
+        }
+    },
+    "resend": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml",
+            "base_url": "https://api.resend.com",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {key}"
+                    }
+                }
+            ],
+            "refused": [
+                {
+                    "status": 400
+                }
+            ],
+            "check": {
+                "request": "GET /domains"
+            }
+        }
+    },
+    "sanity": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{project_id}.api.sanity.io",
+            "accepts": [
+                {
+                    "credential": "token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v2025-02-19/hooks/projects/{project_id}"
+            },
+            "actions": [
+                {
+                    "name": "list_webhooks",
+                    "request": "GET /v2025-02-19/hooks/projects/{project_id}",
+                    "summary": "List all webhooks of the project."
+                },
+                {
+                    "name": "create_webhook",
+                    "request": "POST /v2025-02-19/hooks/projects/{project_id}",
+                    "summary": "Create a webhook. A document webhook takes type, name, url, dataset, apiVersion, rule.on (create, update, delete), and optionally description, rule.filter, rule.projection, httpMethod, includeDrafts, includeAllVersions, headers, secret.",
+                    "input": {
+                        "type": {
+                            "type": "string",
+                            "description": "Must be 'document' for a document webhook; for a transaction webhook set it to 'transaction' or omit it."
+                        },
+                        "name": {
+                            "type": "string",
+                            "required": true,
+                            "description": "Name of the webhook."
+                        },
+                        "url": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The endpoint that receives the request. It must start with http:// or https:// and must not resolve to a private address."
+                        },
+                        "dataset": {
+                            "type": "string",
+                            "required": true,
+                            "description": "A dataset name, or * for all datasets in the project."
+                        },
+                        "description": {
+                            "type": "string",
+                            "description": "Helpful context for the webhook."
+                        },
+                        "rule": {
+                            "type": "object",
+                            "description": "When the webhook fires: on (required array of create, update, delete), filter (a GROQ filter that determines which document changes trigger it), projection (a GROQ projection that defines the request payload; if empty, the whole changed document is sent)."
+                        },
+                        "apiVersion": {
+                            "type": "string",
+                            "description": "The API version for the GROQ filter and projection, in vYYYY-MM-DD or vX format; required for a document webhook."
+                        },
+                        "httpMethod": {
+                            "type": "string",
+                            "description": "The HTTP method of the delivery; defaults to POST."
+                        },
+                        "includeDrafts": {
+                            "type": "boolean",
+                            "description": "Triggers on draft document changes; defaults to false."
+                        },
+                        "includeAllVersions": {
+                            "type": "boolean",
+                            "description": "Triggers on version document changes; defaults to false."
+                        },
+                        "headers": {
+                            "type": "object",
+                            "description": "Extra HTTP headers to send, with a 2 kB total limit."
+                        },
+                        "secret": {
+                            "type": "string",
+                            "description": "Hashed and included in request headers so receivers can verify the origin."
+                        },
+                        "isDisabledByUser": {
+                            "type": "boolean",
+                            "description": "Disables the webhook so it won't trigger."
+                        }
+                    }
+                },
+                {
+                    "name": "get_webhook",
+                    "request": "GET /v2025-02-19/hooks/projects/{project_id}/{id}",
+                    "summary": "Get one webhook by its ID."
+                },
+                {
+                    "name": "update_webhook",
+                    "request": "PATCH /v2025-02-19/hooks/projects/{project_id}/{id}",
+                    "summary": "Update a webhook.",
+                    "input": {
+                        "name": {
+                            "type": "string",
+                            "description": "Name of the webhook."
+                        },
+                        "url": {
+                            "type": "string",
+                            "description": "The endpoint that receives the request."
+                        },
+                        "dataset": {
+                            "type": "string",
+                            "description": "A dataset name, or * for all datasets in the project."
+                        },
+                        "description": {
+                            "type": "string",
+                            "description": "Helpful context for the webhook."
+                        },
+                        "rule": {
+                            "type": "object",
+                            "description": "When the webhook fires: on (required within rule; array of create, update, delete), filter (a GROQ filter), projection (a GROQ projection)."
+                        },
+                        "apiVersion": {
+                            "type": "string",
+                            "description": "The API version for the GROQ filter and projection."
+                        },
+                        "httpMethod": {
+                            "type": "string",
+                            "description": "The HTTP method of the delivery."
+                        },
+                        "includeDrafts": {
+                            "type": "boolean",
+                            "description": "Triggers on draft document changes."
+                        },
+                        "includeAllVersions": {
+                            "type": "boolean",
+                            "description": "Triggers on version document changes."
+                        },
+                        "isDisabledByUser": {
+                            "type": "boolean",
+                            "description": "Disables the webhook so it won't trigger."
+                        },
+                        "headers": {
+                            "type": "object",
+                            "description": "Extra HTTP headers to send."
+                        },
+                        "secret": {
+                            "type": "string",
+                            "description": "The secret used to sign outgoing requests."
+                        }
+                    }
+                },
+                {
+                    "name": "delete_webhook",
+                    "request": "DELETE /v2025-02-19/hooks/projects/{project_id}/{id}",
+                    "summary": "Delete a webhook by its ID.",
+                    "input": {}
+                },
+                {
+                    "name": "list_webhook_attempts",
+                    "request": "GET /v2025-02-19/hooks/projects/{project_id}/{id}/attempts",
+                    "summary": "List the delivery attempts of a webhook."
+                },
+                {
+                    "name": "list_webhook_messages",
+                    "request": "GET /v2025-02-19/hooks/projects/{project_id}/{id}/messages",
+                    "summary": "List the messages queued or delivered by a webhook."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "project_id",
+                "label": "Sanity project ID",
+                "placeholder": "abc123xy",
+                "help": "The ID of the Sanity project, shown in the project's settings at sanity.io/manage. Webhooks are created per project, at an address that starts with this ID.",
+                "pattern": "^[A-Za-z0-9-]+$"
+            }
+        ]
+    },
+    "segment": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{region.api}",
+            "accepts": [
+                {
+                    "credential": "api_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /",
+                "account": "{data.workspace.name}"
+            },
+            "refused": [
+                {
+                    "status": 403
+                }
+            ],
+            "actions": [
+                {
+                    "name": "get_workspace",
+                    "request": "GET /",
+                    "summary": "Get the workspace the token belongs to: data.workspace holds its id, name and slug. The token is scoped to one workspace, so no other is returned."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "Region",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "US-based Workspaces",
+                        "hosts": {
+                            "api": "api.segmentapis.com"
+                        },
+                        "surfaces": [
+                            "api",
+                            "events"
+                        ]
+                    },
+                    {
+                        "value": "eu",
+                        "label": "EU-based Workspaces",
+                        "hosts": {
+                            "api": "eu1.api.segmentapis.com"
+                        },
+                        "surfaces": [
+                            "api",
+                            "events"
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "sendgrid": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mail_v3.yaml",
+            "more_descriptions": [
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_account_provisioning_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_alerts_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_api_keys_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_domain_authentication_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_email_activity_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_email_validation_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_enforced_tls_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_integrations_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_ip_access_management_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_ip_address_management_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_ip_provisioning_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_ip_warmup_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_ips_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_link_branding_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_logs_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mail_settings_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_contacts_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_custom_fields_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_designs_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_lists_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_segments_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_senders_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_singlesends_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_stats_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_test_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_partner_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_recipients_data_erasure_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_reverse_dns_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_scheduled_sends_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_sso_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_stats_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_subusers_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_suppressions_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_teammates_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_templates_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_tracking_settings_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_user_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_verified_senders_v3.yaml",
+                "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_webhooks_v3.yaml"
+            ],
+            "base_url": "https://api.sendgrid.com",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v3/user/username",
+                "name": "{username}"
+            },
+            "refused": [
+                {
+                    "status": 403
+                }
+            ]
+        }
+    },
+    "sentry": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/getsentry/sentry-api-schema/main/openapi-derefed.json",
+            "base_url": "https://sentry.io",
+            "accepts": [
+                {
+                    "credential": "auth_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "app"
+                }
+            ],
+            "check": {
+                "request": "GET /api/0/",
+                "account": "{user.name}"
+            }
+        }
+    },
+    "servicenow": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{host}",
+            "accepts": [
+                {
+                    "credential": "oauth_app"
+                },
+                {
+                    "credential": "basic",
+                    "send": {
+                        "basic": {
+                            "username": "{username}",
+                            "password": "{password}"
+                        }
+                    }
+                }
+            ],
+            "headers": {
+                "Accept": "application/json"
+            },
+            "check": {
+                "request": "GET /api/now/table/sys_user?sysparm_limit=1",
+                "account": "{result.0.sys_id}"
+            },
+            "actions": [
+                {
+                    "name": "list_users",
+                    "request": "GET /api/now/table/sys_user",
+                    "summary": "Retrieve multiple records from the sys_user table, the same table the connection check reads.",
+                    "input": {
+                        "sysparm_query": {
+                            "type": "string",
+                            "description": "Encoded query used to filter the result set."
+                        },
+                        "sysparm_fields": {
+                            "type": "string",
+                            "description": "Comma-separated list of fields to return in the response."
+                        },
+                        "sysparm_limit": {
+                            "type": "number",
+                            "description": "Maximum number of records to return."
+                        }
+                    }
+                },
+                {
+                    "name": "list_records",
+                    "request": "GET /api/now/table/{tableName}",
+                    "summary": "Retrieve multiple records from the named table.",
+                    "input": {
+                        "sysparm_query": {
+                            "type": "string",
+                            "description": "Encoded query used to filter the result set."
+                        },
+                        "sysparm_fields": {
+                            "type": "string",
+                            "description": "Comma-separated list of fields to return in the response."
+                        },
+                        "sysparm_limit": {
+                            "type": "number",
+                            "description": "Maximum number of records to return."
+                        },
+                        "sysparm_offset": {
+                            "type": "number",
+                            "description": "Starting record index for which to begin retrieving records. Use this value to paginate record retrieval."
+                        },
+                        "sysparm_display_value": {
+                            "type": "string",
+                            "description": "Determines the type of data returned, either the actual values from the database or the display values of the fields.",
+                            "enum": [
+                                "true",
+                                "false",
+                                "all"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "get_record",
+                    "request": "GET /api/now/table/{tableName}/{sys_id}",
+                    "summary": "Retrieve the record identified by the sys_id from the named table.",
+                    "input": {
+                        "sysparm_fields": {
+                            "type": "string",
+                            "description": "Comma-separated list of fields to return in the response."
+                        },
+                        "sysparm_display_value": {
+                            "type": "string",
+                            "description": "Determines the type of data returned, either the actual values from the database or the display values of the fields.",
+                            "enum": [
+                                "true",
+                                "false",
+                                "all"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "host",
+                "label": "Instance host",
+                "placeholder": "myinstance.service-now.com",
+                "help": "The host name of your ServiceNow instance, without https:// and without a path, such as myinstance.service-now.com or the custom domain you set up for it.",
+                "host": {
+                    "owner_named": true,
+                    "suffixes": [
+                        "service-now.com"
+                    ]
+                }
+            }
+        ]
+    },
+    "shopify": {
+        "api": {
+            "type": "graphql",
+            "url": "https://{shop}.myshopify.com/admin/api/2026-10/graphql.json",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "X-Shopify-Access-Token",
+                        "value": "{token}"
+                    }
+                },
+                {
+                    "credential": "app",
+                    "send": {
+                        "header": "X-Shopify-Access-Token",
+                        "value": "{access_token}"
+                    }
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "shop",
+                "label": "Store subdomain",
+                "placeholder": "your-development-store",
+                "help": "The first part of your store's myshopify.com address. If the address is your-development-store.myshopify.com, enter your-development-store.",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9-]*$"
+            }
+        ]
+    },
+    "slack": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json",
+            "base_url": "https://slack.com",
+            "body": "form",
+            "writes": [
+                "apps_permissions_request",
+                "apps_permissions_users_request",
+                "apps_uninstall",
+                "auth_revoke",
+                "dialog_open",
+                "files_remote_share",
+                "oauth_access",
+                "oauth_token",
+                "oauth_v2_access",
+                "rtm_connect",
+                "views_open",
+                "views_publish",
+                "views_push",
+                "views_update",
+                "workflows_stepCompleted",
+                "workflows_stepFailed",
+                "workflows_updateStep"
+            ],
+            "accepts": [
+                {
+                    "credential": "token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "app"
+                }
+            ],
+            "refused": [
+                {
+                    "status": 200,
+                    "where": {
+                        "ok": false,
+                        "error": [
+                            "invalid_auth",
+                            "token_expired",
+                            "token_revoked",
+                            "account_inactive",
+                            "not_authed"
+                        ]
+                    }
+                }
+            ],
+            "check": {
+                "request": "POST /api/auth.test",
+                "expect": {
+                    "ok": true
+                },
+                "account": "{user} in {team}"
+            }
+        }
+    },
+    "smartsheet": {
+        "api": {
+            "type": "openapi",
+            "description": "https://developers.smartsheet.com/_bundle/api/smartsheet/openapi.yaml",
+            "base_url": "https://api.smartsheet.com",
+            "accepts": [
+                {
+                    "credential": "sign_in"
+                },
+                {
+                    "credential": "api_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /2.0/users/me"
+            }
+        }
+    },
+    "square": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json",
+            "base_url": "https://connect.squareup.com",
+            "headers": {
+                "Square-Version": "2026-11-18"
+            },
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "api_app"
+                }
+            ],
+            "check": {
+                "request": "GET /v2/locations"
+            }
+        }
+    },
+    "stripe": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json",
+            "base_url": "https://api.stripe.com",
+            "body": "form",
+            "reads": [
+                "PostInvoicesCreatePreview"
+            ],
+            "accepts": [
+                {
+                    "credential": "agent_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {key}"
+                    }
+                },
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v1/account",
+                "account": "{id}"
+            }
+        }
+    },
+    "supabase": {
+        "api": {
+            "type": "openapi",
+            "description": "https://api.supabase.com/api/v1-json",
+            "base_url": "https://api.supabase.com",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "own_app",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {access_token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v1/organizations"
+            }
+        }
+    },
+    "tally": {
+        "api": {
+            "type": "openapi",
+            "description": "https://developers.tally.so/api-reference/openapi.json",
+            "base_url": "https://api.tally.so",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /users/me",
+                "account": "{fullName}"
+            }
+        }
+    },
+    "telegram": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.telegram.org",
+            "body": "form",
+            "accepts": [
+                {
+                    "credential": "bot_token",
+                    "send": {
+                        "path": "/bot{token}"
+                    }
+                }
+            ],
+            "actions": [
+                {
+                    "name": "getMe",
+                    "request": "GET /getMe",
+                    "summary": "A simple method for testing your bot's authentication token. Returns the bot's own details."
+                },
+                {
+                    "name": "sendMessage",
+                    "request": "POST /sendMessage",
+                    "summary": "Sends a text message (1 to 4096 characters) to a chat, optionally into a forum topic (message_thread_id). Returns the sent message.",
+                    "input": {
+                        "chat_id": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The chat to send to: its id, or a channel's @username."
+                        },
+                        "text": {
+                            "type": "string",
+                            "required": true,
+                            "description": "Text of the message to be sent, 1 to 4096 characters."
+                        },
+                        "message_thread_id": {
+                            "type": "integer",
+                            "description": "Unique identifier for the target message thread (topic) of a forum; for forum supergroups only."
+                        }
+                    }
+                },
+                {
+                    "name": "getWebhookInfo",
+                    "request": "GET /getWebhookInfo",
+                    "summary": "Gets the current webhook status."
+                }
+            ],
+            "check": {
+                "request": "GET /getMe",
+                "expect": {
+                    "ok": true
+                },
+                "account": "{result.username}"
+            }
+        }
+    },
+    "todoist": {
+        "api": {
+            "type": "openapi",
+            "description": "https://developer.todoist.com/openapi.json",
+            "base_url": "https://api.todoist.com",
+            "accepts": [
+                {
+                    "credential": "token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "app"
+                }
+            ],
+            "check": {
+                "request": "GET /api/v1/user",
+                "account": "{full_name}"
+            }
+        }
+    },
+    "trello": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.trello.com",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "OAuth oauth_consumer_key=\"{key}\", oauth_token=\"{token}\""
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /1/members/me",
+                "account": "{username}"
+            },
+            "actions": [
+                {
+                    "name": "get_me",
+                    "request": "GET /1/members/me",
+                    "summary": "Get the member the token belongs to."
+                }
+            ]
+        }
+    },
+    "twilio": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json",
+            "base_url": "https://api.twilio.com",
+            "body": "form",
+            "accepts": [
+                {
+                    "credential": "basic",
+                    "send": {
+                        "basic": {
+                            "username": "{sid}",
+                            "password": "{secret}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /2010-04-01/Accounts.json"
+            }
+        },
+        "settings": [
+            {
+                "id": "account_sid",
+                "label": "Account SID",
+                "pattern": "^AC[0-9a-fA-F]{32}$",
+                "placeholder": "AC00000000000000000000000000000000",
+                "help": "Your account's SID, on the Twilio Console dashboard. Replies are sent as messages of this account."
+            }
+        ]
+    },
+    "twitch": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.twitch.tv",
+            "accepts": [
+                {
+                    "credential": "app",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {access_token}",
+                        "headers": {
+                            "Client-Id": "{client_id}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /helix/eventsub/subscriptions"
+            },
+            "actions": [
+                {
+                    "name": "list_eventsub_subscriptions",
+                    "request": "GET /helix/eventsub/subscriptions",
+                    "summary": "List the EventSub webhook and conduit subscriptions the app created. Optional query parameters: status, type, user_id, subscription_id, conduit_id, after; only one filter may be used per request."
+                },
+                {
+                    "name": "create_eventsub_subscription",
+                    "request": "POST /helix/eventsub/subscriptions",
+                    "summary": "Create one EventSub subscription. The JSON body needs type, version, condition and transport (method webhook with callback and a secret of 10 to 100 ASCII characters); an app access token is required for the webhook transport.",
+                    "input": {
+                        "type": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The subscription type to create."
+                        },
+                        "version": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The version of the subscription type definition to use."
+                        },
+                        "condition": {
+                            "type": "object",
+                            "required": true,
+                            "description": "Parameter values specific to the subscription type."
+                        },
+                        "transport": {
+                            "type": "object",
+                            "required": true,
+                            "description": "Details for how Twitch sends notifications: method (required; one of webhook, websocket, conduit), callback (HTTPS URL on port 443, webhook only), secret (10 to 100 ASCII characters, webhook only), session_id (websocket only), conduit_id (conduit only)."
+                        },
+                        "is_batching_enabled": {
+                            "type": "boolean",
+                            "description": "Must be true for drop.entitlement.grant and false or omitted for other types."
+                        }
+                    }
+                },
+                {
+                    "name": "delete_eventsub_subscription",
+                    "request": "DELETE /helix/eventsub/subscriptions",
+                    "summary": "Delete an EventSub subscription; the required query parameter id names it.",
+                    "input": {
+                        "id": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The ID of the subscription to delete.",
+                            "in": "query"
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "typeform": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.typeform.com",
+            "accepts": [
+                {
+                    "credential": "token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "refused": [
+                {
+                    "status": 403,
+                    "where": {
+                        "code": "AUTHENTICATION_FAILED"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /forms"
+            }
+        }
+    },
+    "vercel": {
+        "api": {
+            "type": "openapi",
+            "description": "https://vercel.com/openapi.json",
+            "base_url": "https://api.vercel.com",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "refused": [
+                {
+                    "status": 403,
+                    "where": {
+                        "error.invalidToken": true
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v7/deployments?limit=1"
+            }
+        }
+    },
+    "webflow": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/webflow/openapi-spec/main/openapi/v2.yml",
+            "base_url": "https://api.webflow.com",
+            "accepts": [
+                {
+                    "credential": "token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "app"
+                }
+            ],
+            "check": {
+                "request": "GET /v2/sites"
+            }
+        }
+    },
+    "whatsapp": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://graph.facebook.com",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "actions": [
+                {
+                    "name": "get_phone_number",
+                    "request": "GET /v27.0/{phone_number_id}",
+                    "summary": "Gets the business phone number's display number, verified name and quality rating."
+                }
+            ],
+            "check": {
+                "request": "GET /v27.0/{phone_number_id}",
+                "account": "{verified_name} ({display_phone_number})"
+            }
+        },
+        "settings": [
+            {
+                "id": "phone_number_id",
+                "label": "Phone number ID",
+                "pattern": "^[0-9]+$",
+                "placeholder": "106540352242922",
+                "help": "The business phone number's ID, shown in the Meta App Dashboard under WhatsApp, API Setup. It is not the phone number itself."
+            }
+        ]
+    },
+    "wordpress-site": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{host}",
+            "accepts": [
+                {
+                    "credential": "application_password",
+                    "send": {
+                        "basic": {
+                            "username": "{username}",
+                            "password": "{password}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /wp-json/wp/v2/users/me",
+                "account": "{name}"
+            }
+        },
+        "settings": [
+            {
+                "id": "host",
+                "label": "Site host",
+                "placeholder": "example.com",
+                "help": "The host name of your WordPress site, without https:// and without a path.",
+                "host": {
+                    "owner_named": true
+                }
+            }
+        ]
+    },
+    "wordpress": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://public-api.wordpress.com",
+            "accepts": [
+                {
+                    "credential": "app"
+                }
+            ],
+            "check": {
+                "request": "GET /rest/v1.1/me"
+            }
+        }
+    },
+    "x": {
+        "api": {
+            "type": "openapi",
+            "description": "https://docs.x.com/openapi.json",
+            "base_url": "https://api.x.com",
+            "accepts": [
+                {
+                    "credential": "oauth_app"
+                }
+            ],
+            "check": {
+                "request": "GET /2/users/me",
+                "account": "{data.username}"
+            }
+        }
+    },
+    "xero": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.xero.com",
+            "accepts": [
+                {
+                    "credential": "sign_in"
+                }
+            ],
+            "check": {
+                "request": "GET /connections",
+                "account": "{0.tenantName}"
+            },
+            "actions": [
+                {
+                    "name": "list_connections",
+                    "request": "GET /connections",
+                    "summary": "List the tenants (organisations and Practice Manager accounts) the signed-in person has connected to the app: id, tenantId, tenantType, tenantName, createdDateUtc and updatedDateUtc. Optional query authEventId keeps only those connected in one sign-in."
+                }
+            ]
+        }
+    },
+    "youtube": {
+        "api": {
+            "type": "discovery",
+            "description": "https://youtube.googleapis.com/$discovery/rest?version=v3",
+            "base_url": "https://youtube.googleapis.com",
+            "accepts": [
+                {
+                    "credential": "sign_in"
+                }
+            ],
+            "check": {
+                "request": "GET /youtube/v3/channels?part=snippet&mine=true",
+                "account": "{items.0.snippet.title}"
+            }
+        }
+    },
+    "zendesk": {
+        "api": {
+            "type": "openapi",
+            "description": "https://developer.zendesk.com/zendesk/oas.yaml",
+            "base_url": "https://{subdomain}.zendesk.com",
+            "reads": [
+                "ValidateTrigger"
+            ],
+            "accepts": [
+                {
+                    "credential": "api_token",
+                    "send": {
+                        "basic": {
+                            "username": "{email}/token",
+                            "password": "{api_token}"
+                        }
+                    }
+                },
+                {
+                    "credential": "app"
+                }
+            ],
+            "check": {
+                "request": "GET /api/v2/users/me",
+                "account": "{user.name}"
+            }
+        },
+        "settings": [
+            {
+                "id": "subdomain",
+                "label": "Zendesk subdomain",
+                "placeholder": "mondocam",
+                "help": "The first part of your Zendesk address. If the address is https://mondocam.zendesk.com, enter mondocam. Use your Zendesk core subdomain, not a host-mapped one.",
+                "pattern": "^[A-Za-z0-9-]+$"
+            }
+        ]
+    },
+    "zoho-crm": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{api_host}",
+            "accepts": [
+                {
+                    "credential": "sign_in",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Zoho-oauthtoken {access_token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /crm/v8/users?type=CurrentUser"
+            },
+            "actions": [
+                {
+                    "name": "get_current_user",
+                    "request": "GET /crm/v8/users?type=CurrentUser",
+                    "summary": "Retrieves the currently logged-in CRM user, including full_name and contact details such as email."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "accounts_host",
+                "label": "Zoho accounts host",
+                "placeholder": "accounts.zoho.com",
+                "help": "The accounts address of the data center your Zoho account is in, such as accounts.zoho.com (US) or accounts.zoho.eu (EU).",
+                "host": {
+                    "suffixes": [
+                        "accounts.zoho.com",
+                        "accounts.zoho.com.au",
+                        "accounts.zoho.eu",
+                        "accounts.zoho.in",
+                        "accounts.zoho.com.cn",
+                        "accounts.zoho.jp",
+                        "accounts.zoho.sa",
+                        "accounts.zohocloud.ca"
+                    ]
+                }
+            },
+            {
+                "id": "api_host",
+                "label": "Zoho API host",
+                "placeholder": "www.zohoapis.com",
+                "help": "The API domain of your data center. Zoho's pages give www.zohoapis.com (the sample api_domain), www.zohoapis.eu and www.zohoapis.com.cn; for another data center, use the api_domain Zoho returns with the token, if it is one of these.",
+                "host": {
+                    "suffixes": [
+                        "www.zohoapis.com",
+                        "www.zohoapis.eu",
+                        "www.zohoapis.com.cn"
+                    ]
+                }
+            }
+        ]
+    },
+    "zoom": {
+        "api": {
+            "type": "openapi",
+            "description": "https://developers.zoom.us/api/zoap/meetings/methods/",
+            "more_descriptions": [
+                "https://developers.zoom.us/api/zoap/users/methods/",
+                "https://developers.zoom.us/api/zoap/accounts/methods/",
+                "https://developers.zoom.us/api/zoap/chat/methods/",
+                "https://developers.zoom.us/api/zoap/phone/methods/",
+                "https://developers.zoom.us/api/zoap/calendar/methods/",
+                "https://developers.zoom.us/api/zoap/mail/methods/",
+                "https://developers.zoom.us/api/zoap/scheduler/methods/",
+                "https://developers.zoom.us/api/zoap/whiteboard/methods/",
+                "https://developers.zoom.us/api/zoap/tasks/methods/"
+            ],
+            "base_url": "https://{region.api}",
+            "accepts": [
+                {
+                    "credential": "oauth_app"
+                }
+            ],
+            "check": {
+                "request": "GET /v2/users/me"
+            }
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "Region",
+                "choices": [
+                    {
+                        "value": "global",
+                        "label": "Global",
+                        "hosts": {
+                            "mcp": "mcp.zoom.us",
+                            "api": "api.zoom.us"
+                        }
+                    },
+                    {
+                        "value": "au",
+                        "label": "Australia",
+                        "hosts": {
+                            "mcp": "mcp-au.zoom.us",
+                            "api": "api-au.zoom.us"
+                        }
+                    },
+                    {
+                        "value": "ca",
+                        "label": "Canada",
+                        "hosts": {
+                            "mcp": "mcp-ca.zoom.us",
+                            "api": "api-ca.zoom.us"
+                        }
+                    },
+                    {
+                        "value": "eu",
+                        "label": "European Union",
+                        "hosts": {
+                            "mcp": "mcp-eu.zoom.us",
+                            "api": "api-eu.zoom.us"
+                        }
+                    },
+                    {
+                        "value": "in",
+                        "label": "India",
+                        "hosts": {
+                            "mcp": "mcp-in.zoom.us",
+                            "api": "api-in.zoom.us"
+                        }
+                    },
+                    {
+                        "value": "sa",
+                        "label": "Saudi Arabia",
+                        "hosts": {
+                            "mcp": "mcp-sa.zoom.us",
+                            "api": "api-sa.zoom.us"
+                        }
+                    },
+                    {
+                        "value": "sg",
+                        "label": "Singapore",
+                        "hosts": {
+                            "mcp": "mcp-sg.zoom.us",
+                            "api": "api-sg.zoom.us"
+                        }
+                    },
+                    {
+                        "value": "us",
+                        "label": "United States",
+                        "hosts": {
+                            "mcp": "mcp-us.zoom.us",
+                            "api": "api-us.zoom.us"
+                        }
+                    },
+                    {
+                        "value": "uk",
+                        "label": "UK",
+                        "hosts": {
+                            "api": "api-uk.zoom.us"
+                        },
+                        "surfaces": [
+                            "api",
+                            "events"
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+};

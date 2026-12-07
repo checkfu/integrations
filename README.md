@@ -18,10 +18,10 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 34 | 3 | Request and response fixtures |
 | Polling triggers | 0 | 0 |  |
-| Services with an API base | 95 | 0 |  |
-| Credential checks | 94 | 0 |  |
-| API actions | 86 | 0 |  |
-| Linked OpenAPI documents | 55 | 0 |  |
+| Services with an API base | 95 | 95 |  |
+| Credential checks | 94 | 94 | Request and response fixtures |
+| API actions | 86 | 86 | Request builders |
+| Linked OpenAPI documents | 55 | 55 | Import metadata |
 | Channels | 8 | 1 | Interaction SDK check |
 | Custom definition types | — | 0 |  |
 
@@ -115,6 +115,16 @@ credential hint. Your application supplies and governs any credentials.
 Import `indexedConnectors` from `@checkfu/integrations/index` to browse
 registry entries with an observed registration method and check date. The
 [registry source notes](catalog/index/SOURCES.md) describe how the list is checked.
+
+## Build API requests
+
+`@checkfu/integrations/api` builds requests from service addresses, settings,
+and action definitions. It returns credential placement instructions through
+`credentialSend`. Hosts control credential access and send requests themselves.
+
+Use `checkRequest` and `readCheck` to test the credentials a vendor API accepts.
+`actions` returns each documented tool's input schema, and `openApi` returns
+the document address and vendor facts a host needs for importing tools.
 
 ## Incoming events and channels
 
