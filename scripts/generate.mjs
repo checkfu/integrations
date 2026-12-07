@@ -54,7 +54,7 @@ function render(entries, folder, exportName, typeName, project) {
     `// Generated from catalog/${folder}/ by bun run generate.`,
     `import type { ${typeName} } from "../${exportName}.js"`,
     "",
-    `export const ${exportName} = ${data} as const satisfies Readonly<Record<string, ${typeName}>>`,
+    `export const ${exportName.replaceAll("-", "_")} = ${data} as const satisfies Readonly<Record<string, ${typeName}>>`,
     "",
   ].join("\n"))
 }
@@ -228,6 +228,7 @@ if (stale) {
   reportStaleSources([["providers", providers], ["services", services]], Number(days))
 } else {
   const { apiActionDocument } = await import("../src/api-document.ts")
+  const { settingNames } = await import("../src/templates.ts")
   if (!check) await mkdir(output, { recursive: true })
   await Promise.all([
     renderDefinitions("services", services, "ServiceDefinition"),
@@ -239,6 +240,12 @@ if (stale) {
       "",
     ].join("\n")),
     renderConnectors(services),
+    render(services, "services", "mcp-setup", "McpSetup", ({ name, reference }) => {
+      const url = reference.surfaces.mcp?.url
+      if (url === undefined) return null
+      const names = settingNames(url)
+      return { name, url, settings: (reference.settings ?? []).filter(({ id }) => names.has(id)) }
+    }),
     render(services, "services", "polling", "PollService", ({ reference }) =>
       reference.surfaces.poll === undefined ? null : { polls: reference.surfaces.poll },
     ),
