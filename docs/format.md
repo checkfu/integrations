@@ -109,6 +109,13 @@ are available as typed JavaScript objects through the per-definition exports.
   identifier as the verified `event_account`. It must appear as an entire
   create request path segment or JSON value. `subscriptionSetup` exposes it
   as `accountInput` so the host can require an exact match before dispatch.
+  `endpoint_input` names a different required non-secret input that occupies
+  an entire create request path segment. `subscriptionSetup` exposes it as
+  `endpointInput` so hosts can derive a stable value from an endpoint ID they own.
+  The registration must read an `id` field from its response and use an entire
+  `{subscription_id}` segment in the unsubscribe path. Cite provider evidence
+  that the receipt identifies the created registration and that unsubscribe uses
+  that locator. The pure request builders accept a supplied input value.
   `api_headers` selects named API request headers for creation, renewal, and
   removal. Header names are case-insensitive and templates can reference only
   declared non-secret settings. The transport owns connection and framing

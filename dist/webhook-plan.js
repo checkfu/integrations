@@ -2,7 +2,7 @@ import { isHmacType } from "./webhook-hmac.js";
 import { isMapping } from "./validation.js";
 import { ed25519Plan } from "./webhook-ed25519.js";
 import { jwtPlan } from "./webhook-jwt.js";
-import { subscriptionRequestPattern } from "./templates.js";
+import { subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./templates.js";
 const references = /\{([^{}]+)\}/gu;
 function inputs(template) {
     return Array.from(template?.matchAll(references) ?? [], match => (match[1] ?? "").toLowerCase());
@@ -113,38 +113,60 @@ function hasExactValue(value, template) {
     return value === template || (value !== null && typeof value === "object" &&
         Object.values(value).some(child => hasExactValue(child, template)));
 }
-function requireSubscriptionAccountInput(reference, account) {
-    const { api, events } = reference.surfaces;
-    const subscribe = events?.subscribe;
-    if (subscribe?.account_input === undefined)
-        return;
-    const input = subscribe.account_input;
-    if (account === undefined)
-        throw new Error("subscribe.account_input requires a verified webhook account field");
+function subscriptionInputTemplate(subscribe, kind) {
+    const input = subscribe[kind];
     if (typeof input !== "string" || !/^[A-Za-z][A-Za-z0-9_]*$/u.test(input) ||
         ["events_url", "types", "secret", "expires_at", "subscription_id"].includes(input)) {
-        throw new Error("subscribe.account_input needs a plain subscription input name");
+        throw new Error(`subscribe.${kind} needs a plain subscription input name`);
     }
     const fields = Array.isArray(subscribe.inputs)
         ? subscribe.inputs.filter(field => isMapping(field) && field.id === input) : [];
     const [field] = fields;
     if (!isMapping(field) || fields.length !== 1 || typeof field.label !== "string" || field.label.trim() === "" ||
         (field.secret !== undefined && field.secret !== false) || (field.required !== undefined && field.required !== true)) {
-        throw new Error("subscribe.account_input must identify one required non-secret subscription input");
+        throw new Error(`subscribe.${kind} must identify one required non-secret subscription input`);
     }
-    const request = typeof subscribe.request === "string" ? subscriptionRequestPattern.exec(subscribe.request)?.[2] : undefined;
-    const [path] = request?.split("?", 1) ?? [];
-    const template = `{${input}}`;
-    if (api?.base_url === undefined || request === undefined || request.startsWith("//") || request.includes("#") ||
-        (!path?.split("/").includes(template) && !hasExactValue(subscribe.body, template))) {
-        throw new Error("subscribe.account_input must be used directly in the create request path or body");
+    return `{${input}}`;
+}
+function subscriptionPath(template) {
+    const request = typeof template === "string" ? subscriptionRequestPattern.exec(template)?.[2] : undefined;
+    if (request === undefined || request.startsWith("//") || request.includes("#"))
+        return undefined;
+    const segments = request.split("?", 1)[0]?.split("/");
+    return segments?.some(segment => /^(?:\.|%2e){1,2}$/iu.test(segment)) ? undefined : segments;
+}
+function requireSubscriptionInputBindings(reference, account) {
+    const { api, events } = reference.surfaces;
+    const subscribe = events?.subscribe;
+    if (subscribe === undefined || (subscribe.account_input === undefined && subscribe.endpoint_input === undefined))
+        return;
+    const path = subscriptionPath(subscribe.request);
+    if (subscribe.account_input !== undefined) {
+        if (account === undefined)
+            throw new Error("subscribe.account_input requires a verified webhook account field");
+        const template = subscriptionInputTemplate(subscribe, "account_input");
+        if (api?.base_url === undefined || path === undefined || (!path.includes(template) && !hasExactValue(subscribe.body, template))) {
+            throw new Error("subscribe.account_input must be used directly in the create request path or body");
+        }
+    }
+    if (subscribe.endpoint_input !== undefined) {
+        if (subscribe.endpoint_input === subscribe.account_input)
+            throw new Error("subscribe.endpoint_input must differ from account_input");
+        const template = subscriptionInputTemplate(subscribe, "endpoint_input");
+        if (api?.base_url === undefined || !path?.includes(template)) {
+            throw new Error("subscribe.endpoint_input must be an entire segment of the create request path");
+        }
+        const receipt = typeof subscribe.id === "string" ? subscriptionResponseFieldPattern.exec(subscribe.id)?.[1] : undefined;
+        if (receipt === undefined || receipt.split(".").includes("") || !subscriptionPath(subscribe.unsubscribe)?.includes("{subscription_id}")) {
+            throw new Error("subscribe.endpoint_input requires a response id field and an unsubscribe path with a subscription_id segment");
+        }
     }
 }
 export function webhookPlan(id, { name, reference, surfaces }) {
     const adapter = surfaces?.webhook;
     try {
         if (adapter === undefined) {
-            requireSubscriptionAccountInput(reference);
+            requireSubscriptionInputBindings(reference);
             return null;
         }
         if (!isMapping(adapter) || !["generate", "import", "challenge"].includes(adapter.setup) ||
@@ -190,7 +212,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
                     fields.claimedId = value;
             }
         }
-        requireSubscriptionAccountInput(reference, fields.account);
+        requireSubscriptionInputBindings(reference, fields.account);
         const claimedEventKeys = sharedToken === undefined ? undefined : type_from_key?.keys;
         if (sharedToken !== undefined && type_from_key !== undefined &&
             (event_type !== undefined || type_from_key.in !== "body" || !Array.isArray(claimedEventKeys) ||

@@ -2,7 +2,7 @@ import { readJson } from "./json-response.js"
 import type { CredentialSend, FormField, JsonObject, JsonValue, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js"
 import { subscriptions as subscriptionDefinitions } from "./generated/subscriptions.js"
 import { configuredSubscription } from "./subscription-plan.js"
-import { headersForSettings, integrationUrl, subscriptionRequestPattern } from "./templates.js"
+import { headersForSettings, integrationUrl, subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./templates.js"
 import type { Values } from "./templates.js"
 
 export interface SubscriptionDefinition {
@@ -42,6 +42,7 @@ export interface SubscriptionSetup {
   readonly secret: PreparedSubscription["secret"]
   readonly inputs: readonly FormField[]
   readonly accountInput?: string
+  readonly endpointInput?: string
   readonly settings: readonly SettingField[]
   readonly events: readonly string[]
   readonly expires: boolean
@@ -90,6 +91,7 @@ export function subscriptionSetup(source: SubscriptionSource): SubscriptionSetup
     secret: secretMode(subscribe),
     inputs: subscribe.inputs ?? [],
     ...(subscribe.account_input === undefined ? {} : { accountInput: subscribe.account_input }),
+    ...(subscribe.endpoint_input === undefined ? {} : { endpointInput: subscribe.endpoint_input }),
     settings: settings ?? [],
     events: types?.map(({ type }) => type) ?? [],
     expires: subscribe.expires_at !== undefined || subscribe.lasts_seconds !== undefined,
@@ -238,7 +240,7 @@ export function subscribeRequest(source: SubscriptionSource, options: Subscripti
 }
 
 function responseValue(payload: unknown, template: string | undefined): unknown {
-  const path = template === undefined ? undefined : /^\{([A-Za-z0-9_.-]+)\}$/u.exec(template)?.[1]
+  const path = template === undefined ? undefined : subscriptionResponseFieldPattern.exec(template)?.[1]
   if (path === undefined) return null
   let value = payload
   for (const field of path.split(".")) {

@@ -853,6 +853,7 @@ export declare const subscriptions: {
         readonly subscribe: {
             readonly credential: "token";
             readonly account_input: "form_id";
+            readonly endpoint_input: "tag";
             readonly request: "PUT /forms/{form_id}/webhooks/{tag}";
             readonly inputs: readonly [{
                 readonly id: "form_id";
@@ -861,7 +862,7 @@ export declare const subscriptions: {
             }, {
                 readonly id: "tag";
                 readonly label: "Webhook name";
-                readonly help: "Any unique name you want to use for this webhook on the form.";
+                readonly help: "Use a unique tag within the form. Reusing a tag updates the existing webhook.";
             }];
             readonly types_as: "flags";
             readonly body: {
