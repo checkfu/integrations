@@ -38,6 +38,8 @@ export async function webhookHandshake(source, request, secrets = [], { nowMs = 
         return null;
     const payload = parsePayload(request.body);
     if (plan.kind === "capture") {
+        if (webhookHeaders(source).some(name => request.headers.has(name)))
+            return null;
         const secret = captureValue(plan.field, payload);
         return secret === null ? null : { secret };
     }

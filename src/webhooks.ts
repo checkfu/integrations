@@ -102,6 +102,7 @@ export async function webhookHandshake(
   if (plan === undefined || request.method !== "POST") return null
   const payload = parsePayload(request.body)
   if (plan.kind === "capture") {
+    if (webhookHeaders(source).some(name => request.headers.has(name))) return null
     const secret = captureValue(plan.field, payload)
     return secret === null ? null : { secret }
   }

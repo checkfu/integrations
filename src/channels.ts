@@ -20,6 +20,10 @@ const validToken = (value: unknown): value is string =>
 
 export const isDiscordPublicKey = (value: string): boolean => decodeHex(value, 32) !== null
 
+const discordTimestampHeader = "x-signature-timestamp"
+const discordSignatureHeader = "x-signature-ed25519"
+export const interactionVerificationHeaders = Object.freeze([discordTimestampHeader, discordSignatureHeader])
+
 /** Verifies the exact request bytes. Decode JSON and authorize the source only after this passes. */
 export async function verifyDiscordInteraction(
   body: Uint8Array,
@@ -27,8 +31,8 @@ export async function verifyDiscordInteraction(
   publicKey: string,
   nowMs = Date.now(),
 ): Promise<boolean> {
-  const timestamp = headers.get("x-signature-timestamp")
-  const signature = decodeHex(headers.get("x-signature-ed25519") ?? "", 64)
+  const timestamp = headers.get(discordTimestampHeader)
+  const signature = decodeHex(headers.get(discordSignatureHeader) ?? "", 64)
   const key = decodeHex(publicKey, 32)
   if (
     timestamp === null || !isFreshTimestamp(timestamp, channels.discord.channel.toleranceSeconds, nowMs) ||

@@ -584,7 +584,7 @@ Tick each off as it merges, and note the release it shipped in.
 | 14 | Register, renew and remove webhooks at the vendor | integrations, then checkfu | medium | Integrations #52 implements three vendor request builders. Checkfu lifecycle is pending. |
 | 15 | Polling triggers | integrations, then checkfu | medium | Integrations #55 qualifies GitHub and GitLab issue polls. Checkfu trigger is pending. |
 | 16 | API requests, credential checks and actions | integrations, then checkfu | medium | Integrations #54 ships the package APIs. Checkfu product setup is pending. |
-| 23 | Seed the catalog to 500 services (numbered last because it was added last; runs in waves from here on) | integrations | large, in batches | ☐ |
+| 23 | Seed the catalog to 500 services (numbered last because it was added last; runs in waves from here on) | integrations | large, in batches | Integrations #58 brings the ranked catalog to 122. The source gate and independent sample are in use. |
 | | *A good point to publish to npm* | | | |
 | | **Stage 3. Channels and custom** | | | |
 | 17 | Channels: the full message shape, three channels | integrations, then checkfu | medium | ☐ |

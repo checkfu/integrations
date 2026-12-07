@@ -13,6 +13,10 @@ test("a one-time capture matches a strict body and never treats a delivery as se
   assert.equal(await webhookHandshake("notion", incoming(value, "GET")), null)
   assert.equal(await webhookHandshake("notion", incoming({ ...value, type: "page.created" })), null)
   assert.equal(await webhookHandshake("notion", incoming({ verification_token: "space separated fixture" })), null)
+  const signedCapture = {
+    ...incoming(value), headers: new Headers({ "x-notion-signature": "sha256=fixture" }),
+  }
+  assert.equal(await webhookHandshake("notion", signedCapture), null)
   assert.equal(await webhookHandshake("toString", incoming(value)), null)
 })
 
