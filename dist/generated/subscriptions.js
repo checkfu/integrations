@@ -1,4 +1,84 @@
 export const subscriptions = {
+    "agentmail": {
+        "base": "https://{region.api}/v0",
+        "settings": [
+            {
+                "id": "region",
+                "label": "AgentMail API region",
+                "help": "Choose the region that issued your API key. AgentMail offers the EU region on its Enterprise plan. Use https://api.agentmail.eu/v0 with an EU key.",
+                "default": "us",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "United States",
+                        "hosts": {
+                            "api": "api.agentmail.to"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "eu",
+                        "label": "European Union",
+                        "hosts": {
+                            "api": "api.agentmail.eu"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    }
+                ]
+            }
+        ],
+        "types": [
+            {
+                "type": "message.received"
+            },
+            {
+                "type": "message.sent"
+            },
+            {
+                "type": "message.delivered"
+            },
+            {
+                "type": "message.bounced"
+            },
+            {
+                "type": "message.complained"
+            },
+            {
+                "type": "message.rejected"
+            },
+            {
+                "type": "message.opened"
+            },
+            {
+                "type": "domain.verified"
+            }
+        ],
+        "subscribe": {
+            "credential": "api_key",
+            "request": "POST /webhooks",
+            "require_events": true,
+            "body": {
+                "url": "{events_url}",
+                "event_types": "{types}"
+            },
+            "secret": {
+                "from_response": "{secret}"
+            },
+            "expect": {
+                "enabled": true
+            },
+            "id": "{webhook_id}",
+            "unsubscribe": "DELETE /webhooks/{subscription_id}"
+        },
+        "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+        }
+    },
     "airtable": {
         "base": "https://api.airtable.com",
         "subscribe": {

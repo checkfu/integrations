@@ -1,4 +1,66 @@
 export declare const subscriptions: {
+    readonly agentmail: {
+        readonly base: "https://{region.api}/v0";
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "AgentMail API region";
+            readonly help: "Choose the region that issued your API key. AgentMail offers the EU region on its Enterprise plan. Use https://api.agentmail.eu/v0 with an EU key.";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "United States";
+                readonly hosts: {
+                    readonly api: "api.agentmail.to";
+                };
+                readonly surfaces: readonly ["api"];
+            }, {
+                readonly value: "eu";
+                readonly label: "European Union";
+                readonly hosts: {
+                    readonly api: "api.agentmail.eu";
+                };
+                readonly surfaces: readonly ["api"];
+            }];
+        }];
+        readonly types: readonly [{
+            readonly type: "message.received";
+        }, {
+            readonly type: "message.sent";
+        }, {
+            readonly type: "message.delivered";
+        }, {
+            readonly type: "message.bounced";
+        }, {
+            readonly type: "message.complained";
+        }, {
+            readonly type: "message.rejected";
+        }, {
+            readonly type: "message.opened";
+        }, {
+            readonly type: "domain.verified";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /webhooks";
+            readonly require_events: true;
+            readonly body: {
+                readonly url: "{events_url}";
+                readonly event_types: "{types}";
+            };
+            readonly secret: {
+                readonly from_response: "{secret}";
+            };
+            readonly expect: {
+                readonly enabled: true;
+            };
+            readonly id: "{webhook_id}";
+            readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
+    };
     readonly airtable: {
         readonly base: "https://api.airtable.com";
         readonly subscribe: {

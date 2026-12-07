@@ -170,6 +170,49 @@ export default {
         "field_formats": {
           "id": "opaque_id"
         },
+        "subscribe": {
+          "credential": "api_key",
+          "request": "POST /webhooks",
+          "require_events": true,
+          "body": {
+            "url": "{events_url}",
+            "event_types": "{types}"
+          },
+          "secret": {
+            "from_response": "{secret}"
+          },
+          "expect": {
+            "enabled": true
+          },
+          "id": "{webhook_id}",
+          "unsubscribe": "DELETE /webhooks/{subscription_id}",
+          "response_example": {
+            "source": "https://docs.agentmail.to/api-reference/webhooks/create.md",
+            "body": {
+              "webhook_id": "webhook_id",
+              "url": "url",
+              "secret": "secret",
+              "enabled": true,
+              "updated_at": "2024-01-15T09:30:00Z",
+              "created_at": "2024-01-15T09:30:00Z",
+              "event_types": [
+                "message.received",
+                "message.received"
+              ],
+              "pod_ids": [
+                "pod_ids",
+                "pod_ids"
+              ],
+              "inbox_ids": [
+                "inbox_ids",
+                "inbox_ids"
+              ],
+              "pod_id": "pod_id",
+              "inbox_id": "inbox_id",
+              "client_id": "client_id"
+            }
+          }
+        },
         "types": [
           {
             "type": "message.received",
@@ -241,11 +284,19 @@ export default {
         "from": [
           "https://docs.agentmail.to/webhooks-overview",
           "https://docs.agentmail.to/webhook-verification",
-          "https://docs.agentmail.to/api-reference/webhooks/events/message-opened.md",
-          "https://docs.agentmail.to/api-reference/webhooks/create.md",
-          "https://docs.agentmail.to/api-reference/webhooks/delete.md"
+          "https://docs.agentmail.to/api-reference/webhooks/events/message-opened.md"
         ],
         "quote": "Signature verification requires the exact request body."
+      },
+      "subscription": {
+        "read": "2026-12-07",
+        "from": [
+          "https://docs.agentmail.to/api-reference/webhooks/create.md",
+          "https://docs.agentmail.to/api-reference/webhooks/delete.md",
+          "https://docs.agentmail.to/webhooks-overview#scoping-a-webhook-to-a-pod-or-inbox",
+          "https://docs.agentmail.to/permissions#webhooks"
+        ],
+        "quote": "omitting it or sending an empty array returns a `400`"
       }
     },
     "gaps": [
@@ -262,7 +313,7 @@ export default {
       {
         "surface": "events",
         "needs": "events.agentmail_registration_and_live_delivery",
-        "detail": "Organization registration uses POST /v0/webhooks with a nonempty event_types array and returns webhook_id and secret. Removal uses DELETE /v0/webhooks/{webhook_id}. API registration, a live delivery, and the vendor's separate queued polling transport are pending."
+        "detail": "The HTTP builders model organization-wide registration and removal for selected events. Live creation and removal require an organization-scoped key with webhook_create and webhook_delete. Live creation, signed delivery, removal, and AgentMail's separate queued polling transport remain unverified."
       }
     ]
   }
