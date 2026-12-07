@@ -589,7 +589,7 @@ Tick each off as it merges, and note the release it shipped in.
 | | **Stage 3. Channels and custom** | | | |
 | 17 | Channels: the full message shape, three channels | integrations, then checkfu | medium | The package qualifies Telegram and Slack text receipt and replies from vendor examples. Checkfu bindings, files, and buttons are pending. |
 | 18 | Channels: the rest of the launch list | integrations, then checkfu | small each | ☐ |
-| 19 | Custom definitions and the forms that produce them | integrations | medium | ☐ |
+| 19 | Custom definitions and the forms that produce them | integrations | medium | Typed private definitions and webhook verification share the catalog rules. Forms, diagnostics, and custom channels are pending. |
 | 20 | Custom trigger, custom channel and the bridge | checkfu | medium | ☐ |
 | | *Publish the next patch once the A2 bar is met and tell the owner* | | | |
 | | **Stage 4. Hold the line** | | | |

@@ -1,6 +1,6 @@
 import { isMapping, validateReference } from "./validation.js";
-/** Check the shape and references of a catalog definition. Throws with the invalid field. */
-export function validateDefinition(definition) {
+import { webhookPlan } from "./webhook-plan.js";
+function assertDefinition(definition) {
     if (!isMapping(definition) || definition.format !== 1 ||
         typeof definition.id !== "string" || !/^[a-z][a-z0-9-]*$/u.test(definition.id) ||
         typeof definition.name !== "string" || definition.name.trim() === "") {
@@ -9,5 +9,41 @@ export function validateDefinition(definition) {
     const { reference } = definition;
     if (!isMapping(reference))
         throw new Error("reference: expected vendor facts and sources");
-    validateReference(reference, Object.hasOwn(reference, "kind") ? "providers" : "services");
+    const provider = Object.hasOwn(reference, "kind");
+    validateReference(reference, provider ? "providers" : "services");
+    if (!provider) {
+        try {
+            webhookPlan(definition.id, definition);
+        }
+        catch (error) {
+            const cause = error instanceof Error ? error.cause : undefined;
+            const message = cause instanceof Error ? cause.message : "Invalid executable webhook definition.";
+            throw new Error(`reference.surfaces.events: ${message}`, { cause: error });
+        }
+    }
+}
+export function validateDefinition(definition, options) {
+    if (options === undefined)
+        return assertDefinition(definition);
+    try {
+        assertDefinition(definition);
+        return { ok: true, definition };
+    }
+    catch (error) {
+        const details = error instanceof Error ? error.message : "Invalid definition.";
+        const field = details.match(/^(reference(?:\.[A-Za-z0-9_-]+)*): (.+)$/su);
+        return { ok: false, issues: [{ path: field?.[1] ?? "$", message: field?.[2] ?? details }] };
+    }
+}
+export function defineService(definition) {
+    assertDefinition(definition);
+    if (Object.hasOwn(definition.reference, "kind"))
+        throw new Error("Expected a service definition.");
+    return definition;
+}
+export function defineProvider(definition) {
+    assertDefinition(definition);
+    if (!Object.hasOwn(definition.reference, "kind"))
+        throw new Error("Expected a provider definition.");
+    return definition;
 }

@@ -1,4 +1,6 @@
+import type { Definition, ProviderDefinition, ServiceDefinition } from "./definition.js"
 import { isMapping, validateReference } from "./validation.js"
+import { webhookPlan } from "./webhook-plan.js"
 
 export type {
   ApiAction,
@@ -18,8 +20,7 @@ export type {
   VendorSource,
 } from "./definition.js"
 
-/** Check the shape and references of a catalog definition. Throws with the invalid field. */
-export function validateDefinition(definition: unknown): void {
+function assertDefinition(definition: unknown): asserts definition is Definition {
   if (!isMapping(definition) || definition.format !== 1 ||
     typeof definition.id !== "string" || !/^[a-z][a-z0-9-]*$/u.test(definition.id) ||
     typeof definition.name !== "string" || definition.name.trim() === "") {
@@ -27,5 +28,53 @@ export function validateDefinition(definition: unknown): void {
   }
   const { reference } = definition
   if (!isMapping(reference)) throw new Error("reference: expected vendor facts and sources")
-  validateReference(reference, Object.hasOwn(reference, "kind") ? "providers" : "services")
+  const provider = Object.hasOwn(reference, "kind")
+  validateReference(reference, provider ? "providers" : "services")
+  if (!provider) {
+    try {
+      webhookPlan(definition.id, definition as unknown as ServiceDefinition)
+    } catch (error) {
+      const cause = error instanceof Error ? error.cause : undefined
+      const message = cause instanceof Error ? cause.message : "Invalid executable webhook definition."
+      throw new Error(`reference.surfaces.events: ${message}`, { cause: error })
+    }
+  }
+}
+
+export interface DefinitionIssue {
+  readonly path: string
+  readonly message: string
+}
+
+export type DefinitionValidation =
+  | { readonly ok: true; readonly definition: Definition }
+  | { readonly ok: false; readonly issues: readonly DefinitionIssue[] }
+
+/** Check the shape and references. Pass issues: true to receive a field-level report. */
+export function validateDefinition(definition: unknown): void
+export function validateDefinition(definition: unknown, options: { readonly issues: true }): DefinitionValidation
+export function validateDefinition(
+  definition: unknown, options?: { readonly issues: true },
+): DefinitionValidation | void {
+  if (options === undefined) return assertDefinition(definition)
+  try {
+    assertDefinition(definition)
+    return { ok: true, definition }
+  } catch (error) {
+    const details = error instanceof Error ? error.message : "Invalid definition."
+    const field = details.match(/^(reference(?:\.[A-Za-z0-9_-]+)*): (.+)$/su)
+    return { ok: false, issues: [{ path: field?.[1] ?? "$", message: field?.[2] ?? details }] }
+  }
+}
+
+export function defineService<const T extends ServiceDefinition>(definition: T): T {
+  assertDefinition(definition)
+  if (Object.hasOwn(definition.reference, "kind")) throw new Error("Expected a service definition.")
+  return definition
+}
+
+export function defineProvider<const T extends ProviderDefinition>(definition: T): T {
+  assertDefinition(definition)
+  if (!Object.hasOwn(definition.reference, "kind")) throw new Error("Expected a provider definition.")
+  return definition
 }

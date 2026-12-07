@@ -1,6 +1,7 @@
-import type { EventVerifier } from "./definition.js"
+import type { EventVerifier, ServiceDefinition } from "./definition.js"
 import { webhooks } from "./generated/webhooks.js"
 import { decodeStandardSigningSecret, encodeBase64, signHmacSha256, signedBytes, standardSignatureLimit, verifyStandardDelivery } from "./signatures.js"
+import { webhookPlan } from "./webhook-plan.js"
 import { webhookExceptions } from "./webhook-exceptions.js"
 import { verifyHmac } from "./webhook-hmac.js"
 import type { HmacVerifier, SignatureResult } from "./webhook-hmac.js"
@@ -12,6 +13,7 @@ export { webhookExceptions } from "./webhook-exceptions.js"
 export { webhooks }
 
 export type NativeWebhookId = keyof typeof webhooks
+export type WebhookSource = string | ServiceDefinition
 export type WebhookRequest = { readonly headers: Headers; readonly body: Uint8Array }
 export type WebhookSecrets = string | readonly string[]
 
@@ -73,17 +75,24 @@ export type WebhookVerification = VerifiedWebhook | SharedTokenWebhook | {
 const unclaimed = Object.freeze({ event: null, id: null })
 const encoder = new TextEncoder()
 
-function nativeWebhook(source: string): WebhookDefinition | undefined {
-  return Object.hasOwn(webhooks, source) ? webhooks[source as NativeWebhookId] : undefined
+function getWebhook(source: WebhookSource): WebhookDefinition | undefined {
+  if (typeof source === "string") {
+    return Object.hasOwn(webhooks, source) ? webhooks[source as NativeWebhookId] : undefined
+  }
+  try {
+    return webhookPlan(source.id, source) ?? undefined
+  } catch {
+    return undefined
+  }
 }
 
 const standardHeaders = ["webhook-id", "webhook-timestamp", "webhook-signature"]
 const headersIn = (template: string | undefined) =>
   Array.from(template?.matchAll(/\{header\.([a-z0-9_-]+)\}/giu) ?? [], match => match[1]!)
 
-export function webhookHeaders(source: string): readonly string[] {
+export function webhookHeaders(source: WebhookSource): readonly string[] {
   if (source === "webhook") return [...standardHeaders]
-  const definition = nativeWebhook(source)
+  const definition = getWebhook(source)
   if (definition === undefined) return []
   const names = definition.verify.flatMap(spec => spec.type === "standard_webhooks"
     ? standardHeaders : [spec.header, ...headersIn(spec.signed_content), ...headersIn(spec.timestamp?.value)])
@@ -96,8 +105,8 @@ export const allWebhookHeaders: readonly string[] = Object.freeze(
   [...new Set(["webhook", ...Object.keys(webhooks)].flatMap(webhookHeaders))],
 )
 
-export function setupSteps(source: string, { url }: { readonly url: string }): readonly string[] {
-  return nativeWebhook(source)?.instructions?.map(step => step.replaceAll("{events_url}", () => url)) ?? []
+export function setupSteps(source: WebhookSource, { url }: { readonly url: string }): readonly string[] {
+  return getWebhook(source)?.instructions?.map(step => step.replaceAll("{events_url}", () => url)) ?? []
 }
 
 function captureValue(field: string, data: unknown): string | null {
@@ -107,10 +116,10 @@ function captureValue(field: string, data: unknown): string | null {
 }
 
 export async function webhookHandshake(
-  source: string, request: WebhookRequest & { readonly method: string }, secrets: WebhookSecrets = [],
+  source: WebhookSource, request: WebhookRequest & { readonly method: string }, secrets: WebhookSecrets = [],
   { nowMs = Date.now() }: { readonly nowMs?: number } = {},
 ): Promise<{ readonly secret: string } | { readonly respond: HandshakeResponse & { readonly body: string } } | null> {
-  const plan = nativeWebhook(source)?.handshake
+  const plan = getWebhook(source)?.handshake
   if (plan === undefined || request.method !== "POST") return null
   const payload = parsePayload(request.body)
   if (plan.kind === "capture") {
@@ -126,12 +135,16 @@ export async function webhookHandshake(
   return verified.ok ? { respond: { ...plan.response, body: challenge } } : null
 }
 
-export function isWebhookEndpointSecret(source: string, secret: string): boolean {
-  const definition = nativeWebhook(source)
-  const prefixes = definition?.secretPrefixes
-  if (definition === undefined || prefixes === undefined || !/^[!-~]{16,512}$/u.test(secret) ||
-    !prefixes.some(prefix => secret.startsWith(prefix))) return false
-  return definition.verify.every(spec => spec.secret?.decode !== "base64" || decodeStandardSigningSecret(secret) !== null)
+function matchesSecret(definition: WebhookDefinition, secret: string): boolean {
+  const prefixes = definition.secretPrefixes
+  return prefixes !== undefined && /^[!-~]{16,512}$/u.test(secret) &&
+    prefixes.some(prefix => secret.startsWith(prefix)) &&
+    definition.verify.every(spec => spec.secret?.decode !== "base64" || decodeStandardSigningSecret(secret) !== null)
+}
+
+export function isWebhookEndpointSecret(source: WebhookSource, secret: string): boolean {
+  const definition = getWebhook(source)
+  return definition !== undefined && matchesSecret(definition, secret)
 }
 
 async function authenticateStandard(
@@ -243,13 +256,13 @@ export async function verifyStandardWebhook(
 
 /** Verify exact bytes. Only fields covered by the proof are returned as trusted metadata. */
 export async function verifyWebhook(
-  source: string,
+  source: WebhookSource,
   request: WebhookRequest,
   secrets: WebhookSecrets,
   { nowMs = Date.now() }: { readonly nowMs?: number } = {},
 ): Promise<WebhookVerification> {
   if (source === "webhook") return verifyStandardWebhook(request, secrets, { nowMs })
-  const definition = nativeWebhook(source)
+  const definition = getWebhook(source)
   if (definition === undefined) return { ok: false, reason: "unknown_source" }
   const token = definition.sharedToken
   if (token !== undefined) {
@@ -275,7 +288,7 @@ export async function verifyWebhook(
     }
   }
   const authenticated = await withSecrets(secrets, async secret =>
-    definition.secretPrefixes !== undefined && !isWebhookEndpointSecret(source, secret)
+    definition.secretPrefixes !== undefined && !matchesSecret(definition, secret)
       ? "secret"
       : authenticateNative(definition, request, secret, nowMs))
   if (typeof authenticated === "string") return { ok: false, reason: authenticated }
@@ -292,6 +305,6 @@ export async function verifyWebhook(
     event: read("event"),
     claimed: { event: read("claimedEvent"), id: read("claimedId") },
   }
-  if (!Object.hasOwn(webhookExceptions, source)) return result
+  if (typeof source !== "string" || !Object.hasOwn(webhookExceptions, source)) return result
   return webhookExceptions[source as keyof typeof webhookExceptions](result, payload, authenticated.signature, request.headers)
 }

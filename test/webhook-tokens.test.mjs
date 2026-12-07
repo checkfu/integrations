@@ -3,7 +3,7 @@ import { test } from "node:test"
 import { signedRequest } from "@checkfu/integrations/testing"
 import { verifyWebhook, webhookHeaders } from "@checkfu/integrations/webhooks"
 import { verifySharedToken } from "../dist/webhook-token.js"
-import { webhookPlan } from "../scripts/webhook-plans.mjs"
+import { webhookPlan } from "../dist/webhook-plan.js"
 
 const telegramTokenHeader = "x-telegram-bot-api-secret-token"
 const secret = "test_telegram_receiver_token"

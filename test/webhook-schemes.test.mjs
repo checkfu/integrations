@@ -28,7 +28,7 @@ test("compiled metadata classifies unsigned headers as claims", () => {
 })
 
 test("the compiler rejects unsigned timestamps and unconstrained signed headers", async () => {
-  const { webhookPlan } = await import("../scripts/webhook-plans.mjs")
+  const { webhookPlan } = await import("../dist/webhook-plan.js")
   const sample = (options) => ({
     name: "Example",
     surfaces: { webhook: { setup: "import" } },
