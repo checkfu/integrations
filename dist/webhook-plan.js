@@ -49,11 +49,12 @@ function executableVerifier(spec) {
             throw new Error("Timestamp must read one value");
         }
         const tolerance = spec.timestamp.tolerance_seconds;
-        const fixedTolerance = typeof tolerance === "number" && Number.isFinite(tolerance) && tolerance >= 0;
+        const acceptableTolerance = tolerance === "host" ||
+            (typeof tolerance === "number" && Number.isFinite(tolerance) && tolerance >= 0);
         const signed = timestamp === undefined ? hasTimestamp && proof.has("timestamp")
             : isCovered(timestamp, proof) || proof.has("timestamp");
-        if (!fixedTolerance || !signed)
-            throw new Error("Timestamp must be covered by the proof and have a fixed tolerance");
+        if (!acceptableTolerance || !signed)
+            throw new Error("Timestamp must be covered by the proof and have a freshness limit");
     }
     return executable;
 }

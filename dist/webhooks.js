@@ -57,7 +57,7 @@ function captureValue(field, data) {
     const token = data[field];
     return typeof token === "string" && /^[A-Za-z0-9_-]{20,512}$/u.test(token) ? token : null;
 }
-export async function webhookHandshake(source, request, secrets = [], { nowMs = Date.now() } = {}) {
+export async function webhookHandshake(source, request, secrets = [], options = {}) {
     const plan = getWebhook(source)?.handshake;
     if (plan === undefined || request.method !== "POST")
         return null;
@@ -73,7 +73,7 @@ export async function webhookHandshake(source, request, secrets = [], { nowMs = 
     const challenge = nonempty(payload[plan.field]);
     if (challenge === null || Object.entries(plan.values).some(([key, expected]) => renderValue(key, field => nonempty(readValue(field, request.headers, payload))) !== expected))
         return null;
-    const verified = await verifyWebhook(source, request, secrets, { nowMs });
+    const verified = await verifyWebhook(source, request, secrets, options);
     return verified.ok ? { respond: { ...plan.response, body: challenge } } : null;
 }
 function matchesSecret(definition, secret) {
@@ -93,7 +93,8 @@ async function authenticateStandard({ body, headers }, key, nowMs, tolerance) {
         signatures: headers.get("webhook-signature"),
     }, key, nowMs, tolerance);
 }
-async function authenticateNative(definition, request, secret, nowMs, receiverUrl) {
+async function authenticateNative(definition, request, secret, timing) {
+    const { nowMs } = timing;
     const id = definition.fields.id;
     if (id?.startsWith("{header.") && definition.fieldFormats?.id === "opaque_id") {
         const delivery = renderValue(id, name => nonempty(readValue(name, request.headers, null)));
@@ -116,7 +117,7 @@ async function authenticateNative(definition, request, secret, nowMs, receiverUr
         }
         const result = spec.type === "ed25519"
             ? await verifyEd25519(request.body, request.headers.get(spec.timestampHeader), request.headers.get(spec.header), secret, spec.toleranceSeconds, nowMs)
-            : await verifyHmac(spec, request, secret, nowMs, receiverUrl);
+            : await verifyHmac(spec, request, secret, timing);
         if (typeof result !== "string" || result === "timestamp")
             return result;
         if (result === "signature")
@@ -186,7 +187,7 @@ function claimedValue(definition, field, headers, payload) {
     });
 }
 /** Verify exact bytes. Only fields covered by the proof are returned as trusted metadata. */
-export async function verifyWebhook(source, request, secrets, { nowMs = Date.now(), jwt, receiverUrl } = {}) {
+export async function verifyWebhook(source, request, secrets, { nowMs = Date.now(), jwt, ...timing } = {}) {
     if (source === "webhook")
         return verifyStandardWebhook(request, secrets, { nowMs });
     const definition = getWebhook(source);
@@ -230,7 +231,7 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
     }
     const authenticated = await withSecrets(secrets, async (secret) => definition.secretPrefixes !== undefined && !matchesSecret(definition, secret)
         ? "secret"
-        : authenticateNative(definition, request, secret, nowMs, receiverUrl));
+        : authenticateNative(definition, request, secret, { ...timing, nowMs }));
     if (typeof authenticated === "string")
         return { ok: false, reason: authenticated };
     const payload = parsePayload(request.body, definition.bodyFormats?.includes("form"));

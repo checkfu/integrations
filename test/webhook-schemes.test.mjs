@@ -48,3 +48,43 @@ test("the compiler rejects unsigned timestamps and unconstrained signed headers"
     claimedId: "{header.x-unbound}",
   })
 })
+
+test("a webhook whose sender leaves freshness to the receiver requires the host policy", async () => {
+  const { defineService } = await import("@checkfu/integrations/validate")
+  const { createHmac } = await import("node:crypto")
+  const source = defineService({
+    format: 1, id: "private-source", name: "Private fixture",
+    surfaces: { webhook: { setup: "import" } },
+    reference: {
+      domain: "sender.example", categories: [], sources: {}, credentials: {},
+      surfaces: { events: {
+        verify: {
+          type: "hmac_sha256", encoding: "hex", header: "X-Signature", header_format: "{signature}",
+          signed_content: "v0:{timestamp}:{body}",
+          timestamp: { value: "{header.x-sent-at}", unit: "s", tolerance_seconds: "host" },
+        },
+        event_id: "{body.id}",
+      } },
+    },
+  })
+  const secret = "fixture-secret"
+  const timestamp = "1796641200"
+  const nowMs = Number(timestamp) * 1000
+  const body = Buffer.from('{"id":"delivery"}')
+  const headers = new Headers({
+    "x-sent-at": timestamp,
+    "x-signature": createHmac("sha256", secret).update("v0:" + timestamp + ":").update(body).digest("hex"),
+  })
+  const request = { headers, body }
+  assert.equal((await verifyWebhook(source, request, secret, { nowMs, timestampToleranceSeconds: 5 })).id, "delivery")
+  for (const timing of [
+    { nowMs }, { nowMs, timestampToleranceSeconds: -1 }, { nowMs, timestampToleranceSeconds: 1.5 },
+    { nowMs, timestampToleranceSeconds: Infinity }, { nowMs: nowMs + 6000, timestampToleranceSeconds: 5 },
+  ]) {
+    assert.deepEqual(await verifyWebhook(source, request, secret, timing), { ok: false, reason: "timestamp" })
+  }
+  headers.set("x-sent-at", String(Number(timestamp) + 1))
+  assert.deepEqual(await verifyWebhook(source, request, secret, { nowMs, timestampToleranceSeconds: 5 }), {
+    ok: false, reason: "signature",
+  })
+})

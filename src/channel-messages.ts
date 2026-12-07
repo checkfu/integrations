@@ -5,7 +5,7 @@ import { channels } from "./generated/channels.js"
 import { readJson } from "./json-response.js"
 import { bodyValue, isRecord, nonempty, readValue, renderValue } from "./webhook-values.js"
 import { verifyWebhook } from "./webhooks.js"
-import type { WebhookRequest, WebhookSecrets } from "./webhooks.js"
+import type { SignedWebhookOptions, WebhookRequest, WebhookSecrets } from "./webhooks.js"
 
 export interface ChannelAddress {
   readonly space: string
@@ -51,11 +51,11 @@ function conditionsMatch(conditions: JsonObject | undefined, render: (template: 
 
 /** Authenticate the delivery before interpreting the configured text message. */
 export async function receiveChannel(
-  source: CatalogChannelSource, request: WebhookRequest, secrets: WebhookSecrets, { nowMs = Date.now() } = {},
+  source: CatalogChannelSource, request: WebhookRequest, secrets: WebhookSecrets, options: SignedWebhookOptions = {},
 ): Promise<ChannelDelivery | null> {
   const channel = definition(source)
   if (channel === null) return null
-  const verified = await verifyWebhook(source, request, secrets, { nowMs })
+  const verified = await verifyWebhook(source, request, secrets, options)
   if (!verified.ok || verified.proof === "jwt") return null
   const event = verified.proof === "signature" ? verified.event : verified.claimed.event
   const render = (template: string) => renderValue(template, name =>

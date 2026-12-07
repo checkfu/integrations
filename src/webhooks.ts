@@ -6,7 +6,7 @@ import { webhookExceptions } from "./webhook-exceptions.js"
 import { verifyHmac } from "./webhook-hmac.js"
 import { verifyEd25519 } from "./webhook-ed25519.js"
 import type { Ed25519Verifier } from "./webhook-ed25519.js"
-import type { HmacVerifier, SignatureResult } from "./webhook-hmac.js"
+import type { HmacVerificationOptions, HmacVerifier, SignatureResult } from "./webhook-hmac.js"
 import { verifySharedToken } from "./webhook-token.js"
 import type { SharedToken } from "./webhook-token.js"
 import { verifyJwt } from "./webhook-jwt.js"
@@ -78,12 +78,14 @@ export type WebhookVerification = VerifiedWebhook | SharedTokenWebhook | JwtWebh
   readonly ok: false
   readonly reason: "unknown_source" | "malformed" | "keys" | "claims" | AuthFailure
 }
-type WebhookVerificationOptions = {
+export interface SignedWebhookOptions {
   readonly nowMs?: number
-  readonly jwt?: WebhookJwtOptions
   /** The host's exact registered HTTPS address for a scheme that signs it. */
   readonly receiverUrl?: string
+  /** The receiver's freshness limit when the definition delegates this decision. */
+  readonly timestampToleranceSeconds?: number
 }
+type WebhookVerificationOptions = SignedWebhookOptions & { readonly jwt?: WebhookJwtOptions }
 
 const unclaimed = Object.freeze({ event: null, id: null })
 const encoder = new TextEncoder()
@@ -142,7 +144,7 @@ function captureValue(field: string, data: unknown): string | null {
 
 export async function webhookHandshake(
   source: WebhookSource, request: WebhookRequest & { readonly method: string }, secrets: WebhookSecrets = [],
-  { nowMs = Date.now() }: { readonly nowMs?: number } = {},
+  options: SignedWebhookOptions = {},
 ): Promise<{ readonly secret: string } | { readonly respond: HandshakeResponse & { readonly body: string } } | null> {
   const plan = getWebhook(source)?.handshake
   if (plan === undefined || request.method !== "POST") return null
@@ -156,7 +158,7 @@ export async function webhookHandshake(
   const challenge = nonempty(payload[plan.field])
   if (challenge === null || Object.entries(plan.values).some(([key, expected]) =>
     renderValue(key, field => nonempty(readValue(field, request.headers, payload))) !== expected)) return null
-  const verified = await verifyWebhook(source, request, secrets, { nowMs })
+  const verified = await verifyWebhook(source, request, secrets, options)
   return verified.ok ? { respond: { ...plan.response, body: challenge } } : null
 }
 
@@ -189,9 +191,9 @@ async function authenticateNative(
   definition: WebhookDefinition,
   request: WebhookRequest,
   secret: string,
-  nowMs: number,
-  receiverUrl?: string,
+  timing: HmacVerificationOptions,
 ): Promise<SignatureResult> {
+  const { nowMs } = timing
   const id = definition.fields.id
   if (id?.startsWith("{header.") && definition.fieldFormats?.id === "opaque_id") {
     const delivery = renderValue(id, name => nonempty(readValue(name, request.headers, null)))
@@ -212,7 +214,7 @@ async function authenticateNative(
     const result = spec.type === "ed25519"
       ? await verifyEd25519(request.body, request.headers.get(spec.timestampHeader), request.headers.get(spec.header),
         secret, spec.toleranceSeconds, nowMs)
-      : await verifyHmac(spec, request, secret, nowMs, receiverUrl)
+      : await verifyHmac(spec, request, secret, timing)
     if (typeof result !== "string" || result === "timestamp") return result
     if (result === "signature") failure = result
   }
@@ -298,7 +300,7 @@ export async function verifyWebhook(
   source: WebhookSource,
   request: WebhookRequest,
   secrets: WebhookSecrets,
-  { nowMs = Date.now(), jwt, receiverUrl }: WebhookVerificationOptions = {},
+  { nowMs = Date.now(), jwt, ...timing }: WebhookVerificationOptions = {},
 ): Promise<WebhookVerification> {
   if (source === "webhook") return verifyStandardWebhook(request, secrets, { nowMs })
   const definition = getWebhook(source)
@@ -339,7 +341,7 @@ export async function verifyWebhook(
   const authenticated = await withSecrets(secrets, async secret =>
     definition.secretPrefixes !== undefined && !matchesSecret(definition, secret)
       ? "secret"
-      : authenticateNative(definition, request, secret, nowMs, receiverUrl))
+      : authenticateNative(definition, request, secret, { ...timing, nowMs }))
   if (typeof authenticated === "string") return { ok: false, reason: authenticated }
   const payload = parsePayload(request.body, definition.bodyFormats?.includes("form"))
   if (!isRecord(payload)) return { ok: false, reason: "malformed" }
