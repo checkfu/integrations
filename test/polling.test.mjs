@@ -56,3 +56,29 @@ test("GitHub pages keep a stable since value and preserve separate events with t
   const retry = await readPoll(source, poll, Response.json(sample), { cursor: secondPage.cursor })
   assert.deepEqual(retry, { items: [], cursor: secondPage.cursor })
 })
+
+test("GitLab project merge requests, pipelines and deployments poll in update order", async () => {
+  for (const [id, endpoint, itemId, updatedAt] of [
+    ["updated_merge_requests", "merge_requests", 1, "2017-04-29T08:46:00.000Z"],
+    ["updated_pipelines", "pipelines", 47, "2016-08-11T11:32:35.169Z"],
+    ["updated_deployments", "deployments", 41, "2016-08-11T07:38:12.414Z"],
+  ]) {
+    const nowMs = Date.parse(updatedAt) - 1
+    const options = { inputs: { project_id: "1" }, settings: { host: "gitlab.com" }, nowMs, cursor: null }
+    const initial = await readPoll("gitlab", id, Response.json([]), options)
+    const request = pollRequest("gitlab", id, { ...options, cursor: initial.cursor })
+    const url = new URL(request.url)
+    assert.equal(url.pathname, "/api/v4/projects/1/" + endpoint)
+    assert.equal(url.searchParams.get("order_by"), "updated_at")
+    assert.equal(url.searchParams.get("sort"), "asc")
+    assert.equal(url.searchParams.get("updated_after"), new Date(nowMs - 1).toISOString())
+    const page = await readPoll("gitlab", id, Response.json([{ id: itemId, updated_at: updatedAt }]), {
+      ...options, cursor: initial.cursor,
+    })
+    assert.deepEqual(page.items.map(({ id, occurredAt }) => [id, occurredAt]), [[String(itemId), updatedAt]])
+    const retry = await readPoll("gitlab", id, Response.json([{ id: itemId, updated_at: updatedAt }]), {
+      ...options, cursor: page.cursor,
+    })
+    assert.deepEqual(retry, { items: [], cursor: page.cursor })
+  }
+})

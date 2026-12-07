@@ -17,7 +17,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Vendor webhook sources | 84 | 11 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 34 | 3 | Request and response fixtures |
-| Polling triggers | 2 | 2 | Vendor response fixtures |
+| Polling triggers | 5 | 5 | Vendor response fixtures |
 | Services with an API base | 110 | 110 |  |
 | Credential checks | 108 | 108 | Request and response fixtures |
 | API actions | 104 | 104 | Request builders |
