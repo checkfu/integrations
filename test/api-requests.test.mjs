@@ -241,3 +241,26 @@ test("Magento storefront view codes start with a letter", () => {
     assert.throws(() => api.checkRequest("magento", "customer_token", { ...settings, store_code }), /Invalid/u)
   }
 })
+
+test("Podio sends the documented OAuth2 header and checks the user ID", async () => {
+  assert.equal(api.credentialHeaders("podio", "access_token", { token: "fixture" }).get("authorization"), "OAuth2 fixture")
+  assert.equal(api.actionRequest("podio", "get_organization", { org_id: 42 }).url, "https://api.podio.com/org/42")
+  assert.deepEqual(await api.readCheck("podio", Response.json({ user: { user_id: 42 }, calendar_code: "private" })), {
+    ok: true, account: "42",
+  })
+  assert.deepEqual(await api.readCheck("podio", Response.json({ user: {} })), { ok: false, account: null })
+})
+
+test("Rocket.Chat sends its token and user ID together and requires a successful profile", async () => {
+  const settings = { host: "chat.example.org" }
+  const headers = api.credentialHeaders("rocket-chat", "personal_access_token", { token: "fixture", user_id: "u_fixture" })
+  assert.equal(headers.get("x-auth-token"), "fixture")
+  assert.equal(headers.get("x-user-id"), "u_fixture")
+  assert.equal(api.checkRequest("rocket-chat", "personal_access_token", settings).url, "https://chat.example.org/api/v1/me")
+  assert.deepEqual(await api.readCheck("rocket-chat", Response.json({ success: true, _id: "u_fixture" })), {
+    ok: true, account: "u_fixture",
+  })
+  assert.deepEqual(await api.readCheck("rocket-chat", Response.json({ success: false, _id: "u_fixture" })), {
+    ok: false, account: null,
+  })
+})

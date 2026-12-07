@@ -42,6 +42,7 @@ import connector_hubspot from "./connectors/hubspot.js"
 import connector_hugging_face from "./connectors/hugging-face.js"
 import connector_hunter from "./connectors/hunter.js"
 import connector_incidentio from "./connectors/incidentio.js"
+import connector_insightly from "./connectors/insightly.js"
 import connector_intercom from "./connectors/intercom.js"
 import connector_jina_ai from "./connectors/jina-ai.js"
 import connector_jira from "./connectors/jira.js"
@@ -128,6 +129,7 @@ export const connectors = {
   "hugging-face": connector_hugging_face,
   "hunter": connector_hunter,
   "incidentio": connector_incidentio,
+  "insightly": connector_insightly,
   "intercom": connector_intercom,
   "jina-ai": connector_jina_ai,
   "jira": connector_jira,

@@ -512,6 +512,44 @@ export const api = {
             "token": "Personal access token"
         }
     },
+    "campaign-monitor": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.createsend.com/api/v3.3",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "basic": {
+                            "username": "{api_key}",
+                            "password": ""
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /lists/{list_id}.json",
+                "account": "{ListID}"
+            },
+            "actions": [
+                {
+                    "name": "get_list_stats",
+                    "request": "GET /lists/{list_id}/stats.json",
+                    "summary": "Read aggregate subscriber, unsubscribe, deletion, and bounce counts for the configured list."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "list_id",
+                "label": "Subscriber list ID",
+                "help": "The ID of the subscriber list to check and read statistics for."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Campaign Monitor account API key"
+        }
+    },
     "circleci": {
         "api": {
             "type": "openapi",
@@ -832,6 +870,42 @@ export const api = {
         },
         "credentialLabels": {
             "access_token": "Dropbox access token"
+        }
+    },
+    "eventbrite": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://www.eventbriteapi.com/v3",
+            "accepts": [
+                {
+                    "credential": "private_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /users/me/",
+                "account": "{id}"
+            },
+            "actions": [
+                {
+                    "name": "get_event",
+                    "request": "GET /events/{event_id}/",
+                    "summary": "Retrieve a single Eventbrite event by ID.",
+                    "input": {
+                        "event_id": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The Eventbrite event ID."
+                        }
+                    }
+                }
+            ]
+        },
+        "credentialLabels": {
+            "private_token": "Eventbrite private token"
         }
     },
     "facebook-lead-ads": {
@@ -1809,6 +1883,48 @@ export const api = {
         },
         "credentialLabels": {
             "api_key": "API key"
+        }
+    },
+    "insightly": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.{pod}.insightly.com/v3.1",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "basic": {
+                            "username": "{key}",
+                            "password": ""
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /Users/Me",
+                "response_fields": [
+                    "USER_ID"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_one_contact",
+                    "request": "GET /Contacts?top=1&brief=true",
+                    "summary": "Read the top-level properties of at most one visible contact."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "pod",
+                "label": "Insightly API pod",
+                "placeholder": "na1",
+                "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+                "help": "Open User Settings and find the API URL beneath the API key. For api.na1.insightly.com, enter na1."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Insightly API key"
         }
     },
     "intercom": {
@@ -3400,6 +3516,42 @@ export const api = {
             "api_token": "Pipedrive API token"
         }
     },
+    "podio": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.podio.com",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "OAuth2 {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /user/status",
+                "account": "{user.user_id}"
+            },
+            "actions": [
+                {
+                    "name": "get_organization",
+                    "request": "GET /org/{org_id}",
+                    "summary": "Read metadata about the selected organization.",
+                    "input": {
+                        "org_id": {
+                            "type": "integer",
+                            "required": true,
+                            "description": "Podio organization ID."
+                        }
+                    }
+                }
+            ]
+        },
+        "credentialLabels": {
+            "access_token": "Podio user access token"
+        }
+    },
     "polar": {
         "api": {
             "type": "openapi",
@@ -3740,6 +3892,48 @@ export const api = {
                 }
             ]
         },
+        "credentialLabels": {}
+    },
+    "rocket-chat": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{host}",
+            "accepts": [
+                {
+                    "credential": "personal_access_token",
+                    "send": {
+                        "header": "X-Auth-Token",
+                        "value": "{token}",
+                        "headers": {
+                            "X-User-Id": "{user_id}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/v1/me",
+                "expect": {
+                    "success": true
+                },
+                "account": "{_id}"
+            },
+            "actions": [
+                {
+                    "name": "get_first_joined_channel",
+                    "request": "GET /api/v1/channels.list.joined?count=1",
+                    "summary": "Read one channel the signed-in user has joined."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "host",
+                "label": "Rocket.Chat workspace host",
+                "host": {
+                    "owner_named": true
+                }
+            }
+        ],
         "credentialLabels": {}
     },
     "sanity": {

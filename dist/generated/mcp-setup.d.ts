@@ -289,6 +289,11 @@ export declare const mcp_setup: {
         readonly url: "https://mcp.incident.io/mcp";
         readonly settings: readonly [];
     };
+    readonly insightly: {
+        readonly name: "Insightly CRM";
+        readonly url: "https://mcp.insightly.com/mcp";
+        readonly settings: readonly [];
+    };
     readonly intercom: {
         readonly name: "Intercom";
         readonly url: "https://{region.mcp}/mcp";

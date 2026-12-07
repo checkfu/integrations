@@ -48,10 +48,12 @@ for (const path of paths) {
     let quoteFound = evidence.quote === undefined
     for (const url of evidence.from) {
       try {
-        const { body } = await source(url)
+        const { body, headers } = await source(url)
         if (body.trim() === "") throw new Error("empty document")
         if (!quoteFound) {
-          const page = body.replace(/<\/?(?:a|code|em|strong|span|b|i)\b[^>]*>/giu, "").replace(/<[^>]*>/gu, " ")
+          const contentType = headers.get("content-type") ?? ""
+          const page = /(?:java|ecma)script/iu.test(contentType) ? body
+            : body.replace(/<\/?(?:a|code|em|strong|span|b|i)\b[^>]*>/giu, "").replace(/<[^>]*>/gu, " ")
           quoteFound = text(page).includes(text(evidence.quote))
         }
         console.log(`OK ${definition.id}/${area} ${url}`)
