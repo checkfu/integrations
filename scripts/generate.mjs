@@ -148,23 +148,36 @@ function serviceCapabilities(id, definition) {
   return capabilities
 }
 
-function directoryEntry(id, { name, reference }, capabilities) {
+function directoryEntry(id, { name, reference }, capabilities, apiTools = false) {
   if (capabilities.length === 0) throw new Error(`No catalog capabilities for ${id}`)
   return {
     id,
     name,
     domain: reference?.domain,
     categories: reference?.categories,
+    ...(apiTools ? { apiTools: true } : {}),
     capabilities,
   }
 }
 
-function renderCatalog(providers, services) {
+function hasApiTools(apiActionDocument, id, reference) {
+  const api = reference?.surfaces?.api
+  if (api?.base_url === undefined) return false
+  if (api.type === "openapi" && api.description !== undefined) return true
+  try {
+    return apiActionDocument(id, api, reference.settings, {}) !== null
+  } catch {
+    return false
+  }
+}
+
+function renderCatalog(providers, services, apiActionDocument) {
   const entries = [
     ...providers.map(([id, definition]) =>
       directoryEntry(id, definition, [{ kind: "provider", surface: "inference", supported: (definition.reference?.speaks?.length ?? 0) > 0 }]),
     ),
-    ...services.map(([id, definition]) => directoryEntry(id, definition, serviceCapabilities(id, definition))),
+    ...services.map(([id, definition]) =>
+      directoryEntry(id, definition, serviceCapabilities(id, definition), hasApiTools(apiActionDocument, id, definition.reference))),
     { id: "webhook", name: "Signed webhook", capabilities: [{ kind: "trigger", surface: "webhook", supported: true }] },
   ].sort((left, right) => left.id.localeCompare(right.id, "en"))
   if (new Set(entries.map(entry => entry.id)).size !== entries.length) {
@@ -214,6 +227,7 @@ const [providers, services] = await Promise.all(["providers", "services"].map(re
 if (stale) {
   reportStaleSources([["providers", providers], ["services", services]], Number(days))
 } else {
+  const { apiActionDocument } = await import("../src/api-document.ts")
   if (!check) await mkdir(output, { recursive: true })
   await Promise.all([
     renderDefinitions("services", services, "ServiceDefinition"),
@@ -250,7 +264,7 @@ if (stale) {
       surfaces?.channel === undefined ? null : { name, channel: surfaces.channel },
     ),
     render(services, "services", "webhooks", "WebhookDefinition", (definition, id) => webhookPlan(id, definition)),
-    renderCatalog(providers, services),
+    renderCatalog(providers, services, apiActionDocument),
     renderIndex(services),
   ])
 }

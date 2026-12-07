@@ -2,6 +2,28 @@ import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
 import { test } from "node:test"
 import { catalog, catalogByKind } from "@checkfu/integrations/catalog"
+import { actionDocument, apiSetup } from "@checkfu/integrations/api"
+
+test("the lightweight catalog only advertises APIs with a tool source", () => {
+  for (const entry of catalog) {
+    const setup = apiSetup(entry.id)
+    let available = false
+    if (setup !== null) {
+      const settings = Object.fromEntries(setup.settings.flatMap(({ id, default: value }) =>
+        value === undefined ? [] : [[id, value]]))
+      available = setup.documentUrl !== null
+      if (!available) {
+        try {
+          available = actionDocument(entry.id, settings) !== null
+        } catch {
+          // An account-specific base can be configured manually.
+        }
+      }
+    }
+    assert.equal(entry.apiTools ?? false, available, entry.id)
+  }
+  assert.equal(catalog.find(({ id }) => id === "stripe")?.apiTools, true)
+})
 import { channels } from "@checkfu/integrations/channels"
 import { connectors } from "@checkfu/integrations/connectors"
 import { providers } from "@checkfu/integrations/providers"

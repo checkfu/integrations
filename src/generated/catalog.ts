@@ -9,6 +9,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "databases"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -109,6 +110,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "project-management"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -159,6 +161,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "crm"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -184,6 +187,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "authentication"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -240,6 +244,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "project-management"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -255,6 +260,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "code-hosting"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -280,6 +286,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "files"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -305,6 +312,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -345,6 +353,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "scheduling"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -370,6 +379,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "scheduling"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -415,6 +425,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "ci-cd"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -440,6 +451,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "authentication"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -465,6 +477,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "project-management"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -490,6 +503,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -554,6 +568,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "documentation"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -626,6 +641,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hosting"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -646,6 +662,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -671,6 +688,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "e-signature"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -761,6 +779,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "design"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -811,6 +830,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "customer-support"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -836,6 +856,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "code-hosting"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -871,6 +892,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "code-hosting"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1195,6 +1217,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "recruiting"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1243,6 +1266,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "customer-support"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1269,6 +1293,7 @@ export const catalog: readonly CatalogEntry[] = [
       "crm",
       "marketing"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1289,6 +1314,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "crm"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1314,6 +1340,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "incident-management"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1339,6 +1366,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "customer-support"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1364,6 +1392,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "issue-tracking"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1404,6 +1433,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1429,6 +1459,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "feature-flags"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1455,6 +1486,7 @@ export const catalog: readonly CatalogEntry[] = [
       "email",
       "sales"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1545,6 +1577,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "social"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1560,6 +1593,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "email"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1575,6 +1609,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "email"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1686,6 +1721,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "whiteboards"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1753,6 +1789,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "video"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1773,6 +1810,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hosting"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1798,6 +1836,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "documents"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1828,6 +1867,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "authentication"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1848,6 +1888,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "storage"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1892,6 +1933,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "email"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1912,6 +1954,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1937,6 +1980,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "incident-management"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1962,6 +2006,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1977,6 +2022,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "identity-verification"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2002,6 +2048,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "crm"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2022,6 +2069,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2102,6 +2150,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2137,6 +2186,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hosting"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2162,6 +2212,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "email"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2247,6 +2298,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "email"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2262,6 +2314,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "error-monitoring"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2327,6 +2380,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2357,6 +2411,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "project-management"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2398,6 +2453,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2423,6 +2479,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2453,6 +2510,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "databases"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2489,6 +2547,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "forms"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2514,6 +2573,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2539,6 +2599,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "project-management"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2576,6 +2637,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "project-management"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2596,6 +2658,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "communications"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2621,6 +2684,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "streaming"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2666,6 +2730,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "monitoring"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2686,6 +2751,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hosting"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2728,6 +2794,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "website-builder"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2844,6 +2911,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "social"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2881,6 +2949,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "accounting"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2916,6 +2985,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "customer-support"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2961,6 +3031,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "video-conferencing"
     ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
