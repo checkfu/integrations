@@ -517,3 +517,46 @@ test("seven advertises only the balance read with the JSON response it needs", (
   assert.deepEqual(action.responses["200"].content, { "application/json": {} })
   assert.equal(api.actionRequest("seven", "get_balance", {}).headers.get("accept"), "application/json")
 })
+
+test("Onfleet checks the credential's organization with blank-password Basic placement", async () => {
+  const check = api.checkRequest("onfleet", "organization_key")
+  assert.equal(check.url, "https://onfleet.com/api/v2/organization")
+  assert.equal(check.headers.has("authorization"), false)
+  assert.deepEqual(api.credentialSend("onfleet", "organization_key"), {
+    basic: { username: "{token}", password: "" },
+  })
+  assert.deepEqual(await api.readCheck("onfleet", Response.json({ id: "organization-id", name: "Fixture Fleet" })),
+    { ok: true, account: "organization-id" })
+  assert.deepEqual(await api.readCheck("onfleet", Response.json({ name: "Unrecognized reply" })),
+    { ok: false, account: null })
+  assert.equal(api.actionRequest("onfleet", "get_organization", {}).url, check.url)
+})
+
+test("Discourse keeps both API key headers and connects MCP on the selected forum", async () => {
+  const settings = { host: "forum.example.com" }
+  const check = api.checkRequest("discourse", "api_key", settings)
+  assert.equal(check.url, "https://forum.example.com/session/current.json")
+  assert.equal(check.headers.has("api-key"), false)
+  assert.equal(check.headers.has("api-username"), false)
+  assert.deepEqual(api.credentialSend("discourse", "api_key"), {
+    header: "Api-Key", value: "{token}", headers: { "Api-Username": "{username}" },
+  })
+  assert.deepEqual(await api.readCheck("discourse", Response.json({ current_user: { id: 23 } })),
+    { ok: true, account: "23" })
+  assert.deepEqual(await api.readCheck("discourse", Response.json({ errors: ["not logged in"] }, { status: 404 })),
+    { ok: false, account: null })
+  assert.equal(api.actionRequest("discourse", "get_post", { id: 23 }, settings).url,
+    "https://forum.example.com/posts/23.json")
+  assert.equal(mcp.mcpUrl("discourse", settings), "https://forum.example.com/mcp")
+  assert.equal(mcp.connectors.discourse.mcp.registration, "client_id_document")
+  assert.throws(() => mcp.mcpUrl("discourse", { host: "forum.example.com/redirect" }), /host/u)
+})
+
+test("Grafana builds a bounded dashboard read without advertising the upstream write operations", () => {
+  const settings = { stack_host: "fixture.grafana.net", namespace: "stacks-12345" }
+  const request = api.actionRequest("grafana", "list_one_dashboard", {}, settings)
+  assert.equal(request.url,
+    "https://fixture.grafana.net/apis/dashboard.grafana.app/v1/namespaces/stacks-12345/dashboards?limit=1")
+  assert.equal(api.apiSetup("grafana", settings).documentUrl, null)
+  assert.equal(api.actionDocument("grafana", settings), null)
+})

@@ -905,6 +905,27 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "discourse",
+    "name": "Discourse",
+    "domain": "discourse.org",
+    "categories": [
+      "social",
+      "customer-support"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "docusign",
     "name": "Docusign eSignature",
     "domain": "docusign.com",
@@ -1584,6 +1605,26 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "grafana",
+    "name": "Grafana",
+    "domain": "grafana.com",
+    "categories": [
+      "monitoring"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "gravity-forms",
     "name": "Gravity Forms",
     "domain": "gravityforms.com",
@@ -1939,6 +1980,32 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true
+      }
+    ]
+  },
+  {
+    "id": "kit",
+    "name": "Kit",
+    "domain": "kit.com",
+    "categories": [
+      "email",
+      "marketing"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": false
       }
     ]
   },
@@ -2374,6 +2441,31 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "mindee",
+    "name": "Mindee",
+    "domain": "mindee.com",
+    "categories": [
+      "documents"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "miro",
     "name": "Miro",
     "domain": "miro.com",
@@ -2595,6 +2687,22 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "onfleet",
+    "name": "Onfleet",
+    "domain": "onfleet.com",
+    "categories": [
+      "productivity"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },

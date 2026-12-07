@@ -1304,6 +1304,56 @@ export const api = {
       "bot_token": "Bot token"
     }
   },
+  "discourse": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.discourse.org/",
+      "base_url": "https://{host}",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Api-Key",
+            "value": "{token}",
+            "headers": {
+              "Api-Username": "{username}"
+            }
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /session/current.json",
+        "account": "{current_user.id}"
+      },
+      "actions": [
+        {
+          "name": "get_post",
+          "request": "GET /posts/{id}.json",
+          "summary": "Read one post visible to the configured API user.",
+          "input": {
+            "id": {
+              "type": "integer",
+              "in": "path",
+              "required": true,
+              "description": "The numeric post ID."
+            }
+          }
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "Discourse forum hostname",
+        "placeholder": "forum.example.com",
+        "help": "Enter the hostname of your forum. Your administrator can enable MCP and control which OAuth clients may connect to that forum.",
+        "host": {
+          "owner_named": true
+        }
+      }
+    ],
+    "credentialLabels": {}
+  },
   "docusign": {
     "api": {
       "type": "openapi",
@@ -2213,6 +2263,62 @@ export const api = {
       "client": "Gotify client token"
     }
   },
+  "grafana": {
+    "api": {
+      "type": "actions",
+      "url": "https://grafana.com/docs/grafana/latest/developer-resources/api-reference/http-api/dashboard/",
+      "base_url": "https://{stack_host}",
+      "accepts": [
+        {
+          "credential": "service_account_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /apis/dashboard.grafana.app/v1/namespaces/{namespace}/dashboards?limit=1",
+        "expect": {
+          "kind": "DashboardList"
+        },
+        "response_fields": [
+          "items"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_one_dashboard",
+          "request": "GET /apis/dashboard.grafana.app/v1/namespaces/{namespace}/dashboards?limit=1",
+          "summary": "List up to one dashboard visible to the service account in the configured namespace."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "stack_host",
+        "label": "Grafana Cloud stack hostname",
+        "help": "Enter the hostname of the Grafana Cloud stack where the service account was created.",
+        "placeholder": "example.grafana.net",
+        "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.grafana\\.net$",
+        "host": {
+          "suffixes": [
+            "grafana.net"
+          ]
+        }
+      },
+      {
+        "id": "namespace",
+        "label": "Grafana Cloud dashboard namespace",
+        "help": "Enter stacks- followed by the instance ID for the stack.",
+        "placeholder": "stacks-12345",
+        "pattern": "^stacks-[0-9]+$"
+      }
+    ],
+    "credentialLabels": {
+      "service_account_token": "Grafana instance service account token"
+    }
+  },
   "gravity-forms": {
     "api": {
       "type": "actions",
@@ -2880,6 +2986,35 @@ export const api = {
       }
     ],
     "credentialLabels": {}
+  },
+  "kit": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.kit.com",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "X-Kit-Api-Key",
+            "value": "{key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v4/account",
+        "account": "{account.id}"
+      },
+      "actions": [
+        {
+          "name": "list_tags",
+          "request": "GET /v4/tags?per_page=5",
+          "summary": "List up to five tags in the connected Kit account."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Kit V4 API key"
+    }
   },
   "klaviyo": {
     "api": {
@@ -3872,6 +4007,49 @@ export const api = {
     },
     "credentialLabels": {}
   },
+  "mindee": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api-v2.mindee.net",
+      "url": "https://docs.mindee.com/integrations/api-reference",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "{key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v2/search/models?page=1&per_page=1",
+        "expect": {
+          "pagination.page": 1,
+          "pagination.per_page": 1
+        },
+        "response_fields": [
+          "models"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_job_status",
+          "request": "GET /v2/jobs/{job_id}?redirect=false",
+          "summary": "Read the status of one existing inference job without following its redirect to the processed result.",
+          "input": {
+            "job_id": {
+              "type": "string",
+              "required": true,
+              "description": "UUID v4 of an existing Mindee V2 job."
+            }
+          }
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Mindee V2 API key"
+    }
+  },
   "miro": {
     "api": {
       "type": "openapi",
@@ -4307,6 +4485,38 @@ export const api = {
       ]
     },
     "credentialLabels": {}
+  },
+  "onfleet": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.onfleet.com/reference/introduction",
+      "base_url": "https://onfleet.com/api/v2",
+      "accepts": [
+        {
+          "credential": "organization_key",
+          "send": {
+            "basic": {
+              "username": "{token}",
+              "password": ""
+            }
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /organization",
+        "account": "{id}"
+      },
+      "actions": [
+        {
+          "name": "get_organization",
+          "request": "GET /organization",
+          "summary": "Read the organization associated with the supplied API key."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "organization_key": "Onfleet organization API key"
+    }
   },
   "outlook": {
     "api": {

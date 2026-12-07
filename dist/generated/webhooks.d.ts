@@ -136,6 +136,19 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In Linear, open Settings, then API, and choose New webhook.", "URL: {events_url}", "Give it a label, choose the teams and the kinds of data to send, and save.", "Open the new webhook and copy its signing secret into the box below."];
     };
+    readonly mindee: {
+        readonly name: "Mindee";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "X-Signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {};
+        readonly instructions: readonly ["In Mindee V2, open the intended model, select Webhooks, and choose Add Webhook.", "Use this callback URL: {events_url}", "Copy the endpoint's Signing Secret and its webhook ID. Use the webhook ID when submitting jobs that should deliver to this endpoint."];
+    };
     readonly notion: {
         readonly name: "Notion";
         readonly protocol: "notion-hmac";

@@ -703,6 +703,37 @@ export declare const connectors: {
             };
         };
     };
+    readonly discourse: {
+        readonly name: "Discourse";
+        readonly mcp: {
+            readonly url: "https://{host}/mcp";
+            readonly registration: "client_id_document";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Discourse MCP";
+                readonly permissions: "MCP tools operate with the signed-in Discourse user's forum permissions and the forum's enabled MCP policies.";
+                readonly discover: "https://{host}/mcp";
+                readonly registration: "client_id_document";
+                readonly client: {
+                    readonly setup: readonly ["Ask your forum administrator to enable MCP and allow your OAuth client before signing in."];
+                };
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Discourse forum hostname";
+            readonly placeholder: "forum.example.com";
+            readonly help: "Enter the hostname of your forum. Your administrator can enable MCP and control which OAuth clients may connect to that forum.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
+    };
     readonly docusign: {
         readonly name: "Docusign eSignature";
         readonly mcp: {
@@ -1219,6 +1250,44 @@ export declare const connectors: {
             };
         };
     };
+    readonly grafana: {
+        readonly name: "Grafana";
+        readonly mcp: {
+            readonly url: "https://mcp.grafana.com/mcp";
+            readonly registration: "client_id_document";
+            readonly accepts: readonly [{
+                readonly credential: "cloud_mcp_sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly cloud_mcp_sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Grafana Cloud MCP";
+                readonly permissions: "The connection acts as the Grafana Cloud user with the stack, tool areas, and access level approved during consent. Leave Read access selected and clear both Query any data source and Write access to omit raw SQL and write tools. A stack without tool-area controls grants all tool areas allowed by the selected access level.";
+                readonly discover: "https://mcp.grafana.com/mcp";
+                readonly registration: "client_id_document";
+                readonly client: {
+                    readonly setup: readonly ["Enable Grafana Cloud MCP for the stack and complete the browser consent flow with a user who has the required Grafana Assistant permissions."];
+                };
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "stack_host";
+            readonly label: "Grafana Cloud stack hostname";
+            readonly help: "Enter the hostname of the Grafana Cloud stack where the service account was created.";
+            readonly placeholder: "example.grafana.net";
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.grafana\\.net$";
+            readonly host: {
+                readonly suffixes: readonly ["grafana.net"];
+            };
+        }, {
+            readonly id: "namespace";
+            readonly label: "Grafana Cloud dashboard namespace";
+            readonly help: "Enter stacks- followed by the instance ID for the stack.";
+            readonly placeholder: "stacks-12345";
+            readonly pattern: "^stacks-[0-9]+$";
+        }];
+    };
     readonly "gravity-forms": {
         readonly name: "Gravity Forms";
         readonly mcp: {
@@ -1617,6 +1686,25 @@ export declare const connectors: {
             };
         };
     };
+    readonly kit: {
+        readonly name: "Kit";
+        readonly mcp: {
+            readonly url: "https://app.kit.com/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Kit";
+                readonly permissions: "Reads and changes account data within the signed-in Kit user's permissions. Kit documents tool execution on Creator and Pro plans.";
+                readonly discover: "https://app.kit.com/mcp";
+                readonly registration: "dynamic";
+            };
+        };
+    };
     readonly klaviyo: {
         readonly name: "Klaviyo";
         readonly mcp: {
@@ -1822,6 +1910,13 @@ export declare const connectors: {
                 readonly owner_named: true;
             };
         }];
+    };
+    readonly mindee: {
+        readonly name: "Mindee";
+        readonly mcp: {
+            readonly url: "https://docs.mindee.com/~gitbook/mcp";
+        };
+        readonly credentials: {};
     };
     readonly miro: {
         readonly name: "Miro";

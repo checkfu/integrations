@@ -275,6 +275,23 @@ export declare const mcp_setup: {
             readonly format: "bearer";
         }];
     };
+    readonly discourse: {
+        readonly name: "Discourse";
+        readonly url: "https://{host}/mcp";
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Discourse forum hostname";
+            readonly placeholder: "forum.example.com";
+            readonly help: "Enter the hostname of your forum. Your administrator can enable MCP and control which OAuth clients may connect to that forum.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Discourse MCP";
+        }];
+    };
     readonly docusign: {
         readonly name: "Docusign eSignature";
         readonly url: "https://{environment.mcp}/mcp";
@@ -508,6 +525,15 @@ export declare const mcp_setup: {
             readonly label: "Sign in with your Google Cloud OAuth client";
         }];
     };
+    readonly grafana: {
+        readonly name: "Grafana";
+        readonly url: "https://mcp.grafana.com/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Grafana Cloud MCP";
+        }];
+    };
     readonly "gravity-forms": {
         readonly name: "Gravity Forms";
         readonly url: "https://{host}/wp-json/mcp/gravityforms";
@@ -679,6 +705,15 @@ export declare const mcp_setup: {
             readonly label: "Sign in with Jotform";
         }];
     };
+    readonly kit: {
+        readonly name: "Kit";
+        readonly url: "https://app.kit.com/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Kit";
+        }];
+    };
     readonly klaviyo: {
         readonly name: "Klaviyo";
         readonly url: "https://mcp.klaviyo.com/mcp";
@@ -761,6 +796,12 @@ export declare const mcp_setup: {
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
+    };
+    readonly mindee: {
+        readonly name: "Mindee";
+        readonly url: "https://docs.mindee.com/~gitbook/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [];
     };
     readonly miro: {
         readonly name: "Miro";

@@ -187,6 +187,25 @@ export const webhooks = {
       "Open the new webhook and copy its signing secret into the box below."
     ]
   },
+  "mindee": {
+    "name": "Mindee",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "hex",
+        "header": "X-Signature",
+        "header_format": "{signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {},
+    "instructions": [
+      "In Mindee V2, open the intended model, select Webhooks, and choose Add Webhook.",
+      "Use this callback URL: {events_url}",
+      "Copy the endpoint's Signing Secret and its webhook ID. Use the webhook ID when submitting jobs that should deliver to this endpoint."
+    ]
+  },
   "notion": {
     "name": "Notion",
     "protocol": "notion-hmac",
