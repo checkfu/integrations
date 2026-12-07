@@ -4,6 +4,7 @@ import type { HmacVerifier } from "./webhook-hmac.js"
 import type { SharedToken } from "./webhook-token.js"
 import { isMapping } from "./validation.ts"
 import { ed25519Plan } from "./webhook-ed25519.ts"
+import { jwtPlan } from "./webhook-jwt.ts"
 
 type ExecutableVerifier = WebhookDefinition["verify"][number]
 type WebhookFields = { -readonly [K in keyof WebhookDefinition["fields"]]: WebhookDefinition["fields"][K] }
@@ -130,11 +131,16 @@ export function webhookPlan(
       handshake, setup, type_from_key,
     } = events
     const sharedToken = primary.type === "token" ? sharedTokenPlan(primary) : undefined
-    if (sharedToken !== undefined && (more_verify.length > 0 || handshake !== undefined ||
+    const jwt = primary.type === "jwt" ? jwtPlan(primary) : undefined
+    const tokenProof = sharedToken !== undefined || jwt !== undefined
+    if (tokenProof && (more_verify.length > 0 || handshake !== undefined ||
       (body_formats ?? []).some(format => format !== "json"))) {
-      throw new Error("Shared tokens require one JSON delivery proof with no challenge")
+      throw new Error("Tokens require one JSON delivery proof with no challenge")
     }
-    const verify = sharedToken === undefined ? [primary, ...more_verify].map(executableVerifier) : []
+    if (jwt !== undefined && (adapter.secretPrefixes !== undefined || type_from_key !== undefined)) {
+      throw new Error("JWT uses a key set and explicit event fields")
+    }
+    const verify = tokenProof ? [] : [primary, ...more_verify].map(executableVerifier)
     const fields: WebhookFields = {}
     const coverage = verify.map(signedInputs)
     for (const [field, value] of [["event", event_type], ["id", event_id], ["account", event_account]] as const) {
@@ -143,11 +149,12 @@ export function webhookPlan(
       if (tokens.length === 0 || tokens.some(token => !/^(body|header)\.[a-z0-9_.-]+$/u.test(token))) {
         throw new Error(`Invalid ${field} extraction template`)
       }
-      if (sharedToken !== undefined && tokens.some(token =>
-        token === `header.${sharedToken.header?.toLowerCase()}` || token === `body.${sharedToken.bodyField}`)) {
+      const tokenHeader = jwt?.header ?? sharedToken?.header
+      if (tokenProof && tokens.some(token =>
+        token === `header.${tokenHeader?.toLowerCase()}` || token === `body.${sharedToken?.bodyField}`)) {
         throw new Error("Webhook metadata must exclude the token")
       }
-      if (sharedToken === undefined && coverage.every(proof => tokens.every(token => isCovered(token, proof)))) {
+      if (!tokenProof && coverage.every(proof => tokens.every(token => isCovered(token, proof)))) {
         fields[field] = value
       } else {
         if (field === "event") fields.claimedEvent = value
@@ -186,6 +193,7 @@ export function webhookPlan(
       ...(challenge === undefined ? {} : { handshake: challenge }),
       ...(setup === undefined ? {} : { instructions: setup }),
       ...(sharedToken === undefined ? {} : { sharedToken }),
+      ...(jwt === undefined ? {} : { jwt }),
       ...(claimedEventKeys === undefined ? {} : { claimedEventKeys }),
     }
   } catch (error) {
