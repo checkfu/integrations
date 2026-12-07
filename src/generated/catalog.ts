@@ -3,6 +3,27 @@ import type { CatalogEntry } from "../catalog.js"
 
 export const catalog: readonly CatalogEntry[] = [
   {
+    "id": "ably",
+    "name": "Ably",
+    "domain": "ably.com",
+    "categories": [
+      "infrastructure",
+      "communications"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "cli",
+        "supported": false
+      }
+    ]
+  },
+  {
     "id": "action-network",
     "name": "Action Network",
     "domain": "actionnetwork.org",
@@ -58,6 +79,51 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "adobe-acrobat-sign",
+    "name": "Adobe Acrobat Sign",
+    "domain": "adobesign.com",
+    "categories": [
+      "e-signature"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "adp-workforce-now",
+    "name": "ADP Workforce Now",
+    "domain": "adp.com",
+    "categories": [
+      "hr"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      }
+    ]
+  },
+  {
+    "id": "adyen",
+    "name": "Adyen",
+    "domain": "adyen.com",
+    "categories": [
+      "payments"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "affinity",
     "name": "Affinity",
     "domain": "affinity.co",
@@ -73,6 +139,21 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "aftership",
+    "name": "AfterShip",
+    "domain": "aftership.com",
+    "categories": [
+      "commerce"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
         "supported": true
       }
     ]

@@ -1,4 +1,26 @@
 export declare const api: {
+    readonly ably: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://control.ably.net/v1";
+            readonly url: "https://ably.com/docs/platform/account/control-api";
+            readonly accepts: readonly [{
+                readonly credential: "control_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /me";
+                readonly account: "{account.id}";
+                readonly response_fields: readonly ["account.id", "token.id"];
+            };
+        };
+        readonly credentialLabels: {
+            readonly control_token: "Ably Control API access token";
+        };
+    };
     readonly "action-network": {
         readonly api: {
             readonly type: "actions";
@@ -117,6 +139,73 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly "adobe-acrobat-sign": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://secure.adobesign.com/public/docs/restapi/v6";
+            readonly base_url: "https://api.adobesign.com/api/rest/v6";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly actions: readonly [{
+                readonly name: "read_access_points";
+                readonly request: "GET /baseUris";
+                readonly summary: "Read the production API and web access point URLs for the OAuth token's Acrobat Sign shard.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly access_token: "Adobe Acrobat Sign OAuth access token";
+        };
+    };
+    readonly "adp-workforce-now": {
+        readonly api: {
+            readonly type: "discovery";
+            readonly url: "https://developers.adp.com/guides/api-guides";
+        };
+        readonly credentialLabels: {};
+    };
+    readonly adyen: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://management-test.adyen.com/v3";
+            readonly url: "https://docs.adyen.com/api-explorer/Management/3/get/merchants/(merchantId)";
+            readonly accepts: readonly [{
+                readonly credential: "test_account_reader";
+                readonly send: {
+                    readonly header: "X-API-Key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /merchants/{merchant_id}";
+                readonly account: "{id}";
+                readonly response_fields: readonly ["id", "status"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_test_merchant";
+                readonly request: "GET /merchants/{merchant_id}";
+                readonly summary: "Read the selected test merchant's status and configuration, including its associated legal entity name, merchant city, and settlement currency when available.";
+                readonly response_media_type: "application/json";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "merchant_id";
+            readonly label: "Adyen test merchant ID";
+            readonly placeholder: "TestMerchant";
+            readonly pattern: "^[A-Za-z0-9_-]{1,80}$";
+            readonly help: "Enter the account code from the Adyen test Customer Area. This setting accepts ASCII letters, digits, hyphens, and underscores.";
+        }];
+        readonly credentialLabels: {
+            readonly test_account_reader: "Adyen test Management API key";
+        };
+    };
     readonly affinity: {
         readonly api: {
             readonly type: "actions";
@@ -155,6 +244,45 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly api_key: "Affinity API key";
+        };
+    };
+    readonly aftership: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.aftership.com/tracking/2026-07";
+            readonly url: "https://www.aftership.com/docs/tracking/ukw8ouy82dp1k-get-couriers";
+            readonly headers: {
+                readonly "Content-Type": "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "tracking_key";
+                readonly send: {
+                    readonly header: "as-api-key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /couriers?active=true&slug={courier}";
+                readonly expect: {
+                    readonly "meta.code": 200;
+                };
+                readonly response_fields: readonly ["data.total", "data.couriers"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_active_courier";
+                readonly request: "GET /couriers?active=true&slug={courier}";
+                readonly summary: "Look up one activated courier. The result contains carrier metadata, including supported languages and configuration field names when available. A successful lookup may return no matching courier.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "courier";
+            readonly label: "One AfterShip courier code";
+            readonly placeholder: "ups-api";
+            readonly pattern: "^[a-z0-9-]{1,64}$";
+            readonly help: "Choose one carrier identifier. Comma-separated lists are excluded.";
+        }];
+        readonly credentialLabels: {
+            readonly tracking_key: "AfterShip Tracking API key";
         };
     };
     readonly agentmail: {
