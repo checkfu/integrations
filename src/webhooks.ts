@@ -90,15 +90,21 @@ const standardHeaders = ["webhook-id", "webhook-timestamp", "webhook-signature"]
 const headersIn = (template: string | undefined) =>
   Array.from(template?.matchAll(/\{header\.([a-z0-9_-]+)\}/giu) ?? [], match => match[1]!)
 
-export function webhookHeaders(source: WebhookSource): readonly string[] {
-  if (source === "webhook") return [...standardHeaders]
-  const definition = getWebhook(source)
-  if (definition === undefined) return []
+function verificationHeaders(definition: WebhookDefinition): string[] {
   const names = definition.verify.flatMap(spec => spec.type === "standard_webhooks"
     ? standardHeaders : [spec.header, ...headersIn(spec.signed_content), ...headersIn(spec.timestamp?.value)])
   const tokenHeader = definition.sharedToken?.header
   if (tokenHeader !== undefined) names.push(tokenHeader)
-  return [...new Set([...names, ...Object.values(definition.fields).flatMap(headersIn)].map(name => name.toLowerCase()))]
+  return names
+}
+
+export function webhookHeaders(source: WebhookSource): readonly string[] {
+  if (source === "webhook") return [...standardHeaders]
+  const definition = getWebhook(source)
+  if (definition === undefined) return []
+  return [...new Set([
+    ...verificationHeaders(definition), ...Object.values(definition.fields).flatMap(headersIn),
+  ].map(name => name.toLowerCase()))]
 }
 
 export const allWebhookHeaders: readonly string[] = Object.freeze(
@@ -307,4 +313,47 @@ export async function verifyWebhook(
   }
   if (typeof source !== "string" || !Object.hasOwn(webhookExceptions, source)) return result
   return webhookExceptions[source as keyof typeof webhookExceptions](result, payload, authenticated.signature, request.headers)
+}
+
+
+type WebhookScheme = WebhookDefinition["verify"][number]["type"] | "shared_token"
+
+export type WebhookExplanationStep =
+  | { readonly kind: "scheme"; readonly schemes: readonly WebhookScheme[] }
+  | {
+      readonly kind: "inputs"
+      readonly bodyBytes: number
+      readonly headers: readonly { readonly name: string; readonly present: boolean }[]
+    }
+  | { readonly kind: "result"; readonly ok: true; readonly proof: "signature" | "shared_token" }
+  | { readonly kind: "result"; readonly ok: false; readonly reason: "unknown_source" | "malformed" | AuthFailure }
+
+/** Describe what verification considers without returning the contents of any request field. */
+export async function explain(
+  source: WebhookSource,
+  request: WebhookRequest,
+  secrets: WebhookSecrets,
+  options: { readonly nowMs?: number } = {},
+): Promise<readonly WebhookExplanationStep[]> {
+  const definition = getWebhook(source)
+  if (definition === undefined && source !== "webhook") {
+    return [{ kind: "result", ok: false, reason: "unknown_source" }]
+  }
+
+  const schemes: readonly WebhookScheme[] = definition === undefined ? ["standard_webhooks"]
+    : definition.sharedToken === undefined ? [...new Set(definition.verify.map(spec => spec.type))]
+    : ["shared_token"]
+  const names = definition === undefined ? standardHeaders : verificationHeaders(definition)
+  const keyFragments = (typeof secrets === "string" ? [secrets] : secrets)
+    .filter(secret => secret.length > 0).map(secret => secret.toLowerCase())
+  const headers = [...new Set(names.map(name => name.toLowerCase()))]
+    .filter(name => keyFragments.every(fragment => !name.includes(fragment)))
+    .map(name => ({ name, present: request.headers.has(name) }))
+  const verified = await verifyWebhook(source, request, secrets, options)
+  return [
+    { kind: "scheme", schemes },
+    { kind: "inputs", bodyBytes: request.body.byteLength, headers },
+    verified.ok ? { kind: "result", ok: true, proof: verified.proof }
+      : { kind: "result", ok: false, reason: verified.reason },
+  ]
 }

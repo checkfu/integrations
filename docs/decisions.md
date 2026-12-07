@@ -100,3 +100,10 @@ to receive a field path and message. TypeScript callers can use `defineService`
 or `defineProvider` to validate a definition and retain its literal type.
 Catalog generation and private webhook verification compile the same webhook
 rules, so both classify metadata according to what the signature covers.
+
+## Webhook verification diagnostics
+
+Use the same verifier for receipt and diagnostics so the reported failure
+matches delivery behavior. Describe the configured schemes, proof header
+presence and byte length. Raw body prefixes can contain credentials or
+customer data, so diagnostics leave them out.

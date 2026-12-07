@@ -154,6 +154,11 @@ if (result.ok && result.event === "issues.opened") {
 
 For GitHub, trusted event names are inferred from issue and pull-request payloads. Other event names come from the claimed header. Use the trusted fields to route and deduplicate deliveries. For Standard Webhooks, `verifyStandardWebhook` returns the signed ID. Use `generateWebhookSecret` to provision a key and `signStandardWebhook` to sign a delivery with the current and previous keys. In fixtures, `signedRequest` from `@checkfu/integrations/testing` builds the raw bytes and headers for a supported webhook. The [Discord channel](catalog/services/discord.yaml) uses signed interactions, and its reply builder returns a request with manual redirect handling. The host sends the reply.
 
+Use `explain` to diagnose a captured webhook request. It reports the configured
+schemes, the body length, which proof headers are present, and the verification
+result. It leaves out payload bytes, header values, claimed fields, and secret
+material.
+
 Use `@checkfu/integrations/channel-messages` to receive Slack and Telegram text messages and prepare replies. Slack normalizes direct messages and app mentions and reports the workspace from the signed event. Telegram proves possession of a receiver token, so scope its messages to the host's established receiver binding. `channelReplyRequest` returns the request and the credential ID the host needs to attach. [Slack Events API](https://docs.slack.dev/apis/events-api/) · [Telegram Bot API](https://core.telegram.org/bots/api)
 
 Hosts own credential storage, replay protection, permissions, routing, and deployment. Each catalog surface describes what this library can provide to a host. [Standard Webhooks](https://www.standardwebhooks.com/) · [Discord interactions](https://docs.discord.com/developers/interactions/receiving-and-responding)

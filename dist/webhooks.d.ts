@@ -101,3 +101,27 @@ export declare function verifyStandardWebhook(request: WebhookRequest, secrets: 
 export declare function verifyWebhook(source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, { nowMs }?: {
     readonly nowMs?: number;
 }): Promise<WebhookVerification>;
+type WebhookScheme = WebhookDefinition["verify"][number]["type"] | "shared_token";
+export type WebhookExplanationStep = {
+    readonly kind: "scheme";
+    readonly schemes: readonly WebhookScheme[];
+} | {
+    readonly kind: "inputs";
+    readonly bodyBytes: number;
+    readonly headers: readonly {
+        readonly name: string;
+        readonly present: boolean;
+    }[];
+} | {
+    readonly kind: "result";
+    readonly ok: true;
+    readonly proof: "signature" | "shared_token";
+} | {
+    readonly kind: "result";
+    readonly ok: false;
+    readonly reason: "unknown_source" | "malformed" | AuthFailure;
+};
+/** Describe what verification considers without returning the contents of any request field. */
+export declare function explain(source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, options?: {
+    readonly nowMs?: number;
+}): Promise<readonly WebhookExplanationStep[]>;

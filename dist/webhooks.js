@@ -22,18 +22,23 @@ function getWebhook(source) {
 }
 const standardHeaders = ["webhook-id", "webhook-timestamp", "webhook-signature"];
 const headersIn = (template) => Array.from(template?.matchAll(/\{header\.([a-z0-9_-]+)\}/giu) ?? [], match => match[1]);
+function verificationHeaders(definition) {
+    const names = definition.verify.flatMap(spec => spec.type === "standard_webhooks"
+        ? standardHeaders : [spec.header, ...headersIn(spec.signed_content), ...headersIn(spec.timestamp?.value)]);
+    const tokenHeader = definition.sharedToken?.header;
+    if (tokenHeader !== undefined)
+        names.push(tokenHeader);
+    return names;
+}
 export function webhookHeaders(source) {
     if (source === "webhook")
         return [...standardHeaders];
     const definition = getWebhook(source);
     if (definition === undefined)
         return [];
-    const names = definition.verify.flatMap(spec => spec.type === "standard_webhooks"
-        ? standardHeaders : [spec.header, ...headersIn(spec.signed_content), ...headersIn(spec.timestamp?.value)]);
-    const tokenHeader = definition.sharedToken?.header;
-    if (tokenHeader !== undefined)
-        names.push(tokenHeader);
-    return [...new Set([...names, ...Object.values(definition.fields).flatMap(headersIn)].map(name => name.toLowerCase()))];
+    return [...new Set([
+            ...verificationHeaders(definition), ...Object.values(definition.fields).flatMap(headersIn),
+        ].map(name => name.toLowerCase()))];
 }
 export const allWebhookHeaders = Object.freeze([...new Set(["webhook", ...Object.keys(webhooks)].flatMap(webhookHeaders))]);
 export function setupSteps(source, { url }) {
@@ -217,4 +222,27 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
     if (typeof source !== "string" || !Object.hasOwn(webhookExceptions, source))
         return result;
     return webhookExceptions[source](result, payload, authenticated.signature, request.headers);
+}
+/** Describe what verification considers without returning the contents of any request field. */
+export async function explain(source, request, secrets, options = {}) {
+    const definition = getWebhook(source);
+    if (definition === undefined && source !== "webhook") {
+        return [{ kind: "result", ok: false, reason: "unknown_source" }];
+    }
+    const schemes = definition === undefined ? ["standard_webhooks"]
+        : definition.sharedToken === undefined ? [...new Set(definition.verify.map(spec => spec.type))]
+            : ["shared_token"];
+    const names = definition === undefined ? standardHeaders : verificationHeaders(definition);
+    const keyFragments = (typeof secrets === "string" ? [secrets] : secrets)
+        .filter(secret => secret.length > 0).map(secret => secret.toLowerCase());
+    const headers = [...new Set(names.map(name => name.toLowerCase()))]
+        .filter(name => keyFragments.every(fragment => !name.includes(fragment)))
+        .map(name => ({ name, present: request.headers.has(name) }));
+    const verified = await verifyWebhook(source, request, secrets, options);
+    return [
+        { kind: "scheme", schemes },
+        { kind: "inputs", bodyBytes: request.body.byteLength, headers },
+        verified.ok ? { kind: "result", ok: true, proof: verified.proof }
+            : { kind: "result", ok: false, reason: verified.reason },
+    ];
 }
