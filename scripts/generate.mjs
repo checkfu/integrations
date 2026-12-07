@@ -229,6 +229,7 @@ if (stale) {
 } else {
   const { apiActionDocument } = await import("../src/api-document.ts")
   const { configuredMcpSetup } = await import("../src/mcp-setup-plan.ts")
+  const { configuredSubscription } = await import("../src/subscription-plan.ts")
   const { settingNames } = await import("../src/templates.ts")
   if (!check) await mkdir(output, { recursive: true })
   await Promise.all([
@@ -248,15 +249,10 @@ if (stale) {
       const names = settingNames(api?.base_url ?? "")
       return { polls, settings: (reference.settings ?? []).filter(({ id }) => names.has(id)) }
     }),
-    render(services, "services", "subscriptions", "SubscriptionDefinition", ({ reference }) => {
-      const { api, events } = reference.surfaces
-      if (api?.base_url === undefined || events?.subscribe?.request === undefined ||
-        events.subscribe.response_example === undefined) return null
-      const { response_example, ...subscribe } = events.subscribe
-      const types = events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })) ??
-        events.type_from_key?.keys.map(type => ({ type }))
-      const send = api.accepts?.find(option => option.credential === subscribe.credential)?.send
-      return { base: api.base_url, settings: reference.settings, types, subscribe, send }
+    render(services, "services", "subscriptions", "SubscriptionDefinition", definition => {
+      const subscribe = definition.reference.surfaces.events?.subscribe
+      return subscribe?.request !== undefined && subscribe.response_example !== undefined
+        ? configuredSubscription(definition) : null
     }),
     render(services, "services", "api", "ApiDefinition", ({ reference }) =>
       reference.surfaces.api === undefined ? null : {

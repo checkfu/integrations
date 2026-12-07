@@ -16,7 +16,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Indexed MCP servers | 1496 | 1476 | Credential-free probes |
 | Vendor webhook sources | 97 | 21 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
-| Webhook subscriptions | 38 | 7 | Request and response fixtures |
+| Webhook subscriptions | 39 | 8 | Request and response fixtures |
 | Polling recipes | 10 | 10 | Vendor response fixtures |
 | Polling services | 2 | 2 | Distinct services with a recipe |
 | Services with an API base | 187 | 187 |  |

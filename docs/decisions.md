@@ -142,3 +142,13 @@ Its official sources cover regional APIs, a hosted MCP server, and Svix delivery
 The current Checkfu OpenAPI form uses the catalog's US default. Select
 `https://api.agentmail.eu/v0` as the OpenAPI base when configuring an action
 with an EU credential. The selected credential remains scoped to its region.
+
+## 2026-12-07 · Copper subscription request evidence
+
+Subscriptions can select API headers whose values are static or come from
+declared non-secret settings. Copper selects its application and key owner
+headers. The host still attaches the API key through the credential descriptor.
+The first qualified pair is `lead.update`. Copper's request body and curl
+examples disagree on whether to return computed custom fields. The curl request
+and response example both use `false`, which the catalog follows. The delivery
+fixture uses a shared token and still needs native evidence support.

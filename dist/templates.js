@@ -3,6 +3,7 @@ const settingPlaceholder = /\{(?:settings\.)?([a-z][a-z0-9_]*)(?:\.([a-z][a-z0-9
 const valuePlaceholder = /\{([A-Za-z][A-Za-z0-9_]*)\}/gu;
 const dnsName = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)*[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?$/iu;
 export const settingNames = (template) => new Set(Array.from(template.matchAll(settingPlaceholder), ([, id]) => id));
+export const valueNames = (template) => new Set(Array.from(template.matchAll(valuePlaceholder), ([, name]) => name).filter(name => name !== undefined));
 export function fillCredential(template, values) {
     return template.replace(valuePlaceholder, (_, name) => {
         const value = Object.hasOwn(values, name) ? values[name] : undefined;
@@ -22,6 +23,19 @@ export function checkedSetting(field, value, maxLength = Infinity) {
         throw new Error(`Invalid choice for setting: ${id}`);
     }
     return value;
+}
+export function headersForSettings(templates, fields = [], settings = {}, headers = new Headers()) {
+    for (const [name, template] of Object.entries(templates ?? {})) {
+        const referenced = settingNames(template);
+        const values = { ...settings };
+        for (const field of fields) {
+            if (referenced.has(field.id)) {
+                values[field.id] = checkedSetting(field, Object.hasOwn(settings, field.id) ? settings[field.id] : field.default);
+            }
+        }
+        headers.set(name, fillCredential(template, values));
+    }
+    return headers;
 }
 function fillSetting(field, input, member, hostname) {
     const { id } = field;

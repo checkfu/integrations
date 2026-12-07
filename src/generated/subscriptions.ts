@@ -41,6 +41,54 @@ export const subscriptions = {
       "value": "Bearer {token}"
     }
   },
+  "copper": {
+    "base": "https://api.copper.com/developer_api/v1",
+    "settings": [
+      {
+        "id": "user_email",
+        "label": "Copper API key owner's email",
+        "placeholder": "owner@example.com",
+        "pattern": "^[^@\\s]+@[^@\\s]+$",
+        "help": "Use the email address of the Copper administrator who generated the API key."
+      }
+    ],
+    "types": [
+      {
+        "type": "lead.update"
+      }
+    ],
+    "subscribe": {
+      "credential": "api_key",
+      "request": "POST /webhooks",
+      "body": {
+        "target": "{events_url}",
+        "type": "lead",
+        "event": "update",
+        "secret": {
+          "secret": "{secret}"
+        },
+        "custom_field_computed_values": false
+      },
+      "secret": {
+        "generate": true
+      },
+      "expect": {
+        "type": "lead",
+        "event": "update"
+      },
+      "id": "{id}",
+      "unsubscribe": "DELETE /webhooks/{subscription_id}"
+    },
+    "send": {
+      "header": "X-PW-AccessToken",
+      "value": "{token}"
+    },
+    "headers": {
+      "content-type": "application/json",
+      "x-pw-application": "developer_api",
+      "x-pw-useremail": "{user_email}"
+    }
+  },
   "github": {
     "base": "https://api.github.com",
     "types": [

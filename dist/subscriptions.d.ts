@@ -9,6 +9,7 @@ export interface SubscriptionDefinition {
     }[];
     readonly subscribe: WebhookSubscription;
     readonly send?: CredentialSend;
+    readonly headers?: Readonly<Record<string, string>>;
 }
 export interface SubscriptionInput {
     readonly url: string;
