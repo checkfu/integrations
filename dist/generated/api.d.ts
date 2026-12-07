@@ -708,6 +708,79 @@ export declare const api: {
             readonly token: "Personal API token";
         };
     };
+    readonly clockify: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{region.api}/api/v1";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-Api-Key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /user?include-memberships=false";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_active_projects";
+                readonly request: "GET /workspaces/{workspace_id}/projects?archived=false&page=1&page-size=5";
+                readonly summary: "Read up to five active projects visible to the API key in the workspace.";
+                readonly input: {
+                    readonly workspace_id: {
+                        readonly type: "string";
+                        readonly description: "The Clockify workspace ID.";
+                        readonly required: true;
+                        readonly in: "path";
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Clockify API data region";
+            readonly help: "Select the data region of the workspace for REST API requests.";
+            readonly default: "global";
+            readonly choices: readonly [{
+                readonly value: "global";
+                readonly label: "Global";
+                readonly hosts: {
+                    readonly api: "api.clockify.me";
+                };
+            }, {
+                readonly value: "eu";
+                readonly label: "EU (Germany)";
+                readonly hosts: {
+                    readonly api: "euc1.clockify.me";
+                };
+            }, {
+                readonly value: "us";
+                readonly label: "USA";
+                readonly hosts: {
+                    readonly api: "use2.clockify.me";
+                };
+            }, {
+                readonly value: "uk";
+                readonly label: "UK";
+                readonly hosts: {
+                    readonly api: "euw2.clockify.me";
+                };
+            }, {
+                readonly value: "au";
+                readonly label: "Australia";
+                readonly hosts: {
+                    readonly api: "apse2.clockify.me";
+                };
+            }];
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Clockify API key";
+        };
+    };
     readonly cloudflare: {
         readonly api: {
             readonly type: "actions";
@@ -818,6 +891,63 @@ export declare const api: {
             readonly workspace_token: "Databricks workspace user access token";
         };
     };
+    readonly deepl: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.deepl.com/api-reference/usage-and-quota/check-usage-and-limits";
+            readonly base_url: "https://{endpoint.api}";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "DeepL-Auth-Key {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v2/usage";
+                readonly response_fields: readonly ["character_count", "character_limit"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_usage";
+                readonly request: "GET /v2/usage";
+                readonly summary: "Read character usage and subscription limits.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "endpoint";
+            readonly label: "DeepL API endpoint";
+            readonly help: "Use the standard endpoint for ordinary keys and the Free endpoint for keys ending in :fx. Regional endpoints require a participating plan and setup with DeepL.";
+            readonly default: "pro";
+            readonly choices: readonly [{
+                readonly value: "pro";
+                readonly label: "Standard API endpoint";
+                readonly hosts: {
+                    readonly api: "api.deepl.com";
+                };
+            }, {
+                readonly value: "free";
+                readonly label: "Free API endpoint (:fx keys)";
+                readonly hosts: {
+                    readonly api: "api-free.deepl.com";
+                };
+            }, {
+                readonly value: "united_states";
+                readonly label: "United States region";
+                readonly hosts: {
+                    readonly api: "api-us.deepl.com";
+                };
+            }, {
+                readonly value: "japan";
+                readonly label: "Japan region";
+                readonly hosts: {
+                    readonly api: "api-jp.deepl.com";
+                };
+            }];
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "DeepL API key";
+        };
+    };
     readonly digitalocean: {
         readonly api: {
             readonly type: "openapi";
@@ -923,6 +1053,32 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly access_token: "Dropbox access token";
+        };
+    };
+    readonly dropcontact: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developer.dropcontact.com/en/reference/";
+            readonly base_url: "https://api.dropcontact.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-Access-Token";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/account/credits";
+                readonly response_fields: readonly ["credits"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_credits";
+                readonly request: "GET /v1/account/credits";
+                readonly summary: "Read the remaining Dropcontact credits without consuming any.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Dropcontact API key";
         };
     };
     readonly elasticsearch: {
@@ -1639,6 +1795,54 @@ export declare const api: {
             }];
         };
         readonly credentialLabels: {};
+    };
+    readonly grist: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}/api";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly refused: readonly [{
+                readonly status: 200;
+                readonly where: {
+                    readonly anonymous: true;
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /profile/user";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "read_one_record";
+                readonly request: "GET /docs/{document_id}/tables/{table_id}/records?limit=1";
+                readonly summary: "Read at most one accessible record from the configured table.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Hosted Grist site hostname";
+            readonly default: "docs.getgrist.com";
+            readonly help: "Use docs.getgrist.com for your personal site or the hosted hostname shown for your Grist team site.";
+            readonly host: {
+                readonly suffixes: readonly ["getgrist.com", "getgrist.eu"];
+            };
+        }, {
+            readonly id: "document_id";
+            readonly label: "Grist document ID";
+            readonly help: "Enter the ID of the document on the configured site.";
+        }, {
+            readonly id: "table_id";
+            readonly label: "Grist table ID";
+            readonly help: "Enter the table ID shown in Raw Data.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Grist API key";
+        };
     };
     readonly harvest: {
         readonly api: {
@@ -3746,6 +3950,34 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly database_key: "Qdrant Cloud database read-only key";
+        };
+    };
+    readonly raindrop: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.raindrop.io";
+            readonly accepts: readonly [{
+                readonly credential: "test_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /rest/v1/user";
+                readonly expect: {
+                    readonly result: true;
+                };
+                readonly account: "{user._id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_recent_bookmarks";
+                readonly request: "GET /rest/v1/raindrops/0?page=0&perpage=5&sort=-created";
+                readonly summary: "List the five newest bookmarks across the connected library, excluding Trash.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly test_token: "Raindrop.io test token";
         };
     };
     readonly razorpay: {

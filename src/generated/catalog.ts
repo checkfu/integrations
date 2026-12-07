@@ -615,6 +615,26 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "clockify",
+    "name": "Clockify",
+    "domain": "clockify.me",
+    "categories": [
+      "productivity"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "cloudflare",
     "name": "Cloudflare",
     "domain": "cloudflare.com",
@@ -757,6 +777,28 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "deepl",
+    "name": "DeepL",
+    "domain": "deepl.com",
+    "categories": [
+      "documents",
+      "productivity"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "deepseek",
     "name": "DeepSeek",
     "domain": "deepseek.com",
@@ -863,6 +905,28 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "dropcontact",
+    "name": "Dropcontact",
+    "domain": "dropcontact.com",
+    "categories": [
+      "crm",
+      "sales"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
       }
     ]
   },
@@ -1479,6 +1543,22 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "grist",
+    "name": "Grist",
+    "domain": "getgrist.com",
+    "categories": [
+      "databases",
+      "productivity"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },
@@ -2738,6 +2818,21 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "raindrop",
+    "name": "Raindrop.io",
+    "domain": "raindrop.io",
+    "categories": [
+      "productivity"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },

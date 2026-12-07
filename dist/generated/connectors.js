@@ -13,14 +13,17 @@ import connector_checkr from "./connectors/checkr.js";
 import connector_circleci from "./connectors/circleci.js";
 import connector_clerk from "./connectors/clerk.js";
 import connector_clickup from "./connectors/clickup.js";
+import connector_clockify from "./connectors/clockify.js";
 import connector_cloudflare from "./connectors/cloudflare.js";
 import connector_coda from "./connectors/coda.js";
 import connector_confluence from "./connectors/confluence.js";
 import connector_contentful from "./connectors/contentful.js";
 import connector_datadog from "./connectors/datadog.js";
+import connector_deepl from "./connectors/deepl.js";
 import connector_digitalocean from "./connectors/digitalocean.js";
 import connector_docusign from "./connectors/docusign.js";
 import connector_dropbox from "./connectors/dropbox.js";
+import connector_dropcontact from "./connectors/dropcontact.js";
 import connector_figma from "./connectors/figma.js";
 import connector_freshdesk from "./connectors/freshdesk.js";
 import connector_front from "./connectors/front.js";
@@ -104,14 +107,17 @@ export const connectors = {
     "circleci": connector_circleci,
     "clerk": connector_clerk,
     "clickup": connector_clickup,
+    "clockify": connector_clockify,
     "cloudflare": connector_cloudflare,
     "coda": connector_coda,
     "confluence": connector_confluence,
     "contentful": connector_contentful,
     "datadog": connector_datadog,
+    "deepl": connector_deepl,
     "digitalocean": connector_digitalocean,
     "docusign": connector_docusign,
     "dropbox": connector_dropbox,
+    "dropcontact": connector_dropcontact,
     "figma": connector_figma,
     "freshdesk": connector_freshdesk,
     "front": connector_front,

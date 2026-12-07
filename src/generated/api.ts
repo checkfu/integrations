@@ -861,6 +861,91 @@ export const api = {
       "token": "Personal API token"
     }
   },
+  "clockify": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{region.api}/api/v1",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "X-Api-Key",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /user?include-memberships=false",
+        "account": "{id}"
+      },
+      "actions": [
+        {
+          "name": "list_active_projects",
+          "request": "GET /workspaces/{workspace_id}/projects?archived=false&page=1&page-size=5",
+          "summary": "Read up to five active projects visible to the API key in the workspace.",
+          "input": {
+            "workspace_id": {
+              "type": "string",
+              "description": "The Clockify workspace ID.",
+              "required": true,
+              "in": "path"
+            }
+          }
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "region",
+        "label": "Clockify API data region",
+        "help": "Select the data region of the workspace for REST API requests.",
+        "default": "global",
+        "choices": [
+          {
+            "value": "global",
+            "label": "Global",
+            "hosts": {
+              "api": "api.clockify.me"
+            }
+          },
+          {
+            "value": "eu",
+            "label": "EU (Germany)",
+            "hosts": {
+              "api": "euc1.clockify.me"
+            }
+          },
+          {
+            "value": "us",
+            "label": "USA",
+            "hosts": {
+              "api": "use2.clockify.me"
+            }
+          },
+          {
+            "value": "uk",
+            "label": "UK",
+            "hosts": {
+              "api": "euw2.clockify.me"
+            }
+          },
+          {
+            "value": "au",
+            "label": "Australia",
+            "hosts": {
+              "api": "apse2.clockify.me"
+            }
+          }
+        ]
+      }
+    ],
+    "credentialLabels": {
+      "api_key": "Clockify API key"
+    }
+  },
   "cloudflare": {
     "api": {
       "type": "actions",
@@ -991,6 +1076,77 @@ export const api = {
       "workspace_token": "Databricks workspace user access token"
     }
   },
+  "deepl": {
+    "api": {
+      "type": "actions",
+      "url": "https://developers.deepl.com/api-reference/usage-and-quota/check-usage-and-limits",
+      "base_url": "https://{endpoint.api}",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "DeepL-Auth-Key {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v2/usage",
+        "response_fields": [
+          "character_count",
+          "character_limit"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_usage",
+          "request": "GET /v2/usage",
+          "summary": "Read character usage and subscription limits."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "endpoint",
+        "label": "DeepL API endpoint",
+        "help": "Use the standard endpoint for ordinary keys and the Free endpoint for keys ending in :fx. Regional endpoints require a participating plan and setup with DeepL.",
+        "default": "pro",
+        "choices": [
+          {
+            "value": "pro",
+            "label": "Standard API endpoint",
+            "hosts": {
+              "api": "api.deepl.com"
+            }
+          },
+          {
+            "value": "free",
+            "label": "Free API endpoint (:fx keys)",
+            "hosts": {
+              "api": "api-free.deepl.com"
+            }
+          },
+          {
+            "value": "united_states",
+            "label": "United States region",
+            "hosts": {
+              "api": "api-us.deepl.com"
+            }
+          },
+          {
+            "value": "japan",
+            "label": "Japan region",
+            "hosts": {
+              "api": "api-jp.deepl.com"
+            }
+          }
+        ]
+      }
+    ],
+    "credentialLabels": {
+      "api_key": "DeepL API key"
+    }
+  },
   "digitalocean": {
     "api": {
       "type": "openapi",
@@ -1110,6 +1266,38 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Dropbox access token"
+    }
+  },
+  "dropcontact": {
+    "api": {
+      "type": "actions",
+      "url": "https://developer.dropcontact.com/en/reference/",
+      "base_url": "https://api.dropcontact.com",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "X-Access-Token",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v1/account/credits",
+        "response_fields": [
+          "credits"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_credits",
+          "request": "GET /v1/account/credits",
+          "summary": "Read the remaining Dropcontact credits without consuming any."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Dropcontact API key"
     }
   },
   "elasticsearch": {
@@ -1965,6 +2153,67 @@ export const api = {
       ]
     },
     "credentialLabels": {}
+  },
+  "grist": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{host}/api",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {key}"
+          }
+        }
+      ],
+      "refused": [
+        {
+          "status": 200,
+          "where": {
+            "anonymous": true
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /profile/user",
+        "account": "{id}"
+      },
+      "actions": [
+        {
+          "name": "read_one_record",
+          "request": "GET /docs/{document_id}/tables/{table_id}/records?limit=1",
+          "summary": "Read at most one accessible record from the configured table."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "Hosted Grist site hostname",
+        "default": "docs.getgrist.com",
+        "help": "Use docs.getgrist.com for your personal site or the hosted hostname shown for your Grist team site.",
+        "host": {
+          "suffixes": [
+            "getgrist.com",
+            "getgrist.eu"
+          ]
+        }
+      },
+      {
+        "id": "document_id",
+        "label": "Grist document ID",
+        "help": "Enter the ID of the document on the configured site."
+      },
+      {
+        "id": "table_id",
+        "label": "Grist table ID",
+        "help": "Enter the table ID shown in Raw Data."
+      }
+    ],
+    "credentialLabels": {
+      "api_key": "Grist API key"
+    }
   },
   "harvest": {
     "api": {
@@ -4526,6 +4775,38 @@ export const api = {
     ],
     "credentialLabels": {
       "database_key": "Qdrant Cloud database read-only key"
+    }
+  },
+  "raindrop": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.raindrop.io",
+      "accepts": [
+        {
+          "credential": "test_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /rest/v1/user",
+        "expect": {
+          "result": true
+        },
+        "account": "{user._id}"
+      },
+      "actions": [
+        {
+          "name": "list_recent_bookmarks",
+          "request": "GET /rest/v1/raindrops/0?page=0&perpage=5&sort=-created",
+          "summary": "List the five newest bookmarks across the connected library, excluding Trash."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "test_token": "Raindrop.io test token"
     }
   },
   "razorpay": {
