@@ -10,6 +10,7 @@ export default {
         "surfaces": {
             "mcp": {
                 "url": "https://mcp.attio.com/mcp",
+                "registration": "dynamic",
                 "accepts": [
                     {
                         "credential": "sign_in"

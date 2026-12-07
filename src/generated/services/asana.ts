@@ -13,6 +13,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://mcp.asana.com/v2/mcp",
+        "registration": "preregistered",
         "accepts": [
           {
             "credential": "mcp_app"

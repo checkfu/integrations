@@ -8,6 +8,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://docs.withpersona.com/_mcp/server";
+                readonly registration: "client_id_document";
                 readonly accepts: readonly [];
             };
             readonly api: {

@@ -1,5 +1,4 @@
 import type { ChannelDefinition } from "./channels.js"
-import type { ConnectorDefinition } from "./connectors.js"
 import type { ProviderDefinition as RuntimeProvider } from "./providers.js"
 import type { WebhookDefinition } from "./webhooks.js"
 
@@ -23,8 +22,8 @@ export interface FormField {
 
 export interface SettingField extends FormField {
   readonly default?: string
-  readonly choices?: readonly { readonly value: string; readonly label: string; readonly hosts: JsonObject; readonly surfaces?: readonly (keyof ServiceSurfaces)[] }[]
-  readonly host?: JsonObject
+  readonly choices?: readonly { readonly value: string; readonly label: string; readonly hosts: Readonly<Record<string, string>>; readonly surfaces?: readonly (keyof ServiceSurfaces)[] }[]
+  readonly host?: { readonly owner_named?: boolean; readonly suffixes?: readonly string[] }
 }
 
 interface CredentialDescription {
@@ -129,6 +128,7 @@ export interface ApiSurface {
 export interface McpSurface {
   readonly url: string
   readonly accepts?: readonly CredentialAcceptance[]
+  readonly registration?: "client_id_document" | "dynamic" | "preregistered"
 }
 
 export interface TimestampRule {
@@ -260,7 +260,6 @@ export interface ServiceDefinition extends DefinitionIdentity {
   }
   readonly surfaces?: {
     readonly channel?: ChannelDefinition["channel"]
-    readonly mcp?: ConnectorDefinition["mcp"]
     readonly webhook?: Omit<WebhookDefinition, "name">
   }
 }

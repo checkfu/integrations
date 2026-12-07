@@ -3,11 +3,6 @@ declare const _default: {
     readonly id: "notion";
     readonly name: "Notion";
     readonly surfaces: {
-        readonly mcp: {
-            readonly url: "https://mcp.notion.com/mcp";
-            readonly transport: "streamable-http";
-            readonly auth: readonly ["oauth"];
-        };
         readonly webhook: {
             readonly protocol: "notion-hmac";
             readonly setup: "challenge";
@@ -19,6 +14,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://mcp.notion.com/mcp";
+                readonly registration: "client_id_document";
                 readonly accepts: readonly [{
                     readonly credential: "sign_in";
                 }];

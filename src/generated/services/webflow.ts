@@ -13,6 +13,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://mcp.webflow.com/mcp",
+        "registration": "dynamic",
         "accepts": [
           {
             "credential": "app"

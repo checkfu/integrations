@@ -8,6 +8,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://mcp.dropbox.com/mcp";
+                readonly registration: "dynamic";
                 readonly accepts: readonly [{
                     readonly credential: "sign_in";
                 }];

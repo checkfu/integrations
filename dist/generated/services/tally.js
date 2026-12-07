@@ -10,6 +10,7 @@ export default {
         "surfaces": {
             "mcp": {
                 "url": "https://api.tally.so/mcp",
+                "registration": "dynamic",
                 "accepts": [
                     {
                         "credential": "sign_in"

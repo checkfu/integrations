@@ -10,6 +10,7 @@ export default {
         "surfaces": {
             "mcp": {
                 "url": "https://docs.superhuman.com/apis/mcp",
+                "registration": "dynamic",
                 "accepts": [
                     {
                         "credential": "token",

@@ -8,6 +8,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://drivemcp.googleapis.com/mcp/v1";
+                readonly registration: "preregistered";
                 readonly accepts: readonly [{
                     readonly credential: "sign_in";
                 }];

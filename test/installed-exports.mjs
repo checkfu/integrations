@@ -8,7 +8,7 @@ import { signedRequest } from "@checkfu/integrations/testing"
 import { verifyWebhook } from "@checkfu/integrations/webhooks"
 
 assert.ok(Object.values(providers).some(provider => Object.keys(provider.endpoints).length > 0))
-assert.equal(connectors.linear.mcp.transport, "streamable-http")
+assert.equal(connectors.linear.mcp.registration, "client_id_document")
 assert.ok(catalogByKind.channel.some(entry => entry.id === "discord"))
 assert.equal(discordReplyRequest("123", "fixture", "reply").redirect, "manual")
 assert.ok(catalogByKind.trigger.some(entry => entry.id === "webhook"))

@@ -10,6 +10,7 @@ export default {
         "surfaces": {
             "mcp": {
                 "url": "https://mcp.circleci.com/v1/mcp",
+                "registration": "dynamic",
                 "accepts": [
                     {
                         "credential": "api_token",

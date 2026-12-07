@@ -8,6 +8,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://mcp.brevo.com/v1/brevo/mcp";
+                readonly registration: "dynamic";
                 readonly accepts: readonly [{
                     readonly credential: "mcp_key";
                     readonly send: {

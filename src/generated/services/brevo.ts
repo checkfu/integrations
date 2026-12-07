@@ -13,6 +13,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://mcp.brevo.com/v1/brevo/mcp",
+        "registration": "dynamic",
         "accepts": [
           {
             "credential": "mcp_key",

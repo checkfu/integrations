@@ -19,6 +19,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://mcp.paddle.com/mcp",
+        "registration": "client_id_document",
         "accepts": [
           {
             "credential": "api_key",

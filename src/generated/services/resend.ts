@@ -19,6 +19,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://mcp.resend.com/mcp",
+        "registration": "client_id_document",
         "accepts": [
           {
             "credential": "sign_in"

@@ -8,6 +8,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://docs.superhuman.com/apis/mcp";
+                readonly registration: "dynamic";
                 readonly accepts: readonly [{
                     readonly credential: "token";
                     readonly send: {

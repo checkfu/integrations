@@ -94,7 +94,7 @@ function serviceCapabilities(id, { surfaces, reference }) {
   const upstream = reference?.surfaces
   const capabilities = []
   if (upstream?.api) capabilities.push({ kind: "connector", surface: "api", supported: false })
-  if (surfaces?.mcp || upstream?.mcp) capabilities.push({ kind: "connector", surface: "mcp", supported: surfaces?.mcp !== undefined })
+  if (upstream?.mcp) capabilities.push({ kind: "connector", surface: "mcp", supported: true })
   if (upstream?.cli) capabilities.push({ kind: "connector", surface: "cli", supported: false })
   if (surfaces?.webhook || upstream?.events) {
     capabilities.push({
@@ -160,9 +160,13 @@ if (stale) {
     renderDefinitions("services", services, "ServiceDefinition"),
     renderDefinitions("providers", providers, "ProviderDefinition"),
     render(providers, "providers", "providers", "ProviderDefinition", runtimeProvider),
-    render(services, "services", "connectors", "ConnectorDefinition", ({ name, surfaces }) =>
-      surfaces?.mcp === undefined ? null : { name, mcp: surfaces.mcp },
-    ),
+    render(services, "services", "connectors", "ConnectorDefinition", ({ name, reference }) => {
+      const mcp = reference?.surfaces?.mcp
+      if (mcp === undefined) return null
+      const credentials = Object.fromEntries((mcp.accepts ?? []).map(({ credential }) =>
+        [credential, reference.credentials[credential]]))
+      return { name, mcp, credentials, settings: reference.settings }
+    }),
     render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces }) =>
       surfaces?.channel === undefined ? null : { name, channel: surfaces.channel },
     ),

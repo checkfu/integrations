@@ -10,6 +10,7 @@ export default {
         "surfaces": {
             "mcp": {
                 "url": "https://sheetsmcp.googleapis.com/mcp/v1",
+                "registration": "preregistered",
                 "accepts": [
                     {
                         "credential": "sign_in"

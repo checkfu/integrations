@@ -13,6 +13,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://mcp.squareup.com/mcp",
+        "registration": "dynamic",
         "accepts": [
           {
             "credential": "sign_in"

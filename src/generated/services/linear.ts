@@ -6,17 +6,6 @@ export default {
   "id": "linear",
   "name": "Linear",
   "surfaces": {
-    "mcp": {
-      "url": "https://mcp.linear.app/mcp",
-      "transport": "streamable-http",
-      "auth": [
-        "oauth",
-        "bearer"
-      ],
-      "oauthDefaultScopes": [
-        "read"
-      ]
-    },
     "webhook": {
       "protocol": "linear-hmac",
       "setup": "import"
@@ -30,6 +19,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://mcp.linear.app/mcp",
+        "registration": "client_id_document",
         "accepts": [
           {
             "credential": "sign_in"

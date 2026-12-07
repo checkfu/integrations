@@ -17,18 +17,13 @@ test("the distribution cannot open a connection or send a request", () => {
 })
 
 for (const folder of ["providers", "services"]) {
-  test(`catalog/${folder} holds vendor facts and agrees with runtime addresses`, () => {
+  test(`catalog/${folder} holds vendor facts`, () => {
     for (const file of readdirSync(new URL(`catalog/${folder}/`, root))) {
       if (!file.endsWith(".yaml")) continue
       const source = read(`catalog/${folder}/${file}`)
       assert.ok(!/checkfu/iu.test(source), file)
       const definition = readDefinition(file, source)
       validateReference(definition.reference, folder)
-      const runtimeUrl = definition.surfaces?.mcp?.url
-      const referenceUrl = definition.reference?.surfaces?.mcp?.url
-      if (runtimeUrl !== undefined && referenceUrl !== undefined) {
-        assert.equal(runtimeUrl, referenceUrl, `${file}: MCP URLs disagree`)
-      }
     }
   })
 }

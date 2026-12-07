@@ -10,6 +10,7 @@ export default {
         "surfaces": {
             "mcp": {
                 "url": "https://docs.withpersona.com/_mcp/server",
+                "registration": "client_id_document",
                 "accepts": []
             },
             "api": {

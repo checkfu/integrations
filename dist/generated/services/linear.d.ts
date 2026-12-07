@@ -3,12 +3,6 @@ declare const _default: {
     readonly id: "linear";
     readonly name: "Linear";
     readonly surfaces: {
-        readonly mcp: {
-            readonly url: "https://mcp.linear.app/mcp";
-            readonly transport: "streamable-http";
-            readonly auth: readonly ["oauth", "bearer"];
-            readonly oauthDefaultScopes: readonly ["read"];
-        };
         readonly webhook: {
             readonly protocol: "linear-hmac";
             readonly setup: "import";
@@ -20,6 +14,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://mcp.linear.app/mcp";
+                readonly registration: "client_id_document";
                 readonly accepts: readonly [{
                     readonly credential: "sign_in";
                 }, {

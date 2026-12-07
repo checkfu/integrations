@@ -3,13 +3,6 @@ export default {
     "id": "notion",
     "name": "Notion",
     "surfaces": {
-        "mcp": {
-            "url": "https://mcp.notion.com/mcp",
-            "transport": "streamable-http",
-            "auth": [
-                "oauth"
-            ]
-        },
         "webhook": {
             "protocol": "notion-hmac",
             "setup": "challenge"
@@ -23,6 +16,7 @@ export default {
         "surfaces": {
             "mcp": {
                 "url": "https://mcp.notion.com/mcp",
+                "registration": "client_id_document",
                 "accepts": [
                     {
                         "credential": "sign_in"

@@ -8,6 +8,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://mcp.box.com";
+                readonly registration: "preregistered";
                 readonly accepts: readonly [{
                     readonly credential: "mcp_app";
                 }];

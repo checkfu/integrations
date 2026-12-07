@@ -10,6 +10,7 @@ export default {
         "surfaces": {
             "mcp": {
                 "url": "https://mcp.sanity.io",
+                "registration": "dynamic",
                 "accepts": [
                     {
                         "credential": "sign_in"

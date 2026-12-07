@@ -10,6 +10,7 @@ export default {
         "surfaces": {
             "mcp": {
                 "url": "https://mcp.frontapp.com/mcp",
+                "registration": "preregistered",
                 "accepts": [
                     {
                         "credential": "mcp_oauth"

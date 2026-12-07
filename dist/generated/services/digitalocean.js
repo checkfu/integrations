@@ -10,6 +10,7 @@ export default {
         "surfaces": {
             "mcp": {
                 "url": "https://mcp.digitalocean.com/mcp",
+                "registration": "dynamic",
                 "accepts": [
                     {
                         "credential": "token",

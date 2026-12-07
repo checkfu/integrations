@@ -13,6 +13,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://api.x.com/mcp",
+        "registration": "preregistered",
         "accepts": [
           {
             "credential": "mcp_sign_in"

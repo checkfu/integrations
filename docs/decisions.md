@@ -21,3 +21,10 @@ This gives the catalog work a versioned input before the seeding gates land.
 secrets from `polar_whs_` to `whsec_` and preserved existing secrets. The SDK test
 confirms the former prefix uses literal key bytes. Keep the vendor evidence
 change test-only and fix the legacy prefix in a focused follow-up.
+
+## 2026-12-07 · Curated MCP registration evidence
+
+The fixed addresses use Checkfu's recorded OAuth discovery outcomes.
+Smartsheet's discovery lacked PKCE support. Its curated connector uses the
+documented API token and has no OAuth registration method. The templated
+addresses require the host to discover OAuth metadata after applying settings.

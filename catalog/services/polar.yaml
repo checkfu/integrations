@@ -12,6 +12,7 @@ reference:
   surfaces:
     mcp:
       url: https://mcp.polar.sh/mcp/polar-mcp
+      registration: dynamic
       accepts:
         - credential: sign_in
         - credential: access_token

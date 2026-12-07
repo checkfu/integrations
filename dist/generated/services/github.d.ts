@@ -3,11 +3,6 @@ declare const _default: {
     readonly id: "github";
     readonly name: "GitHub";
     readonly surfaces: {
-        readonly mcp: {
-            readonly url: "https://api.githubcopilot.com/mcp/";
-            readonly transport: "streamable-http";
-            readonly auth: readonly ["bearer"];
-        };
         readonly webhook: {
             readonly protocol: "github-hmac";
             readonly setup: "generate";
@@ -19,6 +14,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://api.githubcopilot.com/mcp/";
+                readonly registration: "preregistered";
                 readonly accepts: readonly [{
                     readonly credential: "token";
                     readonly send: {

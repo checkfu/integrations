@@ -19,6 +19,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://mcp.polar.sh/mcp/polar-mcp",
+        "registration": "dynamic",
         "accepts": [
           {
             "credential": "sign_in"

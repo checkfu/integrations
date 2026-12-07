@@ -37,7 +37,9 @@ export function decodeBase64(value: string): Uint8Array<ArrayBuffer> | null {
 export const standardSignatureLimit = 1024
 
 export function encodeBase64(bytes: Uint8Array): string {
-  return btoa(String.fromCharCode(...bytes))
+  let binary = ""
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return btoa(binary)
 }
 
 export function decodeStandardSigningSecret(secret: string): Uint8Array<ArrayBuffer> | null {

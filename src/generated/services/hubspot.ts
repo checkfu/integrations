@@ -13,6 +13,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://mcp.hubspot.com",
+        "registration": "preregistered",
         "accepts": [
           {
             "credential": "sign_in"

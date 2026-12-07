@@ -12,7 +12,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Ranked definitions | 500 | 109 | 391 remaining |
 | Curated services | 109 | — | Vendor sources in definitions |
 | Model providers | 12 | 3 |  |
-| Curated MCP servers | 74 | 3 |  |
+| Curated MCP servers | 74 | 74 |  |
 | Indexed MCP servers | 0 | 0 |  |
 | Vendor webhook sources | 83 | 7 | Vendor SDK checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
@@ -86,15 +86,18 @@ Each definition supplies a service name, SDK base URLs by inference format, and 
 
 ## Connectors
 
-The catalog includes MCP connectors for [GitHub](catalog/services/github.yaml), [Linear](catalog/services/linear.yaml), and [Notion](catalog/services/notion.yaml).
+The catalog exports fixed and templated MCP connector addresses, credential instructions, and observed OAuth registration methods.
 
 ```ts
-import { connectors } from "@checkfu/integrations/connectors"
+import { connectors, credentialHeaders, mcpUrl } from "@checkfu/integrations/connectors"
 
-const { url, transport, auth } = connectors.linear.mcp
+const url = mcpUrl("linear")
+const headers = credentialHeaders("linear", "api_key", { token: signingToken })
+const registration = connectors.linear.mcp.registration
 ```
 
-Use the URL with a Streamable HTTP MCP client. The catalog lists the supported authentication methods and suggested OAuth scopes, where available. Your application handles OAuth discovery or attaches a separately stored bearer token to requests to the connector URL. See the [Linear MCP documentation](https://linear.app/docs/mcp) for supported credentials and scopes.
+Supply tenant or regional settings when the address requires them. Your application chooses the MCP transport, obtains credentials, and sends the requests. Use `credentialSend` if your host applies the credential rule when it sends. See [Linear's MCP documentation](https://linear.app/docs/mcp) for supported credentials and scopes.
+
 
 ## Incoming events and channels
 
