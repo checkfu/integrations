@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { readDefinition, validateReference } from "./catalog-yaml.mjs"
 import { webhookEvidence } from "./webhook-evidence.mjs"
 import { webhookPlan } from "../src/webhook-plan.ts"
+import { configuredManualWebhookSetup } from "../src/webhook-setup-plan.ts"
 import { verifiedIndex } from "./index-records.mjs"
 
 const [flag, days, ...extra] = process.argv.slice(2)
@@ -130,6 +131,12 @@ function runtimeProvider({ name, reference }) {
   return { name, routes, settings, environment, key_prefix }
 }
 
+const supportedWebhook = (id, definition) =>
+  definition.surfaces?.webhook !== undefined && ["sdk", "example"].includes(webhookEvidence(id, definition))
+
+const manualWebhook = (id, definition) =>
+  supportedWebhook(id, definition) ? configuredManualWebhookSetup(id, definition) : null
+
 function serviceCapabilities(id, definition) {
   const { surfaces, reference } = definition
   const upstream = reference?.surfaces
@@ -141,7 +148,8 @@ function serviceCapabilities(id, definition) {
   if (surfaces?.webhook || upstream?.events) {
     capabilities.push({
       kind: "trigger", surface: "webhook",
-      supported: surfaces?.webhook !== undefined && ["sdk", "example"].includes(webhookEvidence(id, definition)),
+      supported: supportedWebhook(id, definition),
+      ...(manualWebhook(id, definition) === null ? {} : { manualSetup: true }),
     })
   }
   if (surfaces?.channel || upstream?.channel) capabilities.push({ kind: "channel", surface: "channel", supported: surfaces?.channel !== undefined })
@@ -273,6 +281,9 @@ if (stale) {
       },
     ),
     render(services, "services", "webhooks", "WebhookDefinition", (definition, id) => webhookPlan(id, definition)),
+    render(services, "services", "webhook-setup", "ManualWebhookSetup", (definition, id) =>
+      manualWebhook(id, definition),
+    ),
     renderCatalog(providers, services, apiActionDocument),
     renderIndex(services),
   ])
