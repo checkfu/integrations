@@ -399,6 +399,21 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "campaign-monitor",
+    "name": "Campaign Monitor",
+    "domain": "campaignmonitor.com",
+    "categories": [
+      "email"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "checkr",
     "name": "Checkr",
     "domain": "checkr.com",
@@ -745,6 +760,23 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "eventbrite",
+    "name": "Eventbrite",
+    "domain": "eventbrite.com",
+    "categories": [
+      "commerce",
+      "scheduling"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },
@@ -1458,6 +1490,26 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "insightly",
+    "name": "Insightly CRM",
+    "domain": "insightly.com",
+    "categories": [
+      "crm"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
       }
     ]
   },
@@ -2265,6 +2317,23 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "podio",
+    "name": "Podio",
+    "domain": "podio.com",
+    "categories": [
+      "productivity",
+      "project-management"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "polar",
     "name": "Polar",
     "domain": "polar.sh",
@@ -2465,6 +2534,27 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": false
+      }
+    ]
+  },
+  {
+    "id": "rocket-chat",
+    "name": "Rocket.Chat",
+    "domain": "rocket.chat",
+    "categories": [
+      "messaging",
+      "customer-support"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
         "supported": true
       },
       {

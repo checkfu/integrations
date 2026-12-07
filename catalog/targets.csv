@@ -102,17 +102,17 @@ rank,service,group,directories_listing_it,catalog_id_today
 101,Magento (Adobe Commerce),2: in 2 directories,2,magento
 102,Mixpanel,2: in 2 directories,2,mixpanel
 103,RingCentral,2: in 2 directories,2,ringcentral
-104,Eventbrite,2: in 2 directories,2,
-105,Campaign Monitor,2: in 2 directories,2,
+104,Eventbrite,2: in 2 directories,2,eventbrite
+105,Campaign Monitor,2: in 2 directories,2,campaign-monitor
 106,Twitch,2: in 2 directories,2,twitch
-107,Insightly,2: in 2 directories,2,
-108,Podio,2: in 2 directories,2,
-109,RocketChat,2: in 2 directories,2,
+107,Insightly,2: in 2 directories,2,insightly
+108,Podio,2: in 2 directories,2,podio
+109,RocketChat,2: in 2 directories,2,rocket-chat
 110,Firebase,2: in 2 directories,2,
 111,Smartsheet,2: in 2 directories,2,smartsheet
 112,Wrike,2: in 2 directories,2,
-113,Google Gemini,2: in 2 directories,2,
-114,Anthropic,2: in 2 directories,2,
+113,Google Gemini,2: in 2 directories,2,google-gemini
+114,Anthropic,2: in 2 directories,2,anthropic
 115,Mautic,2: in 2 directories,2,
 116,Baserow,2: in 2 directories,2,
 117,Pushover,2: in 2 directories,2,

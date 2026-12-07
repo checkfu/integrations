@@ -314,6 +314,11 @@ export const mcp_setup = {
         "url": "https://mcp.incident.io/mcp",
         "settings": []
     },
+    "insightly": {
+        "name": "Insightly CRM",
+        "url": "https://mcp.insightly.com/mcp",
+        "settings": []
+    },
     "intercom": {
         "name": "Intercom",
         "url": "https://{region.mcp}/mcp",

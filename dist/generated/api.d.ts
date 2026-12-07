@@ -416,6 +416,38 @@ export declare const api: {
             readonly token: "Personal access token";
         };
     };
+    readonly "campaign-monitor": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.createsend.com/api/v3.3";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{api_key}";
+                        readonly password: "";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /lists/{list_id}.json";
+                readonly account: "{ListID}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_list_stats";
+                readonly request: "GET /lists/{list_id}/stats.json";
+                readonly summary: "Read aggregate subscriber, unsubscribe, deletion, and bounce counts for the configured list.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "list_id";
+            readonly label: "Subscriber list ID";
+            readonly help: "The ID of the subscriber list to check and read statistics for.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Campaign Monitor account API key";
+        };
+    };
     readonly circleci: {
         readonly api: {
             readonly type: "openapi";
@@ -695,6 +727,38 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly access_token: "Dropbox access token";
+        };
+    };
+    readonly eventbrite: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://www.eventbriteapi.com/v3";
+            readonly accepts: readonly [{
+                readonly credential: "private_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /users/me/";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_event";
+                readonly request: "GET /events/{event_id}/";
+                readonly summary: "Retrieve a single Eventbrite event by ID.";
+                readonly input: {
+                    readonly event_id: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The Eventbrite event ID.";
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly private_token: "Eventbrite private token";
         };
     };
     readonly "facebook-lead-ads": {
@@ -1479,6 +1543,40 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly api_key: "API key";
+        };
+    };
+    readonly insightly: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.{pod}.insightly.com/v3.1";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{key}";
+                        readonly password: "";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /Users/Me";
+                readonly response_fields: readonly ["USER_ID"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_contact";
+                readonly request: "GET /Contacts?top=1&brief=true";
+                readonly summary: "Read the top-level properties of at most one visible contact.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "pod";
+            readonly label: "Insightly API pod";
+            readonly placeholder: "na1";
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$";
+            readonly help: "Open User Settings and find the API URL beneath the API key. For api.na1.insightly.com, enter na1.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Insightly API key";
         };
     };
     readonly intercom: {
@@ -2797,6 +2895,38 @@ export declare const api: {
             readonly api_token: "Pipedrive API token";
         };
     };
+    readonly podio: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.podio.com";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "OAuth2 {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /user/status";
+                readonly account: "{user.user_id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_organization";
+                readonly request: "GET /org/{org_id}";
+                readonly summary: "Read metadata about the selected organization.";
+                readonly input: {
+                    readonly org_id: {
+                        readonly type: "integer";
+                        readonly required: true;
+                        readonly description: "Podio organization ID.";
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly access_token: "Podio user access token";
+        };
+    };
     readonly polar: {
         readonly api: {
             readonly type: "openapi";
@@ -3095,6 +3225,42 @@ export declare const api: {
                 readonly summary: "Read one available phone number for the current extension. The number may be shared by the company.";
             }];
         };
+        readonly credentialLabels: {};
+    };
+    readonly "rocket-chat": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "personal_access_token";
+                readonly send: {
+                    readonly header: "X-Auth-Token";
+                    readonly value: "{token}";
+                    readonly headers: {
+                        readonly "X-User-Id": "{user_id}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v1/me";
+                readonly expect: {
+                    readonly success: true;
+                };
+                readonly account: "{_id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_first_joined_channel";
+                readonly request: "GET /api/v1/channels.list.joined?count=1";
+                readonly summary: "Read one channel the signed-in user has joined.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Rocket.Chat workspace host";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
         readonly credentialLabels: {};
     };
     readonly sanity: {
