@@ -7,6 +7,7 @@ import airtable from "@checkfu/integrations/services/airtable"
 import copper from "@checkfu/integrations/services/copper"
 import resend from "@checkfu/integrations/services/resend"
 import github from "@checkfu/integrations/services/github"
+import typeform from "@checkfu/integrations/services/typeform"
 
 const { subscribeRequest, readSubscription, renewRequest, unsubscribeRequest } = subscriptions
 const endpoint = "https://checks.example.com/received"
@@ -363,6 +364,7 @@ test("registration setup exposes the credential, inputs, events and lifecycle wi
   assert.equal(gitHub.canRenew, false)
   assert.equal(gitHub.canRemove, true)
   assert.equal("request" in gitHub, false)
+  assert.equal("accountInput" in gitHub, false)
 
   const base = subscriptionSetup("airtable")
   assert.equal(base.secret, "returned")
@@ -395,6 +397,66 @@ test("registration setup exposes the credential, inputs, events and lifecycle wi
       },
     },
   }), null)
+})
+
+test("registration setup identifies the directly used signed account input for curated and private sources", async () => {
+  const privateTypeform = defineService({ ...typeform, id: "private-typeform" })
+  const typeformSetup = subscriptions.subscriptionSetup("typeform")
+  assert.equal(typeformSetup.accountInput, "form_id")
+  assert.deepEqual(typeformSetup, subscriptions.subscriptionSetup(privateTypeform))
+
+  const privateSource = structuredClone(privateTypeform)
+  const { subscribe } = privateSource.reference.surfaces.events
+  subscribe.request = "POST /webhooks/{tag}"
+  subscribe.body.form = { id: "{form_id}" }
+  assert.equal(subscriptions.subscriptionSetup(defineService(privateSource)).accountInput, "form_id")
+  const options = {
+    url: endpoint, inputs: { form_id: "lT4Z3j", tag: "phoenix" }, events: ["form_response"], secret: "fixture-secret",
+  }
+  for (const source of ["typeform", privateTypeform]) {
+    assert.equal(subscribeRequest(source, options).request.url, "https://api.typeform.com/forms/lT4Z3j/webhooks/phoenix")
+  }
+  assert.deepEqual((await subscribeRequest(privateSource, options).request.json()).form, { id: "lT4Z3j" })
+})
+
+test("registration account input rejects unverified accounts and inputs that cannot bind the create request", () => {
+  const mutations = {
+    "missing account": (_source, events) => { delete events.event_account },
+    "unsigned account": (_source, events) => { events.event_account = "{header.x-form-id}" },
+    "non-executable webhook": (source) => { delete source.surfaces.webhook },
+    "shared token account": (_source, events) => { events.verify = { type: "token", header: "X-Hook-Token" } },
+    "mixed coverage": (_source, events) => {
+      events.event_account = "{header.webhook-id}"
+      events.more_verify = [{ type: "standard_webhooks", tolerance_seconds: 300 }]
+    },
+    "missing API base": (source) => { delete source.reference.surfaces.api.base_url },
+    "missing declared input": (_source, _events, subscribe) => { subscribe.account_input = "other" },
+    "malformed name": (_source, _events, subscribe) => { subscribe.account_input = "form.id" },
+    "non-string name": (_source, _events, subscribe) => { subscribe.account_input = 17 },
+    "duplicate input": (_source, _events, subscribe) => { subscribe.inputs.push(subscribe.inputs[0]) },
+    "secret input": (_source, _events, subscribe) => { subscribe.inputs[0].secret = true },
+    "optional input": (_source, _events, subscribe) => { subscribe.inputs[0].required = false },
+    "overridden input": (_source, _events, subscribe) => {
+      subscribe.account_input = "secret"
+      subscribe.inputs[0].id = "secret"
+    },
+    "missing create request": (_source, _events, subscribe) => { delete subscribe.request },
+    "input used only for removal": (_source, _events, subscribe) => { subscribe.request = "PUT /webhooks/{tag}" },
+    "partial path segment": (_source, _events, subscribe) => { subscribe.request = "PUT /webhooks/form-{form_id}" },
+    "query parameter only": (_source, _events, subscribe) => { subscribe.request = "PUT /webhooks/{tag}?form={form_id}" },
+    "partial body value": (_source, _events, subscribe) => {
+      subscribe.request = "PUT /webhooks/{tag}"
+      subscribe.body.form = "form-{form_id}"
+    },
+  }
+  for (const [label, mutate] of Object.entries(mutations)) {
+    const source = structuredClone(typeform)
+    const { events } = source.reference.surfaces
+    events.subscribe.account_input = "form_id"
+    mutate(source, events, events.subscribe)
+    assert.throws(() => defineService(source), /account_input/u, label)
+    assert.throws(() => subscriptions.subscriptionSetup(source), /account_input/u, label)
+  }
 })
 
 test("registration maps a routed event to its nearest documented subscription event", () => {

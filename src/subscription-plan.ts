@@ -1,6 +1,7 @@
 import type { ApiSurface, ServiceDefinition, SettingField } from "./definition.js"
 import type { SubscriptionDefinition } from "./subscriptions.js"
 import { valueNames } from "./templates.js"
+import { webhookPlan } from "./webhook-plan.js"
 
 const headerName = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/u
 
@@ -37,8 +38,10 @@ function apiHeaderTemplates(
   return Object.fromEntries(templates)
 }
 
-export function configuredSubscription({ reference }: ServiceDefinition): SubscriptionDefinition | null {
+export function configuredSubscription(source: ServiceDefinition): SubscriptionDefinition | null {
+  const { id, reference } = source
   const { surfaces: { api, events }, settings } = reference
+  if (events?.subscribe?.account_input !== undefined) webhookPlan(id, source)
   if (api?.base_url === undefined || events?.subscribe === undefined) return null
   const { api_headers, response_example, ...subscribe } = events.subscribe
   const types = events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })) ??

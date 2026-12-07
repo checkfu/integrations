@@ -1,9 +1,10 @@
-import { encodeBase64 } from "./signatures.js"
+import { encodeBase64 } from "./signatures.ts"
 import type { CredentialSend, SettingField } from "./definition.js"
 
 export type Values = Readonly<Record<string, string>>
 const settingPlaceholder = /\{(?:settings\.)?([a-z][a-z0-9_]*)(?:\.([a-z][a-z0-9_]*))?\}/gu
 const valuePlaceholder = /\{([A-Za-z][A-Za-z0-9_]*)\}/gu
+export const subscriptionRequestPattern = /^(POST|PUT|PATCH|DELETE) (\/[^\s\\]*)$/u
 const dnsName = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)*[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?$/iu
 
 export const settingNames = (template: string) =>

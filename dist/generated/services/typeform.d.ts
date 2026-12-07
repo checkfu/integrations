@@ -59,6 +59,7 @@ declare const _default: {
                 };
                 readonly subscribe: {
                     readonly credential: "token";
+                    readonly account_input: "form_id";
                     readonly request: "PUT /forms/{form_id}/webhooks/{tag}";
                     readonly inputs: readonly [{
                         readonly id: "form_id";

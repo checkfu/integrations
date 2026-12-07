@@ -1,4 +1,5 @@
 import { valueNames } from "./templates.js";
+import { webhookPlan } from "./webhook-plan.js";
 const headerName = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/u;
 function apiHeaderTemplates(api, selected, settings = []) {
     if (selected === undefined)
@@ -33,8 +34,11 @@ function apiHeaderTemplates(api, selected, settings = []) {
     }
     return Object.fromEntries(templates);
 }
-export function configuredSubscription({ reference }) {
+export function configuredSubscription(source) {
+    const { id, reference } = source;
     const { surfaces: { api, events }, settings } = reference;
+    if (events?.subscribe?.account_input !== undefined)
+        webhookPlan(id, source);
     if (api?.base_url === undefined || events?.subscribe === undefined)
         return null;
     const { api_headers, response_example, ...subscribe } = events.subscribe;
