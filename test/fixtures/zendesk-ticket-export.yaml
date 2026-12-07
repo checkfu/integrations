@@ -1,0 +1,90 @@
+# Published protocol fixture for a customer-operated, internal integration.
+format: 1
+id: zendesk-internal-ticket-export
+name: Zendesk internal ticket export fixture
+reference:
+  domain: zendesk.com
+  categories:
+    - customer-support
+  surfaces:
+    api:
+      type: actions
+      base_url: https://{subdomain}.zendesk.com
+      accepts:
+        - credential: ticket_export
+    poll:
+      - id: updated_tickets
+        summary: Get new and updated Zendesk agent support tickets, including system updates.
+        credential: ticket_export
+        request: GET /api/v2/incremental/tickets/cursor
+        query:
+          per_page: 25
+        page_size_parameter: per_page
+        items: tickets
+        item_id: id
+        occurred_at:
+          unit: s
+          value: generated_timestamp
+        cursor:
+          kind: opaque
+          parameter: cursor
+          initial_parameter: start_time
+          initial_delay_seconds: 61
+          token_field: after_cursor
+          end_field: end_of_stream
+        examples:
+          - source: https://developer.zendesk.com/api-reference/ticketing/ticket-management/incremental_exports/#incremental-ticket-export-cursor-based
+            inputs: {}
+            settings:
+              subdomain: example
+            host: example.zendesk.com
+            start: "2026-12-07T12:00:00Z"
+            body:
+              after_cursor: MTU3NjYxMzUzOS4wfHw0Njd8
+              after_url: https://{subdomain}.zendesk.com/api/v2/incremental/tickets/cursor?cursor=MTU3NjYxMzUzOS4wfHw0Njd8
+              end_of_stream: true
+              tickets:
+                - id: 35436
+                  generated_timestamp: 1304553600
+                  updated_at: "2011-05-05T10:38:52Z"
+  settings:
+    - id: subdomain
+      label: Zendesk subdomain
+      placeholder: mondocam
+      help: The first part of your Zendesk address. If the address is https://mondocam.zendesk.com, enter
+        mondocam. Use your Zendesk core subdomain, not a host-mapped one.
+      pattern: ^[A-Za-z0-9-]+$
+  credentials:
+    ticket_export:
+      type: oauth
+      label: Authorize Zendesk ticket polling
+      permissions: For an internal integration operated by the Zendesk customer, an administrator
+        authorizes read access in their account with tickets:read. The export includes fields such
+        as descriptions and requester IDs. It withholds the most recent minute and defaults to
+        agent support tickets.
+      authorization_url: https://{subdomain}.zendesk.com/oauth/authorizations/new
+      token_url: https://{subdomain}.zendesk.com/oauth/tokens
+      scopes:
+        - tickets:read
+      client:
+        setup:
+          - In Zendesk Admin Center, as an administrator, open Apps and integrations, then APIs >
+            OAuth clients. Add a Confidential OAuth client.
+          - "Under Redirect URLs enter: {redirect_url}"
+          - Allow the tickets:read scope for this client, then click Save.
+          - Copy the client's Identifier and Secret. Zendesk shows the complete secret only
+            when it is created. Click Save again.
+          - Use a client with Expire tokens enabled so the connection can refresh access.
+      refresh:
+        rotates: true
+  sources:
+    poll:
+      read: 2026-12-07
+      quote: The time must be more than one minute in the past to avoid missing data.
+      from:
+        - https://developer.zendesk.com/api-reference/ticketing/ticket-management/incremental_exports/#incremental-ticket-export-cursor-based
+        - https://developer.zendesk.com/documentation/api-basics/working-with-data/using-the-incremental-export-api/#excluding-system-updated-tickets-time-based-exports
+        - https://support.zendesk.com/hc/en-us/articles/4408845965210-Using-OAuth-authentication-with-your-application
+        - https://developer.zendesk.com/api-reference/ticketing/oauth/grant_type_tokens/
+        - https://support.zendesk.com/hc/en-us/articles/11249701485338-Announcing-end-of-availability-of-Incremental-APIs-for-third-party-developers
+        - https://developer.zendesk.com/documentation/marketplace/building-a-marketplace-app/incremental-third-party/

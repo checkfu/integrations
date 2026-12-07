@@ -124,8 +124,21 @@ are available as typed JavaScript objects through the per-definition exports.
   can lower when requesting and reading a page.
   `items` selects the array by dotted path, with an empty path referring to
   the response array itself. `item_id` and `occurred_at` read each record's
-  identity and timestamp. The `cursor` declares the date `parameter`,
-  `page_parameter`, and `precision_ms`. An example includes the vendor
+  identity and timestamp. The numeric `cursor` declares the date
+  `parameter`, `page_parameter`, and `precision_ms`. A vendor-issued cursor
+  uses `kind: opaque` and declares its query `parameter`, the dotted
+  `token_field` and boolean `end_field` in the response, and an
+  `initial_parameter` that takes an epoch-second start before activation by
+  `initial_delay_seconds`. The host supplies the same activation time as
+  `nowMs` when planning and reading the first page and carries the returned
+  cursor through every read. It preserves the activation for filtering historical
+  items and uses a vendor token of up to 2,048 visible ASCII characters
+  for the next request. A terminal page with no deliverable items can keep
+  the preceding token or initial start. Continuation pages and pages with
+  deliverable items require a different token. If the first response already
+  contains post-activation items, the next read retries the same start so
+  those items can be delivered after bootstrap. The request uses its configured
+  path throughout pagination. An example includes the vendor
   `source`, inputs, optional settings, expected `host`, `body`, and
   bootstrap time `start`.
 - The `channel` surface describes how to interpret `messages` and build a

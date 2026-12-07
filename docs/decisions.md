@@ -152,3 +152,13 @@ The first qualified pair is `lead.update`. Copper's request body and curl
 examples disagree on whether to return computed custom fields. The curl request
 and response example both use `false`, which the catalog follows. The delivery
 fixture uses a shared token and still needs native evidence support.
+
+## 2026-12-07 · Zendesk ticket export fixture
+
+The shared poll interpreter accepts an authored opaque cursor that keeps the
+original activation and sends the vendor token as a bounded query value on
+the configured endpoint. Zendesk's published ticket export example qualifies
+the runtime in a private fixture. Zendesk is withdrawing access to incremental
+ticket exports for third-party integrations. The documented Tickets API
+alternative still needs a check for equivalent change tracking before a
+Zendesk catalog poll can be enabled.

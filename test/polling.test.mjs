@@ -36,6 +36,7 @@ test("GitHub pages keep a stable since value and preserve separate events with t
   const nowMs = Date.parse("2026-12-07T12:00:00Z")
   const inputs = { owner: "fixture", repo: "sample" }
   const boot = await readPoll(source, poll, Response.json([]), { cursor: null, nowMs })
+  assert.equal(boot.cursor, `{"baseline":{"at":${nowMs},"seen":[]},"latest":{"at":${nowMs},"seen":[]},"page":1}`)
   const sample = [
     { id: 1, updated_at: "2026-12-07T12:00:01Z" },
     { id: 2, updated_at: "2026-12-07T12:00:01Z" },
@@ -47,6 +48,8 @@ test("GitHub pages keep a stable since value and preserve separate events with t
     headers: { link: '<https://outside.example/items?page=2>; rel="next"' },
   }), { cursor: boot.cursor })
   assert.deepEqual(firstPage.items.map(({ id }) => id), ["1"])
+  assert.equal(firstPage.cursor,
+    `{"baseline":{"at":${nowMs},"seen":[]},"latest":{"at":${nowMs + 1000},"seen":["1"]},"page":2}`)
   const secondUrl = new URL(pollRequest(source, poll, { inputs, cursor: firstPage.cursor }).url)
   assert.equal(secondUrl.origin, firstUrl.origin)
   assert.equal(secondUrl.searchParams.get("since"), firstUrl.searchParams.get("since"))
