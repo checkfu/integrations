@@ -3,6 +3,7 @@ import connector_airtable from "./connectors/airtable.js"
 import connector_asana from "./connectors/asana.js"
 import connector_attio from "./connectors/attio.js"
 import connector_bamboohr from "./connectors/bamboohr.js"
+import connector_baserow from "./connectors/baserow.js"
 import connector_bitbucket from "./connectors/bitbucket.js"
 import connector_box from "./connectors/box.js"
 import connector_brevo from "./connectors/brevo.js"
@@ -56,6 +57,7 @@ import connector_miro from "./connectors/miro.js"
 import connector_mixpanel from "./connectors/mixpanel.js"
 import connector_monday from "./connectors/monday.js"
 import connector_netlify from "./connectors/netlify.js"
+import connector_nocodb from "./connectors/nocodb.js"
 import connector_notion from "./connectors/notion.js"
 import connector_paddle from "./connectors/paddle.js"
 import connector_pagerduty from "./connectors/pagerduty.js"
@@ -81,6 +83,7 @@ import connector_uptimerobot from "./connectors/uptimerobot.js"
 import connector_vercel from "./connectors/vercel.js"
 import connector_webflow from "./connectors/webflow.js"
 import connector_wordpress from "./connectors/wordpress.js"
+import connector_wrike from "./connectors/wrike.js"
 import connector_x from "./connectors/x.js"
 import connector_zendesk from "./connectors/zendesk.js"
 import connector_zoom from "./connectors/zoom.js"
@@ -90,6 +93,7 @@ export const connectors = {
   "asana": connector_asana,
   "attio": connector_attio,
   "bamboohr": connector_bamboohr,
+  "baserow": connector_baserow,
   "bitbucket": connector_bitbucket,
   "box": connector_box,
   "brevo": connector_brevo,
@@ -143,6 +147,7 @@ export const connectors = {
   "mixpanel": connector_mixpanel,
   "monday": connector_monday,
   "netlify": connector_netlify,
+  "nocodb": connector_nocodb,
   "notion": connector_notion,
   "paddle": connector_paddle,
   "pagerduty": connector_pagerduty,
@@ -168,6 +173,7 @@ export const connectors = {
   "vercel": connector_vercel,
   "webflow": connector_webflow,
   "wordpress": connector_wordpress,
+  "wrike": connector_wrike,
   "x": connector_x,
   "zendesk": connector_zendesk,
   "zoom": connector_zoom,

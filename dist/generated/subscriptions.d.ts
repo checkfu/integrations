@@ -212,6 +212,46 @@ export declare const subscriptions: {
             readonly unsubscribe: "DELETE /repos/{owner}/{repo}/hooks/{subscription_id}";
         };
     };
+    readonly mautic: {
+        readonly base: "https://{host}";
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Mautic hostname";
+            readonly placeholder: "mautic.example.com";
+            readonly help: "Enter the hostname of your HTTPS Mautic site with the REST API enabled at /api.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
+        readonly types: readonly [{
+            readonly type: "mautic.lead_post_save_new";
+        }, {
+            readonly type: "mautic.lead_post_save_update";
+        }];
+        readonly subscribe: {
+            readonly credential: "access_token";
+            readonly request: "POST /api/hooks/new";
+            readonly inputs: readonly [{
+                readonly id: "name";
+                readonly label: "Webhook name";
+            }];
+            readonly body: {
+                readonly name: "{name}";
+                readonly webhookUrl: "{events_url}";
+                readonly triggers: "{types}";
+                readonly secret: "{secret}";
+                readonly isPublished: true;
+            };
+            readonly secret: {
+                readonly generate: true;
+            };
+            readonly expect: {
+                readonly "hook.isPublished": true;
+            };
+            readonly id: "{hook.id}";
+            readonly unsubscribe: "DELETE /api/hooks/{subscription_id}/delete";
+        };
+    };
     readonly resend: {
         readonly base: "https://api.resend.com";
         readonly types: readonly [{

@@ -30,6 +30,11 @@ export const mcp_setup = {
       }
     ]
   },
+  "baserow": {
+    "name": "Baserow",
+    "url": "https://api.baserow.io/mcp",
+    "settings": []
+  },
   "bitbucket": {
     "name": "Bitbucket Cloud",
     "url": "https://mcp.atlassian.com/v2/mcp",
@@ -463,6 +468,11 @@ export const mcp_setup = {
     "url": "https://mcp.netlify.com/mcp",
     "settings": []
   },
+  "nocodb": {
+    "name": "NocoDB",
+    "url": "https://app.nocodb.com/mcp",
+    "settings": []
+  },
   "notion": {
     "name": "Notion",
     "url": "https://mcp.notion.com/mcp",
@@ -607,6 +617,11 @@ export const mcp_setup = {
   "wordpress": {
     "name": "WordPress.com",
     "url": "https://public-api.wordpress.com/wpcom/v2/mcp/v1",
+    "settings": []
+  },
+  "wrike": {
+    "name": "Wrike",
+    "url": "https://mcp.wrike.com/v2",
     "settings": []
   },
   "x": {

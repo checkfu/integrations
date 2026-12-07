@@ -25,6 +25,11 @@ export declare const mcp_setup: {
             readonly pattern: "^[A-Za-z0-9-]+$";
         }];
     };
+    readonly baserow: {
+        readonly name: "Baserow";
+        readonly url: "https://api.baserow.io/mcp";
+        readonly settings: readonly [];
+    };
     readonly bitbucket: {
         readonly name: "Bitbucket Cloud";
         readonly url: "https://mcp.atlassian.com/v2/mcp";
@@ -418,6 +423,11 @@ export declare const mcp_setup: {
         readonly url: "https://mcp.netlify.com/mcp";
         readonly settings: readonly [];
     };
+    readonly nocodb: {
+        readonly name: "NocoDB";
+        readonly url: "https://app.nocodb.com/mcp";
+        readonly settings: readonly [];
+    };
     readonly notion: {
         readonly name: "Notion";
         readonly url: "https://mcp.notion.com/mcp";
@@ -555,6 +565,11 @@ export declare const mcp_setup: {
     readonly wordpress: {
         readonly name: "WordPress.com";
         readonly url: "https://public-api.wordpress.com/wpcom/v2/mcp/v1";
+        readonly settings: readonly [];
+    };
+    readonly wrike: {
+        readonly name: "Wrike";
+        readonly url: "https://mcp.wrike.com/v2";
         readonly settings: readonly [];
     };
     readonly x: {
