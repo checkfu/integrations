@@ -1,0 +1,52 @@
+const decoder = new TextDecoder("utf-8", { fatal: true });
+export function isRecord(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+export function parsePayload(body) {
+    try {
+        return JSON.parse(decoder.decode(body));
+    }
+    catch {
+        return null;
+    }
+}
+export function nonempty(value) {
+    return typeof value === "string" && value !== "" ? value : null;
+}
+export function bodyValue(payload, path) {
+    let value = payload;
+    for (const field of path.split(".")) {
+        if (!isRecord(value) || !Object.hasOwn(value, field))
+            return undefined;
+        value = value[field];
+    }
+    return value;
+}
+export function readValue(input, headers, payload) {
+    if (input.startsWith("header."))
+        return headers.get(input.slice("header.".length));
+    if (input.startsWith("body."))
+        return bodyValue(payload, input.slice("body.".length));
+    return undefined;
+}
+export function renderValue(template, value) {
+    let complete = true;
+    const output = template.replace(/\{([^{}]+)\}/gu, (_, name) => {
+        const part = value(name);
+        if (part !== null)
+            return part;
+        complete = false;
+        return "";
+    });
+    return complete ? output : null;
+}
+export function eventName(type, action) {
+    return type === null || action === null ? type : `${type}.${action}`;
+}
+export function normalizedUuid(value) {
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+    return typeof value === "string" && uuid.test(value) ? value.toLowerCase() : null;
+}
+export function isOpaqueId(value) {
+    return /^[a-z\d_-]{1,256}$/iu.test(value);
+}

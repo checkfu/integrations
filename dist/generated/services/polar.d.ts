@@ -6,6 +6,7 @@ declare const _default: {
         readonly webhook: {
             readonly protocol: "polar-hmac";
             readonly setup: "import";
+            readonly secretPrefixes: readonly ["whsec_", "polar_whs_"];
         };
     };
     readonly reference: {
@@ -71,6 +72,9 @@ declare const _default: {
                 }];
                 readonly event_type: "{body.type}";
                 readonly event_id: "{header.webhook-id}";
+                readonly field_formats: {
+                    readonly id: "opaque_id";
+                };
                 readonly subscribe: {
                     readonly credential: "access_token";
                     readonly request: "POST /v1/webhooks/endpoints";

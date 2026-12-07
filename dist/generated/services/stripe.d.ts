@@ -6,6 +6,7 @@ declare const _default: {
         readonly webhook: {
             readonly protocol: "stripe-hmac";
             readonly setup: "import";
+            readonly secretPrefixes: readonly ["whsec_"];
         };
     };
     readonly reference: {
@@ -68,6 +69,9 @@ declare const _default: {
                 };
                 readonly event_type: "{body.type}";
                 readonly event_id: "{body.id}";
+                readonly field_formats: {
+                    readonly id: "opaque_id";
+                };
                 readonly subscribe: {
                     readonly credential: "api_key";
                     readonly request: "POST /v1/webhook_endpoints";

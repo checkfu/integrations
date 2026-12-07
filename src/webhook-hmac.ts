@@ -1,0 +1,126 @@
+import type { EventVerifier } from "./definition.js"
+import { decodeBase64, decodeHex, decodeStandardSigningSecret, encodeBase64, encodeHex, isFreshTimestamp, signedBytes } from "./signatures.js"
+import type { WebhookRequest } from "./webhooks.js"
+import { bodyValue, isRecord, nonempty, parsePayload, readValue, renderValue } from "./webhook-values.js"
+
+const encoder = new TextEncoder()
+const signatureLimit = 1024
+
+export type HmacVerifier = EventVerifier & {
+  readonly type: "hmac_sha256" | "hmac_sha1"
+  readonly encoding: "hex" | "base64"
+  readonly header: string
+  readonly header_format: string
+  readonly signed_content: string
+}
+
+export type SignatureResult = { readonly signature: string | null } | "secret" | "signature" | "timestamp"
+
+function keyBytes(spec: HmacVerifier, secret: string) {
+  if (secret === "") return null
+  const prefix = spec.secret?.strip_prefix
+  if (prefix !== undefined && !secret.startsWith(prefix)) return null
+  if (prefix === "whsec_" && spec.secret?.decode === "base64") return decodeStandardSigningSecret(secret)
+  return spec.secret?.decode === "base64" ? decodeBase64(secret.slice(prefix?.length ?? 0))
+    : encoder.encode(secret.slice(prefix?.length ?? 0))
+}
+
+function headerFields(spec: HmacVerifier) {
+  const separator = spec.header_separator ?? (spec.header_format.includes("{timestamp}") ? "," : undefined)
+  const fragments = separator === undefined ? [spec.header_format] : spec.header_format.split(separator)
+  return { fragments, separator }
+}
+
+function capture(fragment: string, marker: string, raw: string): string | null {
+  const index = fragment.indexOf(marker)
+  if (index < 0) return null
+  const prefix = fragment.slice(0, index)
+  const suffix = fragment.slice(index + marker.length)
+  if (!raw.startsWith(prefix) || !raw.endsWith(suffix) || raw.length <= prefix.length + suffix.length) return null
+  return raw.slice(prefix.length, raw.length - suffix.length)
+}
+
+function signedContent(spec: HmacVerifier, { headers, body }: WebhookRequest, timestamp: string | null) {
+  const prefix = renderValue(spec.signed_content.slice(0, -"{body}".length), name =>
+    name === "timestamp" ? timestamp : nonempty(readValue(name, headers, null)))
+  return prefix === null ? null : signedBytes(prefix, body)
+}
+
+function timestampValid(value: unknown, unit: "s" | "ms", limit: number, nowMs: number): boolean {
+  if (unit === "s") return typeof value === "string" && isFreshTimestamp(value, limit, nowMs)
+  return typeof value === "number" && Number.isSafeInteger(value) && Math.abs(nowMs - value) <= limit * 1000
+}
+
+export async function verifyHmac(
+  spec: HmacVerifier,
+  request: WebhookRequest,
+  secret: string,
+  nowMs: number,
+): Promise<SignatureResult> {
+  const key = keyBytes(spec, secret)
+  if (key === null || key.byteLength === 0) return "secret"
+  const header = request.headers.get(spec.header)
+  if (header === null || header.length > signatureLimit) return "signature"
+
+  const { fragments, separator } = headerFields(spec)
+  const signatureFormat = fragments.find(fragment => fragment.includes("{signature}"))
+  if (signatureFormat === undefined) return "signature"
+  const values = separator === undefined ? [header] : header.split(separator).map(value => value.trim())
+  const timestampRule = spec.timestamp
+  const tolerance = timestampRule?.tolerance_seconds
+  let timestamp = null
+  const bodyTimestamp = timestampRule?.value?.match(/^\{body\.([^{}]+)\}$/u)?.[1]
+  if (timestampRule !== undefined && typeof tolerance === "number" && bodyTimestamp === undefined) {
+    const format = fragments.find(fragment => fragment.includes("{timestamp}"))
+    const captures = format === undefined ? []
+      : values.map(value => capture(format, "{timestamp}", value)).filter(value => value !== null)
+    timestamp = timestampRule.value === undefined ? captures[0] ?? null
+      : renderValue(timestampRule.value, name => nonempty(readValue(name, request.headers, null)))
+    if (captures.length > 1 || !timestampValid(timestamp, timestampRule.unit, tolerance, nowMs)) return "timestamp"
+  }
+  const content = signedContent(spec, request, timestamp)
+  if (content === null) return "signature"
+  const [hash, byteLength] = spec.type === "hmac_sha1" ? ["SHA-1", 20] : ["SHA-256", 32]
+  const mac = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash }, false, ["verify"])
+  for (const value of values) {
+    const signature = capture(signatureFormat, "{signature}", value)
+    if (signature === null) continue
+    const bytes = spec.encoding === "hex" ? decodeHex(signature, byteLength) : decodeBase64(signature)
+    if (bytes?.length !== byteLength || !await crypto.subtle.verify("HMAC", mac, bytes, content)) continue
+    if (timestampRule !== undefined && typeof tolerance === "number" && bodyTimestamp !== undefined) {
+      const payload = parsePayload(request.body)
+      if (isRecord(payload) && !timestampValid(bodyValue(payload, bodyTimestamp), timestampRule.unit, tolerance, nowMs)) {
+        return "timestamp"
+      }
+    }
+    return { signature: encodeHex(bytes) }
+  }
+  return "signature"
+}
+
+export async function signHmacRequest(
+  spec: HmacVerifier,
+  body: Uint8Array,
+  secret: string,
+  timestampSeconds: number,
+  id: string,
+  idTemplate: string | undefined,
+): Promise<WebhookRequest> {
+  const key = keyBytes(spec, secret)
+  if (key === null || key.byteLength === 0) throw new Error("Invalid webhook signing secret.")
+  const headers = new Headers()
+  const time = String(timestampSeconds)
+  const timeHeader = spec.timestamp?.value?.match(/^\{header\.([^{}]+)\}$/u)?.[1]
+  const idHeader = idTemplate?.match(/^\{header\.([^{}]+)\}$/u)?.[1]
+  if (timeHeader !== undefined) headers.set(timeHeader, time)
+  if (idHeader !== undefined) headers.set(idHeader, id)
+  const content = signedContent(spec, { body, headers }, time)
+  if (content === null) throw new Error("Missing signed webhook inputs.")
+  const hash = spec.type === "hmac_sha1" ? "SHA-1" : "SHA-256"
+  const signingKey = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash }, false, ["sign"])
+  const signature = new Uint8Array(await crypto.subtle.sign("HMAC", signingKey, content))
+  headers.set(spec.header, spec.header_format
+    .replace("{timestamp}", time)
+    .replace("{signature}", spec.encoding === "hex" ? encodeHex(signature) : encodeBase64(signature)))
+  return { body, headers }
+}

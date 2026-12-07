@@ -50,10 +50,15 @@ are available as typed JavaScript objects through the per-definition exports.
   `package`, and `version`.
 - The `events` surface contains `verify` and optional `more_verify` blocks.
   The source can record `requires`, `setup`, `by_hand`, `body`, `batch`,
-  `deliveries_repeat`, `event_id`, `event_type`, and `type_from_key` with
+  `deliveries_repeat`, `event_id`, `event_type`, `event_account`, and `type_from_key` with
   `in` and `keys`. `occurred_at` records a `value` and `unit`.
   The source may list event `types`, their `subscribe_as` values, and
-  `ignore_types`.
+  `ignore_types`. `field_formats` can constrain an `id` or `account` to
+  a canonical `uuid` or an `opaque_id` of 1–256 ASCII letters, digits,
+  underscores, and hyphens. The generator evaluates the authentication coverage
+  of every field across the supported verification methods. It moves event
+  and delivery IDs that depend on unsigned inputs into `claimed`. It drops
+  unsigned account fields.
 - A verifier chooses a `type` and may give `credential`, `encoding`, and
   `signed_content`. `header`, `header_format`, `header_separator`,
   `header_sets`, `more_headers`, and `body_field` describe signature placement
@@ -88,7 +93,7 @@ are available as typed JavaScript objects through the per-definition exports.
   `max_output`. `only` filters the returned models.
 - The top-level runtime `surfaces` drive the existing adapter exports. Channels give `protocol`, `apiBaseUrl`, and
   `toleranceSeconds`. The runtime `webhook` block gives `protocol` and
-  `setup`.
+  `setup` and, where documented, the accepted endpoint `secretPrefixes`.
 
 ## Templates
 

@@ -6,6 +6,7 @@ declare const _default: {
         readonly webhook: {
             readonly protocol: "paddle-hmac";
             readonly setup: "import";
+            readonly secretPrefixes: readonly ["pdl_ntfset_"];
         };
     };
     readonly reference: {
@@ -62,6 +63,9 @@ declare const _default: {
                 };
                 readonly event_type: "{body.event_type}";
                 readonly event_id: "{body.event_id}";
+                readonly field_formats: {
+                    readonly id: "opaque_id";
+                };
                 readonly occurred_at: {
                     readonly value: "{body.occurred_at}";
                     readonly unit: "iso";

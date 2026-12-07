@@ -5,7 +5,11 @@ export default {
     "surfaces": {
         "webhook": {
             "protocol": "polar-hmac",
-            "setup": "import"
+            "setup": "import",
+            "secretPrefixes": [
+                "whsec_",
+                "polar_whs_"
+            ]
         }
     },
     "reference": {
@@ -89,6 +93,9 @@ export default {
                 ],
                 "event_type": "{body.type}",
                 "event_id": "{header.webhook-id}",
+                "field_formats": {
+                    "id": "opaque_id"
+                },
                 "subscribe": {
                     "credential": "access_token",
                     "request": "POST /v1/webhooks/endpoints",

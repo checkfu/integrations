@@ -8,7 +8,10 @@ export default {
   "surfaces": {
     "webhook": {
       "protocol": "stripe-hmac",
-      "setup": "import"
+      "setup": "import",
+      "secretPrefixes": [
+        "whsec_"
+      ]
     }
   },
   "reference": {
@@ -90,6 +93,9 @@ export default {
         },
         "event_type": "{body.type}",
         "event_id": "{body.id}",
+        "field_formats": {
+          "id": "opaque_id"
+        },
         "subscribe": {
           "credential": "api_key",
           "request": "POST /v1/webhook_endpoints",

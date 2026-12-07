@@ -8,7 +8,10 @@ export default {
   "surfaces": {
     "webhook": {
       "protocol": "svix-hmac",
-      "setup": "import"
+      "setup": "import",
+      "secretPrefixes": [
+        "whsec_"
+      ]
     }
   },
   "reference": {
@@ -86,6 +89,9 @@ export default {
         },
         "event_type": "{body.type}",
         "event_id": "{header.svix-id}",
+        "field_formats": {
+          "id": "opaque_id"
+        },
         "occurred_at": {
           "value": "{body.created_at}",
           "unit": "iso"

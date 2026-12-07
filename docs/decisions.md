@@ -28,3 +28,12 @@ The fixed addresses use Checkfu's recorded OAuth discovery outcomes.
 Smartsheet's discovery lacked PKCE support. Its curated connector uses the
 documented API token and has no OAuth registration method. The templated
 addresses require the host to discover OAuth metadata after applying settings.
+
+## Verify existing webhook sources from their definitions
+
+The HMAC interpreter and Standard Webhooks verifier now read the catalog's
+verification plans. The generator classifies metadata as claimed if any
+accepted proof leaves a referenced input unsigned. GitHub and Linear retain
+their signed event inference and deduplication rules as named exceptions.
+Notion still lacks a vendor signature example or an SDK verifier. Its
+compatibility adapter remains available with the existing test coverage.

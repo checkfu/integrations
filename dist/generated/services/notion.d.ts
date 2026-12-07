@@ -65,6 +65,11 @@ declare const _default: {
                 };
                 readonly event_type: "{body.type}";
                 readonly event_id: "{body.id}";
+                readonly event_account: "{body.workspace_id}";
+                readonly field_formats: {
+                    readonly id: "uuid";
+                    readonly account: "uuid";
+                };
                 readonly types: readonly [{
                     readonly type: "page.content_updated";
                     readonly summary: "Triggered when the content of a page changes, for example adding or removing a block on the page.";
