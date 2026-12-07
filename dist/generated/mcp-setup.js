@@ -508,6 +508,11 @@ export const mcp_setup = {
         "url": "https://docs.withpersona.com/_mcp/server",
         "settings": []
     },
+    "phantombuster": {
+        "name": "PhantomBuster",
+        "url": "https://mcp.phantombuster.com",
+        "settings": []
+    },
     "pipedrive": {
         "name": "Pipedrive",
         "url": "https://mcp.pipedrive.ai/mcp",

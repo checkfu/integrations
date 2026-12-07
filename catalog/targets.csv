@@ -129,11 +129,11 @@ rank,service,group,directories_listing_it,catalog_id_today
 128,LINE,2: in 2 directories,2,line
 129,Amazon SNS,2: in 2 directories,2,amazon-sns
 130,Brevo,2: in 2 directories,2,brevo
-131,Pushbullet,2: in 2 directories,2,
-132,Odoo,2: in 2 directories,2,
-133,Bubble,2: in 2 directories,2,
-134,PhantomBuster,2: in 2 directories,2,
-135,Amazon DynamoDB,2: in 2 directories,2,
+131,Pushbullet,2: in 2 directories,2,pushbullet
+132,Odoo,2: in 2 directories,2,odoo
+133,Bubble,2: in 2 directories,2,bubble
+134,PhantomBuster,2: in 2 directories,2,phantombuster
+135,Amazon DynamoDB,2: in 2 directories,2,amazon-dynamodb
 136,DeepL,2: in 2 directories,2,
 137,Google Chat,2: in 2 directories,2,google-chat
 138,Clockify,2: in 2 directories,2,

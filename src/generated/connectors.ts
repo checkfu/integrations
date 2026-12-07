@@ -63,6 +63,7 @@ import connector_notion from "./connectors/notion.js"
 import connector_paddle from "./connectors/paddle.js"
 import connector_pagerduty from "./connectors/pagerduty.js"
 import connector_persona from "./connectors/persona.js"
+import connector_phantombuster from "./connectors/phantombuster.js"
 import connector_pipedrive from "./connectors/pipedrive.js"
 import connector_polar from "./connectors/polar.js"
 import connector_posthog from "./connectors/posthog.js"
@@ -154,6 +155,7 @@ export const connectors = {
   "paddle": connector_paddle,
   "pagerduty": connector_pagerduty,
   "persona": connector_persona,
+  "phantombuster": connector_phantombuster,
   "pipedrive": connector_pipedrive,
   "polar": connector_polar,
   "posthog": connector_posthog,

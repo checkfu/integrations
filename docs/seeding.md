@@ -3,8 +3,10 @@
 Take the next unattended rank in `catalog/targets.csv`. Read the vendor's API
 reference, credential setup, webhook reference, MCP guide, and OpenAPI document
 where each exists. Search version migration and developer guides for
-deployment-specific endpoints and role changes. The target list only
-provides service names and their order.
+deployment-specific endpoints and role changes. Compare the current plan table
+with the credential setup guide before claiming plan restrictions. Record
+conflicting vendor guidance and mark owner-only checks as pending. The target
+list only provides service names and their order.
 
 Write one definition in `catalog/services/` or `catalog/providers/` using the
 [format](format.md). Record vendor URLs and the date reviewed in `sources`.

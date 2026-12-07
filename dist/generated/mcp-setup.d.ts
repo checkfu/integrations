@@ -461,6 +461,11 @@ export declare const mcp_setup: {
         readonly url: "https://docs.withpersona.com/_mcp/server";
         readonly settings: readonly [];
     };
+    readonly phantombuster: {
+        readonly name: "PhantomBuster";
+        readonly url: "https://mcp.phantombuster.com";
+        readonly settings: readonly [];
+    };
     readonly pipedrive: {
         readonly name: "Pipedrive";
         readonly url: "https://mcp.pipedrive.ai/mcp";
