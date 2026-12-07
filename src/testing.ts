@@ -11,7 +11,11 @@ export async function signedRequest(
   source: NativeWebhookId | "webhook",
   payload: string | Uint8Array,
   secret: string,
-  { nowMs = Date.now(), id = "delivery_example" }: { readonly nowMs?: number; readonly id?: string } = {},
+  { nowMs = Date.now(), id = "delivery_example", receiverUrl }: {
+    readonly nowMs?: number
+    readonly id?: string
+    readonly receiverUrl?: string
+  } = {},
 ): Promise<WebhookRequest> {
   const body = typeof payload === "string" ? encoder.encode(payload) : payload
   const timestampSeconds = Math.floor(nowMs / 1000)
@@ -22,7 +26,7 @@ export async function signedRequest(
     spec.type !== "standard_webhooks" || (secret.startsWith("whsec_") && decodeStandardSigningSecret(secret) !== null))
   if (spec?.type === "ed25519") throw new Error("An Ed25519 fixture needs an independent private signing key.")
   if (spec !== undefined && spec.type !== "standard_webhooks") {
-    return signHmacRequest(spec, body, secret, timestampSeconds, id, definition?.fields.id)
+    return signHmacRequest(spec, body, secret, timestampSeconds, id, definition?.fields.id, receiverUrl)
   }
   const signature = await signStandardWebhook({ id, timestampSeconds, payload: body, secrets: secret })
   return {

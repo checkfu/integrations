@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "square";
     readonly name: "Square";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "squareup.com";
         readonly categories: readonly ["payments"];
@@ -523,8 +528,8 @@ declare const _default: {
                 readonly from: readonly ["https://developer.squareup.com/docs/build-basics/access-tokens", "https://developer.squareup.com/docs/oauth-api/overview", "https://developer.squareup.com/docs/oauth-api/create-urls-for-square-authorization", "https://developer.squareup.com/docs/webhooks/webhook-subscriptions-api", "https://developer.squareup.com/docs/webhooks/step2subscribe", "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://developer.squareup.com/docs/webhooks/step3validate", "https://developer.squareup.com/docs/webhooks/overview.md", "https://developer.squareup.com/docs/webhooks/step2subscribe", "https://developer.squareup.com/docs/webhooks/webhook-subscriptions-api", "https://developer.squareup.com/docs/webhooks/v2webhook-events-tech-ref.md", "https://developer.squareup.com/reference/square/webhooks", "https://raw.githubusercontent.com/square/square-python-sdk/master/src/square/utils/webhooks_helper.py", "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://developer.squareup.com/docs/webhooks/step3validate", "https://developer.squareup.com/docs/webhooks/overview.md", "https://developer.squareup.com/docs/webhooks/step2subscribe", "https://developer.squareup.com/docs/webhooks/webhook-subscriptions-api", "https://developer.squareup.com/docs/webhooks/v2webhook-events-tech-ref.md", "https://developer.squareup.com/reference/square/webhooks", "https://raw.githubusercontent.com/square/square-python-sdk/master/src/square/utils/webhooks_helper.py", "https://raw.githubusercontent.com/square/square-nodejs-sdk/master/tests/integration/webhooks.test.ts", "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json"];
             };
         };
     };

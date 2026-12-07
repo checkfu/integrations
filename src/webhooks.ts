@@ -78,7 +78,12 @@ export type WebhookVerification = VerifiedWebhook | SharedTokenWebhook | JwtWebh
   readonly ok: false
   readonly reason: "unknown_source" | "malformed" | "keys" | "claims" | AuthFailure
 }
-type WebhookVerificationOptions = { readonly nowMs?: number; readonly jwt?: WebhookJwtOptions }
+type WebhookVerificationOptions = {
+  readonly nowMs?: number
+  readonly jwt?: WebhookJwtOptions
+  /** The host's exact registered HTTPS address for a scheme that signs it. */
+  readonly receiverUrl?: string
+}
 
 const unclaimed = Object.freeze({ event: null, id: null })
 const encoder = new TextEncoder()
@@ -185,6 +190,7 @@ async function authenticateNative(
   request: WebhookRequest,
   secret: string,
   nowMs: number,
+  receiverUrl?: string,
 ): Promise<SignatureResult> {
   const id = definition.fields.id
   if (id?.startsWith("{header.") && definition.fieldFormats?.id === "opaque_id") {
@@ -206,7 +212,7 @@ async function authenticateNative(
     const result = spec.type === "ed25519"
       ? await verifyEd25519(request.body, request.headers.get(spec.timestampHeader), request.headers.get(spec.header),
         secret, spec.toleranceSeconds, nowMs)
-      : await verifyHmac(spec, request, secret, nowMs)
+      : await verifyHmac(spec, request, secret, nowMs, receiverUrl)
     if (typeof result !== "string" || result === "timestamp") return result
     if (result === "signature") failure = result
   }
@@ -292,7 +298,7 @@ export async function verifyWebhook(
   source: WebhookSource,
   request: WebhookRequest,
   secrets: WebhookSecrets,
-  { nowMs = Date.now(), jwt }: WebhookVerificationOptions = {},
+  { nowMs = Date.now(), jwt, receiverUrl }: WebhookVerificationOptions = {},
 ): Promise<WebhookVerification> {
   if (source === "webhook") return verifyStandardWebhook(request, secrets, { nowMs })
   const definition = getWebhook(source)
@@ -333,7 +339,7 @@ export async function verifyWebhook(
   const authenticated = await withSecrets(secrets, async secret =>
     definition.secretPrefixes !== undefined && !matchesSecret(definition, secret)
       ? "secret"
-      : authenticateNative(definition, request, secret, nowMs))
+      : authenticateNative(definition, request, secret, nowMs, receiverUrl))
   if (typeof authenticated === "string") return { ok: false, reason: authenticated }
   const payload = parsePayload(request.body, definition.bodyFormats?.includes("form"))
   if (!isRecord(payload)) return { ok: false, reason: "malformed" }

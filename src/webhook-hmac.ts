@@ -40,7 +40,19 @@ function capture(fragment: string, marker: string, raw: string): string | null {
   return raw.slice(prefix.length, raw.length - suffix.length)
 }
 
-function signedContent(spec: HmacVerifier, { headers, body }: WebhookRequest, timestamp: string | null) {
+function configuredAddress(value: string | undefined): string | null {
+  if (value === undefined || value.length > 2048 || !value.startsWith("https://") || /[\s\\#]/u.test(value)) return null
+  const url = URL.parse(value)
+  return url !== null && url.username === "" && url.password === "" ? value : null
+}
+
+function signedContent(
+  spec: HmacVerifier, { headers, body }: WebhookRequest, timestamp: string | null, receiverUrl?: string,
+) {
+  if (spec.signed_content === "{url}{body}") {
+    const address = configuredAddress(receiverUrl)
+    return address === null ? null : signedBytes(address, body)
+  }
   const prefix = renderValue(spec.signed_content.slice(0, -"{body}".length), name =>
     name === "timestamp" ? timestamp : nonempty(readValue(name, headers, null)))
   return prefix === null ? null : signedBytes(prefix, body)
@@ -56,6 +68,7 @@ export async function verifyHmac(
   request: WebhookRequest,
   secret: string,
   nowMs: number,
+  receiverUrl?: string,
 ): Promise<SignatureResult> {
   const key = keyBytes(spec, secret)
   if (key === null || key.byteLength === 0) return "secret"
@@ -78,7 +91,7 @@ export async function verifyHmac(
       : renderValue(timestampRule.value, name => nonempty(readValue(name, request.headers, null)))
     if (captures.length > 1 || !timestampValid(timestamp, timestampRule.unit, tolerance, nowMs)) return "timestamp"
   }
-  const content = signedContent(spec, request, timestamp)
+  const content = signedContent(spec, request, timestamp, receiverUrl)
   if (content === null) return "signature"
   const [hash, byteLength] = spec.type === "hmac_sha1" ? ["SHA-1", 20] : ["SHA-256", 32]
   const mac = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash }, false, ["verify"])
@@ -105,6 +118,7 @@ export async function signHmacRequest(
   timestampSeconds: number,
   id: string,
   idTemplate: string | undefined,
+  receiverUrl?: string,
 ): Promise<WebhookRequest> {
   const key = keyBytes(spec, secret)
   if (key === null || key.byteLength === 0) throw new Error("Invalid webhook signing secret.")
@@ -114,7 +128,7 @@ export async function signHmacRequest(
   const idHeader = idTemplate?.match(/^\{header\.([^{}]+)\}$/u)?.[1]
   if (timeHeader !== undefined) headers.set(timeHeader, time)
   if (idHeader !== undefined) headers.set(idHeader, id)
-  const content = signedContent(spec, { body, headers }, time)
+  const content = signedContent(spec, { body, headers }, time, receiverUrl)
   if (content === null) throw new Error("Missing signed webhook inputs.")
   const hash = spec.type === "hmac_sha1" ? "SHA-1" : "SHA-256"
   const signingKey = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash }, false, ["sign"])
