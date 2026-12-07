@@ -43,6 +43,62 @@ export const api = {
       "api_key": "ActiveCampaign API key"
     }
   },
+  "acuity-scheduling": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://acuityscheduling.com/api/v1",
+      "accepts": [
+        {
+          "credential": "basic",
+          "send": {
+            "basic": {
+              "username": "{user_id}",
+              "password": "{api_key}"
+            }
+          }
+        },
+        {
+          "credential": "oauth_app",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /me",
+        "account": "{id}"
+      },
+      "actions": [
+        {
+          "name": "list_available_dates",
+          "request": "GET /availability/dates",
+          "summary": "List the dates with availability in one month for one appointment type and one calendar.",
+          "input": {
+            "month": {
+              "type": "string",
+              "in": "query",
+              "required": true,
+              "description": "Month to check in YYYY-MM format."
+            },
+            "appointmentTypeID": {
+              "type": "integer",
+              "in": "query",
+              "required": true,
+              "description": "Numeric ID of the Acuity appointment type."
+            },
+            "calendarID": {
+              "type": "integer",
+              "in": "query",
+              "required": true,
+              "description": "Numeric ID of the Acuity calendar to check."
+            }
+          }
+        }
+      ]
+    },
+    "credentialLabels": {}
+  },
   "airtable": {
     "api": {
       "type": "actions",
@@ -499,6 +555,39 @@ export const api = {
       "api_key": "BambooHR API key"
     }
   },
+  "bannerbear": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.bannerbear.com/v5",
+      "url": "https://developers.bannerbear.com/v5/",
+      "accepts": [
+        {
+          "credential": "v5_api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /account",
+        "account": "{uid}",
+        "response_fields": [
+          "quota"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_account",
+          "request": "GET /account",
+          "summary": "Read the connected Bannerbear account's quota and the active V5 key's scope metadata."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "v5_api_key": "Bannerbear V5 API key"
+    }
+  },
   "basecamp": {
     "api": {
       "type": "openapi",
@@ -555,6 +644,45 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Baserow database token"
+    }
+  },
+  "bird": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.bird.com",
+      "accepts": [
+        {
+          "credential": "workspace_key",
+          "send": {
+            "header": "Authorization",
+            "value": "AccessKey {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /workspaces/{workspace_id}/channels?limit=1",
+        "response_fields": [
+          "results"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_one_channel",
+          "request": "GET /workspaces/{workspace_id}/channels?limit=1",
+          "summary": "Read at most one configured channel from the selected Engagement workspace."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "workspace_id",
+        "label": "Bird Engagement workspace ID",
+        "pattern": "^[A-Za-z0-9_-]{1,128}$",
+        "help": "Enter the workspace ID from the Engagement Platform at app.bird.com."
+      }
+    ],
+    "credentialLabels": {
+      "workspace_key": "Bird Engagement workspace access key"
     }
   },
   "bitbucket": {
@@ -1712,6 +1840,55 @@ export const api = {
       }
     ],
     "credentialLabels": {}
+  },
+  "form-io": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{host}",
+      "url": "https://help.form.io/dev/authentication-and-authorization",
+      "accepts": [
+        {
+          "credential": "user_session",
+          "send": {
+            "header": "x-jwt-token",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /current",
+        "account": "{_id}"
+      },
+      "actions": [
+        {
+          "name": "get_form",
+          "request": "GET /form/{id}",
+          "summary": "Read one form definition by ID from the selected project.",
+          "input": {
+            "id": {
+              "type": "string",
+              "in": "path",
+              "required": true,
+              "description": "Form.io ID of the form definition."
+            }
+          }
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "Form.io project hostname",
+        "placeholder": "tenant.form.io",
+        "help": "Enter the hostname of the project when it has its own HTTPS hostname. Use the project URL from the Form.io dashboard.",
+        "host": {
+          "owner_named": true
+        }
+      }
+    ],
+    "credentialLabels": {
+      "user_session": "Form.io user session JWT"
+    }
   },
   "freshdesk": {
     "api": {
@@ -2921,6 +3098,53 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Access token"
+    }
+  },
+  "invoice-ninja": {
+    "api": {
+      "type": "actions",
+      "url": "https://invoiceninja.github.io/docs/api-reference/invoice-ninja-api-reference",
+      "base_url": "https://{host}/api/v1",
+      "headers": {
+        "Accept": "application/json",
+        "X-Requested-With": "XMLHttpRequest"
+      },
+      "accepts": [
+        {
+          "credential": "api_token",
+          "send": {
+            "header": "X-API-TOKEN",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /ping",
+        "response_fields": [
+          "company_name"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_one_invoice",
+          "request": "GET /invoices?page=1&per_page=1",
+          "summary": "Read at most one invoice visible to the token's user in the selected company."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "Invoice Ninja v5 API hostname",
+        "default": "invoicing.co",
+        "help": "Use invoicing.co for Invoice Ninja Cloud or the reachable HTTPS hostname of your self-hosted v5 installation. Enter the hostname without the scheme, port, or path.",
+        "host": {
+          "owner_named": true
+        }
+      }
+    ],
+    "credentialLabels": {
+      "api_token": "Invoice Ninja company API token"
     }
   },
   "jina-ai": {
