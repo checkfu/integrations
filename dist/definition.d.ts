@@ -141,7 +141,7 @@ export interface TimestampRule {
     readonly value?: string;
 }
 export interface EventVerifier {
-    readonly type: "hmac_sha1" | "hmac_sha256" | "ed25519" | "token" | "standard_webhooks" | "jwt" | "jws";
+    readonly type: "hmac_sha1" | "hmac_sha256" | "hmac_sha512" | "ed25519" | "token" | "standard_webhooks" | "jwt" | "jws";
     readonly algorithm?: string;
     readonly body_field?: string;
     readonly claims?: JsonObject;

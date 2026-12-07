@@ -76,6 +76,14 @@ and expected hex digest. The generic verifier checks the exact received
 bytes. The vendor uses the oldest Secret API key for delivery signing, so
 Checkfu activation needs a separate review of production credential custody.
 
+## 2026-12-07 · HMAC-SHA512 webhook verification
+
+Authored and guided private definitions can verify SHA-512 signatures in the
+shared HMAC interpreter and decode hexadecimal signing keys. The Onfleet test
+combines its public payload and documented calculation with a synthetic key.
+Native delivery needs a vendor-signed fixture. Direct registration needs
+support for Onfleet's GET challenge.
+
 ## 2026-12-07 · Dynamics 365 and Dataverse share a definition
 
 The ranked Dynamics 365 target covers applications that use the Dataverse Web

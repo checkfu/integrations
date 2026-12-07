@@ -1,13 +1,23 @@
 import type { EventVerifier } from "./definition.js"
-import { decodeBase64, decodeHex, decodeStandardSigningSecret, encodeBase64, encodeHex, isFreshTimestamp, signedBytes } from "./signatures.js"
+import { decodeBase64, decodeHex, decodeStandardSigningSecret, encodeBase64, encodeHex, isFreshTimestamp, signedBytes } from "./signatures.ts"
 import type { SignedWebhookOptions, WebhookRequest } from "./webhooks.js"
-import { bodyValue, isRecord, nonempty, parsePayload, readValue, renderValue } from "./webhook-values.js"
+import { bodyValue, isRecord, nonempty, parsePayload, readValue, renderValue } from "./webhook-values.ts"
 
 const encoder = new TextEncoder()
 const signatureLimit = 1024
+const algorithms = {
+  hmac_sha1: { hash: "SHA-1", byteLength: 20 },
+  hmac_sha256: { hash: "SHA-256", byteLength: 32 },
+  hmac_sha512: { hash: "SHA-512", byteLength: 64 },
+} as const
+type HmacType = keyof typeof algorithms
+
+export function isHmacType(type: unknown): type is HmacType {
+  return typeof type === "string" && Object.hasOwn(algorithms, type)
+}
 
 export type HmacVerifier = EventVerifier & {
-  readonly type: "hmac_sha256" | "hmac_sha1"
+  readonly type: HmacType
   readonly encoding: "hex" | "base64"
   readonly header: string
   readonly header_format: string
@@ -20,13 +30,16 @@ export interface HmacVerificationOptions extends SignedWebhookOptions {
   readonly nowMs: number
 }
 
-function keyBytes(spec: HmacVerifier, secret: string) {
+export function hmacKeyBytes(spec: Pick<EventVerifier, "secret">, secret: string) {
   if (secret === "") return null
   const prefix = spec.secret?.strip_prefix
   if (prefix !== undefined && !secret.startsWith(prefix)) return null
-  if (prefix === "whsec_" && spec.secret?.decode === "base64") return decodeStandardSigningSecret(secret)
-  return spec.secret?.decode === "base64" ? decodeBase64(secret.slice(prefix?.length ?? 0))
-    : encoder.encode(secret.slice(prefix?.length ?? 0))
+  const value = secret.slice(prefix?.length ?? 0)
+  switch (spec.secret?.decode) {
+    case "base64": return prefix === "whsec_" ? decodeStandardSigningSecret(secret) : decodeBase64(value)
+    case "hex": return decodeHex(value, Math.floor(value.length / 2))
+    default: return encoder.encode(value)
+  }
 }
 
 function headerFields(spec: HmacVerifier) {
@@ -73,7 +86,7 @@ export async function verifyHmac(
   secret: string,
   { nowMs, receiverUrl, timestampToleranceSeconds }: HmacVerificationOptions,
 ): Promise<SignatureResult> {
-  const key = keyBytes(spec, secret)
+  const key = hmacKeyBytes(spec, secret)
   if (key === null || key.byteLength === 0) return "secret"
   const header = request.headers.get(spec.header)
   if (header === null || header.length > signatureLimit) return "signature"
@@ -100,7 +113,7 @@ export async function verifyHmac(
   }
   const content = signedContent(spec, request, timestamp, receiverUrl)
   if (content === null) return "signature"
-  const [hash, byteLength] = spec.type === "hmac_sha1" ? ["SHA-1", 20] : ["SHA-256", 32]
+  const { hash, byteLength } = algorithms[spec.type]
   const mac = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash }, false, ["verify"])
   for (const value of values) {
     const signature = capture(signatureFormat, "{signature}", value)
@@ -127,7 +140,7 @@ export async function signHmacRequest(
   idTemplate: string | undefined,
   receiverUrl?: string,
 ): Promise<WebhookRequest> {
-  const key = keyBytes(spec, secret)
+  const key = hmacKeyBytes(spec, secret)
   if (key === null || key.byteLength === 0) throw new Error("Invalid webhook signing secret.")
   const headers = new Headers()
   const time = String(timestampSeconds)
@@ -137,7 +150,7 @@ export async function signHmacRequest(
   if (idHeader !== undefined) headers.set(idHeader, id)
   const content = signedContent(spec, { body, headers }, time, receiverUrl)
   if (content === null) throw new Error("Missing signed webhook inputs.")
-  const hash = spec.type === "hmac_sha1" ? "SHA-1" : "SHA-256"
+  const { hash } = algorithms[spec.type]
   const signingKey = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash }, false, ["sign"])
   const signature = new Uint8Array(await crypto.subtle.sign("HMAC", signingKey, content))
   headers.set(spec.header, spec.header_format

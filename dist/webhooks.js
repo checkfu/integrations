@@ -2,7 +2,7 @@ import { webhooks } from "./generated/webhooks.js";
 import { decodeStandardSigningSecret, encodeBase64, signHmacSha256, signedBytes, standardSignatureLimit, verifyStandardDelivery } from "./signatures.js";
 import { webhookPlan } from "./webhook-plan.js";
 import { webhookExceptions } from "./webhook-exceptions.js";
-import { verifyHmac } from "./webhook-hmac.js";
+import { hmacKeyBytes, isHmacType, verifyHmac } from "./webhook-hmac.js";
 import { verifyEd25519 } from "./webhook-ed25519.js";
 import { verifySharedToken } from "./webhook-token.js";
 import { verifyJwt } from "./webhook-jwt.js";
@@ -80,7 +80,13 @@ function matchesSecret(definition, secret) {
     const prefixes = definition.secretPrefixes;
     return prefixes !== undefined && /^[!-~]{16,512}$/u.test(secret) &&
         prefixes.some(prefix => secret.startsWith(prefix)) &&
-        definition.verify.every(spec => spec.secret?.decode !== "base64" || decodeStandardSigningSecret(secret) !== null);
+        definition.verify.every(spec => {
+            if (spec.secret?.decode === "base64")
+                return decodeStandardSigningSecret(secret) !== null;
+            if (spec.secret?.decode === "hex" && isHmacType(spec.type))
+                return hmacKeyBytes(spec, secret) !== null;
+            return true;
+        });
 }
 export function isWebhookEndpointSecret(source, secret) {
     const definition = getWebhook(source);

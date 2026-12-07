@@ -56,7 +56,7 @@ declare const _default: {
             };
             readonly events: {
                 readonly read: "2026-12-07";
-                readonly from: readonly ["https://docs.onfleet.com/reference/secrets", "https://docs.onfleet.com/reference/validation", "https://docs.onfleet.com/reference/create-webhook"];
+                readonly from: readonly ["https://docs.onfleet.com/reference/secrets", "https://docs.onfleet.com/reference/validation", "https://docs.onfleet.com/reference/create-webhook", "https://docs.onfleet.com/reference/webhook-payload-examples"];
                 readonly quote: "Each webhook request contains a signature from Onfleet in X-Onfleet-Signature header.";
             };
             readonly mcp: {
@@ -70,8 +70,8 @@ declare const _default: {
             readonly detail: "The vendor SDK documents the route and its authenticated response ID. An owner key and a first-party OpenAPI document for the route remain unverified.";
         }, {
             readonly surface: "events";
-            readonly needs: "events.onfleet_sha512_and_challenge";
-            readonly detail: "Onfleet uses HMAC SHA-512 over the raw delivery body with a hex-decoded secret. Registration challenges the HTTPS receiver using a GET with a check query parameter before activation. The verifier, registration and a vendor-signed delivery are unqualified.";
+            readonly needs: "events.onfleet_vendor_delivery_and_get_challenge";
+            readonly detail: "Private definitions can verify HMAC SHA-512 over the raw body with a hex-decoded secret. Onfleet publishes unsigned payload examples and challenges the HTTPS receiver using a GET with a check query parameter before activation. Native support still needs a vendor-signed delivery and a compatible registration challenge.";
         }, {
             readonly surface: "mcp";
             readonly needs: "mcp.onfleet_first_party_endpoint";

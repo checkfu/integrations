@@ -79,8 +79,11 @@ are available as typed JavaScript objects through the per-definition exports.
   `header_sets`, `more_headers`, and `body_field` describe signature placement
   and layout. HMAC can sign the registered receiver URL followed by the raw
   body using `{url}{body}`. The host supplies the exact configured URL in
-  the verification options. `secret` can describe how to `decode` credentials or
-  `strip_prefix` from them.
+  the verification options. HMAC types are `hmac_sha1`, `hmac_sha256`, and
+  `hmac_sha512`. In the HMAC `secret` block, `decode` selects `base64` or `hex`
+  key decoding. Hex keys require a nonempty, even number of hexadecimal
+  characters. `strip_prefix`, if set, removes a required prefix before decoding.
+  `encoding` describes the signature bytes in the header.
   A `token` verifier accepts one header or one top-level JSON field and can
   constrain it with `token_max_length`. Its `shared_token` proof leaves
   account, event, and delivery ID unset. Its event and delivery claims come
@@ -157,8 +160,10 @@ A template that supplies an address must resolve to the vendor address checked b
 descriptor. `fromForm` converts Standard Webhooks, a simple HMAC signature
 header, or a shared-token header to the same definition a developer can
 write by hand. The HMAC form can include a timestamp in a separate header.
-It always signs the original body bytes. Keep the credential in host
-storage and provide it only for verification.
+The signature covers the original body bytes. The HMAC form's optional
+`key_encoding` uses `text` by default or `hex` for a hexadecimal signing key.
+The `encoding` field selects how to read the signature header. Keep the
+credential in host storage and provide it only for verification.
 
 Private definitions may leave the `sources` map empty. Catalog generation
 and the source checker still require dated provenance for official entries.

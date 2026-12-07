@@ -157,6 +157,7 @@ function validateVerifier(verifier: unknown, path: string) {
   switch (verifier.type) {
     case "hmac_sha1":
     case "hmac_sha256":
+    case "hmac_sha512":
     case "ed25519":
       requireText(verifier.encoding, `${path}.encoding`)
       requireText(verifier.signed_content, `${path}.signed_content`)

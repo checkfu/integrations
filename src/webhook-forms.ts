@@ -2,6 +2,7 @@ import type { EventVerifier, FormField, ServiceDefinition } from "./definition.j
 
 import { readFields } from "./form-fields.js"
 import type { FormValues, GuidedField } from "./form-fields.js"
+import { isHmacType } from "./webhook-hmac.js"
 
 const headerPattern = "^[a-zA-Z0-9_-]{1,100}$"
 const propertyPath = "^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*$"
@@ -29,12 +30,19 @@ export const forms = {
           id: "algorithm", label: "HMAC algorithm", required: true, options: [
             { value: "hmac_sha256", label: "HMAC-SHA256" },
             { value: "hmac_sha1", label: "HMAC-SHA1" },
+            { value: "hmac_sha512", label: "HMAC-SHA512" },
           ],
         },
         {
           id: "encoding", label: "Signature encoding", required: true, options: [
             { value: "hex", label: "Hexadecimal" },
             { value: "base64", label: "Base64" },
+          ],
+        },
+        {
+          id: "key_encoding", label: "Signing key encoding", options: [
+            { value: "text", label: "UTF-8 text" },
+            { value: "hex", label: "Hexadecimal" },
           ],
         },
         { id: "signature_prefix", label: "Text before the signature", placeholder: "sha256=", pattern: prefixPattern },
@@ -77,10 +85,12 @@ function verifier(kind: WebhookFormKind, values: Record<string, string>): EventV
       ...(values.token_max_length === undefined ? {} : { token_max_length: Number(values.token_max_length) }),
     }
   }
-  const { signature_header, algorithm, encoding, signature_prefix = "", timestamp_header } = values
+  const { signature_header, algorithm, encoding, key_encoding, signature_prefix = "", timestamp_header } = values
+  if (!isHmacType(algorithm)) throw new Error("algorithm: enter a supported value")
   const base = {
-    type: algorithm === "hmac_sha1" ? "hmac_sha1" as const : "hmac_sha256" as const,
+    type: algorithm,
     encoding: encoding!, header: signature_header!, header_format: signature_prefix + "{signature}",
+    ...(key_encoding === "hex" ? { secret: { decode: key_encoding } } : {}),
   }
   const { timestamp_prefix, timestamp_separator, timestamp_tolerance } = values
   if (timestamp_header === undefined) {
