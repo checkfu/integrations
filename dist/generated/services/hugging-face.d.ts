@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "hugging-face";
     readonly name: "Hugging Face";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "huggingface.co";
         readonly categories: readonly ["infrastructure", "documentation"];
@@ -23,6 +28,7 @@ declare const _default: {
                     readonly id: "token";
                     readonly label: "Webhook secret";
                     readonly secret: true;
+                    readonly help: "Choose a random ASCII secret without spaces or commas and enter it in your Hub webhook settings.";
                 }];
             };
         };
@@ -66,6 +72,7 @@ declare const _default: {
                     readonly credential: "webhook_secret";
                 }];
                 readonly requires: "A Hub account that can create a webhook for the repositories you want to watch.";
+                readonly setup: readonly ["Open Webhooks in your Hugging Face account settings and choose New webhook.", "Enter this address as the target URL: {events_url}", "Select the repositories or owners and event types to watch. Enter the same secret in the webhook's Secret field and save."];
                 readonly verify: {
                     readonly type: "token";
                     readonly header: "X-Webhook-Secret";
@@ -90,7 +97,7 @@ declare const _default: {
             };
             readonly events: {
                 readonly read: "2026-12-07";
-                readonly from: readonly ["https://huggingface.co/docs/hub/en/webhooks#webhook-secret"];
+                readonly from: readonly ["https://huggingface.co/docs/hub/en/webhooks#webhook-secret", "https://huggingface.co/docs/hub/en/webhooks#event", "https://huggingface.co/docs/hub/en/webhooks#delivery-and-retries"];
                 readonly quote: "it will be sent along as an X-Webhook-Secret HTTP header on every request";
             };
         };
@@ -100,7 +107,7 @@ declare const _default: {
             readonly detail: "The documented interactive OAuth setup uses the login query flag. The catalog address uses a Hub access token when sign-in is required.";
         }, {
             readonly surface: "events";
-            readonly needs: "events.shared_token_fixture";
+            readonly needs: "events.delivery_from_hub";
             readonly detail: "The header proves possession of the secret. The body and delivery ID are unsigned claims.";
         }];
     };

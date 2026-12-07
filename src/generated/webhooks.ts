@@ -89,6 +89,24 @@ export const webhooks = {
       "Enter the webhook secret, choose which events to send, and save."
     ]
   },
+  "hugging-face": {
+    "name": "Hugging Face",
+    "setup": "import",
+    "verify": [],
+    "fields": {
+      "claimedEvent": "{body.event.action}.{body.event.scope}",
+      "claimedId": "{header.Webhook-Id}"
+    },
+    "instructions": [
+      "Open Webhooks in your Hugging Face account settings and choose New webhook.",
+      "Enter this address as the target URL: {events_url}",
+      "Select the repositories or owners and event types to watch. Enter the same secret in the webhook's Secret field and save."
+    ],
+    "sharedToken": {
+      "header": "X-Webhook-Secret",
+      "maxLength": 512
+    }
+  },
   "linear": {
     "name": "Linear",
     "protocol": "linear-hmac",
