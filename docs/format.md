@@ -75,7 +75,10 @@ are available as typed JavaScript objects through the per-definition exports.
   and delivery IDs that depend on unsigned inputs into `claimed`. It drops
   unsigned account fields.
 - A verifier chooses a `type` and may give `credential`, `encoding`, and
-  `signed_content`. `header`, `header_format`, `header_separator`,
+  `signed_content`. A `signing_id` can name a signed opaque header when the
+  logical event ID comes from another field. It requires a distinct signed timestamp
+  header and the `{header.id}.{header.timestamp}.{body}` layout.
+  `header`, `header_format`, `header_separator`,
   `header_sets`, `more_headers`, and `body_field` describe signature placement
   and layout. HMAC can sign the registered receiver URL followed by the raw
   body using `{url}{body}`. The host supplies the exact configured URL in

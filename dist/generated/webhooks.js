@@ -1,4 +1,43 @@
 export const webhooks = {
+    "agentmail": {
+        "name": "AgentMail",
+        "setup": "import",
+        "secretPrefixes": [
+            "whsec_"
+        ],
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "base64",
+                "header": "svix-signature",
+                "header_format": "v1,{signature}",
+                "header_separator": " ",
+                "signing_id": "{header.svix-id}",
+                "signed_content": "{header.svix-id}.{header.svix-timestamp}.{body}",
+                "secret": {
+                    "strip_prefix": "whsec_",
+                    "decode": "base64"
+                },
+                "timestamp": {
+                    "value": "{header.svix-timestamp}",
+                    "unit": "s",
+                    "tolerance_seconds": 300
+                }
+            }
+        ],
+        "fields": {
+            "event": "{body.event_type}",
+            "id": "{body.event_id}"
+        },
+        "fieldFormats": {
+            "id": "opaque_id"
+        },
+        "instructions": [
+            "In the AgentMail Console, select the webhook in its organization or inbox.",
+            "Use this callback URL: {events_url}",
+            "Choose the events and copy the webhook signing secret."
+        ]
+    },
     "bitbucket": {
         "name": "Bitbucket Cloud",
         "setup": "import",
@@ -21,6 +60,33 @@ export const webhooks = {
             "URL: {events_url}",
             "Enter the secret. Bitbucket cannot show it again once the webhook is saved.",
             "Choose the triggers to send (the default is Repository push) and save."
+        ]
+    },
+    "brandfetch": {
+        "name": "Brandfetch",
+        "setup": "import",
+        "secretPrefixes": [
+            "whsec_"
+        ],
+        "verify": [
+            {
+                "type": "standard_webhooks",
+                "tolerance_seconds": 300
+            }
+        ],
+        "fields": {
+            "event": "{body.type}",
+            "id": "{header.webhook-id}"
+        },
+        "fieldFormats": {
+            "id": "opaque_id"
+        },
+        "instructions": [
+            "Register this public HTTPS URL using the Brandfetch GraphQL createWebhook mutation: {events_url}",
+            "Select the event types and use the returned webhook URN to subscribe it to the brands you want to follow.",
+            "Brandfetch charges one credit when you add a brand and each calendar month while you keep the subscription, even if the webhook is disabled. Subscribing to brandfetch.com uses a subscription slot and costs no credits.",
+            "Copy the returned webhook secret including its whsec_ prefix.",
+            "Branch on the signed test field and skip business actions when it is true."
         ]
     },
     "checkr": {

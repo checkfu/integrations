@@ -9,24 +9,24 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 <!-- catalog-coverage:start -->
 | Surface | Listed | Supported | Evidence |
 | --- | ---: | ---: | --- |
-| Ranked definitions | 500 | 213 | 287 remaining |
-| Curated services | 209 | — | Vendor sources in definitions |
+| Ranked definitions | 500 | 220 | 280 remaining |
+| Curated services | 214 | — | Vendor sources in definitions |
 | Model providers | 12 | 12 |  |
-| Curated MCP servers | 109 | 109 |  |
+| Curated MCP servers | 114 | 114 |  |
 | Indexed MCP servers | 1496 | 1476 | Credential-free probes |
-| Vendor webhook sources | 95 | 19 | Vendor SDK and published example checks |
+| Vendor webhook sources | 97 | 21 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 38 | 7 | Request and response fixtures |
 | Polling recipes | 10 | 10 | Vendor response fixtures |
 | Polling services | 2 | 2 | Distinct services with a recipe |
-| Services with an API base | 183 | 183 |  |
-| Credential checks | 178 | 178 | Request and response fixtures |
-| API actions | 176 | 176 | Request builders |
+| Services with an API base | 187 | 187 |  |
+| Credential checks | 182 | 182 | Request and response fixtures |
+| API actions | 180 | 180 | Request builders |
 | Linked OpenAPI documents | 68 | 68 | Import metadata |
 | Channels | 8 | 3 | Vendor SDK and message examples |
 | Guided custom surfaces | 4 | 4 | Package forms for MCP, polls, channels, and webhooks |
 
-SDK checks cover clerk, github, linear, paddle, polar, resend, shopify, stripe.
+SDK checks cover agentmail, brandfetch, clerk, github, linear, paddle, polar, resend, shopify, stripe.
 Published vendor examples cover bitbucket, checkr, customer-io, hugging-face, mindee, razorpay, slack, square, telegram, toggl-track, typeform.
 Sources awaiting vendor evidence include notion.
 <!-- catalog-coverage:end -->

@@ -167,13 +167,20 @@ export function webhookPlan(id, { name, reference, surfaces }) {
             if (spec.type === "standard_webhooks" || spec.type === "ed25519")
                 continue;
             const definedId = fields.id?.toLowerCase();
-            const allowedId = field_formats?.id === "opaque_id" && /^\{header\.[a-z0-9_-]+\}$/u.test(definedId ?? "")
+            const routedId = field_formats?.id === "opaque_id" && /^\{header\.[a-z0-9_-]+\}$/u.test(definedId ?? "")
                 ? definedId
                 : undefined;
+            const signingId = spec.signing_id?.toLowerCase();
+            const allowedId = signingId ?? routedId;
             const time = spec.timestamp?.value?.toLowerCase();
             const allowed = [allowedId, time].filter(Boolean);
             const template = spec.signed_content.toLowerCase();
             const headers = inputs(template).filter(name => name.startsWith("header."));
+            if (signingId !== undefined && (!/^\{header\.[a-z0-9_-]+\}$/u.test(signingId) ||
+                !/^\{header\.[a-z0-9_-]+\}$/u.test(time ?? "") || signingId === time ||
+                template !== `${signingId}.${time}.{body}`)) {
+                throw new Error("A signing ID needs a delimited signed prefix containing the ID and timestamp before the raw body");
+            }
             if (headers.some(name => !allowed.includes(`{${name}}`))) {
                 throw new Error("A signed header needs a constrained delivery ID or timestamp format");
             }

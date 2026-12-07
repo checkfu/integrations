@@ -131,3 +131,14 @@ can return personalization under the lite projection, and Copper's user
 record identifies a user instead of an account. Verify each credential
 check against the operation's access model and inspect the actual
 response fields. Record MCP client eligibility with the OAuth evidence.
+
+## 2026-12-07 · Replace retired Flow with AgentMail
+
+Rank 188 referred to the former Flow project-management service. Its original
+API is unavailable, and the [current domain owner](https://www.getflow.com/about)
+describes a different product. Move AgentMail from the reserve into that slot.
+Its official sources cover regional APIs, a hosted MCP server, and Svix delivery.
+
+The current Checkfu OpenAPI form uses the catalog's US default. Select
+`https://api.agentmail.eu/v0` as the OpenAPI base when configuring an action
+with an EU credential. The selected credential remains scoped to its region.

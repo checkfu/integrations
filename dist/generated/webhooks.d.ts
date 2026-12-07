@@ -1,4 +1,35 @@
 export declare const webhooks: {
+    readonly agentmail: {
+        readonly name: "AgentMail";
+        readonly setup: "import";
+        readonly secretPrefixes: readonly ["whsec_"];
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "base64";
+            readonly header: "svix-signature";
+            readonly header_format: "v1,{signature}";
+            readonly header_separator: " ";
+            readonly signing_id: "{header.svix-id}";
+            readonly signed_content: "{header.svix-id}.{header.svix-timestamp}.{body}";
+            readonly secret: {
+                readonly strip_prefix: "whsec_";
+                readonly decode: "base64";
+            };
+            readonly timestamp: {
+                readonly value: "{header.svix-timestamp}";
+                readonly unit: "s";
+                readonly tolerance_seconds: 300;
+            };
+        }];
+        readonly fields: {
+            readonly event: "{body.event_type}";
+            readonly id: "{body.event_id}";
+        };
+        readonly fieldFormats: {
+            readonly id: "opaque_id";
+        };
+        readonly instructions: readonly ["In the AgentMail Console, select the webhook in its organization or inbox.", "Use this callback URL: {events_url}", "Choose the events and copy the webhook signing secret."];
+    };
     readonly bitbucket: {
         readonly name: "Bitbucket Cloud";
         readonly setup: "import";
@@ -14,6 +45,23 @@ export declare const webhooks: {
             readonly claimedId: "{header.X-Request-UUID}";
         };
         readonly instructions: readonly ["In the repository, open Repository settings, then Webhooks under Workflow, and choose Add webhook.", "Enter a title.", "URL: {events_url}", "Enter the secret. Bitbucket cannot show it again once the webhook is saved.", "Choose the triggers to send (the default is Repository push) and save."];
+    };
+    readonly brandfetch: {
+        readonly name: "Brandfetch";
+        readonly setup: "import";
+        readonly secretPrefixes: readonly ["whsec_"];
+        readonly verify: readonly [{
+            readonly type: "standard_webhooks";
+            readonly tolerance_seconds: 300;
+        }];
+        readonly fields: {
+            readonly event: "{body.type}";
+            readonly id: "{header.webhook-id}";
+        };
+        readonly fieldFormats: {
+            readonly id: "opaque_id";
+        };
+        readonly instructions: readonly ["Register this public HTTPS URL using the Brandfetch GraphQL createWebhook mutation: {events_url}", "Select the event types and use the returned webhook URN to subscribe it to the brands you want to follow.", "Brandfetch charges one credit when you add a brand and each calendar month while you keep the subscription, even if the webhook is disabled. Subscribing to brandfetch.com uses a subscription slot and costs no credits.", "Copy the returned webhook secret including its whsec_ prefix.", "Branch on the signed test field and skip business actions when it is true."];
     };
     readonly checkr: {
         readonly name: "Checkr";

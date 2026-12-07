@@ -74,6 +74,51 @@ for (const [source, event] of [["clerk", "user.created"], ["resend", "email.rece
   })
 }
 
+test("AgentMail Svix proof preserves the event ID across distinct delivery IDs", async () => {
+  const sdk = new SvixWebhook(endpointSecret)
+  const event = "message.opened"
+  const eventId = "agentmail-event-fixture"
+  // Body fields follow https://docs.agentmail.to/api-reference/webhooks/events/message-opened.md.
+  const body = Buffer.from(JSON.stringify({
+    type: "event",
+    event_type: event,
+    event_id: eventId,
+    open: {
+      inbox_id: "fixture@example.test",
+      thread_id: "thread-fixture",
+      message_id: "message-fixture",
+      timestamp: "2026-12-07T00:00:00Z",
+    },
+  }))
+  const now = nowSeconds()
+  for (const svixId of [deliveryId, deliveryId + "-inbox"]) {
+    const headers = new Headers({
+      "svix-id": svixId,
+      "svix-timestamp": String(now / 1000),
+      "svix-signature": sdk.sign(svixId, new Date(now), body),
+    })
+    assert.deepEqual(
+      eventFields(await verifyWebhook("agentmail", { body, headers }, endpointSecret, { nowMs: now })),
+      eventReceipt(eventId, event),
+    )
+    const changed = Buffer.from(body.toString().replace(eventId, "different-event"))
+    assert.deepEqual(
+      await verifyWebhook("agentmail", { body: changed, headers }, endpointSecret, { nowMs: now }),
+      { ok: false, reason: "signature" },
+    )
+  }
+  const ambiguousId = deliveryId + ".extra"
+  const ambiguous = new Headers({
+    "svix-id": ambiguousId,
+    "svix-timestamp": String(now / 1000),
+    "svix-signature": sdk.sign(ambiguousId, new Date(now), body),
+  })
+  assert.deepEqual(
+    await verifyWebhook("agentmail", { body, headers: ambiguous }, endpointSecret, { nowMs: now }),
+    { ok: false, reason: "signature" },
+  )
+})
+
 test("Stripe signs a delivery this library verifies", async () => {
   const event = "charge.refunded"
   const body = JSON.stringify({ id: deliveryId, type: event }) + "\n"

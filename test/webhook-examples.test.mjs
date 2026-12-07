@@ -25,7 +25,8 @@ for (const { source, at, name, secret, headers: sampleHeaders, body: sampleBody,
     const body = Buffer.from(sampleBody)
     const nowMs = Date.parse(at)
     const spec = webhooks[source].verify[0]
-    assert.ok(spec.header)
+    const signatureHeader = spec.type === "standard_webhooks" ? "webhook-signature" : spec.header
+    assert.ok(signatureHeader)
     const tolerance = spec.timestamp?.tolerance_seconds ?? spec.tolerance_seconds
     const maximum = tolerance === "host" ? 300 : tolerance
     const timing = { nowMs, ...(tolerance === "host" ? { timestampToleranceSeconds: maximum } : {}) }
@@ -34,7 +35,7 @@ for (const { source, at, name, secret, headers: sampleHeaders, body: sampleBody,
     assert.deepEqual({ proof: result.proof, event: result.event, id: result.id, account: result.account }, expected)
 
     const changedHeaders = new Headers(headers)
-    changedHeaders.set(spec.header, headers.get(spec.header) + "tampered")
+    changedHeaders.set(signatureHeader, headers.get(signatureHeader) + "tampered")
     for (const [request, key] of [
       [{ headers: changedHeaders, body }, secret],
       [{ headers, body: Buffer.concat([body, Buffer.from("\n")]) }, secret],

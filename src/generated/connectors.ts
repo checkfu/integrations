@@ -1,6 +1,8 @@
 // Generated from catalog/services/ by bun run generate.
 import connector_affinity from "./connectors/affinity.js"
+import connector_agentmail from "./connectors/agentmail.js"
 import connector_airtable from "./connectors/airtable.js"
+import connector_apify from "./connectors/apify.js"
 import connector_asana from "./connectors/asana.js"
 import connector_attio from "./connectors/attio.js"
 import connector_bamboohr from "./connectors/bamboohr.js"
@@ -10,7 +12,9 @@ import connector_bird from "./connectors/bird.js"
 import connector_bitbucket from "./connectors/bitbucket.js"
 import connector_bitly from "./connectors/bitly.js"
 import connector_box from "./connectors/box.js"
+import connector_brandfetch from "./connectors/brandfetch.js"
 import connector_brevo from "./connectors/brevo.js"
+import connector_buffer from "./connectors/buffer.js"
 import connector_calcom from "./connectors/calcom.js"
 import connector_calendly from "./connectors/calendly.js"
 import connector_checkr from "./connectors/checkr.js"
@@ -100,6 +104,7 @@ import connector_todoist from "./connectors/todoist.js"
 import connector_typeform from "./connectors/typeform.js"
 import connector_uptimerobot from "./connectors/uptimerobot.js"
 import connector_vercel from "./connectors/vercel.js"
+import connector_vero from "./connectors/vero.js"
 import connector_webex from "./connectors/webex.js"
 import connector_webflow from "./connectors/webflow.js"
 import connector_wordpress from "./connectors/wordpress.js"
@@ -111,7 +116,9 @@ import connector_zoom from "./connectors/zoom.js"
 
 export const connectors = {
   "affinity": connector_affinity,
+  "agentmail": connector_agentmail,
   "airtable": connector_airtable,
+  "apify": connector_apify,
   "asana": connector_asana,
   "attio": connector_attio,
   "bamboohr": connector_bamboohr,
@@ -121,7 +128,9 @@ export const connectors = {
   "bitbucket": connector_bitbucket,
   "bitly": connector_bitly,
   "box": connector_box,
+  "brandfetch": connector_brandfetch,
   "brevo": connector_brevo,
+  "buffer": connector_buffer,
   "calcom": connector_calcom,
   "calendly": connector_calendly,
   "checkr": connector_checkr,
@@ -211,6 +220,7 @@ export const connectors = {
   "typeform": connector_typeform,
   "uptimerobot": connector_uptimerobot,
   "vercel": connector_vercel,
+  "vero": connector_vero,
   "webex": connector_webex,
   "webflow": connector_webflow,
   "wordpress": connector_wordpress,

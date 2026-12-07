@@ -185,13 +185,13 @@ rank,service,group,directories_listing_it,catalog_id_today
 184,Cloudflare,2: in 2 directories,2,cloudflare
 185,Copper,2: in 2 directories,2,copper
 186,Tapfiliate,2: in 2 directories,2,tapfiliate
-187,Brandfetch,2: in 2 directories,2,
-188,Flow,2: in 2 directories,2,
-189,Vero,2: in 2 directories,2,
-190,Groq,2: in 2 directories,2,
-191,OpenRouter,2: in 2 directories,2,
-192,Buffer,2: in 2 directories,2,
-193,Apify,2: in 2 directories,2,
+187,Brandfetch,2: in 2 directories,2,brandfetch
+188,AgentMail,3: promoted from reserve,1,agentmail
+189,Vero,2: in 2 directories,2,vero
+190,Groq,2: in 2 directories,2,groq
+191,OpenRouter,2: in 2 directories,2,openrouter
+192,Buffer,2: in 2 directories,2,buffer
+193,Apify,2: in 2 directories,2,apify
 194,Google Business Profile,2: in 2 directories,2,
 195,Resend,2: in 2 directories,2,resend
 196,Tavily,2: in 2 directories,2,
@@ -500,7 +500,6 @@ rank,service,group,directories_listing_it,catalog_id_today
 499,ZoomInfo,3: chosen by judgement,1,
 500,Zuora,3: chosen by judgement,1,
 ,Adalo,reserve,1,
-,AgentMail,reserve,1,
 ,Agile CRM,reserve,1,
 ,Amazon Athena,reserve,1,
 ,Amazon RDS,reserve,1,

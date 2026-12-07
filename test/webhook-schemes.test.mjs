@@ -88,3 +88,30 @@ test("a webhook whose sender leaves freshness to the receiver requires the host 
     ok: false, reason: "signature",
   })
 })
+
+test("a separate opaque signing ID requires a delimited header prefix and raw body", async () => {
+  const { webhookPlan } = await import("../dist/webhook-plan.js")
+  const id = "{header.x-signing-id}"
+  const time = "{header.x-timestamp}"
+  const canonical = id + "." + time + ".{body}"
+  const sample = signed_content => ({
+    name: "Example",
+    surfaces: { webhook: { setup: "import" } },
+    reference: { surfaces: { events: {
+      event_id: "{body.event_id}",
+      verify: {
+        type: "hmac_sha256",
+        header: "x-signature",
+        header_format: "{signature}",
+        encoding: "hex",
+        signed_content,
+        signing_id: id,
+        timestamp: { value: time, unit: "s", tolerance_seconds: 300 },
+      },
+    } } },
+  })
+  assert.equal(webhookPlan("example", sample(canonical)).fields.id, "{body.event_id}")
+  for (const ambiguous of [id + "." + time + "{body}", id + canonical]) {
+    assert.throws(() => webhookPlan("example", sample(ambiguous)), /delimited signed prefix/u)
+  }
+})
