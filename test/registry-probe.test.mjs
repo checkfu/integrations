@@ -91,3 +91,21 @@ test("the index stays out of the connector entry point and within its compressed
   assert.ok(gzipSync(Buffer.concat(files.slice(0, 2))).length <= 64 * 1024, "connector entry points exceed 64 KiB gzip")
   assert.ok(gzipSync(files[2]).length <= 160 * 1024, "index data exceeds 160 KiB gzip")
 })
+
+test("refreshes preserve first discovery and count consecutive unsuccessful weeks", () => {
+  const original = { ...row, found: "2026-11-01" }
+  const rediscovered = { ...row, found: "2026-12-01" }
+  const checked = qualifiedObservation(original, "none", "2026-11-02")
+  const updated = qualifiedObservation(rediscovered, "none", "2026-12-01", checked)
+  assert.equal(updated.found, "2026-11-01")
+  assert.equal(updated.checked, "2026-12-01")
+  let failed = qualifiedObservation(rediscovered, null, "2026-12-07", updated)
+  assert.equal(failed.found, "2026-11-01")
+  for (const date of ["2027-01-04", "2027-01-11", "2027-01-18"]) {
+    failed = qualifiedObservation(rediscovered, null, date, failed)
+  }
+  assert.equal(failed.status, "stale")
+  const gone = qualifiedObservation(rediscovered, null, "2027-01-25", failed)
+  assert.equal(gone.status, "gone")
+  assert.equal(qualifiedObservation(rediscovered, null, "2027-03-01", gone).status, "gone")
+})

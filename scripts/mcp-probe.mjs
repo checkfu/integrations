@@ -166,12 +166,14 @@ export async function classifyMcp(row, send) {
 }
 
 export function qualifiedObservation(row, registration, date, previous) {
-  if (registration !== null) return { ...row, registration, checked: date, status: "active", failedWeeks: 0 }
+  const candidate = previous === undefined ? row : { ...row, found: previous.found }
+  if (registration !== null) return { ...candidate, registration, checked: date, status: "active", failedWeeks: 0 }
   if (previous === undefined) return null
   const week = Math.floor((Date.parse(date + "T00:00:00Z") + 3 * 86_400_000) / 604_800_000)
-  const failedWeeks = previous.lastFailureWeek === week ? previous.failedWeeks : previous.failedWeeks + 1
+  const failedWeeks = previous.status === "gone" || previous.lastFailureWeek === week ? previous.failedWeeks
+    : previous.lastFailureWeek === week - 1 ? previous.failedWeeks + 1 : 1
   return {
-    ...row, registration: previous.registration, checked: date,
+    ...candidate, registration: previous.registration, checked: date,
     status: failedWeeks >= 4 ? "gone" : "stale", failedWeeks, lastFailureWeek: week,
   }
 }
