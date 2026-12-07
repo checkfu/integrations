@@ -346,6 +346,21 @@ export interface PollDefinition {
         readonly page_parameter: string;
         readonly precision_ms: number;
     } | {
+        readonly kind: "watermark";
+        readonly parameter: string;
+        readonly page_parameter: string;
+        readonly precision_ms: number;
+        readonly unit?: "iso" | "s" | "ms";
+        readonly settle_seconds?: number;
+        readonly next: {
+            readonly link_field: string;
+            readonly token_field?: never;
+        } | {
+            readonly token_field: string;
+            readonly link_field?: never;
+        };
+        readonly value_template?: string;
+    } | {
         readonly kind: "opaque";
         readonly parameter: string;
         readonly initial_parameter: string;

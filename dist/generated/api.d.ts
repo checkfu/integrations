@@ -4195,6 +4195,7 @@ export declare const api: {
             readonly base_url: "https://a.klaviyo.com";
             readonly headers: {
                 readonly revision: "2026-10-15";
+                readonly Accept: "application/vnd.api+json";
             };
             readonly accepts: readonly [{
                 readonly credential: "api_key";

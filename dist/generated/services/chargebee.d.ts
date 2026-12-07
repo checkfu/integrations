@@ -56,6 +56,53 @@ declare const _default: {
                     readonly summary: "List up to two of the most recently created items on a Chargebee Product Catalog 2.0 site.";
                 }];
             };
+            readonly poll: readonly [{
+                readonly id: "new_subscriptions";
+                readonly summary: "Read new subscription-created events for the selected Chargebee site. Event bodies can contain customer and billing details.";
+                readonly credential: "api_key";
+                readonly request: "GET /events";
+                readonly query: {
+                    readonly "event_type[is]": "subscription_created";
+                    readonly "sort_by[asc]": "occurred_at";
+                    readonly limit: 10;
+                };
+                readonly page_size_parameter: "limit";
+                readonly items: "list";
+                readonly item_id: "event.id";
+                readonly occurred_at: {
+                    readonly unit: "s";
+                    readonly value: "event.occurred_at";
+                };
+                readonly cursor: {
+                    readonly kind: "watermark";
+                    readonly parameter: "occurred_at[after]";
+                    readonly page_parameter: "offset";
+                    readonly precision_ms: 1000;
+                    readonly unit: "s";
+                    readonly settle_seconds: 300;
+                    readonly next: {
+                        readonly token_field: "next_offset";
+                    };
+                };
+                readonly examples: readonly [{
+                    readonly source: "https://apidocs.chargebee.com/docs/api/events/list-events.md";
+                    readonly inputs: {};
+                    readonly settings: {
+                        readonly site_host: "sample-test.chargebee.com";
+                    };
+                    readonly host: "sample-test.chargebee.com";
+                    readonly start: "2023-12-15T13:11:42Z";
+                    readonly body: {
+                        readonly list: readonly [{
+                            readonly event: {
+                                readonly id: "ev_16BPgETyVrQbiGhA";
+                                readonly occurred_at: 1702645601;
+                                readonly event_type: "subscription_created";
+                            };
+                        }];
+                    };
+                }];
+            }];
         };
         readonly sources: {
             readonly credentials: {
@@ -90,6 +137,11 @@ declare const _default: {
                 readonly read: "2026-12-07";
                 readonly from: readonly ["https://apidocs.chargebee.com/docs/api/webhook_endpoints/create-a-webhook-endpoint.md", "https://apidocs.chargebee.com/docs/api/webhook_endpoints/update-a-webhook-endpoint.md"];
             };
+            readonly poll: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://apidocs.chargebee.com/docs/api/events/list-events.md", "https://apidocs.chargebee.com/docs/api/list-ops.md", "https://apidocs.chargebee.com/docs/api/read-consistency.md"];
+                readonly quote: "set `offset` to the value of `next_offset`";
+            };
             readonly mcp: {
                 readonly read: "2026-12-07";
                 readonly from: readonly ["https://www.chargebee.com/docs/billing/2.0/ai-in-chargebee/chargebee-mcp.md", "https://www.chargebee.com/docs/billing/2.0/ai-in-chargebee/knowledge-base-agent.md", "https://www.chargebee.com/docs/billing/2.0/ai-in-chargebee/data-lookup-agent.md"];
@@ -97,6 +149,10 @@ declare const _default: {
             };
         };
         readonly gaps: readonly [{
+            readonly surface: "poll";
+            readonly needs: "poll.chargebee_site_receipt";
+            readonly detail: "The subscription-created list is eventually consistent. The recipe holds back the latest five minutes, based on Chargebee's suggested synchronization overlap. A site-scoped key and a live multi-page receipt remain unverified. An event that becomes visible after its timestamp has been passed can be missed.";
+        }, {
             readonly surface: "api";
             readonly needs: "api.product_catalog_v1_read";
             readonly detail: "The configuration response includes the product catalog version, while the check confirms the site domain. The named item read requires Product Catalog 2.0. Product Catalog 1.0 has separate plans and addons resources.";

@@ -553,6 +553,32 @@ export function validateReference(reference, folder, { requireSources = true } =
                         throw new Error(`${path}.query: expected distinct window cursor parameters outside the fixed query`);
                     }
                 }
+                else if (cursor.kind === "watermark") {
+                    for (const field of ["parameter", "page_parameter"]) {
+                        const value = cursor[field];
+                        if (typeof value !== "string" || !/^[A-Za-z][A-Za-z0-9_-]*(?:\[[A-Za-z][A-Za-z0-9_-]*\])?$/u.test(value)) {
+                            throw new Error(`${path}.cursor.${field}: expected a query parameter name`);
+                        }
+                    }
+                    const { precision_ms: precision, next, unit, settle_seconds: settle, value_template: template } = cursor;
+                    const nextFields = isMapping(next) ? Object.entries(next) : [];
+                    const validNext = nextFields.length === 1 && nextFields.every(([name, value]) => (name === "link_field" || name === "token_field") && typeof value === "string" &&
+                        /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/u.test(value));
+                    if (typeof precision !== "number" || !Number.isSafeInteger(precision) || precision < 1 ||
+                        !validNext || (unit !== undefined && unit !== "iso" && unit !== "ms" && unit !== "s") ||
+                        (unit === "s" && precision % 1000 !== 0) ||
+                        (settle !== undefined &&
+                            (typeof settle !== "number" || !Number.isSafeInteger(settle) || settle < 0 || settle > 86400)) ||
+                        (template !== undefined &&
+                            (typeof template !== "string" || template.length > 256 || !/^[^{}]*\{watermark\}[^{}]*$/u.test(template)))) {
+                        throw new Error(`${path}.cursor: expected a timestamp watermark, query template, and continuation field`);
+                    }
+                    const query = poll.query;
+                    if (cursor.parameter === pageParameter ||
+                        (isMapping(query) && [cursor.parameter, pageParameter].some(name => typeof name === "string" && Object.hasOwn(query, name)))) {
+                        throw new Error(`${path}.query: expected distinct watermark cursor parameters outside the fixed query`);
+                    }
+                }
                 else {
                     requireText(cursor.page_parameter, `${path}.cursor.page_parameter`);
                     if (cursor.kind !== undefined || typeof cursor.precision_ms !== "number" ||
@@ -561,7 +587,7 @@ export function validateReference(reference, folder, { requireSources = true } =
                     }
                 }
                 const parameter = poll.page_size_parameter;
-                if (cursor.kind === "window_offset" && parameter === undefined) {
+                if ((cursor.kind === "window_offset" || cursor.kind === "watermark") && parameter === undefined) {
                     throw new Error(`${path}.page_size_parameter: expected a bounded page size query field`);
                 }
                 if (parameter !== undefined) {

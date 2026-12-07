@@ -19,6 +19,7 @@ declare const _default: {
                 readonly base_url: "https://a.klaviyo.com";
                 readonly headers: {
                     readonly revision: "2026-10-15";
+                    readonly Accept: "application/vnd.api+json";
                 };
                 readonly accepts: readonly [{
                     readonly credential: "api_key";
@@ -34,6 +35,52 @@ declare const _default: {
                     readonly account: "{data[0].attributes.contact_information.organization_name}";
                 };
             };
+            readonly poll: readonly [{
+                readonly id: "new_event_metadata";
+                readonly summary: "Read new Klaviyo event identifiers and timestamps across the key's account. The request omits event properties and expanded profiles.";
+                readonly credential: "api_key";
+                readonly request: "GET /api/events";
+                readonly query: {
+                    readonly sort: "datetime";
+                    readonly "fields[event]": "datetime";
+                    readonly "page[size]": 25;
+                };
+                readonly page_size_parameter: "page[size]";
+                readonly items: "data";
+                readonly item_id: "id";
+                readonly occurred_at: {
+                    readonly unit: "iso";
+                    readonly value: "attributes.datetime";
+                };
+                readonly cursor: {
+                    readonly kind: "watermark";
+                    readonly parameter: "filter";
+                    readonly value_template: "greater-or-equal(datetime,{watermark})";
+                    readonly page_parameter: "page[cursor]";
+                    readonly precision_ms: 1;
+                    readonly next: {
+                        readonly link_field: "links.next";
+                    };
+                };
+                readonly examples: readonly [{
+                    readonly source: "https://developers.klaviyo.com/en/reference/get_events";
+                    readonly inputs: {};
+                    readonly host: "a.klaviyo.com";
+                    readonly start: "2022-11-08T01:23:46Z";
+                    readonly body: {
+                        readonly data: readonly [{
+                            readonly type: "event";
+                            readonly id: "string";
+                            readonly attributes: {
+                                readonly datetime: "2022-11-08T01:23:45+00:00";
+                            };
+                        }];
+                        readonly links: {
+                            readonly next: null;
+                        };
+                    };
+                }];
+            }];
             readonly events: {
                 readonly accepts: readonly [{
                     readonly credential: "signing_secret";
@@ -63,13 +110,13 @@ declare const _default: {
             readonly api_key: {
                 readonly type: "secret";
                 readonly label: "Private API key";
-                readonly permissions: "Whatever scopes were given to the private key when it was created in Klaviyo (for example read or write on profiles, lists or campaigns).";
+                readonly permissions: "Whatever scopes were given to the private key when it was created in Klaviyo (for example read or write on profiles, lists or campaigns). The catalog poll requires events:read.";
                 readonly fields: readonly [{
                     readonly id: "token";
                     readonly label: "Private API key";
                     readonly secret: true;
                     readonly placeholder: "pk_...";
-                    readonly help: "Create a private API key in your Klaviyo account settings and give it the scopes the agent needs, including accounts:read.";
+                    readonly help: "Create a private API key in your Klaviyo account settings and give it the scopes the agent needs, including accounts:read for the credential check and events:read for polling.";
                 }];
             };
             readonly app: {
@@ -117,7 +164,17 @@ declare const _default: {
                 readonly read: "2026-11-29";
                 readonly from: readonly ["https://developers.klaviyo.com/en/docs/working_with_system_webhooks", "https://developers.klaviyo.com/en/reference/create_webhook.md"];
             };
+            readonly poll: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://developers.klaviyo.com/en/reference/get_events", "https://developers.klaviyo.com/en/reference/events", "https://developers.klaviyo.com/en/docs/guide_to_integrating_an_analytics_and_reporting_platform"];
+                readonly quote: "Get all events in an account";
+            };
         };
+        readonly gaps: readonly [{
+            readonly surface: "poll";
+            readonly needs: "poll.klaviyo_owner_event_page_receipt";
+            readonly detail: "The event route returned 401 without a private key. The poll uses event time and suppresses replay from before activation. Historical events imported with timestamps before the watermark are outside the trigger. An authenticated events:read and multi-page receipt remains unverified.";
+        }];
     };
 };
 export default _default;
