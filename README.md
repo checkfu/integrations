@@ -188,6 +188,13 @@ Supply the original request bytes and headers. Keep the signing secret in
 your host. Use `validateDefinition(input, { issues: true })` to get a field and
 message for a rejected definition.
 
+## Use a private text channel
+
+`receiveChannel`, `channelReplyRequest`, and `readChannelReply` also accept a
+private service definition with webhook and channel surfaces. A signed webhook
+routes only on an authenticated event name. The host owns the connection and
+uses the credential ID returned with each prepared reply.
+
 ## Register webhooks
 
 `@checkfu/integrations/subscriptions` builds and reads vendor registration

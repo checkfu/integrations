@@ -4,6 +4,14 @@ import { readJson } from "./json-response.js";
 import { bodyValue, isRecord, nonempty, readValue, renderValue } from "./webhook-values.js";
 import { verifyWebhook } from "./webhooks.js";
 function definition(source) {
+    if (typeof source !== "string") {
+        const channel = source.surfaces?.channel;
+        const rules = source.reference.surfaces.channel;
+        if (channel?.protocol !== "catalog" || rules === undefined ||
+            !Number.isSafeInteger(channel.maxReplyCharacters) || channel.maxReplyCharacters < 1)
+            return null;
+        return { rules, maxReplyCharacters: channel.maxReplyCharacters };
+    }
     const entry = Object.hasOwn(channels, source) ? channels[source] : undefined;
     return entry?.channel.protocol === "catalog" && entry.surface !== undefined
         ? { rules: entry.surface, maxReplyCharacters: entry.channel.maxReplyCharacters } : null;
@@ -22,7 +30,7 @@ export async function receiveChannel(source, request, secrets, { nowMs = Date.no
     const verified = await verifyWebhook(source, request, secrets, { nowMs });
     if (!verified.ok)
         return null;
-    const event = verified.event ?? verified.claimed.event;
+    const event = verified.proof === "signature" ? verified.event : verified.claimed.event;
     const render = (template) => renderValue(template, name => name.startsWith("body.") ? textValue(bodyValue(verified.payload, name.slice(5))) : null);
     const account = channel.rules.route !== undefined && verified.proof === "signature" ? render(channel.rules.route) : null;
     const delivery = { proof: verified.proof, ...(account === null ? {} : { account }) };
