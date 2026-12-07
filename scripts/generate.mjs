@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises"
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { readDefinition, validateReference } from "./catalog-yaml.mjs"
 import { nativeWebhookEvidence } from "./webhook-evidence.mjs"
 
@@ -55,6 +55,26 @@ function render(entries, folder, exportName, typeName, project) {
     `export const ${exportName} = ${data} as const satisfies Readonly<Record<string, ${typeName}>>`,
     "",
   ].join("\n"))
+}
+
+async function renderDefinitions(folder, entries, type) {
+  const directory = new URL(`${folder}/`, output)
+  if (!check) await mkdir(directory, { recursive: true })
+  const expected = new Set(entries.map(([id]) => `${id}.ts`))
+  for (const file of await readdir(directory)) {
+    if (!file.endsWith(".ts") || expected.has(file)) continue
+    if (check) throw new Error(`Generated module ${folder}/${file} is obsolete. Run bun run generate.`)
+    await rm(new URL(file, directory))
+  }
+  await Promise.all(entries.map(([id, definition]) =>
+    emit(`${folder}/${id}`, [
+      `// Generated from catalog/${folder}/${id}.yaml by bun run generate.`,
+      `import type { ${type} } from "../../definition.js"`,
+      "",
+      `export default ${JSON.stringify({ format: 1, id, ...definition }, null, 2)} as const satisfies ${type}`,
+      "",
+    ].join("\n")),
+  ))
 }
 
 function runtimeProvider({ name, endpoints, auth, reference }) {
@@ -137,6 +157,8 @@ if (stale) {
 } else {
   if (!check) await mkdir(output, { recursive: true })
   await Promise.all([
+    renderDefinitions("services", services, "ServiceDefinition"),
+    renderDefinitions("providers", providers, "ProviderDefinition"),
     render(providers, "providers", "providers", "ProviderDefinition", runtimeProvider),
     render(services, "services", "connectors", "ConnectorDefinition", ({ name, surfaces }) =>
       surfaces?.mcp === undefined ? null : { name, mcp: surfaces.mcp },

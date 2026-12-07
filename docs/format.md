@@ -1,0 +1,98 @@
+# Catalog definition format
+
+The catalog contains one YAML file per service or provider. The same fields
+are available as typed JavaScript objects through the per-definition exports.
+
+## Identity and sources
+
+- `format` is the format number. The current value is 1.
+- `id` is a lowercase identifier and matches the filename.
+- `name` is the vendor's product name.
+- `reference` holds the vendor facts. Its `domain` is the vendor's domain.
+- `categories` lists the service tags accepted by the catalog validator.
+- `sources` maps an area to vendor URLs in `from` and the review date in `read`.
+  `quote` can record a short passage supporting a security-sensitive fact.
+- `gaps` describes an unverified or missing capability. Each record uses
+  `surface`, a reason identifier in `needs`, and the explanation in `detail`.
+
+## Credentials and settings
+
+- `credentials` maps credential IDs to a `type`, a display `label`, and optional
+  `permissions`.
+- Secret credentials list `fields`. Each field has an `id` and `label` and may
+  provide `help`, `pattern`, `placeholder`, or a `secret` flag.
+- `two_secrets` describes a credential with two independently issued values.
+- OAuth facts use `authorization_url`, `token_url`, `authorization_params`,
+  `client_auth`, `scope_separator`, and `scopes`. A `client` block describes app setup through its `setup` list. `discover` and `registration` describe discovery and registration.
+- A `refresh` block can give its `url`, `default_lifetime_seconds`,
+  `include_redirect_uri`, and whether the token `rotates`.
+- `settings` contains non-secret fields. A `default`, `host` rule, or named
+  `choices` can be supplied. Each choice records its `value`, `label`, `hosts`,
+  and which `surfaces` it applies to.
+- A surface's `accepts` list refers to a declared `credential`. Its `send`
+  instructions place a value in a `header`, additional `headers`, a `path`
+  segment, or `basic` authentication with a `username` and `password`.
+
+## Service surfaces
+
+- The `api` surface describes the API `type`, `base_url`, `url`, OpenAPI
+  `description` and `more_descriptions`, request `body` format, and `headers`.
+  `reads`, `writes`, and `refused` record access and response behavior.
+- `check` describes the credential check `request` and any expected response
+  in `expect`. The `account` and `name` templates read the identity.
+- `actions` lists named requests. An action has `name`, `request`, `summary`,
+  and optional `input`. Input fields describe their `type`, `description`,
+  `required` status, `enum`, and placement `in` the request.
+- The `mcp` surface describes the server `url` and accepted credentials.
+- The `cli` surface lists named command entries with `command`, `credential`,
+  `env`, `hosts`, and `install` instructions containing `manager`,
+  `package`, and `version`.
+- The `events` surface contains `verify` and optional `more_verify` blocks.
+  The source can record `requires`, `setup`, `by_hand`, `body`, `batch`,
+  `deliveries_repeat`, `event_id`, `event_type`, and `type_from_key` with
+  `in` and `keys`. `occurred_at` records a `value` and `unit`.
+  The source may list event `types`, their `subscribe_as` values, and
+  `ignore_types`.
+- A verifier chooses a `type` and may give `credential`, `encoding`, and
+  `signed_content`. `header`, `header_format`, `header_separator`,
+  `header_sets`, `more_headers`, and `body_field` describe signature placement
+  and layout. `secret` can describe how to `decode` credentials or
+  `strip_prefix` from them.
+- `timestamp` describes its `unit`, `value`, and `tolerance_seconds`.
+  Token verifiers can give `algorithm`, `issuer`, `more_issuers`,
+  `claims`, `keys`, `keys_max_age_seconds`, `skew_seconds`, and `endorsement`.
+- A `handshake` describes `when` to respond, what to `respond` or
+  `capture`, and whether to `verify` the delivery.
+- `subscribe` describes a vendor webhook registration. Its `credential`,
+  `request`, `body`, `inputs`, and `types_as` build the initialization.
+  The `secret` is `held`, generated with `generate`, or read `from_response`.
+  Its response `id`, `lasts_seconds`, `renew`, and `unsubscribe` describe
+  the registration lifecycle.
+- The `channel` surface describes how to interpret `messages` and build a
+  `reply`. The `base` and `route` describe message destination and account.
+- A message maps its `event`, `kind`, `space`, `sender`, `id`, `text`,
+  and `thread`. `each` handles batches. `when`, `skip_if`, and `respond`
+  are routing conditions and acknowledgements.
+- A reply describes the `credential`, `request`, and `body`. It can record
+  matching response `expect` fields and templates for `id` and `error`.
+
+## Providers and runtime records
+
+- A provider's `kind` identifies a direct provider or a gateway.
+  `speaks` lists each inference `format`, `base_url`, and credential `send`.
+- `models` can describe a list `request`, `send`, `headers`, `items`,
+  and templates for model `id`, `name`, `context_window`, and
+  `max_output`. `only` filters the returned models.
+- The top-level runtime `surfaces`, provider `endpoints`, and `auth` drive
+  the existing adapter exports. Connectors specify `transport` and
+  `oauthDefaultScopes`. Channels give `protocol`, `apiBaseUrl`, and
+  `toleranceSeconds`. The runtime `webhook` block gives `protocol` and
+  `setup`.
+
+## Templates
+
+Braced names describe values supplied by the host or read from a message.
+`{settings.region}` reads a setting. `{body.type}` and `{header.X-Event}`
+read a protocol message. `{events_url}` and `{redirect_url}` come from the host.
+`{host_url}` and `{host_version}` identify the host in the Discord User-Agent.
+A template that supplies an address must resolve to the vendor address checked by the host.

@@ -1,0 +1,137 @@
+declare const _default: {
+    readonly format: 1;
+    readonly id: "okta";
+    readonly name: "Okta";
+    readonly reference: {
+        readonly domain: "okta.com";
+        readonly categories: readonly ["authentication"];
+        readonly surfaces: {
+            readonly api: {
+                readonly type: "openapi";
+                readonly description: "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml";
+                readonly base_url: "https://{host}";
+                readonly accepts: readonly [{
+                    readonly credential: "api_token";
+                    readonly send: {
+                        readonly header: "Authorization";
+                        readonly value: "SSWS {token}";
+                    };
+                }, {
+                    readonly credential: "oauth_app";
+                }];
+                readonly check: {
+                    readonly request: "GET /api/v1/org";
+                    readonly name: "{companyName}";
+                };
+            };
+            readonly events: {
+                readonly accepts: readonly [{
+                    readonly credential: "events_authorization";
+                }];
+                readonly requires: "An Okta org and a public HTTPS endpoint. Okta limits an org to 25 active, verified event hooks, each subscribed to at most 300 event types.";
+                readonly setup: readonly ["In the Okta Admin Console, go to Workflow, Event Hooks and add an event hook.", "Enter this as the endpoint URL: {events_url}", "Choose the event types to deliver.", "Enter a secret string of your choice as the authorization value, and copy the same string into the box below. Okta sends it in the Authorization header of every request.", "Choose Verify. Okta sends one GET request with an x-okta-verification-challenge header and expects the value back in a JSON object named verification."];
+                readonly subscribe: {
+                    readonly credential: "api_token";
+                    readonly secret: {
+                        readonly generate: true;
+                    };
+                };
+                readonly handshake: {
+                    readonly when: {
+                        readonly method: "GET";
+                        readonly header: "x-okta-verification-challenge";
+                    };
+                    readonly respond: {
+                        readonly status: 200;
+                        readonly headers: {
+                            readonly "Content-Type": "application/json";
+                        };
+                        readonly body: "{\"verification\":\"{header.x-okta-verification-challenge}\"}";
+                    };
+                };
+                readonly verify: {
+                    readonly type: "token";
+                    readonly header: "Authorization";
+                };
+                readonly batch: "body.data.events";
+                readonly event_type: "{event.eventType}";
+                readonly event_id: "{event.uuid}";
+                readonly occurred_at: {
+                    readonly value: "{event.published}";
+                    readonly unit: "iso";
+                };
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Okta org domain";
+            readonly placeholder: "acme.okta.com";
+            readonly help: "Your org's whole Okta address, without https://. For https://acme.okta.com enter acme.okta.com. An org on okta.com, oktapreview.com or okta-emea.com can be entered. An org that reaches Okta only through a custom domain, or on another Okta domain, cannot be entered yet: Okta's pages do not say its OAuth sign-in addresses answer on a custom domain.";
+            readonly host: {
+                readonly suffixes: readonly ["okta.com", "oktapreview.com", "okta-emea.com"];
+            };
+        }];
+        readonly credentials: {
+            readonly api_token: {
+                readonly type: "secret";
+                readonly label: "Okta API token";
+                readonly permissions: "Full access to the Okta Management API with the permissions of the administrator who created the token; Okta says API tokens are not scoped.";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "API token";
+                    readonly secret: true;
+                    readonly help: "Created in the Admin Console by an administrator; sent to Okta as \"Authorization: SSWS {token}\".";
+                }];
+            };
+            readonly oauth_app: {
+                readonly type: "oauth";
+                readonly label: "Sign in with your own Okta OAuth 2.0 app";
+                readonly permissions: "Access to the Okta Management API as the person who signs in, limited to the Okta API scopes requested here and granted to the app (users, groups, apps, System Log, event hooks and org settings, all read only). Okta says only the org authorization server issues tokens that carry Okta API scopes.";
+                readonly authorization_url: "https://{host}/oauth2/v1/authorize";
+                readonly token_url: "https://{host}/oauth2/v1/token";
+                readonly scopes: readonly ["okta.users.read", "okta.groups.read", "okta.apps.read", "okta.logs.read", "okta.orgs.read", "okta.eventHooks.read"];
+                readonly client: {
+                    readonly setup: readonly ["In the Okta Admin Console, go to Applications, Applications and choose Create App Integration.", "Choose OIDC - OpenID Connect as the sign-in method and Web Application as the application type, with the Authorization Code grant.", "Set this as the sign-in redirect URI: {redirect_url}", "Save the app, then copy its client ID and client secret into the boxes below.", "On the app's Okta API Scopes tab, grant the scopes this connection asks for."];
+                };
+            };
+            readonly events_authorization: {
+                readonly type: "secret";
+                readonly label: "Event hook authorization value";
+                readonly permissions: "Proves a delivery came from your Okta org's event hook. Grants no access to Okta.";
+                readonly fields: readonly [{
+                    readonly id: "value";
+                    readonly label: "Authorization header value";
+                    readonly secret: true;
+                    readonly help: "The secret string you enter as the authorization value when you register the event hook. Okta sends it unchanged in the Authorization header of every delivery. It is not an Okta API token.";
+                }];
+            };
+        };
+        readonly sources: {
+            readonly brand: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://www.okta.com/llms.txt", "https://www.okta.com/newsroom/", "https://www.okta.com/legal/terms-of-use-for-okta-content/"];
+            };
+            readonly credentials: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://developer.okta.com/docs/api/openapi/okta-management/guides/overview/", "https://developer.okta.com/docs/guides/implement-oauth-for-okta/main/", "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml"];
+            };
+            readonly settings: {
+                readonly read: "2026-11-30";
+                readonly from: readonly ["https://developer.okta.com/docs/concepts/okta-organizations/", "https://developer.okta.com/docs/guides/find-your-domain/main/", "https://developer.okta.com/docs/guides/custom-url-domain/main/", "https://developer.okta.com/docs/api/"];
+            };
+            readonly api: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml", "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/README.md", "https://developer.okta.com/docs/api/"];
+            };
+            readonly events: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://developer.okta.com/docs/concepts/event-hooks/", "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml"];
+            };
+            readonly mcp: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://developer.okta.com/docs/concepts/mcp-server/", "https://developer.okta.com/docs/guides/okta-open-source-mcp-server/main/", "https://developer.okta.com/docs/guides/mcp-server/main/", "https://help.okta.com/mcp/en-us/content/topics/mcpserver/mcpserver.htm"];
+            };
+        };
+    };
+};
+export default _default;

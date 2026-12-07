@@ -1,0 +1,200 @@
+// Generated from catalog/services/okta.yaml by bun run generate.
+import type { ServiceDefinition } from "../../definition.js"
+
+export default {
+  "format": 1,
+  "id": "okta",
+  "name": "Okta",
+  "reference": {
+    "domain": "okta.com",
+    "categories": [
+      "authentication"
+    ],
+    "surfaces": {
+      "api": {
+        "type": "openapi",
+        "description": "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml",
+        "base_url": "https://{host}",
+        "accepts": [
+          {
+            "credential": "api_token",
+            "send": {
+              "header": "Authorization",
+              "value": "SSWS {token}"
+            }
+          },
+          {
+            "credential": "oauth_app"
+          }
+        ],
+        "check": {
+          "request": "GET /api/v1/org",
+          "name": "{companyName}"
+        }
+      },
+      "events": {
+        "accepts": [
+          {
+            "credential": "events_authorization"
+          }
+        ],
+        "requires": "An Okta org and a public HTTPS endpoint. Okta limits an org to 25 active, verified event hooks, each subscribed to at most 300 event types.",
+        "setup": [
+          "In the Okta Admin Console, go to Workflow, Event Hooks and add an event hook.",
+          "Enter this as the endpoint URL: {events_url}",
+          "Choose the event types to deliver.",
+          "Enter a secret string of your choice as the authorization value, and copy the same string into the box below. Okta sends it in the Authorization header of every request.",
+          "Choose Verify. Okta sends one GET request with an x-okta-verification-challenge header and expects the value back in a JSON object named verification."
+        ],
+        "subscribe": {
+          "credential": "api_token",
+          "secret": {
+            "generate": true
+          }
+        },
+        "handshake": {
+          "when": {
+            "method": "GET",
+            "header": "x-okta-verification-challenge"
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body": "{\"verification\":\"{header.x-okta-verification-challenge}\"}"
+          }
+        },
+        "verify": {
+          "type": "token",
+          "header": "Authorization"
+        },
+        "batch": "body.data.events",
+        "event_type": "{event.eventType}",
+        "event_id": "{event.uuid}",
+        "occurred_at": {
+          "value": "{event.published}",
+          "unit": "iso"
+        }
+      }
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "Okta org domain",
+        "placeholder": "acme.okta.com",
+        "help": "Your org's whole Okta address, without https://. For https://acme.okta.com enter acme.okta.com. An org on okta.com, oktapreview.com or okta-emea.com can be entered. An org that reaches Okta only through a custom domain, or on another Okta domain, cannot be entered yet: Okta's pages do not say its OAuth sign-in addresses answer on a custom domain.",
+        "host": {
+          "suffixes": [
+            "okta.com",
+            "oktapreview.com",
+            "okta-emea.com"
+          ]
+        }
+      }
+    ],
+    "credentials": {
+      "api_token": {
+        "type": "secret",
+        "label": "Okta API token",
+        "permissions": "Full access to the Okta Management API with the permissions of the administrator who created the token; Okta says API tokens are not scoped.",
+        "fields": [
+          {
+            "id": "token",
+            "label": "API token",
+            "secret": true,
+            "help": "Created in the Admin Console by an administrator; sent to Okta as \"Authorization: SSWS {token}\"."
+          }
+        ]
+      },
+      "oauth_app": {
+        "type": "oauth",
+        "label": "Sign in with your own Okta OAuth 2.0 app",
+        "permissions": "Access to the Okta Management API as the person who signs in, limited to the Okta API scopes requested here and granted to the app (users, groups, apps, System Log, event hooks and org settings, all read only). Okta says only the org authorization server issues tokens that carry Okta API scopes.",
+        "authorization_url": "https://{host}/oauth2/v1/authorize",
+        "token_url": "https://{host}/oauth2/v1/token",
+        "scopes": [
+          "okta.users.read",
+          "okta.groups.read",
+          "okta.apps.read",
+          "okta.logs.read",
+          "okta.orgs.read",
+          "okta.eventHooks.read"
+        ],
+        "client": {
+          "setup": [
+            "In the Okta Admin Console, go to Applications, Applications and choose Create App Integration.",
+            "Choose OIDC - OpenID Connect as the sign-in method and Web Application as the application type, with the Authorization Code grant.",
+            "Set this as the sign-in redirect URI: {redirect_url}",
+            "Save the app, then copy its client ID and client secret into the boxes below.",
+            "On the app's Okta API Scopes tab, grant the scopes this connection asks for."
+          ]
+        }
+      },
+      "events_authorization": {
+        "type": "secret",
+        "label": "Event hook authorization value",
+        "permissions": "Proves a delivery came from your Okta org's event hook. Grants no access to Okta.",
+        "fields": [
+          {
+            "id": "value",
+            "label": "Authorization header value",
+            "secret": true,
+            "help": "The secret string you enter as the authorization value when you register the event hook. Okta sends it unchanged in the Authorization header of every delivery. It is not an Okta API token."
+          }
+        ]
+      }
+    },
+    "sources": {
+      "brand": {
+        "read": "2026-11-29",
+        "from": [
+          "https://www.okta.com/llms.txt",
+          "https://www.okta.com/newsroom/",
+          "https://www.okta.com/legal/terms-of-use-for-okta-content/"
+        ]
+      },
+      "credentials": {
+        "read": "2026-11-29",
+        "from": [
+          "https://developer.okta.com/docs/api/openapi/okta-management/guides/overview/",
+          "https://developer.okta.com/docs/guides/implement-oauth-for-okta/main/",
+          "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml"
+        ]
+      },
+      "settings": {
+        "read": "2026-11-30",
+        "from": [
+          "https://developer.okta.com/docs/concepts/okta-organizations/",
+          "https://developer.okta.com/docs/guides/find-your-domain/main/",
+          "https://developer.okta.com/docs/guides/custom-url-domain/main/",
+          "https://developer.okta.com/docs/api/"
+        ]
+      },
+      "api": {
+        "read": "2026-11-29",
+        "from": [
+          "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml",
+          "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/README.md",
+          "https://developer.okta.com/docs/api/"
+        ]
+      },
+      "events": {
+        "read": "2026-11-29",
+        "from": [
+          "https://developer.okta.com/docs/concepts/event-hooks/",
+          "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml"
+        ]
+      },
+      "mcp": {
+        "read": "2026-11-29",
+        "from": [
+          "https://developer.okta.com/docs/concepts/mcp-server/",
+          "https://developer.okta.com/docs/guides/okta-open-source-mcp-server/main/",
+          "https://developer.okta.com/docs/guides/mcp-server/main/",
+          "https://help.okta.com/mcp/en-us/content/topics/mcpserver/mcpserver.htm"
+        ]
+      }
+    }
+  }
+} as const satisfies ServiceDefinition

@@ -1,0 +1,139 @@
+declare const _default: {
+    readonly format: 1;
+    readonly id: "smartsheet";
+    readonly name: "Smartsheet";
+    readonly reference: {
+        readonly domain: "smartsheet.com";
+        readonly categories: readonly ["project-management"];
+        readonly surfaces: {
+            readonly mcp: {
+                readonly url: "https://mcp.smartsheet.com";
+                readonly accepts: readonly [{
+                    readonly credential: "api_token";
+                    readonly send: {
+                        readonly header: "Authorization";
+                        readonly value: "Bearer {token}";
+                    };
+                }];
+            };
+            readonly api: {
+                readonly type: "openapi";
+                readonly description: "https://developers.smartsheet.com/_bundle/api/smartsheet/openapi.yaml";
+                readonly base_url: "https://api.smartsheet.com";
+                readonly accepts: readonly [{
+                    readonly credential: "sign_in";
+                }, {
+                    readonly credential: "api_token";
+                    readonly send: {
+                        readonly header: "Authorization";
+                        readonly value: "Bearer {token}";
+                    };
+                }];
+                readonly check: {
+                    readonly request: "GET /2.0/users/me";
+                };
+            };
+            readonly events: {
+                readonly accepts: readonly [{
+                    readonly credential: "webhook_secret";
+                }];
+                readonly requires: "A webhook created through the Smartsheet API on a sheet, with a callback address that is HTTPS with a valid certificate on port 443, 8000, 8008, 8080 or 8443.";
+                readonly setup: readonly ["Create the webhook with the Create webhook request (POST /webhooks) with callbackUrl set to: {events_url}", "Set scope to sheet, scopeObjectId to the sheet's ID, version to 1 and events to the patterns to receive.", "Copy the sharedSecret from the answer into the box below.", "Smartsheet answers the verification challenge it sends to the address, then you enable the webhook with Update webhook, setting enabled to true."];
+                readonly handshake: {
+                    readonly when: {
+                        readonly header: "Smartsheet-Hook-Challenge";
+                    };
+                    readonly respond: {
+                        readonly status: 200;
+                        readonly headers: {
+                            readonly "Smartsheet-Hook-Response": "{header.Smartsheet-Hook-Challenge}";
+                        };
+                    };
+                };
+                readonly verify: {
+                    readonly type: "hmac_sha256";
+                    readonly encoding: "hex";
+                    readonly header: "Smartsheet-Hmac-SHA256";
+                    readonly header_format: "{signature}";
+                    readonly signed_content: "{body}";
+                };
+                readonly batch: "body.events";
+                readonly event_type: "{event.objectType}.{event.eventType}";
+                readonly subscribe: {
+                    readonly credential: "api_token";
+                    readonly inputs: readonly [{
+                        readonly id: "sheet_id";
+                        readonly label: "Sheet ID";
+                        readonly placeholder: "3285357287499652";
+                        readonly pattern: "^[0-9]+$";
+                        readonly help: "The ID of the sheet to watch, shown in the sheet's properties under File, Properties.";
+                    }];
+                    readonly secret: {
+                        readonly from_response: "{result.sharedSecret}";
+                    };
+                };
+            };
+        };
+        readonly credentials: {
+            readonly sign_in: {
+                readonly type: "oauth";
+                readonly label: "Sign in with Smartsheet, using your own Smartsheet app";
+                readonly permissions: "Act as the Smartsheet user who signs in, within the scopes requested: read and change sheet data (READ_SHEETS, WRITE_SHEETS), retrieve org users (READ_USERS) and create, update, delete and list webhooks (ADMIN_WEBHOOKS). Scopes do not override the person's sharing permissions.";
+                readonly authorization_url: "https://app.smartsheet.com/b/authorize";
+                readonly token_url: "https://api.smartsheet.com/2.0/token";
+                readonly scopes: readonly ["READ_SHEETS", "WRITE_SHEETS", "READ_USERS", "ADMIN_WEBHOOKS"];
+                readonly refresh: {
+                    readonly default_lifetime_seconds: 604799;
+                };
+                readonly client: {
+                    readonly setup: readonly ["Register the Smartsheet account to use at the Developer Tools Registration page and accept the Developer Agreement.", "In Smartsheet, open the Account icon, choose Developer Tools and create a developer profile.", "Choose Create New App and enter the app's details.", "Set the App redirect URL (also called the callback URL) to: {redirect_url}", "Save, then copy the App client ID and App secret into the boxes below."];
+                };
+            };
+            readonly api_token: {
+                readonly type: "secret";
+                readonly label: "Smartsheet API access token";
+                readonly permissions: "Act as the Smartsheet user who owns the token, with everything that user can do. Sent as a bearer token to the Smartsheet API and to its MCP server.";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "API access token";
+                    readonly secret: true;
+                    readonly help: "Generate it in Smartsheet as described at https://help.smartsheet.com/articles/2482389-generate-API-key";
+                }];
+            };
+            readonly webhook_secret: {
+                readonly type: "secret";
+                readonly label: "Webhook shared secret";
+                readonly permissions: "Proves a callback came from Smartsheet for one webhook. Grants no access to Smartsheet.";
+                readonly fields: readonly [{
+                    readonly id: "secret";
+                    readonly label: "Webhook shared secret";
+                    readonly secret: true;
+                    readonly help: "The sharedSecret returned when the webhook is created.";
+                }];
+            };
+        };
+        readonly sources: {
+            readonly brand: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://www.smartsheet.com", "https://developers.smartsheet.com/"];
+            };
+            readonly credentials: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://developers.smartsheet.com/api/smartsheet/guides/advanced-topics/oauth", "https://developers.smartsheet.com/api/smartsheet/guides/webhooks/webhook-callbacks"];
+            };
+            readonly api: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://developers.smartsheet.com/api/smartsheet/openapi", "https://developers.smartsheet.com/api/smartsheet/openapi/users/get-current-user.md"];
+            };
+            readonly events: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://developers.smartsheet.com/api/smartsheet/guides/webhooks/webhook-verification", "https://developers.smartsheet.com/api/smartsheet/guides/webhooks/webhook-callbacks", "https://developers.smartsheet.com/api/smartsheet/guides/webhooks/launch-a-webhook.md", "https://developers.smartsheet.com/api/smartsheet/openapi/webhooks/createwebhook", "https://developers.smartsheet.com/api/smartsheet/openapi/webhooks/createwebhook.md", "https://developers.smartsheet.com/api/smartsheet/openapi/webhooks/updatewebhook.md", "https://developers.smartsheet.com/api/smartsheet/openapi/webhooks/deletewebhook.md", "https://developers.smartsheet.com/api/smartsheet/webhook-event-types.md", "https://developers.smartsheet.com/_bundle/api/smartsheet/openapi.yaml"];
+            };
+            readonly mcp: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://developers.smartsheet.com/ai-mcp/smartsheet/install-the-smartsheet-mcp-server/manually-configure-the-mcp-server"];
+            };
+        };
+    };
+};
+export default _default;

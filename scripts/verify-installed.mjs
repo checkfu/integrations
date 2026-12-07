@@ -38,6 +38,12 @@ try {
       "--target", "ES2022", "--module", "NodeNext", "installed-types.ts",
     ], consumer)
     run(runtime, ["installed-exports.mjs"], consumer)
+    await assert.rejects(() => lstat(join(installed, "catalog")), { code: "ENOENT" })
+    await writeFile(join(consumer, "slack-bundle.mjs"),
+      'export { default } from "@checkfu/integrations/services/slack"\n')
+    const bundled = run("bun", ["build", "slack-bundle.mjs", "--target=node"], consumer)
+    assert.match(bundled, /slack\.com/u)
+    assert.doesNotMatch(bundled, /api\.stripe\.com|api\.polar\.sh/u)
     process.stdout.write(`${name} ${run(runtime, ["--version"], consumer).trim()} verified types, exports and signed delivery.\n`)
   }
   process.stdout.write(`Verified archive SHA-256 ${sha256}\n`)

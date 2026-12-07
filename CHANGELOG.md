@@ -14,6 +14,9 @@ fields, and functions under **Breaking**, along with migration instructions.
 
 ### Breaking
 
+- The package ships typed definitions through `/services/<id>` and
+  `/providers/<id>`. Read those imports in place of bundled YAML.
+
 - Use `verifyWebhook` or `verifyStandardWebhook` from `/webhooks`. The old native
   and generic verifier exports and the `/triggers` entry point were removed.
 - Route using authenticated fields. Unsigned provider metadata is in `claimed`.
