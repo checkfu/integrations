@@ -2,7 +2,7 @@
 
 ## Add a service
 
-1. Create `catalog/services/<id>.yaml` using the [definition format](docs/format.md).
+1. Run `bun run new service <id>` and complete the draft using the [definition format](docs/format.md).
 2. Add vendor documentation URLs and their review dates. Record missing details in `gaps`.
 3. Run `bun run generate`, `bun run build`, and `bun run stats --write`.
 4. Run `bun run verify` and include the generated source and distribution.
