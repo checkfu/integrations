@@ -15,13 +15,42 @@ const row = { url: "https://example.com/mcp", transport: "streamable-http", auth
 const result = (status, body = "", headers = {}) => ({status, body, headers: new Headers(headers)})
 const initialized = {jsonrpc: "2.0", id: 1, result: {protocolVersion: "2025-11-25", capabilities: {}, serverInfo: {name: "Example", version: "1"}}}
 
-test("a positive MCP reply proves unauthenticated access, not an arbitrary HTTP 200", async () => {
+test("an MCP endpoint must answer with the protocol before its public handshake is recorded", async () => {
   assert.equal(await classifyMcp(row, async () => result(200, JSON.stringify(initialized), {"content-type":"application/json"})), "none")
   assert.equal(await classifyMcp(row, async () => result(200, "data: " + JSON.stringify(initialized) + "\n\n", {"content-type":"text/event-stream"})), "none")
   assert.equal(await classifyMcp(row, async () => result(200, "hello", {"content-type":"text/html"})), null)
   assert.equal(await classifyMcp(row, async () => result(302, "", {"location":"https://example.com/moved"})), null)
   assert.equal(await classifyMcp({...row, auth:"key"}, async () => result(401)), "key")
   assert.equal(await classifyMcp(row, async () => result(401)), null)
+})
+
+test("a public handshake can still advertise OAuth for tool calls", async () => {
+  const server = { ...row, url: "https://people.googleapis.com/mcp/v1" }
+  const calls = []
+  const registration = await classifyMcp(server, async (url, request) => {
+    calls.push([url, request.method, new Headers(request.headers).has("authorization")])
+    if (url === server.url) {
+      assert.equal(JSON.parse(request.body).method, "initialize")
+      return result(200, JSON.stringify(initialized), { "content-type": "application/json" })
+    }
+    if (url === "https://people.googleapis.com/.well-known/oauth-protected-resource/mcp/v1") {
+      return result(200, JSON.stringify({
+        resource: server.url, authorization_servers: ["https://accounts.google.com/"],
+      }), { "content-type": "application/json" })
+    }
+    assert.equal(url, "https://accounts.google.com/.well-known/oauth-authorization-server")
+    return result(200, JSON.stringify({
+      issuer: "https://accounts.google.com",
+      authorization_endpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+      token_endpoint: "https://oauth2.googleapis.com/token",
+    }), { "content-type": "application/json" })
+  })
+  assert.equal(registration, "preregistered")
+  assert.deepEqual(calls, [
+    [server.url, "POST", false],
+    ["https://people.googleapis.com/.well-known/oauth-protected-resource/mcp/v1", "GET", false],
+    ["https://accounts.google.com/.well-known/oauth-authorization-server", "GET", false],
+  ])
 })
 
 test("OAuth registration comes from unauthenticated, resource-bound metadata", async () => {

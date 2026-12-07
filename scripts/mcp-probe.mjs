@@ -81,8 +81,10 @@ function publicRequest({ waitMs, allowQuery, timeoutMs, maximumBytes, userAgent 
         family,
         signal,
         lookup: (_host, { all }, done) => {
-          if (all) done(null, [{ address, family }])
-          else done(null, address, family)
+          queueMicrotask(() => {
+            if (all) done(null, [{ address, family }])
+            else done(null, address, family)
+          })
         },
       }, response => {
         const status = response.statusCode
@@ -95,6 +97,7 @@ function publicRequest({ waitMs, allowQuery, timeoutMs, maximumBytes, userAgent 
         boundedBody(response, headers.get("content-type")?.includes("text/event-stream"), maximumBytes)
           .then(body => resolve({ status, headers, body }), reject)
       })
+      outgoing.once("socket", socket => socket.once("error", reject))
       outgoing.once("error", reject)
       outgoing.end(body)
     })
@@ -139,12 +142,14 @@ function objectResponse(response) {
   return response?.status === 200 && response.headers.get("content-type")?.includes("json") ? json(response.body) : null
 }
 
-async function oauthRegistration(resource, response, send) {
+function advertisedMetadata(resource, response) {
   const challenge = response.headers.get("www-authenticate") ?? ""
   if (!/^Bearer\b/iu.test(challenge)) return null
   const metadataUrl = destination(challenge.match(/\bresource_metadata="([^"]{1,2048})"/iu)?.[1])
-  if (metadataUrl === null || metadataUrl.origin !== resource.origin) return null
-  const metadata = objectResponse(await send(metadataUrl.href, metadataRequest))
+  return metadataUrl?.origin === resource.origin ? metadataUrl.href : null
+}
+
+async function oauthRegistration(resource, metadata, send) {
   if (destination(metadata?.resource)?.href !== resource.href || !Array.isArray(metadata.authorization_servers)) return null
   const issuer = destination(metadata.authorization_servers[0])
   if (issuer === null) return null
@@ -155,6 +160,17 @@ async function oauthRegistration(resource, response, send) {
     destination(authorization.token_endpoint) === null) return null
   if (authorization.client_id_metadata_document_supported === true) return "client_id_document"
   return destination(authorization.registration_endpoint) === null ? "preregistered" : "dynamic"
+}
+
+async function handshakeRegistration(resource, reply, send) {
+  const declared = advertisedMetadata(resource, reply)
+  const path = resource.pathname === "/" ? "" : resource.pathname
+  const address = declared ?? `${resource.origin}/.well-known/oauth-protected-resource${path}`
+  const response = await send(address, metadataRequest).catch(() => null)
+  if (response === null) return null
+  const metadata = objectResponse(response)
+  if (metadata?.resource === undefined && declared === null) return "none"
+  return oauthRegistration(resource, metadata, send)
 }
 
 const initialize = JSON.stringify({
@@ -170,16 +186,20 @@ export async function classifyMcp(row, send) {
     ? { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: initialize }
     : { method: "GET", headers: { accept: "text/event-stream" } })
   if (reply?.status === 401) {
-    return await oauthRegistration(resource, reply, send) ?? (row.auth === "key" ? "key" : null)
+    const address = advertisedMetadata(resource, reply)
+    const metadata = address === null ? null : objectResponse(await send(address, metadataRequest))
+    return await oauthRegistration(resource, metadata, send) ?? (row.auth === "key" ? "key" : null)
   }
   if (reply?.status !== 200) return null
   const content = reply.headers.get("content-type") ?? ""
   if (streamable) {
-    return /^(application\/json|text\/event-stream)\b/iu.test(content) && initialized(reply.body.trimStart()) ? "none" : null
+    return /^(application\/json|text\/event-stream)\b/iu.test(content) && initialized(reply.body.trimStart())
+      ? handshakeRegistration(resource, reply, send) : null
   }
   const endpoint = reply.body.match(/(?:^|\n)event:\s*endpoint[^\n]*\ndata:\s*(\S+)/u)?.[1]
   const messages = endpoint === undefined ? null : destination(URL.parse(endpoint, resource)?.href)
-  return content.startsWith("text/event-stream") && messages?.origin === resource.origin ? "none" : null
+  return content.startsWith("text/event-stream") && messages?.origin === resource.origin
+    ? handshakeRegistration(resource, reply, send) : null
 }
 
 export function qualifiedObservation(row, registration, date, previous) {
