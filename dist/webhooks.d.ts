@@ -1,10 +1,11 @@
-import type { EventVerifier } from "./definition.js";
+import type { EventVerifier, ServiceDefinition } from "./definition.js";
 import { webhooks } from "./generated/webhooks.js";
 import type { HmacVerifier } from "./webhook-hmac.js";
 import type { SharedToken } from "./webhook-token.js";
 export { webhookExceptions } from "./webhook-exceptions.js";
 export { webhooks };
 export type NativeWebhookId = keyof typeof webhooks;
+export type WebhookSource = string | ServiceDefinition;
 export type WebhookRequest = {
     readonly headers: Headers;
     readonly body: Uint8Array;
@@ -67,12 +68,12 @@ export type WebhookVerification = VerifiedWebhook | SharedTokenWebhook | {
     readonly ok: false;
     readonly reason: "unknown_source" | "malformed" | AuthFailure;
 };
-export declare function webhookHeaders(source: string): readonly string[];
+export declare function webhookHeaders(source: WebhookSource): readonly string[];
 export declare const allWebhookHeaders: readonly string[];
-export declare function setupSteps(source: string, { url }: {
+export declare function setupSteps(source: WebhookSource, { url }: {
     readonly url: string;
 }): readonly string[];
-export declare function webhookHandshake(source: string, request: WebhookRequest & {
+export declare function webhookHandshake(source: WebhookSource, request: WebhookRequest & {
     readonly method: string;
 }, secrets?: WebhookSecrets, { nowMs }?: {
     readonly nowMs?: number;
@@ -83,7 +84,7 @@ export declare function webhookHandshake(source: string, request: WebhookRequest
         readonly body: string;
     };
 } | null>;
-export declare function isWebhookEndpointSecret(source: string, secret: string): boolean;
+export declare function isWebhookEndpointSecret(source: WebhookSource, secret: string): boolean;
 export type SignStandardWebhookInput = {
     readonly id: string;
     readonly timestampSeconds: number;
@@ -97,6 +98,6 @@ export declare function verifyStandardWebhook(request: WebhookRequest, secrets: 
     readonly nowMs?: number;
 }): Promise<WebhookVerification>;
 /** Verify exact bytes. Only fields covered by the proof are returned as trusted metadata. */
-export declare function verifyWebhook(source: string, request: WebhookRequest, secrets: WebhookSecrets, { nowMs }?: {
+export declare function verifyWebhook(source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, { nowMs }?: {
     readonly nowMs?: number;
 }): Promise<WebhookVerification>;

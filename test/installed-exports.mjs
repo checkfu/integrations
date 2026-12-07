@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { createHash, randomBytes } from "node:crypto"
+import { createHash, createHmac, randomBytes } from "node:crypto"
 import linear from "@checkfu/integrations/connectors/linear"
 import { providerNames } from "@checkfu/integrations/provider-names"
 import { catalogByKind } from "@checkfu/integrations/catalog"
@@ -40,9 +40,31 @@ assert.deepEqual(await verifyWebhook("linear", { body: body.subarray(0, -1), hea
 
 const { default: slack } = await import("@checkfu/integrations/services/slack")
 const { default: openai } = await import("@checkfu/integrations/providers/openai")
-const { validateDefinition } = await import("@checkfu/integrations/validate")
+const { defineService, defineProvider, validateDefinition } = await import("@checkfu/integrations/validate")
 assert.equal(slack.id, "slack")
 assert.ok(slack.reference.surfaces.events.verify.header)
 assert.equal(openai.id, "openai")
 assert.doesNotThrow(() => validateDefinition(slack))
 assert.doesNotThrow(() => validateDefinition(openai))
+
+assert.equal(defineProvider(openai), openai)
+const service = defineService({
+  format: 1, id: "private-hook", name: "Private hook",
+  surfaces: { webhook: { setup: "import" } },
+  reference: {
+    domain: "hooks.example.com", categories: [], credentials: {},
+    sources: { events: { read: "2026-12-07", from: ["https://hooks.example.com/docs"] } },
+    surfaces: { events: {
+      verify: { type: "hmac_sha256", encoding: "hex", header: "X-Hook-Signature",
+        header_format: "sha256={signature}", signed_content: "{body}" },
+      event_id: "{body.id}", event_type: "{body.type}",
+    } },
+  },
+})
+const privateBody = Buffer.from('{"id":"evt_example","type":"created"}')
+const signature = createHmac("sha256", secret).update(privateBody).digest("hex")
+const privateHeaders = new Headers({ "X-Hook-Signature": `sha256=${signature}` })
+assert.deepEqual(await verifyWebhook(service, { body: privateBody, headers: privateHeaders }, secret), {
+  ok: true, proof: "signature", id: "evt_example", event: "created", account: null,
+  claimed: { id: null, event: null }, payload: { id: "evt_example", type: "created" },
+})

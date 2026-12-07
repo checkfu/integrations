@@ -158,6 +158,36 @@ Use `@checkfu/integrations/channel-messages` to receive Slack and Telegram text 
 
 Hosts own credential storage, replay protection, permissions, routing, and deployment. Each catalog surface describes what this library can provide to a host. [Standard Webhooks](https://www.standardwebhooks.com/) · [Discord interactions](https://docs.discord.com/developers/interactions/receiving-and-responding)
 
+## Verify a private webhook
+
+Use `defineService` to validate a private service definition before saving it.
+Pass the resulting object to the same verifier used by catalog webhooks.
+
+```ts
+import { defineService } from "@checkfu/integrations/validate"
+import { verifyWebhook } from "@checkfu/integrations/webhooks"
+
+const service = defineService({
+  format: 1, id: "private-hook", name: "Private hook",
+  surfaces: { webhook: { setup: "import" } },
+  reference: {
+    domain: "hooks.example.com", categories: [], credentials: {},
+    sources: { events: { read: "2026-12-07", from: ["https://hooks.example.com/docs"] } },
+    surfaces: { events: {
+      verify: { type: "hmac_sha256", encoding: "hex", header: "X-Hook-Signature",
+        header_format: "sha256={signature}", signed_content: "{body}" },
+      event_id: "{body.id}", event_type: "{body.type}",
+    } },
+  },
+})
+
+const result = await verifyWebhook(service, { body, headers }, signingSecret)
+```
+
+Supply the original request bytes and headers. Keep the signing secret in
+your host. Use `validateDefinition(input, { issues: true })` to get a field and
+message for a rejected definition.
+
 ## Register webhooks
 
 `@checkfu/integrations/subscriptions` builds and reads vendor registration

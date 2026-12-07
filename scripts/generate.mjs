@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { readDefinition, validateReference } from "./catalog-yaml.mjs"
 import { webhookEvidence } from "./webhook-evidence.mjs"
-import { webhookPlan } from "./webhook-plans.mjs"
+import { webhookPlan } from "../src/webhook-plan.ts"
 import { verifiedIndex } from "./index-records.mjs"
 
 const [flag, days, ...extra] = process.argv.slice(2)

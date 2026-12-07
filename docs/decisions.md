@@ -90,3 +90,13 @@ The documented examples include a trailing slash. Both URL forms return the
 same OAuth challenge, and the protected-resource document identifies the
 versioned resource without the slash. The unauthenticated probe confirmed
 dynamic registration for that canonical URL.
+
+
+## Preserve throwing validation while adding field-level results
+
+The published `validateDefinition(input)` call continues to throw on invalid
+input. Private setup forms can call `validateDefinition(input, { issues: true })`
+to receive a field path and message. TypeScript callers can use `defineService`
+or `defineProvider` to validate a definition and retain its literal type.
+Catalog generation and private webhook verification compile the same webhook
+rules, so both classify metadata according to what the signature covers.
