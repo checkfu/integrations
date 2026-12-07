@@ -380,6 +380,28 @@ declare const _default: {
                     readonly id: "{body.event.channel}:{body.event.ts}";
                     readonly sender: "{body.event.user}";
                     readonly text: "{body.event.text}";
+                    readonly files: {
+                        readonly items: "event.files";
+                        readonly id: "id";
+                        readonly name: "name";
+                        readonly media_type: "mimetype";
+                        readonly size: "size";
+                        readonly url: readonly ["url_private_download", "url_private"];
+                        readonly base_url: "https://files.slack.com/files-pri/";
+                        readonly credential: "bot_token";
+                        readonly scopes: readonly ["files:read"];
+                        readonly when: {
+                            readonly mode: "hosted";
+                            readonly is_external: false;
+                        };
+                        readonly skip_when: {
+                            readonly filetype: "remote";
+                            readonly file_access: "check_file_info";
+                        };
+                        readonly skip_delivery_when: {
+                            readonly is_ext_shared_channel: true;
+                        };
+                    };
                     readonly skip_if: readonly ["{body.event.bot_id}", "{body.event.subtype}"];
                 }, {
                     readonly event: "app_mention";
@@ -450,7 +472,7 @@ declare const _default: {
             readonly bot_token: {
                 readonly type: "secret";
                 readonly label: "Slack bot token";
-                readonly permissions: "Replies as the installed Slack bot in conversations it can access. Add the chat:write bot scope.";
+                readonly permissions: "Add the chat:write bot scope to reply and files:read only if receiving hosted files.";
                 readonly fields: readonly [{
                     readonly id: "token";
                     readonly label: "Bot token";
@@ -495,7 +517,7 @@ declare const _default: {
             };
             readonly channel: {
                 readonly read: "2026-12-07";
-                readonly from: readonly ["https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json", "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/events-api/slack_events_api_async_v1.json", "https://docs.slack.dev/reference/events/message.im", "https://docs.slack.dev/reference/events/app_mention", "https://docs.slack.dev/reference/events/message", "https://docs.slack.dev/reference/events/message/message_replied", "https://docs.slack.dev/reference/events/message/bot_message", "https://docs.slack.dev/reference/methods/chat.postMessage/"];
+                readonly from: readonly ["https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json", "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/events-api/slack_events_api_async_v1.json", "https://docs.slack.dev/reference/events/message.im", "https://docs.slack.dev/reference/events/app_mention", "https://docs.slack.dev/reference/events/message", "https://docs.slack.dev/reference/events/message/message_replied", "https://docs.slack.dev/reference/events/message/bot_message", "https://docs.slack.dev/reference/methods/chat.postMessage/", "https://docs.slack.dev/reference/events/message/file_share/", "https://docs.slack.dev/messaging/working-with-files/#downloading-files", "https://docs.slack.dev/reference/scopes/files.read/", "https://docs.slack.dev/apis/events-api/#callback-field-overview"];
             };
             readonly events: {
                 readonly read: "2026-11-29";

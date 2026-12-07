@@ -3,6 +3,14 @@
 Give each decision a dated heading. In three to six lines, record the decision,
 the evidence behind it, and the alternative considered.
 
+## 2026-12-07 · Slack hosted file downloads
+
+The published ordinary direct-message example gives the hosted file fields and
+private path. Slack's download guide warns that remote file URLs can point to
+any host. The shared channel interpreter uses an exact authored HTTPS origin
+and directory with manual redirects. Slack Connect file lookup and Checkfu
+ingestion have separate authorization and delivery work.
+
 ## 2026-12-07 · Patch releases
 
 The owner directed each package release to increment its patch number by one.

@@ -55,6 +55,7 @@ export function allowedHosts(definition: Definition, settings: Values = {}): rea
       if (field === undefined) addresses.push(channel.base)
       else deliveryFields.add(field)
     }
+    for (const rule of channel?.messages ?? []) addresses.push(rule.files?.base_url)
   }
 
   const targets = new Map<string, OutboundHost>()

@@ -250,11 +250,26 @@ export interface EventsSurface {
         readonly subscribe_as?: string;
     }[];
 }
+export interface ChannelFileRule {
+    readonly items: string;
+    readonly id: string;
+    readonly name?: string;
+    readonly media_type?: string;
+    readonly size?: string;
+    readonly url: readonly string[];
+    readonly base_url: string;
+    readonly credential: string;
+    readonly scopes?: readonly string[];
+    readonly when?: JsonObject;
+    readonly skip_when?: JsonObject;
+    readonly skip_delivery_when?: JsonObject;
+}
 export interface ChannelSurface {
     readonly base?: string;
     readonly messages: readonly {
         readonly each?: string;
         readonly event: string;
+        readonly files?: ChannelFileRule;
         readonly id: string;
         readonly kind: "direct" | "shared";
         readonly respond?: JsonObject;

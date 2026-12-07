@@ -206,6 +206,14 @@ material.
 
 Use `@checkfu/integrations/channel-messages` to receive Slack and Telegram text messages and prepare replies. Slack normalizes direct messages and app mentions and reports the workspace from the signed event. Telegram proves possession of a receiver token, so scope its messages to the host's established receiver binding. `channelReplyRequest` returns the request and the credential ID the host needs to attach. [Slack Events API](https://docs.slack.dev/apis/events-api/) · [Telegram Bot API](https://core.telegram.org/bots/api)
 
+Signed local Slack direct messages can carry hosted files, with or without a
+caption. Each file carries a credential-free GET and names the bot credential
+and `files:read` scope. The host authorizes the bound installation, scopes the
+credential to `https://files.slack.com/files-pri/`, and keeps redirects disabled.
+`readChannelFile` returns a direct download as a stream for the host to read
+within its byte limit. The authored `files` mapping is also available to private
+signed channels. [Slack file downloads](https://docs.slack.dev/messaging/working-with-files/#downloading-files)
+
 Hosts own credential storage, replay protection, permissions, routing, and deployment. Each catalog surface describes what this library can provide to a host. [Standard Webhooks](https://www.standardwebhooks.com/) · [Discord interactions](https://docs.discord.com/developers/interactions/receiving-and-responding)
 
 ## Verify a private webhook

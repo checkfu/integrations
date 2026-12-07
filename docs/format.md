@@ -181,13 +181,29 @@ are available as typed JavaScript objects through the per-definition exports.
 - A message maps its `event`, `kind`, `space`, `sender`, `id`, `text`,
   and `thread`. `each` handles batches. `when`, `skip_if`, and `respond`
   are routing conditions and acknowledgements.
+- A message can map `files` from a signature-verified JSON body. `items`
+  is the path to its attachment array. File-relative paths map the required
+  opaque `id` and the optional `name`, `media_type`, and `size` in bytes.
+  Every `when` field must match. Any match in `skip_when` excludes the file.
+  Any match in `skip_delivery_when` excludes files from that delivery using
+  body-relative paths. These conditions compare JSON scalar values by type.
+  `url` lists one to four file-relative paths in preference order. The first
+  non-null value must be a safe absolute URL under the fixed HTTPS
+  `base_url` directory. A rejected URL discards that file. A delivery
+  containing over 20 file entries skips attachment projection. An eligible
+  file can carry a message with no text. Messages without files retain their
+  text-only shape.
 - A reply describes the `credential`, `request`, and `body`. It can record
   matching response `expect` fields and templates for `id` and `error`.
-- The `catalog` channel adapter exposes authenticated text-message parsing in
+- The `catalog` channel adapter exposes authenticated message parsing in
   `/channel-messages`. It reads message fields from the body and reports the
-  delivery proof separately. With shared-token proof, message fields remain
-  unsigned claims. A host authorizes the configured conversation and sends
-  the prepared reply using the named credential.
+  delivery proof separately. Shared-token message fields remain unsigned claims.
+  File entries carry a credential-free GET with manual
+  redirects and the required `credential` and optional `scopes`. Hosts
+  authorize the installation and conversation before using the credential,
+  constrain it to the declared origin and path, and bound the bytes read from
+  `readChannelFile`. File metadata is descriptive and the byte limit applies
+  to the actual response body.
 
 ## Providers and runtime records
 

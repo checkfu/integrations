@@ -27,6 +27,28 @@ export declare const channels: {
                 readonly id: "{body.event.channel}:{body.event.ts}";
                 readonly sender: "{body.event.user}";
                 readonly text: "{body.event.text}";
+                readonly files: {
+                    readonly items: "event.files";
+                    readonly id: "id";
+                    readonly name: "name";
+                    readonly media_type: "mimetype";
+                    readonly size: "size";
+                    readonly url: readonly ["url_private_download", "url_private"];
+                    readonly base_url: "https://files.slack.com/files-pri/";
+                    readonly credential: "bot_token";
+                    readonly scopes: readonly ["files:read"];
+                    readonly when: {
+                        readonly mode: "hosted";
+                        readonly is_external: false;
+                    };
+                    readonly skip_when: {
+                        readonly filetype: "remote";
+                        readonly file_access: "check_file_info";
+                    };
+                    readonly skip_delivery_when: {
+                        readonly is_ext_shared_channel: true;
+                    };
+                };
                 readonly skip_if: readonly ["{body.event.bot_id}", "{body.event.subtype}"];
             }, {
                 readonly event: "app_mention";
