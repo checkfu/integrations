@@ -5346,6 +5346,13 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly onepassword: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://www.1password.dev/connect/api-reference";
+        };
+        readonly credentialLabels: {};
+    };
     readonly onfleet: {
         readonly api: {
             readonly type: "actions";
@@ -7664,6 +7671,13 @@ export declare const api: {
             readonly spi_token: "Workable SPI access token";
         };
     };
+    readonly workday: {
+        readonly api: {
+            readonly type: "discovery";
+            readonly url: "https://developer.workday.com/rest-api-explorer/";
+        };
+        readonly credentialLabels: {};
+    };
     readonly workos: {
         readonly api: {
             readonly type: "actions";
@@ -7851,6 +7865,40 @@ export declare const api: {
         }];
         readonly credentialLabels: {};
     };
+    readonly zep: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://help.getzep.com/v4/sdk-reference/project/get";
+            readonly base_url: "https://api.getzep.com/api/v4";
+            readonly accepts: readonly [{
+                readonly credential: "project_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Api-Key {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /project";
+                readonly account: "{uuid}";
+                readonly response_fields: readonly ["uuid"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_project";
+                readonly request: "GET /project";
+                readonly summary: "Read metadata for the key's project, including its UUID, name, description, creation time, default time zone, and graph configuration flags when present.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly project_key: "Zep Cloud project API key";
+        };
+    };
+    readonly zerobounce: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://www.zerobounce.net/docs/email-validation-api-quickstart/v2-credit-balance";
+        };
+        readonly credentialLabels: {};
+    };
     readonly "zoho-crm": {
         readonly api: {
             readonly type: "actions";
@@ -7888,6 +7936,13 @@ export declare const api: {
                 readonly suffixes: readonly ["www.zohoapis.com", "www.zohoapis.eu", "www.zohoapis.com.cn"];
             };
         }];
+        readonly credentialLabels: {};
+    };
+    readonly "zoho-desk": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://desk.zoho.com/DeskAPIDocument";
+        };
         readonly credentialLabels: {};
     };
     readonly zoom: {
