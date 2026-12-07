@@ -229,11 +229,11 @@ rank,service,group,directories_listing_it,catalog_id_today
 228,Linkup,2: in 2 directories,2,linkup
 229,LogRocket,2: in 2 directories,2,logrocket
 230,Loops,2: in 2 directories,2,loops
-231,Microsoft Planner,2: in 2 directories,2,
-232,Action Network,3: reserve replacement,1,
-233,Microsoft Power BI,2: in 2 directories,2,
-234,MillionVerifier,2: in 2 directories,2,
-235,NetSuite,2: in 2 directories,2,
+231,Microsoft Planner,2: in 2 directories,2,microsoft-planner
+232,Action Network,3: reserve replacement,1,action-network
+233,Microsoft Power BI,2: in 2 directories,2,microsoft-power-bi
+234,MillionVerifier,2: in 2 directories,2,millionverifier
+235,NetSuite,2: in 2 directories,2,netsuite
 236,NeverBounce,2: in 2 directories,2,
 237,Oracle Fusion Cloud,2: in 2 directories,2,
 238,Parallel,2: in 2 directories,2,

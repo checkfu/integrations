@@ -1,4 +1,36 @@
 export declare const api: {
+    readonly "action-network": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://actionnetwork.org";
+            readonly url: "https://actionnetwork.org/docs/v2/metadata";
+            readonly headers: {
+                readonly Accept: "application/hal+json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "group_api_key";
+                readonly send: {
+                    readonly header: "OSDI-API-Token";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v2/metadata/";
+                readonly expect: {
+                    readonly name: "Action Network";
+                };
+                readonly response_fields: readonly ["_links.self.href"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_group_metadata_links";
+                readonly request: "GET /api/v2/metadata/";
+                readonly summary: "Read the metadata resource for this group key, including the service name, documentation links, and the link to the group's custom-field definitions.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly group_api_key: "Action Network group API key";
+        };
+    };
     readonly activecampaign: {
         readonly api: {
             readonly type: "openapi";
@@ -4696,6 +4728,74 @@ export declare const api: {
         }];
         readonly credentialLabels: {};
     };
+    readonly "microsoft-planner": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://graph.microsoft.com/v1.0";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "entra_app";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /planner/plans/{plan_id}";
+                readonly response_fields: readonly ["id", "title"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_planner_plan";
+                readonly request: "GET /planner/plans/{plan_id}";
+                readonly summary: "Read one configured plan's ID, title, creation time, creator and container metadata. Individual tasks and plan details use separate routes.";
+                readonly response_media_type: "application/json";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "plan_id";
+            readonly label: "Planner plan ID";
+            readonly placeholder: "AbCdEfGhIjKlMnOpQrStUvWx0123";
+            readonly pattern: "^[A-Za-z0-9._~-]{28}$";
+            readonly help: "Copy the 28-character, case-sensitive ID returned by Microsoft Graph for the plan. Enter the ID alone.";
+        }];
+        readonly credentialLabels: {};
+    };
+    readonly "microsoft-power-bi": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.powerbi.com/v1.0/myorg";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "entra_app";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /groups/{workspace_id}";
+                readonly response_fields: readonly ["id", "name"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_workspace_metadata";
+                readonly request: "GET /groups/{workspace_id}";
+                readonly summary: "Read one configured workspace's ID, name, read-only and capacity status, plus storage and Azure Log Analytics references when present.";
+                readonly response_media_type: "application/json";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "workspace_id";
+            readonly label: "Power BI workspace ID";
+            readonly placeholder: "00000000-0000-0000-0000-000000000001";
+            readonly pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$";
+            readonly help: "Enter the UUID of the existing Power BI workspace. The REST API calls this the group ID.";
+        }];
+        readonly credentialLabels: {};
+    };
     readonly "microsoft-sharepoint": {
         readonly api: {
             readonly type: "actions";
@@ -4786,6 +4886,13 @@ export declare const api: {
                 readonly request: "GET /me/todo/lists/{task_list_id}/tasks";
                 readonly summary: "List tasks in a selected list.";
             }];
+        };
+        readonly credentialLabels: {};
+    };
+    readonly millionverifier: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developer.millionverifier.com/#operation/api-credits";
         };
         readonly credentialLabels: {};
     };
@@ -4948,6 +5055,42 @@ export declare const api: {
         readonly credentialLabels: {
             readonly token: "Personal access token";
         };
+    };
+    readonly netsuite: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{account}.suitetalk.api.netsuite.com/services/rest/record/v1";
+            readonly headers: {
+                readonly Accept: "application/schema+json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "rest_app";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /metadata-catalog/customer";
+                readonly expect: {
+                    readonly type: "object";
+                };
+                readonly response_fields: readonly ["properties"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_customer_record_schema";
+                readonly request: "GET /metadata-catalog/customer";
+                readonly summary: "Read the JSON Schema for the customer record type, including field names, types, and links. This reads schema metadata without retrieving customer records or expanding links.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "account";
+            readonly label: "SuiteTalk host prefix";
+            readonly placeholder: "123456-sb1";
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$";
+            readonly help: "Copy the part before .suitetalk.api.netsuite.com from the SuiteTalk URL in Company Information, then Company URLs. Use the discovery value for the intended production or sandbox account.";
+        }];
+        readonly credentialLabels: {};
     };
     readonly nocodb: {
         readonly api: {
