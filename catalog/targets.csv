@@ -115,13 +115,13 @@ rank,service,group,directories_listing_it,catalog_id_today
 114,Anthropic,2: in 2 directories,2,anthropic
 115,Mautic,2: in 2 directories,2,mautic
 116,Baserow,2: in 2 directories,2,baserow
-117,Pushover,2: in 2 directories,2,
+117,Pushover,2: in 2 directories,2,pushover
 118,Mattermost,2: in 2 directories,2,mattermost
-119,Facebook Pages,2: in 2 directories,2,
+119,Facebook Pages,2: in 2 directories,2,facebook-pages
 120,NocoDB,2: in 2 directories,2,nocodb
-121,Spotify,2: in 2 directories,2,
-122,ActiveCampaign,2: in 2 directories,2,
-123,Matrix,2: in 2 directories,2,
+121,Spotify,2: in 2 directories,2,spotify
+122,ActiveCampaign,2: in 2 directories,2,activecampaign
+123,Matrix,2: in 2 directories,2,matrix
 124,Gotify,2: in 2 directories,2,
 125,Mailjet,2: in 2 directories,2,
 126,Elasticsearch,2: in 2 directories,2,

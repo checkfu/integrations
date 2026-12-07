@@ -2,6 +2,47 @@
 import type { ApiDefinition } from "../api.js"
 
 export const api = {
+  "activecampaign": {
+    "api": {
+      "type": "openapi",
+      "description": "https://developers.activecampaign.com/openapi/v3.json",
+      "base_url": "https://{api_host}/api/3",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Api-Token",
+            "value": "{key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /users/me",
+        "account": "{user.id}"
+      },
+      "actions": [
+        {
+          "name": "list_one_contact_tag",
+          "request": "GET /tags?limit=1",
+          "summary": "Read at most one contact tag definition and its subscriber count."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "api_host",
+        "label": "ActiveCampaign API host",
+        "placeholder": "youraccount.api-us1.com",
+        "help": "Copy the API URL from Settings → Developer and enter its hostname without https:// or a path. Use the host shown for your account.",
+        "host": {
+          "owner_named": true
+        }
+      }
+    ],
+    "credentialLabels": {
+      "api_key": "ActiveCampaign API key"
+    }
+  },
   "airtable": {
     "api": {
       "type": "actions",
@@ -1003,6 +1044,46 @@ export const api = {
     },
     "credentialLabels": {
       "page_access_token": "Page access token"
+    }
+  },
+  "facebook-pages": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://graph.facebook.com/v27.0",
+      "accepts": [
+        {
+          "credential": "page_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /{page_id}/feed?fields=id&limit=1",
+        "response_fields": [
+          "data"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_one_feed_post",
+          "request": "GET /{page_id}/feed?fields=id,created_time&limit=1",
+          "summary": "Read the ID and creation time of at most one post visible to the Page token."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "page_id",
+        "label": "Facebook Page ID",
+        "placeholder": "123456789",
+        "pattern": "^[1-9][0-9]{0,28}$",
+        "help": "In Graph API Explorer, obtain a Page access token and use the Page ID returned for that Page."
+      }
+    ],
+    "credentialLabels": {
+      "page_token": "Facebook Page access token"
     }
   },
   "figma": {
@@ -2528,6 +2609,47 @@ export const api = {
       "api_key": "Mailgun API key"
     }
   },
+  "matrix": {
+    "api": {
+      "type": "openapi",
+      "description": "https://spec.matrix.org/v1.18/client-server-api/api.json",
+      "base_url": "https://{host}",
+      "accepts": [
+        {
+          "credential": "access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /_matrix/client/v3/account/whoami",
+        "account": "{user_id}"
+      },
+      "actions": [
+        {
+          "name": "get_homeserver_capabilities",
+          "request": "GET /_matrix/client/v3/capabilities",
+          "summary": "Read the feature flags and capabilities reported by this homeserver for the current account."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "Matrix homeserver hostname",
+        "placeholder": "matrix.example.com",
+        "help": "Enter the hostname from your client's homeserver URL or the hostname in m.homeserver.base_url from Matrix client discovery. Use a public HTTPS homeserver that serves /_matrix at the root on port 443.",
+        "host": {
+          "owner_named": true
+        }
+      }
+    ],
+    "credentialLabels": {
+      "access_token": "Matrix access token"
+    }
+  },
   "mattermost": {
     "api": {
       "type": "actions",
@@ -3901,6 +4023,14 @@ export const api = {
       "server_token": "Postmark server API token"
     }
   },
+  "pushover": {
+    "api": {
+      "type": "actions",
+      "body": "form",
+      "url": "https://pushover.net/api"
+    },
+    "credentialLabels": {}
+  },
   "qdrant": {
     "api": {
       "type": "openapi",
@@ -4730,6 +4860,39 @@ export const api = {
     "credentialLabels": {
       "pat": "Snowflake programmatic access token"
     }
+  },
+  "spotify": {
+    "api": {
+      "type": "actions",
+      "url": "https://developer.spotify.com/documentation/web-api/reference",
+      "base_url": "https://api.spotify.com/v1",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "app",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {access_token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /artists/{artist_id}",
+        "expect": {
+          "type": "artist"
+        }
+      }
+    },
+    "settings": [
+      {
+        "id": "artist_id",
+        "label": "Spotify artist ID",
+        "help": "The Spotify ID of a public artist to use for the credential check."
+      }
+    ],
+    "credentialLabels": {}
   },
   "square": {
     "api": {

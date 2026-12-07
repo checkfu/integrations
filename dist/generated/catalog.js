@@ -1,5 +1,23 @@
 export const catalog = [
     {
+        "id": "activecampaign",
+        "name": "ActiveCampaign",
+        "domain": "activecampaign.com",
+        "categories": [
+            "crm",
+            "email",
+            "marketing"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "airtable",
         "name": "Airtable",
         "domain": "airtable.com",
@@ -835,6 +853,21 @@ export const catalog = [
                 "kind": "channel",
                 "surface": "channel",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "facebook-pages",
+        "name": "Facebook Pages",
+        "domain": "facebook.com",
+        "categories": [
+            "social"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
             }
         ]
     },
@@ -1849,6 +1882,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "matrix",
+        "name": "Matrix",
+        "domain": "matrix.org",
+        "categories": [
+            "chat"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "mattermost",
         "name": "Mattermost",
         "domain": "mattermost.com",
@@ -2475,6 +2524,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "pushover",
+        "name": "Pushover",
+        "domain": "pushover.net",
+        "categories": [
+            "messaging"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": false
+            }
+        ]
+    },
+    {
         "id": "qdrant",
         "name": "Qdrant",
         "domain": "qdrant.tech",
@@ -2845,6 +2909,21 @@ export const catalog = [
         "categories": [
             "databases",
             "analytics"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "spotify",
+        "name": "Spotify",
+        "domain": "spotify.com",
+        "categories": [
+            "streaming"
         ],
         "capabilities": [
             {

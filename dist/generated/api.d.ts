@@ -1,4 +1,39 @@
 export declare const api: {
+    readonly activecampaign: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://developers.activecampaign.com/openapi/v3.json";
+            readonly base_url: "https://{api_host}/api/3";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Api-Token";
+                    readonly value: "{key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /users/me";
+                readonly account: "{user.id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_contact_tag";
+                readonly request: "GET /tags?limit=1";
+                readonly summary: "Read at most one contact tag definition and its subscriber count.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "api_host";
+            readonly label: "ActiveCampaign API host";
+            readonly placeholder: "youraccount.api-us1.com";
+            readonly help: "Copy the API URL from Settings → Developer and enter its hostname without https:// or a path. Use the host shown for your account.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "ActiveCampaign API key";
+        };
+    };
     readonly airtable: {
         readonly api: {
             readonly type: "actions";
@@ -841,6 +876,38 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly page_access_token: "Page access token";
+        };
+    };
+    readonly "facebook-pages": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://graph.facebook.com/v27.0";
+            readonly accepts: readonly [{
+                readonly credential: "page_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /{page_id}/feed?fields=id&limit=1";
+                readonly response_fields: readonly ["data"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_feed_post";
+                readonly request: "GET /{page_id}/feed?fields=id,created_time&limit=1";
+                readonly summary: "Read the ID and creation time of at most one post visible to the Page token.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "page_id";
+            readonly label: "Facebook Page ID";
+            readonly placeholder: "123456789";
+            readonly pattern: "^[1-9][0-9]{0,28}$";
+            readonly help: "In Graph API Explorer, obtain a Page access token and use the Page ID returned for that Page.";
+        }];
+        readonly credentialLabels: {
+            readonly page_token: "Facebook Page access token";
         };
     };
     readonly figma: {
@@ -2084,6 +2151,41 @@ export declare const api: {
             readonly api_key: "Mailgun API key";
         };
     };
+    readonly matrix: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://spec.matrix.org/v1.18/client-server-api/api.json";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /_matrix/client/v3/account/whoami";
+                readonly account: "{user_id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_homeserver_capabilities";
+                readonly request: "GET /_matrix/client/v3/capabilities";
+                readonly summary: "Read the feature flags and capabilities reported by this homeserver for the current account.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Matrix homeserver hostname";
+            readonly placeholder: "matrix.example.com";
+            readonly help: "Enter the hostname from your client's homeserver URL or the hostname in m.homeserver.base_url from Matrix client discovery. Use a public HTTPS homeserver that serves /_matrix at the root on port 443.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
+        readonly credentialLabels: {
+            readonly access_token: "Matrix access token";
+        };
+    };
     readonly mattermost: {
         readonly api: {
             readonly type: "actions";
@@ -3225,6 +3327,14 @@ export declare const api: {
             readonly server_token: "Postmark server API token";
         };
     };
+    readonly pushover: {
+        readonly api: {
+            readonly type: "actions";
+            readonly body: "form";
+            readonly url: "https://pushover.net/api";
+        };
+        readonly credentialLabels: {};
+    };
     readonly qdrant: {
         readonly api: {
             readonly type: "openapi";
@@ -3882,6 +3992,35 @@ export declare const api: {
         readonly credentialLabels: {
             readonly pat: "Snowflake programmatic access token";
         };
+    };
+    readonly spotify: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developer.spotify.com/documentation/web-api/reference";
+            readonly base_url: "https://api.spotify.com/v1";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "app";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {access_token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /artists/{artist_id}";
+                readonly expect: {
+                    readonly type: "artist";
+                };
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "artist_id";
+            readonly label: "Spotify artist ID";
+            readonly help: "The Spotify ID of a public artist to use for the credential check.";
+        }];
+        readonly credentialLabels: {};
     };
     readonly square: {
         readonly api: {
