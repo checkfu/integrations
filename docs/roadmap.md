@@ -873,6 +873,7 @@ The bar is A2. Besides reaching it, do these once. None is a pull request of its
 3. Each entry carries its credentials with the OAuth facts as data: addresses, scopes, separator, client authentication, extra parameters, whether refresh tokens rotate.
 4. Add `registration: client_id_document | dynamic | preregistered` to each fixed-address entry, from Checkfu's probe table. PR 13 adds a probe in this repository that keeps the field current; until then it is copied by hand.
 5. Export the error codes that mean a refresh token is dead, as one list from `/connectors`, each with the vendor it was seen from and a source. Start from `DEAD_GRANT` in Checkfu's `apps/api/src/Connection/OAuthRefreshOutcome.ts`, leaving out `grant_changed`, which is Checkfu's own.
+6. The public `mcpSetup` projection includes documented permissions and OAuth client setup steps for curated and custom definitions. Hosts keep custody of credential values.
 
 **Steps, checkfu.** `mcp-connectors.ts` holds `["github", "linear", "notion"]` and Linear's default scope, typed against `ConnectorId`. `OAuthRefreshOutcome.ts` imports the code list and adds `grant_changed`; `classifyRefreshFailure` and its delays stay.
 

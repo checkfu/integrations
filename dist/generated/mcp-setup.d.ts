@@ -6,6 +6,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Airtable";
+            readonly permissions: "What the signed-in person can already do in Airtable, narrowed to the scopes they approve. Owners, Creators and Editors can read and update records; Commenters and read-only users can only read. This sign-in works on the MCP server only.";
         }];
     };
     readonly asana: {
@@ -15,6 +16,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with your Asana MCP app";
+            readonly permissions: "Everything the signed-in person can already see and do in Asana, through any tool the MCP server offers now or adds later. Asana has no narrower permissions for MCP. Actions appear in Asana as made by that person. The token works on the MCP server only, not on the API.";
+            readonly clientSetup: readonly ["Open Asana's developer console at app.asana.com/0/my-apps and choose Create new app.", "Enter an app name, select \"MCP app\" as the app type, and choose Create app.", "In the sidebar, open OAuth and add this redirect URL: {redirect_url}", "In the sidebar, open Manage distribution. Choose Specific workspaces and add each workspace that will use the app, or choose Any workspace. Save changes.", "Copy the app's client ID and client secret into the boxes below.", "If your organization blocks the app in Asana's app management, Asana asks you at sign-in to send your admin a request to unblock it."];
         }];
     };
     readonly attio: {
@@ -24,6 +27,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Attio";
+            readonly permissions: "What the signed-in person can see and do in Attio, as their own Attio permissions allow. This sign-in works on the MCP server only.";
         }];
     };
     readonly bamboohr: {
@@ -39,6 +43,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "header";
             readonly label: "BambooHR access token for the MCP server";
+            readonly permissions: "What the token's scopes and its user's own permissions allow on the MCP server. BambooHR says the server cannot grant access a user does not already have.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -50,6 +55,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to Bannerbear";
+            readonly permissions: "The default hosted profile includes tools to manage templates, publications, generation, and workflows. Review the requested access before connecting.";
         }];
     };
     readonly baserow: {
@@ -59,6 +65,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to Baserow MCP";
+            readonly permissions: "Choose one workspace and grant only the needed tools. The documented direct integrations select read tools by default.";
         }];
     };
     readonly bird: {
@@ -68,6 +75,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to Bird MCP";
+            readonly permissions: "The hosted MCP server requests a separate Bird OAuth grant limited by the signed-in user's permissions and the scopes they approve.";
         }];
     };
     readonly bitbucket: {
@@ -77,6 +85,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "basic";
             readonly label: "Atlassian API token";
+            readonly permissions: "Set when the token is created: Bitbucket API tokens must have scopes. It acts as the Atlassian account that created it.";
         }];
     };
     readonly bitly: {
@@ -86,6 +95,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "header";
             readonly label: "Bitly access token";
+            readonly permissions: "The token acts as the Bitly user who generated it. The credential check and group action use read endpoints.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -97,6 +107,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with your own Box MCP integration";
+            readonly permissions: "The Box files and folders the signed-in person can already view or edit, read and changed through the MCP tools, limited to the access scopes the administrator chose when creating the integration credentials. Box says users can only reach content they already have permission to view or edit. This sign-in is for the MCP server; the docgen scope needs an Enterprise Advanced license.";
+            readonly clientSetup: readonly ["A Box administrator turns on MCP in the Admin Console.", "In the Admin Console, open Integrations, search for Box MCP server and click Configure.", "Under Additional Configuration, click Add Integration Credentials and save the integration.", "Copy the generated Client ID and Client Secret into the boxes below.", "Enter this as the Redirect URI: {redirect_url}", "Select the access scopes root_readwrite, ai.readwrite and docgen.readwrite (docgen needs an Enterprise Advanced license). Box says the scopes define the maximum set of actions."];
         }];
     };
     readonly brevo: {
@@ -106,6 +118,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "header";
             readonly label: "Brevo MCP key";
+            readonly permissions: "Brevo says this key grants full read and write access to your account through the MCP server. It works on the MCP server only.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -117,6 +130,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Cal.com";
+            readonly permissions: "What the signed-in person grants on Cal.com's consent screen, which the MCP page says also asks for team, organization and contact scopes. This sign-in works on the MCP server only.";
         }];
     };
     readonly calendly: {
@@ -126,6 +140,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Calendly";
+            readonly permissions: "What the signed-in person can see and do in Calendly scheduling through the MCP tools, limited to the scopes mcp:scheduling:read and mcp:scheduling:write. This sign-in works on the MCP server only, not on the API.";
         }];
     };
     readonly checkr: {
@@ -135,6 +150,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Checkr";
+            readonly permissions: "What the signed-in person can see through the Customer MCP server: report and candidate details with full SSN, date of birth, address and record-level detail redacted.";
         }];
     };
     readonly circleci: {
@@ -144,6 +160,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "header";
             readonly label: "Personal API token";
+            readonly permissions: "Everything its owner can do in CircleCI: tokens created manually in the web app grant full read and write permissions. Works on the API and on the hosted MCP server.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -155,6 +172,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Clerk";
+            readonly permissions: "You sign in with the Clerk account you use for the Dashboard and choose the workspace the agent can reach. The server acts as you, so it can do only what your role in that workspace allows, including reading and managing applications, users, Organizations and domains. This sign-in works on the MCP server only, not on the API.";
         }];
     };
     readonly clickup: {
@@ -164,6 +182,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with ClickUp";
+            readonly permissions: "What the signed-in person can already do in ClickUp, in the Workspaces they choose to authorize at sign-in, through any tool the MCP server offers. This sign-in works on the MCP server only.";
         }];
     };
     readonly clockify: {
@@ -173,6 +192,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "header";
             readonly label: "Clockify API key";
+            readonly permissions: "The key acts with its owner's Clockify roles and access. The credential check and project action use read endpoints.";
             readonly header: "X-Api-Key";
             readonly format: "raw";
         }];
@@ -184,9 +204,11 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Cloudflare";
+            readonly permissions: "Cloudflare says connecting to its API MCP server redirects you to Cloudflare, where you choose the permissions granted to your agent. The agent can then act on your Cloudflare account within those permissions. This sign-in works on the MCP server only.";
         }, {
             readonly kind: "header";
             readonly label: "API token";
+            readonly permissions: "Set by the permissions chosen when the token is created. Cloudflare supports both user tokens and account tokens on its API MCP server. The token acts only within those permissions.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -198,6 +220,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "header";
             readonly label: "Personal access token";
+            readonly permissions: "Acts as the account the token was made for, with the access the token was given (the help page says to select the MCP option when generating it).";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -209,9 +232,11 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Atlassian";
+            readonly permissions: "What the signed-in person can see and do in Confluence and the other Atlassian products the Rovo MCP server reaches; Atlassian says actions respect the person's existing permissions. This sign-in works on the MCP server only, not on the REST API.";
         }, {
             readonly kind: "basic";
             readonly label: "Personal API token (MCP server)";
+            readonly permissions: "What the token's owner can do, limited to the scopes chosen when the token was created. An organization admin must have API token authentication turned on for the Atlassian Rovo MCP server. Sent to the MCP server only.";
         }];
     };
     readonly contentful: {
@@ -221,6 +246,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Contentful";
+            readonly permissions: "What the signed-in person can already do in Contentful. This sign-in works on the MCP server only.";
         }];
     };
     readonly "customer-io": {
@@ -249,6 +275,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Customer.io MCP sign-in";
+            readonly permissions: "Sign in to the account that has access to the intended workspace. MCP tools can use account data according to granted access and workspace AI settings.";
         }];
     };
     readonly datadog: {
@@ -266,9 +293,11 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Datadog";
+            readonly permissions: "Whatever the Datadog user who signs in can do through the MCP server. Datadog says the server forwards the signed-in user's credentials. This sign-in works on the MCP server only.";
         }, {
             readonly kind: "header";
             readonly label: "Personal or Service Access Token";
+            readonly permissions: "The access of the token itself: a personal access token acts as its user, a service access token as its service account, limited to the scopes chosen when it was created. Datadog says an AI client's OAuth application scopes do not apply to token connections. This token works on the MCP server only.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -280,6 +309,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "DeepL account OAuth";
+            readonly permissions: "Signing in connects as the DeepL account user, with that user's individual permissions.";
         }];
     };
     readonly digitalocean: {
@@ -289,6 +319,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "header";
             readonly label: "Personal access token";
+            readonly permissions: "Lets the holder do what the token's scopes allow on the account or team it was made for, up to full read and write access to every team resource. The token page says tokens function like passwords.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -308,6 +339,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to Discourse MCP";
+            readonly permissions: "MCP tools operate with the signed-in Discourse user's forum permissions and the forum's enabled MCP policies.";
+            readonly clientSetup: readonly ["Ask your forum administrator to enable MCP and allow your OAuth client before signing in."];
         }];
     };
     readonly docusign: {
@@ -337,6 +370,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with your own Docusign integration key";
+            readonly permissions: "Access to Docusign eSignature as the person who signs in, through the MCP tools and the API, within the scopes requested. Docusign says the integration key is the client ID and the secret key proves the app. The signature scope covers eSignature.";
+            readonly clientSetup: readonly ["In the Docusign developer account, open Apps and Keys and add an app. Its integration key is the client ID.", "Under Authentication, add a secret key and copy it when it is shown. Docusign shows its full value only once.", "Add this as a redirect URI on the app: {redirect_url}", "Copy the integration key and the secret key into the boxes below.", "For the MCP server, Docusign says a production account must request that the integration key be allowed before it can connect."];
         }];
     };
     readonly dropbox: {
@@ -346,6 +381,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Dropbox";
+            readonly permissions: "The files, sharing links, file requests and Paper docs the signed-in person can already reach in Dropbox, read and changed through the MCP tools. Dropbox says the server acts through the authenticated account. This sign-in works on the MCP server only. A Dropbox admin may restrict which apps people can register or connect.";
+            readonly clientSetup: readonly ["In the Dropbox App Console (dropbox.com/developers/apps), create an app with Scoped access and Full Dropbox access.", "Enable the file, sharing, account and file request permissions.", "Add this as a redirect URI in the app's OAuth 2 settings: {redirect_url}", "Copy the app key and app secret into the boxes below. If you add a scope later, reconnect to the server."];
         }];
     };
     readonly dropcontact: {
@@ -355,9 +392,11 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Dropcontact MCP OAuth";
+            readonly permissions: "Connects the chosen Dropcontact account. Using enrichment or verification MCP tools can consume its credits.";
         }, {
             readonly kind: "header";
             readonly label: "Dropcontact API key";
+            readonly permissions: "The key grants access to the account and its credits. Enrichment and email verification can consume credits.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -387,6 +426,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Figma";
+            readonly permissions: "The Figma files the signed-in person can already open, read and, where their seat and file access allow, changed through the MCP tools. This sign-in works on the MCP server only, not on the API. Figma says only clients listed in its MCP catalog can connect to the server, so Figma may refuse this sign-in for a client it has not listed.";
+            readonly clientSetup: readonly ["Figma's MCP server accepts only apps listed in the Figma MCP catalog. Enter the client ID of an app Figma has listed."];
         }];
     };
     readonly freshdesk: {
@@ -402,6 +443,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "header";
             readonly label: "Freshdesk API key";
+            readonly permissions: "Everything the key's owner can do in Freshdesk through the MCP server: Freshdesk says actions performed through MCP inherit the permissions of the API key, that the server has no authorization layer of its own, and that only users with the administrator or agent role can use it. A key belonging to a limited role restricts the tools accordingly.";
             readonly header: "Authorization";
             readonly format: "raw";
         }];
@@ -419,9 +461,12 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to Freshservice";
+            readonly permissions: "Available on Growth, Pro, and Enterprise. MCP tools use the signed-in role and the server configuration selected by an administrator. Enabled tools can read or write the account.";
+            readonly clientSetup: readonly ["Use a Freshworks Developer account. Ask your organization administrator to provision one if needed.", "In Freshservice, open Admin Settings, MCP, MCP Details and confirm the server URL and enabled tools."];
         }, {
             readonly kind: "header";
             readonly label: "Freshservice individual agent API key";
+            readonly permissions: "For agents using clients without OAuth. Requesters use OAuth.";
             readonly header: "Authorization";
             readonly format: "raw";
         }];
@@ -433,6 +478,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Front, using your own Front app (MCP server)";
+            readonly permissions: "What the signed-in teammate's Front role allows, limited by the read, write and send scopes of the app. This sign-in works on the MCP server only.";
+            readonly clientSetup: readonly ["In Front, open Settings, then Company, then Developer, and create an app.", "Add the Front MCP feature to the app and note its client ID and client secret.", "Add this redirect URL: {redirect_url}", "Request only the resource permissions the use needs.", "Copy the client ID and client secret into the boxes below."];
         }];
     };
     readonly github: {
@@ -442,11 +489,14 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "header";
             readonly label: "Personal access token";
+            readonly permissions: "Chosen when the token is created. A fine-grained token lists the repositories it can reach and read or write access for each area.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }, {
             readonly kind: "oauth";
             readonly label: "Sign in with your GitHub App";
+            readonly permissions: "Set on the GitHub App itself, not requested at sign-in. The person signing in can only grant what both they and the app are allowed to do.";
+            readonly clientSetup: readonly ["Register a GitHub App at github.com/settings/apps/new.", "Set its callback URL to: {redirect_url}", "Choose the repository and account permissions the agent should have.", "Generate a client secret, then copy the client ID and secret into the boxes below."];
         }];
     };
     readonly gitlab: {
@@ -466,9 +516,11 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with GitLab";
+            readonly permissions: "Read and write access to the GitLab MCP server's tools as the person who signs in (GitLab's mcp scope). Each tool still checks that person's own project and group permissions when it is called. This sign-in is used on the MCP server only.";
         }, {
             readonly kind: "header";
             readonly label: "Fine-grained personal access token";
+            readonly permissions: "Only the resources and permissions chosen when the token was created, and only where its owner is allowed to act. The MCP server takes it only if it has the MCP tool resource with the Execute permission.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -480,6 +532,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with your Google Cloud OAuth client";
+            readonly permissions: "Whatever the Google account that signs in has allowed, among the Gmail scopes the server lists: read, compose, modify (read, write and send mail, but not permanent deletion) and, for create_filter only, basic settings. Gmail classes readonly, compose and modify as restricted scopes. This sign-in works on the MCP server only.";
+            readonly clientSetup: readonly ["Open the Google Cloud console and select or create a project.", "Enable the Gmail API (gmail.googleapis.com) and the Gmail MCP API (gmailmcp.googleapis.com).", "Under Google Auth Platform, configure the OAuth consent screen (Branding, Audience, Data Access). Name the app \"Gmail MCP Server\". If the audience is External, add yourself as a test user.", "Under Data Access, add the scopes gmail.readonly, gmail.compose and gmail.modify, and gmail.settings.basic if the agent should create filters.", "Under Clients choose Create Client, select the Web application type, and select \"Use this client for an AI-powered agent\".", "Add this authorized redirect URI: {redirect_url}", "Copy the client ID and secret into the boxes below."];
         }];
     };
     readonly gong: {
@@ -489,6 +543,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Gong";
+            readonly permissions: "Lets the agent use the Gong MCP server as the person who signs in: find calls, read call transcripts and get AI-generated insights about accounts, deals and contacts. Gong says the server is read-only. With personal access it sees only what that person may view in Gong; with shared access it sees all the company's Gong data, through fewer tools.";
         }];
     };
     readonly "google-calendar": {
@@ -498,6 +553,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Google, using your own OAuth client";
+            readonly permissions: "Through the Calendar MCP server, as the person who signs in: list their calendars, read their events and availability, and create, change, answer and (on the main endpoint) delete events. Google's configuration page asks for four scopes: calendar.calendarlist.readonly, calendar.events.freebusy, calendar.events.readonly and calendar.events. This sign-in works on the MCP server only.";
+            readonly clientSetup: readonly ["In Google Cloud, create or choose a project, and enable the Google Calendar API and the Calendar MCP API.", "In Google Auth Platform, configure the OAuth consent screen, set the audience to Internal, or to External with test users added, and under Data Access add the scopes calendar.calendarlist.readonly, calendar.events.freebusy, calendar.events.readonly and calendar.events (each under https://www.googleapis.com/auth/).", "In Google Auth Platform, Clients, choose Create client, set the application type to Web application, and add this redirect URI: {redirect_url}", "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret into the boxes below."];
         }];
     };
     readonly "google-chat": {
@@ -507,6 +564,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with your Google Cloud OAuth client";
+            readonly permissions: "Through the Chat MCP server, as the person who signs in: list and search their conversations, read messages and members, send messages, mark conversations read or unread and change their notification settings, within the scopes granted (chat.spaces.readonly, chat.memberships.readonly, chat.messages.readonly, chat.messages.create, chat.users.readstate, chat.users.spacesettings). This sign-in works on the MCP server only.";
+            readonly clientSetup: readonly ["Open the Google Cloud console and select or create a project.", "Enable the Google Chat API (chat.googleapis.com) and the Chat MCP API (chatmcp.googleapis.com).", "To send messages, also configure a Chat app: on the Google Chat API Configuration page enter an app name, avatar URL and description, turn Enable interactive features off, and save.", "Under Google Auth Platform, configure the OAuth consent screen (Branding, Audience, Data Access). If the audience is External, add yourself as a test user.", "Under Data Access, add the scopes chat.spaces.readonly, chat.memberships.readonly, chat.messages.readonly, chat.messages.create, chat.users.readstate and chat.users.spacesettings (each under https://www.googleapis.com/auth/).", "Under Clients choose Create Client, select the Web application type, and select \"Use this client for an AI-powered agent\".", "Add this authorized redirect URI: {redirect_url}", "Copy the client ID and secret into the boxes below."];
         }];
     };
     readonly "google-cloud-storage": {
@@ -516,6 +575,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to Cloud Storage MCP";
+            readonly permissions: "Requires the Cloud Storage API, roles/mcp.toolUser in the Google Cloud project, and the permissions for the chosen operation. Review the consent scope and use an identity with only the intended operation permissions.";
+            readonly clientSetup: readonly ["Create a Google OAuth client for the MCP host.", "Register the MCP host callback in that client: {redirect_url}"];
         }];
     };
     readonly "google-contacts": {
@@ -525,6 +586,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with your Google Cloud OAuth client";
+            readonly permissions: "Request https://www.googleapis.com/auth/contacts.readonly to search the signed-in person's contacts.";
+            readonly clientSetup: readonly ["Enable People API and the People MCP server for the project.", "Create a web OAuth client and select Use this client for an AI-powered agent.", "Register this authorized redirect URI: {redirect_url}", "Select the scope https://www.googleapis.com/auth/contacts.readonly."];
         }];
     };
     readonly "google-docs": {
@@ -534,6 +597,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Google, using your own OAuth client";
+            readonly permissions: "Through the Docs MCP server, as the person who signs in: read a document and update it (the server has two tools, read_doc and update_doc). Google's configuration page asks for four scopes: drive.readonly, drive.file, documents.readonly and documents. This sign-in works on the MCP server only.";
+            readonly clientSetup: readonly ["In Google Cloud, create or choose a project, and enable the Google Docs API (docs.googleapis.com) and the Docs MCP API (docsmcp.googleapis.com).", "In Google Auth Platform, create the OAuth consent screen (Google's example app name is Docs MCP Server), set the audience to Internal, or to External with test users added, and under Data Access add the scopes drive.readonly, drive.file, documents.readonly and documents (each under https://www.googleapis.com/auth/).", "In Google Auth Platform, Clients, choose Create client, set the application type to Web application, and add this redirect URI: {redirect_url}", "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret into the boxes below."];
         }];
     };
     readonly "google-drive": {
@@ -543,6 +608,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Google, using your own OAuth client";
+            readonly permissions: "Through the Drive MCP server, as the person who signs in: search, read, download, create, copy, update and trash files, read their permissions and revisions, and list shared drives. Google's configuration page asks for two scopes: drive.readonly and drive.file (files the app creates or opens). The server's own metadata also lists the full drive scope. This sign-in works on the MCP server only.";
+            readonly clientSetup: readonly ["In Google Cloud, create or choose a project, and enable the Google Drive API (drive.googleapis.com) and the Drive MCP API (drivemcp.googleapis.com).", "In Google Auth Platform, configure the OAuth consent screen (Branding, Audience, Data Access). Name the app \"Drive MCP Server\", set the audience to Internal, or to External with test users added, and under Data Access add the scopes drive.readonly and drive.file (each under https://www.googleapis.com/auth/).", "In Google Auth Platform, Clients, choose Create client, set the application type to Web application, and add this redirect URI: {redirect_url}", "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret into the boxes below."];
         }];
     };
     readonly "google-sheets": {
@@ -552,6 +619,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Google, using your own OAuth client";
+            readonly permissions: "Through the Sheets MCP server, as the person who signs in: read spreadsheet values and structure, write values and formulas, append rows, insert rows or columns, clear ranges, copy a sheet to another spreadsheet and apply batch changes. Google's configuration page asks for four scopes: drive.readonly, drive.file, spreadsheets.readonly and spreadsheets. This sign-in works on the MCP server only.";
+            readonly clientSetup: readonly ["In Google Cloud, create or choose a project, and enable the Google Sheets API (sheets.googleapis.com) and the Sheets MCP API (sheetsmcp.googleapis.com).", "In Google Auth Platform, create the OAuth consent screen (Google's example app name is Sheets MCP Server), set the audience to Internal, or to External with test users added, and under Data Access add the scopes drive.readonly, drive.file, spreadsheets.readonly and spreadsheets (each under https://www.googleapis.com/auth/).", "In Google Auth Platform, Clients, choose Create client, set the application type to Web application, and add this redirect URI: {redirect_url}", "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret into the boxes below."];
         }];
     };
     readonly "google-slides": {
@@ -561,6 +630,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to Slides MCP with your own OAuth client";
+            readonly permissions: "Select the presentations.readonly scope for read-only access.";
+            readonly clientSetup: readonly ["Enable the Google Slides MCP server and configure the OAuth consent screen.", "Create a Web application client with this authorized redirect URI: {redirect_url}", "Select Use this client for an AI-powered agent and copy the client ID and secret."];
         }];
     };
     readonly "google-tasks": {
@@ -570,6 +641,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with your Google Cloud OAuth client";
+            readonly permissions: "Whatever the Google account that signs in has allowed, among the two Tasks scopes the server lists: view tasks (tasks.readonly) and create, edit, organize and delete all tasks (tasks). This sign-in works on the MCP server only.";
+            readonly clientSetup: readonly ["In the Google Cloud console, go to Google Auth Platform, then Clients, then Create Client.", "Select Web application as the application type and enter a name.", "Under Authorized redirect URIs choose Add URI and add this address: {redirect_url}", "Check that \"Use this client for an AI-powered agent\" is selected.", "Choose Create and copy the client ID and client secret into the boxes below."];
         }];
     };
     readonly grafana: {
@@ -579,6 +652,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to Grafana Cloud MCP";
+            readonly permissions: "The connection acts as the Grafana Cloud user with the stack, tool areas, and access level approved during consent. Leave Read access selected and clear both Query any data source and Write access to omit raw SQL and write tools. A stack without tool-area controls grants all tool areas allowed by the selected access level.";
+            readonly clientSetup: readonly ["Enable Grafana Cloud MCP for the stack and complete the browser consent flow with a user who has the required Grafana Assistant permissions."];
         }];
     };
     readonly "gravity-forms": {
@@ -604,6 +679,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Help Scout (MCP server)";
+            readonly permissions: "What the signed-in Help Scout user can view: the connector acts as that user, and Help Scout says it is read-only.";
         }];
     };
     readonly highlevel: {
@@ -622,6 +698,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with your HubSpot MCP connector";
+            readonly permissions: "What the signed-in person can already see and change in HubSpot, narrowed to the permissions they grant on HubSpot's consent screen. This entry uses it for the MCP server only.";
+            readonly clientSetup: readonly ["In your HubSpot account, open Development, then MCP Connectors in the left sidebar, and choose Create MCP connector.", "Enter a name for the connector and, as its Redirect URL, this address: {redirect_url}", "Choose Create. HubSpot then shows the connector's details page.", "Copy the Client ID and Client secret from that page into the boxes below.", "While signing in, select the HubSpot account to connect and the permissions to grant."];
         }];
     };
     readonly "hugging-face": {
@@ -631,6 +709,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "header";
             readonly label: "Hugging Face Hub read token";
+            readonly permissions: "Use a read or fine-grained token limited to the repositories you need.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -656,9 +735,11 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with incident.io";
+            readonly permissions: "What the signed-in person can see and do in incident.io. Actions are attributed to that person's own user. The connection lasts 28 days, then must be approved again.";
         }, {
             readonly kind: "header";
             readonly label: "API key";
+            readonly permissions: "What the key was given when it was created in incident.io: permissions are chosen at creation and cannot be changed later. The key acts as a service actor and works until it is deleted.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -670,6 +751,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to Insightly CRM MCP";
+            readonly permissions: "Access follows the signed-in user's permissions in the selected CRM instance. The server can read, create, and update records within those permissions.";
         }];
     };
     readonly intercom: {
@@ -708,9 +790,11 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Intercom";
+            readonly permissions: "What Intercom's consent page lists: view conversations and add internal notes to them, view contacts and companies, view, create and update articles, view Fin audiences, and use Fin Operator. You act as the teammate who signs in. This sign-in works on the MCP server only, not on the API.";
         }, {
             readonly kind: "header";
             readonly label: "Access token";
+            readonly permissions: "The permissions selected for the Intercom app the token belongs to, in the workspace where that app is installed. The token is issued to the teammate who installed the app or last regenerated the token, and it reaches only the conversations that teammate can access.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -733,12 +817,15 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Atlassian";
+            readonly permissions: "What the signed-in person can see and do in Jira and the other Atlassian products the Rovo MCP server reaches; Atlassian says actions respect the person's existing permissions. This sign-in works on the MCP server only, not on the REST API.";
         }, {
             readonly kind: "basic";
             readonly label: "Personal API token (MCP server)";
+            readonly permissions: "What the token's owner can do, limited to the scopes chosen when the token was created. An organization admin must have API token authentication turned on for the Atlassian Rovo MCP server. Sent to the MCP server only.";
         }, {
             readonly kind: "header";
             readonly label: "Service account API key (MCP server)";
+            readonly permissions: "What the service account can do, limited to the scopes chosen when the key was created. Atlassian says the key should include read:me and read:account, or the server cannot identify the account or find its sites.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -750,6 +837,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Jotform";
+            readonly permissions: "What you approve on Jotform's consent screen: access to your forms and submissions for the assistant you connect, governed by scopes. Protected health information is reachable only on a HIPAA-enabled plan, and only when the scopes granted include it. You can review or end each connection in your account under Connected Apps, Jotform MCP, Clients.";
         }];
     };
     readonly kit: {
@@ -759,6 +847,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to Kit";
+            readonly permissions: "Reads and changes account data within the signed-in Kit user's permissions. Kit documents tool execution on Creator and Pro plans.";
         }];
     };
     readonly klaviyo: {
@@ -768,6 +857,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Klaviyo";
+            readonly permissions: "What the signed-in person can see and do in Klaviyo. This sign-in works on the MCP server only, not on the API.";
         }];
     };
     readonly launchdarkly: {
@@ -777,6 +867,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with LaunchDarkly";
+            readonly permissions: "Acts in your LaunchDarkly account as you, through the hosted MCP server, with whatever your member role allows. LaunchDarkly says the toolsets and writes options only narrow which tools your AI client sees and do not limit what the connection can do; use a limited member role for that. The pass lasts two hours and is renewed for you; you re-authorize every 90 days. It works on the MCP server only.";
         }];
     };
     readonly lemlist: {
@@ -786,6 +877,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to Lemlist MCP";
+            readonly clientSetup: readonly ["Use a client name other than the reserved Lemlist name."];
         }, {
             readonly kind: "header";
             readonly label: "Lemlist API key";
@@ -800,9 +892,11 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Linear";
+            readonly permissions: "What the signed-in person can see and do in Linear. This sign-in works on the MCP server only, not on the API.";
         }, {
             readonly kind: "header";
             readonly label: "Personal API key";
+            readonly permissions: "Everything the key's owner can do in Linear, unless the key was created with narrower access.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -814,6 +908,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to MailerLite";
+            readonly permissions: "Authorizes the MCP client to read and manage MailerLite account data, including subscribers, campaigns, and groups. Available operations depend on account access.";
         }];
     };
     readonly mailjet: {
@@ -837,9 +932,11 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Mattermost";
+            readonly permissions: "What the person who signs in can do in Mattermost, through the MCP server's tools. Channel, team and role permissions apply to every call. This sign-in is used on the MCP server only.";
         }, {
             readonly kind: "header";
             readonly label: "Personal access token";
+            readonly permissions: "Everything the Mattermost account it belongs to can do through the REST API and the MCP server, until it is revoked. A token made for a System Admin account has System Admin privileges.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -857,6 +954,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Miro";
+            readonly permissions: "The boards the signed-in person can open in the team they choose during sign-in. This sign-in works on the MCP server only, not on the API.";
         }];
     };
     readonly mixpanel: {
@@ -888,6 +986,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Mixpanel";
+            readonly permissions: "What the signed-in person can see and do in Mixpanel through the MCP server. Users sign in through a browser with their Mixpanel credentials.";
         }];
     };
     readonly monday: {
@@ -897,9 +996,11 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with monday.com";
+            readonly permissions: "What the signed-in person can see and do in monday.com, narrowed to the permissions they approve on the consent screen. This sign-in is documented for the MCP server only.";
         }, {
             readonly kind: "header";
             readonly label: "Personal API token";
+            readonly permissions: "Everything the token's owner can do in monday.com.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -911,6 +1012,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Netlify";
+            readonly permissions: "What the signed-in person can see and do in Netlify through the MCP server. This sign-in works on the MCP server only, not on the API.";
         }];
     };
     readonly nocodb: {
@@ -920,6 +1022,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to NocoDB MCP";
+            readonly permissions: "On the authorization screen, restrict access to the intended projects and select only the needed read tools.";
         }];
     };
     readonly notion: {
@@ -929,6 +1032,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Notion";
+            readonly permissions: "The pages and databases the signed-in person chooses to share. This sign-in works on the MCP server only, not on the API.";
         }];
     };
     readonly paddle: {
@@ -938,6 +1042,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "header";
             readonly label: "Paddle API key";
+            readonly permissions: "Only the permissions chosen when the key was created; a request without the permission it needs is refused with 403. Paddle recommends the minimum the integration needs. A key belongs to either a live or a sandbox account and works only there. Creating a webhook destination needs notification_setting.write.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -957,6 +1062,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with PagerDuty";
+            readonly permissions: "Whatever the PagerDuty user who signs in can do: PagerDuty says agents act with the permissions of that user. Scopes are those of the OAuth app registered in PagerDuty. This sign-in works on the MCP server only.";
+            readonly clientSetup: readonly ["Register an OAuth app in PagerDuty, following PagerDuty's OAuth Functionality page.", "Add this redirect URL to the app: {redirect_url}", "Choose the scopes the agent needs. To use the ai-agents tool group, include pd_advance.write (Scoped OAuth), or enable write access (Classic User OAuth).", "Copy the app's client ID and client secret into the boxes below."];
         }];
     };
     readonly persona: {
@@ -972,6 +1079,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "PhantomBuster MCP OAuth";
+            readonly permissions: "The sign-in grants MCP access to the selected workspace, including documented write tools. Choose the intended workspace when authorizing.";
         }];
     };
     readonly pipedrive: {
@@ -981,6 +1089,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to Pipedrive";
+            readonly permissions: "Whatever the Pipedrive user who signs in is allowed to do: the support page says access follows the user's existing permissions in Pipedrive.";
         }];
     };
     readonly polar: {
@@ -990,9 +1099,11 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Polar";
+            readonly permissions: "What the signed-in person authorizes for one Polar organization, within the scopes the server asks for. This sign-in works on the MCP server only, not on the API.";
         }, {
             readonly kind: "header";
             readonly label: "Organization access token";
+            readonly permissions: "Only the scopes chosen when the token was created, on one organization. Creating or deleting a webhook endpoint needs the webhooks:write scope; the connection check needs organizations:read. A token belongs to either production or the sandbox and works only there.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -1004,6 +1115,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "header";
             readonly label: "Personal API key";
+            readonly permissions: "Whatever the scopes chosen when the key was created allow, for its owner's account (the MCP Server preset limits it to the tools of the MCP server and one project).";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -1015,6 +1127,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "header";
             readonly label: "Render API key";
+            readonly permissions: "Lets the holder call the Render API and its MCP server within the one workspace the key was created for, with the permissions chosen when it was created (a classic key carries the creator's full member-role permissions in every workspace they belong to).";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -1026,9 +1139,11 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Resend";
+            readonly permissions: "Whatever the Resend account you sign in to allows through the hosted MCP server. This sign-in works on the MCP server only, not on the API.";
         }, {
             readonly kind: "header";
             readonly label: "Resend API key";
+            readonly permissions: "A key with full access can manage everything on the account (emails, domains, contacts, webhooks and more); a key limited to sending can only send email. Resend's MCP page says the hosted server also accepts a key as a bearer token.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -1040,6 +1155,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to RingEX Phone MCP";
+            readonly permissions: "The preview server advertises read permissions and SMS. Review the granted permissions before using the connection.";
         }];
     };
     readonly salesforce: {
@@ -1055,6 +1171,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with your external client app";
+            readonly permissions: "What the signed-in Salesforce user can already see and change, limited by the app's OAuth scopes (Access MCP servers, and Perform requests at any time for renewal). Salesforce applies the user's field-level security, object permissions and sharing rules to every tool call.";
+            readonly clientSetup: readonly ["In Salesforce, open Setup, search for External Client App Manager, and choose New External Client App. Connected apps cannot be used for the MCP servers.", "Fill in the basic information, expand API (Enable OAuth Settings), and check Enable OAuth.", "Enter this address as the Callback URL: {redirect_url}", "Add the OAuth scopes Access MCP servers (mcp_api) and Perform requests at any time (refresh_token).", "In the Security section, select Issue JSON Web Token (JWT)-based access tokens for named users, and deselect the other options that do not need Salesforce support to change.", "Choose Create. The app can take up to 30 minutes to start working.", "Under Settings, then OAuth Settings, choose Consumer Key and Secret. Copy the consumer key into the Client ID box below. If you turned on Require Secret for Web Server Flow, copy the consumer secret too.", "In Setup, search for MCP Servers and enable the SObject server you want. Standard servers are disabled until an administrator enables them."];
         }];
     };
     readonly sanity: {
@@ -1064,9 +1182,11 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Sanity";
+            readonly permissions: "What the signed-in person can already do in Sanity. This sign-in works on the MCP server only.";
         }, {
             readonly kind: "header";
             readonly label: "Sanity API token";
+            readonly permissions: "What the roles given to the token allow. A robot token acts for one project or, if organization-wide, for several; a personal token has the full access of the person who made it. On the MCP server, tool calls are limited to the token's role and permissions. Creating a webhook needs the token's webhooks create permission, and deleting one the delete permission.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -1078,6 +1198,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Sentry";
+            readonly permissions: "What you approve on the consent screen: your Sentry account, reached through the MCP server, limited to the skills (groups of tools: inspect, seer, triage, project-management) you choose there. This sign-in works on the MCP server only, not on the API.";
         }];
     };
     readonly seven: {
@@ -1087,6 +1208,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to seven MCP";
+            readonly permissions: "The hosted MCP can use the seven account scopes approved during sign-in.";
         }];
     };
     readonly slack: {
@@ -1096,6 +1218,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with your Slack app";
+            readonly permissions: "Acts as the person who signs in: it sees the channels, conversations, users and files that person can see, and what it writes appears as written by them. It is limited to the scopes listed in the setup steps: searching messages, files, users and channels; reading channel, group and direct message history; sending messages; listing and creating conversations and listing their members; adding and reading reactions; reading and writing canvases and lists; reading and uploading files; reading user profiles and email addresses; listing custom emoji. The same pass works on the MCP server and on the Web API, where it can call only the methods those scopes cover. A workspace admin can approve and manage the app's use of MCP.";
+            readonly clientSetup: readonly ["Create a Slack app at api.slack.com/apps, or open one you already have. Slack lets only internal apps and apps published in the Slack Marketplace use its MCP server.", "In the app's settings, open Agents in the sidebar and switch on Slack Model Context Protocol (MCP) Server.", "Open OAuth & Permissions and, under Redirect URLs, add this address and save: {redirect_url}", "On the same page, under Scopes, add these as user scopes: canvases:read, canvases:write, channels:history, channels:read, channels:write, chat:write, emoji:read, files:read, files:write, groups:history, groups:read, groups:write, im:history, im:read, im:write, lists:read, lists:write, mpim:history, mpim:read, mpim:write, reactions:read, reactions:write, search:read.files, search:read.im, search:read.mpim, search:read.private, search:read.public, search:read.users, users:read, users:read.email.", "Open Basic Information and, under App Credentials, copy the Client ID and Client Secret into the boxes below."];
         }];
     };
     readonly smartsheet: {
@@ -1105,6 +1229,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "header";
             readonly label: "Smartsheet API access token";
+            readonly permissions: "Act as the Smartsheet user who owns the token, with everything that user can do. Sent as a bearer token to the Smartsheet API and to its MCP server.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -1116,6 +1241,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Square";
+            readonly permissions: "The Square permissions you approve on Square's sign-in page, for the seller account you sign in to. This sign-in works on the MCP server only, not on the API. Square's hosted server reaches production data only, never the sandbox.";
         }];
     };
     readonly stripe: {
@@ -1125,9 +1251,11 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Stripe";
+            readonly permissions: "What you grant on Stripe's consent page: one or more live mode accounts or sandboxes, with permissions set for each. This sign-in works on the MCP server only, not on the API. Stripe ends the session 14 days after you sign in; after that you sign in again.";
         }, {
             readonly kind: "header";
             readonly label: "Agent API key";
+            readonly permissions: "Only what was chosen for the key when it was created: no access, read or write for each kind of data. Because the key is tagged as an agent's, Stripe also applies the account's approval rules, which hold sensitive actions such as payouts and refunds for a reviewer.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -1139,9 +1267,11 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Supabase";
+            readonly permissions: "What the signed-in person can see and do in the Supabase organization they choose when they authorize, through the MCP tools. This sign-in works on the MCP server only.";
         }, {
             readonly kind: "header";
             readonly label: "Personal access token";
+            readonly permissions: "Everything the token's owner can do through the Supabase Management API and the MCP server, unless the token was created with narrower access.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -1153,9 +1283,11 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Tally";
+            readonly permissions: "What the signed-in person can see and do in Tally through the MCP server. This sign-in works on the MCP server only, not on the API.";
         }, {
             readonly kind: "header";
             readonly label: "API key";
+            readonly permissions: "Everything the key's owner can do in Tally. A key is created in the context of the owner's own user.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -1167,6 +1299,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Todoist";
+            readonly permissions: "What the signed-in person can see and do in Todoist, through any tool the MCP server offers. This sign-in works on the MCP server only, not on the API.";
         }];
     };
     readonly typeform: {
@@ -1176,6 +1309,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Typeform";
+            readonly permissions: "What the signed-in person can see and do in their Typeform accounts through the MCP tools: forms, pages, themes, response insights, automations and contacts. Typeform says the person cannot choose scopes and must grant all of them. This sign-in works on the MCP server only.";
         }];
     };
     readonly uptimerobot: {
@@ -1185,9 +1319,12 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to UptimeRobot MCP";
+            readonly permissions: "Select mcp:read for monitoring queries.";
+            readonly clientSetup: readonly ["Select mcp:read to limit the connection to read access."];
         }, {
             readonly kind: "header";
             readonly label: "UptimeRobot read-only API key";
+            readonly permissions: "Read the account's monitoring status.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -1199,6 +1336,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Vercel";
+            readonly permissions: "Vercel says a connection to its MCP server has the same access as your Vercel user account, in the teams you grant it during sign-in. Your existing Vercel permissions still apply. This sign-in works on the MCP server only, not on the API.";
         }];
     };
     readonly webex: {
@@ -1208,6 +1346,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to Webex Messaging MCP";
+            readonly permissions: "An organization administrator must enable the server in Control Hub. OAuth clients register spark:mcp and the required tool scopes up front. Messaging advertises read and write scopes for messages, rooms, memberships, and webhooks.";
+            readonly clientSetup: readonly ["Register a Webex integration with your callback, spark:mcp, and the scopes needed for the selected tools. Enable the Messaging MCP server before connecting."];
         }];
     };
     readonly webflow: {
@@ -1217,6 +1357,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with your Webflow app";
+            readonly permissions: "Limited to the scopes the app is configured with and the person signing in grants, on the sites or workspaces they authorize.";
+            readonly clientSetup: readonly ["Register a Data Client App in your Webflow workspace.", "Set its redirect URI to: {redirect_url}", "Choose the scopes the agent should have.", "Copy the client ID and client secret into the boxes below."];
         }];
     };
     readonly wordpress: {
@@ -1226,6 +1368,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with WordPress.com";
+            readonly permissions: "What the signed-in person allows when they approve: full access enables all read and write tools, read only disables the write tools. This sign-in works on the MCP server only.";
         }];
     };
     readonly workable: {
@@ -1235,6 +1378,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to Workable";
+            readonly permissions: "The hosted server offers recruitment and HR reads and writes within the signed-in user's Workable permissions. Review the consent scopes. A callback URI outside the approved list fails until Workable Support adds it.";
         }];
     };
     readonly wrike: {
@@ -1244,6 +1388,7 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "header";
             readonly label: "Wrike Permanent Access Token";
+            readonly permissions: "The token inherits the permissions of the user who creates it. The REST credential check and account action use read endpoints.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -1255,9 +1400,12 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with your X app (MCP server)";
+            readonly permissions: "What the signed-in X account can do through the tools the MCP server offers, limited to the scopes the sign-in is granted. X keeps one live grant per app and user, so signing in from a second client with the same app revokes the first client's tokens. This sign-in works on the MCP server only.";
+            readonly clientSetup: readonly ["In the X Developer Console, create an app (or open an existing one).", "In the app's authentication settings, turn on OAuth 2.0.", "Add this callback URL: {redirect_url}", "Copy the app's OAuth 2.0 Client ID (and, for a confidential app, its Client Secret) into the boxes below."];
         }, {
             readonly kind: "header";
             readonly label: "App-only Bearer token";
+            readonly permissions: "Read access to publicly available information on X as the app, with no user context. It cannot act as any account. On the MCP server it gives read-only access.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -1275,6 +1423,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to the Zendesk MCP server (early access)";
+            readonly permissions: "The tools an admin assigned to this connection under External AI in Admin Center, used as the Zendesk user who signs in, and only if that user is among the people the admin gave access to the connection. Zendesk says the tools can search, read and analyze Zendesk data and can create or update objects such as tickets and triggers. The sign-in asks for the read and write scopes the server names. This sign-in is used on the MCP server only.";
+            readonly clientSetup: readonly ["The Zendesk MCP server is reached through Zendesk Bridge, which is in an early access program. Join the External AI EAP first.", "In Zendesk Admin Center, click Apps and integrations in the sidebar, then select APIs > OAuth clients, and click Add OAuth client. Enter a Name and leave Scopes empty. Zendesk's article names no Client kind; it has a custom agent use the client's secret, which a Confidential client has.", "Under Redirect URLs enter: {redirect_url}", "Click Save. A Secret field appears; copy its value now, because Zendesk shows it in full only once. Then click Save again.", "In Admin Center, click AI in the sidebar, then select External AI, and click Add connection. Choose Bring your own provider and click Next.", "On the Connection details page, select the OAuth client you created under Authentication, enter a Provider, a Connection name and a Description, and choose who has access. Click Next.", "On the Tools and Zendesk AI agents page, click Add tools and select the tools the agent may use. Click Next, review, and click Save.", "Open the connection's Setup tab and check that the MCP server URL under Tools is https://(your subdomain).zendesk.com/mcp, the address this connection uses.", "Copy the OAuth client's Identifier (the client ID) and Secret into the boxes below."];
         }];
     };
     readonly zoom: {
@@ -1351,6 +1501,8 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with your own Zoom app";
+            readonly permissions: "Access to Zoom as the person who signs in, limited to the scopes added to the app in the Zoom App Marketplace. Zoom's authorization address carries no scope list, so what the app may do is what its Scopes page grants. This sign-in works on both the MCP server and the API.";
+            readonly clientSetup: readonly ["In the Zoom App Marketplace, choose Develop, then Build app, choose General app and create it.", "Under Basic Information, open OAuth Information and add {redirect_url} as the OAuth redirect URL.", "Under Scopes, add the scopes for the Zoom tools and API operations the agent will use.", "Copy the app's client ID and client secret into the boxes below."];
         }];
     };
 };

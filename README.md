@@ -120,8 +120,9 @@ and found no OAuth metadata. Tool calls can have separate access requirements.
 
 Use `mcpSetup` to read a server's public credential choices. A one-field
 header credential identifies the header name and whether to send a bare
-token or a bearer value. The setup record leaves credential values with the
-host.
+token or a bearer value. Each choice can include documented `permissions`.
+OAuth choices can include ordered `clientSetup` steps, such as registering
+a callback or obtaining administrator approval. The host keeps credential values.
 
 Use `forms.mcp` and `fromForm("mcp", values)` to configure a private HTTPS
 MCP server. The form supports anonymous access, a bearer token held by
