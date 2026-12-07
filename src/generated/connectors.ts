@@ -9,10 +9,13 @@ import connector_amplitude from "./connectors/amplitude.js"
 import connector_apify from "./connectors/apify.js"
 import connector_asana from "./connectors/asana.js"
 import connector_assemblyai from "./connectors/assemblyai.js"
+import connector_attentive from "./connectors/attentive.js"
 import connector_attio from "./connectors/attio.js"
 import connector_bamboohr from "./connectors/bamboohr.js"
 import connector_bannerbear from "./connectors/bannerbear.js"
 import connector_baserow from "./connectors/baserow.js"
+import connector_beehiiv from "./connectors/beehiiv.js"
+import connector_bigcommerce from "./connectors/bigcommerce.js"
 import connector_bird from "./connectors/bird.js"
 import connector_bitbucket from "./connectors/bitbucket.js"
 import connector_bitly from "./connectors/bitly.js"
@@ -138,10 +141,13 @@ export const connectors = {
   "apify": connector_apify,
   "asana": connector_asana,
   "assemblyai": connector_assemblyai,
+  "attentive": connector_attentive,
   "attio": connector_attio,
   "bamboohr": connector_bamboohr,
   "bannerbear": connector_bannerbear,
   "baserow": connector_baserow,
+  "beehiiv": connector_beehiiv,
+  "bigcommerce": connector_bigcommerce,
   "bird": connector_bird,
   "bitbucket": connector_bitbucket,
   "bitly": connector_bitly,

@@ -137,6 +137,16 @@ export declare const mcp_setup: {
             readonly format: "bearer";
         }];
     };
+    readonly attentive: {
+        readonly name: "Attentive";
+        readonly url: "https://attentive-ui-mcp.attentivemobile.com/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Attentive MCP";
+            readonly permissions: "Uses the vendor's default read-only business-data mode. The signed-in user's company access and enabled features govern the results. The server can switch among companies accessible to that user, and account reads can contain sensitive marketing data.";
+        }];
+    };
     readonly attio: {
         readonly name: "Attio";
         readonly url: "https://mcp.attio.com/mcp";
@@ -184,6 +194,22 @@ export declare const mcp_setup: {
             readonly label: "Sign in to Baserow MCP";
             readonly permissions: "Choose one workspace and grant only the needed tools. The documented direct integrations select read tools by default.";
         }];
+    };
+    readonly beehiiv: {
+        readonly name: "Beehiiv";
+        readonly url: "https://developers.beehiiv.com/_mcp/server";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Connect to Beehiiv developer documentation";
+            readonly permissions: "The documentation server lists four discovery tools for searching, querying, and fetching developer documentation. Publication API credentials and scopes are separate.";
+        }];
+    };
+    readonly bigcommerce: {
+        readonly name: "BigCommerce";
+        readonly url: "https://docs.bigcommerce.com/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [];
     };
     readonly bird: {
         readonly name: "Bird (MessageBird)";
