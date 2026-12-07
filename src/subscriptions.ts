@@ -50,12 +50,13 @@ function get(source: SubscriptionSource): SubscriptionDefinition {
     return subscriptionDefinitions[source as keyof typeof subscriptionDefinitions]
   }
   const { surfaces, settings } = source.reference
-  const { subscribe, types } = surfaces.events ?? {}
+  const { subscribe, types, type_from_key } = surfaces.events ?? {}
   if (subscribe === undefined || surfaces.api?.base_url === undefined) throw new Error("Unknown webhook subscription source.")
+  const eventTypes = types ?? type_from_key?.keys.map(type => ({ type }))
   return {
     base: surfaces.api.base_url, subscribe,
     ...(settings === undefined ? {} : { settings }),
-    ...(types === undefined ? {} : { types }),
+    ...(eventTypes === undefined ? {} : { types: eventTypes }),
   }
 }
 
@@ -142,6 +143,8 @@ export function subscribeRequest(source: SubscriptionSource, options: Subscripti
   const secret = subscribe.secret.from_response !== undefined ? "returned"
     : subscribe.secret.generate ? "supplied" : "held"
   if (secret === "supplied" && !options.secret) throw new Error("Supply a webhook signing secret.")
+  if (options.secret !== undefined && subscribe.secret.pattern !== undefined &&
+    !new RegExp(subscribe.secret.pattern, "u").test(options.secret)) throw new Error("Invalid webhook signing secret.")
   const until = expiration(subscribe.lasts_seconds, options.nowMs)
   const values = {
     ...valuesOf(subscribe.inputs, options.inputs),
@@ -180,7 +183,8 @@ export async function readSubscription(
     throw new Error("Invalid subscription response.")
   }
   const body = await readJson(response, maxResponse)
-  if (body === null || typeof body !== "object") throw new Error("Invalid subscription response.")
+  if (body === null || typeof body !== "object" || Object.entries(subscribe.expect ?? {})
+    .some(([field, value]) => responseValue(body, `{${field}}`) !== value)) throw new Error("Invalid subscription response.")
   const creating = phase === "create"
   const identity = creating ? responseValue(body, subscribe.id) : null
   const id = typeof identity === "number" && Number.isSafeInteger(identity) && identity >= 0 ? String(identity) : responseText(identity)

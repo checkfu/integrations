@@ -16,7 +16,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Indexed MCP servers | 1496 | 1476 | Credential-free probes |
 | Vendor webhook sources | 86 | 11 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
-| Webhook subscriptions | 34 | 3 | Request and response fixtures |
+| Webhook subscriptions | 35 | 4 | Request and response fixtures |
 | Polling triggers | 5 | 5 | Vendor response fixtures |
 | Services with an API base | 123 | 123 |  |
 | Credential checks | 120 | 120 | Request and response fixtures |
@@ -161,7 +161,7 @@ Hosts own credential storage, replay protection, permissions, routing, and deplo
 ## Register webhooks
 
 `@checkfu/integrations/subscriptions` builds and reads vendor registration
-requests for GitHub, Resend, and Airtable. `subscribeRequest` returns a
+requests for GitHub, Resend, Airtable, and Telegram. `subscribeRequest` returns a
 `Request`, the ID of the vendor credential the host attaches, and whether
 the host supplies, holds, or receives the signing secret. The host sends the
 request, seals its secret, and schedules renewals if the response expires.

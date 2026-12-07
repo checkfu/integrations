@@ -98,6 +98,25 @@ reference:
           - subscription
           - stopped_message_generation
       event_id: "{body.update_id}"
+      subscribe:
+        credential: bot_token
+        request: POST /setWebhook
+        body:
+          url: "{events_url}"
+          allowed_updates: "{types}"
+          secret_token: "{secret}"
+        secret:
+          generate: true
+          pattern: ^[A-Za-z0-9_-]{1,256}$
+        expect:
+          ok: true
+          result: true
+        unsubscribe: POST /deleteWebhook
+        response_example:
+          source: https://core.telegram.org/bots/api#setwebhook
+          body:
+            ok: true
+            result: true
       occurred_at:
         value: "{body.message.date}"
         unit: s

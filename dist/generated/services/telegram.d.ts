@@ -78,6 +78,31 @@ declare const _default: {
                     readonly keys: readonly ["message", "edited_message", "channel_post", "edited_channel_post", "business_connection", "business_message", "edited_business_message", "deleted_business_messages", "guest_message", "message_reaction", "message_reaction_count", "inline_query", "chosen_inline_result", "callback_query", "widget_query", "shared_widget_query", "shipping_query", "pre_checkout_query", "purchased_paid_media", "poll", "poll_answer", "my_chat_member", "chat_member", "chat_join_request", "chat_boost", "removed_chat_boost", "managed_bot", "subscription", "stopped_message_generation"];
                 };
                 readonly event_id: "{body.update_id}";
+                readonly subscribe: {
+                    readonly credential: "bot_token";
+                    readonly request: "POST /setWebhook";
+                    readonly body: {
+                        readonly url: "{events_url}";
+                        readonly allowed_updates: "{types}";
+                        readonly secret_token: "{secret}";
+                    };
+                    readonly secret: {
+                        readonly generate: true;
+                        readonly pattern: "^[A-Za-z0-9_-]{1,256}$";
+                    };
+                    readonly expect: {
+                        readonly ok: true;
+                        readonly result: true;
+                    };
+                    readonly unsubscribe: "POST /deleteWebhook";
+                    readonly response_example: {
+                        readonly source: "https://core.telegram.org/bots/api#setwebhook";
+                        readonly body: {
+                            readonly ok: true;
+                            readonly result: true;
+                        };
+                    };
+                };
                 readonly occurred_at: {
                     readonly value: "{body.message.date}";
                     readonly unit: "s";

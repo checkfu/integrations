@@ -82,3 +82,37 @@ test("Airtable can report an indefinite subscription and a renewal can return on
     expirationTime:"2026-12-14T10:00:00Z",
   }), { phase: "renew", nowMs }), { id: null, secret: null, expiresAt: "2026-12-14T10:00:00.000Z" })
 })
+
+// The Bot API uses one webhook per bot and returns true in the result envelope.
+// https://core.telegram.org/bots/api#setwebhook
+// https://core.telegram.org/bots/api#deletewebhook
+test("Telegram prepares the bot's webhook lifecycle and checks the result envelope", async () => {
+  const telegram = (await import("@checkfu/integrations/services/telegram")).default
+  const options = { url: endpoint, events: ["message", "callback_query", "message"], secret: "receiver_fixture-secret" }
+  for (const source of ["telegram", telegram]) {
+    const prepared = subscribeRequest(source, options)
+    assert.equal(prepared.request.url, "https://api.telegram.org/setWebhook")
+    assert.equal(prepared.request.method, "POST")
+    assert.equal(prepared.request.redirect, "manual")
+    assert.equal(prepared.request.headers.has("authorization"), false)
+    assert.equal(prepared.credential, "bot_token")
+    assert.equal(prepared.secret, "supplied")
+    assert.deepEqual(await prepared.request.json(), {
+      url: endpoint, allowed_updates: ["message", "callback_query"], secret_token: options.secret,
+    })
+    assert.throws(() => subscribeRequest(source, { ...options, events: ["unknown_event"] }), /event/u)
+    for (const secret of [undefined, "a,b", "é", "x".repeat(257)]) {
+      assert.throws(() => subscribeRequest(source, { ...options, secret }), /secret/u)
+    }
+    for (const body of [{ ok: false, result: true }, { ok: true, result: false }, { ok: true }, {}]) {
+      await assert.rejects(readSubscription(source, Response.json(body)), /response/u)
+    }
+    const receipt = await readSubscription(source, Response.json({ ok: true, result: true }))
+    assert.deepEqual(receipt, { id: null, secret: null, expiresAt: null })
+    assert.equal(renewRequest(source, receipt), null)
+    const remove = unsubscribeRequest(source, receipt)
+    assert.equal(remove.url, "https://api.telegram.org/deleteWebhook")
+    assert.equal(remove.method, "POST")
+    assert.equal(remove.body, null)
+  }
+})

@@ -303,4 +303,84 @@ export declare const subscriptions: {
             readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
         };
     };
+    readonly telegram: {
+        readonly base: "https://api.telegram.org";
+        readonly types: readonly [{
+            readonly type: "message";
+        }, {
+            readonly type: "edited_message";
+        }, {
+            readonly type: "channel_post";
+        }, {
+            readonly type: "edited_channel_post";
+        }, {
+            readonly type: "business_connection";
+        }, {
+            readonly type: "business_message";
+        }, {
+            readonly type: "edited_business_message";
+        }, {
+            readonly type: "deleted_business_messages";
+        }, {
+            readonly type: "guest_message";
+        }, {
+            readonly type: "message_reaction";
+        }, {
+            readonly type: "message_reaction_count";
+        }, {
+            readonly type: "inline_query";
+        }, {
+            readonly type: "chosen_inline_result";
+        }, {
+            readonly type: "callback_query";
+        }, {
+            readonly type: "widget_query";
+        }, {
+            readonly type: "shared_widget_query";
+        }, {
+            readonly type: "shipping_query";
+        }, {
+            readonly type: "pre_checkout_query";
+        }, {
+            readonly type: "purchased_paid_media";
+        }, {
+            readonly type: "poll";
+        }, {
+            readonly type: "poll_answer";
+        }, {
+            readonly type: "my_chat_member";
+        }, {
+            readonly type: "chat_member";
+        }, {
+            readonly type: "chat_join_request";
+        }, {
+            readonly type: "chat_boost";
+        }, {
+            readonly type: "removed_chat_boost";
+        }, {
+            readonly type: "managed_bot";
+        }, {
+            readonly type: "subscription";
+        }, {
+            readonly type: "stopped_message_generation";
+        }];
+        readonly subscribe: {
+            readonly credential: "bot_token";
+            readonly request: "POST /setWebhook";
+            readonly body: {
+                readonly url: "{events_url}";
+                readonly allowed_updates: "{types}";
+                readonly secret_token: "{secret}";
+            };
+            readonly secret: {
+                readonly generate: true;
+                readonly pattern: "^[A-Za-z0-9_-]{1,256}$";
+            };
+            readonly expect: {
+                readonly ok: true;
+                readonly result: true;
+            };
+            readonly unsubscribe: "POST /deleteWebhook";
+        };
+    };
 };

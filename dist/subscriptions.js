@@ -10,13 +10,14 @@ function get(source) {
         return subscriptionDefinitions[source];
     }
     const { surfaces, settings } = source.reference;
-    const { subscribe, types } = surfaces.events ?? {};
+    const { subscribe, types, type_from_key } = surfaces.events ?? {};
     if (subscribe === undefined || surfaces.api?.base_url === undefined)
         throw new Error("Unknown webhook subscription source.");
+    const eventTypes = types ?? type_from_key?.keys.map(type => ({ type }));
     return {
         base: surfaces.api.base_url, subscribe,
         ...(settings === undefined ? {} : { settings }),
-        ...(types === undefined ? {} : { types }),
+        ...(eventTypes === undefined ? {} : { types: eventTypes }),
     };
 }
 function callback(raw) {
@@ -103,6 +104,9 @@ export function subscribeRequest(source, options) {
         : subscribe.secret.generate ? "supplied" : "held";
     if (secret === "supplied" && !options.secret)
         throw new Error("Supply a webhook signing secret.");
+    if (options.secret !== undefined && subscribe.secret.pattern !== undefined &&
+        !new RegExp(subscribe.secret.pattern, "u").test(options.secret))
+        throw new Error("Invalid webhook signing secret.");
     const until = expiration(subscribe.lasts_seconds, options.nowMs);
     const values = {
         ...valuesOf(subscribe.inputs, options.inputs),
@@ -136,7 +140,8 @@ export async function readSubscription(source, response, { nowMs, phase = "creat
         throw new Error("Invalid subscription response.");
     }
     const body = await readJson(response, maxResponse);
-    if (body === null || typeof body !== "object")
+    if (body === null || typeof body !== "object" || Object.entries(subscribe.expect ?? {})
+        .some(([field, value]) => responseValue(body, `{${field}}`) !== value))
         throw new Error("Invalid subscription response.");
     const creating = phase === "create";
     const identity = creating ? responseValue(body, subscribe.id) : null;
