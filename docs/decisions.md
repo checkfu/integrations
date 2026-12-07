@@ -60,3 +60,11 @@ A cursor carries the latest timestamp, the IDs seen at that timestamp, and
 an in-progress page position. The response can advance a page number while
 the request stays on the configured API origin. Checkfu scheduling and more
 vendor response formats are still pending.
+
+## 2026-12-07 · Shopify signs the webhook body
+
+Shopify's SDK accepts a delivery with a replaced topic or delivery-ID header
+when the raw body and its signature still match. The verifier reports those
+headers as claims. The independently authenticated fields exclude them.
+Shopify's separate Events API has its own header names and remains listed
+in the setup notes.

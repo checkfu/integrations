@@ -201,6 +201,23 @@ export const webhooks = {
       "id": "opaque_id"
     }
   },
+  "shopify": {
+    "name": "Shopify",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "base64",
+        "header": "X-Shopify-Hmac-Sha256",
+        "header_format": "{signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {
+      "claimedEvent": "{header.X-Shopify-Topic}",
+      "claimedId": "{header.X-Shopify-Webhook-Id}"
+    }
+  },
   "slack": {
     "name": "Slack",
     "setup": "import",

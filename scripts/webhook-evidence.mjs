@@ -1,4 +1,4 @@
-// Keep this in step with test/vendor.test.mjs and test/vendor-gaps.mjs.
+// Keep this in step with the webhook vendor tests.
 export const nativeWebhookEvidence = Object.freeze({
   clerk: "sdk",
   github: "sdk",
@@ -7,6 +7,7 @@ export const nativeWebhookEvidence = Object.freeze({
   paddle: "sdk",
   polar: "sdk",
   resend: "sdk",
+  shopify: "sdk",
   stripe: "sdk",
 })
 
