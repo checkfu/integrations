@@ -1,5 +1,6 @@
 import { channels } from "./generated/channels.js"
-import { decodeHex, isFreshTimestamp, signedBytes } from "./signatures.js"
+import { decodeHex } from "./signatures.js"
+import { verifyEd25519 } from "./webhook-ed25519.js"
 import type { ChannelSurface } from "./definition.js"
 
 export { channels }
@@ -35,17 +36,10 @@ export async function verifyDiscordInteraction(
   publicKey: string,
   nowMs = Date.now(),
 ): Promise<boolean> {
-  const timestamp = headers.get(discordTimestampHeader)
-  const signature = decodeHex(headers.get(discordSignatureHeader) ?? "", 64)
-  const key = decodeHex(publicKey, 32)
-  if (
-    timestamp === null || !isFreshTimestamp(timestamp, channels.discord.channel.toleranceSeconds, nowMs) ||
-    signature === null || key === null
-  ) {
-    return false
-  }
-  const imported = await crypto.subtle.importKey("raw", key, "Ed25519", false, ["verify"])
-  return crypto.subtle.verify("Ed25519", imported, signature, signedBytes(timestamp, body))
+  return typeof await verifyEd25519(
+    body, headers.get(discordTimestampHeader), headers.get(discordSignatureHeader), publicKey,
+    channels.discord.channel.toleranceSeconds, nowMs,
+  ) !== "string"
 }
 
 export function discordReplyRequest(applicationId: string, token: string, reply: string): Request {

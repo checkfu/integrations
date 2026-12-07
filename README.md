@@ -154,6 +154,11 @@ if (result.ok && result.event === "issues.opened") {
 
 For GitHub, trusted event names are inferred from issue and pull-request payloads. Other event names come from the claimed header. Use the trusted fields to route and deduplicate deliveries. For Standard Webhooks, `verifyStandardWebhook` returns the signed ID. Use `generateWebhookSecret` to provision a key and `signStandardWebhook` to sign a delivery with the current and previous keys. In fixtures, `signedRequest` from `@checkfu/integrations/testing` builds the raw bytes and headers for a supported webhook. The [Discord channel](catalog/services/discord.yaml) uses signed interactions, and its reply builder returns a request with manual redirect handling. The host sends the reply.
 
+Private Ed25519 webhooks can also use the verifier. Define the hex
+signature header and a separate timestamp header. Verification uses the
+sender's public key and the exact timestamp followed by the original body.
+Discord interactions use the same verifier.
+
 Use `explain` to diagnose a captured webhook request. It reports the configured
 schemes, the body length, which proof headers are present, and the verification
 result. It leaves out payload bytes, header values, claimed fields, and secret

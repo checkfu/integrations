@@ -3,6 +3,7 @@ import { decodeStandardSigningSecret, encodeBase64, signHmacSha256, signedBytes,
 import { webhookPlan } from "./webhook-plan.js";
 import { webhookExceptions } from "./webhook-exceptions.js";
 import { verifyHmac } from "./webhook-hmac.js";
+import { verifyEd25519 } from "./webhook-ed25519.js";
 import { verifySharedToken } from "./webhook-token.js";
 import { isOpaqueId, isRecord, nonempty, normalizedUuid, parsePayload, readValue, renderValue } from "./webhook-values.js";
 export { webhookExceptions } from "./webhook-exceptions.js";
@@ -107,7 +108,9 @@ async function authenticateNative(definition, request, secret, nowMs) {
             failure = result;
             continue;
         }
-        const result = await verifyHmac(spec, request, secret, nowMs);
+        const result = spec.type === "ed25519"
+            ? await verifyEd25519(request.body, request.headers.get(spec.timestampHeader), request.headers.get(spec.header), secret, spec.toleranceSeconds, nowMs)
+            : await verifyHmac(spec, request, secret, nowMs);
         if (typeof result !== "string" || result === "timestamp")
             return result;
         if (result === "signature")

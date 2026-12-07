@@ -1,5 +1,6 @@
 import { channels } from "./generated/channels.js";
-import { decodeHex, isFreshTimestamp, signedBytes } from "./signatures.js";
+import { decodeHex } from "./signatures.js";
+import { verifyEd25519 } from "./webhook-ed25519.js";
 export { channels };
 export const isDiscordId = (value) => typeof value === "string" && /^[0-9]{1,20}$/u.test(value);
 const validToken = (value) => typeof value === "string" && /^[A-Za-z0-9._~-]{3,512}$/u.test(value);
@@ -9,15 +10,7 @@ const discordSignatureHeader = "x-signature-ed25519";
 export const interactionVerificationHeaders = Object.freeze([discordTimestampHeader, discordSignatureHeader]);
 /** Verifies the exact request bytes. Decode JSON and authorize the source only after this passes. */
 export async function verifyDiscordInteraction(body, headers, publicKey, nowMs = Date.now()) {
-    const timestamp = headers.get(discordTimestampHeader);
-    const signature = decodeHex(headers.get(discordSignatureHeader) ?? "", 64);
-    const key = decodeHex(publicKey, 32);
-    if (timestamp === null || !isFreshTimestamp(timestamp, channels.discord.channel.toleranceSeconds, nowMs) ||
-        signature === null || key === null) {
-        return false;
-    }
-    const imported = await crypto.subtle.importKey("raw", key, "Ed25519", false, ["verify"]);
-    return crypto.subtle.verify("Ed25519", imported, signature, signedBytes(timestamp, body));
+    return typeof await verifyEd25519(body, headers.get(discordTimestampHeader), headers.get(discordSignatureHeader), publicKey, channels.discord.channel.toleranceSeconds, nowMs) !== "string";
 }
 export function discordReplyRequest(applicationId, token, reply) {
     if (!isDiscordId(applicationId) || !validToken(token))

@@ -4,6 +4,8 @@ import { decodeStandardSigningSecret, encodeBase64, signHmacSha256, signedBytes,
 import { webhookPlan } from "./webhook-plan.js"
 import { webhookExceptions } from "./webhook-exceptions.js"
 import { verifyHmac } from "./webhook-hmac.js"
+import { verifyEd25519 } from "./webhook-ed25519.js"
+import type { Ed25519Verifier } from "./webhook-ed25519.js"
 import type { HmacVerifier, SignatureResult } from "./webhook-hmac.js"
 import { verifySharedToken } from "./webhook-token.js"
 import type { SharedToken } from "./webhook-token.js"
@@ -40,7 +42,7 @@ type HandshakePlan =
 
 export interface WebhookDefinition extends WebhookAdapter {
   readonly name: string
-  readonly verify: readonly (HmacVerifier | (EventVerifier & { readonly type: "standard_webhooks" }))[]
+  readonly verify: readonly (HmacVerifier | Ed25519Verifier | (EventVerifier & { readonly type: "standard_webhooks" }))[]
   readonly fields: WebhookFields
   readonly bodyFormats?: readonly ("json" | "form")[]
   readonly fieldFormats?: Readonly<Partial<Record<"account" | "id", WebhookFieldFormat>>>
@@ -189,7 +191,10 @@ async function authenticateNative(
       failure = result
       continue
     }
-    const result = await verifyHmac(spec, request, secret, nowMs)
+    const result = spec.type === "ed25519"
+      ? await verifyEd25519(request.body, request.headers.get(spec.timestampHeader), request.headers.get(spec.header),
+        secret, spec.toleranceSeconds, nowMs)
+      : await verifyHmac(spec, request, secret, nowMs)
     if (typeof result !== "string" || result === "timestamp") return result
     if (result === "signature") failure = result
   }
