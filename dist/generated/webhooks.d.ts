@@ -558,6 +558,20 @@ export declare const webhooks: {
         readonly fields: {};
         readonly instructions: readonly ["In Toggl Track, open Integrations → Webhooks and select the workspace and events for the subscription.", "Use this callback URL: {events_url}", "Enter a signing secret or copy the generated Signing Secret for this subscription.", "Complete Toggl Track's asynchronous validation using the validation code from the PING delivery."];
     };
+    readonly twilio: {
+        readonly name: "Twilio";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha1";
+            readonly encoding: "base64";
+            readonly header: "X-Twilio-Signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{url}{form_sorted}";
+            readonly reject_url_query_parameter: "bodySHA256";
+        }];
+        readonly fields: {};
+        readonly instructions: readonly ["Use the account's Primary Auth Token from the Twilio Console dashboard to verify the default form signature.", "Register the exact HTTPS callback address ({events_url}) for a form POST and supply that address to the verifier.", "This verifier returns canonical signature proof only. Twilio also documents shared keys and the JSON bodySHA256 variant, which require separate verification."];
+    };
     readonly typeform: {
         readonly name: "Typeform";
         readonly setup: "import";

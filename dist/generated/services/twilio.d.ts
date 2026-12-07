@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "twilio";
     readonly name: "Twilio";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "twilio.com";
         readonly categories: readonly ["communications"];
@@ -29,7 +34,7 @@ declare const _default: {
                     readonly credential: "auth_token";
                 }];
                 readonly requires: "A Twilio phone number (or Messaging Service) that can receive messages.";
-                readonly setup: readonly ["Copy the account's Auth Token from the Twilio Console dashboard into the box below and connect.", "Set this address, with HTTP POST, as the webhook Twilio calls when a message comes in to your number: {events_url}", "Twilio's page says \"Shared keys are the preferred way to sign webhooks in production\", but only webhooks signed with the Auth Token are checked here. A webhook Twilio signs with a shared key is refused, so leave the number's webhooks on the default signing."];
+                readonly setup: readonly ["Use the account's Primary Auth Token from the Twilio Console dashboard to verify the default form signature.", "Register the exact HTTPS callback address ({events_url}) for a form POST and supply that address to the verifier.", "This verifier returns canonical signature proof only. Twilio also documents shared keys and the JSON bodySHA256 variant, which require separate verification."];
                 readonly body: "form";
                 readonly by_hand: true;
                 readonly verify: {
@@ -38,13 +43,8 @@ declare const _default: {
                     readonly header: "X-Twilio-Signature";
                     readonly header_format: "{signature}";
                     readonly signed_content: "{url}{form_sorted}";
+                    readonly reject_url_query_parameter: "bodySHA256";
                 };
-                readonly event_type: "incoming_message";
-                readonly event_id: "{body.MessageSid}";
-                readonly types: readonly [{
-                    readonly type: "incoming_message";
-                    readonly summary: "A message sent to one of the account's numbers.";
-                }];
             };
             readonly channel: {
                 readonly route: "{body.To}";
@@ -101,13 +101,13 @@ declare const _default: {
             };
             readonly auth_token: {
                 readonly type: "secret";
-                readonly label: "Auth Token, for incoming webhooks";
-                readonly permissions: "Proves a webhook came from Twilio, which signs each one with the account's Auth Token. Held only to check those signatures; requests to Twilio use the credential above.";
+                readonly label: "Primary Auth Token for incoming form webhooks";
+                readonly permissions: "Verifies the default Auth Token signature over the callback URL and canonical form parameters. The same account token can also authorize Twilio API requests.";
                 readonly fields: readonly [{
                     readonly id: "token";
                     readonly label: "Auth Token";
                     readonly secret: true;
-                    readonly help: "The account's Auth Token, from the Twilio Console dashboard.";
+                    readonly help: "The account's Primary Auth Token, from the Twilio Console dashboard.";
                 }];
             };
         };
@@ -125,14 +125,24 @@ declare const _default: {
                 readonly from: readonly ["https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json", "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_verify_v2.json", "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_messaging_v1.json", "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_conversations_v1.json", "https://www.twilio.com/docs/usage/requests-to-twilio"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://www.twilio.com/docs/usage/webhooks/webhooks-security", "https://www.twilio.com/docs/messaging/guides/webhook-request", "https://raw.githubusercontent.com/twilio/twilio-python/main/twilio/request_validator.py", "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://www.twilio.com/docs/usage/webhooks/webhooks-security", "https://www.twilio.com/docs/usage/security#explore-the-algorithm-yourself", "https://www.twilio.com/docs/messaging/guides/webhook-request", "https://raw.githubusercontent.com/twilio/twilio-node/17e899f6229802e04aafcfc0be9426430479abe7/src/webhooks/webhooks.ts", "https://raw.githubusercontent.com/twilio/twilio-python/main/twilio/request_validator.py", "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json"];
+                readonly quote: "If you decode or re-encode the URL, signature validation fails.";
             };
             readonly channel: {
                 readonly read: "2026-11-29";
                 readonly from: readonly ["https://www.twilio.com/docs/messaging/guides/webhook-request", "https://www.twilio.com/docs/usage/webhooks/messaging-webhooks", "https://www.twilio.com/docs/messaging/twiml", "https://www.twilio.com/docs/messaging/api/message-resource"];
             };
         };
+        readonly gaps: readonly [{
+            readonly surface: "events";
+            readonly needs: "events.twilio_owner_delivery_and_variants";
+            readonly detail: "The published form signature example verifies offline. Form concatenation is ambiguous, so the verifier exposes no payload, event, or delivery ID. Shared keys, JSON bodySHA256, repeated form fields, and an owner-authorized delivery remain unqualified.";
+        }, {
+            readonly surface: "channel";
+            readonly needs: "channel.twilio_message_admission";
+            readonly detail: "Message routing, receipt handling, and replies require separate qualification. The form signature alone supplies no replay identity or routing metadata.";
+        }];
     };
 };
 export default _default;

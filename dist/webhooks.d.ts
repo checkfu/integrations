@@ -117,7 +117,7 @@ export declare function generateWebhookSecret(): string;
 export declare function verifyStandardWebhook(request: WebhookRequest, secrets: WebhookSecrets, { nowMs }?: {
     readonly nowMs?: number;
 }): Promise<WebhookVerification>;
-/** Verify exact bytes. Only fields covered by the proof are returned as trusted metadata. */
+/** Verify a delivery proof. Only fields covered by the proof are returned as trusted metadata. */
 export declare function verifyWebhook(source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, { nowMs, jwt, ...timing }?: WebhookVerificationOptions): Promise<WebhookVerification>;
 type WebhookScheme = WebhookDefinition["verify"][number]["type"] | "shared_token" | "jwt";
 export type WebhookExplanationStep = {

@@ -2,7 +2,7 @@ import { webhooks } from "./generated/webhooks.js";
 import { decodeStandardSigningSecret, encodeBase64, signHmacSha256, signedBytes, standardSignatureLimit, verifyStandardDelivery } from "./signatures.js";
 import { webhookPlan } from "./webhook-plan.js";
 import { webhookExceptions } from "./webhook-exceptions.js";
-import { hmacKeyBytes, isHmacType, verifyHmac } from "./webhook-hmac.js";
+import { hmacKeyBytes, isHmacType, sortedFormSignedContent, verifyHmac } from "./webhook-hmac.js";
 import { verifyEd25519 } from "./webhook-ed25519.js";
 import { verifySharedToken } from "./webhook-token.js";
 import { verifyJwt } from "./webhook-jwt.js";
@@ -192,7 +192,7 @@ function claimedValue(definition, field, headers, payload) {
         return typeof value === "number" && Number.isSafeInteger(value) ? String(value) : nonempty(value);
     });
 }
-/** Verify exact bytes. Only fields covered by the proof are returned as trusted metadata. */
+/** Verify a delivery proof. Only fields covered by the proof are returned as trusted metadata. */
 export async function verifyWebhook(source, request, secrets, { nowMs = Date.now(), jwt, ...timing } = {}) {
     if (source === "webhook")
         return verifyStandardWebhook(request, secrets, { nowMs });
@@ -240,6 +240,10 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
         : authenticateNative(definition, request, secret, { ...timing, nowMs }));
     if (typeof authenticated === "string")
         return { ok: false, reason: authenticated };
+    if (definition.verify[0]?.signed_content === sortedFormSignedContent) {
+        // Concatenation without delimiters allows different form fields to produce the same signed string.
+        return { ok: true, proof: "signature", payload: null, id: null, event: null, account: null, claimed: unclaimed };
+    }
     const payload = parsePayload(request.body, definition.bodyFormats?.includes("form"));
     if (!isRecord(payload))
         return { ok: false, reason: "malformed" };

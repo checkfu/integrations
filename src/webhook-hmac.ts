@@ -4,7 +4,9 @@ import type { SignedWebhookOptions, WebhookRequest } from "./webhooks.js"
 import { bodyValue, isOpaqueId, isRecord, nonempty, parsePayload, readValue, renderValue } from "./webhook-values.ts"
 
 const encoder = new TextEncoder()
+const formDecoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true })
 const signatureLimit = 1024
+export const sortedFormSignedContent = "{url}{form_sorted}"
 const algorithms = {
   hmac_sha1: { hash: "SHA-1", byteLength: 20 },
   hmac_sha256: { hash: "SHA-256", byteLength: 32 },
@@ -63,12 +65,46 @@ function configuredAddress(value: string | undefined): string | null {
   return url !== null && url.username === "" && url.password === "" ? value : null
 }
 
+function decodeFormField(value: string): string {
+  return decodeURIComponent(value.replaceAll("+", " "))
+}
+
+function canonicalForm(body: Uint8Array): string | null {
+  try {
+    const text = formDecoder.decode(body)
+    if (/[\u0000-\u0020\u007f]/u.test(text)) return null
+    const fields = new Map<string, string>()
+    for (const entry of text.split("&")) {
+      const separator = entry.indexOf("=")
+      if (separator <= 0) return null
+      const name = decodeFormField(entry.slice(0, separator))
+      const value = decodeFormField(entry.slice(separator + 1))
+      if (!/^[A-Za-z0-9_.-]+$/u.test(name) || value.includes("\0") || fields.has(name)) return null
+      fields.set(name, value)
+    }
+    return [...fields.keys()].sort().map(name => name + fields.get(name)).join("")
+  } catch {
+    return null
+  }
+}
+
 function signedContent(
   spec: HmacVerifier, { headers, body }: WebhookRequest, timestamp: string | null, receiverUrl?: string,
 ) {
   if (spec.signed_content === "{url}{body}") {
     const address = configuredAddress(receiverUrl)
     return address === null ? null : signedBytes(address, body)
+  }
+  if (spec.signed_content === sortedFormSignedContent) {
+    const address = configuredAddress(receiverUrl)
+    const rejectedParameter = spec.reject_url_query_parameter
+    if (address === null || !/^https:\/\/[^/?#]+/u.test(address) ||
+      /[\u0000-\u001f\u007f]|%(?![0-9a-f]{2})/iu.test(address) ||
+      (rejectedParameter !== undefined && new URL(address).searchParams.has(rejectedParameter))) {
+      return null
+    }
+    const form = canonicalForm(body)
+    return form === null ? null : encoder.encode(address + form)
   }
   const signingId = spec.signing_id?.slice(1, -1).toLowerCase()
   const prefix = renderValue(spec.signed_content.slice(0, -"{body}".length), name => {
@@ -152,6 +188,7 @@ export async function signHmacRequest(
   const idHeader = (spec.signing_id ?? idTemplate)?.match(/^\{header\.([^{}]+)\}$/u)?.[1]
   if (timeHeader !== undefined) headers.set(timeHeader, time)
   if (idHeader !== undefined) headers.set(idHeader, id)
+  if (spec.signed_content === sortedFormSignedContent) headers.set("content-type", "application/x-www-form-urlencoded")
   const content = signedContent(spec, { body, headers }, time, receiverUrl)
   if (content === null) throw new Error("Missing signed webhook inputs.")
   const { hash } = algorithms[spec.type]

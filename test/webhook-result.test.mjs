@@ -48,7 +48,7 @@ test("GitHub push succeeds with signed payload and claimed metadata", async () =
 })
 
 test("unknown source IDs return a reason even when they name Object prototype properties", async () => {
-  for (const source of ["twilio", "__proto__", "constructor"]) {
+  for (const source of ["no-such-source", "__proto__", "constructor"]) {
     const receipt = await verifyWebhook(source, { body: Buffer.alloc(0), headers: new Headers() }, secret)
     assert.deepEqual(receipt, { ok: false, reason: "unknown_source" })
   }

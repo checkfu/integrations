@@ -157,6 +157,7 @@ export interface EventVerifier {
   readonly more_headers?: readonly string[]
   readonly more_issuers?: readonly string[]
   readonly name?: string
+  readonly reject_url_query_parameter?: string
   readonly secret?: { readonly decode?: string; readonly strip_prefix?: string }
   readonly signed_content?: string
   readonly signing_id?: string

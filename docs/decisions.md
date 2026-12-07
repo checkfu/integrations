@@ -221,3 +221,17 @@ customers until January 1, 2027 to transition. Rank 222 now refers to its
 documented site-search successor, Google Agent Search. The catalog reads
 the metadata of one configured global app through Discovery Engine. This
 scope leaves public-web queries and regional apps for separate qualification.
+
+## 2026-12-07 · Twilio canonical form proof
+
+Twilio's published HMAC-SHA1 example qualifies the default Primary Auth Token
+form signature offline. The receiver supplies the exact HTTPS callback. The
+library preserves its port and query spelling and refuses repeated form names.
+The Node SDK also tries alternate port and query serialization and handles
+repeated values. Those behaviors, JSON `bodySHA256`, and shared-key signatures
+need separate qualification. [Published signature](https://www.twilio.com/docs/usage/security#explore-the-algorithm-yourself)
+
+Delimiter-free name/value concatenation lets distinct forms carry the same
+signature. The proof exposes only successful verification of the canonical
+string. The payload, routing fields, and replay identity stay unset.
+Owner delivery, Checkfu routing, and messaging receipt handling remain open.
