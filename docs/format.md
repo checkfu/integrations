@@ -74,7 +74,9 @@ are available as typed JavaScript objects through the per-definition exports.
 - A verifier chooses a `type` and may give `credential`, `encoding`, and
   `signed_content`. `header`, `header_format`, `header_separator`,
   `header_sets`, `more_headers`, and `body_field` describe signature placement
-  and layout. `secret` can describe how to `decode` credentials or
+  and layout. HMAC can sign the registered receiver URL followed by the raw
+  body using `{url}{body}`. The host supplies the exact configured URL in
+  the verification options. `secret` can describe how to `decode` credentials or
   `strip_prefix` from them.
   A `token` verifier accepts one header or one top-level JSON field and can
   constrain it with `token_max_length`. Its `shared_token` proof leaves

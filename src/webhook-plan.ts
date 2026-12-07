@@ -47,7 +47,7 @@ function executableVerifier(spec: EventVerifier): ExecutableVerifier {
   const executable: HmacVerifier = { ...spec, type, encoding, header, header_format, signed_content }
   const proof = signedInputs(executable)
   const hasTimestamp = header_format.includes("{timestamp}")
-  if (signed.some(value => value !== "body" &&
+  if (signed.some(value => value !== "body" && !(value === "url" && signed_content === "{url}{body}") &&
     !(value === "timestamp" && (hasTimestamp || spec.timestamp?.value !== undefined)) &&
     !/^header\.[a-z0-9_-]+$/u.test(value))) {
     throw new Error("Unsupported HMAC signed input")

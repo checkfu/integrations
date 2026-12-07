@@ -14,7 +14,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Model providers | 12 | 12 |  |
 | Curated MCP servers | 93 | 93 |  |
 | Indexed MCP servers | 1496 | 1476 | Credential-free probes |
-| Vendor webhook sources | 88 | 14 | Vendor SDK and published example checks |
+| Vendor webhook sources | 88 | 15 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 36 | 6 | Request and response fixtures |
 | Polling triggers | 10 | 10 | Vendor response fixtures |
@@ -26,7 +26,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Custom definition types | — | 0 |  |
 
 SDK checks cover clerk, github, linear, paddle, polar, resend, shopify, stripe.
-Published vendor examples cover bitbucket, checkr, hugging-face, slack, telegram, typeform.
+Published vendor examples cover bitbucket, checkr, hugging-face, slack, square, telegram, typeform.
 Sources awaiting vendor evidence include notion.
 <!-- catalog-coverage:end -->
 
@@ -171,6 +171,10 @@ Private Ed25519 webhooks can also use the verifier. Define the hex
 signature header and a separate timestamp header. Verification uses the
 sender's public key and the exact timestamp followed by the original body.
 Discord interactions use the same verifier.
+
+For Square deliveries, pass the exact notification address registered with
+Square as `{ receiverUrl }` in the verification options. The address comes
+from the host binding and is authenticated together with the body.
 
 For a private RS256 JWT webhook, `webhookKeysUrl` gives the key-set URL
 and cache lifetime. The host provides keys it fetched from that URL, the

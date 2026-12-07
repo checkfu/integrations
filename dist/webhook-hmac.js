@@ -28,7 +28,17 @@ function capture(fragment, marker, raw) {
         return null;
     return raw.slice(prefix.length, raw.length - suffix.length);
 }
-function signedContent(spec, { headers, body }, timestamp) {
+function configuredAddress(value) {
+    if (value === undefined || value.length > 2048 || !value.startsWith("https://") || /[\s\\#]/u.test(value))
+        return null;
+    const url = URL.parse(value);
+    return url !== null && url.username === "" && url.password === "" ? value : null;
+}
+function signedContent(spec, { headers, body }, timestamp, receiverUrl) {
+    if (spec.signed_content === "{url}{body}") {
+        const address = configuredAddress(receiverUrl);
+        return address === null ? null : signedBytes(address, body);
+    }
     const prefix = renderValue(spec.signed_content.slice(0, -"{body}".length), name => name === "timestamp" ? timestamp : nonempty(readValue(name, headers, null)));
     return prefix === null ? null : signedBytes(prefix, body);
 }
@@ -37,7 +47,7 @@ function timestampValid(value, unit, limit, nowMs) {
         return typeof value === "string" && isFreshTimestamp(value, limit, nowMs);
     return typeof value === "number" && Number.isSafeInteger(value) && Math.abs(nowMs - value) <= limit * 1000;
 }
-export async function verifyHmac(spec, request, secret, nowMs) {
+export async function verifyHmac(spec, request, secret, nowMs, receiverUrl) {
     const key = keyBytes(spec, secret);
     if (key === null || key.byteLength === 0)
         return "secret";
@@ -62,7 +72,7 @@ export async function verifyHmac(spec, request, secret, nowMs) {
         if (captures.length > 1 || !timestampValid(timestamp, timestampRule.unit, tolerance, nowMs))
             return "timestamp";
     }
-    const content = signedContent(spec, request, timestamp);
+    const content = signedContent(spec, request, timestamp, receiverUrl);
     if (content === null)
         return "signature";
     const [hash, byteLength] = spec.type === "hmac_sha1" ? ["SHA-1", 20] : ["SHA-256", 32];
@@ -84,7 +94,7 @@ export async function verifyHmac(spec, request, secret, nowMs) {
     }
     return "signature";
 }
-export async function signHmacRequest(spec, body, secret, timestampSeconds, id, idTemplate) {
+export async function signHmacRequest(spec, body, secret, timestampSeconds, id, idTemplate, receiverUrl) {
     const key = keyBytes(spec, secret);
     if (key === null || key.byteLength === 0)
         throw new Error("Invalid webhook signing secret.");
@@ -96,7 +106,7 @@ export async function signHmacRequest(spec, body, secret, timestampSeconds, id, 
         headers.set(timeHeader, time);
     if (idHeader !== undefined)
         headers.set(idHeader, id);
-    const content = signedContent(spec, { body, headers }, time);
+    const content = signedContent(spec, { body, headers }, time, receiverUrl);
     if (content === null)
         throw new Error("Missing signed webhook inputs.");
     const hash = spec.type === "hmac_sha1" ? "SHA-1" : "SHA-256";

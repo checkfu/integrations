@@ -282,6 +282,22 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["Open your Slack app's settings at api.slack.com/apps. On Basic Information, copy the Signing Secret into the box below and connect.", "Open Event Subscriptions and switch Enable Events on.", "Enter this address as the Request URL: {events_url}", "Slack posts a challenge to that address straight away and it is answered for you. Wait for the green check mark; if the first attempt timed out, choose Retry.", "Under Subscribe to bot events, or under the workspace events section for events seen by the people who authorized the app, add the event types to receive, and save.", "If an event type needs a scope the app does not have yet, add the scope under OAuth & Permissions and reinstall the app to the workspace."];
     };
+    readonly square: {
+        readonly name: "Square";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "base64";
+            readonly header: "x-square-hmacsha256-signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{url}{body}";
+        }];
+        readonly fields: {
+            readonly event: "{body.type}";
+            readonly id: "{body.event_id}";
+        };
+        readonly instructions: readonly ["In the Square Developer Console open your application and choose Open.", "In the left pane, under Webhooks, choose Subscriptions, then Add subscription.", "Enter a name and this as the notification URL: {events_url}", "Pick an API version that includes the events you need, select those events and choose Save.", "Open the subscription you created to see its Endpoint Details, choose Show in the Signature Key box, and copy the key into the box below."];
+    };
     readonly stripe: {
         readonly name: "Stripe";
         readonly protocol: "stripe-hmac";

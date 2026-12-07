@@ -84,3 +84,35 @@ test("Bitbucket signs the raw body and keeps delivery headers under claims", asy
     ...result, claimed: { ...result.claimed, event: "repo:updated" },
   })
 })
+
+// https://raw.githubusercontent.com/square/square-nodejs-sdk/master/tests/integration/webhooks.test.ts
+test("Square authenticates the raw body with exactly the configured notification address", async () => {
+  const receiverUrl = "https://webhook.site/webhooks"
+  const secret = "signature-key"
+  const body = Buffer.from('{"data":{"type":"webhooks","id":">id<"}}')
+  const vendorSignature = "Cxt7+aTi4rKgcA0bC4g9EHdVtLSDWdqccmL5MvihU4U="
+  const headers = new Headers({ "x-square-hmacsha256-signature": vendorSignature })
+  const signed = { headers, body }
+  assert.deepEqual(await verifyWebhook("square", signed, secret, { receiverUrl }), {
+    ok: true, proof: "signature", event: null, id: null, account: null,
+    claimed: { event: null, id: null }, payload: { data: { type: "webhooks", id: ">id<" } },
+  })
+  for (const address of [undefined, receiverUrl + "/", receiverUrl.replace("webhook.site", "other.example")]) {
+    assert.deepEqual(await verifyWebhook("square", signed, secret, { receiverUrl: address }), {
+      ok: false, reason: "signature",
+    })
+  }
+  const tampered = new Headers({ "x-square-hmacsha256-signature": "changed" })
+  for (const [request, key] of [
+    [{ headers: tampered, body }, secret],
+    [{ headers, body: Buffer.concat([body, Buffer.from("\n")]) }, secret],
+    [signed, "different-signature-key"],
+  ]) {
+    assert.deepEqual(await verifyWebhook("square", request, key, { receiverUrl }), {
+      ok: false, reason: "signature",
+    })
+  }
+  const generated = await signedRequest("square", body, secret, { receiverUrl })
+  assert.equal(generated.headers.get("x-square-hmacsha256-signature"), vendorSignature)
+  await assert.rejects(() => signedRequest("square", body, secret), /Missing signed webhook inputs/u)
+})

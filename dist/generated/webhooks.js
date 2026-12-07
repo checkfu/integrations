@@ -385,6 +385,30 @@ export const webhooks = {
             "If an event type needs a scope the app does not have yet, add the scope under OAuth & Permissions and reinstall the app to the workspace."
         ]
     },
+    "square": {
+        "name": "Square",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "base64",
+                "header": "x-square-hmacsha256-signature",
+                "header_format": "{signature}",
+                "signed_content": "{url}{body}"
+            }
+        ],
+        "fields": {
+            "event": "{body.type}",
+            "id": "{body.event_id}"
+        },
+        "instructions": [
+            "In the Square Developer Console open your application and choose Open.",
+            "In the left pane, under Webhooks, choose Subscriptions, then Add subscription.",
+            "Enter a name and this as the notification URL: {events_url}",
+            "Pick an API version that includes the events you need, select those events and choose Save.",
+            "Open the subscription you created to see its Endpoint Details, choose Show in the Signature Key box, and copy the key into the box below."
+        ]
+    },
     "stripe": {
         "name": "Stripe",
         "protocol": "stripe-hmac",

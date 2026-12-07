@@ -2,6 +2,11 @@ export default {
     "format": 1,
     "id": "square",
     "name": "Square",
+    "surfaces": {
+        "webhook": {
+            "setup": "import"
+        }
+    },
     "reference": {
         "domain": "squareup.com",
         "categories": [
@@ -710,7 +715,7 @@ export default {
                 ]
             },
             "events": {
-                "read": "2026-11-29",
+                "read": "2026-12-07",
                 "from": [
                     "https://developer.squareup.com/docs/webhooks/step3validate",
                     "https://developer.squareup.com/docs/webhooks/overview.md",
@@ -719,6 +724,7 @@ export default {
                     "https://developer.squareup.com/docs/webhooks/v2webhook-events-tech-ref.md",
                     "https://developer.squareup.com/reference/square/webhooks",
                     "https://raw.githubusercontent.com/square/square-python-sdk/master/src/square/utils/webhooks_helper.py",
+                    "https://raw.githubusercontent.com/square/square-nodejs-sdk/master/tests/integration/webhooks.test.ts",
                     "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json"
                 ]
             }

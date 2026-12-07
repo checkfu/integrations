@@ -10,5 +10,5 @@ export type HmacVerifier = EventVerifier & {
 export type SignatureResult = {
     readonly signature: string | null;
 } | "secret" | "signature" | "timestamp";
-export declare function verifyHmac(spec: HmacVerifier, request: WebhookRequest, secret: string, nowMs: number): Promise<SignatureResult>;
-export declare function signHmacRequest(spec: HmacVerifier, body: Uint8Array, secret: string, timestampSeconds: number, id: string, idTemplate: string | undefined): Promise<WebhookRequest>;
+export declare function verifyHmac(spec: HmacVerifier, request: WebhookRequest, secret: string, nowMs: number, receiverUrl?: string): Promise<SignatureResult>;
+export declare function signHmacRequest(spec: HmacVerifier, body: Uint8Array, secret: string, timestampSeconds: number, id: string, idTemplate: string | undefined, receiverUrl?: string): Promise<WebhookRequest>;

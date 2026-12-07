@@ -78,6 +78,8 @@ export type WebhookVerification = VerifiedWebhook | SharedTokenWebhook | JwtWebh
 type WebhookVerificationOptions = {
     readonly nowMs?: number;
     readonly jwt?: WebhookJwtOptions;
+    /** The host's exact registered HTTPS address for a scheme that signs it. */
+    readonly receiverUrl?: string;
 };
 export declare function webhookHeaders(source: WebhookSource): readonly string[];
 /** Describe where the host can fetch the verifier's signing keys and how long to keep them. */
@@ -114,7 +116,7 @@ export declare function verifyStandardWebhook(request: WebhookRequest, secrets: 
     readonly nowMs?: number;
 }): Promise<WebhookVerification>;
 /** Verify exact bytes. Only fields covered by the proof are returned as trusted metadata. */
-export declare function verifyWebhook(source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, { nowMs, jwt }?: WebhookVerificationOptions): Promise<WebhookVerification>;
+export declare function verifyWebhook(source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, { nowMs, jwt, receiverUrl }?: WebhookVerificationOptions): Promise<WebhookVerification>;
 type WebhookScheme = WebhookDefinition["verify"][number]["type"] | "shared_token" | "jwt";
 export type WebhookExplanationStep = {
     readonly kind: "scheme";

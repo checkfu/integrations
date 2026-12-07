@@ -10,6 +10,7 @@ export const nativeWebhookEvidence = Object.freeze({
   polar: "sdk",
   resend: "sdk",
   shopify: "sdk",
+  square: "example",
   stripe: "sdk",
   telegram: "example",
   typeform: "example",
