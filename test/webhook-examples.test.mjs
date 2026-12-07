@@ -152,3 +152,19 @@ test("Customer.io retains SDK-compatible proof while requiring a configured fres
     nowMs: nowMs + 61_000, timestampToleranceSeconds: 60,
   }), { ok: false, reason: "timestamp" })
 })
+
+test("Discourse signs its body and leaves delivery routing headers as claims", async () => {
+  const { at, body, headers, secret } = examples.find(example => example.source === "discourse")
+  const input = new TextEncoder().encode(body)
+  const signedHeaders = new Headers(headers)
+  const result = await verifyWebhook("discourse", { body: input, headers: signedHeaders }, secret, { nowMs: Date.parse(at) })
+  assert.equal(result.ok, true)
+  assert.deepEqual(result.claimed, { event: "post_created", id: "42" })
+  assert.equal(result.event, null)
+  assert.equal(result.id, null)
+  signedHeaders.set("X-Discourse-Event", "post_destroyed")
+  signedHeaders.set("X-Discourse-Event-Id", "43")
+  assert.deepEqual(await verifyWebhook("discourse", { body: input, headers: signedHeaders }, secret, { nowMs: Date.parse(at) }), {
+    ...result, claimed: { event: "post_destroyed", id: "43" },
+  })
+})
