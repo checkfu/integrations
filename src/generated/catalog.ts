@@ -399,6 +399,21 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "aws-iam",
+    "name": "AWS IAM",
+    "domain": "aws.amazon.com",
+    "categories": [
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      }
+    ]
+  },
+  {
     "id": "aws-lambda",
     "name": "AWS Lambda",
     "domain": "aws.amazon.com",
@@ -411,6 +426,52 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "aws-secrets-manager",
+    "name": "AWS Secrets Manager",
+    "domain": "aws.amazon.com",
+    "categories": [
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      }
+    ]
+  },
+  {
+    "id": "azure-blob-storage",
+    "name": "Azure Blob Storage",
+    "domain": "azure.microsoft.com",
+    "categories": [
+      "storage"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "azure-devops",
+    "name": "Azure DevOps",
+    "domain": "dev.azure.com",
+    "categories": [
+      "code-hosting",
+      "ci-cd"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },
@@ -841,6 +902,23 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "clay",
+    "name": "Clay",
+    "domain": "clay.com",
+    "categories": [
+      "sales",
+      "crm"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },

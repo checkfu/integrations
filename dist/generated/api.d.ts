@@ -623,12 +623,104 @@ export declare const api: {
             readonly management_token: "Management API access token";
         };
     };
+    readonly "aws-iam": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountSummary.html";
+        };
+        readonly credentialLabels: {};
+    };
     readonly "aws-lambda": {
         readonly api: {
             readonly type: "actions";
             readonly url: "https://docs.aws.amazon.com/lambda/latest/api/Welcome.html";
         };
         readonly credentialLabels: {};
+    };
+    readonly "aws-secrets-manager": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_DescribeSecret.html";
+        };
+        readonly credentialLabels: {};
+    };
+    readonly "azure-blob-storage": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://management.azure.com";
+            readonly url: "https://learn.microsoft.com/en-us/rest/api/storagerp/storage-accounts/get-properties?view=rest-storagerp-2025-06-01";
+            readonly accepts: readonly [{
+                readonly credential: "arm_access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /subscriptions/{subscription_id}/resourceGroups/{resource_group}/providers/Microsoft.Storage/storageAccounts/{account_name}?api-version=2025-06-01";
+                readonly response_fields: readonly ["id", "name"];
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_storage_account_properties";
+                readonly request: "GET /subscriptions/{subscription_id}/resourceGroups/{resource_group}/providers/Microsoft.Storage/storageAccounts/{account_name}?api-version=2025-06-01";
+                readonly summary: "Read one configured storage account's Azure Resource Manager properties, including its Blob endpoint, when provisioned.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "subscription_id";
+            readonly label: "Azure subscription ID";
+            readonly placeholder: "00000000-0000-0000-0000-000000000000";
+            readonly pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$";
+            readonly help: "Copy the subscription ID for the storage account from its Azure portal overview.";
+        }, {
+            readonly id: "resource_group";
+            readonly label: "Azure resource group";
+            readonly pattern: "^(?!.*\\.$)[A-Za-z0-9_.()-]{1,90}$";
+            readonly help: "Enter the resource group's name. This setup accepts letters, digits, dots, underscores, hyphens, and parentheses.";
+        }, {
+            readonly id: "account_name";
+            readonly label: "Storage account name";
+            readonly pattern: "^[a-z0-9]{3,24}$";
+            readonly help: "Enter the name of a storage account with a Blob service in the Azure public cloud.";
+        }];
+        readonly credentialLabels: {
+            readonly arm_access_token: "Azure Resource Manager access token";
+        };
+    };
+    readonly "azure-devops": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://dev.azure.com/{organization}";
+            readonly url: "https://learn.microsoft.com/en-us/rest/api/azure/devops/core/projects/list?view=azure-devops-rest-7.1";
+            readonly accepts: readonly [{
+                readonly credential: "personal_access_token";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "";
+                        readonly password: "{token}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /_apis/projects?$top=1&api-version=7.1";
+                readonly response_fields: readonly ["count", "value"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_project";
+                readonly request: "GET /_apis/projects?$top=1&api-version=7.1";
+                readonly summary: "Read the first accessible project's metadata in the configured Azure DevOps organization.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "organization";
+            readonly label: "Azure DevOps organization";
+            readonly pattern: "^[A-Za-z0-9][A-Za-z0-9-]{0,47}[A-Za-z0-9]$|^[A-Za-z0-9]$";
+            readonly help: "Enter the Azure DevOps Services organization name after dev.azure.com in its URL.";
+        }];
+        readonly credentialLabels: {
+            readonly personal_access_token: "Organization-scoped Azure DevOps personal access token";
+        };
     };
     readonly bamboohr: {
         readonly api: {
@@ -1160,6 +1252,32 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly api_token: "Personal API token";
+        };
+    };
+    readonly clay: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.clay.com/public/v0";
+            readonly url: "https://developers.clay.com/api-reference/credits/get-workspace-credit-balances";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "clay-api-key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /credits/balance";
+                readonly response_fields: readonly ["balance"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_workspace_credit_balances";
+                readonly request: "GET /credits/balance";
+                readonly summary: "Read remaining spendable data credits for the key's workspace. Clay can also return remaining actions, a balance message, and the key owner's identity and personal monthly credit balance and limit. The read consumes zero credits.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Clay Public API key";
         };
     };
     readonly clerk: {
