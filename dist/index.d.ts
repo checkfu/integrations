@@ -12,6 +12,7 @@ export interface IndexedConnector {
     readonly source_id: string;
     readonly found: string;
     readonly checked: string;
+    /** A public handshake with no discovered OAuth metadata reports "none". */
     readonly registration: "client_id_document" | "dynamic" | "preregistered" | "key" | "none";
     readonly status: "active" | "stale" | "gone";
 }

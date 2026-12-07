@@ -13,7 +13,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Curated services | 121 | — | Vendor sources in definitions |
 | Model providers | 12 | 12 |  |
 | Curated MCP servers | 76 | 76 |  |
-| Indexed MCP servers | 1491 | 1491 | Credential-free probes |
+| Indexed MCP servers | 1496 | 1476 | Credential-free probes |
 | Vendor webhook sources | 84 | 10 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 34 | 3 | Request and response fixtures |
@@ -115,6 +115,8 @@ credential hint. Your application supplies and governs any credentials.
 Import `indexedConnectors` from `@checkfu/integrations/index` to browse
 registry entries with an observed registration method and check date. The
 [registry source notes](catalog/index/SOURCES.md) describe how the list is checked.
+The `none` registration value means the probe observed a public handshake
+and found no OAuth metadata. Tool calls can have separate access requirements.
 
 ## Build API requests
 

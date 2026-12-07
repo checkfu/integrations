@@ -30,7 +30,11 @@ The probe contacts each candidate's MCP endpoint once per run, with TLS
 verification, an identifiable User-Agent, a bounded body and deadline, and
 no credentials. It resolves and verifies every DNS answer before pinning
 the connection to a public address. It follows no redirects. A 401 can
-lead to unauthenticated requests for resource-bound OAuth metadata.
+lead to unauthenticated requests for resource-bound OAuth metadata. After a
+public handshake, the probe checks the same-origin protected-resource metadata
+at the [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728.html#section-3) address.
+An empty discovery result describes the observed handshake. Individual tools
+can still require authentication.
 A failed probe preserves previously observed registration and records an
 unsuccessful week. Four unsuccessful weeks mark the address gone.
 
