@@ -365,6 +365,7 @@ test("registration setup exposes the credential, inputs, events and lifecycle wi
   assert.equal(gitHub.canRemove, true)
   assert.equal("request" in gitHub, false)
   assert.equal("accountInput" in gitHub, false)
+  assert.equal("endpointInput" in gitHub, false)
 
   const base = subscriptionSetup("airtable")
   assert.equal(base.secret, "returned")
@@ -465,4 +466,84 @@ test("registration maps a routed event to its nearest documented subscription ev
   assert.equal(subscriptions.subscriptionEvent("github", "email.delivered"), null)
   assert.equal(subscriptions.subscriptionEvent("airtable", "records.changed"), null)
   assert.equal(subscriptions.subscriptionEvent("unknown", "issues.opened"), null)
+})
+
+test("registration setup identifies the endpoint input and cleans up through the documented receipt", async () => {
+  const privateTypeform = defineService({ ...typeform, id: "private-typeform" })
+  const setup = subscriptions.subscriptionSetup("typeform")
+  assert.equal(setup.endpointInput, "tag")
+  assert.equal(setup.accountInput, "form_id")
+  assert.deepEqual(subscriptions.subscriptionSetup(privateTypeform), setup)
+
+  const inputs = { form_id: "abc123", tag: "phoenix" }
+  const options = { url: endpoint, inputs, events: ["form_response"], secret: "fixture-secret" }
+  const { response_example } = typeform.reference.surfaces.events.subscribe
+  for (const source of ["typeform", privateTypeform]) {
+    const { request } = subscribeRequest(source, options)
+    assert.equal(request.method, "PUT")
+    assert.equal(request.url, "https://api.typeform.com/forms/abc123/webhooks/phoenix")
+    const receipt = await readSubscription(source, Response.json(response_example.body))
+    assert.equal(receipt.id, inputs.tag)
+    const removal = unsubscribeRequest(source, { ...receipt, inputs })
+    assert.equal(removal.method, "DELETE")
+    assert.equal(removal.url, request.url)
+  }
+
+  const privateSource = structuredClone(privateTypeform)
+  const { subscribe } = privateSource.reference.surfaces.events
+  delete subscribe.account_input
+  subscribe.id = "{webhook.locator}"
+  subscribe.unsubscribe = "DELETE /webhooks/{subscription_id}"
+  const privateSetup = subscriptions.subscriptionSetup(defineService(privateSource))
+  assert.equal(privateSetup.endpointInput, "tag")
+  assert.equal("accountInput" in privateSetup, false)
+  const receipt = await readSubscription(privateSource, Response.json({
+    enabled: true, verify_ssl: true, webhook: { locator: "provider-hook-locator" },
+  }))
+  assert.equal(unsubscribeRequest(privateSource, { ...receipt, inputs }).url, "https://api.typeform.com/webhooks/provider-hook-locator")
+})
+
+test("registration endpoint input requires a distinct required path field and a cleanup receipt locator", () => {
+  const mutations = {
+    "same account input": subscribe => { subscribe.endpoint_input = "form_id" },
+    "missing declared input": subscribe => { subscribe.endpoint_input = "other" },
+    "malformed name": subscribe => { subscribe.endpoint_input = "hook.tag" },
+    "non-string name": subscribe => { subscribe.endpoint_input = 17 },
+    "duplicate input": subscribe => { subscribe.inputs.push(subscribe.inputs[1]) },
+    "secret input": subscribe => { subscribe.inputs[1].secret = true },
+    "optional input": subscribe => { subscribe.inputs[1].required = false },
+    "reserved input": subscribe => {
+      subscribe.endpoint_input = "secret"
+      subscribe.inputs[1].id = "secret"
+      subscribe.request = "PUT /forms/{form_id}/webhooks/{secret}"
+    },
+    "partial create segment": subscribe => { subscribe.request = "PUT /forms/{form_id}/webhooks/hook-{tag}" },
+    "normalized create path loses input": subscribe => {
+      delete subscribe.account_input
+      subscribe.request = "PUT /forms/{form_id}/webhooks/{tag}/%2e%2e"
+    },
+    "query only": subscribe => { subscribe.request = "PUT /forms/{form_id}/webhooks?tag={tag}" },
+    "body only": subscribe => {
+      subscribe.request = "PUT /forms/{form_id}/webhooks"
+      subscribe.body.tag = "{tag}"
+    },
+    "missing receipt field": subscribe => { delete subscribe.id },
+    "partial receipt field": subscribe => { subscribe.id = "hook-{tag}" },
+    "invalid receipt path": subscribe => { subscribe.id = "{webhook..locator}" },
+    "missing removal operation": subscribe => { delete subscribe.unsubscribe },
+    "removal uses input instead of receipt": subscribe => { subscribe.unsubscribe = "DELETE /forms/{form_id}/webhooks/{tag}" },
+    "partial cleanup locator": subscribe => { subscribe.unsubscribe = "DELETE /forms/{form_id}/webhooks/hook-{subscription_id}" },
+    "query-only cleanup locator": subscribe => { subscribe.unsubscribe = "DELETE /forms/{form_id}/webhooks?id={subscription_id}" },
+    "normalized cleanup path loses locator": subscribe => {
+      subscribe.unsubscribe = "DELETE /forms/{form_id}/webhooks/{subscription_id}/.%2E"
+    },
+  }
+  for (const [label, mutate] of Object.entries(mutations)) {
+    const source = structuredClone(typeform)
+    const { subscribe } = source.reference.surfaces.events
+    subscribe.endpoint_input = "tag"
+    mutate(subscribe)
+    assert.throws(() => defineService(source), /endpoint_input/u, label)
+    assert.throws(() => subscriptions.subscriptionSetup(source), /endpoint_input/u, label)
+  }
 })

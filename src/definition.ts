@@ -169,6 +169,7 @@ export interface EventVerifier {
 export interface WebhookSubscription {
   readonly credential: string
   readonly account_input?: string
+  readonly endpoint_input?: string
   readonly api_headers?: readonly string[]
   readonly secret: {
     readonly from_response?: string

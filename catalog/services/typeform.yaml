@@ -53,6 +53,7 @@ reference:
       subscribe:
         credential: token
         account_input: form_id
+        endpoint_input: tag
         request: PUT /forms/{form_id}/webhooks/{tag}
         inputs:
           - id: form_id
@@ -60,7 +61,7 @@ reference:
             help: "Find it in your form URL: in https://mysite.typeform.com/to/u6nXL7 the form ID is u6nXL7."
           - id: tag
             label: Webhook name
-            help: Any unique name you want to use for this webhook on the form.
+            help: Use a unique tag within the form. Reusing a tag updates the existing webhook.
         types_as: flags
         body:
           url: "{events_url}"

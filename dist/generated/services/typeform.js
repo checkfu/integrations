@@ -74,6 +74,7 @@ export default {
                 "subscribe": {
                     "credential": "token",
                     "account_input": "form_id",
+                    "endpoint_input": "tag",
                     "request": "PUT /forms/{form_id}/webhooks/{tag}",
                     "inputs": [
                         {
@@ -84,7 +85,7 @@ export default {
                         {
                             "id": "tag",
                             "label": "Webhook name",
-                            "help": "Any unique name you want to use for this webhook on the form."
+                            "help": "Use a unique tag within the form. Reusing a tag updates the existing webhook."
                         }
                     ],
                     "types_as": "flags",

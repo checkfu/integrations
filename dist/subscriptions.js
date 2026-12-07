@@ -1,7 +1,7 @@
 import { readJson } from "./json-response.js";
 import { subscriptions as subscriptionDefinitions } from "./generated/subscriptions.js";
 import { configuredSubscription } from "./subscription-plan.js";
-import { headersForSettings, integrationUrl, subscriptionRequestPattern } from "./templates.js";
+import { headersForSettings, integrationUrl, subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./templates.js";
 const placeholder = /\{([A-Za-z][A-Za-z0-9_]*)\}/gu;
 const maxResponse = 64 * 1024;
 function definitionOf(source) {
@@ -34,6 +34,7 @@ export function subscriptionSetup(source) {
         secret: secretMode(subscribe),
         inputs: subscribe.inputs ?? [],
         ...(subscribe.account_input === undefined ? {} : { accountInput: subscribe.account_input }),
+        ...(subscribe.endpoint_input === undefined ? {} : { endpointInput: subscribe.endpoint_input }),
         settings: settings ?? [],
         events: types?.map(({ type }) => type) ?? [],
         expires: subscribe.expires_at !== undefined || subscribe.lasts_seconds !== undefined,
@@ -185,7 +186,7 @@ export function subscribeRequest(source, options) {
     };
 }
 function responseValue(payload, template) {
-    const path = template === undefined ? undefined : /^\{([A-Za-z0-9_.-]+)\}$/u.exec(template)?.[1];
+    const path = template === undefined ? undefined : subscriptionResponseFieldPattern.exec(template)?.[1];
     if (path === undefined)
         return null;
     let value = payload;

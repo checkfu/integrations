@@ -36,6 +36,7 @@ export interface SubscriptionSetup {
     readonly secret: PreparedSubscription["secret"];
     readonly inputs: readonly FormField[];
     readonly accountInput?: string;
+    readonly endpointInput?: string;
     readonly settings: readonly SettingField[];
     readonly events: readonly string[];
     readonly expires: boolean;

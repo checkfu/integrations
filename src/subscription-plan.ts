@@ -41,9 +41,11 @@ function apiHeaderTemplates(
 export function configuredSubscription(source: ServiceDefinition): SubscriptionDefinition | null {
   const { id, reference } = source
   const { surfaces: { api, events }, settings } = reference
-  if (events?.subscribe?.account_input !== undefined) webhookPlan(id, source)
-  if (api?.base_url === undefined || events?.subscribe === undefined) return null
-  const { api_headers, response_example, ...subscribe } = events.subscribe
+  if (events === undefined) return null
+  const registration = events.subscribe
+  if (registration?.account_input !== undefined || registration?.endpoint_input !== undefined) webhookPlan(id, source)
+  if (api?.base_url === undefined || registration === undefined) return null
+  const { api_headers, response_example, ...subscribe } = registration
   const types = events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })) ??
     events.type_from_key?.keys.map(type => ({ type }))
   const send = api.accepts?.find(option => option.credential === subscribe.credential)?.send
