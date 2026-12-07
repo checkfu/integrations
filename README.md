@@ -118,6 +118,12 @@ registry entries with an observed registration method and check date. The
 The `none` registration value means the probe observed a public handshake
 and found no OAuth metadata. Tool calls can have separate access requirements.
 
+Use `forms.mcp` and `fromForm("mcp", values)` to configure a private HTTPS
+MCP server. The form supports anonymous access, a bearer token held by
+the host, and OAuth through the connector's discovery metadata. The same
+`mcpSetup`, `mcpSetupUrl`, and connector helpers accept the generated
+definition.
+
 ## Build API requests
 
 `@checkfu/integrations/api` builds requests from service addresses, settings,

@@ -1,9 +1,48 @@
 import type { Definition, ProviderDefinition, ServiceDefinition } from "./definition.js";
-import type { WebhookFormKind, WebhookFormValues } from "./webhook-forms.js";
-export { forms } from "./webhook-forms.js";
+import type { FormValues } from "./form-fields.js";
+import type { WebhookFormKind } from "./webhook-forms.js";
+export declare const forms: {
+    webhook: {
+        standard_webhooks: {
+            fields: import("./form-fields.js").GuidedField[];
+            credential: {
+                readonly id: "secret";
+                readonly label: "Signing secret";
+                readonly secret: true;
+            };
+        };
+        hmac_header: {
+            fields: import("./form-fields.js").GuidedField[];
+            credential: {
+                readonly id: "secret";
+                readonly label: "Signing secret";
+                readonly secret: true;
+            };
+        };
+        shared_token: {
+            fields: import("./form-fields.js").GuidedField[];
+            credential: {
+                id: string;
+                label: string;
+                secret: true;
+            };
+        };
+    };
+    mcp: {
+        readonly fields: readonly import("./form-fields.js").GuidedField[];
+        readonly credentials: {
+            readonly bearer: {
+                readonly id: "token";
+                readonly label: "Bearer token";
+                readonly secret: true;
+            };
+        };
+    };
+};
 export { allowedHosts } from "./allowed-hosts.js";
 export type { OutboundHost } from "./allowed-hosts.js";
-export type { GuidedField, WebhookFormKind, WebhookFormValues } from "./webhook-forms.js";
+export type { FormValues, GuidedField } from "./form-fields.js";
+export type { WebhookFormKind, WebhookFormValues } from "./webhook-forms.js";
 export type { ApiAction, ApiSurface, ChannelSurface, CredentialAcceptance, CredentialDefinition, CredentialSend, Definition, EventsSurface, EventVerifier, FormField, McpSurface, ProviderDefinition, ServiceDefinition, SettingField, VendorSource, } from "./definition.js";
 export interface DefinitionIssue {
     readonly path: string;
@@ -23,5 +62,6 @@ export declare function validateDefinition(definition: unknown, options: {
 }): DefinitionValidation;
 export declare function defineService<const T extends ServiceDefinition>(definition: T): T;
 export declare function defineProvider<const T extends ProviderDefinition>(definition: T): T;
+export type GuidedFormKind = WebhookFormKind | "mcp";
 /** Create a private service. The host collects and holds the credential separately. */
-export declare function fromForm(kind: WebhookFormKind, values: WebhookFormValues): ServiceDefinition;
+export declare function fromForm(kind: GuidedFormKind, values: FormValues): ServiceDefinition;

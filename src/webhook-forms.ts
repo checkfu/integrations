@@ -1,9 +1,7 @@
 import type { EventVerifier, FormField, ServiceDefinition } from "./definition.js"
 
-export interface GuidedField extends FormField {
-  readonly required?: boolean
-  readonly options?: readonly { readonly value: string; readonly label: string }[]
-}
+import { readFields } from "./form-fields.js"
+import type { FormValues, GuidedField } from "./form-fields.js"
 
 const headerPattern = "^[a-zA-Z0-9_-]{1,100}$"
 const propertyPath = "^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*$"
@@ -67,22 +65,7 @@ export const forms = {
 }>> }
 
 export type WebhookFormKind = keyof typeof forms.webhook
-export type WebhookFormValues = Readonly<Partial<Record<string, string>>>
-
-function readFields(fields: readonly GuidedField[], values: WebhookFormValues): Record<string, string> {
-  return Object.fromEntries(fields.flatMap(field => {
-    const value = Object.hasOwn(values, field.id) ? values[field.id] : undefined
-    if (value === undefined || value === "") {
-      if (field.required) throw new Error(`${field.id}: enter a value`)
-      return []
-    }
-    if (typeof value !== "string" || (field.pattern !== undefined && !new RegExp(field.pattern, "u").test(value)) ||
-        (field.options !== undefined && !field.options.some(option => option.value === value))) {
-      throw new Error(`${field.id}: enter a supported value`)
-    }
-    return [[field.id, value]]
-  }))
-}
+export type WebhookFormValues = FormValues
 
 function verifier(kind: WebhookFormKind, values: Record<string, string>): EventVerifier {
   if (kind === "standard_webhooks") {
