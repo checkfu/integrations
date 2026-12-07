@@ -105,6 +105,151 @@ export default {
               ]
             }
           ]
+        },
+        {
+          "id": "updated_merge_requests",
+          "summary": "Project merge requests updated after setup",
+          "credential": "legacy_token",
+          "request": "GET /api/v4/projects/{project_id}/merge_requests",
+          "inputs": [
+            {
+              "id": "project_id",
+              "label": "Numeric project ID",
+              "pattern": "^[0-9]+$"
+            }
+          ],
+          "query": {
+            "order_by": "updated_at",
+            "sort": "asc",
+            "per_page": 100,
+            "scope": "all"
+          },
+          "items": "",
+          "item_id": "id",
+          "occurred_at": {
+            "unit": "iso",
+            "value": "updated_at"
+          },
+          "cursor": {
+            "parameter": "updated_after",
+            "page_parameter": "page",
+            "precision_ms": 1
+          },
+          "examples": [
+            {
+              "source": "https://docs.gitlab.com/api/merge_requests/#list-project-merge-requests",
+              "inputs": {
+                "project_id": "1"
+              },
+              "settings": {
+                "host": "gitlab.com"
+              },
+              "host": "gitlab.com",
+              "start": "2017-04-29T08:46:00.001Z",
+              "body": [
+                {
+                  "id": 1,
+                  "updated_at": "2017-04-29T08:46:00Z"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "updated_pipelines",
+          "summary": "Project pipelines updated after setup",
+          "credential": "legacy_token",
+          "request": "GET /api/v4/projects/{project_id}/pipelines",
+          "inputs": [
+            {
+              "id": "project_id",
+              "label": "Numeric project ID",
+              "pattern": "^[0-9]+$"
+            }
+          ],
+          "query": {
+            "order_by": "updated_at",
+            "sort": "asc",
+            "per_page": 100
+          },
+          "items": "",
+          "item_id": "id",
+          "occurred_at": {
+            "unit": "iso",
+            "value": "updated_at"
+          },
+          "cursor": {
+            "parameter": "updated_after",
+            "page_parameter": "page",
+            "precision_ms": 1
+          },
+          "examples": [
+            {
+              "source": "https://docs.gitlab.com/api/pipelines/#list-project-pipelines",
+              "inputs": {
+                "project_id": "1"
+              },
+              "settings": {
+                "host": "gitlab.com"
+              },
+              "host": "gitlab.com",
+              "start": "2016-08-11T11:32:35.170Z",
+              "body": [
+                {
+                  "id": 47,
+                  "updated_at": "2016-08-11T11:32:35.169Z"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "updated_deployments",
+          "summary": "Project deployments updated after setup",
+          "credential": "legacy_token",
+          "request": "GET /api/v4/projects/{project_id}/deployments",
+          "inputs": [
+            {
+              "id": "project_id",
+              "label": "Numeric project ID",
+              "pattern": "^[0-9]+$"
+            }
+          ],
+          "query": {
+            "order_by": "updated_at",
+            "sort": "asc",
+            "per_page": 100
+          },
+          "items": "",
+          "item_id": "id",
+          "occurred_at": {
+            "unit": "iso",
+            "value": "updated_at"
+          },
+          "cursor": {
+            "parameter": "updated_after",
+            "page_parameter": "page",
+            "precision_ms": 1
+          },
+          "examples": [
+            {
+              "source": "https://docs.gitlab.com/api/deployments/#list-project-deployments",
+              "inputs": {
+                "project_id": "1"
+              },
+              "settings": {
+                "host": "gitlab.com"
+              },
+              "host": "gitlab.com",
+              "start": "2016-08-11T07:38:12.415Z",
+              "body": [
+                {
+                  "id": 41,
+                  "updated_at": "2016-08-11T07:38:12.414Z"
+                }
+              ]
+            }
+          ]
         }
       ],
       "events": {
@@ -354,6 +499,14 @@ export default {
         "from": [
           "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml",
           "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/rest/authentication.md"
+        ]
+      },
+      "poll": {
+        "read": "2026-12-07",
+        "from": [
+          "https://docs.gitlab.com/api/merge_requests/#list-project-merge-requests",
+          "https://docs.gitlab.com/api/pipelines/#list-project-pipelines",
+          "https://docs.gitlab.com/api/deployments/#list-project-deployments"
         ]
       },
       "credentials": {

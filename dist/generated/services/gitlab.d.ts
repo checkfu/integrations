@@ -84,6 +84,130 @@ declare const _default: {
                         readonly updated_at: "2016-01-04T15:31:46.176Z";
                     }];
                 }];
+            }, {
+                readonly id: "updated_merge_requests";
+                readonly summary: "Project merge requests updated after setup";
+                readonly credential: "legacy_token";
+                readonly request: "GET /api/v4/projects/{project_id}/merge_requests";
+                readonly inputs: readonly [{
+                    readonly id: "project_id";
+                    readonly label: "Numeric project ID";
+                    readonly pattern: "^[0-9]+$";
+                }];
+                readonly query: {
+                    readonly order_by: "updated_at";
+                    readonly sort: "asc";
+                    readonly per_page: 100;
+                    readonly scope: "all";
+                };
+                readonly items: "";
+                readonly item_id: "id";
+                readonly occurred_at: {
+                    readonly unit: "iso";
+                    readonly value: "updated_at";
+                };
+                readonly cursor: {
+                    readonly parameter: "updated_after";
+                    readonly page_parameter: "page";
+                    readonly precision_ms: 1;
+                };
+                readonly examples: readonly [{
+                    readonly source: "https://docs.gitlab.com/api/merge_requests/#list-project-merge-requests";
+                    readonly inputs: {
+                        readonly project_id: "1";
+                    };
+                    readonly settings: {
+                        readonly host: "gitlab.com";
+                    };
+                    readonly host: "gitlab.com";
+                    readonly start: "2017-04-29T08:46:00.001Z";
+                    readonly body: readonly [{
+                        readonly id: 1;
+                        readonly updated_at: "2017-04-29T08:46:00Z";
+                    }];
+                }];
+            }, {
+                readonly id: "updated_pipelines";
+                readonly summary: "Project pipelines updated after setup";
+                readonly credential: "legacy_token";
+                readonly request: "GET /api/v4/projects/{project_id}/pipelines";
+                readonly inputs: readonly [{
+                    readonly id: "project_id";
+                    readonly label: "Numeric project ID";
+                    readonly pattern: "^[0-9]+$";
+                }];
+                readonly query: {
+                    readonly order_by: "updated_at";
+                    readonly sort: "asc";
+                    readonly per_page: 100;
+                };
+                readonly items: "";
+                readonly item_id: "id";
+                readonly occurred_at: {
+                    readonly unit: "iso";
+                    readonly value: "updated_at";
+                };
+                readonly cursor: {
+                    readonly parameter: "updated_after";
+                    readonly page_parameter: "page";
+                    readonly precision_ms: 1;
+                };
+                readonly examples: readonly [{
+                    readonly source: "https://docs.gitlab.com/api/pipelines/#list-project-pipelines";
+                    readonly inputs: {
+                        readonly project_id: "1";
+                    };
+                    readonly settings: {
+                        readonly host: "gitlab.com";
+                    };
+                    readonly host: "gitlab.com";
+                    readonly start: "2016-08-11T11:32:35.170Z";
+                    readonly body: readonly [{
+                        readonly id: 47;
+                        readonly updated_at: "2016-08-11T11:32:35.169Z";
+                    }];
+                }];
+            }, {
+                readonly id: "updated_deployments";
+                readonly summary: "Project deployments updated after setup";
+                readonly credential: "legacy_token";
+                readonly request: "GET /api/v4/projects/{project_id}/deployments";
+                readonly inputs: readonly [{
+                    readonly id: "project_id";
+                    readonly label: "Numeric project ID";
+                    readonly pattern: "^[0-9]+$";
+                }];
+                readonly query: {
+                    readonly order_by: "updated_at";
+                    readonly sort: "asc";
+                    readonly per_page: 100;
+                };
+                readonly items: "";
+                readonly item_id: "id";
+                readonly occurred_at: {
+                    readonly unit: "iso";
+                    readonly value: "updated_at";
+                };
+                readonly cursor: {
+                    readonly parameter: "updated_after";
+                    readonly page_parameter: "page";
+                    readonly precision_ms: 1;
+                };
+                readonly examples: readonly [{
+                    readonly source: "https://docs.gitlab.com/api/deployments/#list-project-deployments";
+                    readonly inputs: {
+                        readonly project_id: "1";
+                    };
+                    readonly settings: {
+                        readonly host: "gitlab.com";
+                    };
+                    readonly host: "gitlab.com";
+                    readonly start: "2016-08-11T07:38:12.415Z";
+                    readonly body: readonly [{
+                        readonly id: 41;
+                        readonly updated_at: "2016-08-11T07:38:12.414Z";
+                    }];
+                }];
             }];
             readonly events: {
                 readonly accepts: readonly [{
@@ -265,6 +389,10 @@ declare const _default: {
             readonly api: {
                 readonly read: "2026-11-28";
                 readonly from: readonly ["https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml", "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/rest/authentication.md"];
+            };
+            readonly poll: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://docs.gitlab.com/api/merge_requests/#list-project-merge-requests", "https://docs.gitlab.com/api/pipelines/#list-project-pipelines", "https://docs.gitlab.com/api/deployments/#list-project-deployments"];
             };
             readonly credentials: {
                 readonly read: "2026-11-28";
