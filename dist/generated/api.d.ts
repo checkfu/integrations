@@ -3619,6 +3619,34 @@ export declare const api: {
             readonly api_key: "Insightly API key";
         };
     };
+    readonly instantly: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.instantly.ai";
+            readonly url: "https://developer.instantly.ai/api-reference/workspace/get-workspace.md";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v2/workspaces/current";
+                readonly account: "{id}";
+                readonly response_fields: readonly ["id", "name"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_current_workspace";
+                readonly request: "GET /api/v2/workspaces/current";
+                readonly summary: "Read the current workspace's ID, name, owner ID, timestamps, plan IDs, branding, and workspace settings when present.";
+                readonly response_media_type: "application/json";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Instantly API v2 key with Workspace read access";
+        };
+    };
     readonly intercom: {
         readonly api: {
             readonly type: "openapi";
@@ -3740,6 +3768,47 @@ export declare const api: {
         readonly credentialLabels: {
             readonly api_key: "Jina AI API key";
         };
+    };
+    readonly "jira-service-management": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.atlassian.com";
+            readonly url: "https://developer.atlassian.com/cloud/jira/service-desk/rest/api-group-servicedesk/#api-rest-servicedeskapi-servicedesk-servicedeskid-get";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "cloud_sign_in";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /ex/jira/{cloud_id}/rest/servicedeskapi/servicedesk/{service_desk_id}";
+                readonly response_fields: readonly ["id", "projectId", "projectKey"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_service_desk";
+                readonly request: "GET /ex/jira/{cloud_id}/rest/servicedeskapi/servicedesk/{service_desk_id}";
+                readonly summary: "Read one configured service desk's ID, linked project identifiers, names, project type and API link.";
+                readonly response_media_type: "application/json";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "cloud_id";
+            readonly label: "Atlassian Cloud ID";
+            readonly placeholder: "00000000-0000-0000-0000-000000000001";
+            readonly pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:-[a-z0-9][a-z0-9-]{0,62})?$";
+            readonly help: "Use the complete site ID returned by Atlassian's OAuth accessible-resources endpoint for the selected Jira Service Management Cloud site.";
+        }, {
+            readonly id: "service_desk_id";
+            readonly label: "Jira service desk ID";
+            readonly placeholder: "1";
+            readonly pattern: "^[1-9][0-9]{0,18}$";
+            readonly help: "Enter the numeric ID of the one service desk. Atlassian's project key and prefixed identifier aliases are outside this read.";
+        }];
+        readonly credentialLabels: {};
     };
     readonly jira: {
         readonly api: {
@@ -4011,6 +4080,103 @@ export declare const api: {
             }];
         };
         readonly credentialLabels: {};
+    };
+    readonly linkup: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.linkup.so";
+            readonly url: "https://docs.linkup.so/pages/documentation/endpoints/account/balance.md";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/credits/balance";
+                readonly response_fields: readonly ["balance"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_credit_balance";
+                readonly request: "GET /v1/credits/balance";
+                readonly summary: "Read the Linkup account's current credit balance.";
+                readonly response_media_type: "application/json";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Linkup API key";
+        };
+    };
+    readonly logrocket: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.logrocket.com/v1";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "token {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /orgs/{organization_id}/apps/{project_id}/audit/logs/?limit=10&cursor=1530651654308";
+                readonly expect: {
+                    readonly has_next: readonly [true, false];
+                };
+                readonly response_fields: readonly ["logs.0.action", "logs.0.created_date"];
+            };
+            readonly actions: readonly [{
+                readonly name: "read_audit_log_page";
+                readonly request: "GET /orgs/{organization_id}/apps/{project_id}/audit/logs/?limit=10&cursor=1530651654308";
+                readonly summary: "Read the first audit page using the documented limit of ten and initial cursor for the selected app route. Audit entries can include organization events and return actor information, descriptions, timestamps, and session IDs.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "organization_id";
+            readonly label: "LogRocket organization ID";
+            readonly pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$";
+            readonly help: "Use the first segment of the App ID in Settings, then Project Settings.";
+        }, {
+            readonly id: "project_id";
+            readonly label: "LogRocket project ID";
+            readonly pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$";
+            readonly help: "Use the second segment of the App ID in Settings, then Project Settings.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "LogRocket project API key";
+        };
+    };
+    readonly loops: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://app.loops.so/api/v1";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api-key";
+                readonly expect: {
+                    readonly success: true;
+                };
+                readonly response_fields: readonly ["teamName"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_workflow_summaries";
+                readonly request: "GET /workflows?perPage=10";
+                readonly summary: "Read the first page of up to ten workflow summaries, including IDs, dashboard URLs, names, group IDs, timestamps, and pagination metadata.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Loops API key";
+        };
     };
     readonly magento: {
         readonly api: {

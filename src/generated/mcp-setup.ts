@@ -1344,6 +1344,20 @@ export const mcp_setup = {
       }
     ]
   },
+  "linkup": {
+    "name": "Linkup",
+    "url": "https://mcp.linkup.so/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Linkup API key",
+        "permissions": "Uses the Linkup account belonging to the key. The named API request reads the current credit balance. The hosted MCP tools can consume credits for search, fetch, and long-running research.",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
+  },
   "mailerlite": {
     "name": "MailerLite",
     "url": "https://mcp.mailerlite.com/mcp",

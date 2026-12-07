@@ -1019,6 +1019,18 @@ export declare const mcp_setup: {
             readonly format: "bearer";
         }];
     };
+    readonly linkup: {
+        readonly name: "Linkup";
+        readonly url: "https://mcp.linkup.so/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "header";
+            readonly label: "Linkup API key";
+            readonly permissions: "Uses the Linkup account belonging to the key. The named API request reads the current credit balance. The hosted MCP tools can consume credits for search, fetch, and long-running research.";
+            readonly header: "Authorization";
+            readonly format: "bearer";
+        }];
+    };
     readonly mailerlite: {
         readonly name: "MailerLite";
         readonly url: "https://mcp.mailerlite.com/mcp";

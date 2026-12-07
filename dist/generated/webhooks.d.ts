@@ -244,6 +244,23 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In Linear, open Settings, then API, and choose New webhook.", "URL: {events_url}", "Give it a label, choose the teams and the kinds of data to send, and save.", "Open the new webhook and copy its signing secret into the box below."];
     };
+    readonly loops: {
+        readonly name: "Loops";
+        readonly setup: "import";
+        readonly secretPrefixes: readonly ["whsec_"];
+        readonly verify: readonly [{
+            readonly type: "standard_webhooks";
+            readonly tolerance_seconds: 300;
+        }];
+        readonly fields: {
+            readonly event: "{body.eventName}";
+            readonly id: "{header.webhook-id}";
+        };
+        readonly fieldFormats: {
+            readonly id: "opaque_id";
+        };
+        readonly instructions: readonly ["In Settings, then Webhooks, enter this receiver URL: {events_url}", "Enable the desired events and copy the signing secret shown there. Loops keeps the previous secret valid for 24 hours after rotation.", "Send a test from Webhooks settings to check delivery. The signed testing.testEvent payload is for receiver setup."];
+    };
     readonly mindee: {
         readonly name: "Mindee";
         readonly setup: "import";
