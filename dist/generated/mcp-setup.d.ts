@@ -489,6 +489,15 @@ export declare const mcp_setup: {
             readonly label: "Sign in with your Google Cloud OAuth client";
         }];
     };
+    readonly "google-cloud-storage": {
+        readonly name: "Google Cloud Storage";
+        readonly url: "https://storage.googleapis.com/storage/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Cloud Storage MCP";
+        }];
+    };
     readonly "google-contacts": {
         readonly name: "Google Contacts";
         readonly url: "https://people.googleapis.com/mcp/v1";
@@ -1170,6 +1179,15 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Vercel";
+        }];
+    };
+    readonly webex: {
+        readonly name: "Webex";
+        readonly url: "https://mcp.webexapis.com/mcp/webex-messaging";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Webex Messaging MCP";
         }];
     };
     readonly webflow: {

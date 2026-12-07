@@ -38,6 +38,7 @@ import connector_gmail from "./connectors/gmail.js";
 import connector_gong from "./connectors/gong.js";
 import connector_google_calendar from "./connectors/google-calendar.js";
 import connector_google_chat from "./connectors/google-chat.js";
+import connector_google_cloud_storage from "./connectors/google-cloud-storage.js";
 import connector_google_contacts from "./connectors/google-contacts.js";
 import connector_google_docs from "./connectors/google-docs.js";
 import connector_google_drive from "./connectors/google-drive.js";
@@ -96,6 +97,7 @@ import connector_todoist from "./connectors/todoist.js";
 import connector_typeform from "./connectors/typeform.js";
 import connector_uptimerobot from "./connectors/uptimerobot.js";
 import connector_vercel from "./connectors/vercel.js";
+import connector_webex from "./connectors/webex.js";
 import connector_webflow from "./connectors/webflow.js";
 import connector_wordpress from "./connectors/wordpress.js";
 import connector_wrike from "./connectors/wrike.js";
@@ -142,6 +144,7 @@ export const connectors = {
     "gong": connector_gong,
     "google-calendar": connector_google_calendar,
     "google-chat": connector_google_chat,
+    "google-cloud-storage": connector_google_cloud_storage,
     "google-contacts": connector_google_contacts,
     "google-docs": connector_google_docs,
     "google-drive": connector_google_drive,
@@ -200,6 +203,7 @@ export const connectors = {
     "typeform": connector_typeform,
     "uptimerobot": connector_uptimerobot,
     "vercel": connector_vercel,
+    "webex": connector_webex,
     "webflow": connector_webflow,
     "wordpress": connector_wordpress,
     "wrike": connector_wrike,

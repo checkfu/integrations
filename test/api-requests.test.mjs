@@ -591,3 +591,45 @@ test("Form.io uses a session JWT on the selected project and reads one form defi
   assert.throws(() => api.actionRequest("form-io", "get_form", { id: "../current" }, settings), /[Ii]nput|[Pp]ath/u)
   assert.throws(() => api.credentialSend("form-io", "project_api_key"), /credential/u)
 })
+
+test("Google Cloud Storage does not present public bucket metadata as an OAuth credential check", async () => {
+  const settings = { bucket: "gcp-public-data-landsat" }
+  assert.throws(() => api.checkRequest("google-cloud-storage", "google_oauth", settings), /does not describe a credential check/u)
+  await assert.rejects(() => api.readCheck("google-cloud-storage", Response.json({
+    kind: "storage#bucket", name: settings.bucket,
+  })), /does not describe a credential check/u)
+  const action = new URL(api.actionRequest("google-cloud-storage", "get_bucket_metadata", {}, settings).url)
+  assert.equal(action.origin + action.pathname, "https://storage.googleapis.com/storage/v1/b/gcp-public-data-landsat")
+  assert.deepEqual(Object.fromEntries(action.searchParams), {
+    projection: "noAcl", fields: "kind,name,location,storageClass",
+  })
+})
+
+test("Formstack uses the V2025 PAT and one documented list page to check access", async () => {
+  assert.equal(api.checkRequest("formstack", "personal_token").url,
+    "https://www.formstack.com/api/v2025/forms?pageNumber=1&pageSize=10")
+  assert.deepEqual(api.credentialSend("formstack", "personal_token"), {
+    header: "Authorization", value: "Bearer {token}",
+  })
+  assert.deepEqual(await api.readCheck("formstack", Response.json({
+    pagination: { pageNumber: 1, pageSize: 10, totalElements: 0 }, forms: [],
+  })), { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("formstack", Response.json({ forms: [] })), { ok: false, account: null })
+  assert.equal(api.actionRequest("formstack", "get_form", { id: 42 }).url,
+    "https://www.formstack.com/api/v2025/forms/42")
+})
+
+test("Webex uses the signed-in user read and names the preregistered Messaging MCP", async () => {
+  const request = api.checkRequest("webex", "access_token")
+  assert.equal(request.url, "https://webexapis.com/v1/people/me")
+  assert.deepEqual(api.credentialSend("webex", "access_token"), {
+    header: "Authorization", value: "Bearer {token}",
+  })
+  assert.deepEqual(await api.readCheck("webex", Response.json({ id: "fixture-person" })),
+    { ok: true, account: "fixture-person" })
+  assert.deepEqual(await api.readCheck("webex", Response.json({ message: "unauthorized" }, { status: 401 })),
+    { ok: false, account: null })
+  assert.equal(api.actionRequest("webex", "get_my_profile", {}).url, request.url)
+  assert.equal(mcp.connectors.webex.mcp.registration, "preregistered")
+  assert.equal(mcp.connectors.webex.mcp.url, "https://mcp.webexapis.com/mcp/webex-messaging")
+})
