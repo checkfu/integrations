@@ -1,5 +1,5 @@
 import { readJson } from "./json-response.js"
-import type { FormField, JsonObject, JsonValue, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js"
+import type { CredentialSend, FormField, JsonObject, JsonValue, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js"
 import { subscriptions as subscriptionDefinitions } from "./generated/subscriptions.js"
 import { integrationUrl } from "./templates.js"
 import type { Values } from "./templates.js"
@@ -9,6 +9,7 @@ export interface SubscriptionDefinition {
   readonly settings?: readonly SettingField[]
   readonly types?: readonly { readonly type: string; readonly subscribe_as?: string }[]
   readonly subscribe: WebhookSubscription
+  readonly send?: CredentialSend
 }
 
 export interface SubscriptionInput {
@@ -35,6 +36,7 @@ export interface SubscriptionBinding {
 
 export interface SubscriptionSetup {
   readonly credential: string
+  readonly send: CredentialSend | null
   readonly secret: PreparedSubscription["secret"]
   readonly inputs: readonly FormField[]
   readonly settings: readonly SettingField[]
@@ -65,8 +67,10 @@ function definitionOf(source: SubscriptionSource): SubscriptionDefinition | null
   const { subscribe, types, type_from_key } = surfaces.events ?? {}
   if (subscribe === undefined || surfaces.api?.base_url === undefined) return null
   const eventTypes = types ?? type_from_key?.keys.map(type => ({ type }))
+  const send = surfaces.api.accepts?.find(option => option.credential === subscribe.credential)?.send
   return {
     base: surfaces.api.base_url, subscribe,
+    ...(send === undefined ? {} : { send }),
     ...(settings === undefined ? {} : { settings }),
     ...(eventTypes === undefined ? {} : { types: eventTypes }),
   }
@@ -86,9 +90,10 @@ function secretMode(subscribe: WebhookSubscription): PreparedSubscription["secre
 export function subscriptionSetup(source: SubscriptionSource): SubscriptionSetup | null {
   const definition = definitionOf(source)
   if (definition === null || definition.subscribe.request === undefined) return null
-  const { subscribe, settings, types } = definition
+  const { subscribe, settings, types, send } = definition
   return {
     credential: subscribe.credential,
+    send: send ?? null,
     secret: secretMode(subscribe),
     inputs: subscribe.inputs ?? [],
     settings: settings ?? [],
@@ -96,6 +101,18 @@ export function subscriptionSetup(source: SubscriptionSource): SubscriptionSetup
     expires: subscribe.expires_at !== undefined || subscribe.lasts_seconds !== undefined,
     canRenew: subscribe.renew !== undefined,
     canRemove: subscribe.unsubscribe !== undefined,
+  }
+}
+
+export function subscriptionEvent(source: SubscriptionSource, event: string): string | null {
+  const setup = subscriptionSetup(source)
+  if (setup === null) return null
+  let candidate = event
+  for (;;) {
+    if (setup.events.includes(candidate)) return candidate
+    const separator = candidate.lastIndexOf(".")
+    if (separator === -1) return null
+    candidate = candidate.slice(0, separator)
   }
 }
 

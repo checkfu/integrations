@@ -35,6 +35,10 @@ export const subscriptions = {
       "renew": {
         "request": "POST /v0/bases/{baseId}/webhooks/{subscription_id}/refresh"
       }
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "Bearer {token}"
     }
   },
   "github": {
@@ -296,6 +300,10 @@ export const subscriptions = {
       },
       "id": "{id}",
       "unsubscribe": "DELETE /repos/{owner}/{repo}/hooks/{subscription_id}"
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "Bearer {token}"
     }
   },
   "mautic": {
@@ -343,6 +351,10 @@ export const subscriptions = {
       },
       "id": "{hook.id}",
       "unsubscribe": "DELETE /api/hooks/{subscription_id}/delete"
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "Bearer {token}"
     }
   },
   "resend": {
@@ -472,6 +484,10 @@ export const subscriptions = {
       },
       "id": "{id}",
       "unsubscribe": "DELETE /webhooks/{subscription_id}"
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "Bearer {key}"
     }
   },
   "square": {
@@ -898,6 +914,10 @@ export const subscriptions = {
       },
       "id": "{subscription.id}",
       "unsubscribe": "DELETE /v2/webhooks/subscriptions/{subscription_id}"
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "Bearer {token}"
     }
   },
   "telegram": {
@@ -1008,6 +1028,9 @@ export const subscriptions = {
         "result": true
       },
       "unsubscribe": "POST /deleteWebhook"
+    },
+    "send": {
+      "path": "/bot{token}"
     }
   },
   "typeform": {
@@ -1052,6 +1075,10 @@ export const subscriptions = {
         "verify_ssl": true
       },
       "unsubscribe": "DELETE /forms/{form_id}/webhooks/{subscription_id}"
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "Bearer {token}"
     }
   }
 } as const satisfies Readonly<Record<string, SubscriptionDefinition>>

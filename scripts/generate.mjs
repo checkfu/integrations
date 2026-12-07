@@ -255,7 +255,8 @@ if (stale) {
       const { response_example, ...subscribe } = events.subscribe
       const types = events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })) ??
         events.type_from_key?.keys.map(type => ({ type }))
-      return { base: api.base_url, settings: reference.settings, types, subscribe }
+      const send = api.accepts?.find(option => option.credential === subscribe.credential)?.send
+      return { base: api.base_url, settings: reference.settings, types, subscribe, send }
     }),
     render(services, "services", "api", "ApiDefinition", ({ reference }) =>
       reference.surfaces.api === undefined ? null : {
