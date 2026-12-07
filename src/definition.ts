@@ -301,12 +301,25 @@ export interface PollDefinition {
     readonly token_field: string
     readonly token_from_item_id?: true
     readonly end_field?: string
+  } | {
+    readonly kind: "window_offset"
+    readonly parameter: string
+    readonly end_parameter: string
+    readonly page_parameter: string
+    readonly precision_ms: number
+    readonly max_seconds: number
+    readonly max_records: number
+    readonly offset_field: string
+    readonly limit_field: string
+    readonly more_field: string
+    readonly ordinal_field: string
   }
   readonly examples: readonly {
     readonly source: string
     readonly inputs: Readonly<Record<string, string>>
     readonly settings?: Readonly<Record<string, string>>
     readonly host: string
+    readonly max_page_size?: number
     readonly body: JsonValue
     readonly start: string
   }[]

@@ -15,15 +15,16 @@ test("vendor examples bootstrap without replaying existing items", async () => {
   for (const [service, poll] of polls) {
     for (const example of poll.examples) {
       const nowMs = Date.parse(example.start)
-      const request = pollRequest(service, poll.id, { inputs: example.inputs, settings: example.settings, cursor: null, nowMs })
+      const options = { inputs: example.inputs, settings: example.settings, cursor: null, nowMs, maxPageSize: example.max_page_size }
+      const request = pollRequest(service, poll.id, options)
       assert.equal(request.method, "GET", service)
       assert.equal(request.redirect, "manual", service)
       assert.equal(request.headers.has("authorization"), false, service)
       assert.equal(new URL(request.url).hostname, example.host, service)
-      const start = await readPoll(service, poll.id, Response.json(example.body), { cursor: null, nowMs })
+      const start = await readPoll(service, poll.id, Response.json(example.body), options)
       assert.deepEqual(start.items, [], service)
       assert.ok(start.cursor, service)
-      const replay = await readPoll(service, poll.id, Response.json(example.body), { cursor: start.cursor, nowMs })
+      const replay = await readPoll(service, poll.id, Response.json(example.body), { ...options, cursor: start.cursor })
       assert.deepEqual(replay.items, [], service)
       assert.equal(replay.cursor, start.cursor, service)
     }

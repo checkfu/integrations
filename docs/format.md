@@ -156,15 +156,26 @@ are available as typed JavaScript objects through the per-definition exports.
   capture `nowMs` once per page and pass that explicit value to both the
   request planner and response reader. Carry the returned cursor through
   every read to keep the activation for filtering historical
-  items and uses a vendor token of up to 2,048 visible ASCII characters
+  items. The request uses a vendor token of up to 2,048 visible ASCII characters
   for the next request. A terminal page with no deliverable items can keep
   the preceding token or initial start. Pages with deliverable items require
   a different token. If the first response already
   contains post-activation items, the next read retries the same start so
   those items can be delivered after bootstrap. The request uses its configured
-  path throughout pagination. An example includes the vendor
-  `source`, inputs, optional settings, expected `host`, `body`, and
-  bootstrap time `start`.
+  path throughout pagination. A `window_offset` cursor declares
+  the UTC start and end query names as `parameter` and `end_parameter`,
+  the offset query name as `page_parameter`, and a fixed
+  `page_size_parameter`. Declare the numeric offset and limit receipt fields
+  as `offset_field` and `limit_field`, the boolean continuation marker as
+  `more_field`, and the sortable positive integer tie breaker as `ordinal_field`.
+  Each window lasts at most `max_seconds`, with a `max_records` cap on
+  the sum of offset and page size. Supply the same explicit `nowMs` to
+  plan and read the first request of a window. Its bounds and page size
+  stay fixed until completion. The request overlaps its lower bound by
+  `precision_ms` and the next window owns records at the preceding upper
+  bound. An example includes the vendor `source`, inputs, optional settings,
+  an optional request limit as `max_page_size`, the expected `host`, `body`,
+  and bootstrap time `start`.
 - The `channel` surface describes how to interpret `messages` and build a
   `reply`. The `base` and `route` describe message destination and account.
 - A message maps its `event`, `kind`, `space`, `sender`, `id`, `text`,

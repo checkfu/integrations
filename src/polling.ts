@@ -53,11 +53,27 @@ type Cursor = {
 }
 
 type OpaquePosition = Extract<PollDefinition["cursor"], { kind: "opaque" }>
+type OffsetPosition = Extract<PollDefinition["cursor"], { kind: "window_offset" }>
 
 type OpaqueCursor = {
   readonly activation: number
   readonly token: string | null
   readonly start?: number
+}
+
+type OffsetItem = { readonly time: number; readonly ordinal: number }
+
+type OffsetScan = {
+  readonly end: number
+  readonly offset: number
+  readonly size: number
+  readonly last: OffsetItem
+}
+
+type OffsetCursor = {
+  readonly activation: number
+  readonly start: number
+  readonly scan?: OffsetScan
 }
 
 const OPAQUE_TOKEN_LIMIT = 2048
@@ -199,15 +215,87 @@ function pageSize(poll: PollDefinition, limit: number | undefined) {
   const defaultSize = parameter === undefined ? undefined : poll.query?.[parameter]
   const position = poll.cursor
   const pageParameter = position.kind === "opaque" ? position.initial_parameter : position.page_parameter
-  const endParameter = position.kind === "opaque" ? position.initial_range?.end_parameter : undefined
+  const endParameter = position.kind === "opaque" ? position.initial_range?.end_parameter
+    : position.kind === "window_offset" ? position.end_parameter : undefined
   if (parameter === undefined || typeof defaultSize !== "number" || !Number.isSafeInteger(defaultSize) ||
     defaultSize < 1 || defaultSize > 100 || parameter === position.parameter || parameter === pageParameter || parameter === endParameter ||
     !Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new Error("Invalid catalog poll page size.")
   return { parameter, value: Math.min(defaultSize, limit) }
 }
 
+function positiveInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0
+}
+
+function offsetCursor(position: OffsetPosition, cursor: string | null, nowMs: number | undefined): OffsetCursor {
+  const precision = position.precision_ms
+  if (cursor === null) {
+    if (!validTime(nowMs)) throw new Error("A bounded poll window requires a valid explicit poll time.")
+    return { activation: nowMs, start: Math.floor(nowMs / precision) * precision }
+  }
+  let value: unknown
+  try {
+    if (cursor.length > 1024) throw new Error()
+    value = JSON.parse(cursor)
+  } catch {
+    throw new Error("Invalid catalog poll cursor.")
+  }
+  if (!isRecord(value) || !validTime(value.activation) || !validTime(value.start) ||
+    value.start % precision !== 0 || value.start < Math.floor(value.activation / precision) * precision) {
+    throw new Error("Invalid catalog poll cursor.")
+  }
+  const { activation, start, scan } = value
+  if (scan === undefined) return { activation, start }
+  if (!isRecord(scan) || !validTime(scan.end) || scan.end <= start || scan.end % precision !== 0 ||
+    scan.end - start > position.max_seconds * 1000 || !positiveInteger(scan.offset) || !positiveInteger(scan.size) ||
+    scan.size > 100 || scan.offset % scan.size !== 0 || scan.offset + scan.size > position.max_records ||
+    !isRecord(scan.last) || !validTime(scan.last.time) || !positiveInteger(scan.last.ordinal) ||
+    scan.last.time < Math.max(0, start - precision) || scan.last.time > scan.end) {
+    throw new Error("Invalid catalog poll cursor.")
+  }
+  return {
+    activation, start,
+    scan: { end: scan.end, offset: scan.offset, size: scan.size, last: { time: scan.last.time, ordinal: scan.last.ordinal } },
+  }
+}
+
+function offsetPlan(poll: PollDefinition, position: OffsetPosition, options: PollOptions) {
+  const cursor = offsetCursor(position, options.cursor, options.nowMs)
+  const size = pageSize(poll, options.maxPageSize ?? 100)
+  if (size === undefined || (cursor.scan?.size ?? 0) > size.value) {
+    throw new Error("Invalid catalog poll page size.")
+  }
+  const { nowMs } = options
+  if (cursor.scan === undefined && !validTime(nowMs)) {
+    throw new Error("A bounded poll window requires a valid explicit poll time.")
+  }
+  const precision = position.precision_ms
+  const until = cursor.scan?.end ?? Math.min(
+    Math.floor((nowMs ?? 0) / precision) * precision, cursor.start + position.max_seconds * 1000,
+  )
+  const idle = options.cursor === null || until <= cursor.start
+  return {
+    cursor, idle,
+    since: Math.max(0, cursor.start - precision),
+    until: idle ? Math.max(precision, cursor.start) : until,
+    offset: cursor.scan?.offset ?? 0,
+    size: { parameter: size.parameter, value: cursor.scan?.size ?? Math.min(size.value, position.max_records) },
+  }
+}
+
 function positionQuery(poll: PollDefinition, options: PollOptions): Readonly<Record<string, string | number>> {
   const position = poll.cursor
+  if (position.kind === "window_offset") {
+    const reserved = [position.parameter, position.end_parameter, position.page_parameter]
+    if (new Set(reserved).size !== reserved.length || reserved.some(name => Object.hasOwn(poll.query ?? {}, name))) {
+      throw new Error("Invalid catalog poll cursor query.")
+    }
+    const { since, until, offset, size } = offsetPlan(poll, position, options)
+    return {
+      [position.parameter]: new Date(since).toISOString(), [position.end_parameter]: new Date(until).toISOString(),
+      [position.page_parameter]: offset, [size.parameter]: size.value,
+    }
+  }
   const nowMs = options.nowMs ?? Date.now()
   if (position.kind === "opaque") {
     const { initial_parameter: initial, parameter, initial_delay_seconds: delay = 0, initial_range: range } = position
@@ -306,6 +394,40 @@ function readOpaquePage(poll: PollDefinition, position: OpaquePosition, payload:
   }
 }
 
+function readOffsetPage(poll: PollDefinition, position: OffsetPosition, payload: unknown, page: readonly unknown[],
+  options: PollOptions): PollPage {
+  const { cursor, idle, since, until, offset, size } = offsetPlan(poll, position, options)
+  const more = field(payload, position.more_field)
+  if (typeof more !== "boolean" || field(payload, position.offset_field) !== offset ||
+    field(payload, position.limit_field) !== size.value || page.length > size.value ||
+    (more && page.length !== size.value)) {
+    throw new Error("Invalid catalog poll page receipt.")
+  }
+  const items: PollItem[] = []
+  let last = cursor.scan?.last
+  for (const value of page) {
+    const { time, item } = itemOf(value, poll)
+    const ordinal = field(value, position.ordinal_field)
+    if (!positiveInteger(ordinal) || (last !== undefined &&
+      (time < last.time || (time === last.time && ordinal <= last.ordinal)))) {
+      throw new Error("Catalog poll items arrived out of order.")
+    }
+    if (time < since || time > until) throw new Error("Catalog poll item is outside the requested window.")
+    last = { time, ordinal }
+    // Keep boundary items for the next window, regardless of vendor inclusivity.
+    if (!idle && time > cursor.activation && time >= cursor.start && time < until) items.push(item)
+  }
+  const { activation, start } = cursor
+  if (idle) return { items, cursor: JSON.stringify({ activation, start }) }
+  if (!more) return { items, cursor: JSON.stringify({ activation, start: until }) }
+  const nextOffset = offset + size.value
+  if (last === undefined || nextOffset + size.value > position.max_records) {
+    throw new Error("Catalog poll window exceeds the vendor pagination cap.")
+  }
+  const scan = { end: until, offset: nextOffset, size: size.value, last }
+  return { items, cursor: JSON.stringify({ activation, start, scan }) }
+}
+
 export function readPollPage(source: PollSource, id: string, payload: unknown, headers: Headers, options: PollOptions): PollPage {
   const poll = definition(source, id)
   const page = field(payload, poll.items)
@@ -313,6 +435,7 @@ export function readPollPage(source: PollSource, id: string, payload: unknown, h
     throw new Error("Invalid catalog poll page.")
   }
   if (poll.cursor.kind === "opaque") return readOpaquePage(poll, poll.cursor, payload, page, options)
+  if (poll.cursor.kind === "window_offset") return readOffsetPage(poll, poll.cursor, payload, page, options)
 
   const current = decode(options.cursor, options.nowMs ?? Date.now(), poll.cursor.precision_ms)
   const items: PollItem[] = []

@@ -431,6 +431,31 @@ export function validateReference(
             (isMapping(query) && reserved.some(name => typeof name === "string" && Object.hasOwn(query, name)))) {
             throw new Error(`${path}.query: expected distinct opaque cursor parameters outside the fixed query`)
           }
+        } else if (cursor.kind === "window_offset") {
+          for (const field of ["parameter", "end_parameter", "page_parameter"]) {
+            const value = cursor[field]
+            if (typeof value !== "string" || !/^[A-Za-z][A-Za-z0-9_-]*$/u.test(value)) {
+              throw new Error(`${path}.cursor.${field}: expected a query parameter name`)
+            }
+          }
+          for (const field of ["offset_field", "limit_field", "more_field", "ordinal_field"]) {
+            requireText(cursor[field], `${path}.cursor.${field}`)
+          }
+          const { precision_ms: precision, max_seconds: seconds, max_records: records } = cursor
+          if (typeof precision !== "number" || !Number.isSafeInteger(precision) || precision < 1 ||
+            typeof seconds !== "number" || !Number.isSafeInteger(seconds * 1000) || seconds < 1 ||
+            (seconds * 1000) % precision !== 0 || typeof records !== "number" || !Number.isSafeInteger(records) ||
+            records < 1) {
+            throw new Error(`${path}.cursor: expected a bounded offset window with aligned precision`)
+          }
+          requireText(cursor.end_parameter, `${path}.cursor.end_parameter`)
+          endParameter = cursor.end_parameter
+          const reserved = [cursor.parameter, endParameter, pageParameter]
+          const query = poll.query
+          if (new Set(reserved).size !== reserved.length ||
+            (isMapping(query) && reserved.some(name => typeof name === "string" && Object.hasOwn(query, name)))) {
+            throw new Error(`${path}.query: expected distinct window cursor parameters outside the fixed query`)
+          }
         } else {
           requireText(cursor.page_parameter, `${path}.cursor.page_parameter`)
           if (cursor.kind !== undefined || typeof cursor.precision_ms !== "number" ||
@@ -439,6 +464,9 @@ export function validateReference(
           }
         }
         const parameter = poll.page_size_parameter
+        if (cursor.kind === "window_offset" && parameter === undefined) {
+          throw new Error(`${path}.page_size_parameter: expected a bounded page size query field`)
+        }
         if (parameter !== undefined) {
           const size = typeof parameter === "string" && isMapping(poll.query) ? poll.query[parameter] : undefined
           if (typeof size !== "number" || !Number.isSafeInteger(size) || size < 1 || size > 100 ||
