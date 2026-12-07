@@ -48,7 +48,7 @@ const rows = [
   ["Credential checks", withFields("api", "check"), withFields("api", "check"), "Request and response fixtures"],
   ["API actions", explicitlyListedActions, explicitlyListedActions, "Request builders"],
   ["Linked OpenAPI documents", serviceSurfaces.filter(({ api }) => api?.type === "openapi").length, serviceSurfaces.filter(({ api }) => api?.type === "openapi" && api.description !== undefined).length, "Import metadata"],
-  ["Channels", listed("channel"), supported("channel"), "Interaction SDK check"],
+  ["Channels", listed("channel"), supported("channel"), "Vendor SDK and message examples"],
   ["Custom definition types", "—", 0, ""],
 ]
 

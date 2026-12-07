@@ -260,8 +260,12 @@ if (stale) {
         })),
       },
     ),
-    render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces }) =>
-      surfaces?.channel === undefined ? null : { name, channel: surfaces.channel },
+    render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces, reference }) =>
+      surfaces?.channel === undefined ? null : {
+        name,
+        channel: surfaces.channel,
+        ...(surfaces.channel.protocol === "catalog" ? { surface: reference.surfaces.channel } : {}),
+      },
     ),
     render(services, "services", "webhooks", "WebhookDefinition", (definition, id) => webhookPlan(id, definition)),
     renderCatalog(providers, services, apiActionDocument),

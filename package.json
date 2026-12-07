@@ -29,6 +29,10 @@
       "types": "./dist/catalog.d.ts",
       "default": "./dist/catalog.js"
     },
+    "./channel-messages": {
+      "types": "./dist/channel-messages.d.ts",
+      "default": "./dist/channel-messages.js"
+    },
     "./channels": {
       "types": "./dist/channels.d.ts",
       "default": "./dist/channels.js"

@@ -6,6 +6,10 @@ export default {
   "id": "telegram",
   "name": "Telegram",
   "surfaces": {
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 4096
+    },
     "webhook": {
       "setup": "generate"
     }

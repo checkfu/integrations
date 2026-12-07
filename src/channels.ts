@@ -1,15 +1,19 @@
 import { channels } from "./generated/channels.js"
 import { decodeHex, isFreshTimestamp, signedBytes } from "./signatures.js"
+import type { ChannelSurface } from "./definition.js"
 
 export { channels }
 
+type ChannelAdapter = { readonly protocol: "catalog"; readonly maxReplyCharacters: number } | {
+  readonly protocol: "discord-interactions"
+  readonly apiBaseUrl: string
+  readonly toleranceSeconds: number
+}
+
 export interface ChannelDefinition {
   readonly name: string
-  readonly channel: {
-    readonly protocol: "discord-interactions"
-    readonly apiBaseUrl: string
-    readonly toleranceSeconds: number
-  }
+  readonly channel: ChannelAdapter
+  readonly surface?: ChannelSurface
 }
 
 export const isDiscordId = (value: unknown): value is string =>

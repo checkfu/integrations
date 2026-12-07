@@ -111,6 +111,11 @@ are available as typed JavaScript objects through the per-definition exports.
   are routing conditions and acknowledgements.
 - A reply describes the `credential`, `request`, and `body`. It can record
   matching response `expect` fields and templates for `id` and `error`.
+- The `catalog` channel adapter exposes authenticated text-message parsing in
+  `/channel-messages`. It reads message fields from the body and reports the
+  delivery proof separately. With shared-token proof, message fields remain
+  unsigned claims. A host authorizes the configured conversation and sends
+  the prepared reply using the named credential.
 
 ## Providers and runtime records
 
