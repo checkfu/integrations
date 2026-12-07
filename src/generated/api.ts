@@ -2356,6 +2356,29 @@ export const api = {
       "api_key": "Grist API key"
     }
   },
+  "hacker-news": {
+    "api": {
+      "type": "actions",
+      "url": "https://github.com/HackerNews/API",
+      "base_url": "https://hacker-news.firebaseio.com/v0",
+      "actions": [
+        {
+          "name": "get_item",
+          "request": "GET /item/{item_id}.json",
+          "summary": "Read one public Hacker News item by its numeric ID.",
+          "input": {
+            "item_id": {
+              "type": "integer",
+              "in": "path",
+              "required": true,
+              "description": "The Hacker News item ID. Use the number from the item URL."
+            }
+          }
+        }
+      ]
+    },
+    "credentialLabels": {}
+  },
   "harvest": {
     "api": {
       "type": "actions",
@@ -3190,6 +3213,44 @@ export const api = {
       "api_key": "Mailchimp API key"
     }
   },
+  "mailerlite": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://connect.mailerlite.com",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "headers": {
+        "Accept": "application/json"
+      },
+      "check": {
+        "request": "GET /api/groups?limit=1&page=1",
+        "expect": {
+          "meta.current_page": 1
+        },
+        "response_fields": [
+          "data",
+          "meta.per_page"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_groups",
+          "request": "GET /api/groups?limit=5&page=1",
+          "summary": "List up to five subscriber groups in the MailerLite account."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "MailerLite API token"
+    }
+  },
   "mailgun": {
     "api": {
       "type": "openapi",
@@ -3519,6 +3580,54 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Mautic OAuth access token"
+    }
+  },
+  "metabase": {
+    "api": {
+      "type": "actions",
+      "url": "https://www.metabase.com/docs/latest/api",
+      "base_url": "https://{host}/api",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "X-API-Key",
+            "value": "{key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /user/current",
+        "account": "{id}"
+      },
+      "actions": [
+        {
+          "name": "get_saved_card",
+          "request": "GET /card/{card_id}",
+          "summary": "Read the definition and metadata of one saved question, model, or metric without running its query.",
+          "input": {
+            "card_id": {
+              "type": "integer",
+              "required": true,
+              "description": "Numeric ID of the saved question, model, or metric."
+            }
+          }
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "Metabase hostname",
+        "placeholder": "company.metabaseapp.com",
+        "help": "Enter the hostname from your Metabase Site URL, without the scheme, port, or path. Use your Metabase Cloud hostname, custom domain, or reachable self-hosted HTTPS hostname.",
+        "host": {
+          "owner_named": true
+        }
+      }
+    ],
+    "credentialLabels": {
+      "api_key": "Metabase API key"
     }
   },
   "microsoft-dataverse": {
@@ -5421,6 +5530,13 @@ export const api = {
       "api_key": "SendGrid API key"
     }
   },
+  "sendy": {
+    "api": {
+      "type": "actions",
+      "url": "https://sendy.co/api"
+    },
+    "credentialLabels": {}
+  },
   "sentry": {
     "api": {
       "type": "openapi",
@@ -5561,6 +5677,43 @@ export const api = {
       }
     ],
     "credentialLabels": {}
+  },
+  "seven": {
+    "api": {
+      "type": "openapi",
+      "description": "https://raw.githubusercontent.com/seven-io/api-schemes/master/json/openapi.json",
+      "base_url": "https://gateway.seven.io/api",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "X-Api-Key",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /balance",
+        "response_fields": [
+          "amount",
+          "currency"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_balance",
+          "request": "GET /balance",
+          "summary": "Read the amount and currency of the current account balance.",
+          "response_media_type": "application/json"
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "seven balance API key"
+    }
   },
   "shopify": {
     "api": {

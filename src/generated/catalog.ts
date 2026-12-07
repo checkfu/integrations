@@ -1653,6 +1653,22 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "hacker-news",
+    "name": "Hacker News",
+    "domain": "news.ycombinator.com",
+    "categories": [
+      "social"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "harvest",
     "name": "Harvest",
     "domain": "getharvest.com",
@@ -2118,6 +2134,32 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "mailerlite",
+    "name": "MailerLite",
+    "domain": "mailerlite.com",
+    "categories": [
+      "email",
+      "marketing"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": false
+      }
+    ]
+  },
+  {
     "id": "mailgun",
     "name": "Mailgun",
     "domain": "mailgun.com",
@@ -2211,6 +2253,21 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "metabase",
+    "name": "Metabase",
+    "domain": "metabase.com",
+    "categories": [
+      "analytics"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },
@@ -3125,6 +3182,22 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "sendy",
+    "name": "Sendy",
+    "domain": "sendy.co",
+    "categories": [
+      "email",
+      "marketing"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      }
+    ]
+  },
+  {
     "id": "sentry",
     "name": "Sentry",
     "domain": "sentry.io",
@@ -3166,6 +3239,27 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "seven",
+    "name": "seven",
+    "domain": "seven.io",
+    "categories": [
+      "communications"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
         "supported": true
       }
     ]
