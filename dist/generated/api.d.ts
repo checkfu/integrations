@@ -442,6 +442,7 @@ export declare const api: {
             readonly type: "openapi";
             readonly description: "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json";
             readonly base_url: "https://{site}.atlassian.net";
+            readonly document_base_url: "https://{site}.atlassian.net/wiki/api/v2";
             readonly accepts: readonly [{
                 readonly credential: "api_token";
                 readonly send: {
@@ -452,7 +453,11 @@ export declare const api: {
                 };
             }];
             readonly check: {
-                readonly request: "GET /wiki/rest/api/space";
+                readonly request: "GET /wiki/rest/api/user/current";
+                readonly expect: {
+                    readonly type: "known";
+                };
+                readonly account: "{accountId}";
             };
         };
         readonly settings: readonly [{
@@ -2828,6 +2833,9 @@ export declare const api: {
             readonly check: {
                 readonly request: "GET /v1/account";
                 readonly account: "{id}";
+                readonly expect: {
+                    readonly object: "account";
+                };
             };
         };
     };

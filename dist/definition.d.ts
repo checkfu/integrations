@@ -120,6 +120,7 @@ export interface ApiSurface {
         readonly name?: string;
     };
     readonly description?: string;
+    readonly document_base_url?: string;
     readonly headers?: Readonly<Record<string, string>>;
     readonly more_descriptions?: readonly string[];
     readonly reads?: readonly string[];

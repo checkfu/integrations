@@ -123,6 +123,22 @@ test("an HTML response does not confirm a credential even with status 200", asyn
   assert.deepEqual(await api.readCheck("github", new Response("<h1>Sign in</h1>")), { ok: false, account: null })
 })
 
+test("credential checks require a declared account identifier in the vendor response", async () => {
+  assert.deepEqual(await api.readCheck("stripe", Response.json({ object: "account" })), { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("stripe", Response.json({ object: "list", id: "acct_example" })), { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("stripe", Response.json({ object: "account", id: "acct_example" })), {
+    ok: true, account: "acct_example",
+  })
+  assert.deepEqual(await api.readCheck("confluence", Response.json({ type: "anonymous" })), { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("confluence", Response.json({ type: "known", accountId: "fixture" })), {
+    ok: true, account: "fixture",
+  })
+  assert.equal(api.checkRequest("confluence", "api_token", { site: "fixture" }).url,
+    "https://fixture.atlassian.net/wiki/rest/api/user/current")
+  assert.equal(api.openApi("confluence", { site: "fixture" }).baseUrl,
+    "https://fixture.atlassian.net/wiki/api/v2")
+})
+
 test("every listed API credential retains the documented placement", () => {
   for (const definition of services) {
     for (const accepted of definition.reference.surfaces.api?.accepts ?? []) {

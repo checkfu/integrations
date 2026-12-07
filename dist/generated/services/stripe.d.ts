@@ -48,6 +48,9 @@ declare const _default: {
                 readonly check: {
                     readonly request: "GET /v1/account";
                     readonly account: "{id}";
+                    readonly expect: {
+                        readonly object: "account";
+                    };
                 };
             };
             readonly events: {
@@ -979,12 +982,12 @@ declare const _default: {
                 readonly from: readonly ["https://stripe.com/newsroom/information", "https://stripe.com/legal/marks", "https://stripe.com"];
             };
             readonly mcp: {
-                readonly read: "2027-01-11";
+                readonly read: "2026-12-07";
                 readonly from: readonly ["https://docs.stripe.com/mcp", "https://mcp.stripe.com/.well-known/oauth-protected-resource", "https://access.stripe.com/.well-known/oauth-authorization-server/mcp", "https://docs.stripe.com/mcp.md"];
             };
             readonly api: {
-                readonly read: "2026-11-28";
-                readonly from: readonly ["https://docs.stripe.com/api", "https://docs.stripe.com/api/authentication", "https://docs.stripe.com/api.md", "https://docs.stripe.com/api/authentication.md", "https://docs.stripe.com/api-v2-overview.md", "https://raw.githubusercontent.com/stripe/openapi/master/README.md"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://docs.stripe.com/api", "https://docs.stripe.com/api/accounts/retrieve", "https://docs.stripe.com/api/authentication", "https://docs.stripe.com/api.md", "https://docs.stripe.com/api/authentication.md", "https://docs.stripe.com/api-v2-overview.md", "https://raw.githubusercontent.com/stripe/openapi/master/README.md"];
             };
             readonly credentials: {
                 readonly read: "2026-11-28";
