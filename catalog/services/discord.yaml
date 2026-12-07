@@ -18,7 +18,7 @@ reference:
       description: https://raw.githubusercontent.com/discord/discord-api-spec/main/specs/openapi.json
       base_url: https://discord.com
       headers:
-        User-Agent: DiscordBot (https://github.com/checkfu/integrations, 1)
+        User-Agent: DiscordBot ({host_url}, {host_version})
       accepts:
         - credential: bot_token
           send:

@@ -6,7 +6,7 @@ reference:
   path: catalog/checked/trello.yaml
   domain: trello.com
   categories:
-    - project management
+    - project-management
   surfaces:
     api:
       type: actions

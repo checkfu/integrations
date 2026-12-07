@@ -6,7 +6,7 @@ reference:
   path: catalog/checked/supabase.yaml
   domain: supabase.com
   categories:
-    - database
+    - databases
   surfaces:
     mcp:
       url: https://mcp.supabase.com/mcp

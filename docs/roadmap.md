@@ -568,7 +568,7 @@ Tick each off as it merges, and note the release it shipped in.
 | | **Stage 1. Foundation: correct, checked, honest, typed** | | | |
 | 1 | Write the rules down | integrations | tiny | ✓ |
 | 2 | Check every verifier against the vendor's own SDK | integrations | small | ✓ |
-| 3 | Guard the boundary with tests | integrations | small | ☐ |
+| 3 | Guard the boundary with tests | integrations | small | ✓ |
 | 4 | Remove the links nobody else can open | integrations | medium | ☐ |
 | 5 | One verify function, one answer, every event | integrations, then checkfu | medium | ☐ |
 | 6 | Sign Standard Webhooks; a test kit | integrations, then checkfu | small | ☐ |

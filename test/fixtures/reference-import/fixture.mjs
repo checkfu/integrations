@@ -10,7 +10,7 @@ const sources = { api: { read: "2026-11-30", from: ["https://docs.example.com"],
 
 export function service(id, name = id) {
   return {
-    format: 1, id, name, domain: "example.com", categories: ["example"],
+    format: 1, id, name, domain: "example.com", categories: ["communications"],
     credentials: { secret: { type: "secret", label: "Signing token", fields: [{ id: "token", label: "Token" }] } },
     surfaces: { mcp: { url: "https://example.com/mcp", accepts: [{ credential: "secret" }] } },
     sources,

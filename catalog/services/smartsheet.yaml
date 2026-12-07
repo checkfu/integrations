@@ -6,7 +6,7 @@ reference:
   path: catalog/checked/smartsheet.yaml
   domain: smartsheet.com
   categories:
-    - project management
+    - project-management
   surfaces:
     mcp:
       url: https://mcp.smartsheet.com
