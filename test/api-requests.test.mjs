@@ -4,6 +4,7 @@ import { test } from "node:test"
 import { parse } from "yaml"
 import * as api from "@checkfu/integrations/api"
 import * as mcp from "@checkfu/integrations/connectors"
+import { catalog } from "@checkfu/integrations/catalog"
 
 const files = new URL("../catalog/services/", import.meta.url)
 const services = readdirSync(files).filter(name => name.endsWith(".yaml")).map(name =>
@@ -299,4 +300,32 @@ test("NocoDB setup accepts the v3 OpenAPI base identifier format", () => {
   assert.equal(pattern.test("p_abc123def456"), true)
   assert.equal(pattern.test("piyxuny9lbd499b"), true)
   assert.equal(pattern.test("p_/other"), false)
+})
+
+test("Facebook Pages checks the selected Page feed without claiming account identity", async () => {
+  const page = { page_id: "123456789" }
+  const check = api.checkRequest("facebook-pages", "page_token", page)
+  assert.equal(check.url, "https://graph.facebook.com/v27.0/123456789/feed?fields=id&limit=1")
+  assert.equal(check.headers.has("authorization"), false)
+  assert.deepEqual(api.credentialSend("facebook-pages", "page_token"), {
+    header: "Authorization", value: "Bearer {token}",
+  })
+  assert.deepEqual(await api.readCheck("facebook-pages", Response.json({ data: [] })), { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("facebook-pages", Response.json({ id: "123456789", name: "A Page" })), {
+    ok: false, account: null,
+  })
+  const action = api.actionRequest("facebook-pages", "list_one_feed_post", {}, page)
+  assert.equal(new URL(action.url).searchParams.get("fields"), "id,created_time")
+  assert.equal(new URL(action.url).searchParams.get("limit"), "1")
+})
+
+test("Spotify provides an app credential check and leaves agent tools unavailable", async () => {
+  const entry = catalog.find(({ id }) => id === "spotify")
+  assert.ok(entry)
+  assert.equal(entry.apiTools, undefined)
+  assert.equal(api.actionDocument("spotify"), null)
+  assert.equal(api.openApi("spotify"), null)
+  const request = api.checkRequest("spotify", "app", { artist_id: "artist" })
+  assert.equal(request.url, "https://api.spotify.com/v1/artists/artist")
+  assert.deepEqual(await api.readCheck("spotify", Response.json({ type: "artist" })), { ok: true, account: null })
 })
