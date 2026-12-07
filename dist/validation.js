@@ -311,7 +311,7 @@ function validateCredentialReferences(value, credentials, path) {
         }
     }
 }
-export function validateReference(reference, folder) {
+export function validateReference(reference, folder, { requireSources = true } = {}) {
     if (reference === undefined)
         return;
     const provider = folder === "providers";
@@ -320,7 +320,7 @@ export function validateReference(reference, folder) {
         reference.domain.trim() === "" ||
         !isMapping(reference.credentials) ||
         !isMapping(reference.sources) ||
-        Object.keys(reference.sources).length === 0) {
+        (requireSources && Object.keys(reference.sources).length === 0)) {
         throw new Error("Invalid vendor domain, credentials, or sources");
     }
     for (const [name, credential] of Object.entries(reference.credentials)) {

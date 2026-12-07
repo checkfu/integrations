@@ -1,6 +1,11 @@
 import type { Definition, ProviderDefinition, ServiceDefinition } from "./definition.js"
 import { isMapping, validateReference } from "./validation.js"
 import { webhookPlan } from "./webhook-plan.js"
+import { webhookFromForm } from "./webhook-forms.js"
+import type { WebhookFormKind, WebhookFormValues } from "./webhook-forms.js"
+
+export { forms } from "./webhook-forms.js"
+export type { GuidedField, WebhookFormKind, WebhookFormValues } from "./webhook-forms.js"
 
 export type {
   ApiAction,
@@ -29,7 +34,7 @@ function assertDefinition(definition: unknown): asserts definition is Definition
   const { reference } = definition
   if (!isMapping(reference)) throw new Error("reference: expected vendor facts and sources")
   const provider = Object.hasOwn(reference, "kind")
-  validateReference(reference, provider ? "providers" : "services")
+  validateReference(reference, provider ? "providers" : "services", { requireSources: false })
   if (!provider) {
     try {
       webhookPlan(definition.id, definition as unknown as ServiceDefinition)
@@ -77,4 +82,10 @@ export function defineProvider<const T extends ProviderDefinition>(definition: T
   assertDefinition(definition)
   if (!Object.hasOwn(definition.reference, "kind")) throw new Error("Expected a provider definition.")
   return definition
+}
+
+
+/** Create a private service. The host collects and holds the credential separately. */
+export function fromForm(kind: WebhookFormKind, values: WebhookFormValues): ServiceDefinition {
+  return defineService(webhookFromForm(kind, values))
 }

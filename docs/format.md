@@ -143,3 +143,15 @@ Braced names describe values supplied by the host or read from a message.
 read a protocol message. `{events_url}` and `{redirect_url}` come from the host.
 `{host_url}` and `{host_version}` identify the host in the Discord User-Agent.
 A template that supplies an address must resolve to the vendor address checked by the host.
+
+## Guided private webhooks
+
+`forms.webhook` exposes common sender fields and a separate credential
+descriptor. `fromForm` converts Standard Webhooks, a simple HMAC signature
+header, or a shared-token header to the same definition a developer can
+write by hand. The HMAC form can include a timestamp in a separate header.
+It always signs the original body bytes. Keep the credential in host
+storage and provide it only for verification.
+
+Private definitions may leave the `sources` map empty. Catalog generation
+and the source checker still require dated provenance for official entries.
