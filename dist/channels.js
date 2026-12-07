@@ -1,6 +1,7 @@
 import { channels } from "./generated/channels.js";
 import { decodeHex } from "./signatures.js";
 import { verifyEd25519 } from "./webhook-ed25519.js";
+import { isRecord, parsePayload } from "./webhook-values.js";
 export { channels };
 export const isDiscordId = (value) => typeof value === "string" && /^[0-9]{1,20}$/u.test(value);
 const validToken = (value) => typeof value === "string" && /^[A-Za-z0-9._~-]{3,512}$/u.test(value);
@@ -11,6 +12,33 @@ export const interactionVerificationHeaders = Object.freeze([discordTimestampHea
 /** Verifies the exact request bytes. Decode JSON and authorize the source only after this passes. */
 export async function verifyDiscordInteraction(body, headers, publicKey, nowMs = Date.now()) {
     return typeof await verifyEd25519(body, headers.get(discordTimestampHeader), headers.get(discordSignatureHeader), publicKey, channels.discord.channel.toleranceSeconds, nowMs) !== "string";
+}
+/** Authenticates the delivery and projects only the fields needed to route a guild slash command. */
+export async function receiveDiscordInteraction(request, publicKey, nowMs = Date.now()) {
+    const body = new Uint8Array(request.body);
+    const headers = new Headers(request.headers);
+    if (!await verifyDiscordInteraction(body, headers, publicKey, nowMs))
+        return null;
+    const payload = parsePayload(body);
+    if (!isRecord(payload))
+        return { kind: "ignored" };
+    if (payload.type === 1)
+        return { kind: "ping" };
+    const { id, application_id: applicationId, guild_id: guildId, channel_id: channelId, token, data } = payload;
+    if (payload.type !== 2 || !isDiscordId(id) || !isDiscordId(applicationId) || !isDiscordId(guildId) ||
+        !isDiscordId(channelId) || typeof token !== "string" || !validToken(token) ||
+        !isRecord(data) || data.type !== 1 || typeof data.name !== "string" || data.name === "") {
+        return { kind: "ignored" };
+    }
+    const sentAt = Number(headers.get(discordTimestampHeader)) * 1000;
+    return { kind: "command", id, applicationId, guildId, channelId, name: data.name, token, sentAt };
+}
+export const discordInteractionResponses = Object.freeze({
+    pong: Object.freeze({ type: 1 }),
+    deferredPrivate: Object.freeze({ type: 5, data: Object.freeze({ flags: 64 }) }),
+});
+export function discordPrivateResponse(content) {
+    return { type: 4, data: { content, flags: 64, allowed_mentions: { parse: [] } } };
 }
 export function discordReplyRequest(applicationId, token, reply) {
     if (!isDiscordId(applicationId) || !validToken(token))
