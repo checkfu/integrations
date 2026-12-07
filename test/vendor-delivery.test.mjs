@@ -1,0 +1,112 @@
+import assert from "node:assert/strict"
+import { once } from "node:events"
+import { test } from "node:test"
+import { createServer, serve } from "@emulators/core"
+import { githubPlugin, seedFromConfig as seedGitHub } from "@emulators/github"
+import { linearPlugin, seedFromConfig as seedLinear } from "@emulators/linear"
+import { verifyNativeWebhook } from "@checkfu/integrations/webhooks"
+
+const secret = "example-emulator-webhook-secret"
+
+async function withReceiver(accept, run) {
+  const { promise: delivery, resolve } = Promise.withResolvers()
+  const server = serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    fetch: async request => {
+      const body = new Uint8Array(await request.arrayBuffer())
+      if (accept(request.headers)) resolve({ body, headers: request.headers })
+      return new Response(null, { status: 204 })
+    },
+  })
+  let timer
+  try {
+    if (!server.listening) await once(server, "listening")
+    const address = server.address()
+    assert.ok(address !== null && typeof address !== "string")
+    const receive = () => Promise.race([delivery, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error("The emulator did not deliver the webhook.")), 3000)
+    })])
+    await run(`http://127.0.0.1:${address.port}`, receive)
+  } finally {
+    clearTimeout(timer)
+    await new Promise(resolve => {
+      server.close(resolve)
+      server.closeAllConnections()
+    })
+  }
+}
+
+test("a GitHub emulator issue delivery verifies with the expected repository and event", async () => {
+  await withReceiver(headers => headers.get("x-github-event") === "issues", async (url, receive) => {
+    const login = "fixture"
+    const name = "webhook-example"
+    const token = "example-github-emulator-token"
+    const emulator = createServer(githubPlugin, {
+      tokens: { [token]: { login, id: 1, scopes: ["repo", "admin:repo_hook"] } },
+    })
+    seedGitHub(emulator.store, emulator.baseUrl, {
+      users: [{ login }],
+      repos: [{ owner: login, name, private: true, auto_init: true }],
+    })
+    const request = async (path, status, body) => {
+      const result = await emulator.app.fetch(new Request(`${emulator.baseUrl}/repos/${login}/${name}${path}`, {
+        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+        ...(body === undefined ? {} : { method: "POST", body: JSON.stringify(body) }),
+      }))
+      assert.equal(result.status, status)
+      return result.json()
+    }
+    const repo = await request("", 200)
+    const hook = await request("/hooks", 201, {
+      name: "web",
+      events: ["issues"],
+      config: { url, secret, content_type: "json" },
+    })
+    assert.ok(hook.id)
+    await request("/issues", 201, { title: "Example issue" })
+    const { body, headers } = await receive()
+    const result = await verifyNativeWebhook("github", body, headers, secret)
+    assert.equal(result.type, "event")
+    assert.equal(result.account, String(repo.id))
+    assert.equal(result.event, "issues.opened")
+  })
+})
+
+test("a Linear emulator issue delivery verifies with the expected organization and event", async () => {
+  await withReceiver(() => true, async (url, receive) => {
+    const emulator = createServer(linearPlugin)
+    const token = "example-linear-emulator-token"
+    const email = "fixture@example.test"
+    seedLinear(emulator.store, emulator.baseUrl, {
+      organization: { name: "Webhook fixture" },
+      users: [{ email, name: "Issue owner" }],
+      teams: [{ key: "WEB", name: "Webhooks" }],
+      strict_scopes: true,
+      tokens: [{ token, user: email, scopes: ["read", "issues:create"] }],
+      webhooks: [{ url, secret, team: "WEB", resource_types: ["Issue"] }],
+    })
+    const query = async (query, variables) => {
+      const response = await emulator.app.fetch(new Request(emulator.baseUrl + "/graphql", {
+        method: "POST",
+        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+        body: JSON.stringify({ query, variables }),
+      }))
+      assert.equal(response.status, 200)
+      const result = await response.json()
+      assert.equal(result.errors, undefined)
+      return result.data
+    }
+    const { teams, organization } = await query("{ organization { id } teams { nodes { id } } }")
+    const { issueCreate } = await query(
+      'mutation($team: String!) { issueCreate(input:{teamId:$team,title:"Example issue"}) { success } }',
+      { team: teams.nodes[0].id },
+    )
+    assert.equal(issueCreate.success, true)
+    const { body, headers } = await receive()
+    const result = await verifyNativeWebhook("linear", body, headers, secret)
+    assert.equal(result.type, "event")
+    assert.equal(result.account, organization.id)
+    assert.equal(result.event, "Issue.create")
+  })
+})

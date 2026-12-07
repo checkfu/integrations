@@ -14,3 +14,10 @@ This supersedes the roadmap's minor-release and fixed launch-version proposals.
 The roadmap and the owner's CSV arrived together. Keep the 500 ranked targets
 and 175 reserve entries in `catalog/targets.csv` from the first pull request.
 This gives the catalog work a versioned input before the seeding gates land.
+
+## 2026-12-07 · Polar webhook secrets
+
+[Polar's prefix change](https://github.com/polarsource/polar/pull/12712) moved new
+secrets from `polar_whs_` to `whsec_` and preserved existing secrets. The SDK test
+confirms the former prefix uses literal key bytes. Keep the vendor evidence
+change test-only and fix the legacy prefix in a focused follow-up.

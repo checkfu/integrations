@@ -22,12 +22,30 @@
     "dist"
   ],
   "exports": {
-    "./catalog": { "types": "./dist/catalog.d.ts", "default": "./dist/catalog.js" },
-    "./channels": { "types": "./dist/channels.d.ts", "default": "./dist/channels.js" },
-    "./connectors": { "types": "./dist/connectors.d.ts", "default": "./dist/connectors.js" },
-    "./providers": { "types": "./dist/providers.d.ts", "default": "./dist/providers.js" },
-    "./triggers": { "types": "./dist/triggers.d.ts", "default": "./dist/triggers.js" },
-    "./webhooks": { "types": "./dist/webhooks.d.ts", "default": "./dist/webhooks.js" }
+    "./catalog": {
+      "types": "./dist/catalog.d.ts",
+      "default": "./dist/catalog.js"
+    },
+    "./channels": {
+      "types": "./dist/channels.d.ts",
+      "default": "./dist/channels.js"
+    },
+    "./connectors": {
+      "types": "./dist/connectors.d.ts",
+      "default": "./dist/connectors.js"
+    },
+    "./providers": {
+      "types": "./dist/providers.d.ts",
+      "default": "./dist/providers.js"
+    },
+    "./triggers": {
+      "types": "./dist/triggers.d.ts",
+      "default": "./dist/triggers.js"
+    },
+    "./webhooks": {
+      "types": "./dist/webhooks.d.ts",
+      "default": "./dist/webhooks.js"
+    }
   },
   "scripts": {
     "build": "bun scripts/build.mjs",
@@ -43,6 +61,17 @@
     "verify:installed": "node scripts/verify-installed.mjs"
   },
   "devDependencies": {
+    "@emulators/core": "0.15.0",
+    "@emulators/github": "0.15.0",
+    "@emulators/linear": "0.15.0",
+    "@linear/sdk": "104.1.0",
+    "@octokit/webhooks-methods": "6.0.0",
+    "@paddle/paddle-node-sdk": "3.13.0",
+    "@polar-sh/sdk": "1.5.0",
+    "discord-interactions": "4.4.0",
+    "standardwebhooks": "1.4.2",
+    "stripe": "23.2.0",
+    "svix": "2.11.2",
     "typescript": "7.0.2",
     "yaml": "2.9.1"
   }
