@@ -14,7 +14,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Model providers | 12 | 12 |  |
 | Curated MCP servers | 95 | 95 |  |
 | Indexed MCP servers | 1496 | 1476 | Credential-free probes |
-| Vendor webhook sources | 89 | 17 | Vendor SDK and published example checks |
+| Vendor webhook sources | 90 | 18 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 36 | 7 | Request and response fixtures |
 | Polling triggers | 10 | 10 | Vendor response fixtures |
@@ -26,7 +26,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Custom definition types | — | 0 |  |
 
 SDK checks cover clerk, github, linear, paddle, polar, resend, shopify, stripe.
-Published vendor examples cover bitbucket, checkr, hugging-face, razorpay, slack, square, telegram, toggl-track, typeform.
+Published vendor examples cover bitbucket, checkr, customer-io, hugging-face, razorpay, slack, square, telegram, toggl-track, typeform.
 Sources awaiting vendor evidence include notion.
 <!-- catalog-coverage:end -->
 

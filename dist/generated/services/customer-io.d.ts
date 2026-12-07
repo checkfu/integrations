@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "customer-io";
     readonly name: "Customer.io";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "customer.io";
         readonly categories: readonly ["email", "marketing"];
@@ -15,6 +20,17 @@ declare const _default: {
                     readonly label: "Private API key";
                     readonly secret: true;
                     readonly help: "Create a Private API key under API Credentials for the intended workspace. Leave integration source empty for direct App API access.";
+                }];
+            };
+            readonly signing_key: {
+                readonly type: "secret";
+                readonly label: "Reporting webhook signing key";
+                readonly permissions: "Authenticates reporting webhooks sent from the configured Customer.io receiver.";
+                readonly fields: readonly [{
+                    readonly id: "secret";
+                    readonly label: "Signing key";
+                    readonly secret: true;
+                    readonly help: "Copy the signing key from your reporting webhook settings.";
                 }];
             };
             readonly mcp_oauth: {
@@ -73,6 +89,44 @@ declare const _default: {
                     readonly summary: "Read details for the configured automation.";
                 }];
             };
+            readonly events: {
+                readonly accepts: readonly [{
+                    readonly credential: "signing_key";
+                }];
+                readonly by_hand: true;
+                readonly setup: readonly ["Open Reporting Webhooks in the Integrations settings.", "Enter the reporting webhook URL: {events_url}", "Select the reporting events your receiver should process and copy the signing key."];
+                readonly verify: {
+                    readonly type: "hmac_sha256";
+                    readonly encoding: "hex";
+                    readonly header: "X-CIO-Signature";
+                    readonly header_format: "{signature}";
+                    readonly signed_content: "v0:{timestamp}:{body}";
+                    readonly timestamp: {
+                        readonly value: "{header.X-CIO-Timestamp}";
+                        readonly unit: "s";
+                        readonly tolerance_seconds: "host";
+                    };
+                };
+                readonly event_type: "{body.object_type}.{body.metric}";
+                readonly event_id: "{body.event_id}";
+                readonly examples: readonly [{
+                    readonly name: "Node SDK reporting HMAC fixture";
+                    readonly source: "https://raw.githubusercontent.com/customerio/customerio-node/main/test/webhooks.ts";
+                    readonly at: "2021-02-25T15:03:04.000Z";
+                    readonly secret: "signing-secret";
+                    readonly headers: {
+                        readonly "X-CIO-Timestamp": "1614265384";
+                        readonly "X-CIO-Signature": "6f55cf23f9b73a2ff07733fe04421f64ce9ec5e409696edda6b2a80311944230";
+                    };
+                    readonly body: "{\"event_id\":\"abc\",\"object_type\":\"email\",\"metric\":\"delivered\"}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "email.delivered";
+                        readonly id: "abc";
+                        readonly account: null;
+                    };
+                }];
+            };
             readonly mcp: {
                 readonly url: "https://{region.mcp}/mcp";
                 readonly registration: "dynamic";
@@ -119,8 +173,8 @@ declare const _default: {
             readonly detail: "The public US and EU challenges both advertised exact resources, matching issuers, dynamic registration and S256. Account consent and authenticated tool access remain unverified.";
         }, {
             readonly surface: "events";
-            readonly needs: "events.customerio_timestamp_policy";
-            readonly detail: "Customer.io publishes a reporting webhook signature fixture in its SDK. Its SDK signs the timestamp and body without defining a fixed delivery-age limit. Receiver freshness policy and live delivery remain unqualified.";
+            readonly needs: "events.customerio_live_delivery";
+            readonly detail: "The SDK signs the timestamp and body. The receiver supplies the freshness limit. Live delivery and API-managed subscription setup remain unqualified.";
         }];
     };
 };

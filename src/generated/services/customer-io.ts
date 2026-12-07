@@ -5,6 +5,11 @@ export default {
   "format": 1,
   "id": "customer-io",
   "name": "Customer.io",
+  "surfaces": {
+    "webhook": {
+      "setup": "import"
+    }
+  },
   "reference": {
     "domain": "customer.io",
     "categories": [
@@ -22,6 +27,19 @@ export default {
             "label": "Private API key",
             "secret": true,
             "help": "Create a Private API key under API Credentials for the intended workspace. Leave integration source empty for direct App API access."
+          }
+        ]
+      },
+      "signing_key": {
+        "type": "secret",
+        "label": "Reporting webhook signing key",
+        "permissions": "Authenticates reporting webhooks sent from the configured Customer.io receiver.",
+        "fields": [
+          {
+            "id": "secret",
+            "label": "Signing key",
+            "secret": true,
+            "help": "Copy the signing key from your reporting webhook settings."
           }
         ]
       },
@@ -90,6 +108,52 @@ export default {
             "name": "get_automation",
             "request": "GET /v1/campaigns/{campaign_id}",
             "summary": "Read details for the configured automation."
+          }
+        ]
+      },
+      "events": {
+        "accepts": [
+          {
+            "credential": "signing_key"
+          }
+        ],
+        "by_hand": true,
+        "setup": [
+          "Open Reporting Webhooks in the Integrations settings.",
+          "Enter the reporting webhook URL: {events_url}",
+          "Select the reporting events your receiver should process and copy the signing key."
+        ],
+        "verify": {
+          "type": "hmac_sha256",
+          "encoding": "hex",
+          "header": "X-CIO-Signature",
+          "header_format": "{signature}",
+          "signed_content": "v0:{timestamp}:{body}",
+          "timestamp": {
+            "value": "{header.X-CIO-Timestamp}",
+            "unit": "s",
+            "tolerance_seconds": "host"
+          }
+        },
+        "event_type": "{body.object_type}.{body.metric}",
+        "event_id": "{body.event_id}",
+        "examples": [
+          {
+            "name": "Node SDK reporting HMAC fixture",
+            "source": "https://raw.githubusercontent.com/customerio/customerio-node/main/test/webhooks.ts",
+            "at": "2021-02-25T15:03:04.000Z",
+            "secret": "signing-secret",
+            "headers": {
+              "X-CIO-Timestamp": "1614265384",
+              "X-CIO-Signature": "6f55cf23f9b73a2ff07733fe04421f64ce9ec5e409696edda6b2a80311944230"
+            },
+            "body": "{\"event_id\":\"abc\",\"object_type\":\"email\",\"metric\":\"delivered\"}",
+            "expected": {
+              "proof": "signature",
+              "event": "email.delivered",
+              "id": "abc",
+              "account": null
+            }
           }
         ]
       },
@@ -166,8 +230,8 @@ export default {
       },
       {
         "surface": "events",
-        "needs": "events.customerio_timestamp_policy",
-        "detail": "Customer.io publishes a reporting webhook signature fixture in its SDK. Its SDK signs the timestamp and body without defining a fixed delivery-age limit. Receiver freshness policy and live delivery remain unqualified."
+        "needs": "events.customerio_live_delivery",
+        "detail": "The SDK signs the timestamp and body. The receiver supplies the freshness limit. Live delivery and API-managed subscription setup remain unqualified."
       }
     ]
   }
