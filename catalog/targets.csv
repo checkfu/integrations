@@ -239,11 +239,11 @@ rank,service,group,directories_listing_it,catalog_id_today
 238,Parallel,2: in 2 directories,2,parallel
 239,Wealthbox,2: in 2 directories,2,wealthbox
 240,Wikipedia,2: in 2 directories,2,wikipedia
-241,Workday,2: in 2 directories,2,
-242,Zep,2: in 2 directories,2,
-243,ZeroBounce,2: in 2 directories,2,
-244,Zoho Desk,2: in 2 directories,2,
-245,1Password,3: chosen by judgement,1,
+241,Workday,2: in 2 directories,2,workday
+242,Zep,2: in 2 directories,2,zep
+243,ZeroBounce,2: in 2 directories,2,zerobounce
+244,Zoho Desk,2: in 2 directories,2,zoho-desk
+245,1Password,3: chosen by judgement,1,onepassword
 246,Ably,3: chosen by judgement,0,
 247,Adobe Acrobat Sign,3: chosen by judgement,0,
 248,ADP Workforce Now,3: chosen by judgement,0,

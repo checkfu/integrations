@@ -6478,6 +6478,13 @@ export const api = {
     },
     "credentialLabels": {}
   },
+  "onepassword": {
+    "api": {
+      "type": "actions",
+      "url": "https://www.1password.dev/connect/api-reference"
+    },
+    "credentialLabels": {}
+  },
   "onfleet": {
     "api": {
       "type": "actions",
@@ -9273,6 +9280,13 @@ export const api = {
       "spi_token": "Workable SPI access token"
     }
   },
+  "workday": {
+    "api": {
+      "type": "discovery",
+      "url": "https://developer.workday.com/rest-api-explorer/"
+    },
+    "credentialLabels": {}
+  },
   "workos": {
     "api": {
       "type": "actions",
@@ -9496,6 +9510,46 @@ export const api = {
     ],
     "credentialLabels": {}
   },
+  "zep": {
+    "api": {
+      "type": "actions",
+      "url": "https://help.getzep.com/v4/sdk-reference/project/get",
+      "base_url": "https://api.getzep.com/api/v4",
+      "accepts": [
+        {
+          "credential": "project_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Api-Key {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /project",
+        "account": "{uuid}",
+        "response_fields": [
+          "uuid"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_project",
+          "request": "GET /project",
+          "summary": "Read metadata for the key's project, including its UUID, name, description, creation time, default time zone, and graph configuration flags when present."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "project_key": "Zep Cloud project API key"
+    }
+  },
+  "zerobounce": {
+    "api": {
+      "type": "actions",
+      "url": "https://www.zerobounce.net/docs/email-validation-api-quickstart/v2-credit-balance"
+    },
+    "credentialLabels": {}
+  },
   "zoho-crm": {
     "api": {
       "type": "actions",
@@ -9553,6 +9607,13 @@ export const api = {
         }
       }
     ],
+    "credentialLabels": {}
+  },
+  "zoho-desk": {
+    "api": {
+      "type": "actions",
+      "url": "https://desk.zoho.com/DeskAPIDocument"
+    },
     "credentialLabels": {}
   },
   "zoom": {

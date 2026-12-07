@@ -3625,6 +3625,26 @@ export const catalog = [
         ]
     },
     {
+        "id": "onepassword",
+        "name": "1Password",
+        "domain": "1password.com",
+        "categories": [
+            "authentication"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": false
+            },
+            {
+                "kind": "connector",
+                "surface": "cli",
+                "supported": false
+            }
+        ]
+    },
+    {
         "id": "onfleet",
         "name": "Onfleet",
         "domain": "onfleet.com",
@@ -5145,6 +5165,23 @@ export const catalog = [
         ]
     },
     {
+        "id": "workday",
+        "name": "Workday",
+        "domain": "workday.com",
+        "categories": [
+            "hr",
+            "accounting",
+            "recruiting"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": false
+            }
+        ]
+    },
+    {
         "id": "workos",
         "name": "WorkOS",
         "domain": "workos.com",
@@ -5301,6 +5338,37 @@ export const catalog = [
         ]
     },
     {
+        "id": "zep",
+        "name": "Zep",
+        "domain": "getzep.com",
+        "categories": [
+            "databases"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "zerobounce",
+        "name": "ZeroBounce",
+        "domain": "zerobounce.net",
+        "categories": [
+            "email"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": false
+            }
+        ]
+    },
+    {
         "id": "zoho-crm",
         "name": "Zoho CRM",
         "domain": "zoho.com",
@@ -5316,6 +5384,21 @@ export const catalog = [
             {
                 "kind": "trigger",
                 "surface": "webhook",
+                "supported": false
+            }
+        ]
+    },
+    {
+        "id": "zoho-desk",
+        "name": "Zoho Desk",
+        "domain": "zoho.com",
+        "categories": [
+            "customer-support"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
                 "supported": false
             }
         ]
