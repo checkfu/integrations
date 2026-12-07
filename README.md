@@ -55,9 +55,23 @@ const linear = catalog.find(entry => entry.id === "linear")
 const channels = catalogByKind.channel
 ```
 
-One service can appear in several indexes. Each entry lists the capabilities described in its YAML. The package includes the YAML under `catalog/`, with endpoint, authentication, and source information where available. The discovery entries describe vendor capabilities. The runtime exports below contain the definitions and protocol helpers implemented by this package.
+One service can appear in several indexes. Each entry lists the capabilities described in its YAML. Each entry has a typed export with endpoint, authentication, and source information where available. The discovery entries describe vendor capabilities. The runtime exports below contain the definitions and protocol helpers implemented by this package.
 
 Andrew Lee wrote the original definitions from the vendors’ documentation. Each service and provider records the public vendor pages consulted and when they were reviewed.
+
+## Read an individual definition
+
+```ts
+import slack from "@checkfu/integrations/services/slack"
+import openai from "@checkfu/integrations/providers/openai"
+import { validateDefinition } from "@checkfu/integrations/validate"
+
+validateDefinition(slack)
+const { header } = slack.reference.surfaces.events.verify
+const routes = openai.reference.speaks
+```
+
+The per-definition shape may change before 1.0. See the [catalog format](docs/format.md) and [contribution guide](CONTRIBUTING.md).
 
 ## Providers
 

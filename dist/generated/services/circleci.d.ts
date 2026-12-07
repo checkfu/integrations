@@ -1,0 +1,133 @@
+declare const _default: {
+    readonly format: 1;
+    readonly id: "circleci";
+    readonly name: "CircleCI";
+    readonly reference: {
+        readonly domain: "circleci.com";
+        readonly categories: readonly ["ci-cd"];
+        readonly surfaces: {
+            readonly mcp: {
+                readonly url: "https://mcp.circleci.com/v1/mcp";
+                readonly accepts: readonly [{
+                    readonly credential: "api_token";
+                    readonly send: {
+                        readonly header: "Authorization";
+                        readonly value: "Bearer {token}";
+                    };
+                }];
+            };
+            readonly api: {
+                readonly type: "openapi";
+                readonly description: "https://circleci.com/docs/api/v2/openapi.json";
+                readonly base_url: "https://circleci.com";
+                readonly accepts: readonly [{
+                    readonly credential: "api_token";
+                    readonly send: {
+                        readonly header: "Circle-Token";
+                        readonly value: "{token}";
+                    };
+                }];
+                readonly check: {
+                    readonly request: "GET /api/v2/me";
+                };
+            };
+            readonly events: {
+                readonly accepts: readonly [{
+                    readonly credential: "signing_secret";
+                }];
+                readonly requires: "Organization admin permissions in CircleCI, which are required to add, update or delete a webhook. A project can have up to 5 webhooks.";
+                readonly setup: readonly ["In CircleCI open the project, then Project Settings, then Webhooks, and select Add Webhook.", "Enter a name and this as the receiver URL: {events_url}", "Choose certificate validation and select at least one event.", "Type a secret token and copy the same value into the box below. CircleCI treats the token as optional, but without it nothing is signed."];
+                readonly subscribe: {
+                    readonly credential: "api_token";
+                    readonly request: "POST /api/v2/webhook";
+                    readonly inputs: readonly [{
+                        readonly id: "project_id";
+                        readonly label: "Project ID";
+                    }, {
+                        readonly id: "name";
+                        readonly label: "Webhook name";
+                    }];
+                    readonly body: {
+                        readonly name: "{name}";
+                        readonly events: "{types}";
+                        readonly url: "{events_url}";
+                        readonly "verify-tls": true;
+                        readonly "signing-secret": "{secret}";
+                        readonly scope: {
+                            readonly id: "{project_id}";
+                            readonly type: "project";
+                        };
+                    };
+                    readonly secret: {
+                        readonly generate: true;
+                    };
+                    readonly id: "{id}";
+                    readonly unsubscribe: "DELETE /api/v2/webhook/{subscription_id}";
+                };
+                readonly verify: {
+                    readonly type: "hmac_sha256";
+                    readonly encoding: "hex";
+                    readonly header: "circleci-signature";
+                    readonly header_format: "v1={signature}";
+                    readonly signed_content: "{body}";
+                };
+                readonly event_type: "{body.type}";
+                readonly event_id: "{body.id}";
+                readonly occurred_at: {
+                    readonly value: "{body.happened_at}";
+                    readonly unit: "iso";
+                };
+                readonly types: readonly [{
+                    readonly type: "workflow-completed";
+                    readonly summary: "A workflow has reached a terminal state.";
+                }, {
+                    readonly type: "job-completed";
+                    readonly summary: "A job has reached a terminal state.";
+                }];
+            };
+        };
+        readonly credentials: {
+            readonly api_token: {
+                readonly type: "secret";
+                readonly label: "Personal API token";
+                readonly permissions: "Everything its owner can do in CircleCI: tokens created manually in the web app grant full read and write permissions. Works on the API and on the hosted MCP server.";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "Personal API token";
+                    readonly secret: true;
+                    readonly help: "In the CircleCI application open User settings, then Personal API Tokens, and select Create New Token. Copy it at once, it cannot be shown again.";
+                }];
+            };
+            readonly signing_secret: {
+                readonly type: "secret";
+                readonly label: "Webhook secret token";
+                readonly permissions: "Proves a delivery came from CircleCI. Grants no access to CircleCI.";
+                readonly fields: readonly [{
+                    readonly id: "secret";
+                    readonly label: "Secret token";
+                    readonly secret: true;
+                    readonly help: "The secret token you typed when adding the webhook in the project's settings. It is optional there, but needed here to check signatures.";
+                }];
+            };
+        };
+        readonly sources: {
+            readonly credentials: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://circleci.com/docs/guides/toolkit/managing-api-tokens/", "https://circleci.com/docs/guides/integration/outbound-webhooks/", "https://circleci.com/changelog/hosted-mcp-server-now-available/", "https://mcp.circleci.com/.well-known/oauth-protected-resource"];
+            };
+            readonly mcp: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://circleci.com/changelog/hosted-mcp-server-now-available/", "https://mcp.circleci.com/.well-known/oauth-protected-resource", "https://circleci.com/docs/guides/toolkit/connecting-to-the-circleci-mcp-server/"];
+            };
+            readonly api: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://circleci.com/docs/api/v2/", "https://circleci.com/docs/api/v2/openapi.json"];
+            };
+            readonly events: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://circleci.com/docs/guides/integration/outbound-webhooks/", "https://circleci.com/docs/reference/outbound-webhooks-reference/", "https://circleci.com/docs/api/v2/openapi.json"];
+            };
+        };
+    };
+};
+export default _default;

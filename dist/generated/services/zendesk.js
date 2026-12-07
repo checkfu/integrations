@@ -1,0 +1,821 @@
+export default {
+    "format": 1,
+    "id": "zendesk",
+    "name": "Zendesk",
+    "reference": {
+        "domain": "zendesk.com",
+        "categories": [
+            "customer-support"
+        ],
+        "surfaces": {
+            "mcp": {
+                "url": "https://{subdomain}.zendesk.com/mcp",
+                "accepts": [
+                    {
+                        "credential": "mcp_sign_in"
+                    }
+                ]
+            },
+            "api": {
+                "type": "openapi",
+                "description": "https://developer.zendesk.com/zendesk/oas.yaml",
+                "base_url": "https://{subdomain}.zendesk.com",
+                "reads": [
+                    "ValidateTrigger"
+                ],
+                "accepts": [
+                    {
+                        "credential": "api_token",
+                        "send": {
+                            "basic": {
+                                "username": "{email}/token",
+                                "password": "{api_token}"
+                            }
+                        }
+                    },
+                    {
+                        "credential": "app"
+                    }
+                ],
+                "check": {
+                    "request": "GET /api/v2/users/me",
+                    "account": "{user.name}"
+                }
+            },
+            "events": {
+                "accepts": [
+                    {
+                        "credential": "signing_secret"
+                    }
+                ],
+                "requires": "You must be an admin, or an agent in a custom role with permission to create webhooks. Trial accounts are limited to 10 webhooks and 60 invocations per minute.",
+                "setup": [
+                    "In Zendesk Admin Center, click Apps and integrations in the sidebar, then select Webhooks > Webhooks, and click Create webhook.",
+                    "Select Zendesk events, select every event type you want from the dropdown, and click Next. Each webhook has its own signing secret and this connection holds one, so put all the event types on this one webhook.",
+                    "Enter a Name, and as the Endpoint URL enter: {events_url}",
+                    "Under Authentication, None required is enough. This connection does not look at an API key, basic or bearer credential; it checks each request's signature.",
+                    "Click Create webhook. A test sent with Test webhook before this point is signed with Zendesk's static test secret, not the webhook's own, and is refused here.",
+                    "Open the new webhook from the Webhooks page. On its details page click Reveal secret and copy the secret into the box below."
+                ],
+                "verify": {
+                    "type": "hmac_sha256",
+                    "encoding": "base64",
+                    "header": "X-Zendesk-Webhook-Signature",
+                    "header_format": "{signature}",
+                    "signed_content": "{header.X-Zendesk-Webhook-Signature-Timestamp}{body}"
+                },
+                "event_type": "{body.type}",
+                "event_id": "{body.id}",
+                "types": [
+                    {
+                        "type": "zen:event-type:access_log.created",
+                        "summary": "An access log was created."
+                    },
+                    {
+                        "type": "zen:event-type:agent.state_changed",
+                        "summary": "An agent's status for a specific channel changed. new_state indicates whether the agent's status is online, offline, or away on a particular channel."
+                    },
+                    {
+                        "type": "zen:event-type:agent.work_item_added",
+                        "summary": "A ticket, messaging conversation, or incoming call was assigned to an agent."
+                    },
+                    {
+                        "type": "zen:event-type:agent.work_item_updated",
+                        "summary": "A ticket, messaging conversation, or incoming call previously assigned to an agent was updated."
+                    },
+                    {
+                        "type": "zen:event-type:agent.work_item_removed",
+                        "summary": "A ticket, messaging conversation, or incoming call previously assigned to an agent was removed."
+                    },
+                    {
+                        "type": "zen:event-type:agent.max_capacity_changed",
+                        "summary": "The maximum number of work items per channel that can be assigned to an agent changed."
+                    },
+                    {
+                        "type": "zen:event-type:agent.unified_state_changed",
+                        "summary": "An agent's unified or custom status changed."
+                    },
+                    {
+                        "type": "zen:event-type:agent.channel_created",
+                        "summary": "An agent gained access to a specific channel."
+                    },
+                    {
+                        "type": "zen:event-type:agent.channel_deleted",
+                        "summary": "An agent lost access to a specific channel. This could be the result of role, permission, or account changes."
+                    },
+                    {
+                        "type": "zen:event-type:agent.groups_updated",
+                        "summary": "An agent’s group memberships were updated."
+                    },
+                    {
+                        "type": "zen:event-type:article.author_changed",
+                        "summary": "A help center article's author was changed."
+                    },
+                    {
+                        "type": "zen:event-type:article.published",
+                        "summary": "A help center article was published."
+                    },
+                    {
+                        "type": "zen:event-type:article.subscription_created",
+                        "summary": "A help center article subscription was created."
+                    },
+                    {
+                        "type": "zen:event-type:article.unpublished",
+                        "summary": "A help center article was unpublished."
+                    },
+                    {
+                        "type": "zen:event-type:article.vote_created",
+                        "summary": "A vote was added to a help center article."
+                    },
+                    {
+                        "type": "zen:event-type:article.vote_changed",
+                        "summary": "A vote was changed on a help center article."
+                    },
+                    {
+                        "type": "zen:event-type:article.vote_removed",
+                        "summary": "A vote was removed from a help center article."
+                    },
+                    {
+                        "type": "zen:event-type:article.comment_created",
+                        "summary": "A help center article comment was created."
+                    },
+                    {
+                        "type": "zen:event-type:article.comment_changed",
+                        "summary": "A help center article comment was edited."
+                    },
+                    {
+                        "type": "zen:event-type:article.comment_published",
+                        "summary": "A help center article comment was published."
+                    },
+                    {
+                        "type": "zen:event-type:article.comment_unpublished",
+                        "summary": "A help center article comment was marked as spam, hidden for moderation, or deleted."
+                    },
+                    {
+                        "type": "zen:event-type:community_post.created",
+                        "summary": "A community post was created."
+                    },
+                    {
+                        "type": "zen:event-type:community_post.changed",
+                        "summary": "A community post was changed."
+                    },
+                    {
+                        "type": "zen:event-type:community_post.published",
+                        "summary": "A community post was published."
+                    },
+                    {
+                        "type": "zen:event-type:community_post.unpublished",
+                        "summary": "A community post was unpublished."
+                    },
+                    {
+                        "type": "zen:event-type:community_post.subscription_created",
+                        "summary": "A user subscribed to a community post."
+                    },
+                    {
+                        "type": "zen:event-type:community_post.vote_created",
+                        "summary": "A vote was added to a community post."
+                    },
+                    {
+                        "type": "zen:event-type:community_post.vote_changed",
+                        "summary": "A vote was changed on a community post."
+                    },
+                    {
+                        "type": "zen:event-type:community_post.vote_removed",
+                        "summary": "A vote was removed from a community post."
+                    },
+                    {
+                        "type": "zen:event-type:community_post.comment_created",
+                        "summary": "A community post comment was created."
+                    },
+                    {
+                        "type": "zen:event-type:community_post.comment_changed",
+                        "summary": "A community post comment was changed."
+                    },
+                    {
+                        "type": "zen:event-type:community_post.comment_published",
+                        "summary": "A community post comment was published."
+                    },
+                    {
+                        "type": "zen:event-type:community_post.comment_unpublished",
+                        "summary": "A community post comment was marked as spam, hidden for moderation, or deleted."
+                    },
+                    {
+                        "type": "zen:event-type:community_post.comment_vote_created",
+                        "summary": "A vote was added to a community post comment."
+                    },
+                    {
+                        "type": "zen:event-type:community_post.comment_vote_changed",
+                        "summary": "A vote was changed on a community post comment."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.active_assigned_all",
+                        "summary": "Number of active assigned conversations in total across all groups and via types."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.active_assigned_group",
+                        "summary": "Number of active assigned conversations aggregated by group."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.active_assigned_via_type",
+                        "summary": "Number of active assigned conversations aggregated by via type."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.active_in_queue_all",
+                        "summary": "Number of active in queue conversations in total across all groups and via types."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.active_in_queue_group",
+                        "summary": "Number of active in queue conversations aggregated by group."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.active_in_queue_via_type",
+                        "summary": "Number of active in queue conversations aggregated by via type."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.inactive_assigned_all",
+                        "summary": "Number of inactive assigned conversations in total across all groups and via types."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.inactive_assigned_group",
+                        "summary": "Number of inactive assigned conversations aggregated by group."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.inactive_assigned_via_type",
+                        "summary": "Number of inactive assigned conversations aggregated by via type."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.inactive_in_queue_all",
+                        "summary": "Number of inactive in queue conversations in total across all groups and via types."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.inactive_in_queue_group",
+                        "summary": "Number of inactive in queue conversations aggregated by group."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.inactive_in_queue_via_type",
+                        "summary": "Number of inactive in queue conversations aggregated by via type."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.average_time_in_queue_all",
+                        "summary": "Average time in queue (in seconds) of conversations in across all groups and via types."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.average_time_in_queue_group",
+                        "summary": "Average time in queue (in seconds) of conversations aggregated by group."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.average_time_in_queue_via_type",
+                        "summary": "Average time in queue (in seconds) of conversations aggregated by via type."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.longest_time_in_queue_all",
+                        "summary": "Longest time in queue (in seconds) of conversations across all groups and via types."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.longest_time_in_queue_group",
+                        "summary": "Longest time in queue (in seconds) of conversations aggregated by group."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.longest_time_in_queue_via_type",
+                        "summary": "Longest time in queue (in seconds) of conversations aggregated by via type."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.average_requester_wait_time_all",
+                        "summary": "Average requester wait time (in seconds) of conversations across all groups and via types."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.average_requester_wait_time_group",
+                        "summary": "Average requester wait time (in seconds) of conversations aggregated by group."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.average_requester_wait_time_via_type",
+                        "summary": "Average requester wait time (in seconds) of conversations aggregated by via type."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.longest_requester_wait_time_all",
+                        "summary": "Longest requester wait time (in seconds) of conversations across all groups and via types."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.longest_requester_wait_time_group",
+                        "summary": "Longest requester wait time (in seconds) of conversations aggregated by group."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.longest_requester_wait_time_via_type",
+                        "summary": "Longest requester wait time (in seconds) of conversations aggregated by via type."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.average_handle_time_all",
+                        "summary": "Average handle time (in seconds) of conversations aggregated across all groups and via types."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.average_handle_time_group",
+                        "summary": "Average handle time (in seconds) of conversations aggregated by group."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.average_handle_time_via_type",
+                        "summary": "Average handle time (in seconds) of conversations aggregated by via type."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.longest_handle_time_all",
+                        "summary": "Longest handle time (in seconds) of all conversations aggregated across all groups and via types."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.longest_handle_time_group",
+                        "summary": "Longest handle time (in seconds) of conversations aggregated by group."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.longest_handle_time_via_type",
+                        "summary": "Longest handle time (in seconds) of conversations aggregated by via type."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.average_concurrency_all",
+                        "summary": "Average number of tickets assigned to online agents across all groups and via type."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.average_concurrency_group",
+                        "summary": "Average number of tickets assigned to online agents aggregated by group."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_live_metrics.average_concurrency_via_type",
+                        "summary": "Average number of tickets assigned to online agents aggregated by via type."
+                    },
+                    {
+                        "type": "zen:event-type:messaging_ticket.message_added",
+                        "summary": "A chat message was added by an end user, agent, or trigger."
+                    },
+                    {
+                        "type": "zen:event-type:chat_ticket.member_joined",
+                        "summary": "A member joined a chat conversation."
+                    },
+                    {
+                        "type": "zen:event-type:chat_ticket.listening_agents_changed",
+                        "summary": "The agents listening to a chat conversation changed."
+                    },
+                    {
+                        "type": "zen:event-type:omnichannel_config.omnichannel_routing_feature_changed",
+                        "summary": "Omnichannel routing was turned on or off."
+                    },
+                    {
+                        "type": "zen:event-type:organization.created",
+                        "summary": "An organization was created."
+                    },
+                    {
+                        "type": "zen:event-type:organization.custom_field_changed",
+                        "summary": "A custom organization field was changed."
+                    },
+                    {
+                        "type": "zen:event-type:organization.deleted",
+                        "summary": "An organization was deleted."
+                    },
+                    {
+                        "type": "zen:event-type:organization.external_id_changed",
+                        "summary": "An organization's external id changed."
+                    },
+                    {
+                        "type": "zen:event-type:organization.name_changed",
+                        "summary": "An organization's name changed."
+                    },
+                    {
+                        "type": "zen:event-type:organization.tags_changed",
+                        "summary": "An organization's tags changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.agent_assignment_changed",
+                        "summary": "A ticket was reassigned to another agent in Zendesk."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.attachment_linked_to_comment",
+                        "summary": "An attachment was linked to a ticket comment in Zendesk."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.attachment_redacted_from_comment",
+                        "summary": "An attachment was permanently redacted from an existing comment on a ticket."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.brand_changed",
+                        "summary": "The brand associated with the ticket changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.comment_added",
+                        "summary": "A comment was added when creating or updating a ticket."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.comment_made_private",
+                        "summary": "A public comment was made private after being converted to an internal note."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.comment_redacted",
+                        "summary": "Words or strings were permanently redacted from a ticket comment."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.custom_field_changed",
+                        "summary": "The value of a custom ticket field changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.custom_status_changed",
+                        "summary": "The ticket's custom status changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.description_changed",
+                        "summary": "The ticket's description changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.external_id_changed",
+                        "summary": "The external ticket id changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.email_ccs_changed",
+                        "summary": "Users were added or removed from a ticket."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.followers_changed",
+                        "summary": "Followers on a ticket changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.form_changed",
+                        "summary": "The ticket's form changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.group_assignment_changed",
+                        "summary": "A ticket was reassigned to another group of agents."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.organization_changed",
+                        "summary": "The ticket's organization changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.priority_changed",
+                        "summary": "A ticket's priority changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.problem_link_changed",
+                        "summary": "The problem id associated with an incident type ticket changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.requester_changed",
+                        "summary": "The ticket requester changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.status_changed",
+                        "summary": "A ticket's status changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.subject_changed",
+                        "summary": "A ticket's subject changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.submitter_changed",
+                        "summary": "The submitter of a ticket changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.tags_changed",
+                        "summary": "A ticket's tags changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.task_due_at_changed",
+                        "summary": "The due date and time for a task on a ticket changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.created",
+                        "summary": "A ticket was created."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.marked_as_spam",
+                        "summary": "A ticket was marked as spam."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.merged",
+                        "summary": "A ticket was merged."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.permanently_deleted",
+                        "summary": "A ticket was permanently deleted."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.soft_deleted",
+                        "summary": "A ticket was soft deleted."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.type_changed",
+                        "summary": "The ticket type changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.sla_policy_changed",
+                        "summary": "A ticket's SLA policy changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.schedule_changed",
+                        "summary": "A ticket's schedule changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.ola_policy_changed",
+                        "summary": "A ticket's operational-level agreements (OLA) policy changed."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.undeleted",
+                        "summary": "A previously deleted ticket is restored to its active state."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.csat_requested",
+                        "summary": "CSAT was requested for a ticket."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.csat_received",
+                        "summary": "CSAT was received for a ticket."
+                    },
+                    {
+                        "type": "zen:event-type:ticket.next_sla_breach_changed",
+                        "summary": "Next SLA breach was changed on a ticket."
+                    },
+                    {
+                        "type": "zen:event-type:user.alias_changed",
+                        "summary": "A user's alias changed."
+                    },
+                    {
+                        "type": "zen:event-type:user.created",
+                        "summary": "A user was created."
+                    },
+                    {
+                        "type": "zen:event-type:user.custom_field_changed",
+                        "summary": "A user-created custom field was changed by an agent."
+                    },
+                    {
+                        "type": "zen:event-type:user.custom_role_changed",
+                        "summary": "A user's custom role changed."
+                    },
+                    {
+                        "type": "zen:event-type:user.default_group_changed",
+                        "summary": "A user's default group changed."
+                    },
+                    {
+                        "type": "zen:event-type:user.details_changed",
+                        "summary": "A user's details changed."
+                    },
+                    {
+                        "type": "zen:event-type:user.external_id_changed",
+                        "summary": "A user's external id changed."
+                    },
+                    {
+                        "type": "zen:event-type:user.group_membership_created",
+                        "summary": "A user was added to a group."
+                    },
+                    {
+                        "type": "zen:event-type:user.group_membership_deleted",
+                        "summary": "A user was removed from a group."
+                    },
+                    {
+                        "type": "zen:event-type:user.identity_changed",
+                        "summary": "A user's identity changed."
+                    },
+                    {
+                        "type": "zen:event-type:user.identity_created",
+                        "summary": "A user's identity was created."
+                    },
+                    {
+                        "type": "zen:event-type:user.identity_deleted",
+                        "summary": "A user's identity was deleted."
+                    },
+                    {
+                        "type": "zen:event-type:user.active_changed",
+                        "summary": "A user's active status changed."
+                    },
+                    {
+                        "type": "zen:event-type:user.last_login_changed",
+                        "summary": "A user's last login time changed. The last login date is updated only if the previous login occurred more than 20 minutes ago."
+                    },
+                    {
+                        "type": "zen:event-type:user.merged",
+                        "summary": "A user was merged with another user."
+                    },
+                    {
+                        "type": "zen:event-type:user.name_changed",
+                        "summary": "A user's name changed."
+                    },
+                    {
+                        "type": "zen:event-type:user.notes_changed",
+                        "summary": "A user's notes changed."
+                    },
+                    {
+                        "type": "zen:event-type:user.only_private_comments_changed",
+                        "summary": "A user's ability to create public comments changed. This ability is controlled by the only_private_comments property in the user resource."
+                    },
+                    {
+                        "type": "zen:event-type:user.organization_membership_created",
+                        "summary": "A user was added to an organization."
+                    },
+                    {
+                        "type": "zen:event-type:user.organization_membership_deleted",
+                        "summary": "A user was removed from an organization."
+                    },
+                    {
+                        "type": "zen:event-type:user.password_changed",
+                        "summary": "A user's password changed."
+                    },
+                    {
+                        "type": "zen:event-type:user.photo_changed",
+                        "summary": "A user's photo changed."
+                    },
+                    {
+                        "type": "zen:event-type:user.role_changed",
+                        "summary": "A user's role changed."
+                    },
+                    {
+                        "type": "zen:event-type:user.separation_cloned",
+                        "summary": "A support user separation record was created. The user was copied into another separation: the original user stays in the source separation, and a new user record is created in the destination separation."
+                    },
+                    {
+                        "type": "zen:event-type:user.separation_references_moved",
+                        "summary": "The references to a user, such as tickets and comments, were moved to another user in a different separation."
+                    },
+                    {
+                        "type": "zen:event-type:user.separation_updated",
+                        "summary": "A user was moved to a different separation, such as from the account to a brand. The user keeps the same id."
+                    },
+                    {
+                        "type": "zen:event-type:user.deleted",
+                        "summary": "A user was deleted."
+                    },
+                    {
+                        "type": "zen:event-type:user.suspended_changed",
+                        "summary": "A user's suspended status change."
+                    },
+                    {
+                        "type": "zen:event-type:user.tags_changed",
+                        "summary": "A user's tags changed."
+                    },
+                    {
+                        "type": "zen:event-type:user.time_zone_changed",
+                        "summary": "A user's time zone changed."
+                    }
+                ],
+                "subscribe": {
+                    "credential": "app",
+                    "secret": {
+                        "from_response": "{signing_secret.secret}"
+                    }
+                }
+            }
+        },
+        "settings": [
+            {
+                "id": "subdomain",
+                "label": "Zendesk subdomain",
+                "placeholder": "mondocam",
+                "help": "The first part of your Zendesk address. If the address is https://mondocam.zendesk.com, enter mondocam. Use your Zendesk core subdomain, not a host-mapped one.",
+                "pattern": "^[A-Za-z0-9-]+$"
+            }
+        ],
+        "credentials": {
+            "app": {
+                "type": "oauth",
+                "label": "Sign in with your Zendesk OAuth client",
+                "permissions": "The read and write scopes on every resource, as the Zendesk user who signs in: read gives access to GET endpoints, write gives access to POST, PUT and DELETE endpoints for creating, updating and deleting resources. The token reaches this one Zendesk account only. Zendesk expires access tokens (after 30 minutes by default for a client created on or after April 30, 2026) and they are renewed for you; the renewal key lasts 30 days by default, after which you sign in again. This sign-in is used on the API only.",
+                "authorization_url": "https://{subdomain}.zendesk.com/oauth/authorizations/new",
+                "token_url": "https://{subdomain}.zendesk.com/oauth/tokens",
+                "scopes": [
+                    "read",
+                    "write"
+                ],
+                "client": {
+                    "setup": [
+                        "In Zendesk Admin Center, signed in as an admin, click Apps and integrations in the sidebar, then select APIs > OAuth clients, and click Add OAuth client.",
+                        "Enter a Name, and for Client kind select Confidential.",
+                        "Under Redirect URLs enter: {redirect_url}",
+                        "Leave Scopes empty, which allows all scopes. If you select scopes there, they must allow read and write, or Zendesk refuses the sign-in with invalid_scope.",
+                        "Click Save. A Secret field appears; copy its value now, because Zendesk shows it in full only once. Then click Save again.",
+                        "Copy the client's Identifier (the client ID) and the Secret into the boxes below.",
+                        "A client created on or after April 30, 2026 expires its tokens by default. On an older client turn on Expire tokens (it cannot be turned off again); without expiry Zendesk says refresh tokens do not work."
+                    ]
+                },
+                "refresh": {
+                    "rotates": true
+                }
+            },
+            "api_token": {
+                "type": "secret",
+                "label": "API token",
+                "permissions": "Everything the Zendesk user whose email address you enter is allowed to do, on any endpoint: an API token has no scopes. Zendesk warns that a token can be used with the email address of anyone in the account, admins included, so treat it as access to the whole account. Zendesk is retiring API tokens: one unused for 30 days is deactivated, and all of them stop working on April 30, 2027.",
+                "fields": [
+                    {
+                        "id": "email",
+                        "label": "Email address",
+                        "placeholder": "jdoe@example.com",
+                        "help": "The email address of the Zendesk user the agent acts as. What that user may do is what the agent may do."
+                    },
+                    {
+                        "id": "api_token",
+                        "label": "API token",
+                        "secret": true,
+                        "help": "An API token that already exists and is active, from Admin Center under Apps and integrations, APIs, API tokens. Zendesk stopped creating new API tokens on October 27, 2026, and accounts created on or after July 28, 2026 cannot use them."
+                    }
+                ]
+            },
+            "mcp_sign_in": {
+                "type": "oauth_discovered",
+                "label": "Sign in to the Zendesk MCP server (early access)",
+                "permissions": "The tools an admin assigned to this connection under External AI in Admin Center, used as the Zendesk user who signs in, and only if that user is among the people the admin gave access to the connection. Zendesk says the tools can search, read and analyze Zendesk data and can create or update objects such as tickets and triggers. The sign-in asks for the read and write scopes the server names. This sign-in is used on the MCP server only.",
+                "discover": "https://{subdomain}.zendesk.com/mcp",
+                "client": {
+                    "setup": [
+                        "The Zendesk MCP server is reached through Zendesk Bridge, which is in an early access program. Join the External AI EAP first.",
+                        "In Zendesk Admin Center, click Apps and integrations in the sidebar, then select APIs > OAuth clients, and click Add OAuth client. Enter a Name and leave Scopes empty. Zendesk's article names no Client kind; it has a custom agent use the client's secret, which a Confidential client has.",
+                        "Under Redirect URLs enter: {redirect_url}",
+                        "Click Save. A Secret field appears; copy its value now, because Zendesk shows it in full only once. Then click Save again.",
+                        "In Admin Center, click AI in the sidebar, then select External AI, and click Add connection. Choose Bring your own provider and click Next.",
+                        "On the Connection details page, select the OAuth client you created under Authentication, enter a Provider, a Connection name and a Description, and choose who has access. Click Next.",
+                        "On the Tools and Zendesk AI agents page, click Add tools and select the tools the agent may use. Click Next, review, and click Save.",
+                        "Open the connection's Setup tab and check that the MCP server URL under Tools is https://(your subdomain).zendesk.com/mcp, the address this connection uses.",
+                        "Copy the OAuth client's Identifier (the client ID) and Secret into the boxes below."
+                    ]
+                }
+            },
+            "signing_secret": {
+                "type": "secret",
+                "label": "Webhook signing secret",
+                "permissions": "Used only to check that an incoming request came from your Zendesk webhook. It gives no access to Zendesk data. Each webhook has its own secret, and Zendesk says to treat it like any other credential.",
+                "fields": [
+                    {
+                        "id": "secret",
+                        "label": "Signing secret",
+                        "secret": true,
+                        "help": "Shown on the webhook's details page in Admin Center after you click Reveal secret."
+                    }
+                ]
+            }
+        },
+        "sources": {
+            "brand": {
+                "read": "2026-11-29",
+                "from": [
+                    "https://www.zendesk.com/company/brand-guidelines/",
+                    "https://www.zendesk.com/",
+                    "https://developer.zendesk.com/documentation/",
+                    "https://www.zendesk.com/company/agreements-and-terms/terms-of-use/"
+                ]
+            },
+            "settings": {
+                "read": "2026-11-28",
+                "from": [
+                    "https://developer.zendesk.com/documentation/authentication/using-oauth-to-authenticate-zendesk-api-requests-in-a-web-app/",
+                    "https://support.zendesk.com/hc/en-us/articles/4408845965210-Using-OAuth-authentication-with-your-application"
+                ]
+            },
+            "api": {
+                "read": "2026-11-28",
+                "from": [
+                    "https://developer.zendesk.com/zendesk/oas.yaml",
+                    "https://developer.zendesk.com/api-reference/introduction/security-and-auth/",
+                    "https://developer.zendesk.com/documentation/authentication/using-oauth-to-authenticate-zendesk-api-requests-in-a-web-app/"
+                ]
+            },
+            "credentials": {
+                "read": "2026-11-28",
+                "from": [
+                    "https://developer.zendesk.com/api-reference/introduction/security-and-auth/",
+                    "https://developer.zendesk.com/documentation/authentication/oauth-vs-api-tokens/",
+                    "https://developer.zendesk.com/documentation/authentication/oauth-migration/"
+                ]
+            },
+            "app": {
+                "read": "2026-11-28",
+                "from": [
+                    "https://support.zendesk.com/hc/en-us/articles/4408845965210-Using-OAuth-authentication-with-your-application",
+                    "https://developer.zendesk.com/api-reference/ticketing/oauth/grant_type_tokens/"
+                ]
+            },
+            "mcp": {
+                "read": "2026-11-28",
+                "from": [
+                    "https://support.zendesk.com/hc/en-us/articles/11400026079130-Connecting-external-AI-agents-to-the-Zendesk-MCP-server-or-Zendesk-AI-agents-EAP"
+                ]
+            },
+            "events": {
+                "read": "2026-11-30",
+                "from": [
+                    "https://developer.zendesk.com/documentation/webhooks/verifying/",
+                    "https://developer.zendesk.com/documentation/webhooks/anatomy-of-a-webhook-request.md",
+                    "https://developer.zendesk.com/api-reference/webhooks/event-types/webhook-event-types/",
+                    "https://developer.zendesk.com/documentation/webhooks/creating-and-monitoring-webhooks.md",
+                    "https://support.zendesk.com/hc/en-us/articles/4408839108378-Creating-webhooks-to-interact-with-third-party-systems",
+                    "https://developer.zendesk.com/api-reference/webhooks/webhooks-api/webhooks.md",
+                    "https://developer.zendesk.com/api-reference/webhooks/event-types/access-log-events.md",
+                    "https://developer.zendesk.com/api-reference/webhooks/event-types/agent-availability-events.md",
+                    "https://developer.zendesk.com/api-reference/webhooks/event-types/article-events.md",
+                    "https://developer.zendesk.com/api-reference/webhooks/event-types/community-events.md",
+                    "https://developer.zendesk.com/api-reference/webhooks/event-types/live-messaging-metrics-events.md",
+                    "https://developer.zendesk.com/api-reference/webhooks/event-types/messaging-events.md",
+                    "https://developer.zendesk.com/api-reference/webhooks/event-types/omnichannel-routing-configuration-events.md",
+                    "https://developer.zendesk.com/api-reference/webhooks/event-types/organization-events.md",
+                    "https://developer.zendesk.com/api-reference/webhooks/event-types/ticket-events.md",
+                    "https://developer.zendesk.com/api-reference/webhooks/event-types/user-events.md"
+                ]
+            },
+            "cli": {
+                "read": "2026-11-29",
+                "from": [
+                    "https://developer.zendesk.com/documentation/apps/getting-started/using-zcli/"
+                ]
+            }
+        }
+    }
+};

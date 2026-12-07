@@ -30,3 +30,12 @@ const expected = {
 }
 assert.deepEqual(await verifyWebhook("linear", { body, headers }, secret, { nowMs: now }), expected)
 assert.deepEqual(await verifyWebhook("linear", { body: body.subarray(0, -1), headers }, secret, { nowMs: now }), { ok: false, reason: "signature" })
+
+const { default: slack } = await import("@checkfu/integrations/services/slack")
+const { default: openai } = await import("@checkfu/integrations/providers/openai")
+const { validateDefinition } = await import("@checkfu/integrations/validate")
+assert.equal(slack.id, "slack")
+assert.ok(slack.reference.surfaces.events.verify.header)
+assert.equal(openai.id, "openai")
+assert.doesNotThrow(() => validateDefinition(slack))
+assert.doesNotThrow(() => validateDefinition(openai))

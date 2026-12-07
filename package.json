@@ -18,7 +18,6 @@
     "registry": "https://registry.npmjs.org/"
   },
   "files": [
-    "catalog",
     "dist"
   ],
   "exports": {
@@ -34,6 +33,15 @@
       "types": "./dist/connectors.d.ts",
       "default": "./dist/connectors.js"
     },
+    "./services/*": {
+      "types": "./dist/generated/services/*.d.ts",
+      "default": "./dist/generated/services/*.js"
+    },
+    "./providers/*": {
+      "types": "./dist/generated/providers/*.d.ts",
+      "default": "./dist/generated/providers/*.js"
+    },
+    "./package.json": "./package.json",
     "./providers": {
       "types": "./dist/providers.d.ts",
       "default": "./dist/providers.js"
@@ -41,6 +49,10 @@
     "./testing": {
       "types": "./dist/testing.d.ts",
       "default": "./dist/testing.js"
+    },
+    "./validate": {
+      "types": "./dist/validate.d.ts",
+      "default": "./dist/validate.js"
     },
     "./webhooks": {
       "types": "./dist/webhooks.d.ts",

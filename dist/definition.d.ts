@@ -1,0 +1,302 @@
+import type { ChannelDefinition } from "./channels.js";
+import type { ConnectorDefinition } from "./connectors.js";
+import type { ProviderDefinition as RuntimeProvider } from "./providers.js";
+import type { WebhookDefinition } from "./webhooks.js";
+export type JsonValue = null | boolean | number | string | readonly JsonValue[] | JsonObject;
+export type JsonObject = {
+    readonly [key: string]: JsonValue;
+};
+export interface VendorSource {
+    readonly from: readonly string[];
+    readonly read: string;
+    readonly quote?: string;
+}
+export interface FormField {
+    readonly id: string;
+    readonly label: string;
+    readonly help?: string;
+    readonly pattern?: string;
+    readonly placeholder?: string;
+    readonly secret?: boolean;
+}
+export interface SettingField extends FormField {
+    readonly default?: string;
+    readonly choices?: readonly {
+        readonly value: string;
+        readonly label: string;
+        readonly hosts: JsonObject;
+        readonly surfaces?: readonly (keyof ServiceSurfaces)[];
+    }[];
+    readonly host?: JsonObject;
+}
+interface CredentialDescription {
+    readonly label: string;
+    readonly permissions?: string;
+}
+interface OAuthDescription extends CredentialDescription {
+    readonly client?: {
+        readonly setup: readonly string[];
+    };
+}
+export type CredentialDefinition = (CredentialDescription & {
+    readonly type: "secret";
+    readonly fields: readonly FormField[];
+    readonly two_secrets?: JsonObject;
+}) | (OAuthDescription & {
+    readonly type: "oauth";
+    readonly authorization_url: string;
+    readonly token_url: string;
+    readonly authorization_params?: Readonly<Record<string, string>>;
+    readonly client_auth?: string;
+    readonly scope_separator?: string;
+    readonly scopes?: readonly string[];
+    readonly refresh?: {
+        readonly default_lifetime_seconds?: number;
+        readonly include_redirect_uri?: boolean;
+        readonly rotates?: boolean;
+        readonly url?: string;
+    };
+}) | (OAuthDescription & {
+    readonly type: "oauth_discovered";
+    readonly discover: string;
+    readonly registration?: string;
+    readonly token_url?: string;
+}) | (OAuthDescription & {
+    readonly type: "client_credentials";
+    readonly client_auth?: string;
+    readonly scopes?: readonly string[];
+    readonly token_url: string;
+});
+export type CredentialSend = {
+    readonly header: string;
+    readonly value: string;
+    readonly headers?: Readonly<Record<string, string>>;
+} | {
+    readonly basic: {
+        readonly username: string;
+        readonly password: string;
+    };
+} | {
+    readonly path: string;
+};
+export interface CredentialAcceptance {
+    readonly credential: string;
+    readonly send?: CredentialSend;
+}
+interface VendorReference {
+    readonly domain: string;
+    readonly credentials: Readonly<Record<string, CredentialDefinition>>;
+    readonly settings?: readonly SettingField[];
+    readonly sources: Readonly<Record<string, VendorSource>>;
+    readonly gaps?: readonly {
+        readonly surface: keyof ServiceSurfaces | "sign-in" | "settings";
+        readonly needs: string;
+        readonly detail: string;
+    }[];
+}
+export interface ApiAction {
+    readonly name: string;
+    readonly request: string;
+    readonly summary: string;
+    readonly input?: Readonly<Record<string, {
+        readonly type: string;
+        readonly description?: string;
+        readonly required?: boolean;
+        readonly enum?: readonly JsonValue[];
+        readonly in?: string;
+    }>>;
+}
+export interface ApiSurface {
+    readonly type: "openapi" | "actions" | "discovery" | "graphql";
+    readonly accepts?: readonly CredentialAcceptance[];
+    readonly actions?: readonly ApiAction[];
+    readonly base_url?: string;
+    readonly body?: string;
+    readonly check?: {
+        readonly request: string;
+        readonly account?: string;
+        readonly expect?: JsonObject;
+        readonly name?: string;
+    };
+    readonly description?: string;
+    readonly headers?: Readonly<Record<string, string>>;
+    readonly more_descriptions?: readonly string[];
+    readonly reads?: readonly string[];
+    readonly refused?: readonly JsonObject[];
+    readonly url?: string;
+    readonly writes?: readonly string[];
+}
+export interface McpSurface {
+    readonly url: string;
+    readonly accepts?: readonly CredentialAcceptance[];
+}
+export interface TimestampRule {
+    readonly unit: "s" | "ms";
+    readonly tolerance_seconds: number | "host";
+    readonly value?: string;
+}
+export interface EventVerifier {
+    readonly type: "hmac_sha1" | "hmac_sha256" | "ed25519" | "token" | "standard_webhooks" | "jwt" | "jws";
+    readonly algorithm?: string;
+    readonly body_field?: string;
+    readonly claims?: JsonObject;
+    readonly credential?: string;
+    readonly encoding?: string;
+    readonly endorsement?: string;
+    readonly header?: string;
+    readonly header_format?: string;
+    readonly header_separator?: string;
+    readonly header_sets?: string;
+    readonly issuer?: string;
+    readonly keys?: string;
+    readonly keys_max_age_seconds?: number;
+    readonly more_headers?: readonly string[];
+    readonly more_issuers?: readonly string[];
+    readonly name?: string;
+    readonly secret?: {
+        readonly decode?: string;
+        readonly strip_prefix?: string;
+    };
+    readonly signed_content?: string;
+    readonly skew_seconds?: number;
+    readonly timestamp?: TimestampRule;
+    readonly tolerance_seconds?: number | "host";
+}
+export interface WebhookSubscription {
+    readonly credential: string;
+    readonly secret: {
+        readonly from_response?: string;
+        readonly generate?: boolean | JsonObject;
+        readonly held?: boolean;
+    };
+    readonly request?: string;
+    readonly body?: JsonObject;
+    readonly id?: string;
+    readonly inputs?: readonly FormField[];
+    readonly lasts_seconds?: number;
+    readonly renew?: {
+        readonly request: string;
+        readonly body?: JsonObject;
+    };
+    readonly types_as?: string;
+    readonly unsubscribe?: string;
+}
+export interface EventsSurface {
+    readonly verify: EventVerifier;
+    readonly accepts?: readonly CredentialAcceptance[];
+    readonly batch?: string;
+    readonly body?: string;
+    readonly by_hand?: boolean;
+    readonly deliveries_repeat?: boolean;
+    readonly event_id?: string;
+    readonly event_type?: string;
+    readonly handshake?: {
+        readonly capture?: JsonObject;
+        readonly respond?: JsonObject;
+        readonly verify?: boolean;
+        readonly when: JsonObject;
+    };
+    readonly ignore_types?: readonly string[];
+    readonly more_verify?: readonly EventVerifier[];
+    readonly occurred_at?: {
+        readonly unit: "s" | "ms" | "iso";
+        readonly value: string;
+    };
+    readonly requires?: string;
+    readonly setup?: readonly string[];
+    readonly subscribe?: WebhookSubscription;
+    readonly type_from_key?: {
+        readonly in: string;
+        readonly keys: readonly string[];
+    };
+    readonly types?: readonly {
+        readonly type: string;
+        readonly summary?: string;
+        readonly subscribe_as?: string;
+    }[];
+}
+export interface ChannelSurface {
+    readonly base?: string;
+    readonly messages: readonly {
+        readonly each?: string;
+        readonly event: string;
+        readonly id: string;
+        readonly kind: "direct" | "shared";
+        readonly respond?: JsonObject;
+        readonly sender: string;
+        readonly skip_if?: readonly string[];
+        readonly space: string;
+        readonly text: string;
+        readonly thread?: readonly string[];
+        readonly when?: JsonObject;
+    }[];
+    readonly reply: {
+        readonly body: JsonObject;
+        readonly credential: string;
+        readonly error?: string;
+        readonly expect?: JsonObject;
+        readonly id?: string;
+        readonly request: string;
+    };
+    readonly route?: string;
+}
+export interface CliSurface {
+    readonly command?: string;
+    readonly credential?: string;
+    readonly env?: string;
+    readonly hosts?: readonly string[];
+    readonly install?: readonly {
+        readonly manager: string;
+        readonly package: string;
+        readonly version: string;
+    }[];
+    readonly name: string;
+}
+export interface ServiceSurfaces {
+    readonly api?: ApiSurface;
+    readonly mcp?: McpSurface;
+    readonly events?: EventsSurface;
+    readonly channel?: ChannelSurface;
+    readonly cli?: readonly CliSurface[];
+}
+interface DefinitionIdentity {
+    readonly format: 1;
+    readonly id: string;
+    readonly name: string;
+}
+export interface ServiceDefinition extends DefinitionIdentity {
+    readonly reference: VendorReference & {
+        readonly categories: readonly string[];
+        readonly surfaces: ServiceSurfaces;
+    };
+    readonly surfaces?: {
+        readonly channel?: ChannelDefinition["channel"];
+        readonly mcp?: ConnectorDefinition["mcp"];
+        readonly webhook?: Omit<WebhookDefinition, "name">;
+    };
+}
+export interface ProviderDefinition extends DefinitionIdentity {
+    readonly reference: VendorReference & {
+        readonly kind: "direct" | "gateway";
+        readonly speaks: readonly {
+            readonly format: string;
+            readonly base_url: string;
+            readonly send?: CredentialSend;
+        }[];
+        readonly models?: {
+            readonly request?: string;
+            readonly send?: CredentialSend;
+            readonly id?: string;
+            readonly name?: string;
+            readonly headers?: Readonly<Record<string, string>>;
+            readonly max_output?: string;
+            readonly only?: JsonObject;
+            readonly items?: string;
+            readonly context_window?: string;
+        };
+    };
+    readonly endpoints?: Readonly<Record<string, string | null>>;
+    readonly auth?: RuntimeProvider["auth"];
+}
+export type Definition = ServiceDefinition | ProviderDefinition;
+export {};

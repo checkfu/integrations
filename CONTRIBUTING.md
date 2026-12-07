@@ -1,0 +1,22 @@
+# Contributing
+
+## Add a service
+
+1. Create `catalog/services/<id>.yaml` using the [definition format](docs/format.md).
+2. Add vendor documentation URLs and their review dates. Record missing details in `gaps`.
+3. Run `bun run generate`, `bun run build`, and `bun run stats --write`.
+4. Run `bun run verify` and include the generated source and distribution.
+
+## Add a provider
+
+1. Create `catalog/providers/<id>.yaml` with its inference routes and credential requirements.
+2. Record the vendor documentation that supports the addresses and authentication.
+3. Run `bun run generate`, `bun run build`, `bun run stats --write`, and `bun run verify`.
+
+## Enable a webhook source
+
+1. Add vendor verification evidence to the definition and test suite.
+2. Verify a signed SDK sample or a documented example. Include wrong-secret,
+   changed-body, and stale-timestamp cases where the scheme supports them.
+3. Update the catalog evidence, run `bun run generate` and `bun run build`,
+   then run `bun run stats --write` and `bun run verify`.

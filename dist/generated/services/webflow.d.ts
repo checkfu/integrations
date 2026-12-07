@@ -1,0 +1,175 @@
+declare const _default: {
+    readonly format: 1;
+    readonly id: "webflow";
+    readonly name: "Webflow";
+    readonly reference: {
+        readonly domain: "webflow.com";
+        readonly categories: readonly ["website-builder"];
+        readonly surfaces: {
+            readonly mcp: {
+                readonly url: "https://mcp.webflow.com/mcp";
+                readonly accepts: readonly [{
+                    readonly credential: "app";
+                }];
+            };
+            readonly api: {
+                readonly type: "openapi";
+                readonly description: "https://raw.githubusercontent.com/webflow/openapi-spec/main/openapi/v2.yml";
+                readonly base_url: "https://api.webflow.com";
+                readonly accepts: readonly [{
+                    readonly credential: "token";
+                    readonly send: {
+                        readonly header: "Authorization";
+                        readonly value: "Bearer {token}";
+                    };
+                }, {
+                    readonly credential: "app";
+                }];
+                readonly check: {
+                    readonly request: "GET /v2/sites";
+                };
+            };
+            readonly events: {
+                readonly accepts: readonly [{
+                    readonly credential: "webhook_secret";
+                }];
+                readonly requires: "An app token allowed to write sites, to create the webhook.";
+                readonly subscribe: {
+                    readonly credential: "app";
+                    readonly inputs: readonly [{
+                        readonly id: "site_id";
+                        readonly label: "Site ID";
+                        readonly help: "The ID of the Webflow site the webhooks are made for.";
+                    }];
+                    readonly secret: {
+                        readonly held: true;
+                    };
+                };
+                readonly setup: readonly ["Create the webhook with POST https://api.webflow.com/v2/sites/SITE_ID/webhooks, with a body holding triggerType and url.", "url: {events_url}", "Do not create it in the Webflow dashboard; those webhooks do not carry the signature headers.", "Enter the signing secret that applies (the app's client secret, or the webhook's own secret) and save."];
+                readonly verify: {
+                    readonly type: "hmac_sha256";
+                    readonly encoding: "hex";
+                    readonly header: "x-webflow-signature";
+                    readonly header_format: "{signature}";
+                    readonly signed_content: "{timestamp}:{body}";
+                    readonly timestamp: {
+                        readonly value: "{header.x-webflow-timestamp}";
+                        readonly unit: "ms";
+                        readonly tolerance_seconds: 300;
+                    };
+                };
+                readonly event_type: "{body.triggerType}";
+                readonly types: readonly [{
+                    readonly type: "form_submission";
+                    readonly summary: "Details about a form submission.";
+                }, {
+                    readonly type: "site_publish";
+                    readonly summary: "Details about a site publish event. Information about a site that was published.";
+                }, {
+                    readonly type: "page_created";
+                    readonly summary: "Details about a new page event.";
+                }, {
+                    readonly type: "page_metadata_updated";
+                    readonly summary: "Metadata of page is updated and published.";
+                }, {
+                    readonly type: "page_deleted";
+                    readonly summary: "The information about a deleted page.";
+                }, {
+                    readonly type: "ecomm_new_order";
+                    readonly summary: "The information about the new order.";
+                }, {
+                    readonly type: "ecomm_order_changed";
+                    readonly summary: "The information about the order that changed.";
+                }, {
+                    readonly type: "ecomm_inventory_changed";
+                    readonly summary: "The information about the inventory item that changed.";
+                }, {
+                    readonly type: "collection_item_created";
+                    readonly summary: "The information about the collection item that was created.";
+                }, {
+                    readonly type: "collection_item_changed";
+                    readonly summary: "The information about the collection item that was changed.";
+                }, {
+                    readonly type: "collection_item_deleted";
+                    readonly summary: "The results from deleting the collection item.";
+                }, {
+                    readonly type: "collection_item_published";
+                    readonly summary: "Allowed trigger type with its own documentation page; the event overview gives no description.";
+                }, {
+                    readonly type: "collection_item_unpublished";
+                    readonly summary: "The results from unpublishing the collection item.";
+                }, {
+                    readonly type: "comment_created";
+                    readonly summary: "Details about a new comment or a reply to an existing thread.";
+                }, {
+                    readonly type: "branch_created";
+                    readonly summary: "Allowed trigger type in the create webhook reference; Webflow's pages give no description.";
+                }, {
+                    readonly type: "branch_merged";
+                    readonly summary: "Allowed trigger type in the create webhook reference; Webflow's pages give no description.";
+                }, {
+                    readonly type: "branch_deleted";
+                    readonly summary: "Allowed trigger type in the create webhook reference; Webflow's pages give no description.";
+                }];
+            };
+        };
+        readonly credentials: {
+            readonly token: {
+                readonly type: "secret";
+                readonly label: "Site token or workspace token";
+                readonly permissions: "Chosen when the token is generated: each token carries only the scopes picked for it, such as reading or writing sites, pages and CMS content. A site token reaches one site.";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "API token";
+                    readonly secret: true;
+                    readonly help: "Generate a site token in the site's settings, under Apps and integrations, or a workspace token.";
+                }];
+            };
+            readonly app: {
+                readonly type: "oauth";
+                readonly label: "Sign in with your Webflow app";
+                readonly permissions: "Limited to the scopes the app is configured with and the person signing in grants, on the sites or workspaces they authorize.";
+                readonly authorization_url: "https://webflow.com/oauth/authorize";
+                readonly token_url: "https://api.webflow.com/oauth/access_token";
+                readonly scopes: readonly ["sites:read"];
+                readonly client: {
+                    readonly setup: readonly ["Register a Data Client App in your Webflow workspace.", "Set its redirect URI to: {redirect_url}", "Choose the scopes the agent should have.", "Copy the client ID and client secret into the boxes below."];
+                };
+            };
+            readonly webhook_secret: {
+                readonly type: "secret";
+                readonly label: "Webhook signing secret";
+                readonly permissions: "Proves an event came from Webflow. Grants no access to Webflow.";
+                readonly fields: readonly [{
+                    readonly id: "secret";
+                    readonly label: "Signing secret";
+                    readonly secret: true;
+                    readonly help: "For a webhook created through an OAuth app, the app's client secret. For one created with a site token after April 14, 2025, the secret that webhook was given.";
+                }];
+            };
+        };
+        readonly sources: {
+            readonly brand: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://webflow.com/", "https://developers.webflow.com/", "https://webflow.com/legal/trademark-usage-policy", "https://status.webflow.com/", "https://webflow.com/pricing"];
+            };
+            readonly mcp: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://developers.webflow.com/mcp/installing/claude-code.md", "https://developers.webflow.com/mcp/reference/overview.md"];
+            };
+            readonly api: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://raw.githubusercontent.com/webflow/openapi-spec/main/openapi/v2.yml", "https://developers.webflow.com/data/v2.0.0/reference/authentication/site-token.md", "https://developers.webflow.com/data/v2.0.0/reference/sites/list.md"];
+            };
+            readonly app: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://developers.webflow.com/data/v2.0.0/reference/oauth-app.md"];
+            };
+            readonly events: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://developers.webflow.com/data/docs/working-with-webhooks", "https://developers.webflow.com/data/v2.0.0/reference/webhooks/create.md", "https://developers.webflow.com/data/v2.0.0/reference/webhooks/delete.md", "https://developers.webflow.com/data/reference/all-events", "https://developers.webflow.com/data/reference/webhooks/events/form-submission"];
+            };
+        };
+    };
+};
+export default _default;

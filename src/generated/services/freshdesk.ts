@@ -1,0 +1,113 @@
+// Generated from catalog/services/freshdesk.yaml by bun run generate.
+import type { ServiceDefinition } from "../../definition.js"
+
+export default {
+  "format": 1,
+  "id": "freshdesk",
+  "name": "Freshdesk",
+  "reference": {
+    "domain": "freshdesk.com",
+    "categories": [
+      "customer-support"
+    ],
+    "surfaces": {
+      "mcp": {
+        "url": "https://{subdomain}.freshdesk.com/mcp",
+        "accepts": [
+          {
+            "credential": "api_key",
+            "send": {
+              "header": "Authorization",
+              "value": "{token}"
+            }
+          }
+        ]
+      },
+      "api": {
+        "type": "actions",
+        "base_url": "https://{subdomain}.freshdesk.com",
+        "accepts": [
+          {
+            "credential": "api_key",
+            "send": {
+              "basic": {
+                "username": "{token}",
+                "password": "X"
+              }
+            }
+          }
+        ],
+        "check": {
+          "request": "GET /api/v2/agents/me"
+        }
+      }
+    },
+    "settings": [
+      {
+        "id": "subdomain",
+        "label": "Freshdesk subdomain",
+        "placeholder": "acme",
+        "help": "The first part of your Freshdesk address. If the address is https://acme.freshdesk.com, enter acme. Freshdesk says custom domains are not supported for the MCP endpoint, so use the freshdesk.com address.",
+        "pattern": "^[A-Za-z0-9-]+$"
+      }
+    ],
+    "credentials": {
+      "api_key": {
+        "type": "secret",
+        "label": "Freshdesk API key",
+        "permissions": "Everything the key's owner can do in Freshdesk through the MCP server: Freshdesk says actions performed through MCP inherit the permissions of the API key, that the server has no authorization layer of its own, and that only users with the administrator or agent role can use it. A key belonging to a limited role restricts the tools accordingly.",
+        "fields": [
+          {
+            "id": "token",
+            "label": "API key",
+            "secret": true,
+            "help": "Your personal API key, shown below the change-password section of your profile settings in the Freshdesk support portal."
+          }
+        ]
+      }
+    },
+    "sources": {
+      "brand": {
+        "read": "2026-11-29",
+        "from": [
+          "https://www.freshworks.com/freshdesk/",
+          "https://www.freshworks.com/freshdesk/pricing/",
+          "https://developers.freshdesk.com/api/",
+          "https://www.freshworks.com/terms/"
+        ]
+      },
+      "settings": {
+        "read": "2026-11-29",
+        "from": [
+          "https://support.freshdesk.com/support/solutions/articles/50000012670-model-context-protocol-mcp-integration-in-freshdesk-eap-"
+        ]
+      },
+      "credentials": {
+        "read": "2026-11-29",
+        "from": [
+          "https://support.freshdesk.com/support/solutions/articles/50000014411",
+          "https://developers.freshdesk.com/api/"
+        ]
+      },
+      "mcp": {
+        "read": "2026-11-29",
+        "from": [
+          "https://support.freshdesk.com/support/solutions/articles/50000012670-model-context-protocol-mcp-integration-in-freshdesk-eap-",
+          "https://support.freshdesk.com/support/solutions/articles/50000014411"
+        ]
+      },
+      "api": {
+        "read": "2026-11-29",
+        "from": [
+          "https://developers.freshdesk.com/api/"
+        ]
+      },
+      "events": {
+        "read": "2026-11-29",
+        "from": [
+          "https://support.freshdesk.com/support/solutions/articles/132589-using-webhooks-in-automation-rules"
+        ]
+      }
+    }
+  }
+} as const satisfies ServiceDefinition

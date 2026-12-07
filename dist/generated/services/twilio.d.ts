@@ -1,0 +1,138 @@
+declare const _default: {
+    readonly format: 1;
+    readonly id: "twilio";
+    readonly name: "Twilio";
+    readonly reference: {
+        readonly domain: "twilio.com";
+        readonly categories: readonly ["communications"];
+        readonly surfaces: {
+            readonly api: {
+                readonly type: "openapi";
+                readonly description: "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json";
+                readonly base_url: "https://api.twilio.com";
+                readonly body: "form";
+                readonly accepts: readonly [{
+                    readonly credential: "basic";
+                    readonly send: {
+                        readonly basic: {
+                            readonly username: "{sid}";
+                            readonly password: "{secret}";
+                        };
+                    };
+                }];
+                readonly check: {
+                    readonly request: "GET /2010-04-01/Accounts.json";
+                };
+            };
+            readonly events: {
+                readonly accepts: readonly [{
+                    readonly credential: "auth_token";
+                }];
+                readonly requires: "A Twilio phone number (or Messaging Service) that can receive messages.";
+                readonly setup: readonly ["Copy the account's Auth Token from the Twilio Console dashboard into the box below and connect.", "Set this address, with HTTP POST, as the webhook Twilio calls when a message comes in to your number: {events_url}", "Twilio's page says \"Shared keys are the preferred way to sign webhooks in production\", but only webhooks signed with the Auth Token are checked here. A webhook Twilio signs with a shared key is refused, so leave the number's webhooks on the default signing."];
+                readonly body: "form";
+                readonly by_hand: true;
+                readonly verify: {
+                    readonly type: "hmac_sha1";
+                    readonly encoding: "base64";
+                    readonly header: "X-Twilio-Signature";
+                    readonly header_format: "{signature}";
+                    readonly signed_content: "{url}{form_sorted}";
+                };
+                readonly event_type: "incoming_message";
+                readonly event_id: "{body.MessageSid}";
+                readonly types: readonly [{
+                    readonly type: "incoming_message";
+                    readonly summary: "A message sent to one of the account's numbers.";
+                }];
+            };
+            readonly channel: {
+                readonly route: "{body.To}";
+                readonly messages: readonly [{
+                    readonly event: "incoming_message";
+                    readonly kind: "direct";
+                    readonly space: "{body.From}";
+                    readonly id: "{body.MessageSid}";
+                    readonly sender: "{body.From}";
+                    readonly text: "{body.Body}";
+                    readonly respond: {
+                        readonly status: 200;
+                        readonly headers: {
+                            readonly "content-type": "text/xml";
+                        };
+                        readonly body: "<Response></Response>";
+                    };
+                }];
+                readonly reply: {
+                    readonly credential: "basic";
+                    readonly request: "POST /2010-04-01/Accounts/{settings.account_sid}/Messages.json";
+                    readonly body: {
+                        readonly To: "{address.space}";
+                        readonly From: "{address.route}";
+                        readonly Body: "{text}";
+                    };
+                    readonly id: "{body.sid}";
+                };
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "account_sid";
+            readonly label: "Account SID";
+            readonly pattern: "^AC[0-9a-fA-F]{32}$";
+            readonly placeholder: "AC00000000000000000000000000000000";
+            readonly help: "Your account's SID, on the Twilio Console dashboard. Replies are sent as messages of this account.";
+        }];
+        readonly credentials: {
+            readonly basic: {
+                readonly type: "secret";
+                readonly label: "Account SID and Auth Token, or API key SID and secret";
+                readonly permissions: "With the Account SID and Auth Token, everything the account can do, including its sub-accounts and the account's phone numbers, messages and calls. An API key can do what its type allows (Twilio's page names a Main key for account management); Twilio advises API keys for applications and the Auth Token only where a guide asks for it.";
+                readonly fields: readonly [{
+                    readonly id: "sid";
+                    readonly label: "Account SID or API key SID";
+                    readonly placeholder: "AC... or SK...";
+                    readonly help: "Find the Account SID and Auth Token on the Twilio Console dashboard, or create an API key in the Console and use its SID here and its secret below.";
+                }, {
+                    readonly id: "secret";
+                    readonly label: "Auth Token or API key secret";
+                    readonly secret: true;
+                    readonly help: "The account's Auth Token, or the secret of the API key whose SID is above. Twilio shows an API key's secret only once, when the key is created.";
+                }];
+            };
+            readonly auth_token: {
+                readonly type: "secret";
+                readonly label: "Auth Token, for incoming webhooks";
+                readonly permissions: "Proves a webhook came from Twilio, which signs each one with the account's Auth Token. Held only to check those signatures; requests to Twilio use the credential above.";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "Auth Token";
+                    readonly secret: true;
+                    readonly help: "The account's Auth Token, from the Twilio Console dashboard.";
+                }];
+            };
+        };
+        readonly sources: {
+            readonly brand: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://www.twilio.com/en-us/legal/trademark", "https://www.twilio.com/docs", "https://www.twilio.com/en-us/pricing", "https://www.twilio.com/en-us/changelog"];
+            };
+            readonly credentials: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://www.twilio.com/docs/usage/requests-to-twilio"];
+            };
+            readonly api: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json", "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_verify_v2.json", "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_messaging_v1.json", "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_conversations_v1.json", "https://www.twilio.com/docs/usage/requests-to-twilio"];
+            };
+            readonly events: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://www.twilio.com/docs/usage/webhooks/webhooks-security", "https://www.twilio.com/docs/messaging/guides/webhook-request", "https://raw.githubusercontent.com/twilio/twilio-python/main/twilio/request_validator.py", "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json"];
+            };
+            readonly channel: {
+                readonly read: "2026-11-29";
+                readonly from: readonly ["https://www.twilio.com/docs/messaging/guides/webhook-request", "https://www.twilio.com/docs/usage/webhooks/messaging-webhooks", "https://www.twilio.com/docs/messaging/twiml", "https://www.twilio.com/docs/messaging/api/message-resource"];
+            };
+        };
+    };
+};
+export default _default;
