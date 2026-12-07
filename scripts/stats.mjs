@@ -1,0 +1,81 @@
+import { readFile, readdir, writeFile } from "node:fs/promises"
+import { readDefinition } from "./catalog-yaml.mjs"
+import { nativeWebhookEvidence } from "./webhook-evidence.mjs"
+import { catalog } from "@checkfu/integrations/catalog"
+
+const catalogDirectory = new URL("../catalog/", import.meta.url)
+const targetsFile = await readFile(new URL("targets.csv", catalogDirectory), "utf8")
+const [targetHeader, ...targets] = targetsFile.trimEnd().split(/\r?\n/u)
+const expectedHeader = "rank,service,group,directories_listing_it,catalog_id_today"
+if (targetHeader !== expectedHeader) throw new Error("Unexpected targets.csv columns.")
+
+async function definitions(folder) {
+  const directory = new URL(`${folder}/`, catalogDirectory)
+  const names = (await readdir(directory)).filter(name => name.endsWith(".yaml"))
+  return Promise.all(names.map(async name => readDefinition(name, await readFile(new URL(name, directory), "utf8"))))
+}
+
+const [services, providers] = await Promise.all([definitions("services"), definitions("providers")])
+const serviceSurfaces = services.map(service => service.reference?.surfaces ?? {})
+const capabilities = catalog.flatMap(entry => entry.capabilities)
+const supported = surface => capabilities.filter(item => item.surface === surface && item.supported).length
+const nativeWebhooks = catalog.filter(entry => entry.id !== "webhook" &&
+  entry.capabilities.some(item => item.surface === "webhook" && item.supported)).length
+const listed = surface => serviceSurfaces.filter(definition => definition[surface] !== undefined).length
+const withFields = (surface, field) => serviceSurfaces.filter(definition => definition[surface]?.[field] !== undefined).length
+const explicitlyListedActions = serviceSurfaces.reduce((sum, definition) => sum + (definition.api?.actions?.length ?? 0), 0)
+const catalogIds = new Set(catalog.map(entry => entry.id))
+const ranked = targets.filter(row => /^\d+,/u.test(row))
+const assigned = ranked.map(row => row.slice(row.lastIndexOf(",") + 1)).filter(Boolean)
+const registered = new Set(assigned)
+if (registered.size !== assigned.length || [...registered].some(id => !catalogIds.has(id))) {
+  throw new Error("Ranked targets must refer to unique definitions in the catalog.")
+}
+const matched = registered.size
+const rows = [
+  ["Ranked definitions", ranked.length, matched, `${ranked.length - matched} remaining`],
+  ["Curated services", services.length, "—", "Vendor sources in definitions"],
+  ["Model providers", providers.length, supported("inference"), ""],
+  ["Curated MCP servers", listed("mcp"), supported("mcp"), ""],
+  ["Indexed MCP servers", 0, 0, ""],
+  ["Vendor webhook sources", listed("events"), nativeWebhooks, "Vendor SDK checks"],
+  ["Standard Webhooks", 1, supported("webhook") - nativeWebhooks, "Reference implementation check"],
+  ["Webhook subscriptions", withFields("events", "subscribe"), 0, ""],
+  ["Polling triggers", listed("polling"), 0, ""],
+  ["Services with an API base", withFields("api", "base_url"), supported("api"), ""],
+  ["Credential checks", withFields("api", "check"), 0, ""],
+  ["API actions", explicitlyListedActions, 0, ""],
+  ["Linked OpenAPI documents", serviceSurfaces.filter(({ api }) => api?.type === "openapi").length, 0, ""],
+  ["Channels", listed("channel"), supported("channel"), "Interaction SDK check"],
+  ["Custom definition types", "—", 0, ""],
+]
+
+const sortedEvidence = Object.entries(nativeWebhookEvidence)
+const checked = sortedEvidence.filter(([, evidence]) => evidence === "sdk").map(([id]) => id).join(", ")
+const gaps = sortedEvidence.filter(([, evidence]) => evidence === "unverified").map(([id]) => id).join(", ")
+const start = "<!-- catalog-coverage:start -->"
+const end = "<!-- catalog-coverage:end -->"
+const table = [
+  "| Surface | Listed | Supported | Evidence |",
+  "| --- | ---: | ---: | --- |",
+  ...rows.map(row => `| ${row.join(" | ")} |`),
+  "",
+  `SDK checks cover ${checked}. Sources awaiting vendor evidence include ${gaps}.`,
+].join("\n")
+
+const [command, ...extra] = process.argv.slice(2)
+if (extra.length !== 0 || (command !== undefined && command !== "--check" && command !== "--write")) {
+  throw new Error("Usage: bun run stats [--check|--write]")
+}
+if (command === undefined) {
+  console.log(table)
+} else {
+  const readmePath = new URL("../README.md", import.meta.url)
+  const readme = await readFile(readmePath, "utf8")
+  const startIndex = readme.indexOf(start)
+  const endIndex = readme.indexOf(end)
+  if (startIndex === -1 || endIndex < startIndex) throw new Error("README catalog coverage markers are missing.")
+  const updated = readme.slice(0, startIndex + start.length) + "\n" + table + "\n" + readme.slice(endIndex)
+  if (command === "--write") await writeFile(readmePath, updated)
+  else if (readme !== updated) throw new Error("README catalog coverage is stale. Run bun run stats --write.")
+}

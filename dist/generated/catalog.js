@@ -9,15 +9,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -28,7 +31,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "provider",
-                "surface": "inference"
+                "surface": "inference",
+                "supported": true
             }
         ]
     },
@@ -42,19 +46,23 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "cli"
+                "surface": "cli",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -68,11 +76,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -86,15 +96,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -108,7 +121,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             }
         ]
     },
@@ -122,15 +136,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -144,7 +161,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             }
         ]
     },
@@ -158,15 +176,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -180,15 +201,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -202,15 +226,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -224,7 +251,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -238,15 +266,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -260,15 +291,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -282,11 +316,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -300,15 +336,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -322,15 +361,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": true
             }
         ]
     },
@@ -344,15 +386,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -366,15 +411,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -385,7 +433,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "provider",
-                "surface": "inference"
+                "surface": "inference",
+                "supported": false
             }
         ]
     },
@@ -396,7 +445,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "provider",
-                "surface": "inference"
+                "surface": "inference",
+                "supported": false
             }
         ]
     },
@@ -410,7 +460,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -424,11 +475,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -442,11 +495,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -460,11 +515,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -475,7 +532,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "provider",
-                "surface": "inference"
+                "surface": "inference",
+                "supported": false
             }
         ]
     },
@@ -489,11 +547,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -507,15 +567,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             },
             {
                 "kind": "channel",
-                "surface": "channel"
+                "surface": "channel",
+                "supported": true
             }
         ]
     },
@@ -529,15 +592,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -551,15 +617,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -573,15 +642,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             },
             {
                 "kind": "channel",
-                "surface": "channel"
+                "surface": "channel",
+                "supported": false
             }
         ]
     },
@@ -595,19 +667,23 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "cli"
+                "surface": "cli",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -621,11 +697,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -639,15 +717,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -661,19 +742,23 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": true
             },
             {
                 "kind": "connector",
-                "surface": "cli"
+                "surface": "cli",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": true
             }
         ]
     },
@@ -687,15 +772,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -709,15 +797,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -731,11 +822,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -749,7 +842,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             }
         ]
     },
@@ -763,15 +857,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -785,15 +882,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -807,11 +907,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -825,15 +927,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -847,7 +952,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -858,7 +964,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "provider",
-                "surface": "inference"
+                "surface": "inference",
+                "supported": false
             }
         ]
     },
@@ -872,11 +979,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -890,11 +999,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -908,11 +1019,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -923,7 +1036,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "provider",
-                "surface": "inference"
+                "surface": "inference",
+                "supported": false
             }
         ]
     },
@@ -937,15 +1051,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -959,15 +1076,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -981,15 +1101,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1003,15 +1126,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1025,15 +1151,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1047,7 +1176,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -1061,15 +1191,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1083,15 +1216,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1105,11 +1241,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1123,15 +1261,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             },
             {
                 "kind": "channel",
-                "surface": "channel"
+                "surface": "channel",
+                "supported": false
             }
         ]
     },
@@ -1145,15 +1286,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": true
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": true
             }
         ]
     },
@@ -1167,7 +1311,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             }
         ]
     },
@@ -1181,11 +1326,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1199,11 +1346,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -1217,15 +1366,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             },
             {
                 "kind": "channel",
-                "surface": "channel"
+                "surface": "channel",
+                "supported": false
             }
         ]
     },
@@ -1239,11 +1391,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -1254,7 +1408,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "provider",
-                "surface": "inference"
+                "surface": "inference",
+                "supported": false
             }
         ]
     },
@@ -1268,7 +1423,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -1282,11 +1438,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -1300,11 +1458,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1318,15 +1478,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1340,19 +1503,23 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": true
             },
             {
                 "kind": "connector",
-                "surface": "cli"
+                "surface": "cli",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1366,11 +1533,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1384,11 +1553,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1399,7 +1570,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "provider",
-                "surface": "inference"
+                "surface": "inference",
+                "supported": true
             }
         ]
     },
@@ -1410,7 +1582,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "provider",
-                "surface": "inference"
+                "surface": "inference",
+                "supported": true
             }
         ]
     },
@@ -1424,11 +1597,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1442,15 +1617,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": true
             }
         ]
     },
@@ -1464,15 +1642,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1486,7 +1667,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             }
         ]
     },
@@ -1500,15 +1682,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1522,11 +1707,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -1540,15 +1727,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": true
             }
         ]
     },
@@ -1562,11 +1752,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -1580,11 +1772,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1598,7 +1792,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1612,11 +1807,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1630,15 +1827,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1652,15 +1852,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": true
             }
         ]
     },
@@ -1674,7 +1877,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -1688,15 +1892,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1710,11 +1917,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1728,7 +1937,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             }
         ]
     },
@@ -1742,19 +1952,23 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "cli"
+                "surface": "cli",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1768,7 +1982,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             }
         ]
     },
@@ -1782,11 +1997,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1800,19 +2017,23 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             },
             {
                 "kind": "channel",
-                "surface": "channel"
+                "surface": "channel",
+                "supported": false
             }
         ]
     },
@@ -1826,15 +2047,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1848,15 +2072,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1870,19 +2097,23 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "cli"
+                "surface": "cli",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": true
             }
         ]
     },
@@ -1896,11 +2127,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -1914,15 +2147,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1936,15 +2172,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             },
             {
                 "kind": "channel",
-                "surface": "channel"
+                "surface": "channel",
+                "supported": false
             }
         ]
     },
@@ -1958,15 +2197,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -1977,7 +2219,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "provider",
-                "surface": "inference"
+                "surface": "inference",
+                "supported": false
             }
         ]
     },
@@ -1991,11 +2234,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -2009,15 +2254,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             },
             {
                 "kind": "channel",
-                "surface": "channel"
+                "surface": "channel",
+                "supported": false
             }
         ]
     },
@@ -2031,11 +2279,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -2049,15 +2299,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -2071,19 +2324,23 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "cli"
+                "surface": "cli",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -2094,7 +2351,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "provider",
-                "surface": "inference"
+                "surface": "inference",
+                "supported": false
             }
         ]
     },
@@ -2108,15 +2366,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -2126,7 +2387,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": true
             }
         ]
     },
@@ -2140,15 +2402,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             },
             {
                 "kind": "channel",
-                "surface": "channel"
+                "surface": "channel",
+                "supported": false
             }
         ]
     },
@@ -2162,11 +2427,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             }
         ]
     },
@@ -2180,7 +2447,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             }
         ]
     },
@@ -2194,15 +2462,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -2213,7 +2484,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "provider",
-                "surface": "inference"
+                "surface": "inference",
+                "supported": false
             }
         ]
     },
@@ -2227,11 +2499,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -2245,7 +2519,8 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             }
         ]
     },
@@ -2259,15 +2534,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -2281,11 +2559,13 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     },
@@ -2299,15 +2579,18 @@ export const catalog = [
         "capabilities": [
             {
                 "kind": "connector",
-                "surface": "api"
+                "surface": "api",
+                "supported": false
             },
             {
                 "kind": "connector",
-                "surface": "mcp"
+                "surface": "mcp",
+                "supported": false
             },
             {
                 "kind": "trigger",
-                "surface": "webhook"
+                "surface": "webhook",
+                "supported": false
             }
         ]
     }

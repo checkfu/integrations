@@ -2,6 +2,8 @@ import { catalog } from "./generated/catalog.js";
 export { catalog };
 export type CatalogKind = "provider" | "connector" | "trigger" | "channel";
 export type CatalogCapability = {
+    readonly supported: boolean;
+} & ({
     readonly kind: "provider";
     readonly surface: "inference";
 } | {
@@ -13,7 +15,7 @@ export type CatalogCapability = {
 } | {
     readonly kind: "channel";
     readonly surface: "channel";
-};
+});
 export interface CatalogEntry {
     readonly id: string;
     readonly name: string;

@@ -1,5 +1,6 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises"
 import { readDefinition, validateReference } from "./catalog-yaml.mjs"
+import { nativeWebhookEvidence } from "./webhook-evidence.mjs"
 
 const [flag, days, ...extra] = process.argv.slice(2)
 const check = flag === "--check"
@@ -69,14 +70,19 @@ function runtimeProvider({ name, endpoints, auth, reference }) {
   return { name, endpoints: Object.fromEntries(routes), auth }
 }
 
-function serviceCapabilities({ surfaces, reference }) {
+function serviceCapabilities(id, { surfaces, reference }) {
   const upstream = reference?.surfaces
   const capabilities = []
-  if (upstream?.api) capabilities.push({ kind: "connector", surface: "api" })
-  if (surfaces?.mcp || upstream?.mcp) capabilities.push({ kind: "connector", surface: "mcp" })
-  if (upstream?.cli) capabilities.push({ kind: "connector", surface: "cli" })
-  if (surfaces?.webhook || upstream?.events) capabilities.push({ kind: "trigger", surface: "webhook" })
-  if (surfaces?.channel || upstream?.channel) capabilities.push({ kind: "channel", surface: "channel" })
+  if (upstream?.api) capabilities.push({ kind: "connector", surface: "api", supported: false })
+  if (surfaces?.mcp || upstream?.mcp) capabilities.push({ kind: "connector", surface: "mcp", supported: surfaces?.mcp !== undefined })
+  if (upstream?.cli) capabilities.push({ kind: "connector", surface: "cli", supported: false })
+  if (surfaces?.webhook || upstream?.events) {
+    capabilities.push({
+      kind: "trigger", surface: "webhook",
+      supported: surfaces?.webhook !== undefined && nativeWebhookEvidence[id] === "sdk",
+    })
+  }
+  if (surfaces?.channel || upstream?.channel) capabilities.push({ kind: "channel", surface: "channel", supported: surfaces?.channel !== undefined })
   return capabilities
 }
 
@@ -94,10 +100,10 @@ function directoryEntry(id, { name, reference }, capabilities) {
 function renderCatalog(providers, services) {
   const entries = [
     ...providers.map(([id, definition]) =>
-      directoryEntry(id, definition, [{ kind: "provider", surface: "inference" }]),
+      directoryEntry(id, definition, [{ kind: "provider", surface: "inference", supported: definition.endpoints !== undefined }]),
     ),
-    ...services.map(([id, definition]) => directoryEntry(id, definition, serviceCapabilities(definition))),
-    { id: "webhook", name: "Signed webhook", capabilities: [{ kind: "trigger", surface: "webhook" }] },
+    ...services.map(([id, definition]) => directoryEntry(id, definition, serviceCapabilities(id, definition))),
+    { id: "webhook", name: "Signed webhook", capabilities: [{ kind: "trigger", surface: "webhook", supported: true }] },
   ].sort((left, right) => left.id.localeCompare(right.id, "en"))
   if (new Set(entries.map(entry => entry.id)).size !== entries.length) {
     throw new Error("Catalog IDs must be unique across services, providers, and the signed webhook")
