@@ -2,6 +2,11 @@ export default {
     "format": 1,
     "id": "razorpay",
     "name": "Razorpay",
+    "surfaces": {
+        "webhook": {
+            "setup": "import"
+        }
+    },
     "reference": {
         "domain": "razorpay.com",
         "categories": [
@@ -67,6 +72,24 @@ export default {
                     "header_format": "{signature}",
                     "signed_content": "{body}"
                 },
+                "examples": [
+                    {
+                        "name": "published Node SDK HMAC fixture",
+                        "source": "https://raw.githubusercontent.com/razorpay/razorpay-node/master/test/utils/razorpay-utils.spec.js",
+                        "at": "2026-12-07T00:00:00Z",
+                        "secret": "123456",
+                        "headers": {
+                            "X-Razorpay-Signature": "2fe04e22977002e6c7cb553adab8b460cb9e2a4970d5953cb27a8472752e3bbc"
+                        },
+                        "body": "{\"a\":1,\"b\":2,\"c\":{\"d\":3}}",
+                        "expected": {
+                            "proof": "signature",
+                            "event": null,
+                            "id": null,
+                            "account": null
+                        }
+                    }
+                ],
                 "event_type": "{body.event}",
                 "event_id": "{header.x-razorpay-event-id}",
                 "occurred_at": {
@@ -143,7 +166,7 @@ export default {
                 ]
             },
             "events": {
-                "read": "2026-11-29",
+                "read": "2026-12-07",
                 "from": [
                     "https://razorpay.com/docs/us/webhooks/validate-test",
                     "https://razorpay.com/docs/us/webhooks/setup-edit-payments",
@@ -151,8 +174,10 @@ export default {
                     "https://razorpay.com/docs/webhooks/payments.md",
                     "https://razorpay.com/docs/us/webhooks.md",
                     "https://razorpay.com/docs/webhooks/partners/onboarding-apis.md",
-                    "https://raw.githubusercontent.com/razorpay/razorpay-node/master/lib/utils/razorpay-utils.js"
-                ]
+                    "https://raw.githubusercontent.com/razorpay/razorpay-node/master/lib/utils/razorpay-utils.js",
+                    "https://raw.githubusercontent.com/razorpay/razorpay-node/master/test/utils/razorpay-utils.spec.js"
+                ],
+                "quote": "The hash signature is calculated using HMAC with SHA256 algorithm"
             }
         }
     }
