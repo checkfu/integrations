@@ -205,7 +205,7 @@ reference:
           secret: true
           placeholder: whsec_...
           help: Shown on the endpoint's page in Polar, or returned as secret when the endpoint is created
-            through the API. Use the whsec_ secret exactly as shown.
+            through the API. Use the secret exactly as shown. Older endpoints can have a polar_whs_ prefix.
   sources:
     brand:
       read: 2026-11-29
