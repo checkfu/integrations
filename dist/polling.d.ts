@@ -17,6 +17,7 @@ export interface PollOptions {
     readonly inputs?: Values;
     readonly settings?: Values;
     readonly cursor: string | null;
+    /** Share this time between planning and reading a tokenless poll with an initial range. */
     readonly nowMs?: number;
     readonly maxPageSize?: number;
 }

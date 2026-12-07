@@ -393,6 +393,7 @@ export function validateReference(
         const cursor = poll.cursor
         requireText(cursor.parameter, `${path}.cursor.parameter`)
         const pageParameter = cursor.kind === "opaque" ? cursor.initial_parameter : cursor.page_parameter
+        let endParameter: string | undefined
         if (cursor.kind === "opaque") {
           for (const field of ["parameter", "initial_parameter"]) {
             const value = cursor[field]
@@ -400,14 +401,34 @@ export function validateReference(
               throw new Error(`${path}.cursor.${field}: expected a query parameter name`)
             }
           }
-          for (const field of ["token_field", "end_field"]) requireText(cursor[field], `${path}.cursor.${field}`)
-          if (typeof cursor.initial_delay_seconds !== "number" || !Number.isSafeInteger(cursor.initial_delay_seconds) ||
-            cursor.initial_delay_seconds < 1) {
+          requireText(cursor.token_field, `${path}.cursor.token_field`)
+          if (cursor.end_field !== undefined) requireText(cursor.end_field, `${path}.cursor.end_field`)
+          if (cursor.initial_unit !== undefined && cursor.initial_unit !== "s" && cursor.initial_unit !== "iso") {
+            throw new Error(`${path}.cursor.initial_unit: expected s or iso`)
+          }
+          const delay = cursor.initial_delay_seconds
+          if ((cursor.initial_unit !== "iso" || delay !== undefined) &&
+            (typeof delay !== "number" || !Number.isSafeInteger(delay) || delay < 1)) {
             throw new Error(`${path}.cursor.initial_delay_seconds: expected a positive delay in seconds`)
           }
-          if (cursor.parameter === cursor.initial_parameter ||
-            (isMapping(poll.query) && (Object.hasOwn(poll.query, cursor.parameter) ||
-              (typeof pageParameter === "string" && Object.hasOwn(poll.query, pageParameter))))) {
+          if (cursor.token_from_item_id !== undefined && cursor.token_from_item_id !== true) {
+            throw new Error(`${path}.cursor.token_from_item_id: expected true when using the last item ID`)
+          }
+          const range = cursor.initial_range
+          if (range !== undefined) {
+            if (!isMapping(range) || cursor.initial_unit !== "iso" || delay !== undefined ||
+              typeof range.end_parameter !== "string" || !/^[A-Za-z][A-Za-z0-9_-]*$/u.test(range.end_parameter) ||
+              typeof range.max_seconds !== "number" || !Number.isSafeInteger(range.max_seconds) || range.max_seconds < 1 ||
+              typeof range.lag_seconds !== "number" || !Number.isSafeInteger(range.lag_seconds) ||
+              range.lag_seconds < 0 || range.lag_seconds >= range.max_seconds) {
+              throw new Error(`${path}.cursor.initial_range: expected an ISO range with a separate end parameter and bounded lag`)
+            }
+            endParameter = range.end_parameter
+          }
+          const reserved = endParameter === undefined ? [cursor.parameter, pageParameter] : [cursor.parameter, pageParameter, endParameter]
+          const query = poll.query
+          if (new Set(reserved).size !== reserved.length ||
+            (isMapping(query) && reserved.some(name => typeof name === "string" && Object.hasOwn(query, name)))) {
             throw new Error(`${path}.query: expected distinct opaque cursor parameters outside the fixed query`)
           }
         } else {
@@ -421,7 +442,7 @@ export function validateReference(
         if (parameter !== undefined) {
           const size = typeof parameter === "string" && isMapping(poll.query) ? poll.query[parameter] : undefined
           if (typeof size !== "number" || !Number.isSafeInteger(size) || size < 1 || size > 100 ||
-            parameter === cursor.parameter || parameter === pageParameter) {
+            parameter === cursor.parameter || parameter === pageParameter || parameter === endParameter) {
             throw new Error(`${path}.page_size_parameter: expected a separate bounded page size query field`)
           }
         }

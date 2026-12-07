@@ -4633,6 +4633,26 @@ export const catalog = [
         ]
     },
     {
+        "id": "workos",
+        "name": "WorkOS",
+        "domain": "workos.com",
+        "categories": [
+            "authentication"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "trigger",
+                "surface": "poll",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "wrike",
         "name": "Wrike",
         "domain": "wrike.com",

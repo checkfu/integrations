@@ -6835,6 +6835,29 @@ export declare const api: {
             readonly spi_token: "Workable SPI access token";
         };
     };
+    readonly workos: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.workos.com";
+            readonly accepts: readonly [{
+                readonly credential: "environment_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {api_key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /events?events=dsync.user.created,dsync.user.updated&limit=1";
+                readonly expect: {
+                    readonly object: "list";
+                };
+                readonly response_fields: readonly ["data", "list_metadata"];
+            };
+        };
+        readonly credentialLabels: {
+            readonly environment_key: "WorkOS environment API key";
+        };
+    };
     readonly wrike: {
         readonly api: {
             readonly type: "openapi";

@@ -132,15 +132,27 @@ are available as typed JavaScript objects through the per-definition exports.
   identity and timestamp. The numeric `cursor` declares the date
   `parameter`, `page_parameter`, and `precision_ms`. A vendor-issued cursor
   uses `kind: opaque` and declares its query `parameter`, the dotted
-  `token_field` and boolean `end_field` in the response, and an
-  `initial_parameter` that takes an epoch-second start before activation by
-  `initial_delay_seconds`. The host supplies the same activation time as
-  `nowMs` when planning and reading the first page and carries the returned
-  cursor through every read. It preserves the activation for filtering historical
+  `token_field` in the response, and an `initial_parameter`. The start uses
+  epoch seconds with a positive `initial_delay_seconds` by default. Set
+  `initial_unit` to `iso` to send UTC ISO 8601 with optional delay.
+  If declared, `end_field` must read a boolean. A false value requires
+  the next checkpoint to advance. When `token_from_item_id` is true, the
+  list must contain string IDs in ascending lexical order. The checkpoint is the
+  last item ID, and a supplied response token must agree with it.
+  An empty page in this mode preserves the checkpoint. An undelayed ISO
+  recipe can declare `initial_range` with an `end_parameter`, a
+  `max_seconds` window, and a `lag_seconds` allowance. If the poll
+  has no token and the start reaches the window limit, the request adds
+  an explicit range end behind that limit. A successful empty page with
+  no continuation advances the start to just before the old end, preserving
+  the activation. While a recipe with `initial_range` has no vendor token,
+  capture `nowMs` once per page and pass that explicit value to both the
+  request planner and response reader. Carry the returned cursor through
+  every read to keep the activation for filtering historical
   items and uses a vendor token of up to 2,048 visible ASCII characters
   for the next request. A terminal page with no deliverable items can keep
-  the preceding token or initial start. Continuation pages and pages with
-  deliverable items require a different token. If the first response already
+  the preceding token or initial start. Pages with deliverable items require
+  a different token. If the first response already
   contains post-activation items, the next read retries the same start so
   those items can be delivered after bootstrap. The request uses its configured
   path throughout pagination. An example includes the vendor

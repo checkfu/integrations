@@ -25,6 +25,7 @@ export interface PollOptions {
   readonly inputs?: Values
   readonly settings?: Values
   readonly cursor: string | null
+  /** Share this time between planning and reading a tokenless poll with an initial range. */
   readonly nowMs?: number
   readonly maxPageSize?: number
 }
@@ -56,6 +57,7 @@ type OpaquePosition = Extract<PollDefinition["cursor"], { kind: "opaque" }>
 type OpaqueCursor = {
   readonly activation: number
   readonly token: string | null
+  readonly start?: number
 }
 
 const OPAQUE_TOKEN_LIMIT = 2048
@@ -122,7 +124,7 @@ function validOpaqueToken(value: unknown): value is string {
   return typeof value === "string" && value.length <= OPAQUE_TOKEN_LIMIT && /^[!-~]+$/u.test(value)
 }
 
-function decodeOpaque(cursor: string | null, nowMs: number): OpaqueCursor {
+function decodeOpaque(position: OpaquePosition, cursor: string | null, nowMs: number): OpaqueCursor {
   if (cursor === null) {
     if (!validTime(nowMs)) throw new Error("Invalid poll time.")
     return { activation: nowMs, token: null }
@@ -137,7 +139,21 @@ function decodeOpaque(cursor: string | null, nowMs: number): OpaqueCursor {
   if (!isRecord(value) || !validTime(value.activation) || (value.token !== null && !validOpaqueToken(value.token))) {
     throw new Error("Invalid poll cursor.")
   }
-  return { activation: value.activation, token: value.token }
+  const { activation, token, start } = value
+  if (start === undefined) return { activation, token }
+  if (position.initial_range === undefined || token !== null || !validTime(start) || start < activation) {
+    throw new Error("Invalid poll cursor.")
+  }
+  return { activation, token, start }
+}
+
+function initialRangeEnd(position: OpaquePosition, cursor: OpaqueCursor, nowMs: number | undefined): number | undefined {
+  const range = position.initial_range
+  if (range === undefined || cursor.token !== null) return undefined
+  const start = cursor.start ?? cursor.activation
+  if (!validTime(nowMs)) throw new Error("A bounded poll range requires a valid explicit poll time.")
+  if (nowMs - start < range.max_seconds * 1000) return undefined
+  return start + (range.max_seconds - range.lag_seconds) * 1000
 }
 
 function field(value: unknown, name: string): unknown {
@@ -183,8 +199,9 @@ function pageSize(poll: PollDefinition, limit: number | undefined) {
   const defaultSize = parameter === undefined ? undefined : poll.query?.[parameter]
   const position = poll.cursor
   const pageParameter = position.kind === "opaque" ? position.initial_parameter : position.page_parameter
+  const endParameter = position.kind === "opaque" ? position.initial_range?.end_parameter : undefined
   if (parameter === undefined || typeof defaultSize !== "number" || !Number.isSafeInteger(defaultSize) ||
-    defaultSize < 1 || defaultSize > 100 || parameter === position.parameter || parameter === pageParameter ||
+    defaultSize < 1 || defaultSize > 100 || parameter === position.parameter || parameter === pageParameter || parameter === endParameter ||
     !Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new Error("Invalid catalog poll page size.")
   return { parameter, value: Math.min(defaultSize, limit) }
 }
@@ -193,12 +210,22 @@ function positionQuery(poll: PollDefinition, options: PollOptions): Readonly<Rec
   const position = poll.cursor
   const nowMs = options.nowMs ?? Date.now()
   if (position.kind === "opaque") {
-    const { initial_parameter: initial, parameter, initial_delay_seconds: delay } = position
-    if (parameter === initial || Object.hasOwn(poll.query ?? {}, initial) || Object.hasOwn(poll.query ?? {}, parameter)) {
+    const { initial_parameter: initial, parameter, initial_delay_seconds: delay = 0, initial_range: range } = position
+    const reserved = range === undefined ? [initial, parameter] : [initial, parameter, range.end_parameter]
+    if (new Set(reserved).size !== reserved.length || reserved.some(name => Object.hasOwn(poll.query ?? {}, name))) {
       throw new Error("Invalid catalog poll cursor query.")
     }
-    const { activation, token } = decodeOpaque(options.cursor, nowMs)
-    return token === null ? { [initial]: Math.max(0, Math.floor(activation / 1000) - delay) } : { [parameter]: token }
+    const cursor = decodeOpaque(position, options.cursor, nowMs)
+    if (cursor.token !== null) return { [parameter]: cursor.token }
+    const initialTime = cursor.start ?? cursor.activation
+    const start = position.initial_unit === "iso"
+      ? new Date(Math.max(0, initialTime - delay * 1000)).toISOString()
+      : Math.max(0, Math.floor(initialTime / 1000) - delay)
+    const end = initialRangeEnd(position, cursor, options.nowMs)
+    return {
+      [initial]: start,
+      ...(end === undefined || range === undefined ? {} : { [range.end_parameter]: new Date(end).toISOString() }),
+    }
   }
   const cursor = decode(options.cursor, nowMs, position.precision_ms)
   const after = new Date(Math.max(0, cursor.baseline.at - position.precision_ms))
@@ -234,24 +261,49 @@ export function pollRequest(source: PollSource, id: string, options: PollOptions
 
 function readOpaquePage(poll: PollDefinition, position: OpaquePosition, payload: unknown, page: readonly unknown[],
   options: PollOptions): PollPage {
-  const { activation, token } = decodeOpaque(options.cursor, options.nowMs ?? Date.now())
-  const end = field(payload, position.end_field)
+  const current = decodeOpaque(position, options.cursor, options.nowMs ?? Date.now())
+  const { activation, token } = current
+  const initialEnd = initialRangeEnd(position, current, options.nowMs)
+  const end = position.end_field === undefined ? true : field(payload, position.end_field)
   if (typeof end !== "boolean") throw new Error("Invalid catalog poll page.")
-  const next = field(payload, position.token_field)
-  if (next != null && !validOpaqueToken(next)) throw new Error("Invalid catalog poll cursor.")
+  const reported = field(payload, position.token_field)
+  if (reported != null && !validOpaqueToken(reported)) throw new Error("Invalid catalog poll cursor.")
 
   const items: PollItem[] = []
+  let lastId: string | null = null
   for (const value of page) {
     const { time, item } = itemOf(value, poll)
+    if (position.token_from_item_id === true) {
+      const id = field(value, poll.item_id)
+      if (!validOpaqueToken(id) || (lastId !== null && id <= lastId) ||
+        (token !== null && (id < token || (id === token && time > activation)))) {
+        throw new Error("Invalid catalog poll cursor item ID.")
+      }
+      lastId = id
+    }
     if (time > activation && !items.some(row => row.id === item.id && row.occurredAt === item.occurredAt)) items.push(item)
   }
+  if (lastId !== null && reported != null && lastId !== reported) {
+    throw new Error("Catalog poll cursor does not match the last item ID.")
+  }
+  const next = position.token_from_item_id === true ? lastId : reported
   if ((next == null || next === token) && (!end || items.length > 0)) {
     throw new Error("Catalog poll cursor did not advance.")
   }
   if (options.cursor === null && items.length > 0) {
     return { items: [], cursor: JSON.stringify({ activation, token }) }
   }
-  return { items, cursor: JSON.stringify({ activation, token: next ?? token }) }
+  const checkpoint = next ?? token
+  const rangeEnd = checkpoint === null && end && page.length === 0 && reported == null ? initialEnd : undefined
+  // Overlap exclusive bounds so the event at the old window's end remains readable.
+  const start = rangeEnd === undefined ? current.start : rangeEnd - 1
+  return {
+    items,
+    cursor: JSON.stringify({
+      activation, token: checkpoint,
+      ...(checkpoint === null && start !== undefined ? { start } : {}),
+    }),
+  }
 }
 
 export function readPollPage(source: PollSource, id: string, payload: unknown, headers: Headers, options: PollOptions): PollPage {
