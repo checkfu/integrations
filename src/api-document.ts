@@ -31,11 +31,14 @@ export function apiActionDocument(
   settings: readonly SettingField[] | undefined,
   values: Values,
 ): JsonObject | null {
+  const headers = Object.entries(api.headers ?? {})
   if (api.base_url === undefined ||
-    Object.keys(api.headers ?? {}).length > 0 ||
+    headers.some(([name, value]) => name.toLowerCase() !== "accept" || value.trim().toLowerCase() !== "application/json") ||
     api.refused?.some(rule => rule.method === "GET" && typeof rule.path === "string")) return null
   const paths: Record<string, JsonObject> = {}
   for (const action of api.actions ?? []) {
+    const jsonResponse = action.response_media_type === "application/json"
+    if (headers.length > 0 && !jsonResponse) continue
     const [method, path] = action.request.split(" ")
     if (method !== "GET" || path === undefined || !safePath(path.replaceAll(fields, "example"))) continue
     const pathInputs = new Set(Array.from(path.matchAll(fields), ([, field]) => field))
@@ -52,7 +55,10 @@ export function apiActionDocument(
     }))
     paths[path] = { get: {
       operationId: action.name, summary: action.summary, parameters,
-      responses: { "200": { description: "Successful response" } },
+      responses: { "200": {
+        description: "Successful response",
+        ...(jsonResponse ? { content: { "application/json": {} } } : {}),
+      } },
     } }
   }
   if (Object.keys(paths).length === 0) return null

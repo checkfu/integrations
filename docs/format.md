@@ -50,7 +50,10 @@ are available as typed JavaScript objects through the per-definition exports.
   `required` status, `enum`, and placement `in` the request.
   `actionDocument` represents fully expressible GET actions as OpenAPI.
   Requests that need fixed query values, required static headers, or extra
-  access rules still use `actionRequest`.
+  access rules still use `actionRequest`. A named read may declare
+  `response_media_type` as `application/json` when the vendor documents a JSON
+  response variant. This qualifies an otherwise expressible GET whose only
+  static header is `Accept: application/json`.
 - The `mcp` surface describes the server `url`, accepted credentials, and observed OAuth `registration` method.
 - The `cli` surface lists named command entries with `command`, `credential`,
   `env`, `hosts`, and `install` instructions containing `manager`,

@@ -94,6 +94,7 @@ export interface ApiAction {
   readonly name: string
   readonly request: string
   readonly summary: string
+  readonly response_media_type?: "application/json"
   readonly input?: Readonly<Record<string, {
     readonly type: string
     readonly description?: string
