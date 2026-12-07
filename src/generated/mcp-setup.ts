@@ -617,6 +617,12 @@ export const mcp_setup = {
       }
     ]
   },
+  "exa": {
+    "name": "Exa",
+    "url": "https://mcp.exa.ai/mcp",
+    "settings": [],
+    "authentication": []
+  },
   "fathom": {
     "name": "Fathom",
     "url": "https://api.fathom.ai/mcp",

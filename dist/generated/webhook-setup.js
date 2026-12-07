@@ -137,6 +137,16 @@ export const webhook_setup = {
             "waitlistEntry.updated"
         ]
     },
+    "exa": {
+        "name": "Exa",
+        "requiresAccount": false,
+        "events": [
+            "webset.created",
+            "webset.idle",
+            "webset.search.completed"
+        ],
+        "requires": "Websets API access to the sending team and permission to create its webhook."
+    },
     "paddle": {
         "name": "Paddle",
         "requiresAccount": false,

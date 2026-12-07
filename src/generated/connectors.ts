@@ -35,6 +35,7 @@ import connector_discourse from "./connectors/discourse.js"
 import connector_docusign from "./connectors/docusign.js"
 import connector_dropbox from "./connectors/dropbox.js"
 import connector_dropcontact from "./connectors/dropcontact.js"
+import connector_exa from "./connectors/exa.js"
 import connector_fathom from "./connectors/fathom.js"
 import connector_figma from "./connectors/figma.js"
 import connector_firecrawl from "./connectors/firecrawl.js"
@@ -157,6 +158,7 @@ export const connectors = {
   "docusign": connector_docusign,
   "dropbox": connector_dropbox,
   "dropcontact": connector_dropcontact,
+  "exa": connector_exa,
   "fathom": connector_fathom,
   "figma": connector_figma,
   "firecrawl": connector_firecrawl,

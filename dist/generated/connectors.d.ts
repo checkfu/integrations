@@ -1087,6 +1087,13 @@ export declare const connectors: {
             };
         };
     };
+    readonly exa: {
+        readonly name: "Exa";
+        readonly mcp: {
+            readonly url: "https://mcp.exa.ai/mcp";
+        };
+        readonly credentials: {};
+    };
     readonly fathom: {
         readonly name: "Fathom";
         readonly mcp: {

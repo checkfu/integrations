@@ -9,25 +9,25 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 <!-- catalog-coverage:start -->
 | Surface | Listed | Supported | Evidence |
 | --- | ---: | ---: | --- |
-| Ranked definitions | 500 | 237 | 263 remaining |
-| Curated services | 230 | — | Vendor sources in definitions |
+| Ranked definitions | 500 | 243 | 257 remaining |
+| Curated services | 235 | — | Vendor sources in definitions |
 | Model providers | 12 | 12 |  |
-| Curated MCP servers | 120 | 120 |  |
-| Indexed MCP servers | 1495 | 1475 | Credential-free probes |
-| Vendor webhook sources | 100 | 22 | Vendor SDK and published example checks |
+| Curated MCP servers | 121 | 121 |  |
+| Indexed MCP servers | 1494 | 1474 | Credential-free probes |
+| Vendor webhook sources | 102 | 24 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 40 | 9 | Request and response fixtures |
 | Polling recipes | 12 | 12 | Vendor response fixtures |
 | Polling services | 4 | 4 | Distinct services with a recipe |
-| Services with an API base | 200 | 200 |  |
-| Credential checks | 194 | 194 | Request and response fixtures |
-| API actions | 192 | 192 | Request builders |
+| Services with an API base | 205 | 205 |  |
+| Credential checks | 199 | 199 | Request and response fixtures |
+| API actions | 197 | 197 | Request builders |
 | Linked OpenAPI documents | 68 | 68 | Import metadata |
 | Channels | 8 | 3 | Vendor SDK and message examples |
 | Guided custom surfaces | 4 | 4 | Package forms for MCP, polls, channels, and webhooks |
 
 SDK checks cover agentmail, brandfetch, clerk, github, linear, paddle, polar, resend, shopify, stripe.
-Published vendor examples cover bitbucket, checkr, customer-io, hugging-face, mindee, razorpay, slack, smartlead, square, telegram, toggl-track, typeform.
+Published vendor examples cover bitbucket, checkr, customer-io, elevenlabs, exa, hugging-face, mindee, razorpay, slack, smartlead, square, telegram, toggl-track, typeform.
 Sources awaiting vendor evidence include notion.
 <!-- catalog-coverage:end -->
 

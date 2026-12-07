@@ -211,12 +211,12 @@ rank,service,group,directories_listing_it,catalog_id_today
 210,Azure Blob Storage,2: in 2 directories,2,azure-blob-storage
 211,Azure DevOps,2: in 2 directories,2,azure-devops
 212,Clay,2: in 2 directories,2,clay
-213,Cohere,2: in 2 directories,2,
-214,Cursor,2: in 2 directories,2,
-215,DeepSeek,2: in 2 directories,2,
-216,Dub,2: in 2 directories,2,
-217,ElevenLabs,2: in 2 directories,2,
-218,Exa,2: in 2 directories,2,
+213,Cohere,2: in 2 directories,2,cohere
+214,Cursor,2: in 2 directories,2,cursor
+215,DeepSeek,2: in 2 directories,2,deepseek
+216,Dub,2: in 2 directories,2,dub
+217,ElevenLabs,2: in 2 directories,2,elevenlabs
+218,Exa,2: in 2 directories,2,exa
 219,Fireflies.ai,2: in 2 directories,2,
 220,Gamma,2: in 2 directories,2,
 221,Gong,2: in 2 directories,2,gong
