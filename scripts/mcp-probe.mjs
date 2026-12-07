@@ -22,8 +22,9 @@ export function isPublicAddress(address) {
   return version === 6 && globalV6.check(address, "ipv6") && !blocked.check(address, "ipv6")
 }
 
-function destination(value) {
-  if (typeof value !== "string" || !value.startsWith("https://") || /[\s\u0000-\u001f\u007f\\?#{}]/u.test(value)) return null
+function destination(value, allowQuery = false) {
+  if (typeof value !== "string" || !value.startsWith("https://") || /[\s\u0000-\u001f\u007f\\#{}]/u.test(value) ||
+    (!allowQuery && value.includes("?"))) return null
   const url = URL.parse(value)
   if (url === null || url.port !== "" || url.username !== "" || url.password !== "") return null
   const host = url.hostname
@@ -40,12 +41,12 @@ async function publicAnswer(host) {
   return addresses[0]
 }
 
-async function boundedBody(response, sse) {
+async function boundedBody(response, sse, maximumBytes) {
   const chunks = []
   let size = 0
   for await (const chunk of response) {
     size += chunk.length
-    if (size > 96 * 1024) throw new Error("Probe response exceeded its byte limit")
+    if (size > maximumBytes) throw new Error("Response exceeded its byte limit")
     chunks.push(chunk)
     if (sse) {
       const body = Buffer.concat(chunks).toString("utf8")
@@ -56,10 +57,10 @@ async function boundedBody(response, sse) {
 }
 
 /** Issue a bounded HTTPS request using only a prevalidated DNS answer for the connection. */
-export function makeProbeRequest({ waitMs = 200 } = {}) {
+function publicRequest({ waitMs, allowQuery, timeoutMs, maximumBytes, userAgent }) {
   let nextStart = 0
   return async (target, { method, body, headers }) => {
-    const url = destination(target)
+    const url = destination(target, allowQuery)
     if (url === null) return null
     const scheduled = Math.max(Date.now(), nextStart)
     nextStart = scheduled + waitMs
@@ -67,13 +68,13 @@ export function makeProbeRequest({ waitMs = 200 } = {}) {
     const address = await publicAnswer(url.hostname)
     if (address === null) return null
     const family = isIP(address)
-    const signal = AbortSignal.timeout(3500)
+    const signal = AbortSignal.timeout(timeoutMs)
     return new Promise((resolve, reject) => {
       const outgoing = request(url, {
         method,
         headers: {
           ...headers,
-          "user-agent": "checkfu-integrations-mcp-index/1 (+https://github.com/checkfu/integrations)",
+          "user-agent": userAgent,
           "accept-encoding": "identity",
         },
         agent: false,
@@ -91,13 +92,29 @@ export function makeProbeRequest({ waitMs = 200 } = {}) {
           resolve({ status, headers, body: "" })
           return
         }
-        boundedBody(response, headers.get("content-type")?.includes("text/event-stream"))
+        boundedBody(response, headers.get("content-type")?.includes("text/event-stream"), maximumBytes)
           .then(body => resolve({ status, headers, body }), reject)
       })
       outgoing.once("error", reject)
       outgoing.end(body)
     })
   }
+}
+
+const repository = "(+https://github.com/checkfu/integrations)"
+
+export function makeProbeRequest({ waitMs = 200 } = {}) {
+  return publicRequest({
+    waitMs, allowQuery: false, timeoutMs: 3500, maximumBytes: 96 * 1024,
+    userAgent: "checkfu-integrations-mcp-index/1 " + repository,
+  })
+}
+
+export function makeSourceRequest() {
+  return publicRequest({
+    waitMs: 200, allowQuery: true, timeoutMs: 12_000, maximumBytes: 12 * 1024 * 1024,
+    userAgent: "checkfu-integrations-source-review/1 " + repository,
+  })
 }
 
 function json(text) {

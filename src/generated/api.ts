@@ -41,6 +41,12 @@ export const api = {
       ]
     }
   },
+  "amazon-s3": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/"
+    }
+  },
   "asana": {
     "api": {
       "type": "openapi",
@@ -229,6 +235,12 @@ export const api = {
         }
       }
     ]
+  },
+  "aws-lambda": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.aws.amazon.com/lambda/latest/api/Welcome.html"
+    }
   },
   "bamboohr": {
     "api": {
@@ -695,6 +707,12 @@ export const api = {
       }
     }
   },
+  "facebook-lead-ads": {
+    "api": {
+      "type": "actions",
+      "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/lead-ads/retrieving"
+    }
+  },
   "facebook-messenger": {
     "api": {
       "type": "actions",
@@ -1027,6 +1045,32 @@ export const api = {
       }
     }
   },
+  "google-contacts": {
+    "api": {
+      "type": "discovery",
+      "description": "https://people.googleapis.com/$discovery/rest?version=v1",
+      "base_url": "https://people.googleapis.com",
+      "accepts": [
+        {
+          "credential": "contacts_oauth",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v1/people/me/connections?pageSize=1&personFields=metadata&sources=READ_SOURCE_TYPE_CONTACT&fields=totalItems"
+      },
+      "actions": [
+        {
+          "name": "list_contacts",
+          "request": "GET /v1/people/me/connections?pageSize=10&personFields=names&sources=READ_SOURCE_TYPE_CONTACT",
+          "summary": "List names for up to ten contacts of the signed-in person."
+        }
+      ]
+    }
+  },
   "google-drive": {
     "api": {
       "type": "discovery",
@@ -1088,6 +1132,50 @@ export const api = {
         }
       ]
     }
+  },
+  "harvest": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.harvestapp.com/v2",
+      "accepts": [
+        {
+          "credential": "harvest_oauth",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "headers": {
+        "Accept": "application/json",
+        "Harvest-Account-Id": "{account_id}",
+        "User-Agent": "{user_agent}"
+      },
+      "check": {
+        "request": "GET /users/me",
+        "account": "{id}"
+      },
+      "actions": [
+        {
+          "name": "list_active_project_assignments",
+          "request": "GET /users/me/project_assignments?per_page=20",
+          "summary": "List up to twenty active project assignments for the signed-in user."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "account_id",
+        "label": "Harvest account ID",
+        "pattern": "^[0-9]+$",
+        "placeholder": "12345"
+      },
+      {
+        "id": "user_agent",
+        "label": "Application contact",
+        "help": "Enter an application name and a support email or website for the required User-Agent header."
+      }
+    ]
   },
   "helpscout": {
     "api": {
@@ -1161,6 +1249,44 @@ export const api = {
         }
       ]
     }
+  },
+  "highlevel": {
+    "api": {
+      "type": "openapi",
+      "description": "https://raw.githubusercontent.com/GoHighLevel/highlevel-api-docs/main/apps/locations.json",
+      "base_url": "https://services.leadconnectorhq.com",
+      "accepts": [
+        {
+          "credential": "private_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "headers": {
+        "Accept": "application/json",
+        "Version": "2021-07-28"
+      },
+      "check": {
+        "request": "GET /locations/{location_id}",
+        "account": "{location.id}"
+      },
+      "actions": [
+        {
+          "name": "get_location",
+          "request": "GET /locations/{location_id}",
+          "summary": "Read the selected sub-account location."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "location_id",
+        "label": "Sub-account location ID",
+        "help": "Find the Location ID in the sub-account's Business Profile settings."
+      }
+    ]
   },
   "hubspot": {
     "api": {
@@ -1537,6 +1663,32 @@ export const api = {
       ]
     }
   },
+  "linkedin": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.linkedin.com",
+      "accepts": [
+        {
+          "credential": "member_oidc",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v2/userinfo",
+        "account": "{sub}"
+      },
+      "actions": [
+        {
+          "name": "get_userinfo",
+          "request": "GET /v2/userinfo",
+          "summary": "Read the signed-in member's basic profile."
+        }
+      ]
+    }
+  },
   "mailchimp": {
     "api": {
       "type": "openapi",
@@ -1733,6 +1885,103 @@ export const api = {
       }
     ]
   },
+  "microsoft-dataverse": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{api_host}/api/data/v9.2",
+      "accepts": [
+        {
+          "credential": "access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "headers": {
+        "Accept": "application/json",
+        "OData-Version": "4.0",
+        "OData-MaxVersion": "4.0"
+      },
+      "check": {
+        "request": "GET /WhoAmI",
+        "account": "{OrganizationId}/{UserId}"
+      },
+      "actions": [
+        {
+          "name": "list_accounts",
+          "request": "GET /accounts?$select=accountid,name&$top=10",
+          "summary": "List up to ten accounts visible to the signed-in user."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "api_host",
+        "label": "Dataverse Web API hostname",
+        "placeholder": "example.api.crm.dynamics.com",
+        "help": "Copy the Web API hostname from Developer resources in the Power Apps environment settings.",
+        "pattern": "^[a-zA-Z0-9-]+\\.api\\.",
+        "host": {
+          "suffixes": [
+            "api.crm.dynamics.com",
+            "api.crm2.dynamics.com",
+            "api.crm3.dynamics.com",
+            "api.crm4.dynamics.com",
+            "api.crm5.dynamics.com",
+            "api.crm6.dynamics.com",
+            "api.crm7.dynamics.com",
+            "api.crm8.dynamics.com",
+            "api.crm11.dynamics.com",
+            "api.crm12.dynamics.com",
+            "api.crm14.dynamics.com",
+            "api.crm15.dynamics.com",
+            "api.crm16.dynamics.com",
+            "api.crm17.dynamics.com",
+            "api.crm19.dynamics.com",
+            "api.crm20.dynamics.com",
+            "api.crm21.dynamics.com",
+            "api.crm22.dynamics.com"
+          ]
+        }
+      }
+    ]
+  },
+  "microsoft-excel": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://graph.microsoft.com/v1.0",
+      "accepts": [
+        {
+          "credential": "entra_app",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "headers": {
+        "Accept": "application/json"
+      },
+      "check": {
+        "request": "GET /me/drive/items/{workbook_item_id}/workbook/worksheets?$select=id&$top=1"
+      },
+      "actions": [
+        {
+          "name": "list_worksheets",
+          "request": "GET /me/drive/items/{workbook_item_id}/workbook/worksheets?$select=id,name",
+          "summary": "List worksheet IDs and names in the selected workbook."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "workbook_item_id",
+        "label": "Workbook drive item ID",
+        "help": "Use an .xlsx workbook in your OneDrive for Business."
+      }
+    ]
+  },
   "microsoft-teams": {
     "api": {
       "type": "actions",
@@ -1775,6 +2024,39 @@ export const api = {
         "help": "The bot's App Tenant ID, which you can copy from the Azure Bot's Configuration blade."
       }
     ]
+  },
+  "microsoft-to-do": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://graph.microsoft.com/v1.0",
+      "accepts": [
+        {
+          "credential": "entra_app",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "headers": {
+        "Accept": "application/json"
+      },
+      "check": {
+        "request": "GET /me/todo/lists"
+      },
+      "actions": [
+        {
+          "name": "list_task_lists",
+          "request": "GET /me/todo/lists",
+          "summary": "List the task lists available to the signed-in user."
+        },
+        {
+          "name": "list_tasks",
+          "request": "GET /me/todo/lists/{task_list_id}/tasks",
+          "summary": "List tasks in a selected list."
+        }
+      ]
+    }
   },
   "miro": {
     "api": {
@@ -3228,6 +3510,51 @@ export const api = {
       }
     }
   },
+  "surveymonkey": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{api_host}",
+      "accepts": [
+        {
+          "credential": "access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "headers": {
+        "Accept": "application/json"
+      },
+      "check": {
+        "request": "GET /v3/users/me",
+        "account": "{id}"
+      },
+      "actions": [
+        {
+          "name": "list_surveys",
+          "request": "GET /v3/surveys?page=1&per_page=5",
+          "summary": "List the first five surveys available to the signed-in account."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "api_host",
+        "label": "SurveyMonkey API hostname",
+        "default": "api.surveymonkey.com",
+        "help": "Use your account's API hostname. The default is for US accounts.",
+        "host": {
+          "suffixes": [
+            "api.surveymonkey.com",
+            "api.eu.surveymonkey.com",
+            "api.surveymonkey.ca"
+          ]
+        },
+        "pattern": "^api\\.(?:surveymonkey\\.(?:com|ca)|eu\\.surveymonkey\\.com)$"
+      }
+    ]
+  },
   "tally": {
     "api": {
       "type": "openapi",
@@ -3562,6 +3889,44 @@ export const api = {
         "pattern": "^[0-9]+$",
         "placeholder": "106540352242922",
         "help": "The business phone number's ID, shown in the Meta App Dashboard under WhatsApp, API Setup. It is not the phone number itself."
+      }
+    ]
+  },
+  "woocommerce": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{host}",
+      "accepts": [
+        {
+          "credential": "read_key",
+          "send": {
+            "basic": {
+              "username": "{consumer_key}",
+              "password": "{consumer_secret}"
+            }
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /wp-json/wc/v3/products?per_page=1&status=publish&_fields=id"
+      },
+      "actions": [
+        {
+          "name": "list_published_products",
+          "request": "GET /wp-json/wc/v3/products?per_page=10&status=publish",
+          "summary": "List up to ten published products in this store."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "WooCommerce store hostname",
+        "placeholder": "store.example.com",
+        "help": "Use a store serving /wp-json at the site root. Select a WordPress permalink structure other than Plain.",
+        "host": {
+          "owner_named": true
+        }
       }
     ]
   },

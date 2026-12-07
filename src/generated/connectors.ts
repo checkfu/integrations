@@ -29,11 +29,13 @@ import connector_gmail from "./connectors/gmail.js"
 import connector_gong from "./connectors/gong.js"
 import connector_google_calendar from "./connectors/google-calendar.js"
 import connector_google_chat from "./connectors/google-chat.js"
+import connector_google_contacts from "./connectors/google-contacts.js"
 import connector_google_docs from "./connectors/google-docs.js"
 import connector_google_drive from "./connectors/google-drive.js"
 import connector_google_sheets from "./connectors/google-sheets.js"
 import connector_google_tasks from "./connectors/google-tasks.js"
 import connector_helpscout from "./connectors/helpscout.js"
+import connector_highlevel from "./connectors/highlevel.js"
 import connector_hubspot from "./connectors/hubspot.js"
 import connector_incidentio from "./connectors/incidentio.js"
 import connector_intercom from "./connectors/intercom.js"
@@ -105,11 +107,13 @@ export const connectors = {
   "gong": connector_gong,
   "google-calendar": connector_google_calendar,
   "google-chat": connector_google_chat,
+  "google-contacts": connector_google_contacts,
   "google-docs": connector_google_docs,
   "google-drive": connector_google_drive,
   "google-sheets": connector_google_sheets,
   "google-tasks": connector_google_tasks,
   "helpscout": connector_helpscout,
+  "highlevel": connector_highlevel,
   "hubspot": connector_hubspot,
   "incidentio": connector_incidentio,
   "intercom": connector_intercom,

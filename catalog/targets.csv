@@ -30,38 +30,38 @@ rank,service,group,directories_listing_it,catalog_id_today
 29,QuickBooks Online,1: in 3 or 4 directories,4,quickbooks
 30,Microsoft Teams,1: in 3 or 4 directories,4,microsoft-teams
 31,Box,1: in 3 or 4 directories,4,box
-32,LinkedIn,1: in 3 or 4 directories,4,
+32,LinkedIn,1: in 3 or 4 directories,4,linkedin
 33,Twilio,1: in 3 or 4 directories,4,twilio
-34,Microsoft Dynamics 365,1: in 3 or 4 directories,4,
+34,Microsoft Dynamics 365 (Dataverse),1: in 3 or 4 directories,4,microsoft-dataverse
 35,PagerDuty,1: in 3 or 4 directories,4,pagerduty
-36,AWS Lambda,1: in 3 or 4 directories,4,
+36,AWS Lambda,1: in 3 or 4 directories,4,aws-lambda
 37,Help Scout,1: in 3 or 4 directories,4,helpscout
 38,Google Tasks,1: in 3 or 4 directories,4,google-tasks
-39,Facebook Lead Ads,1: in 3 or 4 directories,3,
+39,Facebook Lead Ads,1: in 3 or 4 directories,3,facebook-lead-ads
 40,Google Forms,1: in 3 or 4 directories,3,google-forms
-41,HighLevel,1: in 3 or 4 directories,3,
+41,HighLevel,1: in 3 or 4 directories,3,highlevel
 42,Todoist,1: in 3 or 4 directories,3,todoist
 43,Xero,1: in 3 or 4 directories,3,xero
-44,WooCommerce,1: in 3 or 4 directories,3,
+44,WooCommerce,1: in 3 or 4 directories,3,woocommerce
 45,Docusign,1: in 3 or 4 directories,3,docusign
 46,Zoho CRM,1: in 3 or 4 directories,3,zoho-crm
-47,OpenAI,1: in 3 or 4 directories,3,
-48,SurveyMonkey,1: in 3 or 4 directories,3,
-49,Microsoft To Do,1: in 3 or 4 directories,3,
+47,OpenAI,1: in 3 or 4 directories,3,openai
+48,SurveyMonkey,1: in 3 or 4 directories,3,surveymonkey
+49,Microsoft To Do,1: in 3 or 4 directories,3,microsoft-to-do
 50,Freshdesk,1: in 3 or 4 directories,3,freshdesk
 51,Square,1: in 3 or 4 directories,3,square
 52,Datadog,1: in 3 or 4 directories,3,datadog
-53,Harvest,1: in 3 or 4 directories,3,
+53,Harvest,1: in 3 or 4 directories,3,harvest
 54,Telegram,1: in 3 or 4 directories,3,telegram
-55,Microsoft Excel,1: in 3 or 4 directories,3,
+55,Microsoft Excel,1: in 3 or 4 directories,3,microsoft-excel
 56,Supabase,1: in 3 or 4 directories,3,supabase
 57,Discord,1: in 3 or 4 directories,3,discord
 58,X (Twitter),1: in 3 or 4 directories,3,x
 59,SendGrid,1: in 3 or 4 directories,3,sendgrid
 60,ClickUp,1: in 3 or 4 directories,3,clickup
-61,Amazon S3,1: in 3 or 4 directories,3,
+61,Amazon S3,1: in 3 or 4 directories,3,amazon-s3
 62,WhatsApp Business,1: in 3 or 4 directories,3,whatsapp
-63,Google Contacts,1: in 3 or 4 directories,3,
+63,Google Contacts,1: in 3 or 4 directories,3,google-contacts
 64,YouTube,1: in 3 or 4 directories,3,youtube
 65,Mailgun,1: in 3 or 4 directories,3,mailgun
 66,Reddit,1: in 3 or 4 directories,3,
@@ -230,7 +230,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 229,LogRocket,2: in 2 directories,2,
 230,Loops,2: in 2 directories,2,
 231,Microsoft Planner,2: in 2 directories,2,
-232,Microsoft Dataverse,2: in 2 directories,2,
+232,Action Network,3: reserve replacement,1,
 233,Microsoft Power BI,2: in 2 directories,2,
 234,MillionVerifier,2: in 2 directories,2,
 235,NetSuite,2: in 2 directories,2,
@@ -499,7 +499,6 @@ rank,service,group,directories_listing_it,catalog_id_today
 498,Zoho Projects,3: chosen by judgement,0,
 499,ZoomInfo,3: chosen by judgement,1,
 500,Zuora,3: chosen by judgement,1,
-,Action Network,reserve,1,
 ,Adalo,reserve,1,
 ,AgentMail,reserve,1,
 ,Agile CRM,reserve,1,

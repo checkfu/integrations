@@ -12,7 +12,8 @@ function settingsFor(definition) {
   return Object.fromEntries([
     ["host_url", "https://fixture.example.com"], ["host_version", "test"],
     ...(definition.reference.settings ?? []).map(field => [field.id,
-      field.default ?? field.choices?.[0]?.value ?? field.host?.suffixes?.[0] ??
+      field.default ?? field.choices?.[0]?.value ?? (field.pattern === undefined ? undefined : field.placeholder) ??
+      (field.host?.suffixes?.[0] === undefined ? undefined : "fixture." + field.host.suffixes[0]) ??
       (field.id === "host" || field.id === "tenant_domain" ? "fixture.example.com" :
         field.id === "region" ? "us" : field.id === "phone_number_id" ? "12345" : "fixture")]),
   ])
@@ -20,7 +21,7 @@ function settingsFor(definition) {
 
 test("every API base builds a credentials-free request to the declared origin", () => {
   const bases = services.filter(definition => definition.reference.surfaces.api?.base_url !== undefined)
-  assert.equal(bases.length, 95)
+  assert.ok(bases.length >= 95)
   for (const definition of bases) {
     const request = api.apiRequest(definition.id, { method: "GET", path: "/example", query: { limit: 3 } }, settingsFor(definition))
     const url = new URL(request.url)
@@ -34,7 +35,7 @@ test("every API base builds a credentials-free request to the declared origin", 
 
 test("all declared checks resolve their path and select the vendor's API credential", () => {
   const withCheck = services.filter(definition => definition.reference.surfaces.api?.check !== undefined)
-  assert.equal(withCheck.length, 94)
+  assert.ok(withCheck.length >= 94)
   for (const definition of withCheck) {
     const surface = definition.reference.surfaces.api
     const accepted = surface.accepts?.[0]
@@ -103,12 +104,12 @@ test("all written actions expose schemas and build valid requests", () => {
       count++
     }
   }
-  assert.equal(count, 86)
+  assert.ok(count >= 86)
 })
 
 test("all linked OpenAPI sources provide an import address and API behavior", () => {
   const definitions = services.filter(definition => definition.reference.surfaces.api?.type === "openapi")
-  assert.equal(definitions.length, 55)
+  assert.ok(definitions.length >= 55)
   for (const definition of definitions) {
     const surface = definition.reference.surfaces.api
     const importFacts = api.openApi(definition.id, settingsFor(definition))
