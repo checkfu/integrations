@@ -21,6 +21,7 @@ export interface CatalogEntry {
     readonly name: string;
     readonly domain?: string;
     readonly categories?: readonly string[];
+    readonly apiTools?: true;
     readonly capabilities: readonly CatalogCapability[];
 }
 export declare const catalogByKind: Readonly<Record<CatalogKind, readonly CatalogEntry[]>>;

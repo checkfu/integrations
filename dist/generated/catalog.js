@@ -6,6 +6,7 @@ export const catalog = [
         "categories": [
             "databases"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -106,6 +107,7 @@ export const catalog = [
         "categories": [
             "project-management"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -156,6 +158,7 @@ export const catalog = [
         "categories": [
             "crm"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -181,6 +184,7 @@ export const catalog = [
         "categories": [
             "authentication"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -237,6 +241,7 @@ export const catalog = [
         "categories": [
             "project-management"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -252,6 +257,7 @@ export const catalog = [
         "categories": [
             "code-hosting"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -277,6 +283,7 @@ export const catalog = [
         "categories": [
             "files"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -302,6 +309,7 @@ export const catalog = [
         "categories": [
             "marketing"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -342,6 +350,7 @@ export const catalog = [
         "categories": [
             "scheduling"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -367,6 +376,7 @@ export const catalog = [
         "categories": [
             "scheduling"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -412,6 +422,7 @@ export const catalog = [
         "categories": [
             "ci-cd"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -437,6 +448,7 @@ export const catalog = [
         "categories": [
             "authentication"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -462,6 +474,7 @@ export const catalog = [
         "categories": [
             "project-management"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -487,6 +500,7 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -551,6 +565,7 @@ export const catalog = [
         "categories": [
             "documentation"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -623,6 +638,7 @@ export const catalog = [
         "categories": [
             "hosting"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -643,6 +659,7 @@ export const catalog = [
         "categories": [
             "messaging"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -668,6 +685,7 @@ export const catalog = [
         "categories": [
             "e-signature"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -758,6 +776,7 @@ export const catalog = [
         "categories": [
             "design"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -808,6 +827,7 @@ export const catalog = [
         "categories": [
             "customer-support"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -833,6 +853,7 @@ export const catalog = [
         "categories": [
             "code-hosting"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -868,6 +889,7 @@ export const catalog = [
         "categories": [
             "code-hosting"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1192,6 +1214,7 @@ export const catalog = [
         "categories": [
             "recruiting"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1240,6 +1263,7 @@ export const catalog = [
         "categories": [
             "customer-support"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1266,6 +1290,7 @@ export const catalog = [
             "crm",
             "marketing"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1286,6 +1311,7 @@ export const catalog = [
         "categories": [
             "crm"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1311,6 +1337,7 @@ export const catalog = [
         "categories": [
             "incident-management"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1336,6 +1363,7 @@ export const catalog = [
         "categories": [
             "customer-support"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1361,6 +1389,7 @@ export const catalog = [
         "categories": [
             "issue-tracking"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1401,6 +1430,7 @@ export const catalog = [
         "categories": [
             "marketing"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1426,6 +1456,7 @@ export const catalog = [
         "categories": [
             "feature-flags"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1452,6 +1483,7 @@ export const catalog = [
             "email",
             "sales"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1542,6 +1574,7 @@ export const catalog = [
         "categories": [
             "social"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1557,6 +1590,7 @@ export const catalog = [
         "categories": [
             "email"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1572,6 +1606,7 @@ export const catalog = [
         "categories": [
             "email"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1683,6 +1718,7 @@ export const catalog = [
         "categories": [
             "whiteboards"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1750,6 +1786,7 @@ export const catalog = [
         "categories": [
             "video"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1770,6 +1807,7 @@ export const catalog = [
         "categories": [
             "hosting"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1795,6 +1833,7 @@ export const catalog = [
         "categories": [
             "documents"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1825,6 +1864,7 @@ export const catalog = [
         "categories": [
             "authentication"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1845,6 +1885,7 @@ export const catalog = [
         "categories": [
             "storage"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1889,6 +1930,7 @@ export const catalog = [
         "categories": [
             "email"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1909,6 +1951,7 @@ export const catalog = [
         "categories": [
             "payments"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1934,6 +1977,7 @@ export const catalog = [
         "categories": [
             "incident-management"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1959,6 +2003,7 @@ export const catalog = [
         "categories": [
             "payments"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1974,6 +2019,7 @@ export const catalog = [
         "categories": [
             "identity-verification"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1999,6 +2045,7 @@ export const catalog = [
         "categories": [
             "crm"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2019,6 +2066,7 @@ export const catalog = [
         "categories": [
             "payments"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2099,6 +2147,7 @@ export const catalog = [
         "categories": [
             "payments"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2134,6 +2183,7 @@ export const catalog = [
         "categories": [
             "hosting"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2159,6 +2209,7 @@ export const catalog = [
         "categories": [
             "email"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2244,6 +2295,7 @@ export const catalog = [
         "categories": [
             "email"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2259,6 +2311,7 @@ export const catalog = [
         "categories": [
             "error-monitoring"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2324,6 +2377,7 @@ export const catalog = [
         "categories": [
             "messaging"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2354,6 +2408,7 @@ export const catalog = [
         "categories": [
             "project-management"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2395,6 +2450,7 @@ export const catalog = [
         "categories": [
             "payments"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2420,6 +2476,7 @@ export const catalog = [
         "categories": [
             "payments"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2450,6 +2507,7 @@ export const catalog = [
         "categories": [
             "databases"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2486,6 +2544,7 @@ export const catalog = [
         "categories": [
             "forms"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2511,6 +2570,7 @@ export const catalog = [
         "categories": [
             "messaging"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2536,6 +2596,7 @@ export const catalog = [
         "categories": [
             "project-management"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2573,6 +2634,7 @@ export const catalog = [
         "categories": [
             "project-management"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2593,6 +2655,7 @@ export const catalog = [
         "categories": [
             "communications"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2618,6 +2681,7 @@ export const catalog = [
         "categories": [
             "streaming"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2663,6 +2727,7 @@ export const catalog = [
         "categories": [
             "monitoring"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2683,6 +2748,7 @@ export const catalog = [
         "categories": [
             "hosting"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2725,6 +2791,7 @@ export const catalog = [
         "categories": [
             "website-builder"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2841,6 +2908,7 @@ export const catalog = [
         "categories": [
             "social"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2878,6 +2946,7 @@ export const catalog = [
         "categories": [
             "accounting"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2913,6 +2982,7 @@ export const catalog = [
         "categories": [
             "customer-support"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2958,6 +3028,7 @@ export const catalog = [
         "categories": [
             "video-conferencing"
         ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",

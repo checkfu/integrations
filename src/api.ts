@@ -1,6 +1,7 @@
+import { actionInputs, apiActionDocument, fields, safePath } from "./api-document.js"
 import { readJson } from "./json-response.js"
 import { api as apiCatalog } from "./generated/api.js"
-import type { ApiAction, ApiSurface, CredentialSend, JsonObject, JsonValue, ServiceDefinition, SettingField } from "./definition.js"
+import type { ApiSurface, CredentialSend, JsonObject, JsonValue, ServiceDefinition, SettingField } from "./definition.js"
 import { fillCredential, headersForCredential, integrationUrl } from "./templates.js"
 import type { Values } from "./templates.js"
 
@@ -21,7 +22,6 @@ export interface ApiRequestOptions {
 }
 
 const safeMethods = new Set(["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"])
-const fields = /\{([A-Za-z][A-Za-z0-9_-]*)\}/gu
 
 function lookupApi(source: ApiInput): ApiDefinition | undefined {
   if (typeof source === "string") {
@@ -53,18 +53,6 @@ function pathWith(path: string, values: Values): string {
     return encodeURIComponent(value).replace(/[!'()*]/gu, character =>
       "%" + character.charCodeAt(0).toString(16).toUpperCase())
   })
-}
-
-function safePath(path: string): boolean {
-  if (!path.startsWith("/") || /[\\?#{}\s]/u.test(path) || path.includes("//")) return false
-  try {
-    return path.split("/").every(segment => {
-      const value = decodeURIComponent(segment)
-      return value !== "." && value !== ".." && !/[\\/%\u0000-\u001f\u007f]/u.test(value)
-    })
-  } catch {
-    return false
-  }
 }
 
 function formValue(form: URLSearchParams, name: string, value: JsonValue): void {
@@ -224,15 +212,6 @@ export interface ApiActionTool {
   readonly inputSchema: JsonValue
 }
 
-function actionInputs(action: ApiAction, settings: readonly SettingField[] | undefined) {
-  const declared = { ...action.input }
-  for (const [, field] of action.request.matchAll(fields)) {
-    if (field === undefined || settings?.some(setting => setting.id === field)) continue
-    declared[field] = { ...declared[field], type: declared[field]?.type ?? "string", required: true }
-  }
-  return declared
-}
-
 export function actions(source: ApiInput): readonly ApiActionTool[] {
   const definition = apiOf(source)
   return (definition.api.actions ?? []).map((action) => {
@@ -305,37 +284,9 @@ export function actionRequest(source: ApiInput, name: string, input: Readonly<Re
 /** Represent the read actions that preserve their request semantics in OpenAPI. */
 export function actionDocument(source: ApiInput, settings: Values = {}): JsonObject | null {
   const definition = lookupApi(source)
-  if (definition?.api.base_url === undefined ||
-    Object.keys(definition.api.headers ?? {}).length > 0 ||
-    definition.api.refused?.some(rule => rule.method === "GET" && typeof rule.path === "string")) return null
-  const paths: Record<string, JsonObject> = {}
-  for (const action of definition.api.actions ?? []) {
-    const [method, path] = action.request.split(" ")
-    if (method !== "GET" || path === undefined || !safePath(path.replaceAll(fields, "example"))) continue
-    const pathInputs = new Set(Array.from(path.matchAll(fields), ([, field]) => field))
-    if (definition.settings?.some(field => pathInputs.has(field.id))) continue
-    const input = Object.entries(actionInputs(action, definition.settings))
-    if (input.some(([, field]) => !["string", "boolean", "integer", "number"].includes(field.type))) continue
-    if (Object.hasOwn(paths, path)) return null
-    const parameters = input.map(([name, { type, description, enum: choices, required }]) => ({
-      name,
-      in: pathInputs.has(name) ? "path" : "query",
-      required: required === true,
-      ...(description === undefined ? {} : { description }),
-      schema: { type, ...(choices === undefined ? {} : { enum: choices }) },
-    }))
-    paths[path] = { get: {
-      operationId: action.name, summary: action.summary, parameters,
-      responses: { "200": { description: "Successful response" } },
-    } }
-  }
-  if (Object.keys(paths).length === 0) return null
-  return {
-    openapi: "3.1.0",
-    info: { title: typeof source === "string" ? source : source.name, version: "catalog" },
-    servers: [{ url: integrationUrl(definition.api.base_url, definition.settings, settings).href }],
-    paths,
-  }
+  return definition === undefined ? null : apiActionDocument(
+    typeof source === "string" ? source : source.name, definition.api, definition.settings, settings,
+  )
 }
 
 export function openApi(source: ApiInput, settings: Values = {}) {
