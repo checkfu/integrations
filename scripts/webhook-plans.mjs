@@ -54,7 +54,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
   const adapter = surfaces?.webhook
   if (adapter === undefined) return null
   try {
-    const { verify: primary, more_verify = [], event_type, event_id, event_account, field_formats } = reference.surfaces.events
+    const { verify: primary, more_verify = [], event_type, event_id, event_account, field_formats, body_formats } = reference.surfaces.events
     const verify = [primary, ...more_verify]
     for (const spec of verify) validateSignedTemplate(spec)
     const fields = {}
@@ -92,7 +92,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
       }
     }
     if (claimed.length) console.log(`Claimed webhook metadata for ${id}: ${claimed.join(", ")}`)
-    return { name, ...adapter, verify, fields, fieldFormats: field_formats }
+    return { name, ...adapter, verify, fields, fieldFormats: field_formats, bodyFormats: body_formats }
   } catch (error) {
     throw new Error(`Invalid executable webhook plan for ${id}: ${error.message}`, { cause: error })
   }

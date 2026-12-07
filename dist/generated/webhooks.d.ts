@@ -174,6 +174,27 @@ export declare const webhooks: {
             readonly id: "opaque_id";
         };
     };
+    readonly slack: {
+        readonly name: "Slack";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "X-Slack-Signature";
+            readonly header_format: "v0={signature}";
+            readonly signed_content: "v0:{timestamp}:{body}";
+            readonly timestamp: {
+                readonly value: "{header.X-Slack-Request-Timestamp}";
+                readonly unit: "s";
+                readonly tolerance_seconds: 300;
+            };
+        }];
+        readonly fields: {
+            readonly event: "{body.event.type}";
+            readonly id: "{body.event_id}";
+        };
+        readonly bodyFormats: readonly ["json", "form"];
+    };
     readonly stripe: {
         readonly name: "Stripe";
         readonly protocol: "stripe-hmac";

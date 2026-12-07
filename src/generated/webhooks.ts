@@ -201,6 +201,32 @@ export const webhooks = {
       "id": "opaque_id"
     }
   },
+  "slack": {
+    "name": "Slack",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "hex",
+        "header": "X-Slack-Signature",
+        "header_format": "v0={signature}",
+        "signed_content": "v0:{timestamp}:{body}",
+        "timestamp": {
+          "value": "{header.X-Slack-Request-Timestamp}",
+          "unit": "s",
+          "tolerance_seconds": 300
+        }
+      }
+    ],
+    "fields": {
+      "event": "{body.event.type}",
+      "id": "{body.event_id}"
+    },
+    "bodyFormats": [
+      "json",
+      "form"
+    ]
+  },
   "stripe": {
     "name": "Stripe",
     "protocol": "stripe-hmac",

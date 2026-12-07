@@ -53,7 +53,12 @@ are available as typed JavaScript objects through the per-definition exports.
   `deliveries_repeat`, `event_id`, `event_type`, `event_account`, and `type_from_key` with
   `in` and `keys`. `occurred_at` records a `value` and `unit`.
   The source may list event `types`, their `subscribe_as` values, and
-  `ignore_types`. `field_formats` can constrain an `id` or `account` to
+  `ignore_types`. `body_formats` can allow signed URL-encoded `form` bodies
+  alongside `json`. Published request `examples` supply the vendor `source`,
+  published fixture `secret`, exact `body`, `headers`, signing time `at`,
+  and the `expected` `proof` and metadata. These fields contain public test data.
+  The verifier reads the format from the signed bytes so an unsigned
+  Content-Type cannot change how metadata is extracted. `field_formats` can constrain an `id` or `account` to
   a canonical `uuid` or an `opaque_id` of 1–256 ASCII letters, digits,
   underscores, and hyphens. The generator evaluates the authentication coverage
   of every field across the supported verification methods. It moves event

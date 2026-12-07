@@ -28,6 +28,7 @@ export interface WebhookDefinition extends WebhookAdapter {
   readonly name: string
   readonly verify: readonly (HmacVerifier | (EventVerifier & { readonly type: "standard_webhooks" }))[]
   readonly fields: WebhookFields
+  readonly bodyFormats?: readonly ("json" | "form")[]
   readonly fieldFormats?: Readonly<Partial<Record<"account" | "id", WebhookFieldFormat>>>
 }
 
@@ -190,7 +191,7 @@ export async function verifyWebhook(
       ? "secret"
       : authenticateNative(definition, request, secret, nowMs))
   if (typeof authenticated === "string") return { ok: false, reason: authenticated }
-  const payload = parsePayload(request.body)
+  const payload = parsePayload(request.body, definition.bodyFormats?.includes("form"))
   if (!isRecord(payload)) return { ok: false, reason: "malformed" }
   const read = (field: keyof WebhookFields) => {
     const template = definition.fields[field]

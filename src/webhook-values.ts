@@ -4,9 +4,14 @@ export function isRecord(value: unknown): value is Readonly<Record<string, unkno
   return value !== null && typeof value === "object" && !Array.isArray(value)
 }
 
-export function parsePayload(body: Uint8Array): unknown {
+export function parsePayload(body: Uint8Array, allowForm = false): unknown {
   try {
-    return JSON.parse(decoder.decode(body))
+    const text = decoder.decode(body)
+    if (!allowForm || /^\s*[{[]/u.test(text)) return JSON.parse(text)
+    if (!/^[a-zA-Z0-9_.-]+=/u.test(text)) return null
+    const fields = new URLSearchParams(text)
+    const payload = Object.fromEntries(fields)
+    return Object.keys(payload).length === fields.size ? payload : null
   } catch {
     return null
   }

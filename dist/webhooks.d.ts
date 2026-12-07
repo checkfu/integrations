@@ -23,6 +23,7 @@ export interface WebhookDefinition extends WebhookAdapter {
         readonly type: "standard_webhooks";
     }))[];
     readonly fields: WebhookFields;
+    readonly bodyFormats?: readonly ("json" | "form")[];
     readonly fieldFormats?: Readonly<Partial<Record<"account" | "id", WebhookFieldFormat>>>;
 }
 type AuthFailure = "secret" | "signature" | "timestamp";

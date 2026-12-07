@@ -180,6 +180,21 @@ export interface WebhookSubscription {
 
 export interface EventsSurface {
   readonly verify: EventVerifier
+  readonly body_formats?: readonly ("json" | "form")[]
+  readonly examples?: readonly {
+    readonly name: string
+    readonly source: string
+    readonly at: string
+    readonly secret: string
+    readonly headers: Readonly<Record<string, string>>
+    readonly body: string
+    readonly expected: {
+      readonly proof: "signature"
+      readonly event: string | null
+      readonly id: string | null
+      readonly account: string | null
+    }
+  }[]
   readonly accepts?: readonly CredentialAcceptance[]
   readonly batch?: string
   readonly body?: string

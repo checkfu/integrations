@@ -1,6 +1,6 @@
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { readDefinition, validateReference } from "./catalog-yaml.mjs"
-import { nativeWebhookEvidence } from "./webhook-evidence.mjs"
+import { webhookEvidence } from "./webhook-evidence.mjs"
 import { webhookPlan } from "./webhook-plans.mjs"
 
 const [flag, days, ...extra] = process.argv.slice(2)
@@ -129,7 +129,8 @@ function runtimeProvider({ name, reference }) {
   return { name, routes, settings, environment, key_prefix }
 }
 
-function serviceCapabilities(id, { surfaces, reference }) {
+function serviceCapabilities(id, definition) {
+  const { surfaces, reference } = definition
   const upstream = reference?.surfaces
   const capabilities = []
   if (upstream?.api) capabilities.push({ kind: "connector", surface: "api", supported: false })
@@ -138,7 +139,7 @@ function serviceCapabilities(id, { surfaces, reference }) {
   if (surfaces?.webhook || upstream?.events) {
     capabilities.push({
       kind: "trigger", surface: "webhook",
-      supported: surfaces?.webhook !== undefined && nativeWebhookEvidence[id] === "sdk",
+      supported: surfaces?.webhook !== undefined && ["sdk", "example"].includes(webhookEvidence(id, definition)),
     })
   }
   if (surfaces?.channel || upstream?.channel) capabilities.push({ kind: "channel", surface: "channel", supported: surfaces?.channel !== undefined })
