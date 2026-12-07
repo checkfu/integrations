@@ -108,7 +108,13 @@ export default {
                         "generate": true
                     },
                     "id": "{id}",
-                    "unsubscribe": "DELETE /repos/{owner}/{repo}/hooks/{subscription_id}"
+                    "unsubscribe": "DELETE /repos/{owner}/{repo}/hooks/{subscription_id}",
+                    "response_example": {
+                        "source": "https://docs.github.com/en/rest/repos/webhooks?apiVersion=2022-11-28#create-a-repository-webhook",
+                        "body": {
+                            "id": 12345678
+                        }
+                    }
                 },
                 "types": [
                     {

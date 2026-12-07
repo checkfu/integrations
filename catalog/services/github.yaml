@@ -75,6 +75,10 @@ reference:
           generate: true
         id: "{id}"
         unsubscribe: DELETE /repos/{owner}/{repo}/hooks/{subscription_id}
+        response_example:
+          source: https://docs.github.com/en/rest/repos/webhooks?apiVersion=2022-11-28#create-a-repository-webhook
+          body:
+            id: 12345678
       types:
         - type: branch_protection_configuration
           summary: This event occurs when there is a change to branch protection configurations for a

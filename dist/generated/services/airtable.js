@@ -104,7 +104,16 @@ export default {
                     },
                     "id": "{id}",
                     "unsubscribe": "DELETE /v0/bases/{baseId}/webhooks/{subscription_id}",
+                    "response_example": {
+                        "source": "https://airtable.com/developers/web/api/create-a-webhook",
+                        "body": {
+                            "id": "ach00000000000000",
+                            "macSecretBase64": "someBase64MacSecret",
+                            "expirationTime": "2023-01-20T00:00:00.000Z"
+                        }
+                    },
                     "lasts_seconds": 604800,
+                    "expires_at": "{expirationTime}",
                     "renew": {
                         "request": "POST /v0/bases/{baseId}/webhooks/{subscription_id}/refresh"
                     }

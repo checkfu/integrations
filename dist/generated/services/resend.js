@@ -104,7 +104,14 @@ export default {
                         "from_response": "{signing_secret}"
                     },
                     "id": "{id}",
-                    "unsubscribe": "DELETE /webhooks/{subscription_id}"
+                    "unsubscribe": "DELETE /webhooks/{subscription_id}",
+                    "response_example": {
+                        "source": "https://resend.com/docs/api-reference/webhooks/create-webhook",
+                        "body": {
+                            "id": "4dd369bc-aa82-4ff3-97de-514ae3000ee0",
+                            "signing_secret": "whsec_xxxxxxxxxx"
+                        }
+                    }
                 },
                 "types": [
                     {

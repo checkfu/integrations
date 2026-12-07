@@ -87,6 +87,13 @@ declare const _default: {
                     };
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
+                    readonly response_example: {
+                        readonly source: "https://resend.com/docs/api-reference/webhooks/create-webhook";
+                        readonly body: {
+                            readonly id: "4dd369bc-aa82-4ff3-97de-514ae3000ee0";
+                            readonly signing_secret: "whsec_xxxxxxxxxx";
+                        };
+                    };
                 };
                 readonly types: readonly [{
                     readonly type: "email.sent";

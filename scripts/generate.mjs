@@ -224,6 +224,13 @@ if (stale) {
       "",
     ].join("\n")),
     renderConnectors(services),
+    render(services, "services", "subscriptions", "SubscriptionDefinition", ({ reference }) => {
+      const { api, events } = reference.surfaces
+      if (api?.base_url === undefined || events?.subscribe?.request === undefined ||
+        events.subscribe.response_example === undefined) return null
+      const { response_example, ...subscribe } = events.subscribe
+      return { base: api.base_url, settings: reference.settings, types: events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })), subscribe }
+    }),
     render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces }) =>
       surfaces?.channel === undefined ? null : { name, channel: surfaces.channel },
     ),

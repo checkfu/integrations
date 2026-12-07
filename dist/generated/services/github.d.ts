@@ -89,6 +89,12 @@ declare const _default: {
                     };
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /repos/{owner}/{repo}/hooks/{subscription_id}";
+                    readonly response_example: {
+                        readonly source: "https://docs.github.com/en/rest/repos/webhooks?apiVersion=2022-11-28#create-a-repository-webhook";
+                        readonly body: {
+                            readonly id: 12345678;
+                        };
+                    };
                 };
                 readonly types: readonly [{
                     readonly type: "branch_protection_configuration";

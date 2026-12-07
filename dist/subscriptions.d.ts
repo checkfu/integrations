@@ -1,0 +1,44 @@
+import type { ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js";
+import type { Values } from "./templates.js";
+export interface SubscriptionDefinition {
+    readonly base: string;
+    readonly settings?: readonly SettingField[];
+    readonly types?: readonly {
+        readonly type: string;
+        readonly subscribe_as?: string;
+    }[];
+    readonly subscribe: WebhookSubscription;
+}
+export interface SubscriptionInput {
+    readonly url: string;
+    readonly inputs?: Values;
+    readonly settings?: Values;
+    readonly events: readonly string[];
+    readonly secret?: string;
+    readonly nowMs?: number;
+}
+export interface SubscriptionReceipt {
+    readonly id: string | null;
+    readonly secret: string | null;
+    readonly expiresAt: string | null;
+}
+export interface SubscriptionBinding {
+    readonly id: string | null;
+    readonly inputs?: Values;
+    readonly settings?: Values;
+    readonly nowMs?: number;
+}
+export interface PreparedSubscription {
+    readonly request: Request;
+    readonly credential: string;
+    readonly secret: "returned" | "supplied" | "held";
+}
+type SubscriptionSource = string | ServiceDefinition;
+export declare function subscribeRequest(source: SubscriptionSource, options: SubscriptionInput): PreparedSubscription;
+export declare function readSubscription(source: SubscriptionSource, response: Response, { nowMs, phase }?: {
+    readonly nowMs?: number;
+    readonly phase?: "create" | "renew";
+}): Promise<SubscriptionReceipt>;
+export declare const renewRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
+export declare const unsubscribeRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
+export {};
