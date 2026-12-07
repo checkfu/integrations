@@ -1,9 +1,14 @@
 // Generated from catalog/services/ by bun run generate.
 import connector_affinity from "./connectors/affinity.js";
 import connector_agentmail from "./connectors/agentmail.js";
+import connector_airbyte from "./connectors/airbyte.js";
+import connector_aircall from "./connectors/aircall.js";
 import connector_airtable from "./connectors/airtable.js";
+import connector_airwallex from "./connectors/airwallex.js";
+import connector_amplitude from "./connectors/amplitude.js";
 import connector_apify from "./connectors/apify.js";
 import connector_asana from "./connectors/asana.js";
+import connector_assemblyai from "./connectors/assemblyai.js";
 import connector_attio from "./connectors/attio.js";
 import connector_bamboohr from "./connectors/bamboohr.js";
 import connector_bannerbear from "./connectors/bannerbear.js";
@@ -124,9 +129,14 @@ import connector_zoom from "./connectors/zoom.js";
 export const connectors = {
     "affinity": connector_affinity,
     "agentmail": connector_agentmail,
+    "airbyte": connector_airbyte,
+    "aircall": connector_aircall,
     "airtable": connector_airtable,
+    "airwallex": connector_airwallex,
+    "amplitude": connector_amplitude,
     "apify": connector_apify,
     "asana": connector_asana,
+    "assemblyai": connector_assemblyai,
     "attio": connector_attio,
     "bamboohr": connector_bamboohr,
     "bannerbear": connector_bannerbear,

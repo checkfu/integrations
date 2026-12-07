@@ -34,6 +34,30 @@ export const mcp_setup = {
             }
         ]
     },
+    "airbyte": {
+        "name": "Airbyte",
+        "url": "https://airbyte.mcp.kapa.ai/",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Connect to Airbyte's documentation MCP",
+                "permissions": "The Airbyte Knowledge MCP searches public Airbyte documentation, API specifications, videos, issues, and pull requests. It uses Kapa's OAuth issuer and does not access Airbyte workspace data or connector credentials."
+            }
+        ]
+    },
+    "aircall": {
+        "name": "Aircall",
+        "url": "https://mcp.aircall.io/mcp",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to Aircall MCP (beta)",
+                "permissions": "An Aircall account enrolled in the MCP beta and a user who can create API keys are required. The OAuth grant reads calls and available conversation intelligence across the Aircall account. Aircall offers no per-user restrictions on the grant. Conversation intelligence requires the Aircall AI add-on."
+            }
+        ]
+    },
     "airtable": {
         "name": "Airtable",
         "url": "https://mcp.airtable.com/mcp",
@@ -43,6 +67,57 @@ export const mcp_setup = {
                 "kind": "oauth",
                 "label": "Sign in with Airtable",
                 "permissions": "What the signed-in person can already do in Airtable, narrowed to the scopes they approve. Owners, Creators and Editors can read and update records; Commenters and read-only users can only read. This sign-in works on the MCP server only."
+            }
+        ]
+    },
+    "airwallex": {
+        "name": "Airwallex",
+        "url": "https://mcp.sandbox.airwallex.com/docs",
+        "settings": [],
+        "authentication": []
+    },
+    "amplitude": {
+        "name": "Amplitude",
+        "url": "https://{region.mcp}/mcp",
+        "settings": [
+            {
+                "id": "region",
+                "label": "Amplitude data region",
+                "help": "Select the data residency of the organization that granted access.",
+                "default": "us",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "US",
+                        "hosts": {
+                            "api": "developer-api.amplitude.com",
+                            "mcp": "mcp.amplitude.com"
+                        },
+                        "surfaces": [
+                            "api",
+                            "mcp"
+                        ]
+                    },
+                    {
+                        "value": "eu",
+                        "label": "EU",
+                        "hosts": {
+                            "api": "developer-api.eu.amplitude.com",
+                            "mcp": "mcp.eu.amplitude.com"
+                        },
+                        "surfaces": [
+                            "api",
+                            "mcp"
+                        ]
+                    }
+                ]
+            }
+        ],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to Amplitude MCP",
+                "permissions": "An active Amplitude account and permission for the selected projects are required. Discovery advertises all:read and all:write. Available tools can read behavioral analytics, and write features depend on Amplitude roles and settings."
             }
         ]
     },
@@ -82,6 +157,25 @@ export const mcp_setup = {
                     "Copy the app's client ID and client secret into the boxes below.",
                     "If your organization blocks the app in Asana's app management, Asana asks you at sign-in to send your admin a request to unblock it."
                 ]
+            }
+        ]
+    },
+    "assemblyai": {
+        "name": "AssemblyAI",
+        "url": "https://mcp.assemblyai.com/mcp",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to AssemblyAI MCP",
+                "permissions": "Sign in to an AssemblyAI account and approve the app. Calls can read transcripts, submit paid processing or delete transcripts under the account's permissions."
+            },
+            {
+                "kind": "header",
+                "label": "AssemblyAI API key",
+                "permissions": "Use a key from the intended AssemblyAI project. Hosted MCP can read full transcripts, submit paid processing and delete transcripts. Tools should be allowed for each task.",
+                "header": "Authorization",
+                "format": "bearer"
             }
         ]
     },

@@ -186,6 +186,66 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "ahrefs",
+    "name": "Ahrefs",
+    "domain": "ahrefs.com",
+    "categories": [
+      "analytics",
+      "marketing"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "airbyte",
+    "name": "Airbyte",
+    "domain": "airbyte.com",
+    "categories": [
+      "databases",
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "aircall",
+    "name": "Aircall",
+    "domain": "aircall.io",
+    "categories": [
+      "communications",
+      "customer-support"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "airtable",
     "name": "Airtable",
     "domain": "airtable.com",
@@ -208,6 +268,21 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "airwallex",
+    "name": "Airwallex",
+    "domain": "airwallex.com",
+    "categories": [
+      "payments"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
       }
     ]
   },
@@ -243,8 +318,54 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "amazon-cloudwatch",
+    "name": "Amazon CloudWatch",
+    "domain": "aws.amazon.com",
+    "categories": [
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      }
+    ]
+  },
+  {
     "id": "amazon-dynamodb",
     "name": "Amazon DynamoDB",
+    "domain": "aws.amazon.com",
+    "categories": [
+      "databases",
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      }
+    ]
+  },
+  {
+    "id": "amazon-ec2",
+    "name": "Amazon EC2",
+    "domain": "aws.amazon.com",
+    "categories": [
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      }
+    ]
+  },
+  {
+    "id": "amazon-redshift",
+    "name": "Amazon Redshift",
     "domain": "aws.amazon.com",
     "categories": [
       "databases",
@@ -265,6 +386,21 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "files",
       "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      }
+    ]
+  },
+  {
+    "id": "amazon-selling-partner",
+    "name": "Amazon Selling Partner",
+    "domain": "sell.amazon.com",
+    "categories": [
+      "commerce"
     ],
     "capabilities": [
       {
@@ -334,6 +470,26 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "amplitude",
+    "name": "Amplitude",
+    "domain": "amplitude.com",
+    "categories": [
+      "analytics"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
       }
     ]
   },
@@ -450,6 +606,22 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "assemblyai",
+    "name": "AssemblyAI",
+    "domain": "assemblyai.com",
+    "categories": [
+      "streaming",
+      "communications"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
       }
     ]
   },

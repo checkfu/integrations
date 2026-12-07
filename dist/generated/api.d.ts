@@ -340,6 +340,95 @@ export declare const api: {
             readonly api_key: "AgentMail API key";
         };
     };
+    readonly ahrefs: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.ahrefs.com/en/api/reference/subscription-info/get-limits-and-usage";
+            readonly base_url: "https://api.ahrefs.com/v3";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "workspace_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /subscription-info/limits-and-usage?output=json";
+                readonly response_fields: readonly ["limits_and_usage.subscription"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_limits_and_usage";
+                readonly request: "GET /subscription-info/limits-and-usage";
+                readonly response_media_type: "application/json";
+                readonly summary: "Read the workspace subscription tier, API unit allowances and usage, and the current key's expiration and usage limits. This endpoint consumes no API units.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly workspace_key: "Ahrefs workspace API v3 key";
+        };
+    };
+    readonly airbyte: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://reference.airbyte.com/reference/getworkspace";
+            readonly base_url: "https://api.airbyte.com/v1";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "cloud_application";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {access_token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /workspaces/{workspace_id}";
+                readonly account: "{workspaceId}";
+                readonly response_fields: readonly ["workspaceId", "name", "dataResidency"];
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "workspace_id";
+            readonly label: "Airbyte Cloud workspace UUID";
+            readonly placeholder: "00000000-0000-4000-8000-000000000000";
+            readonly pattern: "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$";
+            readonly help: "Use the UUID of the existing workspace you want to check.";
+        }];
+        readonly credentialLabels: {};
+    };
+    readonly aircall: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.aircall.io/api-references";
+            readonly base_url: "https://api.aircall.io/v1";
+            readonly accepts: readonly [{
+                readonly credential: "internal_basic";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{api_id}";
+                        readonly password: "{api_token}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /ping";
+                readonly expect: {
+                    readonly ping: "pong";
+                };
+            };
+            readonly actions: readonly [{
+                readonly name: "ping";
+                readonly request: "GET /ping";
+                readonly response_media_type: "application/json";
+                readonly summary: "Test the Aircall Public API connection. The ping receipt contains no company identifier, calls, contacts, messages, or user records.";
+            }];
+        };
+        readonly credentialLabels: {};
+    };
     readonly airtable: {
         readonly api: {
             readonly type: "actions";
@@ -473,6 +562,13 @@ export declare const api: {
             readonly api_key: "Amazon Bedrock API key";
         };
     };
+    readonly "amazon-cloudwatch": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_GetDashboard.html";
+        };
+        readonly credentialLabels: {};
+    };
     readonly "amazon-dynamodb": {
         readonly api: {
             readonly type: "actions";
@@ -480,10 +576,31 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly "amazon-ec2": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeInstanceTypes.html";
+        };
+        readonly credentialLabels: {};
+    };
+    readonly "amazon-redshift": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.aws.amazon.com/redshift/latest/APIReference/API_DescribeLoggingStatus.html";
+        };
+        readonly credentialLabels: {};
+    };
     readonly "amazon-s3": {
         readonly api: {
             readonly type: "actions";
             readonly url: "https://docs.aws.amazon.com/AmazonS3/latest/API/";
+        };
+        readonly credentialLabels: {};
+    };
+    readonly "amazon-selling-partner": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developer-docs.amazon.com/sp-api/reference/getmarketplaceparticipations";
         };
         readonly credentialLabels: {};
     };
@@ -514,6 +631,54 @@ export declare const api: {
             readonly url: "https://docs.aws.amazon.com/textract/latest/APIReference/welcome.html";
         };
         readonly credentialLabels: {};
+    };
+    readonly amplitude: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{region.api}";
+            readonly url: "https://amplitude.com/docs/apis/developer/projects/get-authenticated-context";
+            readonly accepts: readonly [{
+                readonly credential: "developer_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer PAT={token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/context";
+                readonly account: "{data.org.id}";
+                readonly expect: {
+                    readonly "data.principal.auth_type": "pat";
+                };
+                readonly response_fields: readonly ["data.org.id", "data.principal.auth_type", "data.principal.scopes"];
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Amplitude data region";
+            readonly help: "Select the data residency of the organization that granted access.";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "US";
+                readonly hosts: {
+                    readonly api: "developer-api.amplitude.com";
+                    readonly mcp: "mcp.amplitude.com";
+                };
+                readonly surfaces: readonly ["api", "mcp"];
+            }, {
+                readonly value: "eu";
+                readonly label: "EU";
+                readonly hosts: {
+                    readonly api: "developer-api.eu.amplitude.com";
+                    readonly mcp: "mcp.eu.amplitude.com";
+                };
+                readonly surfaces: readonly ["api", "mcp"];
+            }];
+        }];
+        readonly credentialLabels: {
+            readonly developer_token: "Amplitude Developer API token";
+        };
     };
     readonly apify: {
         readonly api: {

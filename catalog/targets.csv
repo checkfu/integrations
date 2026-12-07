@@ -249,16 +249,16 @@ rank,service,group,directories_listing_it,catalog_id_today
 248,ADP Workforce Now,3: chosen by judgement,0,adp-workforce-now
 249,Adyen,3: chosen by judgement,0,adyen
 250,AfterShip,3: chosen by judgement,0,aftership
-251,Ahrefs,3: chosen by judgement,1,
-252,Airbyte,3: chosen by judgement,0,
-253,Aircall,3: chosen by judgement,1,
-254,Airwallex,3: chosen by judgement,0,
-255,Amazon CloudWatch,3: chosen by judgement,1,
-256,Amazon EC2,3: chosen by judgement,1,
-257,Amazon Redshift,3: chosen by judgement,1,
-258,Amazon Selling Partner,3: chosen by judgement,0,
-259,Amplitude,3: chosen by judgement,1,
-260,AssemblyAI,3: chosen by judgement,1,
+251,Ahrefs,3: chosen by judgement,1,ahrefs
+252,Airbyte,3: chosen by judgement,0,airbyte
+253,Aircall,3: chosen by judgement,1,aircall
+254,Airwallex,3: chosen by judgement,0,airwallex
+255,Amazon CloudWatch,3: chosen by judgement,1,amazon-cloudwatch
+256,Amazon EC2,3: chosen by judgement,1,amazon-ec2
+257,Amazon Redshift,3: chosen by judgement,1,amazon-redshift
+258,Amazon Selling Partner,3: chosen by judgement,0,amazon-selling-partner
+259,Amplitude,3: chosen by judgement,1,amplitude
+260,AssemblyAI,3: chosen by judgement,1,assemblyai
 261,Attentive,3: chosen by judgement,0,
 262,Auth0,3: chosen by judgement,0,auth0
 263,Autotask,3: chosen by judgement,1,
