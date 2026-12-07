@@ -1177,6 +1177,47 @@ export declare const api: {
         }];
         readonly credentialLabels: {};
     };
+    readonly "gravity-forms": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}/wp-json/gf/v2";
+            readonly accepts: readonly [{
+                readonly credential: "read_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{consumer_key}";
+                        readonly password: "{consumer_secret}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /forms/{form_id}?_fields=id&_envelope=1";
+                readonly expect: {
+                    readonly status: 200;
+                };
+                readonly response_fields: readonly ["body.id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_form";
+                readonly request: "GET /forms/{form_id}";
+                readonly summary: "Read the configured form and its field definitions.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "WordPress host";
+            readonly placeholder: "forms.example.org";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }, {
+            readonly id: "form_id";
+            readonly label: "Existing form ID";
+            readonly placeholder: "1";
+            readonly pattern: "^[0-9]+$";
+        }];
+        readonly credentialLabels: {};
+    };
     readonly greenhouse: {
         readonly api: {
             readonly type: "actions";
@@ -1497,6 +1538,32 @@ export declare const api: {
             readonly access_token: "Access token";
         };
     };
+    readonly "jina-ai": {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://api.jina.ai/openapi.json";
+            readonly base_url: "https://api.jina.ai";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/batches?limit=1";
+                readonly response_fields: readonly ["length"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_models";
+                readonly request: "GET /v1/models";
+                readonly summary: "Read the available models, supported inputs, and pricing without running inference.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Jina AI API key";
+        };
+    };
     readonly jira: {
         readonly api: {
             readonly type: "openapi";
@@ -1743,6 +1810,43 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly magento: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}/rest/{store_code}";
+            readonly accepts: readonly [{
+                readonly credential: "customer_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /V1/customers/me?fields=id";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "read_customer_profile";
+                readonly request: "GET /V1/customers/me?fields=id,firstname,lastname";
+                readonly summary: "Read the current customer's ID and name.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Magento storefront host";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }, {
+            readonly id: "store_code";
+            readonly label: "Store view code";
+            readonly default: "default";
+            readonly pattern: "^[A-Za-z][A-Za-z0-9_]*$";
+        }];
+        readonly credentialLabels: {
+            readonly customer_token: "Magento customer access token";
+        };
+    };
     readonly mailchimp: {
         readonly api: {
             readonly type: "openapi";
@@ -1963,6 +2067,29 @@ export declare const api: {
             readonly access_token: "Dataverse access token";
         };
     };
+    readonly "microsoft-entra-id": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://graph.microsoft.com";
+            readonly accepts: readonly [{
+                readonly credential: "graph_sign_in";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1.0/me?$select=id,displayName";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "read_signed_in_profile";
+                readonly request: "GET /v1.0/me?$select=id,displayName";
+                readonly summary: "Read the name and directory ID of the signed-in user.";
+            }];
+        };
+        readonly credentialLabels: {};
+    };
     readonly "microsoft-excel": {
         readonly api: {
             readonly type: "actions";
@@ -1990,6 +2117,34 @@ export declare const api: {
             readonly id: "workbook_item_id";
             readonly label: "Workbook drive item ID";
             readonly help: "Use an .xlsx workbook in your OneDrive for Business.";
+        }];
+        readonly credentialLabels: {};
+    };
+    readonly "microsoft-sharepoint": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://graph.microsoft.com";
+            readonly accepts: readonly [{
+                readonly credential: "graph_sign_in";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1.0/sites/{site_id}";
+                readonly response_fields: readonly ["id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_site";
+                readonly request: "GET /v1.0/sites/{site_id}";
+                readonly summary: "Read metadata for the configured SharePoint site.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "site_id";
+            readonly label: "SharePoint site ID";
+            readonly help: "Copy the site ID from Microsoft Graph, including the hostname and both GUIDs.";
         }];
         readonly credentialLabels: {};
     };
@@ -2796,6 +2951,47 @@ export declare const api: {
             readonly server_token: "Postmark server API token";
         };
     };
+    readonly qdrant: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/qdrant/qdrant/v1.20.3/docs/redoc/master/openapi.json";
+            readonly base_url: "https://{cluster_host}";
+            readonly accepts: readonly [{
+                readonly credential: "database_key";
+                readonly send: {
+                    readonly header: "api-key";
+                    readonly value: "{api_key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /collections/{collection_name}/exists";
+                readonly expect: {
+                    readonly status: "ok";
+                    readonly "result.exists": true;
+                };
+            };
+            readonly actions: readonly [{
+                readonly name: "get_collection";
+                readonly request: "GET /collections/{collection_name}";
+                readonly summary: "Read configuration and health of the selected collection.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "cluster_host";
+            readonly label: "Qdrant Managed Cloud cluster host";
+            readonly placeholder: "example.us-east-1.aws.cloud.qdrant.io";
+            readonly pattern: "^[a-z0-9-]+\\.[a-z0-9-]+\\.[a-z0-9-]+\\.cloud\\.qdrant\\.io$";
+            readonly host: {
+                readonly suffixes: readonly ["cloud.qdrant.io"];
+            };
+        }, {
+            readonly id: "collection_name";
+            readonly label: "Existing collection name";
+        }];
+        readonly credentialLabels: {
+            readonly database_key: "Qdrant Cloud database read-only key";
+        };
+    };
     readonly razorpay: {
         readonly api: {
             readonly type: "actions";
@@ -2877,6 +3073,29 @@ export declare const api: {
         readonly credentialLabels: {
             readonly api_key: "Resend API key";
         };
+    };
+    readonly ringcentral: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://platform.ringcentral.com";
+            readonly accepts: readonly [{
+                readonly credential: "ringex_oauth";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /restapi/v1.0/account/~/extension/~";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_extension_phone_number";
+                readonly request: "GET /restapi/v1.0/account/~/extension/~/phone-number?page=1&perPage=1";
+                readonly summary: "Read one available phone number for the current extension. The number may be shared by the company.";
+            }];
+        };
+        readonly credentialLabels: {};
     };
     readonly sanity: {
         readonly api: {

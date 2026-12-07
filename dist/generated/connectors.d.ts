@@ -973,6 +973,49 @@ export declare const connectors: {
             };
         };
     };
+    readonly "gravity-forms": {
+        readonly name: "Gravity Forms";
+        readonly mcp: {
+            readonly url: "https://{host}/wp-json/mcp/gravityforms";
+            readonly accepts: readonly [{
+                readonly credential: "app_password";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{username}";
+                        readonly password: "{password}";
+                    };
+                };
+            }];
+        };
+        readonly credentials: {
+            readonly app_password: {
+                readonly type: "secret";
+                readonly label: "WordPress Application Password";
+                readonly fields: readonly [{
+                    readonly id: "username";
+                    readonly label: "WordPress username";
+                    readonly secret: false;
+                }, {
+                    readonly id: "password";
+                    readonly label: "Application Password";
+                    readonly secret: true;
+                }];
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "WordPress host";
+            readonly placeholder: "forms.example.org";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }, {
+            readonly id: "form_id";
+            readonly label: "Existing form ID";
+            readonly placeholder: "1";
+            readonly pattern: "^[0-9]+$";
+        }];
+    };
     readonly helpscout: {
         readonly name: "Help Scout";
         readonly mcp: {
@@ -1193,6 +1236,30 @@ export declare const connectors: {
             }];
             readonly default: "us";
         }];
+    };
+    readonly "jina-ai": {
+        readonly name: "Jina AI";
+        readonly mcp: {
+            readonly url: "https://mcp.jina.ai/v1";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+        };
+        readonly credentials: {
+            readonly api_key: {
+                readonly type: "secret";
+                readonly label: "Jina AI API key";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "API key";
+                    readonly secret: true;
+                }];
+            };
+        };
     };
     readonly jira: {
         readonly name: "Jira";
@@ -1791,6 +1858,25 @@ export declare const connectors: {
                     readonly placeholder: "re_...";
                     readonly help: "Create a key under API Keys in the Resend dashboard. Listing domains, which the connection check does, needs a key that is not limited to sending.";
                 }];
+            };
+        };
+    };
+    readonly ringcentral: {
+        readonly name: "RingCentral RingEX";
+        readonly mcp: {
+            readonly url: "https://mcp.labs.ringcentral.com/ringex/phone";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "phone_mcp";
+            }];
+        };
+        readonly credentials: {
+            readonly phone_mcp: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to RingEX Phone MCP";
+                readonly discover: "https://mcp.labs.ringcentral.com/ringex/phone";
+                readonly registration: "dynamic";
+                readonly permissions: "The preview server advertises read permissions and SMS. Review the granted permissions before using the connection.";
             };
         };
     };

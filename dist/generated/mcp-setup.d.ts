@@ -247,6 +247,18 @@ export declare const mcp_setup: {
         readonly url: "https://tasksmcp.googleapis.com/mcp/v1";
         readonly settings: readonly [];
     };
+    readonly "gravity-forms": {
+        readonly name: "Gravity Forms";
+        readonly url: "https://{host}/wp-json/mcp/gravityforms";
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "WordPress host";
+            readonly placeholder: "forms.example.org";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
+    };
     readonly helpscout: {
         readonly name: "Help Scout";
         readonly url: "https://mcp.helpscout.net/mcp";
@@ -310,6 +322,11 @@ export declare const mcp_setup: {
             }];
             readonly default: "us";
         }];
+    };
+    readonly "jina-ai": {
+        readonly name: "Jina AI";
+        readonly url: "https://mcp.jina.ai/v1";
+        readonly settings: readonly [];
     };
     readonly jira: {
         readonly name: "Jira";
@@ -447,6 +464,11 @@ export declare const mcp_setup: {
     readonly resend: {
         readonly name: "Resend";
         readonly url: "https://mcp.resend.com/mcp";
+        readonly settings: readonly [];
+    };
+    readonly ringcentral: {
+        readonly name: "RingCentral RingEX";
+        readonly url: "https://mcp.labs.ringcentral.com/ringex/phone";
         readonly settings: readonly [];
     };
     readonly salesforce: {

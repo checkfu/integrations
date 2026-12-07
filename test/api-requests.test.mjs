@@ -202,3 +202,42 @@ test("new ranked service checks distinguish the credential response from anonymo
     assert.deepEqual(await api.readCheck(id, Response.json({})), { ok: false, account: null }, id)
   }
 })
+
+test("catalog checks preserve the account boundary of Graph, Qdrant, and WordPress", async () => {
+  assert.deepEqual(await api.readCheck("microsoft-entra-id", Response.json({ id: "principal-fixture" })), {
+    ok: true, account: "principal-fixture",
+  })
+  assert.deepEqual(await api.readCheck("microsoft-sharepoint", Response.json({ id: "site-fixture" })), {
+    ok: true, account: null,
+  })
+  assert.deepEqual(await api.readCheck("qdrant", Response.json({ status: "ok", result: { exists: false } })), {
+    ok: false, account: null,
+  })
+  assert.deepEqual(await api.readCheck("qdrant", Response.json({ status: "ok", result: { exists: true } })), {
+    ok: true, account: null,
+  })
+  assert.deepEqual(await api.readCheck("gravity-forms", Response.json({ status: 401, body: { code: "invalid" } })), {
+    ok: false, account: null,
+  })
+  assert.deepEqual(await api.readCheck("gravity-forms", Response.json({ status: 200, body: { id: 1 } })), {
+    ok: true, account: null,
+  })
+})
+
+test("Jina's key check uses its authenticated bounded batch read", async () => {
+  assert.equal(api.checkRequest("jina-ai", "api_key").url, "https://api.jina.ai/v1/batches?limit=1")
+  assert.deepEqual(await api.readCheck("jina-ai", Response.json([])), { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("jina-ai", Response.json({})), { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("jina-ai", Response.json({ code: "AUTH_MISSING_API_KEY" }, { status: 401 })), {
+    ok: false, account: null,
+  })
+})
+
+test("Magento storefront view codes start with a letter", () => {
+  const settings = { host: "store.example.org", store_code: "Shop_2" }
+  assert.equal(api.checkRequest("magento", "customer_token", settings).url,
+    "https://store.example.org/rest/Shop_2/V1/customers/me?fields=id")
+  for (const store_code of ["1shop", "_shop"]) {
+    assert.throws(() => api.checkRequest("magento", "customer_token", { ...settings, store_code }), /Invalid/u)
+  }
+})

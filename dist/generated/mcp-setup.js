@@ -270,6 +270,20 @@ export const mcp_setup = {
         "url": "https://tasksmcp.googleapis.com/mcp/v1",
         "settings": []
     },
+    "gravity-forms": {
+        "name": "Gravity Forms",
+        "url": "https://{host}/wp-json/mcp/gravityforms",
+        "settings": [
+            {
+                "id": "host",
+                "label": "WordPress host",
+                "placeholder": "forms.example.org",
+                "host": {
+                    "owner_named": true
+                }
+            }
+        ]
+    },
     "helpscout": {
         "name": "Help Scout",
         "url": "https://mcp.helpscout.net/mcp",
@@ -342,6 +356,11 @@ export const mcp_setup = {
                 "default": "us"
             }
         ]
+    },
+    "jina-ai": {
+        "name": "Jina AI",
+        "url": "https://mcp.jina.ai/v1",
+        "settings": []
     },
     "jira": {
         "name": "Jira",
@@ -492,6 +511,11 @@ export const mcp_setup = {
     "resend": {
         "name": "Resend",
         "url": "https://mcp.resend.com/mcp",
+        "settings": []
+    },
+    "ringcentral": {
+        "name": "RingCentral RingEX",
+        "url": "https://mcp.labs.ringcentral.com/ringex/phone",
         "settings": []
     },
     "salesforce": {
