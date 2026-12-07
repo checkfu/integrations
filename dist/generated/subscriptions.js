@@ -580,5 +580,49 @@ export const subscriptions = {
             },
             "unsubscribe": "POST /deleteWebhook"
         }
+    },
+    "typeform": {
+        "base": "https://api.typeform.com",
+        "types": [
+            {
+                "type": "form_response",
+                "subscribe_as": "event_types.form_response"
+            }
+        ],
+        "subscribe": {
+            "credential": "token",
+            "request": "PUT /forms/{form_id}/webhooks/{tag}",
+            "inputs": [
+                {
+                    "id": "form_id",
+                    "label": "Form ID",
+                    "help": "Find it in your form URL: in https://mysite.typeform.com/to/u6nXL7 the form ID is u6nXL7."
+                },
+                {
+                    "id": "tag",
+                    "label": "Webhook name",
+                    "help": "Any unique name you want to use for this webhook on the form."
+                }
+            ],
+            "types_as": "flags",
+            "body": {
+                "url": "{events_url}",
+                "enabled": true,
+                "secret": "{secret}",
+                "event_types": {
+                    "form_response": false,
+                    "form_response_partial": false
+                }
+            },
+            "secret": {
+                "generate": true
+            },
+            "id": "{tag}",
+            "expect": {
+                "enabled": true,
+                "verify_ssl": true
+            },
+            "unsubscribe": "DELETE /forms/{form_id}/webhooks/{subscription_id}"
+        }
     }
 };

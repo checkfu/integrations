@@ -321,4 +321,21 @@ export declare const webhooks: {
         };
         readonly claimedEventKeys: readonly ["message", "edited_message", "channel_post", "edited_channel_post", "business_connection", "business_message", "edited_business_message", "deleted_business_messages", "guest_message", "message_reaction", "message_reaction_count", "inline_query", "chosen_inline_result", "callback_query", "widget_query", "shared_widget_query", "shipping_query", "pre_checkout_query", "purchased_paid_media", "poll", "poll_answer", "my_chat_member", "chat_member", "chat_join_request", "chat_boost", "removed_chat_boost", "managed_bot", "subscription", "stopped_message_generation"];
     };
+    readonly typeform: {
+        readonly name: "Typeform";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "base64";
+            readonly header: "Typeform-Signature";
+            readonly header_format: "sha256={signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{body.event_type}";
+            readonly id: "{body.event_id}";
+            readonly account: "{body.form_response.form_id}";
+        };
+        readonly instructions: readonly ["Create the webhook for one form with PUT https://api.typeform.com/forms/{form_id}/webhooks/{tag}, using a personal token or an OAuth access token that has the webhooks:write scope as a bearer token.", "Send a JSON body with url set to {events_url} and enabled set to true. The address must use https.", "Set secret in the same body to the signing secret you entered here."];
+    };
 };

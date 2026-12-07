@@ -130,6 +130,23 @@ function expiration(lastSeconds: number | undefined, nowMs: number | undefined):
   return Number.isFinite(instant.getTime()) ? instant.toISOString() : null
 }
 
+function withEventFlag(body: JsonObject, path: readonly string[]): JsonObject {
+  const [field, ...rest] = path
+  if (field === undefined || !/^[A-Za-z][A-Za-z0-9_]{0,63}$/u.test(field) ||
+      field === "constructor" || field === "prototype") {
+    throw new Error("Invalid subscription event flag.")
+  }
+  const current = Object.hasOwn(body, field) ? body[field] : undefined
+  if (rest.length === 0) {
+    if (current !== undefined && typeof current !== "boolean") throw new Error("Invalid subscription event flag.")
+    return { ...body, [field]: true }
+  }
+  if (current !== undefined && (current === null || typeof current !== "object" || Array.isArray(current))) {
+    throw new Error("Invalid subscription event flag.")
+  }
+  return { ...body, [field]: withEventFlag((current ?? {}) as JsonObject, rest) }
+}
+
 export function subscribeRequest(source: SubscriptionSource, options: SubscriptionInput): PreparedSubscription {
   const definition = get(source)
   const { subscribe, types } = definition
@@ -137,9 +154,16 @@ export function subscribeRequest(source: SubscriptionSource, options: Subscripti
   const events = [...new Set(options.events)].map(event => {
     const found = types?.find(option => option.type === event)
     if (event === "" || (types !== undefined && found === undefined)) throw new Error("Unknown subscription event.")
+    if (subscribe.types_as === "flags" && found?.subscribe_as === undefined) {
+      throw new Error("Invalid subscription event flag.")
+    }
     return found?.subscribe_as ?? event
   })
-  if (subscribe.types_as === "flags") throw new Error("This source requires manual subscription setup.")
+  const body = subscribe.types_as === "flags" ? events.reduce((result, event) => {
+    const path = event.split(".")
+    if (path.length > 4) throw new Error("Invalid subscription event flag.")
+    return withEventFlag(result, path)
+  }, subscribe.body ?? {}) : subscribe.body
   const secret = subscribe.secret.from_response !== undefined ? "returned"
     : subscribe.secret.generate ? "supplied" : "held"
   if (secret === "supplied" && !options.secret) throw new Error("Supply a webhook signing secret.")
@@ -153,7 +177,7 @@ export function subscribeRequest(source: SubscriptionSource, options: Subscripti
     ...(until === null ? {} : { expires_at: until }),
   }
   return {
-    request: requestOf(definition, subscribe.request, values, options.settings, subscribe.body),
+    request: requestOf(definition, subscribe.request, values, options.settings, body),
     credential: subscribe.credential,
     secret,
   }

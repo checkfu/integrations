@@ -92,6 +92,8 @@ are available as typed JavaScript objects through the per-definition exports.
   fixed body `values`.
 - `subscribe` describes a vendor webhook registration. Its `credential`,
   `request`, `body`, `inputs`, and `types_as` build the initialization.
+  For `types_as: flags`, each selected event sets its dotted `subscribe_as`
+  path to `true` in the request body. Declare any false defaults in `body`.
   The `secret` is `held`, generated with `generate`, or read `from_response`.
   A `pattern` can constrain the supplied secret. The optional `expect` maps
   response fields to the scalar values required for a successful registration.

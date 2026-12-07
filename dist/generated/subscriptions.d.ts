@@ -423,4 +423,43 @@ export declare const subscriptions: {
             readonly unsubscribe: "POST /deleteWebhook";
         };
     };
+    readonly typeform: {
+        readonly base: "https://api.typeform.com";
+        readonly types: readonly [{
+            readonly type: "form_response";
+            readonly subscribe_as: "event_types.form_response";
+        }];
+        readonly subscribe: {
+            readonly credential: "token";
+            readonly request: "PUT /forms/{form_id}/webhooks/{tag}";
+            readonly inputs: readonly [{
+                readonly id: "form_id";
+                readonly label: "Form ID";
+                readonly help: "Find it in your form URL: in https://mysite.typeform.com/to/u6nXL7 the form ID is u6nXL7.";
+            }, {
+                readonly id: "tag";
+                readonly label: "Webhook name";
+                readonly help: "Any unique name you want to use for this webhook on the form.";
+            }];
+            readonly types_as: "flags";
+            readonly body: {
+                readonly url: "{events_url}";
+                readonly enabled: true;
+                readonly secret: "{secret}";
+                readonly event_types: {
+                    readonly form_response: false;
+                    readonly form_response_partial: false;
+                };
+            };
+            readonly secret: {
+                readonly generate: true;
+            };
+            readonly id: "{tag}";
+            readonly expect: {
+                readonly enabled: true;
+                readonly verify_ssl: true;
+            };
+            readonly unsubscribe: "DELETE /forms/{form_id}/webhooks/{subscription_id}";
+        };
+    };
 };
