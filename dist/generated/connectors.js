@@ -38,6 +38,8 @@ import connector_google_tasks from "./connectors/google-tasks.js";
 import connector_helpscout from "./connectors/helpscout.js";
 import connector_highlevel from "./connectors/highlevel.js";
 import connector_hubspot from "./connectors/hubspot.js";
+import connector_hugging_face from "./connectors/hugging-face.js";
+import connector_hunter from "./connectors/hunter.js";
 import connector_incidentio from "./connectors/incidentio.js";
 import connector_intercom from "./connectors/intercom.js";
 import connector_jira from "./connectors/jira.js";
@@ -118,6 +120,8 @@ export const connectors = {
     "helpscout": connector_helpscout,
     "highlevel": connector_highlevel,
     "hubspot": connector_hubspot,
+    "hugging-face": connector_hugging_face,
+    "hunter": connector_hunter,
     "incidentio": connector_incidentio,
     "intercom": connector_intercom,
     "jira": connector_jira,

@@ -184,3 +184,21 @@ test("an operation refusal from a custom definition is applied before a request 
   assert.throws(() => api.apiRequest(source, { method: "POST", path: "/write" }), /refuses/u)
   assert.equal(api.apiRequest(source, { method: "GET", path: "/write" }).method, "GET")
 })
+
+test("new ranked service checks distinguish the credential response from anonymous data", async () => {
+  assert.deepEqual(await api.readCheck("hunter", Response.json({ data: { id: 48494 } })), {
+    ok: true, account: "48494",
+  })
+  assert.deepEqual(await api.readCheck("hugging-face", Response.json({ name: "smoke", type: "user" })), {
+    ok: true, account: "smoke",
+  })
+  assert.deepEqual(await api.readCheck("pinecone", Response.json({ name: "sample", host: "project.example" })), {
+    ok: true, account: null,
+  })
+  assert.deepEqual(await api.readCheck("google-ads", Response.json({ resourceNames: ["customers/1234567890"] })), {
+    ok: true, account: null,
+  })
+  for (const id of ["hunter", "hugging-face", "pinecone", "google-ads"]) {
+    assert.deepEqual(await api.readCheck(id, Response.json({})), { ok: false, account: null }, id)
+  }
+})
