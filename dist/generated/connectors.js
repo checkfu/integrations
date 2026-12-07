@@ -3,7 +3,9 @@ import connector_airtable from "./connectors/airtable.js";
 import connector_asana from "./connectors/asana.js";
 import connector_attio from "./connectors/attio.js";
 import connector_bamboohr from "./connectors/bamboohr.js";
+import connector_bannerbear from "./connectors/bannerbear.js";
 import connector_baserow from "./connectors/baserow.js";
+import connector_bird from "./connectors/bird.js";
 import connector_bitbucket from "./connectors/bitbucket.js";
 import connector_bitly from "./connectors/bitly.js";
 import connector_box from "./connectors/box.js";
@@ -105,7 +107,9 @@ export const connectors = {
     "asana": connector_asana,
     "attio": connector_attio,
     "bamboohr": connector_bamboohr,
+    "bannerbear": connector_bannerbear,
     "baserow": connector_baserow,
+    "bird": connector_bird,
     "bitbucket": connector_bitbucket,
     "bitly": connector_bitly,
     "box": connector_box,

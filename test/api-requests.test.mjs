@@ -560,3 +560,34 @@ test("Grafana builds a bounded dashboard read without advertising the upstream w
   assert.equal(api.apiSetup("grafana", settings).documentUrl, null)
   assert.equal(api.actionDocument("grafana", settings), null)
 })
+
+test("Bannerbear uses the V5 quota read rather than the V2 project key check", async () => {
+  const input = api.checkRequest("bannerbear", "v5_api_key")
+  assert.equal(input.url, "https://api.bannerbear.com/v5/account")
+  assert.deepEqual(api.credentialSend("bannerbear", "v5_api_key"), {
+    header: "Authorization", value: "Bearer {token}",
+  })
+  assert.deepEqual(await api.readCheck("bannerbear", Response.json({ uid: "example-account", quota: {} })),
+    { ok: true, account: "example-account" })
+  assert.deepEqual(await api.readCheck("bannerbear", Response.json({ message: "Authorized", project: "V2" })),
+    { ok: false, account: null })
+  assert.equal(api.actionRequest("bannerbear", "get_account", {}).url, input.url)
+  assert.equal(mcp.connectors.bannerbear.mcp.registration, "dynamic")
+  assert.equal(mcp.connectors.bannerbear.mcp.url, "https://mcp.bannerbear.com/")
+})
+
+test("Form.io uses a session JWT on the selected project and reads one form definition", async () => {
+  const settings = { host: "tenant.form.io" }
+  assert.equal(api.checkRequest("form-io", "user_session", settings).url, "https://tenant.form.io/current")
+  assert.deepEqual(api.credentialSend("form-io", "user_session"), {
+    header: "x-jwt-token", value: "{token}",
+  })
+  assert.deepEqual(await api.readCheck("form-io", Response.json({ _id: "59514e10ef644f006d512db9" })),
+    { ok: true, account: "59514e10ef644f006d512db9" })
+  assert.deepEqual(await api.readCheck("form-io", Response.json({ message: "Unauthorized" }, { status: 401 })),
+    { ok: false, account: null })
+  assert.equal(api.actionRequest("form-io", "get_form", { id: "59514e10ef644f006d512db9" }, settings).url,
+    "https://tenant.form.io/form/59514e10ef644f006d512db9")
+  assert.throws(() => api.actionRequest("form-io", "get_form", { id: "../current" }, settings), /[Ii]nput|[Pp]ath/u)
+  assert.throws(() => api.credentialSend("form-io", "project_api_key"), /credential/u)
+})

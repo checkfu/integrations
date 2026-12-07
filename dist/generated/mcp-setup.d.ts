@@ -43,6 +43,15 @@ export declare const mcp_setup: {
             readonly format: "bearer";
         }];
     };
+    readonly bannerbear: {
+        readonly name: "Bannerbear";
+        readonly url: "https://mcp.bannerbear.com/";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Bannerbear";
+        }];
+    };
     readonly baserow: {
         readonly name: "Baserow";
         readonly url: "https://api.baserow.io/mcp";
@@ -50,6 +59,15 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in to Baserow MCP";
+        }];
+    };
+    readonly bird: {
+        readonly name: "Bird (MessageBird)";
+        readonly url: "https://mcp.bird.com";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Bird MCP";
         }];
     };
     readonly bitbucket: {

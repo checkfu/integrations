@@ -53,6 +53,17 @@ export const mcp_setup = {
             }
         ]
     },
+    "bannerbear": {
+        "name": "Bannerbear",
+        "url": "https://mcp.bannerbear.com/",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to Bannerbear"
+            }
+        ]
+    },
     "baserow": {
         "name": "Baserow",
         "url": "https://api.baserow.io/mcp",
@@ -61,6 +72,17 @@ export const mcp_setup = {
             {
                 "kind": "oauth",
                 "label": "Sign in to Baserow MCP"
+            }
+        ]
+    },
+    "bird": {
+        "name": "Bird (MessageBird)",
+        "url": "https://mcp.bird.com",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to Bird MCP"
             }
         ]
     },

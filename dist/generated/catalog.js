@@ -18,6 +18,27 @@ export const catalog = [
         ]
     },
     {
+        "id": "acuity-scheduling",
+        "name": "Acuity Scheduling",
+        "domain": "acuityscheduling.com",
+        "categories": [
+            "scheduling"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "trigger",
+                "surface": "webhook",
+                "supported": false
+            }
+        ]
+    },
+    {
         "id": "airtable",
         "name": "Airtable",
         "domain": "airtable.com",
@@ -301,6 +322,28 @@ export const catalog = [
         ]
     },
     {
+        "id": "bannerbear",
+        "name": "Bannerbear",
+        "domain": "bannerbear.com",
+        "categories": [
+            "design",
+            "video"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "basecamp",
         "name": "Basecamp",
         "domain": "basecamp.com",
@@ -324,6 +367,26 @@ export const catalog = [
             "databases"
         ],
         "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "bird",
+        "name": "Bird (MessageBird)",
+        "domain": "bird.com",
+        "categories": [
+            "communications"
+        ],
         "capabilities": [
             {
                 "kind": "connector",
@@ -1131,6 +1194,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "form-io",
+        "name": "Form.io",
+        "domain": "form.io",
+        "categories": [
+            "forms",
+            "databases"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "freshdesk",
         "name": "Freshdesk",
         "domain": "freshdesk.com",
@@ -1914,6 +1993,21 @@ export const catalog = [
                 "kind": "trigger",
                 "surface": "webhook",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "invoice-ninja",
+        "name": "Invoice Ninja",
+        "domain": "invoiceninja.com",
+        "categories": [
+            "accounting"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
             }
         ]
     },

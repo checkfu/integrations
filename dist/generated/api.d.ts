@@ -34,6 +34,57 @@ export declare const api: {
             readonly api_key: "ActiveCampaign API key";
         };
     };
+    readonly "acuity-scheduling": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://acuityscheduling.com/api/v1";
+            readonly accepts: readonly [{
+                readonly credential: "basic";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{user_id}";
+                        readonly password: "{api_key}";
+                    };
+                };
+            }, {
+                readonly credential: "oauth_app";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /me";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_available_dates";
+                readonly request: "GET /availability/dates";
+                readonly summary: "List the dates with availability in one month for one appointment type and one calendar.";
+                readonly input: {
+                    readonly month: {
+                        readonly type: "string";
+                        readonly in: "query";
+                        readonly required: true;
+                        readonly description: "Month to check in YYYY-MM format.";
+                    };
+                    readonly appointmentTypeID: {
+                        readonly type: "integer";
+                        readonly in: "query";
+                        readonly required: true;
+                        readonly description: "Numeric ID of the Acuity appointment type.";
+                    };
+                    readonly calendarID: {
+                        readonly type: "integer";
+                        readonly in: "query";
+                        readonly required: true;
+                        readonly description: "Numeric ID of the Acuity calendar to check.";
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {};
+    };
     readonly airtable: {
         readonly api: {
             readonly type: "actions";
@@ -405,6 +456,33 @@ export declare const api: {
             readonly api_key: "BambooHR API key";
         };
     };
+    readonly bannerbear: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.bannerbear.com/v5";
+            readonly url: "https://developers.bannerbear.com/v5/";
+            readonly accepts: readonly [{
+                readonly credential: "v5_api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /account";
+                readonly account: "{uid}";
+                readonly response_fields: readonly ["quota"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_account";
+                readonly request: "GET /account";
+                readonly summary: "Read the connected Bannerbear account's quota and the active V5 key's scope metadata.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly v5_api_key: "Bannerbear V5 API key";
+        };
+    };
     readonly basecamp: {
         readonly api: {
             readonly type: "openapi";
@@ -451,6 +529,37 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly api_key: "Baserow database token";
+        };
+    };
+    readonly bird: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.bird.com";
+            readonly accepts: readonly [{
+                readonly credential: "workspace_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "AccessKey {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /workspaces/{workspace_id}/channels?limit=1";
+                readonly response_fields: readonly ["results"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_channel";
+                readonly request: "GET /workspaces/{workspace_id}/channels?limit=1";
+                readonly summary: "Read at most one configured channel from the selected Engagement workspace.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "workspace_id";
+            readonly label: "Bird Engagement workspace ID";
+            readonly pattern: "^[A-Za-z0-9_-]{1,128}$";
+            readonly help: "Enter the workspace ID from the Engagement Platform at app.bird.com.";
+        }];
+        readonly credentialLabels: {
+            readonly workspace_key: "Bird Engagement workspace access key";
         };
     };
     readonly bitbucket: {
@@ -1435,6 +1544,49 @@ export declare const api: {
         }];
         readonly credentialLabels: {};
     };
+    readonly "form-io": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}";
+            readonly url: "https://help.form.io/dev/authentication-and-authorization";
+            readonly accepts: readonly [{
+                readonly credential: "user_session";
+                readonly send: {
+                    readonly header: "x-jwt-token";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /current";
+                readonly account: "{_id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_form";
+                readonly request: "GET /form/{id}";
+                readonly summary: "Read one form definition by ID from the selected project.";
+                readonly input: {
+                    readonly id: {
+                        readonly type: "string";
+                        readonly in: "path";
+                        readonly required: true;
+                        readonly description: "Form.io ID of the form definition.";
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Form.io project hostname";
+            readonly placeholder: "tenant.form.io";
+            readonly help: "Enter the hostname of the project when it has its own HTTPS hostname. Use the project URL from the Form.io dashboard.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
+        readonly credentialLabels: {
+            readonly user_session: "Form.io user session JWT";
+        };
+    };
     readonly freshdesk: {
         readonly api: {
             readonly type: "actions";
@@ -2398,6 +2550,45 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly access_token: "Access token";
+        };
+    };
+    readonly "invoice-ninja": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://invoiceninja.github.io/docs/api-reference/invoice-ninja-api-reference";
+            readonly base_url: "https://{host}/api/v1";
+            readonly headers: {
+                readonly Accept: "application/json";
+                readonly "X-Requested-With": "XMLHttpRequest";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "X-API-TOKEN";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /ping";
+                readonly response_fields: readonly ["company_name"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_invoice";
+                readonly request: "GET /invoices?page=1&per_page=1";
+                readonly summary: "Read at most one invoice visible to the token's user in the selected company.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Invoice Ninja v5 API hostname";
+            readonly default: "invoicing.co";
+            readonly help: "Use invoicing.co for Invoice Ninja Cloud or the reachable HTTPS hostname of your self-hosted v5 installation. Enter the hostname without the scheme, port, or path.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
+        readonly credentialLabels: {
+            readonly api_token: "Invoice Ninja company API token";
         };
     };
     readonly "jina-ai": {

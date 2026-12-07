@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { readdirSync, readFileSync } from "node:fs"
 import { test } from "node:test"
+import { fileURLToPath } from "node:url"
+import { sep } from "node:path"
 import { readDefinition, validateReference } from "../scripts/catalog-yaml.mjs"
 
 const root = new URL("../", import.meta.url)
@@ -9,10 +11,17 @@ const read = path => readFileSync(new URL(path, root), "utf8")
 
 test("the distribution cannot open a connection or send a request", () => {
   const built = new URL("dist/", root)
+  const generated = fileURLToPath(new URL("generated/", built))
+  // The browser class name is also the vendor's literal header value. Ignore
+  // only the complete data properties produced by the catalog generator.
+  const requestedWithMetadata =
+    /^ *?(?:readonly )?(?:"X-Requested-With": "XMLHttpRequest"|(?:"quote"|quote): "X-Requested-With: XMLHttpRequest")[,;]? *$/gmu
   for (const path of readdirSync(built, { recursive: true, withFileTypes: true })) {
     if (!path.isFile()) continue
     const contents = readFileSync(`${path.parentPath}/${path.name}`, "utf8")
-    assert.ok(!/\b(?:fetch\s*\(|XMLHttpRequest\b|WebSocket\b)/u.test(contents), path.name)
+    const emittedMetadata = (path.parentPath + sep).startsWith(generated)
+    const code = emittedMetadata ? contents.replace(requestedWithMetadata, "") : contents
+    assert.ok(!/\b(?:fetch\s*\(|XMLHttpRequest\b|WebSocket\b)/u.test(code), path.name)
   }
 })
 
