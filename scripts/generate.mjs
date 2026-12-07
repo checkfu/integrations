@@ -1,5 +1,5 @@
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
-import { readDefinition, validateReference } from "./catalog-yaml.mjs"
+import { definitionSources, readDefinition, staleSourceLines, validateReference } from "./catalog-yaml.mjs"
 import { webhookEvidence } from "./webhook-evidence.mjs"
 import { webhookPlan } from "../src/webhook-plan.ts"
 import { configuredManualWebhookSetup } from "../src/webhook-setup-plan.ts"
@@ -202,16 +202,9 @@ function renderCatalog(providers, services, apiActionDocument) {
 
 function reportStaleSources(folders, maxAgeDays) {
   const cutoff = Date.now() - maxAgeDays * 86_400_000
-  const stale = []
-  for (const [folder, entries] of folders) {
-    for (const [id, definition] of entries) {
-      for (const [area, { read, from }] of Object.entries(definition.reference?.sources ?? {})) {
-        if (Date.parse(read) >= cutoff) continue
-        for (const url of from) stale.push(`${read} ${folder}/${id}.yaml ${area} ${url}`)
-      }
-    }
-  }
-  for (const source of stale.sort()) console.log(source)
+  const citations = folders.flatMap(([folder, entries]) =>
+    entries.flatMap(([id, definition]) => definitionSources(`${folder}/${id}.yaml`, definition)))
+  for (const source of staleSourceLines(citations, cutoff)) console.log(source)
 }
 
 async function renderIndex(services) {
