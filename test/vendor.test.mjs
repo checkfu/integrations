@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { createHmac, generateKeyPairSync, sign } from "node:crypto"
+import { generateKeyPairSync, sign } from "node:crypto"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { LinearWebhookClient } from "@linear/sdk/webhooks"
@@ -11,6 +11,7 @@ import { Webhook as StandardWebhook } from "standardwebhooks"
 import Stripe from "stripe"
 import { Webhook as SvixWebhook } from "svix"
 import { verifyDiscordInteraction } from "@checkfu/integrations/channels"
+import { signedRequest } from "@checkfu/integrations/testing"
 import { verifyStandardWebhook, verifyWebhook } from "@checkfu/integrations/webhooks"
 
 const endpointSecret = "whsec_" + Buffer.alloc(32, 7).toString("base64")
@@ -20,7 +21,6 @@ const standardHeaders = (id, time, signature) => ({
   "webhook-timestamp": String(time / 1000),
   "webhook-signature": signature,
 })
-const hmac = (key, body, encoding = "hex") => createHmac("sha256", key).update(body).digest(encoding)
 const nowSeconds = () => Math.floor(Date.now() / 1000) * 1000
 const verifiedStandardId = async (body, headers, secret, nowMs) => {
   const result = await verifyStandardWebhook({ body, headers }, secret, { nowMs })
@@ -54,10 +54,10 @@ test("Standard Webhooks signs a delivery this library verifies", async () => {
   assert.deepEqual(sdk.verify(body, dotted), { message: "café" })
   assert.equal(await verifiedStandardId(body, new Headers(dotted), endpointSecret, now), null)
 
-  // The current verifier requires the formatted secret. The reference SDK also accepts bare base64.
+  // Both verifiers accept unprefixed base64 key material.
   const bareSecret = endpointSecret.slice("whsec_".length)
   assert.deepEqual(new StandardWebhook(bareSecret).verify(body, headers), { message: "café" })
-  assert.equal(await verifiedStandardId(body, new Headers(headers), bareSecret, now), null)
+  assert.equal(await verifiedStandardId(body, new Headers(headers), bareSecret, now), deliveryId)
 })
 
 for (const [source, event] of [["clerk", "user.created"], ["resend", "email.received"]]) {
@@ -115,10 +115,11 @@ test("Linear and this library agree on a signed body and its freshness", async (
   for (const age of [0, 61_000]) {
     const valid = age === 0
     const body = Buffer.from(JSON.stringify({ type: "Issue", action: "create", organizationId: account, webhookTimestamp: now - age }))
-    const signature = hmac(secret, body)
+    const { headers } = await signedRequest("linear", body, secret, { nowMs: now })
+    const signature = headers.get("linear-signature")
     if (valid) assert.equal(sdk.verify(body, signature), true)
     else assert.throws(() => sdk.verify(body, signature))
-    const result = await verifyWebhook("linear", { body, headers: new Headers({ "linear-signature": signature }) }, secret, { nowMs: now })
+    const result = await verifyWebhook("linear", { body, headers }, secret, { nowMs: now })
     assert.equal(result.ok, valid)
     if (valid) {
       assert.equal(result.account, account)
@@ -137,11 +138,11 @@ test("Paddle and this library enforce the same signature freshness limit", async
   Date.now = () => now
   try {
     for (const age of [0, 4, 6]) {
-      const timestamp = now / 1000 - age
-      const signature = `ts=${timestamp};h1=${hmac(secret, `${timestamp}:${body}`)}`
+      const request = await signedRequest("paddle", body, secret, { nowMs: now - age * 1000 })
+      const signature = request.headers.get("paddle-signature")
       const valid = age < 5
       assert.equal(await sdk.webhooks.isSignatureValid(body, secret, signature), valid)
-      const result = await verifyWebhook("paddle", { body: Buffer.from(body), headers: new Headers({ "paddle-signature": signature }) }, secret, { nowMs: now })
+      const result = await verifyWebhook("paddle", request, secret, { nowMs: now })
       assert.deepEqual(eventFields(result), valid ? eventReceipt(deliveryId, event) : { ok: false, reason: "timestamp" })
     }
   } finally {
@@ -150,17 +151,18 @@ test("Paddle and this library enforce the same signature freshness limit", async
 })
 
 const polarKeys = [
-  ["decoded", endpointSecret, Buffer.from(endpointSecret.slice("whsec_".length), "base64")],
+  ["decoded", endpointSecret],
   ["literal", endpointSecret, endpointSecret],
-  ["legacy prefix", "polar_whs_example_webhook_secret", "polar_whs_example_webhook_secret"],
+  ["legacy prefix", "polar_whs_example_webhook_secret"],
 ]
 
 for (const [format, secret, key] of polarKeys) {
   test(`Polar signatures using ${format} key material`, async () => {
     const body = Buffer.from('{"type":"fixture.unsupported"}')
     const now = nowSeconds()
-    const message = Buffer.concat([Buffer.from(`${deliveryId}.${now / 1000}.`), body])
-    const headers = standardHeaders(deliveryId, now, "v1," + hmac(key, message, "base64"))
+    const headers = format === "literal"
+      ? standardHeaders(deliveryId, now, new StandardWebhook(Buffer.from(key), { format: "raw" }).sign(deliveryId, new Date(now), body))
+      : Object.fromEntries((await signedRequest("polar", body, secret, { id: deliveryId, nowMs: now })).headers)
     // The SDK checks the signature before it reports an unknown event type.
     await assert.rejects(() => polar.validateEvent(body, headers, secret), polar.PolarWebhookUnknownTypeError)
     await assert.rejects(() => polar.validateEvent(body.subarray(0, -1), headers, secret), polar.PolarWebhookVerificationError)

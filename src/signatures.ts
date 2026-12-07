@@ -34,6 +34,22 @@ export function decodeBase64(value: string): Uint8Array<ArrayBuffer> | null {
   }
 }
 
+export const standardSignatureLimit = 1024
+
+export function encodeBase64(bytes: Uint8Array): string {
+  return btoa(String.fromCharCode(...bytes))
+}
+
+export function decodeStandardSigningSecret(secret: string): Uint8Array<ArrayBuffer> | null {
+  const key = decodeBase64(secret.startsWith("whsec_") ? secret.slice("whsec_".length) : secret)
+  return key !== null && key.length >= 24 && key.length <= 64 ? key : null
+}
+
+export async function signHmacSha256(key: Uint8Array<ArrayBuffer>, content: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
+  const signingKey = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"])
+  return new Uint8Array(await crypto.subtle.sign("HMAC", signingKey, content))
+}
+
 /** Verify a Standard Webhooks signature using the transport's decoded key and header values. */
 export async function verifyStandardDelivery(
   body: Uint8Array,
@@ -48,7 +64,7 @@ export async function verifyStandardDelivery(
 ): Promise<"signature" | "timestamp" | null> {
   if (
     id === null || id === "" || id.includes(".") ||
-    signatures === null || signatures.length > 1024
+    signatures === null || signatures.length > standardSignatureLimit
   ) {
     return "signature"
   }

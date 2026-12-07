@@ -5,6 +5,13 @@ fields, and functions under **Breaking**, along with migration instructions.
 
 ## Unreleased
 
+### Added
+
+- Standard Webhooks signing, generated secrets, and signed request fixtures
+  under `/testing`.
+- The Standard Webhooks verifier accepts unprefixed base64 keys alongside
+  `whsec_` secrets. Both forms require 24 to 64 decoded key bytes.
+
 ### Breaking
 
 - Use `verifyWebhook` or `verifyStandardWebhook` from `/webhooks`. The old native
