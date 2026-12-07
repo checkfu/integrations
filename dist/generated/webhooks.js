@@ -1,4 +1,21 @@
 export const webhooks = {
+    "checkr": {
+        "name": "Checkr",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "hex",
+                "header": "X-Checkr-Signature",
+                "header_format": "{signature}",
+                "signed_content": "{body}"
+            }
+        ],
+        "fields": {
+            "event": "{body.type}",
+            "id": "{body.id}"
+        }
+    },
     "clerk": {
         "name": "Clerk",
         "protocol": "svix-hmac",

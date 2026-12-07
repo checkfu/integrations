@@ -68,3 +68,10 @@ when the raw body and its signature still match. The verifier reports those
 headers as claims. The independently authenticated fields exclude them.
 Shopify's separate Events API has its own header names and remains listed
 in the setup notes.
+
+## 2026-12-07 · Checkr's published HMAC vector
+
+Checkr's verification repository gives the exact compact JSON, fixture key,
+and expected hex digest. The generic verifier checks the exact received
+bytes. The vendor uses the oldest Secret API key for delivery signing, so
+Checkfu activation needs a separate review of production credential custody.
