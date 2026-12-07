@@ -36,7 +36,61 @@ export default {
                 "check": {
                     "request": "GET /api/v1/users/me"
                 }
-            }
+            },
+            "poll": [
+                {
+                    "id": "updated_deals",
+                    "summary": "Read changed, non-deleted deals visible to the Pipedrive token. Deal records can contain customer and custom field data.",
+                    "credential": "api_token",
+                    "request": "GET /api/v2/deals",
+                    "query": {
+                        "sort_by": "update_time",
+                        "sort_direction": "asc",
+                        "limit": 10
+                    },
+                    "page_size_parameter": "limit",
+                    "items": "data",
+                    "item_id": "id",
+                    "occurred_at": {
+                        "unit": "iso",
+                        "value": "update_time"
+                    },
+                    "cursor": {
+                        "kind": "watermark",
+                        "parameter": "updated_since",
+                        "page_parameter": "cursor",
+                        "precision_ms": 1,
+                        "next": {
+                            "token_field": "additional_data.next_cursor"
+                        }
+                    },
+                    "examples": [
+                        {
+                            "source": "https://developers.pipedrive.com/docs/api/v1/openapi-v2.yaml",
+                            "inputs": {},
+                            "settings": {
+                                "company": "mycompany"
+                            },
+                            "host": "mycompany.pipedrive.com",
+                            "start": "2021-01-01T00:00:01Z",
+                            "body": {
+                                "success": true,
+                                "data": [
+                                    {
+                                        "id": 1,
+                                        "title": "Deal Title",
+                                        "update_time": "2021-01-01T00:00:00Z",
+                                        "status": "open"
+                                    }
+                                ],
+                                "additional_data": {
+                                    "next_cursor": "eyJmaWVsZCI6ImlkIiwiZmllbGRWYWx1ZSI6Nywic29ydERpcmVjdGlvbiI6ImFzYyIsImlkIjo3fQ"
+                                }
+                            }
+                        }
+                    ]
+                }
+            ]
         },
         "settings": [
             {
@@ -137,7 +191,22 @@ export default {
                     "https://developers.pipedrive.com/docs/api/v1/Webhooks",
                     "https://pipedrive.readme.io/docs/guide-for-webhooks-v2"
                 ]
+            },
+            "poll": {
+                "read": "2026-12-07",
+                "from": [
+                    "https://developers.pipedrive.com/docs/api/v1/Deals#getDeals",
+                    "https://developers.pipedrive.com/docs/api/v1/openapi-v2.yaml"
+                ],
+                "quote": "The value of the `next_cursor` field will be `null` if you have reached the end of the dataset"
             }
-        }
+        },
+        "gaps": [
+            {
+                "surface": "poll",
+                "needs": "poll.pipedrive_owner_deals_receipt",
+                "detail": "The vendor's v2 OpenAPI deal and cursor example is covered. An authenticated account with a nonempty second page remains pending."
+            }
+        ]
     }
 };

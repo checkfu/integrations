@@ -1,4 +1,146 @@
 export const polling = {
+    "azure-devops": {
+        "polls": [
+            {
+                "id": "work_item_revisions",
+                "summary": "Read new work item revisions in one Azure DevOps project. The request includes the changed time, work item type and state.",
+                "credential": "personal_access_token",
+                "request": "GET /{project}/_apis/wit/reporting/workItemRevisions",
+                "inputs": [
+                    {
+                        "id": "project",
+                        "label": "Project name or ID",
+                        "help": "The project name or UUID from Azure DevOps. The personal access token also needs Work Items read.",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_. -]{0,63}$"
+                    }
+                ],
+                "query": {
+                    "api-version": "7.1",
+                    "fields": "System.ChangedDate,System.WorkItemType,System.State",
+                    "$maxPageSize": 25
+                },
+                "page_size_parameter": "$maxPageSize",
+                "items": "values",
+                "item_id": "id",
+                "occurred_at": {
+                    "unit": "iso",
+                    "value": [
+                        "fields",
+                        "System.ChangedDate"
+                    ]
+                },
+                "cursor": {
+                    "kind": "opaque",
+                    "initial_parameter": "startDateTime",
+                    "initial_unit": "iso",
+                    "parameter": "continuationToken",
+                    "token_link_field": "nextLink",
+                    "end_field": "isLastBatch"
+                },
+                "examples": [
+                    {
+                        "source": "https://learn.microsoft.com/en-us/rest/api/azure/devops/wit/reporting-work-item-revisions/read-reporting-revisions-get?view=azure-devops-rest-7.1",
+                        "inputs": {
+                            "project": "Fabrikam-Fiber-Git"
+                        },
+                        "settings": {
+                            "organization": "fabrikam"
+                        },
+                        "host": "dev.azure.com",
+                        "start": "2015-06-23T18:25:17Z",
+                        "body": {
+                            "values": [
+                                {
+                                    "id": 3,
+                                    "rev": 8,
+                                    "fields": {
+                                        "System.ChangedDate": "2015-06-23T18:25:16.137Z"
+                                    }
+                                }
+                            ],
+                            "nextLink": "https://dev.azure.com/fabrikam/Fabrikam-Fiber-Git/_apis/wit/reporting/workItemRevisions?continuationToken=813;350;1&includeIdentityRef=true&api-version=2.0",
+                            "isLastBatch": true
+                        }
+                    }
+                ]
+            }
+        ],
+        "settings": [
+            {
+                "id": "organization",
+                "label": "Azure DevOps organization",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,47}[A-Za-z0-9]$|^[A-Za-z0-9]$",
+                "help": "Enter the Azure DevOps Services organization name after dev.azure.com in its URL."
+            }
+        ]
+    },
+    "bitbucket": {
+        "polls": [
+            {
+                "id": "updated_pull_requests",
+                "summary": "Read changed pull request IDs, titles, states and timestamps from one Bitbucket Cloud repository.",
+                "credential": "api_token",
+                "request": "GET /2.0/repositories/{workspace}/{repo_slug}/pullrequests",
+                "inputs": [
+                    {
+                        "id": "workspace",
+                        "label": "Workspace slug",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                    },
+                    {
+                        "id": "repo_slug",
+                        "label": "Repository slug",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+                    }
+                ],
+                "query": {
+                    "sort": "updated_on",
+                    "pagelen": 10,
+                    "fields": "next,values.id,values.updated_on,values.title,values.state"
+                },
+                "page_size_parameter": "pagelen",
+                "minimum_page_size": 10,
+                "items": "values",
+                "item_id": "id",
+                "occurred_at": {
+                    "unit": "iso",
+                    "value": "updated_on"
+                },
+                "cursor": {
+                    "kind": "watermark",
+                    "parameter": "q",
+                    "page_parameter": "page",
+                    "precision_ms": 1,
+                    "value_template": "updated_on >= {watermark}",
+                    "next": {
+                        "link_field": "next"
+                    }
+                },
+                "examples": [
+                    {
+                        "source": "https://api.bitbucket.org/2.0/repositories/atlassian/aui/pullrequests?q=updated_on%20%3E%3D%202014-01-01T00%3A00%3A00.000Z&sort=updated_on&pagelen=10&fields=next%2Cvalues.id%2Cvalues.updated_on%2Cvalues.title%2Cvalues.state",
+                        "inputs": {
+                            "workspace": "atlassian",
+                            "repo_slug": "aui"
+                        },
+                        "host": "api.bitbucket.org",
+                        "start": "2014-01-03T03:18:10.971Z",
+                        "body": {
+                            "values": [
+                                {
+                                    "id": 552,
+                                    "state": "MERGED",
+                                    "updated_on": "2014-01-03T03:18:10.969589+00:00"
+                                }
+                            ],
+                            "next": "https://api.bitbucket.org/2.0/repositories/atlassian/aui/pullrequests?page=2"
+                        }
+                    }
+                ]
+            }
+        ],
+        "settings": []
+    },
     "chargebee": {
         "polls": [
             {
@@ -65,6 +207,60 @@ export const polling = {
                     ]
                 },
                 "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.chargebee\\.com$"
+            }
+        ]
+    },
+    "freshdesk": {
+        "polls": [
+            {
+                "id": "updated_tickets",
+                "summary": "Read updated tickets visible to the Freshdesk agent. Freshdesk caps the list at 300 pages.",
+                "credential": "api_key",
+                "request": "GET /api/v2/tickets",
+                "query": {
+                    "order_by": "updated_at",
+                    "order_type": "asc",
+                    "per_page": 25
+                },
+                "page_size_parameter": "per_page",
+                "items": "",
+                "item_id": "id",
+                "occurred_at": {
+                    "unit": "iso",
+                    "value": "updated_at"
+                },
+                "cursor": {
+                    "parameter": "updated_since",
+                    "page_parameter": "page",
+                    "precision_ms": 1000,
+                    "max_pages": 300
+                },
+                "examples": [
+                    {
+                        "source": "https://developers.freshdesk.com/api/#list_all_tickets",
+                        "inputs": {},
+                        "settings": {
+                            "subdomain": "acme"
+                        },
+                        "host": "acme.freshdesk.com",
+                        "start": "2015-08-17T12:02:08Z",
+                        "body": [
+                            {
+                                "id": 17,
+                                "updated_at": "2015-08-17T12:02:07Z"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "settings": [
+            {
+                "id": "subdomain",
+                "label": "Freshdesk subdomain",
+                "placeholder": "acme",
+                "help": "The first part of your Freshdesk address. If the address is https://acme.freshdesk.com, enter acme. Freshdesk says custom domains are not supported for the MCP endpoint, so use the freshdesk.com address.",
+                "pattern": "^[A-Za-z0-9-]+$"
             }
         ]
     },
@@ -713,6 +909,71 @@ export const polling = {
                         "eu.pagerduty.com"
                     ]
                 }
+            }
+        ]
+    },
+    "pipedrive": {
+        "polls": [
+            {
+                "id": "updated_deals",
+                "summary": "Read changed, non-deleted deals visible to the Pipedrive token. Deal records can contain customer and custom field data.",
+                "credential": "api_token",
+                "request": "GET /api/v2/deals",
+                "query": {
+                    "sort_by": "update_time",
+                    "sort_direction": "asc",
+                    "limit": 10
+                },
+                "page_size_parameter": "limit",
+                "items": "data",
+                "item_id": "id",
+                "occurred_at": {
+                    "unit": "iso",
+                    "value": "update_time"
+                },
+                "cursor": {
+                    "kind": "watermark",
+                    "parameter": "updated_since",
+                    "page_parameter": "cursor",
+                    "precision_ms": 1,
+                    "next": {
+                        "token_field": "additional_data.next_cursor"
+                    }
+                },
+                "examples": [
+                    {
+                        "source": "https://developers.pipedrive.com/docs/api/v1/openapi-v2.yaml",
+                        "inputs": {},
+                        "settings": {
+                            "company": "mycompany"
+                        },
+                        "host": "mycompany.pipedrive.com",
+                        "start": "2021-01-01T00:00:01Z",
+                        "body": {
+                            "success": true,
+                            "data": [
+                                {
+                                    "id": 1,
+                                    "title": "Deal Title",
+                                    "update_time": "2021-01-01T00:00:00Z",
+                                    "status": "open"
+                                }
+                            ],
+                            "additional_data": {
+                                "next_cursor": "eyJmaWVsZCI6ImlkIiwiZmllbGRWYWx1ZSI6Nywic29ydERpcmVjdGlvbiI6ImFzYyIsImlkIjo3fQ"
+                            }
+                        }
+                    }
+                ]
+            }
+        ],
+        "settings": [
+            {
+                "id": "company",
+                "label": "Pipedrive company domain",
+                "placeholder": "mycompany",
+                "help": "The first part of your Pipedrive address. If the address is https://mycompany.pipedrive.com, enter mycompany.",
+                "pattern": "^[A-Za-z0-9-]+$"
             }
         ]
     },

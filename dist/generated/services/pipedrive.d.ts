@@ -30,6 +30,54 @@ declare const _default: {
                     readonly request: "GET /api/v1/users/me";
                 };
             };
+            readonly poll: readonly [{
+                readonly id: "updated_deals";
+                readonly summary: "Read changed, non-deleted deals visible to the Pipedrive token. Deal records can contain customer and custom field data.";
+                readonly credential: "api_token";
+                readonly request: "GET /api/v2/deals";
+                readonly query: {
+                    readonly sort_by: "update_time";
+                    readonly sort_direction: "asc";
+                    readonly limit: 10;
+                };
+                readonly page_size_parameter: "limit";
+                readonly items: "data";
+                readonly item_id: "id";
+                readonly occurred_at: {
+                    readonly unit: "iso";
+                    readonly value: "update_time";
+                };
+                readonly cursor: {
+                    readonly kind: "watermark";
+                    readonly parameter: "updated_since";
+                    readonly page_parameter: "cursor";
+                    readonly precision_ms: 1;
+                    readonly next: {
+                        readonly token_field: "additional_data.next_cursor";
+                    };
+                };
+                readonly examples: readonly [{
+                    readonly source: "https://developers.pipedrive.com/docs/api/v1/openapi-v2.yaml";
+                    readonly inputs: {};
+                    readonly settings: {
+                        readonly company: "mycompany";
+                    };
+                    readonly host: "mycompany.pipedrive.com";
+                    readonly start: "2021-01-01T00:00:01Z";
+                    readonly body: {
+                        readonly success: true;
+                        readonly data: readonly [{
+                            readonly id: 1;
+                            readonly title: "Deal Title";
+                            readonly update_time: "2021-01-01T00:00:00Z";
+                            readonly status: "open";
+                        }];
+                        readonly additional_data: {
+                            readonly next_cursor: "eyJmaWVsZCI6ImlkIiwiZmllbGRWYWx1ZSI6Nywic29ydERpcmVjdGlvbiI6ImFzYyIsImlkIjo3fQ";
+                        };
+                    };
+                }];
+            }];
         };
         readonly settings: readonly [{
             readonly id: "company";
@@ -89,7 +137,17 @@ declare const _default: {
                 readonly read: "2026-11-29";
                 readonly from: readonly ["https://developers.pipedrive.com/docs/api/v1/Webhooks", "https://pipedrive.readme.io/docs/guide-for-webhooks-v2"];
             };
+            readonly poll: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://developers.pipedrive.com/docs/api/v1/Deals#getDeals", "https://developers.pipedrive.com/docs/api/v1/openapi-v2.yaml"];
+                readonly quote: "The value of the `next_cursor` field will be `null` if you have reached the end of the dataset";
+            };
         };
+        readonly gaps: readonly [{
+            readonly surface: "poll";
+            readonly needs: "poll.pipedrive_owner_deals_receipt";
+            readonly detail: "The vendor's v2 OpenAPI deal and cursor example is covered. An authenticated account with a nonempty second page remains pending.";
+        }];
     };
 };
 export default _default;

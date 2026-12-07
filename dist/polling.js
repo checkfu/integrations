@@ -61,8 +61,9 @@ function decode(cursor, nowMs, position) {
         throw new Error("Invalid poll cursor.");
     const { baseline, latest, page } = value;
     if (typeof page === "number" && Number.isSafeInteger(page) && page >= 1 &&
-        (position.kind !== "watermark" || page === 1))
+        (position.kind === "watermark" ? page === 1 : page <= (position.max_pages ?? Infinity))) {
         return { baseline, latest, page };
+    }
     if (position.kind === "watermark" && validOpaqueToken(page))
         return { baseline, latest, page };
     throw new Error("Invalid poll cursor.");
@@ -113,7 +114,7 @@ function field(value, name) {
     if (!isRecord(value))
         return undefined;
     let current = value;
-    for (const part of name.split(".")) {
+    for (const part of typeof name === "string" ? name.split(".") : name) {
         if (!isRecord(current) || !Object.hasOwn(current, part))
             return undefined;
         current = current[part];
@@ -183,7 +184,10 @@ function pageSize(poll, limit) {
         defaultSize < 1 || defaultSize > 100 || parameter === position.parameter || parameter === pageParameter || parameter === endParameter ||
         !Number.isSafeInteger(limit) || limit < 1 || limit > 100)
         throw new Error("Invalid catalog poll page size.");
-    return { parameter, value: Math.min(defaultSize, limit) };
+    const value = Math.min(defaultSize, limit);
+    if (value < (poll.minimum_page_size ?? 1))
+        throw new Error("Invalid catalog poll page size.");
+    return { parameter, value };
 }
 function positiveInteger(value) {
     return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
@@ -318,14 +322,15 @@ export function pollRequest(source, id, options) {
         },
     }, options.settings);
 }
-function readOpaquePage(poll, position, payload, page, options) {
+function readOpaquePage(source, poll, position, payload, page, options) {
     const current = decodeOpaque(position, options.cursor, options.nowMs ?? Date.now());
     const { activation, token } = current;
     const initialEnd = initialRangeEnd(position, current, options.nowMs);
     const end = position.end_field === undefined ? true : field(payload, position.end_field);
     if (typeof end !== "boolean")
         throw new Error("Invalid catalog poll page.");
-    const reported = field(payload, position.token_field);
+    const reported = position.token_link_field === undefined ? field(payload, position.token_field) :
+        readOpaqueLink(source, poll, position.token_link_field, position.parameter, payload, options);
     if (reported != null && !validOpaqueToken(reported))
         throw new Error("Invalid catalog poll cursor.");
     const items = [];
@@ -365,6 +370,15 @@ function readOpaquePage(poll, position, payload, page, options) {
         }),
     };
 }
+function readOpaqueLink(source, poll, linkField, parameter, payload, options) {
+    const link = field(payload, linkField);
+    if (link == null)
+        return undefined;
+    const token = continuationFromLink(link, parameter, pollRequest(source, poll.id, options).url);
+    if (token === undefined)
+        throw new Error("Invalid catalog poll continuation token.");
+    return token;
+}
 function readOffsetPage(poll, position, payload, page, options) {
     const { cursor, idle, since, until, offset, size } = offsetPlan(poll, position, options);
     const more = field(payload, position.more_field);
@@ -403,12 +417,15 @@ function readOffsetPage(poll, position, payload, page, options) {
 }
 export function readPollPage(source, id, payload, headers, options) {
     const poll = definition(source, id);
+    const maxPages = poll.cursor.kind === undefined ? poll.cursor.max_pages : undefined;
     const page = field(payload, poll.items);
-    if (!Array.isArray(page) || page.length > (pageSize(poll, options.maxPageSize)?.value ?? 100)) {
+    const limit = options.maxPageSize ?? (maxPages === undefined ? undefined : 100);
+    const maximum = pageSize(poll, limit)?.value ?? 100;
+    if (!Array.isArray(page) || page.length > maximum) {
         throw new Error("Invalid catalog poll page.");
     }
     if (poll.cursor.kind === "opaque")
-        return readOpaquePage(poll, poll.cursor, payload, page, options);
+        return readOpaquePage(source, poll, poll.cursor, payload, page, options);
     if (poll.cursor.kind === "window_offset")
         return readOffsetPage(poll, poll.cursor, payload, page, options);
     const nowMs = options.nowMs ?? Date.now();
@@ -448,6 +465,10 @@ export function readPollPage(source, id, payload, headers, options) {
         : poll.cursor.kind === "watermark"
             ? watermarkPage(poll.cursor, payload, pollRequest(source, id, options).url, current.page)
             : nextPage(headers, poll.cursor.page_parameter, Number(current.page));
+    if (maxPages !== undefined &&
+        ((typeof next === "number" && next > maxPages) || (current.page === maxPages && page.length === maximum))) {
+        throw new Error("Catalog poll exceeds the vendor pagination cap.");
+    }
     const cursor = JSON.stringify({ baseline: next === null ? latest : current.baseline, latest, page: next ?? 1 });
     if (cursor.length > 131_072)
         throw new Error("Catalog poll cursor is too large.");

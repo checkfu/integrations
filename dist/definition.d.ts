@@ -334,17 +334,19 @@ export interface PollDefinition {
     readonly inputs?: readonly FormField[];
     readonly query?: Readonly<Record<string, string | number | boolean>>;
     readonly page_size_parameter?: string;
+    readonly minimum_page_size?: number;
     readonly items: string;
     readonly item_id: string;
     readonly occurred_at: {
         readonly unit: "iso" | "s" | "ms";
-        readonly value: string;
+        readonly value: string | readonly string[];
     };
     readonly cursor: {
         readonly kind?: never;
         readonly parameter: string;
         readonly page_parameter: string;
         readonly precision_ms: number;
+        readonly max_pages?: number;
     } | {
         readonly kind: "watermark";
         readonly parameter: string;
@@ -360,7 +362,7 @@ export interface PollDefinition {
             readonly link_field?: never;
         };
         readonly value_template?: string;
-    } | {
+    } | ({
         readonly kind: "opaque";
         readonly parameter: string;
         readonly initial_parameter: string;
@@ -371,10 +373,16 @@ export interface PollDefinition {
             readonly max_seconds: number;
             readonly lag_seconds: number;
         };
+        readonly end_field?: string;
+    } & ({
         readonly token_field: string;
         readonly token_from_item_id?: true;
-        readonly end_field?: string;
+        readonly token_link_field?: never;
     } | {
+        readonly token_link_field: string;
+        readonly token_field?: never;
+        readonly token_from_item_id?: never;
+    })) | {
         readonly kind: "window_offset";
         readonly parameter: string;
         readonly end_parameter: string;
