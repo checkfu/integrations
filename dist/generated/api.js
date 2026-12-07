@@ -669,6 +669,50 @@ export const api = {
             "token": "Contentful personal access token"
         }
     },
+    "databricks": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{workspace}",
+            "accepts": [
+                {
+                    "credential": "workspace_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/2.0/preview/scim/v2/Me?attributes=userName",
+                "account": "{userName}"
+            },
+            "actions": [
+                {
+                    "name": "get_workspace_object_status",
+                    "request": "GET /api/2.0/workspace/get-status?path={path}",
+                    "summary": "Read the type and metadata of the workspace object at an absolute path."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "workspace",
+                "label": "Workspace host",
+                "placeholder": "workspace.cloud.databricks.com",
+                "pattern": "^(?:(?!accounts\\.)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.cloud\\.databricks\\.com|[0-9]+\\.[0-9]+\\.gcp\\.databricks\\.com|adb-[0-9]+\\.[0-9]+\\.azuredatabricks\\.net)$",
+                "host": {
+                    "suffixes": [
+                        "cloud.databricks.com",
+                        "gcp.databricks.com",
+                        "azuredatabricks.net"
+                    ]
+                }
+            }
+        ],
+        "credentialLabels": {
+            "workspace_token": "Databricks workspace user access token"
+        }
+    },
     "digitalocean": {
         "api": {
             "type": "openapi",
@@ -1098,6 +1142,35 @@ export const api = {
                 }
             }
         ],
+        "credentialLabels": {}
+    },
+    "google-ads": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://googleads.googleapis.com",
+            "accepts": [
+                {
+                    "credential": "google_oauth",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v26/customers:listAccessibleCustomers",
+                "response_fields": [
+                    "resourceNames"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_accessible_customers",
+                    "request": "GET /v26/customers:listAccessibleCustomers",
+                    "summary": "List customer resource names directly accessible to the signed-in person."
+                }
+            ]
+        },
         "credentialLabels": {}
     },
     "google-analytics": {
@@ -1600,6 +1673,69 @@ export const api = {
         },
         "credentialLabels": {
             "token": "Service key or app access token"
+        }
+    },
+    "hugging-face": {
+        "api": {
+            "type": "openapi",
+            "description": "https://huggingface.co/.well-known/openapi.json",
+            "base_url": "https://huggingface.co",
+            "accepts": [
+                {
+                    "credential": "hub_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/whoami-v2",
+                "expect": {
+                    "type": "user"
+                },
+                "account": "{name}"
+            },
+            "actions": [
+                {
+                    "name": "list_model_refs",
+                    "request": "GET /api/models/{namespace}/{repo}/refs",
+                    "summary": "Read branch and tag references for one model repository."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "hub_token": "Hugging Face Hub read token"
+        }
+    },
+    "hunter": {
+        "api": {
+            "type": "openapi",
+            "description": "https://hunter.io/openapi.json",
+            "base_url": "https://api.hunter.io/v2",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "X-API-KEY",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /account-stats",
+                "account": "{data.id}"
+            },
+            "actions": [
+                {
+                    "name": "count_domain_emails",
+                    "request": "GET /email-count?domain={domain}",
+                    "summary": "Count the addresses Hunter knows for a domain without returning individual addresses."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_key": "Hunter personal API key"
         }
     },
     "incidentio": {
@@ -2918,6 +3054,64 @@ export const api = {
         },
         "credentialLabels": {}
     },
+    "perplexity": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.perplexity.ai",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "actions": [
+                {
+                    "name": "search",
+                    "request": "POST /search",
+                    "summary": "Search the web. Successful requests incur Perplexity Search API charges.",
+                    "input": {
+                        "query": {
+                            "type": "string",
+                            "required": true,
+                            "description": "Search query."
+                        },
+                        "max_results": {
+                            "type": "integer",
+                            "enum": [
+                                1,
+                                2,
+                                3,
+                                4,
+                                5,
+                                6,
+                                7,
+                                8,
+                                9,
+                                10,
+                                11,
+                                12,
+                                13,
+                                14,
+                                15,
+                                16,
+                                17,
+                                18,
+                                19,
+                                20
+                            ],
+                            "description": "Maximum number of results. Defaults to ten."
+                        }
+                    }
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_key": "Perplexity API key"
+        }
+    },
     "persona": {
         "api": {
             "type": "openapi",
@@ -2938,6 +3132,49 @@ export const api = {
         },
         "credentialLabels": {
             "api_key": "Persona API key"
+        }
+    },
+    "pinecone": {
+        "api": {
+            "type": "openapi",
+            "description": "https://raw.githubusercontent.com/pinecone-io/pinecone-api/refs/heads/main/2026-07/db_control_2026-07.oas.yaml",
+            "base_url": "https://api.pinecone.io",
+            "headers": {
+                "X-Pinecone-Api-Version": "2026-07"
+            },
+            "accepts": [
+                {
+                    "credential": "control_plane_key",
+                    "send": {
+                        "header": "Api-Key",
+                        "value": "{api_key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /indexes/{index_name}",
+                "response_fields": [
+                    "name",
+                    "host"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "describe_index",
+                    "request": "GET /indexes/{index_name}",
+                    "summary": "Read the existing index's host and configuration."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "index_name",
+                "label": "Existing index name",
+                "pattern": "^[a-z0-9](?:[a-z0-9-]{0,43}[a-z0-9])?$"
+            }
+        ],
+        "credentialLabels": {
+            "control_plane_key": "Pinecone ControlPlaneViewer key"
         }
     },
     "pipedrive": {

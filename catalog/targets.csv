@@ -81,16 +81,16 @@ rank,service,group,directories_listing_it,catalog_id_today
 80,Cal.com,1: in 3 or 4 directories,3,calcom
 81,ServiceNow,1: in 3 or 4 directories,3,servicenow
 82,Amazon Textract,1: in 3 or 4 directories,3,amazon-textract
-83,Google Ads,1: in 3 or 4 directories,3,
-84,Hunter,1: in 3 or 4 directories,3,
+83,Google Ads,1: in 3 or 4 directories,3,google-ads
+84,Hunter,1: in 3 or 4 directories,3,hunter
 85,PostHog,1: in 3 or 4 directories,3,posthog
-86,Perplexity AI,1: in 3 or 4 directories,3,
-87,Mistral AI,1: in 3 or 4 directories,3,
-88,Pinecone,1: in 3 or 4 directories,3,
+86,Perplexity AI,1: in 3 or 4 directories,3,perplexity
+87,Mistral AI,1: in 3 or 4 directories,3,mistral
+88,Pinecone,1: in 3 or 4 directories,3,pinecone
 89,Microsoft Entra ID,1: in 3 or 4 directories,3,
 90,Confluence,1: in 3 or 4 directories,3,confluence
-91,Databricks,1: in 3 or 4 directories,3,
-92,Hugging Face,1: in 3 or 4 directories,3,
+91,Databricks,1: in 3 or 4 directories,3,databricks
+92,Hugging Face,1: in 3 or 4 directories,3,hugging-face
 93,Jina AI,1: in 3 or 4 directories,3,
 94,Microsoft SharePoint,1: in 3 or 4 directories,3,
 95,Okta,1: in 3 or 4 directories,3,okta

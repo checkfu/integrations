@@ -600,6 +600,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "databricks",
+        "name": "Databricks",
+        "domain": "databricks.com",
+        "categories": [
+            "analytics",
+            "databases"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "datadog",
         "name": "Datadog",
         "domain": "datadoghq.com",
@@ -954,6 +970,23 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "google-ads",
+        "name": "Google Ads",
+        "domain": "ads.google.com",
+        "categories": [
+            "marketing",
+            "analytics"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
                 "supported": true
             }
         ]
@@ -1327,6 +1360,55 @@ export const catalog = [
                 "kind": "trigger",
                 "surface": "webhook",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "hugging-face",
+        "name": "Hugging Face",
+        "domain": "huggingface.co",
+        "categories": [
+            "infrastructure",
+            "documentation"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            },
+            {
+                "kind": "trigger",
+                "surface": "webhook",
+                "supported": false
+            }
+        ]
+    },
+    {
+        "id": "hunter",
+        "name": "Hunter",
+        "domain": "hunter.io",
+        "categories": [
+            "email",
+            "sales"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
             }
         ]
     },
@@ -2013,6 +2095,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "perplexity",
+        "name": "Perplexity AI",
+        "domain": "perplexity.ai",
+        "categories": [
+            "productivity"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "persona",
         "name": "Persona",
         "domain": "withpersona.com",
@@ -2035,6 +2132,23 @@ export const catalog = [
                 "kind": "trigger",
                 "surface": "webhook",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "pinecone",
+        "name": "Pinecone",
+        "domain": "pinecone.io",
+        "categories": [
+            "databases",
+            "infrastructure"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
             }
         ]
     },

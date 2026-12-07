@@ -556,6 +556,40 @@ export declare const api: {
             readonly token: "Contentful personal access token";
         };
     };
+    readonly databricks: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{workspace}";
+            readonly accepts: readonly [{
+                readonly credential: "workspace_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/2.0/preview/scim/v2/Me?attributes=userName";
+                readonly account: "{userName}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_workspace_object_status";
+                readonly request: "GET /api/2.0/workspace/get-status?path={path}";
+                readonly summary: "Read the type and metadata of the workspace object at an absolute path.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "workspace";
+            readonly label: "Workspace host";
+            readonly placeholder: "workspace.cloud.databricks.com";
+            readonly pattern: "^(?:(?!accounts\\.)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.cloud\\.databricks\\.com|[0-9]+\\.[0-9]+\\.gcp\\.databricks\\.com|adb-[0-9]+\\.[0-9]+\\.azuredatabricks\\.net)$";
+            readonly host: {
+                readonly suffixes: readonly ["cloud.databricks.com", "gcp.databricks.com", "azuredatabricks.net"];
+            };
+        }];
+        readonly credentialLabels: {
+            readonly workspace_token: "Databricks workspace user access token";
+        };
+    };
     readonly digitalocean: {
         readonly api: {
             readonly type: "openapi";
@@ -929,6 +963,29 @@ export declare const api: {
                 readonly suffixes: readonly ["api.gong.io"];
             };
         }];
+        readonly credentialLabels: {};
+    };
+    readonly "google-ads": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://googleads.googleapis.com";
+            readonly accepts: readonly [{
+                readonly credential: "google_oauth";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v26/customers:listAccessibleCustomers";
+                readonly response_fields: readonly ["resourceNames"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_accessible_customers";
+                readonly request: "GET /v26/customers:listAccessibleCustomers";
+                readonly summary: "List customer resource names directly accessible to the signed-in person.";
+            }];
+        };
         readonly credentialLabels: {};
     };
     readonly "google-analytics": {
@@ -1305,6 +1362,61 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly token: "Service key or app access token";
+        };
+    };
+    readonly "hugging-face": {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://huggingface.co/.well-known/openapi.json";
+            readonly base_url: "https://huggingface.co";
+            readonly accepts: readonly [{
+                readonly credential: "hub_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/whoami-v2";
+                readonly expect: {
+                    readonly type: "user";
+                };
+                readonly account: "{name}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_model_refs";
+                readonly request: "GET /api/models/{namespace}/{repo}/refs";
+                readonly summary: "Read branch and tag references for one model repository.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly hub_token: "Hugging Face Hub read token";
+        };
+    };
+    readonly hunter: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://hunter.io/openapi.json";
+            readonly base_url: "https://api.hunter.io/v2";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-API-KEY";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /account-stats";
+                readonly account: "{data.id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "count_domain_emails";
+                readonly request: "GET /email-count?domain={domain}";
+                readonly summary: "Count the addresses Hunter knows for a domain without returning individual addresses.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Hunter personal API key";
         };
     };
     readonly incidentio: {
@@ -2414,6 +2526,39 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly perplexity: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.perplexity.ai";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly actions: readonly [{
+                readonly name: "search";
+                readonly request: "POST /search";
+                readonly summary: "Search the web. Successful requests incur Perplexity Search API charges.";
+                readonly input: {
+                    readonly query: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "Search query.";
+                    };
+                    readonly max_results: {
+                        readonly type: "integer";
+                        readonly enum: readonly [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+                        readonly description: "Maximum number of results. Defaults to ten.";
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Perplexity API key";
+        };
+    };
     readonly persona: {
         readonly api: {
             readonly type: "openapi";
@@ -2432,6 +2577,40 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly api_key: "Persona API key";
+        };
+    };
+    readonly pinecone: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/pinecone-io/pinecone-api/refs/heads/main/2026-07/db_control_2026-07.oas.yaml";
+            readonly base_url: "https://api.pinecone.io";
+            readonly headers: {
+                readonly "X-Pinecone-Api-Version": "2026-07";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "control_plane_key";
+                readonly send: {
+                    readonly header: "Api-Key";
+                    readonly value: "{api_key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /indexes/{index_name}";
+                readonly response_fields: readonly ["name", "host"];
+            };
+            readonly actions: readonly [{
+                readonly name: "describe_index";
+                readonly request: "GET /indexes/{index_name}";
+                readonly summary: "Read the existing index's host and configuration.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "index_name";
+            readonly label: "Existing index name";
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,43}[a-z0-9])?$";
+        }];
+        readonly credentialLabels: {
+            readonly control_plane_key: "Pinecone ControlPlaneViewer key";
         };
     };
     readonly pipedrive: {
