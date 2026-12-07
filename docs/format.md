@@ -145,11 +145,16 @@ are available as typed JavaScript objects through the per-definition exports.
 - The `poll` surface describes ordered lists. Each poll has an `id`,
   `summary`, credential, `request`, and optional `inputs` and `query`.
   An optional `page_size_parameter` names the numeric `query` value a host
-  can lower when requesting and reading a page.
+  can lower when requesting and reading a page. Set `minimum_page_size` if
+  the vendor rejects requests below a documented size.
   `items` selects the array by dotted path, with an empty path referring to
   the response array itself. `item_id` and `occurred_at` read each record's
-  identity and timestamp. The numeric `cursor` declares the date
-  `parameter`, `page_parameter`, and `precision_ms`. A `watermark` cursor
+  identity and timestamp. Use an array of literal keys for
+  `occurred_at.value` when a key itself contains dots. The numeric `cursor`
+  declares the date `parameter`, `page_parameter`, and `precision_ms`.
+  An optional `max_pages` rejects continuations beyond the vendor limit and
+  full pages at the limit, where an omitted link could hide more results.
+  A `watermark` cursor
   also supports a vendor token for pagination within each pass. Its date
   `parameter` uses an ISO string by default, or epoch seconds or milliseconds
   via `unit`. An optional `value_template` contains one `{watermark}`.
@@ -160,8 +165,10 @@ are available as typed JavaScript objects through the per-definition exports.
   watermark. Items after the current time, optionally reduced by
   `settle_seconds`, are deferred. A bounded page size is required.
   A vendor-issued cursor that also serves as the next pass's checkpoint
-  uses `kind: opaque` and declares its query `parameter`, the dotted
-  `token_field` in the response, and an `initial_parameter`. The start uses
+  uses `kind: opaque` and declares its query `parameter` and an
+  `initial_parameter`. Read the checkpoint from the dotted `token_field`,
+  or set `token_link_field` to take just the query token from a link for the
+  same origin and path. The start uses
   epoch seconds with a positive `initial_delay_seconds` by default. Set
   `initial_unit` to `iso` to send UTC ISO 8601 with optional delay.
   If declared, `end_field` must read a boolean. A false value requires

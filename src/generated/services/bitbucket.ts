@@ -52,6 +52,70 @@ export default {
           "account": "{display_name}"
         }
       },
+      "poll": [
+        {
+          "id": "updated_pull_requests",
+          "summary": "Read changed pull request IDs, titles, states and timestamps from one Bitbucket Cloud repository.",
+          "credential": "api_token",
+          "request": "GET /2.0/repositories/{workspace}/{repo_slug}/pullrequests",
+          "inputs": [
+            {
+              "id": "workspace",
+              "label": "Workspace slug",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+            },
+            {
+              "id": "repo_slug",
+              "label": "Repository slug",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+            }
+          ],
+          "query": {
+            "sort": "updated_on",
+            "pagelen": 10,
+            "fields": "next,values.id,values.updated_on,values.title,values.state"
+          },
+          "page_size_parameter": "pagelen",
+          "minimum_page_size": 10,
+          "items": "values",
+          "item_id": "id",
+          "occurred_at": {
+            "unit": "iso",
+            "value": "updated_on"
+          },
+          "cursor": {
+            "kind": "watermark",
+            "parameter": "q",
+            "page_parameter": "page",
+            "precision_ms": 1,
+            "value_template": "updated_on >= {watermark}",
+            "next": {
+              "link_field": "next"
+            }
+          },
+          "examples": [
+            {
+              "source": "https://api.bitbucket.org/2.0/repositories/atlassian/aui/pullrequests?q=updated_on%20%3E%3D%202014-01-01T00%3A00%3A00.000Z&sort=updated_on&pagelen=10&fields=next%2Cvalues.id%2Cvalues.updated_on%2Cvalues.title%2Cvalues.state",
+              "inputs": {
+                "workspace": "atlassian",
+                "repo_slug": "aui"
+              },
+              "host": "api.bitbucket.org",
+              "start": "2014-01-03T03:18:10.971Z",
+              "body": {
+                "values": [
+                  {
+                    "id": 552,
+                    "state": "MERGED",
+                    "updated_on": "2014-01-03T03:18:10.969589+00:00"
+                  }
+                ],
+                "next": "https://api.bitbucket.org/2.0/repositories/atlassian/aui/pullrequests?page=2"
+              }
+            }
+          ]
+        }
+      ],
       "events": {
         "accepts": [
           {
@@ -299,7 +363,24 @@ export default {
           "https://support.atlassian.com/bitbucket-cloud/docs/use-oauth-on-bitbucket-cloud/",
           "https://support.atlassian.com/bitbucket-cloud/docs/using-api-tokens/"
         ]
+      },
+      "poll": {
+        "read": "2026-12-07",
+        "from": [
+          "https://developer.atlassian.com/cloud/bitbucket/rest/api-group-pullrequests/#api-repositories-workspace-repo-slug-pullrequests-get",
+          "https://developer.atlassian.com/cloud/bitbucket/rest/intro/#filtering",
+          "https://developer.atlassian.com/cloud/bitbucket/rest/intro/#pagination",
+          "https://developer.atlassian.com/cloud/bitbucket/changelog/#added-bearer-authentication-support-for-api-tokens"
+        ],
+        "quote": "read:pullrequest:bitbucket"
       }
-    }
+    },
+    "gaps": [
+      {
+        "surface": "poll",
+        "needs": "poll.bitbucket_private_repository_receipt",
+        "detail": "Two ascending pages of Atlassian's public AUI pull requests were observed with the documented filter and projection. A private repository receipt using a scoped API token remains pending."
+      }
+    ]
   }
 } as const satisfies ServiceDefinition

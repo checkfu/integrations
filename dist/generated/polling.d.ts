@@ -1,4 +1,124 @@
 export declare const polling: {
+    readonly "azure-devops": {
+        readonly polls: readonly [{
+            readonly id: "work_item_revisions";
+            readonly summary: "Read new work item revisions in one Azure DevOps project. The request includes the changed time, work item type and state.";
+            readonly credential: "personal_access_token";
+            readonly request: "GET /{project}/_apis/wit/reporting/workItemRevisions";
+            readonly inputs: readonly [{
+                readonly id: "project";
+                readonly label: "Project name or ID";
+                readonly help: "The project name or UUID from Azure DevOps. The personal access token also needs Work Items read.";
+                readonly pattern: "^[A-Za-z0-9][A-Za-z0-9_. -]{0,63}$";
+            }];
+            readonly query: {
+                readonly "api-version": "7.1";
+                readonly fields: "System.ChangedDate,System.WorkItemType,System.State";
+                readonly $maxPageSize: 25;
+            };
+            readonly page_size_parameter: "$maxPageSize";
+            readonly items: "values";
+            readonly item_id: "id";
+            readonly occurred_at: {
+                readonly unit: "iso";
+                readonly value: readonly ["fields", "System.ChangedDate"];
+            };
+            readonly cursor: {
+                readonly kind: "opaque";
+                readonly initial_parameter: "startDateTime";
+                readonly initial_unit: "iso";
+                readonly parameter: "continuationToken";
+                readonly token_link_field: "nextLink";
+                readonly end_field: "isLastBatch";
+            };
+            readonly examples: readonly [{
+                readonly source: "https://learn.microsoft.com/en-us/rest/api/azure/devops/wit/reporting-work-item-revisions/read-reporting-revisions-get?view=azure-devops-rest-7.1";
+                readonly inputs: {
+                    readonly project: "Fabrikam-Fiber-Git";
+                };
+                readonly settings: {
+                    readonly organization: "fabrikam";
+                };
+                readonly host: "dev.azure.com";
+                readonly start: "2015-06-23T18:25:17Z";
+                readonly body: {
+                    readonly values: readonly [{
+                        readonly id: 3;
+                        readonly rev: 8;
+                        readonly fields: {
+                            readonly "System.ChangedDate": "2015-06-23T18:25:16.137Z";
+                        };
+                    }];
+                    readonly nextLink: "https://dev.azure.com/fabrikam/Fabrikam-Fiber-Git/_apis/wit/reporting/workItemRevisions?continuationToken=813;350;1&includeIdentityRef=true&api-version=2.0";
+                    readonly isLastBatch: true;
+                };
+            }];
+        }];
+        readonly settings: readonly [{
+            readonly id: "organization";
+            readonly label: "Azure DevOps organization";
+            readonly pattern: "^[A-Za-z0-9][A-Za-z0-9-]{0,47}[A-Za-z0-9]$|^[A-Za-z0-9]$";
+            readonly help: "Enter the Azure DevOps Services organization name after dev.azure.com in its URL.";
+        }];
+    };
+    readonly bitbucket: {
+        readonly polls: readonly [{
+            readonly id: "updated_pull_requests";
+            readonly summary: "Read changed pull request IDs, titles, states and timestamps from one Bitbucket Cloud repository.";
+            readonly credential: "api_token";
+            readonly request: "GET /2.0/repositories/{workspace}/{repo_slug}/pullrequests";
+            readonly inputs: readonly [{
+                readonly id: "workspace";
+                readonly label: "Workspace slug";
+                readonly pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$";
+            }, {
+                readonly id: "repo_slug";
+                readonly label: "Repository slug";
+                readonly pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]*$";
+            }];
+            readonly query: {
+                readonly sort: "updated_on";
+                readonly pagelen: 10;
+                readonly fields: "next,values.id,values.updated_on,values.title,values.state";
+            };
+            readonly page_size_parameter: "pagelen";
+            readonly minimum_page_size: 10;
+            readonly items: "values";
+            readonly item_id: "id";
+            readonly occurred_at: {
+                readonly unit: "iso";
+                readonly value: "updated_on";
+            };
+            readonly cursor: {
+                readonly kind: "watermark";
+                readonly parameter: "q";
+                readonly page_parameter: "page";
+                readonly precision_ms: 1;
+                readonly value_template: "updated_on >= {watermark}";
+                readonly next: {
+                    readonly link_field: "next";
+                };
+            };
+            readonly examples: readonly [{
+                readonly source: "https://api.bitbucket.org/2.0/repositories/atlassian/aui/pullrequests?q=updated_on%20%3E%3D%202014-01-01T00%3A00%3A00.000Z&sort=updated_on&pagelen=10&fields=next%2Cvalues.id%2Cvalues.updated_on%2Cvalues.title%2Cvalues.state";
+                readonly inputs: {
+                    readonly workspace: "atlassian";
+                    readonly repo_slug: "aui";
+                };
+                readonly host: "api.bitbucket.org";
+                readonly start: "2014-01-03T03:18:10.971Z";
+                readonly body: {
+                    readonly values: readonly [{
+                        readonly id: 552;
+                        readonly state: "MERGED";
+                        readonly updated_on: "2014-01-03T03:18:10.969589+00:00";
+                    }];
+                    readonly next: "https://api.bitbucket.org/2.0/repositories/atlassian/aui/pullrequests?page=2";
+                };
+            }];
+        }];
+        readonly settings: readonly [];
+    };
     readonly chargebee: {
         readonly polls: readonly [{
             readonly id: "new_subscriptions";
@@ -56,6 +176,52 @@ export declare const polling: {
                 readonly suffixes: readonly ["chargebee.com"];
             };
             readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.chargebee\\.com$";
+        }];
+    };
+    readonly freshdesk: {
+        readonly polls: readonly [{
+            readonly id: "updated_tickets";
+            readonly summary: "Read updated tickets visible to the Freshdesk agent. Freshdesk caps the list at 300 pages.";
+            readonly credential: "api_key";
+            readonly request: "GET /api/v2/tickets";
+            readonly query: {
+                readonly order_by: "updated_at";
+                readonly order_type: "asc";
+                readonly per_page: 25;
+            };
+            readonly page_size_parameter: "per_page";
+            readonly items: "";
+            readonly item_id: "id";
+            readonly occurred_at: {
+                readonly unit: "iso";
+                readonly value: "updated_at";
+            };
+            readonly cursor: {
+                readonly parameter: "updated_since";
+                readonly page_parameter: "page";
+                readonly precision_ms: 1000;
+                readonly max_pages: 300;
+            };
+            readonly examples: readonly [{
+                readonly source: "https://developers.freshdesk.com/api/#list_all_tickets";
+                readonly inputs: {};
+                readonly settings: {
+                    readonly subdomain: "acme";
+                };
+                readonly host: "acme.freshdesk.com";
+                readonly start: "2015-08-17T12:02:08Z";
+                readonly body: readonly [{
+                    readonly id: 17;
+                    readonly updated_at: "2015-08-17T12:02:07Z";
+                }];
+            }];
+        }];
+        readonly settings: readonly [{
+            readonly id: "subdomain";
+            readonly label: "Freshdesk subdomain";
+            readonly placeholder: "acme";
+            readonly help: "The first part of your Freshdesk address. If the address is https://acme.freshdesk.com, enter acme. Freshdesk says custom domains are not supported for the MCP endpoint, so use the freshdesk.com address.";
+            readonly pattern: "^[A-Za-z0-9-]+$";
         }];
     };
     readonly github: {
@@ -608,6 +774,63 @@ export declare const polling: {
             readonly host: {
                 readonly suffixes: readonly ["pagerduty.com", "eu.pagerduty.com"];
             };
+        }];
+    };
+    readonly pipedrive: {
+        readonly polls: readonly [{
+            readonly id: "updated_deals";
+            readonly summary: "Read changed, non-deleted deals visible to the Pipedrive token. Deal records can contain customer and custom field data.";
+            readonly credential: "api_token";
+            readonly request: "GET /api/v2/deals";
+            readonly query: {
+                readonly sort_by: "update_time";
+                readonly sort_direction: "asc";
+                readonly limit: 10;
+            };
+            readonly page_size_parameter: "limit";
+            readonly items: "data";
+            readonly item_id: "id";
+            readonly occurred_at: {
+                readonly unit: "iso";
+                readonly value: "update_time";
+            };
+            readonly cursor: {
+                readonly kind: "watermark";
+                readonly parameter: "updated_since";
+                readonly page_parameter: "cursor";
+                readonly precision_ms: 1;
+                readonly next: {
+                    readonly token_field: "additional_data.next_cursor";
+                };
+            };
+            readonly examples: readonly [{
+                readonly source: "https://developers.pipedrive.com/docs/api/v1/openapi-v2.yaml";
+                readonly inputs: {};
+                readonly settings: {
+                    readonly company: "mycompany";
+                };
+                readonly host: "mycompany.pipedrive.com";
+                readonly start: "2021-01-01T00:00:01Z";
+                readonly body: {
+                    readonly success: true;
+                    readonly data: readonly [{
+                        readonly id: 1;
+                        readonly title: "Deal Title";
+                        readonly update_time: "2021-01-01T00:00:00Z";
+                        readonly status: "open";
+                    }];
+                    readonly additional_data: {
+                        readonly next_cursor: "eyJmaWVsZCI6ImlkIiwiZmllbGRWYWx1ZSI6Nywic29ydERpcmVjdGlvbiI6ImFzYyIsImlkIjo3fQ";
+                    };
+                };
+            }];
+        }];
+        readonly settings: readonly [{
+            readonly id: "company";
+            readonly label: "Pipedrive company domain";
+            readonly placeholder: "mycompany";
+            readonly help: "The first part of your Pipedrive address. If the address is https://mycompany.pipedrive.com, enter mycompany.";
+            readonly pattern: "^[A-Za-z0-9-]+$";
         }];
     };
     readonly workos: {

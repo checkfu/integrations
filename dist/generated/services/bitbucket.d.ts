@@ -42,6 +42,61 @@ declare const _default: {
                     readonly account: "{display_name}";
                 };
             };
+            readonly poll: readonly [{
+                readonly id: "updated_pull_requests";
+                readonly summary: "Read changed pull request IDs, titles, states and timestamps from one Bitbucket Cloud repository.";
+                readonly credential: "api_token";
+                readonly request: "GET /2.0/repositories/{workspace}/{repo_slug}/pullrequests";
+                readonly inputs: readonly [{
+                    readonly id: "workspace";
+                    readonly label: "Workspace slug";
+                    readonly pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$";
+                }, {
+                    readonly id: "repo_slug";
+                    readonly label: "Repository slug";
+                    readonly pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]*$";
+                }];
+                readonly query: {
+                    readonly sort: "updated_on";
+                    readonly pagelen: 10;
+                    readonly fields: "next,values.id,values.updated_on,values.title,values.state";
+                };
+                readonly page_size_parameter: "pagelen";
+                readonly minimum_page_size: 10;
+                readonly items: "values";
+                readonly item_id: "id";
+                readonly occurred_at: {
+                    readonly unit: "iso";
+                    readonly value: "updated_on";
+                };
+                readonly cursor: {
+                    readonly kind: "watermark";
+                    readonly parameter: "q";
+                    readonly page_parameter: "page";
+                    readonly precision_ms: 1;
+                    readonly value_template: "updated_on >= {watermark}";
+                    readonly next: {
+                        readonly link_field: "next";
+                    };
+                };
+                readonly examples: readonly [{
+                    readonly source: "https://api.bitbucket.org/2.0/repositories/atlassian/aui/pullrequests?q=updated_on%20%3E%3D%202014-01-01T00%3A00%3A00.000Z&sort=updated_on&pagelen=10&fields=next%2Cvalues.id%2Cvalues.updated_on%2Cvalues.title%2Cvalues.state";
+                    readonly inputs: {
+                        readonly workspace: "atlassian";
+                        readonly repo_slug: "aui";
+                    };
+                    readonly host: "api.bitbucket.org";
+                    readonly start: "2014-01-03T03:18:10.971Z";
+                    readonly body: {
+                        readonly values: readonly [{
+                            readonly id: 552;
+                            readonly state: "MERGED";
+                            readonly updated_on: "2014-01-03T03:18:10.969589+00:00";
+                        }];
+                        readonly next: "https://api.bitbucket.org/2.0/repositories/atlassian/aui/pullrequests?page=2";
+                    };
+                }];
+            }];
             readonly events: {
                 readonly accepts: readonly [{
                     readonly credential: "webhook_secret";
@@ -222,7 +277,17 @@ declare const _default: {
                 readonly read: "2026-11-29";
                 readonly from: readonly ["https://support.atlassian.com/bitbucket-cloud/docs/use-oauth-on-bitbucket-cloud/", "https://support.atlassian.com/bitbucket-cloud/docs/using-api-tokens/"];
             };
+            readonly poll: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://developer.atlassian.com/cloud/bitbucket/rest/api-group-pullrequests/#api-repositories-workspace-repo-slug-pullrequests-get", "https://developer.atlassian.com/cloud/bitbucket/rest/intro/#filtering", "https://developer.atlassian.com/cloud/bitbucket/rest/intro/#pagination", "https://developer.atlassian.com/cloud/bitbucket/changelog/#added-bearer-authentication-support-for-api-tokens"];
+                readonly quote: "read:pullrequest:bitbucket";
+            };
         };
+        readonly gaps: readonly [{
+            readonly surface: "poll";
+            readonly needs: "poll.bitbucket_private_repository_receipt";
+            readonly detail: "Two ascending pages of Atlassian's public AUI pull requests were observed with the documented filter and projection. A private repository receipt using a scoped API token remains pending.";
+        }];
     };
 };
 export default _default;

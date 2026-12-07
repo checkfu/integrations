@@ -807,6 +807,11 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "poll",
+        "supported": true
       }
     ]
   },
@@ -1019,6 +1024,11 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "poll",
         "supported": true
       },
       {
@@ -2153,6 +2163,11 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "poll",
         "supported": true
       }
     ]
@@ -4341,6 +4356,11 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "poll",
         "supported": true
       }
     ]

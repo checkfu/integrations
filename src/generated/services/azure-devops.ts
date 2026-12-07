@@ -23,13 +23,13 @@ export default {
       "personal_access_token": {
         "type": "secret",
         "label": "Organization-scoped Azure DevOps personal access token",
-        "permissions": "Use a short-lived organization-scoped token with Project and Team read access (vso.project). The current user still needs permission to see the projects.",
+        "permissions": "Use a short-lived organization-scoped token with Project and Team read access (vso.project). Polling work item revisions also needs Work Items read (vso.work). The current user needs access to the project.",
         "fields": [
           {
             "id": "token",
             "label": "Personal access token",
             "secret": true,
-            "help": "In Azure DevOps, open User settings, Personal access tokens. Select the intended organization and grant Project and Team read access."
+            "help": "In Azure DevOps, open User settings, Personal access tokens. Select the intended organization and grant Project and Team read access. Add Work Items read if you will poll work item revisions."
           }
         ]
       }
@@ -64,7 +64,72 @@ export default {
             "summary": "Read the first accessible project's metadata in the configured Azure DevOps organization."
           }
         ]
-      }
+      },
+      "poll": [
+        {
+          "id": "work_item_revisions",
+          "summary": "Read new work item revisions in one Azure DevOps project. The request includes the changed time, work item type and state.",
+          "credential": "personal_access_token",
+          "request": "GET /{project}/_apis/wit/reporting/workItemRevisions",
+          "inputs": [
+            {
+              "id": "project",
+              "label": "Project name or ID",
+              "help": "The project name or UUID from Azure DevOps. The personal access token also needs Work Items read.",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_. -]{0,63}$"
+            }
+          ],
+          "query": {
+            "api-version": "7.1",
+            "fields": "System.ChangedDate,System.WorkItemType,System.State",
+            "$maxPageSize": 25
+          },
+          "page_size_parameter": "$maxPageSize",
+          "items": "values",
+          "item_id": "id",
+          "occurred_at": {
+            "unit": "iso",
+            "value": [
+              "fields",
+              "System.ChangedDate"
+            ]
+          },
+          "cursor": {
+            "kind": "opaque",
+            "initial_parameter": "startDateTime",
+            "initial_unit": "iso",
+            "parameter": "continuationToken",
+            "token_link_field": "nextLink",
+            "end_field": "isLastBatch"
+          },
+          "examples": [
+            {
+              "source": "https://learn.microsoft.com/en-us/rest/api/azure/devops/wit/reporting-work-item-revisions/read-reporting-revisions-get?view=azure-devops-rest-7.1",
+              "inputs": {
+                "project": "Fabrikam-Fiber-Git"
+              },
+              "settings": {
+                "organization": "fabrikam"
+              },
+              "host": "dev.azure.com",
+              "start": "2015-06-23T18:25:17Z",
+              "body": {
+                "values": [
+                  {
+                    "id": 3,
+                    "rev": 8,
+                    "fields": {
+                      "System.ChangedDate": "2015-06-23T18:25:16.137Z"
+                    }
+                  }
+                ],
+                "nextLink": "https://dev.azure.com/fabrikam/Fabrikam-Fiber-Git/_apis/wit/reporting/workItemRevisions?continuationToken=813;350;1&includeIdentityRef=true&api-version=2.0",
+                "isLastBatch": true
+              }
+            }
+          ]
+        }
+      ]
     },
     "sources": {
       "credentials": {
@@ -107,9 +172,22 @@ export default {
           "https://learn.microsoft.com/en-us/rest/api/azure/devops/hooks/subscriptions/create?view=azure-devops-rest-7.1"
         ],
         "quote": "Service hooks"
+      },
+      "poll": {
+        "read": "2026-12-07",
+        "from": [
+          "https://learn.microsoft.com/en-us/rest/api/azure/devops/wit/reporting-work-item-revisions/read-reporting-revisions-get?view=azure-devops-rest-7.1",
+          "https://learn.microsoft.com/en-us/rest/api/azure/devops/wit/reporting-work-item-revisions?view=azure-devops-rest-7.1"
+        ],
+        "quote": "Project-scoped requests will only return work item revisions from the specified project."
       }
     },
     "gaps": [
+      {
+        "surface": "poll",
+        "needs": "poll.azure_devops_owner_revisions_receipt",
+        "detail": "Microsoft's response example is scoped to a project in the fixture. A live project receipt needs a personal access token that can read work items and a subsequent continuation page."
+      },
       {
         "surface": "api",
         "needs": "api.azure_devops_owner_pat_and_openapi_selection",

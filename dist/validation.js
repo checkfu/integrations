@@ -483,7 +483,16 @@ export function validateReference(reference, folder, { requireSources = true } =
                 }
                 for (const field of ["id", "summary", "credential", "request", "item_id"])
                     requireText(poll[field], `${path}.${field}`);
-                requireText(poll.occurred_at.value, `${path}.occurred_at.value`);
+                const timestampPath = poll.occurred_at.value;
+                if (Array.isArray(timestampPath)) {
+                    if (timestampPath.length === 0)
+                        throw new Error(`${path}.occurred_at.value: expected a field path`);
+                    for (const segment of timestampPath)
+                        requireText(segment, `${path}.occurred_at.value`);
+                }
+                else {
+                    requireText(timestampPath, `${path}.occurred_at.value`);
+                }
                 const cursor = poll.cursor;
                 requireText(cursor.parameter, `${path}.cursor.parameter`);
                 const pageParameter = cursor.kind === "opaque" ? cursor.initial_parameter : cursor.page_parameter;
@@ -495,7 +504,15 @@ export function validateReference(reference, folder, { requireSources = true } =
                             throw new Error(`${path}.cursor.${field}: expected a query parameter name`);
                         }
                     }
-                    requireText(cursor.token_field, `${path}.cursor.token_field`);
+                    if (cursor.token_link_field === undefined) {
+                        requireText(cursor.token_field, `${path}.cursor.token_field`);
+                    }
+                    else {
+                        requireText(cursor.token_link_field, `${path}.cursor.token_link_field`);
+                        if (cursor.token_field !== undefined || cursor.token_from_item_id !== undefined) {
+                            throw new Error(`${path}.cursor.token_link_field: expected a continuation URL as the only token source`);
+                        }
+                    }
                     if (cursor.end_field !== undefined)
                         requireText(cursor.end_field, `${path}.cursor.end_field`);
                     if (cursor.initial_unit !== undefined && cursor.initial_unit !== "s" && cursor.initial_unit !== "iso") {
@@ -585,14 +602,24 @@ export function validateReference(reference, folder, { requireSources = true } =
                         !Number.isSafeInteger(cursor.precision_ms) || cursor.precision_ms < 1) {
                         throw new Error(`${path}.cursor: expected a numeric page and positive timestamp precision`);
                     }
+                    const maxPages = cursor.max_pages;
+                    if (maxPages !== undefined && (typeof maxPages !== "number" || !Number.isSafeInteger(maxPages) ||
+                        maxPages < 1 || maxPages >= 100_000_000 || poll.page_size_parameter === undefined)) {
+                        throw new Error(`${path}.cursor.max_pages: expected a positive page cap with an explicit page size`);
+                    }
                 }
                 const parameter = poll.page_size_parameter;
+                const minimum = poll.minimum_page_size;
+                if (minimum !== undefined && (typeof minimum !== "number" || !Number.isSafeInteger(minimum) ||
+                    minimum < 1 || parameter === undefined)) {
+                    throw new Error(`${path}.minimum_page_size: expected a positive minimum with an explicit page size`);
+                }
                 if ((cursor.kind === "window_offset" || cursor.kind === "watermark") && parameter === undefined) {
                     throw new Error(`${path}.page_size_parameter: expected a bounded page size query field`);
                 }
                 if (parameter !== undefined) {
                     const size = typeof parameter === "string" && isMapping(poll.query) ? poll.query[parameter] : undefined;
-                    if (typeof size !== "number" || !Number.isSafeInteger(size) || size < 1 || size > 100 ||
+                    if (typeof size !== "number" || !Number.isSafeInteger(size) || size < (typeof minimum === "number" ? minimum : 1) || size > 100 ||
                         parameter === cursor.parameter || parameter === pageParameter || parameter === endParameter) {
                         throw new Error(`${path}.page_size_parameter: expected a separate bounded page size query field`);
                     }

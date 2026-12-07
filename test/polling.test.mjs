@@ -26,7 +26,13 @@ test("vendor examples bootstrap without replaying existing items", async () => {
       assert.ok(start.cursor, service)
       const replay = await readPoll(service, poll.id, Response.json(example.body), { ...options, cursor: start.cursor })
       assert.deepEqual(replay.items, [], service)
-      assert.equal(replay.cursor, start.cursor, service)
+      if (poll.cursor.kind === "watermark" && replay.cursor !== start.cursor) {
+        const resumed = new URL(pollRequest(service, poll.id, { ...options, cursor: replay.cursor }).url)
+        assert.ok(resumed.searchParams.get(poll.cursor.page_parameter), service)
+        assert.equal(resumed.searchParams.get(poll.cursor.parameter), new URL(request.url).searchParams.get(poll.cursor.parameter), service)
+      } else {
+        assert.equal(replay.cursor, start.cursor, service)
+      }
     }
   }
 })
@@ -59,6 +65,84 @@ test("GitHub pages keep a stable since value and preserve separate events with t
   assert.deepEqual(secondPage.items.map(({ id }) => id), ["2"])
   const retry = await readPoll(source, poll, Response.json(sample), { cursor: secondPage.cursor })
   assert.deepEqual(retry, { items: [], cursor: secondPage.cursor })
+})
+
+test("bounded numeric pages refuse invalid sizes and ambiguous vendor truncation", async () => {
+  const source = structuredClone((await import("@checkfu/integrations/services/github")).default)
+  const poll = source.reference.surfaces.poll[0]
+  poll.minimum_page_size = 1
+  poll.cursor.max_pages = 2
+  poll.query.per_page = 2
+  const inputs = { owner: "sample", repo: "project" }
+  const nowMs = Date.parse("2026-12-07T12:00:00Z")
+  const start = await readPoll(source, poll.id, Response.json([]), { cursor: null, nowMs, inputs })
+  const options = { cursor: start.cursor, nowMs, inputs }
+  poll.minimum_page_size = 2
+  assert.throws(() => pollRequest(source, poll.id, { ...options, maxPageSize: 1 }), /page size/u)
+  const firstUrl = new URL(pollRequest(source, poll.id, options).url)
+  firstUrl.searchParams.set("page", "2")
+  const rows = [1, 2].map(id => ({ id, updated_at: "2026-12-07T12:00:01Z" }))
+  const first = await readPoll(source, poll.id, Response.json(rows, {
+    headers: { link: `<${firstUrl.href}>; rel="next"` },
+  }), options)
+  const secondOptions = { ...options, cursor: first.cursor }
+  assert.equal(new URL(pollRequest(source, poll.id, secondOptions).url).searchParams.get("page"), "2")
+  await assert.rejects(readPoll(source, poll.id, Response.json(rows), secondOptions), /pagination cap/u)
+  const last = { id: 3, updated_at: "2026-12-07T12:00:03Z" }
+  const second = await readPoll(source, poll.id, Response.json([last]), secondOptions)
+  assert.deepEqual(second.items.map(({ id }) => id), ["3"])
+  firstUrl.searchParams.set("page", "3")
+  await assert.rejects(readPoll(source, poll.id, Response.json([last], {
+    headers: { link: `<${firstUrl.href}>; rel="next"` },
+  }), secondOptions), /pagination cap/u)
+})
+
+test("a Bitbucket pull request page continues at the same time filter and repository", async () => {
+  const options = { inputs: { workspace: "atlassian", repo_slug: "aui" },
+    cursor: null, nowMs: Date.parse("2014-01-01T00:00:00.001Z"), maxPageSize: 50 }
+  const id = "updated_pull_requests"
+  const initialUrl = new URL(pollRequest("bitbucket", id, options).url)
+  assert.equal(initialUrl.searchParams.get("pagelen"), "10")
+  assert.equal(initialUrl.searchParams.get("q"), "updated_on >= 2014-01-01T00:00:00.000Z")
+  const boot = await readPoll("bitbucket", id, Response.json({ values: [] }), options)
+  const nextLink = new URL(initialUrl)
+  nextLink.searchParams.set("page", "2")
+  const first = await readPoll("bitbucket", id, Response.json({
+    values: [{ id: 552, updated_on: "2014-01-03T03:18:10.969589+00:00", state: "MERGED" }],
+    next: nextLink.href,
+  }), { ...options, nowMs: Date.parse("2014-01-04T00:00:00Z"), cursor: boot.cursor })
+  assert.deepEqual(first.items.map(({ id }) => id), ["552"])
+  assert.equal(pollRequest("bitbucket", id, { ...options, cursor: first.cursor }).url, nextLink.href)
+})
+
+test("opaque continuation links can read literal field names and retain a terminal checkpoint", async () => {
+  const options = { settings: { organization: "fabrikam" }, inputs: { project: "Fabrikam-Fiber-Git" },
+    cursor: null, nowMs: Date.parse("2015-06-23T18:25:16.000Z") }
+  const service = "azure-devops"
+  const id = "work_item_revisions"
+  const initialUrl = new URL(pollRequest(service, id, options).url)
+  assert.equal(initialUrl.searchParams.get("startDateTime"), "2015-06-23T18:25:16.000Z")
+  assert.equal(initialUrl.searchParams.get("continuationToken"), null)
+  const boot = await readPoll(service, id, Response.json({ values: [], isLastBatch: true }), options)
+  const active = { ...options, cursor: boot.cursor }
+  // Microsoft documents a semicolon-delimited checkpoint in this response family.
+  const link = new URL(initialUrl.href)
+  link.search = "?api-version=2.0&continuationToken=813;350;1&fields=System.Description"
+  const document = { values: [{ id: 3, rev: 8, fields: { "System.ChangedDate": "2015-06-23T18:25:16.137Z" } }],
+    nextLink: link.href, isLastBatch: true }
+  const page = await readPoll(service, id, Response.json(document), active)
+  assert.deepEqual(page.items.map(({ id, occurredAt }) => [id, occurredAt]), [["3", "2015-06-23T18:25:16.137Z"]])
+  const nextOptions = { ...active, cursor: page.cursor }
+  const next = new URL(pollRequest(service, id, nextOptions).url)
+  assert.equal(next.pathname, initialUrl.pathname)
+  assert.equal(next.searchParams.get("api-version"), "7.1")
+  assert.equal(next.searchParams.get("fields"), initialUrl.searchParams.get("fields"))
+  assert.equal(next.searchParams.get("continuationToken"), "813;350;1")
+  assert.equal(next.searchParams.get("startDateTime"), null)
+  const idle = await readPoll(service, id, Response.json({ ...document, values: [] }), nextOptions)
+  assert.deepEqual(idle, { items: [], cursor: page.cursor })
+  const escaped = link.href.replace("/Fabrikam-Fiber-Git/", "/another-project/")
+  await assert.rejects(readPoll(service, id, Response.json({ ...document, nextLink: escaped }), active), /continuation/u)
 })
 
 test("watermark polls reuse a bounded vendor token with the same scope and reset it after the terminal page", async () => {

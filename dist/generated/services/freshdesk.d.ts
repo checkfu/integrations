@@ -32,6 +32,43 @@ declare const _default: {
                     readonly request: "GET /api/v2/agents/me";
                 };
             };
+            readonly poll: readonly [{
+                readonly id: "updated_tickets";
+                readonly summary: "Read updated tickets visible to the Freshdesk agent. Freshdesk caps the list at 300 pages.";
+                readonly credential: "api_key";
+                readonly request: "GET /api/v2/tickets";
+                readonly query: {
+                    readonly order_by: "updated_at";
+                    readonly order_type: "asc";
+                    readonly per_page: 25;
+                };
+                readonly page_size_parameter: "per_page";
+                readonly items: "";
+                readonly item_id: "id";
+                readonly occurred_at: {
+                    readonly unit: "iso";
+                    readonly value: "updated_at";
+                };
+                readonly cursor: {
+                    readonly parameter: "updated_since";
+                    readonly page_parameter: "page";
+                    readonly precision_ms: 1000;
+                    readonly max_pages: 300;
+                };
+                readonly examples: readonly [{
+                    readonly source: "https://developers.freshdesk.com/api/#list_all_tickets";
+                    readonly inputs: {};
+                    readonly settings: {
+                        readonly subdomain: "acme";
+                    };
+                    readonly host: "acme.freshdesk.com";
+                    readonly start: "2015-08-17T12:02:08Z";
+                    readonly body: readonly [{
+                        readonly id: 17;
+                        readonly updated_at: "2015-08-17T12:02:07Z";
+                    }];
+                }];
+            }];
         };
         readonly settings: readonly [{
             readonly id: "subdomain";
@@ -78,7 +115,17 @@ declare const _default: {
                 readonly read: "2026-11-29";
                 readonly from: readonly ["https://support.freshdesk.com/support/solutions/articles/132589-using-webhooks-in-automation-rules"];
             };
+            readonly poll: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://developers.freshdesk.com/api/#list_all_tickets", "https://developers.freshdesk.com/api/#pagination"];
+                readonly quote: "A maximum of 300 pages (30000 tickets) will be returned.";
+            };
         };
+        readonly gaps: readonly [{
+            readonly surface: "poll";
+            readonly needs: "poll.freshdesk_owner_ticket_receipt";
+            readonly detail: "The documented ticket list and pagination are covered. A live tenant receipt with an agent key and a subsequent page remains pending.";
+        }];
     };
 };
 export default _default;

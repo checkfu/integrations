@@ -17,8 +17,8 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Vendor webhook sources | 105 | 28 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 40 | 9 | Request and response fixtures |
-| Polling recipes | 14 | 14 | Vendor response fixtures |
-| Polling services | 6 | 6 | Distinct services with a recipe |
+| Polling recipes | 18 | 18 | Vendor response fixtures |
+| Polling services | 10 | 10 | Distinct services with a recipe |
 | Services with an API base | 237 | 237 |  |
 | Credential checks | 229 | 229 | Request and response fixtures |
 | API actions | 222 | 222 | Request builders |
@@ -145,11 +145,12 @@ the document address and vendor facts a host needs for importing tools.
 
 ## Poll for changes
 
-`@checkfu/integrations/polling` builds GitHub and GitLab issue list requests
-and turns their responses into dated items and an opaque cursor. The first
-response establishes the current time without replaying history. Persist
-the cursor and pass it to the next request. The host owns the clock, the
-secret, and the delivery schedule.
+`@checkfu/integrations/polling` builds requests for change feeds and timestamped
+lists, then reads dated items and an opaque cursor. Use `pollSetups` to find a
+service's recipes, settings and required credential. The first response
+establishes the current time without replaying history. Persist the cursor
+after accepting the page and pass it to the next request. The host owns the
+clock, the secret, and the delivery schedule.
 
 Use `forms.poll` and `fromForm("poll", values)` for a private HTTPS GET
 endpoint. Describe the item list, ID, timestamp and query parameters. The
