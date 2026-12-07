@@ -2,8 +2,6 @@ import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
 import { test } from "node:test"
 import { readDefinition, validateReference } from "../scripts/catalog-yaml.mjs"
-import { projectReference } from "../scripts/reference-import.mjs"
-import { inputRecord, provider, service } from "./fixtures/reference-import/fixture.mjs"
 
 const catalogUrl = new URL("../catalog/", import.meta.url)
 const catalog = ["providers", "services", "triggers"].flatMap(folder => {
@@ -17,7 +15,7 @@ const catalog = ["providers", "services", "triggers"].flatMap(folder => {
 
 test("all reference YAML satisfies the generator's structural checks", () => {
   for (const { folder, file, reference } of catalog) {
-    assert.doesNotThrow(() => validateReference(reference, folder, file), `${folder}/${file}`)
+    assert.doesNotThrow(() => validateReference(reference, folder), `${folder}/${file}`)
   }
 })
 
@@ -39,17 +37,23 @@ for (const [invalidDocument, invalidSuffix] of [
 }
 
 function referenceFixture() {
-  const input = service("example")
-  Object.assign(input.credentials, {
-    oauth: { type: "oauth", label: "OAuth", authorization_url: "https://auth.example.com/start", token_url: "https://auth.example.com/token" },
-    dynamic: { type: "oauth_discovered", label: "Discovery", discover: "https://example.com/mcp" },
-    client: { type: "client_credentials", label: "Service account", token_url: "https://auth.example.com/token" },
-  })
-  input.surfaces.api = { base_url: "https://example.com", accepts: [{ credential: "oauth", send: { header: "Authorization", value: "Bearer {token}" } }] }
-  input.surfaces.events = { verify: { type: "hmac_sha256", encoding: "hex", signed_content: "{body}",
-    header: "x-signature", header_format: "{signature}", timestamp: { unit: "ms", tolerance_seconds: "host" } } }
-  const record = inputRecord(input)
-  return projectReference(input, record)
+  return {
+    domain: "example.com",
+    categories: ["communications"],
+    sources: { api: { read: "2026-11-30", from: ["https://docs.example.com"] } },
+    credentials: {
+      secret: { type: "secret", label: "Signing token", fields: [{ id: "token", label: "Token" }] },
+      oauth: { type: "oauth", label: "OAuth", authorization_url: "https://auth.example.com/start", token_url: "https://auth.example.com/token" },
+      dynamic: { type: "oauth_discovered", label: "Discovery", discover: "https://example.com/mcp" },
+      client: { type: "client_credentials", label: "Service account", token_url: "https://auth.example.com/token" },
+    },
+    surfaces: {
+      mcp: { url: "https://example.com/mcp", accepts: [{ credential: "secret" }] },
+      api: { base_url: "https://example.com", accepts: [{ credential: "oauth", send: { header: "Authorization", value: "Bearer {token}" } }] },
+      events: { verify: { type: "hmac_sha256", encoding: "hex", signed_content: "{body}",
+        header: "x-signature", header_format: "{signature}", timestamp: { unit: "ms", tolerance_seconds: "host" } } },
+    },
+  }
 }
 
 const wrongFields = [
@@ -89,7 +93,7 @@ const wrongFields = [
 
 test("required credential, endpoint, and verifier fields identify their path on failure", async t => {
   const valid = referenceFixture()
-  validateReference(valid, "services", "example.yaml")
+  validateReference(valid, "services")
   for (const [path, replacement] of wrongFields) {
     await t.test(`invalid ${path} ${String(replacement)}`, () => {
       const malformed = structuredClone(valid)
@@ -98,7 +102,7 @@ test("required credential, endpoint, and verifier fields identify their path on 
       const parent = segments.reduce((value, segment) => value[segment], malformed)
       if (replacement === undefined) delete parent[key]
       else parent[key] = replacement
-      assert.throws(() => validateReference(malformed, "services", "example.yaml"), error => {
+      assert.throws(() => validateReference(malformed, "services"), error => {
         const expectedPath = `reference.${path}`
         assert.ok(error.message.includes(expectedPath), error.message)
         return true
@@ -108,12 +112,17 @@ test("required credential, endpoint, and verifier fields identify their path on 
 })
 
 test("provider protocol bases are URLs and preserve valid address placeholders", () => {
-  const input = provider("model")
-  const record = inputRecord(input, "a".repeat(40), "providers")
-  const reference = projectReference(input, record)
-  validateReference(reference, record.folder, record.file)
+  const reference = {
+    domain: "example.com",
+    kind: "direct",
+    credentials: {},
+    speaks: [{ format: "openai-completions", base_url: "https://example.com/{account_id}/v1" }],
+    settings: [{ id: "account_id", label: "Account ID" }],
+    sources: { api: { read: "2026-11-30", from: ["https://docs.example.com"] } },
+  }
+  validateReference(reference, "providers")
   reference.speaks[0].base_url = "https://example.com/{account_id}}/v1"
-  assert.throws(() => validateReference(reference, record.folder, record.file), /reference\.speaks\.0\.base_url/u)
+  assert.throws(() => validateReference(reference, "providers"), /reference\.speaks\.0\.base_url/u)
 })
 
 test("preserves source variants for compound signatures, body tokens, and token claims", () => {
@@ -121,13 +130,13 @@ test("preserves source variants for compound signatures, body tokens, and token 
     ["mailgun", "hmac_sha256"], ["persona", "hmac_sha256"], ["zoho-crm", "token"],
     ["render", "standard_webhooks"], ["gmail", "jwt"], ["netlify", "jws"], ["discord", "ed25519"],
   ]) {
-    const { reference, folder, file } = catalog.find(entry => entry.id === id)
+    const { reference, folder } = catalog.find(entry => entry.id === id)
     assert.equal(reference.surfaces.events.verify.type, type)
-    validateReference(reference, folder, file)
+    validateReference(reference, folder)
   }
   const teams = catalog.find(entry => entry.id === "microsoft-teams")
   assert.equal(teams.reference.surfaces.channel.base, "{body.serviceUrl}")
-  validateReference(teams.reference, teams.folder, teams.file)
+  validateReference(teams.reference, teams.folder)
 })
 
 test("verification variants require their own fields", async t => {
@@ -141,10 +150,10 @@ test("verification variants require their own fields", async t => {
     ["netlify", "issuer", undefined],
   ]) {
     await t.test(`${id} ${path}`, () => {
-      const { reference, folder, file } = catalog.find(entry => entry.id === id)
+      const { reference, folder } = catalog.find(entry => entry.id === id)
       const malformed = structuredClone(reference)
       malformed.surfaces.events.verify[path] = value
-      assert.throws(() => validateReference(malformed, folder, file), error =>
+      assert.throws(() => validateReference(malformed, folder), error =>
         error.message.includes(`reference.surfaces.events.verify.${path}`))
     })
   }
@@ -155,12 +164,12 @@ test("preserves the upstream Basic and path credential send forms", () => {
     ["mailgun", "basic", { username: "example", password: false }],
     ["telegram", "path", "/multiple/segments/{token}"],
   ]) {
-    const { reference, folder, file } = catalog.find(entry => entry.id === id)
+    const { reference, folder } = catalog.find(entry => entry.id === id)
     const entry = structuredClone(reference)
     const send = entry.surfaces.api.accepts.find(acceptance => acceptance.send?.[variant] !== undefined).send
-    validateReference(entry, folder, file)
+    validateReference(entry, folder)
     send[variant] = malformed
-    assert.throws(() => validateReference(entry, folder, file), error =>
+    assert.throws(() => validateReference(entry, folder), error =>
       error.message.includes(`send.${variant}`))
   }
 })

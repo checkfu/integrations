@@ -19,7 +19,7 @@ async function readFolder(folder) {
       try {
         const document = readDefinition(file, await readFile(new URL(file, directory), "utf8"))
         const { format, id, ...definition } = document
-        validateReference(definition.reference, folder, file)
+        validateReference(definition.reference, folder)
         return [id, definition]
       } catch (error) {
         throw new Error(`${path}: ${error.message}`, { cause: error })
@@ -87,7 +87,6 @@ function directoryEntry(id, { name, reference }, capabilities) {
     name,
     domain: reference?.domain,
     categories: reference?.categories,
-    source: reference && `https://github.com/andyrewlee/integrations/blob/${reference.revision}/${reference.path}`,
     capabilities,
   }
 }

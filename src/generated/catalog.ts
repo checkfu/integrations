@@ -9,7 +9,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "databases"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/airtable.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -29,7 +28,6 @@ export const catalog: readonly CatalogEntry[] = [
     "id": "anthropic",
     "name": "Anthropic",
     "domain": "anthropic.com",
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/providers/anthropic.yaml",
     "capabilities": [
       {
         "kind": "provider",
@@ -44,7 +42,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "project-management"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/asana.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -71,7 +68,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "recruiting"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/ashby.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -90,7 +86,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "crm"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/attio.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -113,7 +108,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "authentication"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/auth0.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -128,7 +122,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hr"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/bamboohr.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -151,7 +144,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "project-management"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/basecamp.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -166,7 +158,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "code-hosting"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/bitbucket.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -189,7 +180,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "files"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/box.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -212,7 +202,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/brevo.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -235,7 +224,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/brex.yaml",
     "capabilities": [
       {
         "kind": "trigger",
@@ -250,7 +238,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "scheduling"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/calcom.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -273,7 +260,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "scheduling"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/calendly.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -296,7 +282,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "background-checks"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/checkr.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -315,7 +300,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "ci-cd"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/circleci.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -338,7 +322,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "authentication"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/clerk.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -361,7 +344,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "project-management"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/clickup.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -384,7 +366,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/cloudflare.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -404,7 +385,6 @@ export const catalog: readonly CatalogEntry[] = [
     "id": "cloudflare-ai-gateway",
     "name": "Cloudflare AI Gateway",
     "domain": "cloudflare.com",
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/providers/cloudflare-ai-gateway.yaml",
     "capabilities": [
       {
         "kind": "provider",
@@ -416,7 +396,6 @@ export const catalog: readonly CatalogEntry[] = [
     "id": "cloudflare-workers-ai",
     "name": "Cloudflare Workers AI",
     "domain": "cloudflare.com",
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/providers/cloudflare-workers-ai.yaml",
     "capabilities": [
       {
         "kind": "provider",
@@ -431,7 +410,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "documents"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/coda.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -446,7 +424,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "documentation"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/confluence.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -465,7 +442,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "cms"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/contentful.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -484,7 +460,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "monitoring"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/datadog.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -500,7 +475,6 @@ export const catalog: readonly CatalogEntry[] = [
     "id": "deepseek",
     "name": "DeepSeek",
     "domain": "deepseek.com",
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/providers/deepseek.yaml",
     "capabilities": [
       {
         "kind": "provider",
@@ -515,7 +489,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hosting"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/digitalocean.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -534,7 +507,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/discord.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -557,7 +529,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "e-signature"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/docusign.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -580,7 +551,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "files"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/dropbox.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -603,7 +573,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/facebook-messenger.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -626,7 +595,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "design"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/figma.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -653,7 +621,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "customer-support"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/freshdesk.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -672,7 +639,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "customer-support"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/front.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -695,7 +661,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "code-hosting"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/github.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -722,7 +687,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "code-hosting"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/gitlab.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -745,7 +709,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "email"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/gmail.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -768,7 +731,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "sales"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/gong.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -787,7 +749,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/google-analytics.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -802,7 +763,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "calendar"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/google-calendar.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -825,7 +785,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/google-chat.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -848,7 +807,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "documents"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/google-docs.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -867,7 +825,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "storage"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/google-drive.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -890,7 +847,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "forms"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/google-forms.yaml",
     "capabilities": [
       {
         "kind": "trigger",
@@ -902,7 +858,6 @@ export const catalog: readonly CatalogEntry[] = [
     "id": "google-gemini",
     "name": "Google Gemini API",
     "domain": "google.com",
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/providers/google-gemini.yaml",
     "capabilities": [
       {
         "kind": "provider",
@@ -917,7 +872,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "spreadsheets"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/google-sheets.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -936,7 +890,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "productivity"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/google-tasks.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -955,7 +908,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "recruiting"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/greenhouse.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -971,7 +923,6 @@ export const catalog: readonly CatalogEntry[] = [
     "id": "groq",
     "name": "Groq",
     "domain": "groq.com",
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/providers/groq.yaml",
     "capabilities": [
       {
         "kind": "provider",
@@ -986,7 +937,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "customer-support"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/helpscout.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1009,7 +959,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "crm"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/hubspot.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1032,7 +981,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "incident-management"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/incidentio.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1055,7 +1003,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "customer-support"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/intercom.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1078,7 +1025,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "issue-tracking"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/jira.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1101,7 +1047,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "forms"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/jotform.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1116,7 +1061,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/klaviyo.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1139,7 +1083,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "feature-flags"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/launchdarkly.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1162,7 +1105,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/lemonsqueezy.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1181,7 +1123,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/line.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1204,7 +1145,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "issue-tracking"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/linear.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1227,7 +1167,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "email"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/mailchimp.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1242,7 +1181,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "email"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/mailgun.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1261,7 +1199,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "chat"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/mattermost.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1280,7 +1217,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/microsoft-teams.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1303,7 +1239,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "whiteboards"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/miro.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1319,7 +1254,6 @@ export const catalog: readonly CatalogEntry[] = [
     "id": "mistral",
     "name": "Mistral AI",
     "domain": "mistral.ai",
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/providers/mistral.yaml",
     "capabilities": [
       {
         "kind": "provider",
@@ -1334,7 +1268,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/mixpanel.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1349,7 +1282,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "project-management"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/monday.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1368,7 +1300,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "video"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/mux.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1387,7 +1318,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hosting"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/netlify.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1410,7 +1340,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "documents"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/notion.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1437,7 +1366,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "authentication"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/okta.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1456,7 +1384,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "storage"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/onedrive.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1472,7 +1399,6 @@ export const catalog: readonly CatalogEntry[] = [
     "id": "openai",
     "name": "OpenAI",
     "domain": "openai.com",
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/providers/openai.yaml",
     "capabilities": [
       {
         "kind": "provider",
@@ -1484,7 +1410,6 @@ export const catalog: readonly CatalogEntry[] = [
     "id": "openrouter",
     "name": "OpenRouter",
     "domain": "openrouter.ai",
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/providers/openrouter.yaml",
     "capabilities": [
       {
         "kind": "provider",
@@ -1499,7 +1424,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "email"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/outlook.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1518,7 +1442,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/paddle.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1541,7 +1464,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "incident-management"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/pagerduty.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1564,7 +1486,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/paypal.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1579,7 +1500,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "identity-verification"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/persona.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1602,7 +1522,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "crm"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/pipedrive.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1621,7 +1540,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/polar.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1644,7 +1562,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/posthog.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1663,7 +1580,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "email"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/postmark.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1682,7 +1598,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "accounting"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/quickbooks.yaml",
     "capabilities": [
       {
         "kind": "trigger",
@@ -1697,7 +1612,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/razorpay.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1716,7 +1630,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hosting"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/render.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1739,7 +1652,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "email"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/resend.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1762,7 +1674,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "crm"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/salesforce.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1777,7 +1688,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "cms"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/sanity.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1810,7 +1720,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/segment.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1829,7 +1738,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "email"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/sendgrid.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1844,7 +1752,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "error-monitoring"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/sentry.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1871,7 +1778,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "it-service-management"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/servicenow.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1886,7 +1792,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "commerce"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/shopify.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1905,7 +1810,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/slack.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1932,7 +1836,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "project-management"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/smartsheet.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1955,7 +1858,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/square.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -1978,7 +1880,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/stripe.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2005,7 +1906,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "databases"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/supabase.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2024,7 +1924,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "forms"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/tally.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2047,7 +1946,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/telegram.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2070,7 +1968,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "project-management"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/todoist.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2090,7 +1987,6 @@ export const catalog: readonly CatalogEntry[] = [
     "id": "together",
     "name": "Together AI",
     "domain": "together.ai",
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/providers/together.yaml",
     "capabilities": [
       {
         "kind": "provider",
@@ -2105,7 +2001,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "project-management"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/trello.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2124,7 +2019,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "communications"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/twilio.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2147,7 +2041,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "streaming"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/twitch.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2166,7 +2059,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "forms"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/typeform.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2189,7 +2081,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hosting"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/vercel.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2213,7 +2104,6 @@ export const catalog: readonly CatalogEntry[] = [
     "id": "vercel-ai-gateway",
     "name": "Vercel AI Gateway",
     "domain": "vercel.com",
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/providers/vercel-ai-gateway.yaml",
     "capabilities": [
       {
         "kind": "provider",
@@ -2228,7 +2118,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "website-builder"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/webflow.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2261,7 +2150,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/whatsapp.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2284,7 +2172,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "website-builder"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/wordpress.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2303,7 +2190,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "website-builder"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/wordpress-site.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2318,7 +2204,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "social"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/x.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2338,7 +2223,6 @@ export const catalog: readonly CatalogEntry[] = [
     "id": "xai",
     "name": "xAI",
     "domain": "x.ai",
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/providers/xai.yaml",
     "capabilities": [
       {
         "kind": "provider",
@@ -2353,7 +2237,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "accounting"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/xero.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2372,7 +2255,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "video"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/youtube.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2387,7 +2269,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "customer-support"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/zendesk.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2410,7 +2291,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "crm"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/zoho-crm.yaml",
     "capabilities": [
       {
         "kind": "connector",
@@ -2429,7 +2309,6 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "video-conferencing"
     ],
-    "source": "https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/catalog/checked/zoom.yaml",
     "capabilities": [
       {
         "kind": "connector",

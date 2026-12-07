@@ -23,7 +23,7 @@ for (const folder of ["providers", "services", "triggers"]) {
       const source = read(`catalog/${folder}/${file}`)
       assert.ok(!/checkfu/iu.test(source), file)
       const definition = readDefinition(file, source)
-      validateReference(definition.reference, folder, file)
+      validateReference(definition.reference, folder)
       const runtimeUrl = definition.surfaces?.mcp?.url
       const referenceUrl = definition.reference?.surfaces?.mcp?.url
       if (runtimeUrl !== undefined && referenceUrl !== undefined) {

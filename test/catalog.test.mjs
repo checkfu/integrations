@@ -26,10 +26,8 @@ test("the directory covers every YAML entry and indexes each capability", () => 
     assert.deepEqual(indexed, catalog.filter(entry => entry.capabilities.some(capability => capability.kind === kind)))
   }
 
-  const revision = "[a-f0-9]{40}"
-  for (const entry of catalog.filter(entry => !triggerIds.includes(entry.id))) {
-    const folder = entry.capabilities.some(({ kind }) => kind === "provider") ? "providers" : "checked"
-    assert.match(entry.source, new RegExp(`/blob/${revision}/catalog/${folder}/${entry.id}\\.yaml$`))
+  for (const entry of catalog) {
+    assert.equal(Object.hasOwn(entry, "source"), false, entry.id)
   }
 })
 

@@ -10,8 +10,6 @@ surfaces:
       - payment_intent.payment_failed
       - charge.refunded
 reference:
-  revision: 0621be370cd4d86c32c310390df03f5a64b1a105
-  path: catalog/checked/stripe.yaml
   domain: stripe.com
   categories:
     - payments
