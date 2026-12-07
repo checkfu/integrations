@@ -82,3 +82,30 @@ test("GitLab project merge requests, pipelines and deployments poll in update or
     assert.deepEqual(retry, { items: [], cursor: page.cursor })
   }
 })
+
+test("GitHub comment polls separate issues from review comments and keep edited comments", async () => {
+  const updatedAt = "2011-04-14T16:00:49Z"
+  const nowMs = Date.parse(updatedAt) - 1000
+  const options = { inputs: { owner: "octocat", repo: "Hello-World" }, nowMs, cursor: null }
+  for (const [poll, path, id] of [
+    ["updated_issue_comments", "issues/comments", 1],
+    ["updated_review_comments", "pulls/comments", 10],
+  ]) {
+    const bootstrap = await readPoll("github", poll, Response.json([]), options)
+    const active = { ...options, cursor: bootstrap.cursor }
+    const request = pollRequest("github", poll, active)
+    const url = new URL(request.url)
+    assert.equal(url.pathname, "/repos/octocat/Hello-World/" + path)
+    assert.equal(url.searchParams.get("sort"), "updated")
+    assert.equal(url.searchParams.get("direction"), "asc")
+    assert.equal(url.searchParams.get("since"), "2011-04-14T16:00:47Z")
+    const original = { id, updated_at: updatedAt }
+    const first = await readPoll("github", poll, Response.json([original]), active)
+    assert.deepEqual(first.items.map(({ id, occurredAt }) => [id, occurredAt]), [[String(id), "2011-04-14T16:00:49.000Z"]])
+    const edited = { ...original, updated_at: "2011-04-14T16:00:50Z" }
+    const afterEdit = await readPoll("github", poll, Response.json([original, edited]), { ...options, cursor: first.cursor })
+    assert.deepEqual(afterEdit.items.map(({ id, occurredAt }) => [id, occurredAt]), [[String(id), "2011-04-14T16:00:50.000Z"]])
+    const retry = await readPoll("github", poll, Response.json([edited]), { ...options, cursor: afterEdit.cursor })
+    assert.deepEqual(retry, { items: [], cursor: afterEdit.cursor })
+  }
+})

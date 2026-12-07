@@ -42,6 +42,88 @@ export declare const polling: {
                     readonly updated_at: "2011-04-22T13:33:48Z";
                 }];
             }];
+        }, {
+            readonly id: "updated_issue_comments";
+            readonly summary: "New and edited issue and pull request conversation comments in a repository";
+            readonly credential: "token";
+            readonly request: "GET /repos/{owner}/{repo}/issues/comments";
+            readonly inputs: readonly [{
+                readonly id: "owner";
+                readonly label: "Repository owner";
+            }, {
+                readonly id: "repo";
+                readonly label: "Repository name";
+            }];
+            readonly query: {
+                readonly sort: "updated";
+                readonly direction: "asc";
+                readonly per_page: 100;
+            };
+            readonly items: "";
+            readonly item_id: "id";
+            readonly occurred_at: {
+                readonly unit: "iso";
+                readonly value: "updated_at";
+            };
+            readonly cursor: {
+                readonly parameter: "since";
+                readonly page_parameter: "page";
+                readonly precision_ms: 1000;
+            };
+            readonly examples: readonly [{
+                readonly source: "https://docs.github.com/en/rest/issues/comments#list-issue-comments-for-a-repository";
+                readonly inputs: {
+                    readonly owner: "octocat";
+                    readonly repo: "Hello-World";
+                };
+                readonly host: "api.github.com";
+                readonly start: "2011-04-14T16:00:50.000Z";
+                readonly body: readonly [{
+                    readonly id: 1;
+                    readonly updated_at: "2011-04-14T16:00:49Z";
+                }];
+            }];
+        }, {
+            readonly id: "updated_review_comments";
+            readonly summary: "New and edited comments on pull request diffs in a repository";
+            readonly credential: "token";
+            readonly request: "GET /repos/{owner}/{repo}/pulls/comments";
+            readonly inputs: readonly [{
+                readonly id: "owner";
+                readonly label: "Repository owner";
+            }, {
+                readonly id: "repo";
+                readonly label: "Repository name";
+            }];
+            readonly query: {
+                readonly sort: "updated";
+                readonly direction: "asc";
+                readonly per_page: 100;
+            };
+            readonly items: "";
+            readonly item_id: "id";
+            readonly occurred_at: {
+                readonly unit: "iso";
+                readonly value: "updated_at";
+            };
+            readonly cursor: {
+                readonly parameter: "since";
+                readonly page_parameter: "page";
+                readonly precision_ms: 1000;
+            };
+            readonly examples: readonly [{
+                readonly source: "https://docs.github.com/en/rest/pulls/comments#list-review-comments-in-a-repository";
+                readonly inputs: {
+                    readonly owner: "octocat";
+                    readonly repo: "Hello-World";
+                };
+                readonly host: "api.github.com";
+                readonly start: "2011-04-14T16:00:50.000Z";
+                readonly body: readonly [{
+                    readonly id: 10;
+                    readonly updated_at: "2011-04-14T16:00:49Z";
+                }];
+            }];
         }];
     };
     readonly gitlab: {
