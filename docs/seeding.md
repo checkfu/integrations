@@ -48,6 +48,11 @@ For MCP, verify the authorization server and resource metadata together.
 Read the general-client setup guide and record plan eligibility, who can
 approve a client, and callback or consent restrictions in the setup. Track
 client registration, real consent, and tool access as separate evidence.
+The weekly curated MCP discovery artifact compares package declarations
+with anonymous observations from fixed public addresses. It leaves templates
+unprobed and keeps uncertain metadata checks separate from observed
+registration. Checkfu tests each protocol and credential family once. Use
+the dated package artifact for per-connector discovery evidence.
 
 Assign matching ranked IDs only after these checks pass. Record duplicates,
 retired services, and reserve replacements in [decisions.md](decisions.md).
