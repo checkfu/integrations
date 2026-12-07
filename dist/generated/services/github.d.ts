@@ -46,6 +46,49 @@ declare const _default: {
                     readonly account: "{login}";
                 };
             };
+            readonly poll: readonly [{
+                readonly id: "updated_issues";
+                readonly summary: "Repository issues and pull requests updated after setup";
+                readonly credential: "token";
+                readonly request: "GET /repos/{owner}/{repo}/issues";
+                readonly inputs: readonly [{
+                    readonly id: "owner";
+                    readonly label: "Repository owner";
+                }, {
+                    readonly id: "repo";
+                    readonly label: "Repository name";
+                }];
+                readonly query: {
+                    readonly state: "all";
+                    readonly sort: "updated";
+                    readonly direction: "asc";
+                    readonly per_page: 100;
+                };
+                readonly items: "";
+                readonly item_id: "id";
+                readonly occurred_at: {
+                    readonly unit: "iso";
+                    readonly value: "updated_at";
+                };
+                readonly cursor: {
+                    readonly parameter: "since";
+                    readonly page_parameter: "page";
+                    readonly precision_ms: 1000;
+                };
+                readonly examples: readonly [{
+                    readonly source: "https://docs.github.com/en/rest/issues/issues#list-repository-issues";
+                    readonly inputs: {
+                        readonly owner: "octocat";
+                        readonly repo: "Hello-World";
+                    };
+                    readonly host: "api.github.com";
+                    readonly start: "2011-04-22T13:33:49.000Z";
+                    readonly body: readonly [{
+                        readonly id: 1;
+                        readonly updated_at: "2011-04-22T13:33:48Z";
+                    }];
+                }];
+            }];
             readonly events: {
                 readonly accepts: readonly [{
                     readonly credential: "webhook_secret";

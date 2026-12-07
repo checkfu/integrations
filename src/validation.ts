@@ -2,7 +2,7 @@ export function isMapping(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value)
 }
 
-export const referenceSurfaces = ["api", "mcp", "cli", "events", "channel"]
+export const referenceSurfaces = ["api", "mcp", "cli", "events", "channel", "poll"]
 
 const serviceCategories = new Set([
   "accounting",
@@ -359,13 +359,26 @@ export function validateReference(reference: unknown, folder: string) {
   for (const [name, surface] of Object.entries(reference.surfaces)) {
     if (
       !referenceSurfaces.includes(name) ||
-      (name === "cli"
+      (name === "cli" || name === "poll"
         ? !Array.isArray(surface) || surface.length === 0 || !surface.every(isMapping)
         : !isMapping(surface))
     ) {
       throw new Error(`Invalid service surface ${name}`)
     }
-    if (name !== "cli" && isMapping(surface)) {
+    if (name === "poll" && Array.isArray(surface)) {
+      for (const [index, poll] of surface.entries()) {
+        const path = `reference.surfaces.poll.${index}`
+        if (!isMapping(poll) || !isMapping(poll.cursor) || !isMapping(poll.occurred_at) ||
+          typeof poll.items !== "string" || !Array.isArray(poll.examples) || poll.examples.length === 0 ||
+          !(typeof poll.cursor.precision_ms === "number" && Number.isSafeInteger(poll.cursor.precision_ms) && poll.cursor.precision_ms > 0)) {
+          throw new Error(`${path}: expected a poll definition with a position and vendor example`)
+        }
+        for (const field of ["id", "summary", "credential", "request", "item_id"]) requireText(poll[field], `${path}.${field}`)
+        for (const field of ["parameter", "page_parameter"]) requireText(poll.cursor[field], `${path}.cursor.${field}`)
+        requireText(poll.occurred_at.value, `${path}.occurred_at.value`)
+      }
+    }
+    if (name !== "cli" && name !== "poll" && isMapping(surface)) {
       validateSurface(name, surface, `reference.surfaces.${name}`)
     }
   }

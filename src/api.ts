@@ -1,3 +1,4 @@
+import { readJson } from "./json-response.js"
 import { api as apiCatalog } from "./generated/api.js"
 import type { ApiAction, ApiSurface, CredentialSend, JsonValue, ServiceDefinition, SettingField } from "./definition.js"
 import { fillCredential, headersForCredential, integrationUrl } from "./templates.js"
@@ -163,30 +164,6 @@ function accountFrom(payload: unknown, template: string | undefined): string | n
   return missing || account === "" ? null : account
 }
 
-async function readJson(response: Response): Promise<unknown> {
-  if (response.body === null) return null
-  const reader = response.body.getReader()
-  const decode = new TextDecoder("utf-8", { fatal: true })
-  let size = 0
-  let result = ""
-  try {
-    for (;;) {
-      const part = await reader.read()
-      if (part.done) return JSON.parse(result + decode.decode())
-      size += part.value.byteLength
-      if (size > 128 * 1024) {
-        await reader.cancel()
-        return null
-      }
-      result += decode.decode(part.value, { stream: true })
-    }
-  } catch {
-    return null
-  } finally {
-    reader.releaseLock()
-  }
-}
-
 export async function readCheck(source: ApiInput, response: Response): Promise<{ readonly ok: boolean; readonly account: string | null }> {
   const { api } = apiOf(source)
   const check = api.check
@@ -195,7 +172,7 @@ export async function readCheck(source: ApiInput, response: Response): Promise<{
     await response.body?.cancel().catch(() => undefined)
     return { ok: false, account: null }
   }
-  const json = await readJson(response)
+  const json = await readJson(response, 128 * 1024)
   if (json === null || typeof json !== "object" ||
     (check.expect !== undefined && !matches(json, check.expect)) ||
     api.refused?.some(rule => rule.status === response.status && matches(json, rule.where ?? {}))) {

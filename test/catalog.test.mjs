@@ -38,6 +38,7 @@ test("a service belongs to each matching index with one entry per capability", (
     { kind: "connector", surface: "api", supported: true },
     { kind: "connector", surface: "mcp", supported: true },
     { kind: "connector", surface: "cli", supported: false },
+    { kind: "trigger", surface: "poll", supported: true },
     { kind: "trigger", surface: "webhook", supported: true },
   ])
   assert.equal(catalogByKind.connector.filter(entry => entry === github).length, 1)
