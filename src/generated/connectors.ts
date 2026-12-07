@@ -34,7 +34,9 @@ import connector_discourse from "./connectors/discourse.js"
 import connector_docusign from "./connectors/docusign.js"
 import connector_dropbox from "./connectors/dropbox.js"
 import connector_dropcontact from "./connectors/dropcontact.js"
+import connector_fathom from "./connectors/fathom.js"
 import connector_figma from "./connectors/figma.js"
+import connector_firecrawl from "./connectors/firecrawl.js"
 import connector_freshdesk from "./connectors/freshdesk.js"
 import connector_freshservice from "./connectors/freshservice.js"
 import connector_front from "./connectors/front.js"
@@ -93,6 +95,7 @@ import connector_ringcentral from "./connectors/ringcentral.js"
 import connector_salesforce from "./connectors/salesforce.js"
 import connector_sanity from "./connectors/sanity.js"
 import connector_sentry from "./connectors/sentry.js"
+import connector_serpapi from "./connectors/serpapi.js"
 import connector_seven from "./connectors/seven.js"
 import connector_slack from "./connectors/slack.js"
 import connector_smartsheet from "./connectors/smartsheet.js"
@@ -100,6 +103,7 @@ import connector_square from "./connectors/square.js"
 import connector_stripe from "./connectors/stripe.js"
 import connector_supabase from "./connectors/supabase.js"
 import connector_tally from "./connectors/tally.js"
+import connector_tavily from "./connectors/tavily.js"
 import connector_todoist from "./connectors/todoist.js"
 import connector_typeform from "./connectors/typeform.js"
 import connector_uptimerobot from "./connectors/uptimerobot.js"
@@ -150,7 +154,9 @@ export const connectors = {
   "docusign": connector_docusign,
   "dropbox": connector_dropbox,
   "dropcontact": connector_dropcontact,
+  "fathom": connector_fathom,
   "figma": connector_figma,
+  "firecrawl": connector_firecrawl,
   "freshdesk": connector_freshdesk,
   "freshservice": connector_freshservice,
   "front": connector_front,
@@ -209,6 +215,7 @@ export const connectors = {
   "salesforce": connector_salesforce,
   "sanity": connector_sanity,
   "sentry": connector_sentry,
+  "serpapi": connector_serpapi,
   "seven": connector_seven,
   "slack": connector_slack,
   "smartsheet": connector_smartsheet,
@@ -216,6 +223,7 @@ export const connectors = {
   "stripe": connector_stripe,
   "supabase": connector_supabase,
   "tally": connector_tally,
+  "tavily": connector_tavily,
   "todoist": connector_todoist,
   "typeform": connector_typeform,
   "uptimerobot": connector_uptimerobot,

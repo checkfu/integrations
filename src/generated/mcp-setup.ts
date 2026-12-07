@@ -603,6 +603,18 @@ export const mcp_setup = {
       }
     ]
   },
+  "fathom": {
+    "name": "Fathom",
+    "url": "https://api.fathom.ai/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Fathom MCP",
+        "permissions": "OAuth uses the signed-in user's viewing permissions. Available tools can read meeting summaries, full transcripts, and action items. The hosted server is available on all Fathom plans for work-email accounts. The semantic meeting search tools require Teams in Fathom."
+      }
+    ]
+  },
   "figma": {
     "name": "Figma",
     "url": "https://{version.mcp}/mcp",
@@ -638,6 +650,18 @@ export const mcp_setup = {
         "clientSetup": [
           "Figma's MCP server accepts only apps listed in the Figma MCP catalog. Enter the client ID of an app Figma has listed."
         ]
+      }
+    ]
+  },
+  "firecrawl": {
+    "name": "Firecrawl",
+    "url": "https://mcp.firecrawl.dev/v2/mcp-oauth",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Firecrawl",
+        "permissions": "The user signs in and approves a Firecrawl team. Each MCP connection gets its own team key, which the client does not see. Available tools and credit usage follow the selected team's plan."
       }
     ]
   },
@@ -1674,6 +1698,20 @@ export const mcp_setup = {
       }
     ]
   },
+  "serpapi": {
+    "name": "SerpApi",
+    "url": "https://mcp.serpapi.com/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "SerpApi API key",
+        "permissions": "Hosted MCP uses the key to search and extract pages on the SerpApi account. Live searches and extraction can consume the account's search quota or credits.",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
+  },
   "seven": {
     "name": "seven",
     "url": "https://mcp.seven.io/mcp",
@@ -1783,6 +1821,25 @@ export const mcp_setup = {
         "kind": "header",
         "label": "API key",
         "permissions": "Everything the key's owner can do in Tally. A key is created in the context of the owner's own user.",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
+  },
+  "tavily": {
+    "name": "Tavily",
+    "url": "https://mcp.tavily.com/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Tavily",
+        "permissions": "Calls Tavily tools using the selected personal or organization account's mcp_auth_default key. Members can use the organization key outside its workspace and under restrictive key visibility policies. Tavily can create it in the Default workspace when needed. Organizations can disable the personal account option."
+      },
+      {
+        "kind": "header",
+        "label": "Tavily API key",
+        "permissions": "Uses the account and workspace assigned to the key, under its credit limits. The usage endpoint returns both key counters and account plan and pay-as-you-go counters.",
         "header": "Authorization",
         "format": "bearer"
       }

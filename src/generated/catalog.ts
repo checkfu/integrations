@@ -1297,6 +1297,33 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "fathom",
+    "name": "Fathom",
+    "domain": "fathom.video",
+    "categories": [
+      "productivity",
+      "video-conferencing"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": false
+      }
+    ]
+  },
+  {
     "id": "figma",
     "name": "Figma",
     "domain": "figma.com",
@@ -1340,6 +1367,32 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true
+      }
+    ]
+  },
+  {
+    "id": "firecrawl",
+    "name": "Firecrawl",
+    "domain": "firecrawl.dev",
+    "categories": [
+      "infrastructure"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": false
       }
     ]
   },
@@ -1661,6 +1714,21 @@ export const catalog: readonly CatalogEntry[] = [
     "domain": "books.google.com",
     "categories": [
       "documents"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "google-business-profile",
+    "name": "Google Business Profile",
+    "domain": "business.google.com",
+    "categories": [
+      "marketing"
     ],
     "capabilities": [
       {
@@ -3702,6 +3770,26 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "serpapi",
+    "name": "SerpApi",
+    "domain": "serpapi.com",
+    "categories": [
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "servicenow",
     "name": "ServiceNow",
     "domain": "servicenow.com",
@@ -3992,6 +4080,27 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "tavily",
+    "name": "Tavily",
+    "domain": "tavily.com",
+    "categories": [
+      "infrastructure"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
         "supported": true
       }
     ]

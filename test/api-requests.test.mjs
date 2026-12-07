@@ -782,3 +782,23 @@ test("Tapfiliate checks only the configured program without returning an account
     { ok: false, account: null })
   assert.equal(api.actionRequest("tapfiliate", "get_program", {}, settings).url, request.url)
 })
+
+test("Google Business Profile checks the first unfiltered personal account", async () => {
+  const source = services.find(({ id }) => id === "google-business-profile")
+  const request = api.checkRequest(source, "google_oauth")
+  const endpoint = new URL(request.url)
+  assert.equal(endpoint.origin + endpoint.pathname, "https://mybusinessaccountmanagement.googleapis.com/v1/accounts")
+  assert.deepEqual(Object.fromEntries(endpoint.searchParams), { pageSize: "1", fields: "accounts(name,type)" })
+  assert.equal(api.actionRequest(source, "get_personal_account", {}).url, request.url)
+  assert.throws(() => api.actionRequest(source, "get_personal_account", { filter: "type=USER_GROUP" }), /Unexpected/u)
+  const receipt = (name, type) => Response.json({ accounts: [{ name, type }] })
+  assert.deepEqual(await api.readCheck(source, receipt("accounts/123", "PERSONAL")), {
+    ok: true, account: "accounts/123",
+  })
+  assert.deepEqual(await api.readCheck(source, receipt("accounts/123", "USER_GROUP")), {
+    ok: false, account: null,
+  })
+  assert.deepEqual(await api.readCheck(source, receipt(undefined, "PERSONAL")), {
+    ok: false, account: null,
+  })
+})

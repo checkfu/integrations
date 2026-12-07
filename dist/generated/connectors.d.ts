@@ -1061,6 +1061,25 @@ export declare const connectors: {
             };
         };
     };
+    readonly fathom: {
+        readonly name: "Fathom";
+        readonly mcp: {
+            readonly url: "https://api.fathom.ai/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_login";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_login: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Fathom MCP";
+                readonly discover: "https://api.fathom.ai/mcp";
+                readonly registration: "dynamic";
+                readonly permissions: "OAuth uses the signed-in user's viewing permissions. Available tools can read meeting summaries, full transcripts, and action items. The hosted server is available on all Fathom plans for work-email accounts. The semantic meeting search tools require Teams in Fathom.";
+            };
+        };
+    };
     readonly figma: {
         readonly name: "Figma";
         readonly mcp: {
@@ -1099,6 +1118,25 @@ export declare const connectors: {
                 };
             }];
         }];
+    };
+    readonly firecrawl: {
+        readonly name: "Firecrawl";
+        readonly mcp: {
+            readonly url: "https://mcp.firecrawl.dev/v2/mcp-oauth";
+            readonly registration: "client_id_document";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in with Firecrawl";
+                readonly permissions: "The user signs in and approves a Firecrawl team. Each MCP connection gets its own team key, which the client does not see. Available tools and credit usage follow the selected team's plan.";
+                readonly discover: "https://mcp.firecrawl.dev/v2/mcp-oauth";
+                readonly registration: "client_id_document";
+            };
+        };
     };
     readonly freshdesk: {
         readonly name: "Freshdesk";
@@ -2750,6 +2788,39 @@ export declare const connectors: {
             };
         };
     };
+    readonly serpapi: {
+        readonly name: "SerpApi";
+        readonly mcp: {
+            readonly url: "https://mcp.serpapi.com/mcp";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+        };
+        readonly credentials: {
+            readonly api_key: {
+                readonly type: "secret";
+                readonly label: "SerpApi API key";
+                readonly permissions: "Hosted MCP uses the key to search and extract pages on the SerpApi account. Live searches and extraction can consume the account's search quota or credits.";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "API key";
+                    readonly secret: true;
+                    readonly help: "Copy the private key from Manage API Key in the SerpApi dashboard.";
+                }];
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "location_query";
+            readonly label: "Location name";
+            readonly placeholder: "Austin";
+            readonly pattern: "^[^\\s\\x00-\\x1f\\x7f](?:[^\\x00-\\x1f\\x7f]{0,198}[^\\s\\x00-\\x1f\\x7f])?$";
+            readonly help: "Enter a city or location name to look up in SerpApi's location catalog.";
+        }];
+    };
     readonly seven: {
         readonly name: "seven";
         readonly mcp: {
@@ -2946,6 +3017,42 @@ export declare const connectors: {
                     readonly secret: true;
                     readonly placeholder: "tly-...";
                     readonly help: "Create one in Tally under Settings, then API keys (tally.so/settings/api-keys). It is shown once.";
+                }];
+            };
+        };
+    };
+    readonly tavily: {
+        readonly name: "Tavily";
+        readonly mcp: {
+            readonly url: "https://mcp.tavily.com/mcp";
+            readonly registration: "client_id_document";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_sign_in";
+            }, {
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in with Tavily";
+                readonly permissions: "Calls Tavily tools using the selected personal or organization account's mcp_auth_default key. Members can use the organization key outside its workspace and under restrictive key visibility policies. Tavily can create it in the Default workspace when needed. Organizations can disable the personal account option.";
+                readonly discover: "https://mcp.tavily.com/mcp";
+                readonly registration: "client_id_document";
+            };
+            readonly api_key: {
+                readonly type: "secret";
+                readonly label: "Tavily API key";
+                readonly permissions: "Uses the account and workspace assigned to the key, under its credit limits. The usage endpoint returns both key counters and account plan and pay-as-you-go counters.";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "Tavily API key";
+                    readonly secret: true;
+                    readonly help: "Create a key in the intended workspace in the Tavily dashboard. Key management and visibility depend on your workspace role and the organization's key policies.";
                 }];
             };
         };
