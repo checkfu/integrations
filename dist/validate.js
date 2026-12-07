@@ -1,9 +1,10 @@
 import { isMapping, validateReference } from "./validation.js";
 import { webhookPlan } from "./webhook-plan.js";
 import { forms as webhookForms, webhookFromForm } from "./webhook-forms.js";
+import { channelForm, channelFromForm } from "./channel-form.js";
 import { mcpForm, mcpFromForm } from "./mcp-form.js";
 import { pollForm, pollFromForm } from "./poll-form.js";
-export const forms = { ...webhookForms, mcp: mcpForm, poll: pollForm };
+export const forms = { ...webhookForms, mcp: mcpForm, poll: pollForm, channel: channelForm };
 export { allowedHosts } from "./allowed-hosts.js";
 function assertDefinition(definition) {
     if (!isMapping(definition) || definition.format !== 1 ||
@@ -57,6 +58,7 @@ export function fromForm(kind, values) {
     switch (kind) {
         case "mcp": return defineService(mcpFromForm(values));
         case "poll": return defineService(pollFromForm(values));
+        case "channel": return defineService(channelFromForm(values));
         default: return defineService(webhookFromForm(kind, values));
     }
 }
