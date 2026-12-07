@@ -16,6 +16,7 @@ export default {
         "surfaces": {
             "mcp": {
                 "url": "https://mcp.stripe.com",
+                "registration": "dynamic",
                 "accepts": [
                     {
                         "credential": "sign_in"

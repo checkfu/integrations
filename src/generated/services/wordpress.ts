@@ -13,6 +13,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://public-api.wordpress.com/wpcom/v2/mcp/v1",
+        "registration": "dynamic",
         "accepts": [
           {
             "credential": "sign_in"

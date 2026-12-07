@@ -8,6 +8,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://api.x.com/mcp";
+                readonly registration: "preregistered";
                 readonly accepts: readonly [{
                     readonly credential: "mcp_sign_in";
                 }, {

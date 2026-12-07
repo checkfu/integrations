@@ -570,10 +570,10 @@ Tick each off as it merges, and note the release it shipped in.
 | 2 | Check every verifier against the vendor's own SDK | integrations | small | ✓ |
 | 3 | Guard the boundary with tests | integrations | small | ✓ |
 | 4 | Remove the links nobody else can open | integrations | medium | ✓ |
-| 5 | One verify function, one answer, every event | integrations, then checkfu | medium | ☐ |
-| 6 | Sign Standard Webhooks; a test kit | integrations, then checkfu | small | ☐ |
-| 7 | Say what is supported | integrations, then checkfu | tiny | ☐ |
-| 8 | Export every definition, typed | integrations, then checkfu | medium | ☐ |
+| 5 | One verify function, one answer, every event | integrations, then checkfu | medium | Integrations #41, Checkfu #1725 pending |
+| 6 | Sign Standard Webhooks; a test kit | integrations, then checkfu | small | Integrations #42, Checkfu pending |
+| 7 | Say what is supported | integrations, then checkfu | tiny | Integrations #43, Checkfu pending |
+| 8 | Export every definition, typed | integrations, then checkfu | medium | Integrations #44, Checkfu pending |
 | | *A good point to publish to npm* | | | |
 | | **Stage 2. Width from data** | | | |
 | 9 | Connectors: every curated server | integrations, then checkfu | medium | ☐ |

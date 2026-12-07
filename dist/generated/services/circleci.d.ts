@@ -8,6 +8,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://mcp.circleci.com/v1/mcp";
+                readonly registration: "dynamic";
                 readonly accepts: readonly [{
                     readonly credential: "api_token";
                     readonly send: {

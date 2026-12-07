@@ -10,6 +10,7 @@ export default {
         "surfaces": {
             "mcp": {
                 "url": "https://mcp.box.com",
+                "registration": "preregistered",
                 "accepts": [
                     {
                         "credential": "mcp_app"

@@ -10,6 +10,7 @@ export default {
         "surfaces": {
             "mcp": {
                 "url": "https://mcp.render.com/mcp",
+                "registration": "preregistered",
                 "accepts": [
                     {
                         "credential": "api_key",

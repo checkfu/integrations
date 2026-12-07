@@ -8,6 +8,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://mcp.asana.com/v2/mcp";
+                readonly registration: "preregistered";
                 readonly accepts: readonly [{
                     readonly credential: "mcp_app";
                 }];

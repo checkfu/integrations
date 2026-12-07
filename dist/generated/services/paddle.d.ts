@@ -14,6 +14,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://mcp.paddle.com/mcp";
+                readonly registration: "client_id_document";
                 readonly accepts: readonly [{
                     readonly credential: "api_key";
                     readonly send: {

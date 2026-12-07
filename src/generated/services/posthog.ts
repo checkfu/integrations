@@ -13,6 +13,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://mcp.posthog.com/mcp",
+        "registration": "client_id_document",
         "accepts": [
           {
             "credential": "api_key",

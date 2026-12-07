@@ -13,6 +13,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://mcp.calendly.com",
+        "registration": "dynamic",
         "accepts": [
           {
             "credential": "mcp"

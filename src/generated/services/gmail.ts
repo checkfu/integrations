@@ -13,6 +13,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://gmailmcp.googleapis.com/mcp/v1",
+        "registration": "preregistered",
         "accepts": [
           {
             "credential": "sign_in"

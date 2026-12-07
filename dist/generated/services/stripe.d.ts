@@ -14,6 +14,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://mcp.stripe.com";
+                readonly registration: "dynamic";
                 readonly accepts: readonly [{
                     readonly credential: "sign_in";
                 }, {

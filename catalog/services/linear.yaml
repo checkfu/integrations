@@ -2,14 +2,6 @@ format: 1
 id: linear
 name: Linear
 surfaces:
-  mcp:
-    url: https://mcp.linear.app/mcp
-    transport: streamable-http
-    auth:
-      - oauth
-      - bearer
-    oauthDefaultScopes:
-      - read
   webhook:
     protocol: linear-hmac
     setup: import
@@ -20,6 +12,7 @@ reference:
   surfaces:
     mcp:
       url: https://mcp.linear.app/mcp
+      registration: client_id_document
       accepts:
         - credential: sign_in
         - credential: api_key

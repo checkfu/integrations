@@ -13,6 +13,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://mcp.pipedrive.ai/mcp",
+        "registration": "client_id_document",
         "accepts": [
           {
             "credential": "mcp_login"

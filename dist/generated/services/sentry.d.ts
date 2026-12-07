@@ -8,6 +8,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://mcp.sentry.dev/mcp";
+                readonly registration: "client_id_document";
                 readonly accepts: readonly [{
                     readonly credential: "sign_in";
                 }];

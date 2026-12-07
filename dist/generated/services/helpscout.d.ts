@@ -8,6 +8,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://mcp.helpscout.net/mcp";
+                readonly registration: "dynamic";
                 readonly accepts: readonly [{
                     readonly credential: "mcp_oauth";
                 }];

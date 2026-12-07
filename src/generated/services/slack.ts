@@ -13,6 +13,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://mcp.slack.com/mcp",
+        "registration": "preregistered",
         "accepts": [
           {
             "credential": "app"

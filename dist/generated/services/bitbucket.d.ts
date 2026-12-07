@@ -8,6 +8,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://mcp.atlassian.com/v2/mcp";
+                readonly registration: "client_id_document";
                 readonly accepts: readonly [{
                     readonly credential: "api_token";
                     readonly send: {

@@ -34,7 +34,10 @@ export function decodeBase64(value) {
 }
 export const standardSignatureLimit = 1024;
 export function encodeBase64(bytes) {
-    return btoa(String.fromCharCode(...bytes));
+    let binary = "";
+    for (const byte of bytes)
+        binary += String.fromCharCode(byte);
+    return btoa(binary);
 }
 export function decodeStandardSigningSecret(secret) {
     const key = decodeBase64(secret.startsWith("whsec_") ? secret.slice("whsec_".length) : secret);

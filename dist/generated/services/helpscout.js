@@ -10,6 +10,7 @@ export default {
         "surfaces": {
             "mcp": {
                 "url": "https://mcp.helpscout.net/mcp",
+                "registration": "dynamic",
                 "accepts": [
                     {
                         "credential": "mcp_oauth"

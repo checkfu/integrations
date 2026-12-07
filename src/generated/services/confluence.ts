@@ -13,6 +13,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://mcp.atlassian.com/v2/mcp",
+        "registration": "client_id_document",
         "accepts": [
           {
             "credential": "mcp_sign_in"

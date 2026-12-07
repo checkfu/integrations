@@ -8,6 +8,7 @@ declare const _default: {
         readonly surfaces: {
             readonly mcp: {
                 readonly url: "https://public-api.wordpress.com/wpcom/v2/mcp/v1";
+                readonly registration: "dynamic";
                 readonly accepts: readonly [{
                     readonly credential: "sign_in";
                 }];

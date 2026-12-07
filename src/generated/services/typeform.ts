@@ -13,6 +13,7 @@ export default {
     "surfaces": {
       "mcp": {
         "url": "https://api.typeform.com/mcp",
+        "registration": "client_id_document",
         "accepts": [
           {
             "credential": "sign_in"

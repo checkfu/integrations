@@ -3,13 +3,6 @@ export default {
     "id": "github",
     "name": "GitHub",
     "surfaces": {
-        "mcp": {
-            "url": "https://api.githubcopilot.com/mcp/",
-            "transport": "streamable-http",
-            "auth": [
-                "bearer"
-            ]
-        },
         "webhook": {
             "protocol": "github-hmac",
             "setup": "generate"
@@ -23,6 +16,7 @@ export default {
         "surfaces": {
             "mcp": {
                 "url": "https://api.githubcopilot.com/mcp/",
+                "registration": "preregistered",
                 "accepts": [
                     {
                         "credential": "token",

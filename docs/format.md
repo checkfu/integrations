@@ -29,6 +29,7 @@ are available as typed JavaScript objects through the per-definition exports.
 - `settings` contains non-secret fields. A `default`, `host` rule, or named
   `choices` can be supplied. Each choice records its `value`, `label`, `hosts`,
   and which `surfaces` it applies to.
+- A host rule may restrict `suffixes` or mark the hostname `owner_named`.
 - A surface's `accepts` list refers to a declared `credential`. Its `send`
   instructions place a value in a `header`, additional `headers`, a `path`
   segment, or `basic` authentication with a `username` and `password`.
@@ -43,7 +44,7 @@ are available as typed JavaScript objects through the per-definition exports.
 - `actions` lists named requests. An action has `name`, `request`, `summary`,
   and optional `input`. Input fields describe their `type`, `description`,
   `required` status, `enum`, and placement `in` the request.
-- The `mcp` surface describes the server `url` and accepted credentials.
+- The `mcp` surface describes the server `url`, accepted credentials, and observed OAuth `registration` method.
 - The `cli` surface lists named command entries with `command`, `credential`,
   `env`, `hosts`, and `install` instructions containing `manager`,
   `package`, and `version`.
@@ -84,8 +85,7 @@ are available as typed JavaScript objects through the per-definition exports.
   and templates for model `id`, `name`, `context_window`, and
   `max_output`. `only` filters the returned models.
 - The top-level runtime `surfaces`, provider `endpoints`, and `auth` drive
-  the existing adapter exports. Connectors specify `transport` and
-  `oauthDefaultScopes`. Channels give `protocol`, `apiBaseUrl`, and
+  the existing adapter exports. Channels give `protocol`, `apiBaseUrl`, and
   `toleranceSeconds`. The runtime `webhook` block gives `protocol` and
   `setup`.
 
