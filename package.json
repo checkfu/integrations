@@ -57,6 +57,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./mcp-setup": {
+      "types": "./dist/mcp-setup.d.ts",
+      "default": "./dist/mcp-setup.js"
+    },
     "./package.json": "./package.json",
     "./provider-names": {
       "types": "./dist/generated/provider-names.d.ts",

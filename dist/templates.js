@@ -2,6 +2,7 @@ import { encodeBase64 } from "./signatures.js";
 const settingPlaceholder = /\{(?:settings\.)?([a-z][a-z0-9_]*)(?:\.([a-z][a-z0-9_]*))?\}/gu;
 const valuePlaceholder = /\{([A-Za-z][A-Za-z0-9_]*)\}/gu;
 const dnsName = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)*[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?$/iu;
+export const settingNames = (template) => new Set(Array.from(template.matchAll(settingPlaceholder), ([, id]) => id));
 export function fillCredential(template, values) {
     return template.replace(valuePlaceholder, (_, name) => {
         const value = Object.hasOwn(values, name) ? values[name] : undefined;

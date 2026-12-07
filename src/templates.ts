@@ -6,6 +6,9 @@ const settingPlaceholder = /\{(?:settings\.)?([a-z][a-z0-9_]*)(?:\.([a-z][a-z0-9
 const valuePlaceholder = /\{([A-Za-z][A-Za-z0-9_]*)\}/gu
 const dnsName = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)*[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?$/iu
 
+export const settingNames = (template: string) =>
+  new Set(Array.from(template.matchAll(settingPlaceholder), ([, id]) => id))
+
 export function fillCredential(template: string, values: Values): string {
   return template.replace(valuePlaceholder, (_, name: string) => {
     const value = Object.hasOwn(values, name) ? values[name] : undefined
