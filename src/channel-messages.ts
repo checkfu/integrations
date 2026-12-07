@@ -4,7 +4,7 @@ import type { ChannelAdmission, ChannelInstallation } from "./channel-admission.
 import { channelFiles } from "./channel-files.js"
 import type { ChannelFile } from "./channel-files.js"
 import type { ChannelDefinition } from "./channels.js"
-import type { JsonObject, ServiceDefinition } from "./definition.js"
+import type { ChannelRequest, JsonObject, ServiceDefinition } from "./definition.js"
 import { channels } from "./generated/channels.js"
 import { readJson } from "./json-response.js"
 import { bodyValue, isRecord, nonempty, readValue, renderValue } from "./webhook-values.js"
@@ -158,41 +158,64 @@ export function splitText(source: CatalogChannelSource, text: string): readonly 
   return chunks
 }
 
-/** Prepare a reply and report the credential that the host must attach when sending it. */
-export function channelReplyRequest(source: CatalogChannelSource, address: ChannelAddress, text: string) {
-  const channel = definition(source)
-  if (channel === null) throw new Error("Unknown catalog channel.")
-  if (address.space === "" || address.space.length > 256 || (address.thread?.length ?? 0) > 256 ||
-    text === "" || text.length > channel.maxReplyCharacters * 2 ||
-    [...text].length > channel.maxReplyCharacters) throw new Error("Invalid channel reply.")
-  const { reply } = channel.rules
-  const [method, path] = reply.request.split(" ")
-  if (method === undefined || path === undefined) throw new Error("Invalid channel reply definition.")
+function validAddress({ space, thread }: ChannelAddress) {
+  return space !== "" && space.length <= 256 && (thread?.length ?? 0) <= 256
+}
+
+function prepareChannelRequest(
+  source: CatalogChannelSource, rule: ChannelRequest, address: ChannelAddress, text: string | null,
+) {
+  const [method, path] = rule.request.split(" ")
+  if (method === undefined || path === undefined) throw new Error("Invalid channel request definition.")
   const values: Readonly<Record<string, string | null>> = {
     "address.space": address.space, "address.thread": address.thread, text,
   }
-  const body = Object.fromEntries(Object.entries(reply.body).flatMap(([key, template]) => {
+  const body = Object.fromEntries(Object.entries(rule.body).flatMap(([key, template]) => {
     const value = typeof template === "string"
       ? renderValue(template, name => Object.hasOwn(values, name) ? values[name] ?? null : null)
       : template
     return value === null ? [] : [[key, value]]
   }))
-  return { credential: reply.credential, request: apiRequest(source, { method, path, body }) }
+  return { credential: rule.credential, request: apiRequest(source, { method, path, body }) }
+}
+
+/** Prepare a reply and report the credential that the host must attach when sending it. */
+export function channelReplyRequest(source: CatalogChannelSource, address: ChannelAddress, text: string) {
+  const channel = definition(source)
+  if (channel === null) throw new Error("Unknown catalog channel.")
+  if (!validAddress(address) || text === "" || text.length > channel.maxReplyCharacters * 2 ||
+    [...text].length > channel.maxReplyCharacters) throw new Error("Invalid channel reply.")
+  return prepareChannelRequest(source, channel.rules.reply, address, text)
+}
+
+/** Prepare a typing indication for the authorized conversation when the channel defines one. */
+export function channelTypingRequest(source: CatalogChannelSource, address: ChannelAddress) {
+  const rule = definition(source)?.rules.typing
+  if (rule === undefined) return null
+  if (!validAddress(address)) throw new Error("Invalid channel typing address.")
+  return prepareChannelRequest(source, rule, address, null)
+}
+
+async function readChannelReceipt(rule: ChannelRequest | undefined, response: Response) {
+  if (rule === undefined || !response.ok || response.redirected) {
+    await response.body?.cancel().catch(() => undefined)
+    return { ok: false, id: null }
+  }
+  const payload = await readJson(response, 128 * 1024)
+  if (!isRecord(payload) || Object.entries(rule.expect ?? {}).some(([field, value]) => bodyValue(payload, field) !== value)) {
+    return { ok: false, id: null }
+  }
+  const id = rule.id === undefined ? null :
+    renderValue(rule.id, name => textValue(readValue(name, response.headers, payload)))
+  return { ok: rule.id === undefined || id !== null, id }
 }
 
 export async function readChannelReply(source: CatalogChannelSource, response: Response) {
   const channel = definition(source)
   if (channel === null) throw new Error("Unknown catalog channel.")
-  if (!response.ok || response.redirected) {
-    await response.body?.cancel().catch(() => undefined)
-    return { ok: false, id: null }
-  }
-  const payload = await readJson(response, 128 * 1024)
-  const { reply } = channel.rules
-  if (!isRecord(payload) || Object.entries(reply.expect ?? {}).some(([field, value]) => bodyValue(payload, field) !== value)) {
-    return { ok: false, id: null }
-  }
-  const id = reply.id === undefined ? null :
-    renderValue(reply.id, name => textValue(readValue(name, response.headers, payload)))
-  return { ok: reply.id === undefined || id !== null, id }
+  return readChannelReceipt(channel.rules.reply, response)
+}
+
+export async function readChannelTyping(source: CatalogChannelSource, response: Response): Promise<boolean> {
+  return (await readChannelReceipt(definition(source)?.rules.typing, response)).ok
 }

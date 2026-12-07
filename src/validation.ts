@@ -289,6 +289,12 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
       if (rule.admission !== undefined) validateChannelAdmission(rule.admission, `${at}.admission`)
     }
   }
+  if (name === "channel" && surface.typing !== undefined) {
+    const typing = surface.typing
+    if (!isMapping(typing) || !nonempty(typing.credential) || !nonempty(typing.request) ||
+        !isMapping(typing.body)) throw new Error(`${path}.typing: expected a credential, request, and body`)
+    validateJsonConditions(typing.expect, `${path}.typing.expect`)
+  }
   if (name === "channel" && surface.credential_check !== undefined) {
     const check = surface.credential_check
     const at = `${path}.credential_check`

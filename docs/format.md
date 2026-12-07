@@ -220,6 +220,9 @@ are available as typed JavaScript objects through the per-definition exports.
   text-only shape.
 - A reply describes the `credential`, `request`, and `body`. It can record
   matching response `expect` fields and templates for `id` and `error`.
+  The optional `typing` request uses the same shape with the destination
+  address and no text. The host chooses when to send it and attaches the
+  declared credential. A channel without that operation returns null.
 - A channel's `credential_check` uses its reply credential and existing API
   check request. It maps `team` and `bot_user` from the HTTP 200 JSON receipt,
   requires identifier fields listed in `required`, and can match typed

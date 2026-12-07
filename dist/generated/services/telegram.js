@@ -193,6 +193,19 @@ export default {
                     },
                     "id": "{body.result.message_id}",
                     "error": "{body.description}"
+                },
+                "typing": {
+                    "credential": "bot_token",
+                    "request": "POST /sendChatAction",
+                    "body": {
+                        "chat_id": "{address.space}",
+                        "message_thread_id": "{address.thread}",
+                        "action": "typing"
+                    },
+                    "expect": {
+                        "ok": true,
+                        "result": true
+                    }
                 }
             }
         },
@@ -263,8 +276,9 @@ export default {
                 "quote": "A secret token to be sent in a header"
             },
             "channel": {
-                "read": "2026-11-29",
+                "read": "2026-12-07",
                 "from": [
+                    "https://core.telegram.org/bots/api#sendchataction",
                     "https://core.telegram.org/bots/api",
                     "https://core.telegram.org/bots/features",
                     "https://core.telegram.org/bots/api/methods/sendmessage.md"

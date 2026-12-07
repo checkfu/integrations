@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { signedRequest } from "@checkfu/integrations/testing"
-import { receiveChannel, channelReplyRequest, readChannelReply, splitText } from "@checkfu/integrations/channel-messages"
+import { receiveChannel, channelReplyRequest, readChannelReply, splitText, channelTypingRequest, readChannelTyping } from "@checkfu/integrations/channel-messages"
 
 // Message fields from Telegram's webhook examples. The transport token is a fixture.
 // https://core.telegram.org/bots/webhooks#testing-your-bot-with-updates
@@ -158,4 +158,28 @@ test("channel splitting respects vendor character units without breaking surroga
   assert.deepEqual(splitText("telegram", telegram + "🙂"), [telegram, "🙂"])
   assert.deepEqual(splitText("discord", discord + "🙂"), [discord, "🙂"])
   assert.deepEqual(splitText("discord", "x".repeat(1999) + "🙂"), ["x".repeat(1999), "🙂"])
+})
+
+test("Telegram prepares its typing indicator within the authorized chat and optional topic", async () => {
+  const typing = channelTypingRequest("telegram", { space: "-1001111111", thread: "42" })
+  assert.equal(typing.credential, "bot_token")
+  assert.equal(typing.request.url, "https://api.telegram.org/sendChatAction")
+  assert.equal(typing.request.method, "POST")
+  assert.equal(typing.request.redirect, "manual")
+  assert.equal(typing.request.headers.has("authorization"), false)
+  assert.deepEqual(Object.fromEntries(new URLSearchParams(await typing.request.text())), {
+    chat_id: "-1001111111", message_thread_id: "42", action: "typing",
+  })
+  const direct = channelTypingRequest("telegram", { space: "1111111", thread: null })
+  assert.deepEqual(Object.fromEntries(new URLSearchParams(await direct.request.text())), {
+    chat_id: "1111111", action: "typing",
+  })
+  assert.equal(await readChannelTyping("telegram", Response.json({ ok: true, result: true })), true)
+  assert.equal(await readChannelTyping("telegram", Response.json({ ok: true, result: false })), false)
+  assert.equal(await readChannelTyping("telegram", Response.json({ ok: true })), false)
+  assert.equal(await readChannelTyping("telegram", Response.json({ ok: false, result: true })), false)
+  assert.equal(await readChannelTyping("telegram", Response.redirect("https://outside.example")), false)
+  assert.equal(channelTypingRequest("slack", { space: "D2147483697", thread: null }), null)
+  assert.equal(channelTypingRequest("discord", { space: "123", thread: null }), null)
+  assert.throws(() => channelTypingRequest("telegram", { space: "", thread: null }), /Invalid channel typing/)
 })

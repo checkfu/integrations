@@ -143,6 +143,19 @@ declare const _default: {
                     readonly id: "{body.result.message_id}";
                     readonly error: "{body.description}";
                 };
+                readonly typing: {
+                    readonly credential: "bot_token";
+                    readonly request: "POST /sendChatAction";
+                    readonly body: {
+                        readonly chat_id: "{address.space}";
+                        readonly message_thread_id: "{address.thread}";
+                        readonly action: "typing";
+                    };
+                    readonly expect: {
+                        readonly ok: true;
+                        readonly result: true;
+                    };
+                };
             };
         };
         readonly credentials: {
@@ -190,8 +203,8 @@ declare const _default: {
                 readonly quote: "A secret token to be sent in a header";
             };
             readonly channel: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://core.telegram.org/bots/api", "https://core.telegram.org/bots/features", "https://core.telegram.org/bots/api/methods/sendmessage.md"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://core.telegram.org/bots/api#sendchataction", "https://core.telegram.org/bots/api", "https://core.telegram.org/bots/features", "https://core.telegram.org/bots/api/methods/sendmessage.md"];
             };
         };
     };

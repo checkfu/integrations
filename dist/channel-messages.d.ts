@@ -40,7 +40,13 @@ export declare function channelReplyRequest(source: CatalogChannelSource, addres
     credential: string;
     request: Request;
 };
+/** Prepare a typing indication for the authorized conversation when the channel defines one. */
+export declare function channelTypingRequest(source: CatalogChannelSource, address: ChannelAddress): {
+    credential: string;
+    request: Request;
+} | null;
 export declare function readChannelReply(source: CatalogChannelSource, response: Response): Promise<{
     ok: boolean;
     id: string | null;
 }>;
+export declare function readChannelTyping(source: CatalogChannelSource, response: Response): Promise<boolean>;

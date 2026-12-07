@@ -163,6 +163,19 @@ export declare const channels: {
                 readonly id: "{body.result.message_id}";
                 readonly error: "{body.description}";
             };
+            readonly typing: {
+                readonly credential: "bot_token";
+                readonly request: "POST /sendChatAction";
+                readonly body: {
+                    readonly chat_id: "{address.space}";
+                    readonly message_thread_id: "{address.thread}";
+                    readonly action: "typing";
+                };
+                readonly expect: {
+                    readonly ok: true;
+                    readonly result: true;
+                };
+            };
         };
     };
 };

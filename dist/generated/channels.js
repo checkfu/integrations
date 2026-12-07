@@ -191,6 +191,19 @@ export const channels = {
                 },
                 "id": "{body.result.message_id}",
                 "error": "{body.description}"
+            },
+            "typing": {
+                "credential": "bot_token",
+                "request": "POST /sendChatAction",
+                "body": {
+                    "chat_id": "{address.space}",
+                    "message_thread_id": "{address.thread}",
+                    "action": "typing"
+                },
+                "expect": {
+                    "ok": true,
+                    "result": true
+                }
             }
         }
     }

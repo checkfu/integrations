@@ -128,44 +128,62 @@ export function splitText(source, text) {
     }
     return chunks;
 }
-/** Prepare a reply and report the credential that the host must attach when sending it. */
-export function channelReplyRequest(source, address, text) {
-    const channel = definition(source);
-    if (channel === null)
-        throw new Error("Unknown catalog channel.");
-    if (address.space === "" || address.space.length > 256 || (address.thread?.length ?? 0) > 256 ||
-        text === "" || text.length > channel.maxReplyCharacters * 2 ||
-        [...text].length > channel.maxReplyCharacters)
-        throw new Error("Invalid channel reply.");
-    const { reply } = channel.rules;
-    const [method, path] = reply.request.split(" ");
+function validAddress({ space, thread }) {
+    return space !== "" && space.length <= 256 && (thread?.length ?? 0) <= 256;
+}
+function prepareChannelRequest(source, rule, address, text) {
+    const [method, path] = rule.request.split(" ");
     if (method === undefined || path === undefined)
-        throw new Error("Invalid channel reply definition.");
+        throw new Error("Invalid channel request definition.");
     const values = {
         "address.space": address.space, "address.thread": address.thread, text,
     };
-    const body = Object.fromEntries(Object.entries(reply.body).flatMap(([key, template]) => {
+    const body = Object.fromEntries(Object.entries(rule.body).flatMap(([key, template]) => {
         const value = typeof template === "string"
             ? renderValue(template, name => Object.hasOwn(values, name) ? values[name] ?? null : null)
             : template;
         return value === null ? [] : [[key, value]];
     }));
-    return { credential: reply.credential, request: apiRequest(source, { method, path, body }) };
+    return { credential: rule.credential, request: apiRequest(source, { method, path, body }) };
+}
+/** Prepare a reply and report the credential that the host must attach when sending it. */
+export function channelReplyRequest(source, address, text) {
+    const channel = definition(source);
+    if (channel === null)
+        throw new Error("Unknown catalog channel.");
+    if (!validAddress(address) || text === "" || text.length > channel.maxReplyCharacters * 2 ||
+        [...text].length > channel.maxReplyCharacters)
+        throw new Error("Invalid channel reply.");
+    return prepareChannelRequest(source, channel.rules.reply, address, text);
+}
+/** Prepare a typing indication for the authorized conversation when the channel defines one. */
+export function channelTypingRequest(source, address) {
+    const rule = definition(source)?.rules.typing;
+    if (rule === undefined)
+        return null;
+    if (!validAddress(address))
+        throw new Error("Invalid channel typing address.");
+    return prepareChannelRequest(source, rule, address, null);
+}
+async function readChannelReceipt(rule, response) {
+    if (rule === undefined || !response.ok || response.redirected) {
+        await response.body?.cancel().catch(() => undefined);
+        return { ok: false, id: null };
+    }
+    const payload = await readJson(response, 128 * 1024);
+    if (!isRecord(payload) || Object.entries(rule.expect ?? {}).some(([field, value]) => bodyValue(payload, field) !== value)) {
+        return { ok: false, id: null };
+    }
+    const id = rule.id === undefined ? null :
+        renderValue(rule.id, name => textValue(readValue(name, response.headers, payload)));
+    return { ok: rule.id === undefined || id !== null, id };
 }
 export async function readChannelReply(source, response) {
     const channel = definition(source);
     if (channel === null)
         throw new Error("Unknown catalog channel.");
-    if (!response.ok || response.redirected) {
-        await response.body?.cancel().catch(() => undefined);
-        return { ok: false, id: null };
-    }
-    const payload = await readJson(response, 128 * 1024);
-    const { reply } = channel.rules;
-    if (!isRecord(payload) || Object.entries(reply.expect ?? {}).some(([field, value]) => bodyValue(payload, field) !== value)) {
-        return { ok: false, id: null };
-    }
-    const id = reply.id === undefined ? null :
-        renderValue(reply.id, name => textValue(readValue(name, response.headers, payload)));
-    return { ok: reply.id === undefined || id !== null, id };
+    return readChannelReceipt(channel.rules.reply, response);
+}
+export async function readChannelTyping(source, response) {
+    return (await readChannelReceipt(definition(source)?.rules.typing, response)).ok;
 }
