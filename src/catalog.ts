@@ -7,7 +7,7 @@ export type CatalogKind = "provider" | "connector" | "trigger" | "channel"
 export type CatalogCapability =
   | { readonly kind: "provider"; readonly surface: "inference" }
   | { readonly kind: "connector"; readonly surface: "api" | "mcp" | "cli" }
-  | { readonly kind: "trigger"; readonly surface: "webhook" | "schedule" }
+  | { readonly kind: "trigger"; readonly surface: "webhook" }
   | { readonly kind: "channel"; readonly surface: "channel" }
 
 export interface CatalogEntry {

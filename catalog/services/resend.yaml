@@ -5,10 +5,6 @@ surfaces:
   webhook:
     protocol: svix-hmac
     setup: import
-    events:
-      - email.received
-      - email.delivered
-      - email.bounced
 reference:
   domain: resend.com
   categories:

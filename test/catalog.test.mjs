@@ -5,7 +5,6 @@ import { catalog, catalogByKind } from "@checkfu/integrations/catalog"
 import { channels } from "@checkfu/integrations/channels"
 import { connectors } from "@checkfu/integrations/connectors"
 import { providers } from "@checkfu/integrations/providers"
-import { triggers } from "@checkfu/integrations/triggers"
 import { webhooks } from "@checkfu/integrations/webhooks"
 
 const idsIn = folder => readdirSync(new URL(`../catalog/${folder}/`, import.meta.url))
@@ -14,9 +13,8 @@ const idsIn = folder => readdirSync(new URL(`../catalog/${folder}/`, import.meta
   .sort()
 
 test("the directory covers every YAML entry and indexes each capability", () => {
-  const triggerIds = idsIn("triggers")
   assert.deepEqual(catalog.map(entry => entry.id).sort(), [
-    ...idsIn("providers"), ...idsIn("services"), ...triggerIds,
+    ...idsIn("providers"), ...idsIn("services"), "webhook",
   ].sort())
   assert.equal(new Set(catalog.map(entry => entry.id)).size, catalog.length)
 
@@ -41,8 +39,8 @@ test("a service belongs to each matching index with one entry per capability", (
   ])
   assert.equal(catalogByKind.connector.filter(entry => entry === github).length, 1)
   assert.equal(catalogByKind.trigger.filter(entry => entry === github).length, 1)
-  assert.deepEqual(catalog.find(entry => entry.id === "schedule")?.capabilities, [
-    { kind: "trigger", surface: "schedule" },
+  assert.deepEqual(catalog.find(entry => entry.id === "webhook")?.capabilities, [
+    { kind: "trigger", surface: "webhook" },
   ])
 })
 
@@ -50,7 +48,6 @@ test("discoverable entries do not implicitly become runtime adapters", () => {
   assert.deepEqual(Object.keys(providers), ["anthropic", "openai", "openrouter"])
   assert.deepEqual(Object.keys(connectors), ["github", "linear", "notion"])
   assert.deepEqual(Object.keys(webhooks), ["clerk", "github", "linear", "notion", "paddle", "polar", "resend", "stripe"])
-  assert.deepEqual(Object.keys(triggers), ["webhook"])
   assert.deepEqual(Object.keys(channels), ["discord"])
   assert.ok(catalogByKind.provider.some(entry => entry.id === "google-gemini"))
   assert.ok(catalogByKind.channel.some(entry => entry.id === "slack"))

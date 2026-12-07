@@ -8,4 +8,4 @@ export declare function verifyStandardDelivery(body: Uint8Array, { id, timestamp
     readonly id: string | null;
     readonly timestamp: string | null;
     readonly signatures: string | null;
-}, secret: Uint8Array<ArrayBuffer>, nowMs: number, toleranceSeconds: number): Promise<string | null>;
+}, secret: Uint8Array<ArrayBuffer>, nowMs: number, toleranceSeconds: number): Promise<"signature" | "timestamp" | null>;

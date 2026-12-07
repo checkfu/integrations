@@ -10,9 +10,6 @@ surfaces:
   webhook:
     protocol: notion-hmac
     setup: challenge
-    events:
-      - page.created
-      - page.content_updated
 reference:
   domain: notion.com
   categories:

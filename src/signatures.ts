@@ -45,19 +45,19 @@ export async function verifyStandardDelivery(
   secret: Uint8Array<ArrayBuffer>,
   nowMs: number,
   toleranceSeconds: number,
-): Promise<string | null> {
+): Promise<"signature" | "timestamp" | null> {
   if (
     id === null || id === "" || id.includes(".") ||
-    timestamp === null || !isFreshTimestamp(timestamp, toleranceSeconds, nowMs) ||
     signatures === null || signatures.length > 1024
   ) {
-    return null
+    return "signature"
   }
+  if (timestamp === null || !isFreshTimestamp(timestamp, toleranceSeconds, nowMs)) return "timestamp"
   const key = await crypto.subtle.importKey("raw", secret, { name: "HMAC", hash: "SHA-256" }, false, ["verify"])
   const message = signedBytes(`${id}.${timestamp}.`, body)
   for (const signature of signatures.split(/\s+/u)) {
     const value = signature.startsWith("v1,") ? decodeBase64(signature.slice(3)) : null
-    if (value?.length === 32 && await crypto.subtle.verify("HMAC", key, value, message)) return id
+    if (value?.length === 32 && await crypto.subtle.verify("HMAC", key, value, message)) return null
   }
-  return null
+  return "signature"
 }

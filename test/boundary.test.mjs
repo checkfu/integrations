@@ -16,7 +16,7 @@ test("the distribution cannot open a connection or send a request", () => {
   }
 })
 
-for (const folder of ["providers", "services", "triggers"]) {
+for (const folder of ["providers", "services"]) {
   test(`catalog/${folder} holds vendor facts and agrees with runtime addresses`, () => {
     for (const file of readdirSync(new URL(`catalog/${folder}/`, root))) {
       if (!file.endsWith(".yaml")) continue

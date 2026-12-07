@@ -9,7 +9,7 @@ export type CatalogCapability = {
     readonly surface: "api" | "mcp" | "cli";
 } | {
     readonly kind: "trigger";
-    readonly surface: "webhook" | "schedule";
+    readonly surface: "webhook";
 } | {
     readonly kind: "channel";
     readonly surface: "channel";
