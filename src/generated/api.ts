@@ -774,12 +774,124 @@ export const api = {
       "management_token": "Management API access token"
     }
   },
+  "aws-iam": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountSummary.html"
+    },
+    "credentialLabels": {}
+  },
   "aws-lambda": {
     "api": {
       "type": "actions",
       "url": "https://docs.aws.amazon.com/lambda/latest/api/Welcome.html"
     },
     "credentialLabels": {}
+  },
+  "aws-secrets-manager": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_DescribeSecret.html"
+    },
+    "credentialLabels": {}
+  },
+  "azure-blob-storage": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://management.azure.com",
+      "url": "https://learn.microsoft.com/en-us/rest/api/storagerp/storage-accounts/get-properties?view=rest-storagerp-2025-06-01",
+      "accepts": [
+        {
+          "credential": "arm_access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /subscriptions/{subscription_id}/resourceGroups/{resource_group}/providers/Microsoft.Storage/storageAccounts/{account_name}?api-version=2025-06-01",
+        "response_fields": [
+          "id",
+          "name"
+        ],
+        "account": "{id}"
+      },
+      "actions": [
+        {
+          "name": "get_storage_account_properties",
+          "request": "GET /subscriptions/{subscription_id}/resourceGroups/{resource_group}/providers/Microsoft.Storage/storageAccounts/{account_name}?api-version=2025-06-01",
+          "summary": "Read one configured storage account's Azure Resource Manager properties, including its Blob endpoint, when provisioned."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "subscription_id",
+        "label": "Azure subscription ID",
+        "placeholder": "00000000-0000-0000-0000-000000000000",
+        "pattern": "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$",
+        "help": "Copy the subscription ID for the storage account from its Azure portal overview."
+      },
+      {
+        "id": "resource_group",
+        "label": "Azure resource group",
+        "pattern": "^(?!.*\\.$)[A-Za-z0-9_.()-]{1,90}$",
+        "help": "Enter the resource group's name. This setup accepts letters, digits, dots, underscores, hyphens, and parentheses."
+      },
+      {
+        "id": "account_name",
+        "label": "Storage account name",
+        "pattern": "^[a-z0-9]{3,24}$",
+        "help": "Enter the name of a storage account with a Blob service in the Azure public cloud."
+      }
+    ],
+    "credentialLabels": {
+      "arm_access_token": "Azure Resource Manager access token"
+    }
+  },
+  "azure-devops": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://dev.azure.com/{organization}",
+      "url": "https://learn.microsoft.com/en-us/rest/api/azure/devops/core/projects/list?view=azure-devops-rest-7.1",
+      "accepts": [
+        {
+          "credential": "personal_access_token",
+          "send": {
+            "basic": {
+              "username": "",
+              "password": "{token}"
+            }
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /_apis/projects?$top=1&api-version=7.1",
+        "response_fields": [
+          "count",
+          "value"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_one_project",
+          "request": "GET /_apis/projects?$top=1&api-version=7.1",
+          "summary": "Read the first accessible project's metadata in the configured Azure DevOps organization."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "organization",
+        "label": "Azure DevOps organization",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,47}[A-Za-z0-9]$|^[A-Za-z0-9]$",
+        "help": "Enter the Azure DevOps Services organization name after dev.azure.com in its URL."
+      }
+    ],
+    "credentialLabels": {
+      "personal_access_token": "Organization-scoped Azure DevOps personal access token"
+    }
   },
   "bamboohr": {
     "api": {
@@ -1415,6 +1527,38 @@ export const api = {
     },
     "credentialLabels": {
       "api_token": "Personal API token"
+    }
+  },
+  "clay": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.clay.com/public/v0",
+      "url": "https://developers.clay.com/api-reference/credits/get-workspace-credit-balances",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "clay-api-key",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /credits/balance",
+        "response_fields": [
+          "balance"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_workspace_credit_balances",
+          "request": "GET /credits/balance",
+          "summary": "Read remaining spendable data credits for the key's workspace. Clay can also return remaining actions, a balance message, and the key owner's identity and personal monthly credit balance and limit. The read consumes zero credits."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Clay Public API key"
     }
   },
   "clerk": {
