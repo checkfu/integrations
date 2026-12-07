@@ -135,3 +135,39 @@ test("Mautic registration confirms publication before accepting the receipt", as
   assert.equal(unsubscribeRequest("mautic", { ...receipt, settings, inputs: { name: "Contact updates" } }).url,
     "https://mautic.example.com/api/hooks/2/delete")
 })
+
+// https://developer.squareup.com/reference/square/webhook-subscriptions-api/create-webhook-subscription
+test("Square prepares creation and deletion and parses the returned signing key", async () => {
+  const inputs = { name: "Invoices" }
+  const events = ["invoice.published", "invoice.published"]
+  const prepared = subscribeRequest("square", { url: endpoint, inputs, events })
+  assert.equal(prepared.request.url, "https://connect.squareup.com/v2/webhooks/subscriptions")
+  assert.equal(prepared.request.method, "POST")
+  assert.equal(prepared.request.redirect, "manual")
+  assert.equal(prepared.request.headers.has("authorization"), false)
+  assert.equal(prepared.credential, "access_token")
+  assert.equal(prepared.secret, "returned")
+  assert.deepEqual(await prepared.request.json(), {
+    subscription: {
+      name: "Invoices", notification_url: endpoint, event_types: ["invoice.published"],
+      api_version: "2026-11-18", enabled: true,
+    },
+  })
+  assert.throws(() => subscribeRequest("square", { url: endpoint, inputs: { name: "" }, events }), /name/u)
+  assert.throws(() => subscribeRequest("square", { url: endpoint, inputs, events: ["unknown"] }), /event/u)
+  const subscription = { id: "fixture-subscription", signature_key: "fixture-signing-key", enabled: true }
+  const receipt = await readSubscription("square", Response.json({ subscription }))
+  assert.deepEqual(receipt, { id: "fixture-subscription", secret: "fixture-signing-key", expiresAt: null })
+  for (const invalid of [
+    { ...subscription, enabled: false },
+    { ...subscription, id: null },
+    { ...subscription, signature_key: null },
+  ]) {
+    await assert.rejects(readSubscription("square", Response.json({ subscription: invalid })), /response|secret|id/u)
+  }
+  const remove = unsubscribeRequest("square", { ...receipt, inputs })
+  assert.equal(remove.method, "DELETE")
+  assert.equal(remove.url, "https://connect.squareup.com/v2/webhooks/subscriptions/fixture-subscription")
+  assert.equal(remove.redirect, "manual")
+  assert.equal(renewRequest("square", receipt), null)
+})

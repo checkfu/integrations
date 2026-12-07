@@ -60,17 +60,38 @@ declare const _default: {
                 readonly subscribe: {
                     readonly credential: "access_token";
                     readonly request: "POST /v2/webhooks/subscriptions";
+                    readonly inputs: readonly [{
+                        readonly id: "name";
+                        readonly label: "Subscription name";
+                        readonly help: "Use a label that identifies the receiver in the Square Developer Console.";
+                    }];
                     readonly body: {
                         readonly subscription: {
+                            readonly name: "{name}";
                             readonly event_types: "{types}";
                             readonly notification_url: "{events_url}";
+                            readonly api_version: "2026-11-18";
+                            readonly enabled: true;
                         };
                     };
                     readonly secret: {
                         readonly from_response: "{subscription.signature_key}";
                     };
+                    readonly expect: {
+                        readonly "subscription.enabled": true;
+                    };
                     readonly id: "{subscription.id}";
                     readonly unsubscribe: "DELETE /v2/webhooks/subscriptions/{subscription_id}";
+                    readonly response_example: {
+                        readonly source: "https://developer.squareup.com/reference/square/webhook-subscriptions-api/create-webhook-subscription";
+                        readonly body: {
+                            readonly subscription: {
+                                readonly id: "fixture-subscription";
+                                readonly enabled: true;
+                                readonly signature_key: "fixture-signing-key";
+                            };
+                        };
+                    };
                 };
                 readonly types: readonly [{
                     readonly type: "bank_account.created";
@@ -529,7 +550,7 @@ declare const _default: {
             };
             readonly events: {
                 readonly read: "2026-12-07";
-                readonly from: readonly ["https://developer.squareup.com/docs/webhooks/step3validate", "https://developer.squareup.com/docs/webhooks/overview.md", "https://developer.squareup.com/docs/webhooks/step2subscribe", "https://developer.squareup.com/docs/webhooks/webhook-subscriptions-api", "https://developer.squareup.com/docs/webhooks/v2webhook-events-tech-ref.md", "https://developer.squareup.com/reference/square/webhooks", "https://raw.githubusercontent.com/square/square-python-sdk/master/src/square/utils/webhooks_helper.py", "https://raw.githubusercontent.com/square/square-nodejs-sdk/master/tests/integration/webhooks.test.ts", "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json"];
+                readonly from: readonly ["https://developer.squareup.com/docs/webhooks/step3validate", "https://developer.squareup.com/docs/webhooks/overview.md", "https://developer.squareup.com/docs/webhooks/step2subscribe", "https://developer.squareup.com/docs/webhooks/webhook-subscriptions-api", "https://developer.squareup.com/reference/square/webhook-subscriptions-api/create-webhook-subscription", "https://developer.squareup.com/reference/square/webhook-subscriptions-api/delete-webhook-subscription", "https://developer.squareup.com/reference/square/objects/WebhookSubscription", "https://developer.squareup.com/docs/webhooks/v2webhook-events-tech-ref.md", "https://developer.squareup.com/reference/square/webhooks", "https://raw.githubusercontent.com/square/square-python-sdk/master/src/square/utils/webhooks_helper.py", "https://raw.githubusercontent.com/square/square-nodejs-sdk/master/tests/integration/webhooks.test.ts", "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json"];
             };
         };
     };

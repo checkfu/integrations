@@ -471,6 +471,432 @@ export const subscriptions = {
             "unsubscribe": "DELETE /webhooks/{subscription_id}"
         }
     },
+    "square": {
+        "base": "https://connect.squareup.com",
+        "types": [
+            {
+                "type": "bank_account.created"
+            },
+            {
+                "type": "bank_account.disabled"
+            },
+            {
+                "type": "bank_account.verified"
+            },
+            {
+                "type": "booking.created"
+            },
+            {
+                "type": "booking.updated"
+            },
+            {
+                "type": "card.automatically_updated"
+            },
+            {
+                "type": "card.created"
+            },
+            {
+                "type": "card.disabled"
+            },
+            {
+                "type": "card.forgotten"
+            },
+            {
+                "type": "card.updated"
+            },
+            {
+                "type": "catalog.version.updated"
+            },
+            {
+                "type": "online_checkout.location_settings.updated"
+            },
+            {
+                "type": "online_checkout.merchant_settings.updated"
+            },
+            {
+                "type": "customer.created"
+            },
+            {
+                "type": "customer.deleted"
+            },
+            {
+                "type": "customer.updated"
+            },
+            {
+                "type": "device.code.paired"
+            },
+            {
+                "type": "device.created"
+            },
+            {
+                "type": "dispute.created"
+            },
+            {
+                "type": "dispute.state.updated"
+            },
+            {
+                "type": "gift_card.created"
+            },
+            {
+                "type": "gift_card.updated"
+            },
+            {
+                "type": "gift_card.customer_linked"
+            },
+            {
+                "type": "gift_card.customer_unlinked"
+            },
+            {
+                "type": "gift_card.activity.created"
+            },
+            {
+                "type": "gift_card.activity.updated"
+            },
+            {
+                "type": "inventory.count.updated"
+            },
+            {
+                "type": "invoice.created"
+            },
+            {
+                "type": "invoice.published"
+            },
+            {
+                "type": "invoice.updated"
+            },
+            {
+                "type": "invoice.payment_made"
+            },
+            {
+                "type": "invoice.scheduled_charge_failed"
+            },
+            {
+                "type": "invoice.canceled"
+            },
+            {
+                "type": "invoice.refunded"
+            },
+            {
+                "type": "invoice.deleted"
+            },
+            {
+                "type": "labor.scheduled_shift.created"
+            },
+            {
+                "type": "labor.scheduled_shift.updated"
+            },
+            {
+                "type": "labor.scheduled_shift.published"
+            },
+            {
+                "type": "labor.scheduled_shift.deleted"
+            },
+            {
+                "type": "labor.timecard.created"
+            },
+            {
+                "type": "labor.timecard.updated"
+            },
+            {
+                "type": "labor.timecard.deleted"
+            },
+            {
+                "type": "labor.shift.created"
+            },
+            {
+                "type": "labor.shift.updated"
+            },
+            {
+                "type": "labor.shift.deleted"
+            },
+            {
+                "type": "location.created"
+            },
+            {
+                "type": "location.updated"
+            },
+            {
+                "type": "loyalty.account.created"
+            },
+            {
+                "type": "loyalty.account.updated"
+            },
+            {
+                "type": "loyalty.account.deleted"
+            },
+            {
+                "type": "loyalty.program.created"
+            },
+            {
+                "type": "loyalty.program.updated"
+            },
+            {
+                "type": "loyalty.promotion.created"
+            },
+            {
+                "type": "loyalty.promotion.updated"
+            },
+            {
+                "type": "loyalty.event.created"
+            },
+            {
+                "type": "oauth.authorization.revoked"
+            },
+            {
+                "type": "order.created"
+            },
+            {
+                "type": "order.fulfillment.updated"
+            },
+            {
+                "type": "order.updated"
+            },
+            {
+                "type": "payment.created"
+            },
+            {
+                "type": "payment.updated"
+            },
+            {
+                "type": "payout.failed"
+            },
+            {
+                "type": "payout.paid"
+            },
+            {
+                "type": "payout.sent"
+            },
+            {
+                "type": "refund.created"
+            },
+            {
+                "type": "refund.updated"
+            },
+            {
+                "type": "subscription.created"
+            },
+            {
+                "type": "subscription.updated"
+            },
+            {
+                "type": "team_member.created"
+            },
+            {
+                "type": "team_member.updated"
+            },
+            {
+                "type": "team_member.wage_setting.updated"
+            },
+            {
+                "type": "job.created"
+            },
+            {
+                "type": "job.updated"
+            },
+            {
+                "type": "terminal.checkout.created"
+            },
+            {
+                "type": "terminal.checkout.updated"
+            },
+            {
+                "type": "terminal.refund.created"
+            },
+            {
+                "type": "terminal.refund.updated"
+            },
+            {
+                "type": "terminal.action.created"
+            },
+            {
+                "type": "terminal.action.updated"
+            },
+            {
+                "type": "vendor.created"
+            },
+            {
+                "type": "vendor.updated"
+            },
+            {
+                "type": "booking.custom_attribute_definition.owned.created"
+            },
+            {
+                "type": "booking.custom_attribute_definition.owned.updated"
+            },
+            {
+                "type": "booking.custom_attribute_definition.owned.deleted"
+            },
+            {
+                "type": "booking.custom_attribute.owned.updated"
+            },
+            {
+                "type": "booking.custom_attribute.owned.deleted"
+            },
+            {
+                "type": "booking.custom_attribute_definition.visible.created"
+            },
+            {
+                "type": "booking.custom_attribute_definition.visible.updated"
+            },
+            {
+                "type": "booking.custom_attribute_definition.visible.deleted"
+            },
+            {
+                "type": "booking.custom_attribute.visible.updated"
+            },
+            {
+                "type": "booking.custom_attribute.visible.deleted"
+            },
+            {
+                "type": "customer.custom_attribute_definition.owned.created"
+            },
+            {
+                "type": "customer.custom_attribute_definition.owned.updated"
+            },
+            {
+                "type": "customer.custom_attribute_definition.owned.deleted"
+            },
+            {
+                "type": "customer.custom_attribute.owned.updated"
+            },
+            {
+                "type": "customer.custom_attribute.owned.deleted"
+            },
+            {
+                "type": "customer.custom_attribute_definition.visible.created"
+            },
+            {
+                "type": "customer.custom_attribute_definition.visible.updated"
+            },
+            {
+                "type": "customer.custom_attribute_definition.visible.deleted"
+            },
+            {
+                "type": "customer.custom_attribute.visible.updated"
+            },
+            {
+                "type": "customer.custom_attribute.visible.deleted"
+            },
+            {
+                "type": "location.custom_attribute_definition.owned.created"
+            },
+            {
+                "type": "location.custom_attribute_definition.owned.updated"
+            },
+            {
+                "type": "location.custom_attribute_definition.owned.deleted"
+            },
+            {
+                "type": "location.custom_attribute.owned.updated"
+            },
+            {
+                "type": "location.custom_attribute.owned.deleted"
+            },
+            {
+                "type": "location.custom_attribute_definition.visible.created"
+            },
+            {
+                "type": "location.custom_attribute_definition.visible.updated"
+            },
+            {
+                "type": "location.custom_attribute_definition.visible.deleted"
+            },
+            {
+                "type": "location.custom_attribute.visible.updated"
+            },
+            {
+                "type": "location.custom_attribute.visible.deleted"
+            },
+            {
+                "type": "merchant.custom_attribute_definition.owned.created"
+            },
+            {
+                "type": "merchant.custom_attribute_definition.owned.updated"
+            },
+            {
+                "type": "merchant.custom_attribute_definition.owned.deleted"
+            },
+            {
+                "type": "merchant.custom_attribute.owned.updated"
+            },
+            {
+                "type": "merchant.custom_attribute.owned.deleted"
+            },
+            {
+                "type": "merchant.custom_attribute_definition.visible.created"
+            },
+            {
+                "type": "merchant.custom_attribute_definition.visible.updated"
+            },
+            {
+                "type": "merchant.custom_attribute_definition.visible.deleted"
+            },
+            {
+                "type": "merchant.custom_attribute.visible.updated"
+            },
+            {
+                "type": "merchant.custom_attribute.visible.deleted"
+            },
+            {
+                "type": "order.custom_attribute_definition.owned.created"
+            },
+            {
+                "type": "order.custom_attribute_definition.owned.updated"
+            },
+            {
+                "type": "order.custom_attribute_definition.owned.deleted"
+            },
+            {
+                "type": "order.custom_attribute.owned.updated"
+            },
+            {
+                "type": "order.custom_attribute.owned.deleted"
+            },
+            {
+                "type": "order.custom_attribute_definition.visible.created"
+            },
+            {
+                "type": "order.custom_attribute_definition.visible.updated"
+            },
+            {
+                "type": "order.custom_attribute_definition.visible.deleted"
+            },
+            {
+                "type": "order.custom_attribute.visible.updated"
+            },
+            {
+                "type": "order.custom_attribute.visible.deleted"
+            }
+        ],
+        "subscribe": {
+            "credential": "access_token",
+            "request": "POST /v2/webhooks/subscriptions",
+            "inputs": [
+                {
+                    "id": "name",
+                    "label": "Subscription name",
+                    "help": "Use a label that identifies the receiver in the Square Developer Console."
+                }
+            ],
+            "body": {
+                "subscription": {
+                    "name": "{name}",
+                    "event_types": "{types}",
+                    "notification_url": "{events_url}",
+                    "api_version": "2026-11-18",
+                    "enabled": true
+                }
+            },
+            "secret": {
+                "from_response": "{subscription.signature_key}"
+            },
+            "expect": {
+                "subscription.enabled": true
+            },
+            "id": "{subscription.id}",
+            "unsubscribe": "DELETE /v2/webhooks/subscriptions/{subscription_id}"
+        }
+    },
     "telegram": {
         "base": "https://api.telegram.org",
         "types": [

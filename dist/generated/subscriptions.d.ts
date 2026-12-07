@@ -343,6 +343,298 @@ export declare const subscriptions: {
             readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
         };
     };
+    readonly square: {
+        readonly base: "https://connect.squareup.com";
+        readonly types: readonly [{
+            readonly type: "bank_account.created";
+        }, {
+            readonly type: "bank_account.disabled";
+        }, {
+            readonly type: "bank_account.verified";
+        }, {
+            readonly type: "booking.created";
+        }, {
+            readonly type: "booking.updated";
+        }, {
+            readonly type: "card.automatically_updated";
+        }, {
+            readonly type: "card.created";
+        }, {
+            readonly type: "card.disabled";
+        }, {
+            readonly type: "card.forgotten";
+        }, {
+            readonly type: "card.updated";
+        }, {
+            readonly type: "catalog.version.updated";
+        }, {
+            readonly type: "online_checkout.location_settings.updated";
+        }, {
+            readonly type: "online_checkout.merchant_settings.updated";
+        }, {
+            readonly type: "customer.created";
+        }, {
+            readonly type: "customer.deleted";
+        }, {
+            readonly type: "customer.updated";
+        }, {
+            readonly type: "device.code.paired";
+        }, {
+            readonly type: "device.created";
+        }, {
+            readonly type: "dispute.created";
+        }, {
+            readonly type: "dispute.state.updated";
+        }, {
+            readonly type: "gift_card.created";
+        }, {
+            readonly type: "gift_card.updated";
+        }, {
+            readonly type: "gift_card.customer_linked";
+        }, {
+            readonly type: "gift_card.customer_unlinked";
+        }, {
+            readonly type: "gift_card.activity.created";
+        }, {
+            readonly type: "gift_card.activity.updated";
+        }, {
+            readonly type: "inventory.count.updated";
+        }, {
+            readonly type: "invoice.created";
+        }, {
+            readonly type: "invoice.published";
+        }, {
+            readonly type: "invoice.updated";
+        }, {
+            readonly type: "invoice.payment_made";
+        }, {
+            readonly type: "invoice.scheduled_charge_failed";
+        }, {
+            readonly type: "invoice.canceled";
+        }, {
+            readonly type: "invoice.refunded";
+        }, {
+            readonly type: "invoice.deleted";
+        }, {
+            readonly type: "labor.scheduled_shift.created";
+        }, {
+            readonly type: "labor.scheduled_shift.updated";
+        }, {
+            readonly type: "labor.scheduled_shift.published";
+        }, {
+            readonly type: "labor.scheduled_shift.deleted";
+        }, {
+            readonly type: "labor.timecard.created";
+        }, {
+            readonly type: "labor.timecard.updated";
+        }, {
+            readonly type: "labor.timecard.deleted";
+        }, {
+            readonly type: "labor.shift.created";
+        }, {
+            readonly type: "labor.shift.updated";
+        }, {
+            readonly type: "labor.shift.deleted";
+        }, {
+            readonly type: "location.created";
+        }, {
+            readonly type: "location.updated";
+        }, {
+            readonly type: "loyalty.account.created";
+        }, {
+            readonly type: "loyalty.account.updated";
+        }, {
+            readonly type: "loyalty.account.deleted";
+        }, {
+            readonly type: "loyalty.program.created";
+        }, {
+            readonly type: "loyalty.program.updated";
+        }, {
+            readonly type: "loyalty.promotion.created";
+        }, {
+            readonly type: "loyalty.promotion.updated";
+        }, {
+            readonly type: "loyalty.event.created";
+        }, {
+            readonly type: "oauth.authorization.revoked";
+        }, {
+            readonly type: "order.created";
+        }, {
+            readonly type: "order.fulfillment.updated";
+        }, {
+            readonly type: "order.updated";
+        }, {
+            readonly type: "payment.created";
+        }, {
+            readonly type: "payment.updated";
+        }, {
+            readonly type: "payout.failed";
+        }, {
+            readonly type: "payout.paid";
+        }, {
+            readonly type: "payout.sent";
+        }, {
+            readonly type: "refund.created";
+        }, {
+            readonly type: "refund.updated";
+        }, {
+            readonly type: "subscription.created";
+        }, {
+            readonly type: "subscription.updated";
+        }, {
+            readonly type: "team_member.created";
+        }, {
+            readonly type: "team_member.updated";
+        }, {
+            readonly type: "team_member.wage_setting.updated";
+        }, {
+            readonly type: "job.created";
+        }, {
+            readonly type: "job.updated";
+        }, {
+            readonly type: "terminal.checkout.created";
+        }, {
+            readonly type: "terminal.checkout.updated";
+        }, {
+            readonly type: "terminal.refund.created";
+        }, {
+            readonly type: "terminal.refund.updated";
+        }, {
+            readonly type: "terminal.action.created";
+        }, {
+            readonly type: "terminal.action.updated";
+        }, {
+            readonly type: "vendor.created";
+        }, {
+            readonly type: "vendor.updated";
+        }, {
+            readonly type: "booking.custom_attribute_definition.owned.created";
+        }, {
+            readonly type: "booking.custom_attribute_definition.owned.updated";
+        }, {
+            readonly type: "booking.custom_attribute_definition.owned.deleted";
+        }, {
+            readonly type: "booking.custom_attribute.owned.updated";
+        }, {
+            readonly type: "booking.custom_attribute.owned.deleted";
+        }, {
+            readonly type: "booking.custom_attribute_definition.visible.created";
+        }, {
+            readonly type: "booking.custom_attribute_definition.visible.updated";
+        }, {
+            readonly type: "booking.custom_attribute_definition.visible.deleted";
+        }, {
+            readonly type: "booking.custom_attribute.visible.updated";
+        }, {
+            readonly type: "booking.custom_attribute.visible.deleted";
+        }, {
+            readonly type: "customer.custom_attribute_definition.owned.created";
+        }, {
+            readonly type: "customer.custom_attribute_definition.owned.updated";
+        }, {
+            readonly type: "customer.custom_attribute_definition.owned.deleted";
+        }, {
+            readonly type: "customer.custom_attribute.owned.updated";
+        }, {
+            readonly type: "customer.custom_attribute.owned.deleted";
+        }, {
+            readonly type: "customer.custom_attribute_definition.visible.created";
+        }, {
+            readonly type: "customer.custom_attribute_definition.visible.updated";
+        }, {
+            readonly type: "customer.custom_attribute_definition.visible.deleted";
+        }, {
+            readonly type: "customer.custom_attribute.visible.updated";
+        }, {
+            readonly type: "customer.custom_attribute.visible.deleted";
+        }, {
+            readonly type: "location.custom_attribute_definition.owned.created";
+        }, {
+            readonly type: "location.custom_attribute_definition.owned.updated";
+        }, {
+            readonly type: "location.custom_attribute_definition.owned.deleted";
+        }, {
+            readonly type: "location.custom_attribute.owned.updated";
+        }, {
+            readonly type: "location.custom_attribute.owned.deleted";
+        }, {
+            readonly type: "location.custom_attribute_definition.visible.created";
+        }, {
+            readonly type: "location.custom_attribute_definition.visible.updated";
+        }, {
+            readonly type: "location.custom_attribute_definition.visible.deleted";
+        }, {
+            readonly type: "location.custom_attribute.visible.updated";
+        }, {
+            readonly type: "location.custom_attribute.visible.deleted";
+        }, {
+            readonly type: "merchant.custom_attribute_definition.owned.created";
+        }, {
+            readonly type: "merchant.custom_attribute_definition.owned.updated";
+        }, {
+            readonly type: "merchant.custom_attribute_definition.owned.deleted";
+        }, {
+            readonly type: "merchant.custom_attribute.owned.updated";
+        }, {
+            readonly type: "merchant.custom_attribute.owned.deleted";
+        }, {
+            readonly type: "merchant.custom_attribute_definition.visible.created";
+        }, {
+            readonly type: "merchant.custom_attribute_definition.visible.updated";
+        }, {
+            readonly type: "merchant.custom_attribute_definition.visible.deleted";
+        }, {
+            readonly type: "merchant.custom_attribute.visible.updated";
+        }, {
+            readonly type: "merchant.custom_attribute.visible.deleted";
+        }, {
+            readonly type: "order.custom_attribute_definition.owned.created";
+        }, {
+            readonly type: "order.custom_attribute_definition.owned.updated";
+        }, {
+            readonly type: "order.custom_attribute_definition.owned.deleted";
+        }, {
+            readonly type: "order.custom_attribute.owned.updated";
+        }, {
+            readonly type: "order.custom_attribute.owned.deleted";
+        }, {
+            readonly type: "order.custom_attribute_definition.visible.created";
+        }, {
+            readonly type: "order.custom_attribute_definition.visible.updated";
+        }, {
+            readonly type: "order.custom_attribute_definition.visible.deleted";
+        }, {
+            readonly type: "order.custom_attribute.visible.updated";
+        }, {
+            readonly type: "order.custom_attribute.visible.deleted";
+        }];
+        readonly subscribe: {
+            readonly credential: "access_token";
+            readonly request: "POST /v2/webhooks/subscriptions";
+            readonly inputs: readonly [{
+                readonly id: "name";
+                readonly label: "Subscription name";
+                readonly help: "Use a label that identifies the receiver in the Square Developer Console.";
+            }];
+            readonly body: {
+                readonly subscription: {
+                    readonly name: "{name}";
+                    readonly event_types: "{types}";
+                    readonly notification_url: "{events_url}";
+                    readonly api_version: "2026-11-18";
+                    readonly enabled: true;
+                };
+            };
+            readonly secret: {
+                readonly from_response: "{subscription.signature_key}";
+            };
+            readonly expect: {
+                readonly "subscription.enabled": true;
+            };
+            readonly id: "{subscription.id}";
+            readonly unsubscribe: "DELETE /v2/webhooks/subscriptions/{subscription_id}";
+        };
+    };
     readonly telegram: {
         readonly base: "https://api.telegram.org";
         readonly types: readonly [{
