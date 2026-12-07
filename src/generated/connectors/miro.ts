@@ -22,3 +22,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Miro","mcp":{"url":"https://mcp.miro.com/","auth":["oauth"]}} as const

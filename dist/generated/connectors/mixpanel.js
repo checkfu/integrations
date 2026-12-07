@@ -46,3 +46,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "Mixpanel", "mcp": { "url": "https://{region.mcp}/mcp", "auth": ["oauth"] } };

@@ -19,3 +19,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Calendly", "mcp": { "url": "https://mcp.calendly.com", "auth": ["oauth"] } };

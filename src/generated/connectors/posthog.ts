@@ -41,3 +41,5 @@ export default {
     }
   ]
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"PostHog","mcp":{"url":"https://mcp.posthog.com/mcp","auth":["bearer"]}} as const

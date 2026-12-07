@@ -32,3 +32,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Brevo","mcp":{"url":"https://mcp.brevo.com/v1/brevo/mcp","auth":["bearer"]}} as const

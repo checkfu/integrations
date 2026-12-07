@@ -18,3 +18,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Typeform";
+    readonly mcp: {
+        readonly url: "https://api.typeform.com/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

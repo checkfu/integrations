@@ -42,3 +42,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Cloudflare","mcp":{"url":"https://mcp.cloudflare.com/mcp","auth":["bearer","oauth"]}} as const

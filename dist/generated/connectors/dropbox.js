@@ -27,3 +27,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Dropbox", "mcp": { "url": "https://mcp.dropbox.com/mcp", "auth": ["oauth"] } };

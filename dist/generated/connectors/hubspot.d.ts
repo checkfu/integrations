@@ -20,3 +20,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "HubSpot";
+    readonly mcp: {
+        readonly url: "https://mcp.hubspot.com";
+        readonly auth: readonly ["oauth"];
+    };
+};

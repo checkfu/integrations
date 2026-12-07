@@ -25,3 +25,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Smartsheet";
+    readonly mcp: {
+        readonly url: "https://mcp.smartsheet.com";
+        readonly auth: readonly ["bearer"];
+    };
+};

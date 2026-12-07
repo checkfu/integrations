@@ -28,3 +28,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Smartsheet", "mcp": { "url": "https://mcp.smartsheet.com", "auth": ["bearer"] } };

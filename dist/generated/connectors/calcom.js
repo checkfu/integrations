@@ -19,3 +19,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Cal.com", "mcp": { "url": "https://mcp.cal.com/mcp", "auth": ["oauth"] } };

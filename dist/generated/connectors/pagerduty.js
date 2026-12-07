@@ -40,3 +40,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "PagerDuty", "mcp": { "url": "https://mcp.{host}/mcp", "auth": ["oauth"] } };

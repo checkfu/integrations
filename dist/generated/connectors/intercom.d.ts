@@ -63,3 +63,10 @@ declare const _default: {
     }];
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Intercom";
+    readonly mcp: {
+        readonly url: "https://{region.mcp}/mcp";
+        readonly auth: readonly ["bearer", "oauth"];
+    };
+};

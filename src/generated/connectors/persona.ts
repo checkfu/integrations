@@ -10,3 +10,5 @@ export default {
   },
   "credentials": {}
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Persona","mcp":{"url":"https://docs.withpersona.com/_mcp/server","auth":[]}} as const

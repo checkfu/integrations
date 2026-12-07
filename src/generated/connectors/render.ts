@@ -32,3 +32,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Render","mcp":{"url":"https://mcp.render.com/mcp","auth":["bearer"]}} as const

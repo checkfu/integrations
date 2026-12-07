@@ -32,3 +32,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Coda","mcp":{"url":"https://docs.superhuman.com/apis/mcp","auth":["bearer"]}} as const

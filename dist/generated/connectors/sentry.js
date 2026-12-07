@@ -18,3 +18,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Sentry", "mcp": { "url": "https://mcp.sentry.dev/mcp", "auth": ["oauth"] } };

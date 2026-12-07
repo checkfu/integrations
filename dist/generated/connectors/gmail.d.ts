@@ -21,3 +21,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Gmail";
+    readonly mcp: {
+        readonly url: "https://gmailmcp.googleapis.com/mcp/v1";
+        readonly auth: readonly ["oauth"];
+    };
+};

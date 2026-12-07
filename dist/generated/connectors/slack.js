@@ -64,3 +64,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Slack", "mcp": { "url": "https://mcp.slack.com/mcp", "auth": [] } };

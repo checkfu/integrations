@@ -34,3 +34,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "monday.com";
+    readonly mcp: {
+        readonly url: "https://mcp.monday.com/mcp";
+        readonly auth: readonly ["bearer", "oauth"];
+    };
+};

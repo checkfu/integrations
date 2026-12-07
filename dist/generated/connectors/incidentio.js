@@ -38,3 +38,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "incident.io", "mcp": { "url": "https://mcp.incident.io/mcp", "auth": ["bearer", "oauth"] } };

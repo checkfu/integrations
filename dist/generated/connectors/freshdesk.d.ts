@@ -32,3 +32,10 @@ declare const _default: {
     }];
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Freshdesk";
+    readonly mcp: {
+        readonly url: "https://{subdomain}.freshdesk.com/mcp";
+        readonly auth: readonly [];
+    };
+};

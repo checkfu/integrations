@@ -47,3 +47,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "Sanity", "mcp": { "url": "https://mcp.sanity.io", "auth": ["bearer", "oauth"] } };

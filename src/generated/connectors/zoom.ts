@@ -117,3 +117,5 @@ export default {
     }
   ]
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Zoom","mcp":{"url":"https://{region.mcp}/mcp/zoom/streamable","auth":[]}} as const

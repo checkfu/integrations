@@ -93,3 +93,10 @@ declare const _default: {
     }];
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Zoom";
+    readonly mcp: {
+        readonly url: "https://{region.mcp}/mcp/zoom/streamable";
+        readonly auth: readonly [];
+    };
+};

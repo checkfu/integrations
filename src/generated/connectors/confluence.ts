@@ -58,3 +58,5 @@ export default {
     }
   ]
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Confluence","mcp":{"url":"https://mcp.atlassian.com/v2/mcp","auth":["oauth"]}} as const

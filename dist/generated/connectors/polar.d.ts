@@ -35,3 +35,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Polar";
+    readonly mcp: {
+        readonly url: "https://mcp.polar.sh/mcp/polar-mcp";
+        readonly auth: readonly ["bearer", "oauth"];
+    };
+};

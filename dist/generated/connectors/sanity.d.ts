@@ -41,3 +41,10 @@ declare const _default: {
     }];
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Sanity";
+    readonly mcp: {
+        readonly url: "https://mcp.sanity.io";
+        readonly auth: readonly ["bearer", "oauth"];
+    };
+};

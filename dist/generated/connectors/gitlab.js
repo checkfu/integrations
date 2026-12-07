@@ -52,3 +52,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "GitLab", "mcp": { "url": "https://{host}/api/v4/mcp", "auth": ["bearer", "oauth"] } };

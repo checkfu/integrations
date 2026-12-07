@@ -29,3 +29,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Coda", "mcp": { "url": "https://docs.superhuman.com/apis/mcp", "auth": ["bearer"] } };

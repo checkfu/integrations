@@ -76,3 +76,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "Intercom", "mcp": { "url": "https://{region.mcp}/mcp", "auth": ["bearer", "oauth"] } };

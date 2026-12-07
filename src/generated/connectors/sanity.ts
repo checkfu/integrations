@@ -50,3 +50,5 @@ export default {
     }
   ]
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Sanity","mcp":{"url":"https://mcp.sanity.io","auth":["bearer","oauth"]}} as const

@@ -22,3 +22,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Square","mcp":{"url":"https://mcp.squareup.com/mcp","auth":["oauth"]}} as const

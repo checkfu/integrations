@@ -18,3 +18,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Netlify", "mcp": { "url": "https://mcp.netlify.com/mcp", "auth": ["oauth"] } };

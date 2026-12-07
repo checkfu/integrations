@@ -46,3 +46,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "Figma", "mcp": { "url": "https://{version.mcp}/mcp", "auth": ["oauth"] } };

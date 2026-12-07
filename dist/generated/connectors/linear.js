@@ -39,3 +39,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Linear", "mcp": { "url": "https://mcp.linear.app/mcp", "auth": ["bearer", "oauth"] } };

@@ -52,3 +52,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "GitHub", "mcp": { "url": "https://api.githubcopilot.com/mcp/", "auth": ["bearer"] } };

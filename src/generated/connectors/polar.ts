@@ -42,3 +42,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Polar","mcp":{"url":"https://mcp.polar.sh/mcp/polar-mcp","auth":["bearer","oauth"]}} as const

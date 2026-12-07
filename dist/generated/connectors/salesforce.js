@@ -43,3 +43,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "Salesforce", "mcp": { "url": "https://api.salesforce.com/platform/mcp/v1/d/{my_domain}/platform/sobject-all", "auth": [] } };

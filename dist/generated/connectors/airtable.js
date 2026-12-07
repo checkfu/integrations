@@ -19,3 +19,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Airtable", "mcp": { "url": "https://mcp.airtable.com/mcp", "auth": ["oauth"] } };

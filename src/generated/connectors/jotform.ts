@@ -21,3 +21,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Jotform","mcp":{"url":"https://mcp.jotform.com","auth":["oauth"]}} as const

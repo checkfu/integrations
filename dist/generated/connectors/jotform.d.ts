@@ -17,3 +17,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Jotform";
+    readonly mcp: {
+        readonly url: "https://mcp.jotform.com";
+        readonly auth: readonly ["oauth"];
+    };
+};

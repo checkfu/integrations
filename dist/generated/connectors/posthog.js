@@ -38,3 +38,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "PostHog", "mcp": { "url": "https://mcp.posthog.com/mcp", "auth": ["bearer"] } };

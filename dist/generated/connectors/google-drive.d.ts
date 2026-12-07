@@ -21,3 +21,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Google Drive";
+    readonly mcp: {
+        readonly url: "https://drivemcp.googleapis.com/mcp/v1";
+        readonly auth: readonly ["oauth"];
+    };
+};

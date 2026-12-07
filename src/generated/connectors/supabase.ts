@@ -43,3 +43,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Supabase","mcp":{"url":"https://mcp.supabase.com/mcp","auth":["bearer","oauth"]}} as const

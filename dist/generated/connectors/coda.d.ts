@@ -26,3 +26,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Coda";
+    readonly mcp: {
+        readonly url: "https://docs.superhuman.com/apis/mcp";
+        readonly auth: readonly ["bearer"];
+    };
+};

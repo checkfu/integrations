@@ -32,3 +32,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Front", "mcp": { "url": "https://mcp.frontapp.com/mcp", "auth": [] } };

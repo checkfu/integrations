@@ -75,3 +75,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "Jira", "mcp": { "url": "https://mcp.atlassian.com/v2/mcp", "auth": ["bearer", "oauth"] } };

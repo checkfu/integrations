@@ -33,3 +33,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "LaunchDarkly", "mcp": { "url": "https://mcp.launchdarkly.com/mcp", "auth": ["oauth"] } };

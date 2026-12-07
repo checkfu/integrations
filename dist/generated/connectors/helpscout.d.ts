@@ -18,3 +18,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Help Scout";
+    readonly mcp: {
+        readonly url: "https://mcp.helpscout.net/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

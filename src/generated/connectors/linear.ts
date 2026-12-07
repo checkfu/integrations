@@ -42,3 +42,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Linear","mcp":{"url":"https://mcp.linear.app/mcp","auth":["bearer","oauth"]}} as const

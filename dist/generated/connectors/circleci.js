@@ -29,3 +29,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "CircleCI", "mcp": { "url": "https://mcp.circleci.com/v1/mcp", "auth": ["bearer"] } };

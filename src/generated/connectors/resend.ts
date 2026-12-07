@@ -42,3 +42,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Resend","mcp":{"url":"https://mcp.resend.com/mcp","auth":["oauth"]}} as const

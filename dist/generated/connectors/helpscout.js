@@ -19,3 +19,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Help Scout", "mcp": { "url": "https://mcp.helpscout.net/mcp", "auth": ["oauth"] } };

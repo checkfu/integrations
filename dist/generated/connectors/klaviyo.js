@@ -19,3 +19,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Klaviyo", "mcp": { "url": "https://mcp.klaviyo.com/mcp", "auth": ["oauth"] } };

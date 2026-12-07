@@ -40,3 +40,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Supabase", "mcp": { "url": "https://mcp.supabase.com/mcp", "auth": ["bearer", "oauth"] } };

@@ -22,3 +22,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Klaviyo","mcp":{"url":"https://mcp.klaviyo.com/mcp","auth":["oauth"]}} as const

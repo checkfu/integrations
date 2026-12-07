@@ -27,3 +27,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "HubSpot", "mcp": { "url": "https://mcp.hubspot.com", "auth": ["oauth"] } };

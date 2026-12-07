@@ -22,3 +22,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Airtable","mcp":{"url":"https://mcp.airtable.com/mcp","auth":["oauth"]}} as const

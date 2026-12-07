@@ -17,3 +17,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Sentry";
+    readonly mcp: {
+        readonly url: "https://mcp.sentry.dev/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

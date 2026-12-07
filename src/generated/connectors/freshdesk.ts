@@ -40,3 +40,5 @@ export default {
     }
   ]
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Freshdesk","mcp":{"url":"https://{subdomain}.freshdesk.com/mcp","auth":[]}} as const

@@ -30,3 +30,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"HubSpot","mcp":{"url":"https://mcp.hubspot.com","auth":["oauth"]}} as const

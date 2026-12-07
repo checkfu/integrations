@@ -18,3 +18,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Checkr", "mcp": { "url": "https://mcp.checkr.com/customer/", "auth": ["oauth"] } };

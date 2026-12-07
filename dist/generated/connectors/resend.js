@@ -39,3 +39,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Resend", "mcp": { "url": "https://mcp.resend.com/mcp", "auth": ["oauth"] } };

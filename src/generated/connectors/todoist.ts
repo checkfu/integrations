@@ -21,3 +21,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Todoist","mcp":{"url":"https://ai.todoist.net/mcp","auth":["oauth"]}} as const

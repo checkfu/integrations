@@ -18,3 +18,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Airtable";
+    readonly mcp: {
+        readonly url: "https://mcp.airtable.com/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

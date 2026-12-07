@@ -35,3 +35,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Linear";
+    readonly mcp: {
+        readonly url: "https://mcp.linear.app/mcp";
+        readonly auth: readonly ["bearer", "oauth"];
+    };
+};

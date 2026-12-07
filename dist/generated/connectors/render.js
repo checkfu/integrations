@@ -29,3 +29,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Render", "mcp": { "url": "https://mcp.render.com/mcp", "auth": ["bearer"] } };

@@ -43,3 +43,5 @@ export default {
     }
   ]
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"PagerDuty","mcp":{"url":"https://mcp.{host}/mcp","auth":["oauth"]}} as const

@@ -43,3 +43,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "GitHub";
+    readonly mcp: {
+        readonly url: "https://api.githubcopilot.com/mcp/";
+        readonly auth: readonly ["bearer"];
+    };
+};

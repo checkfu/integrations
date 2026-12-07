@@ -42,3 +42,10 @@ declare const _default: {
     }];
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Mattermost";
+    readonly mcp: {
+        readonly url: "https://{host}/plugins/mattermost-ai/mcp-server/mcp";
+        readonly auth: readonly ["bearer", "oauth"];
+    };
+};

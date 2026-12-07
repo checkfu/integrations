@@ -26,3 +26,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Brevo";
+    readonly mcp: {
+        readonly url: "https://mcp.brevo.com/v1/brevo/mcp";
+        readonly auth: readonly ["bearer"];
+    };
+};

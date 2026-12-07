@@ -17,3 +17,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Contentful";
+    readonly mcp: {
+        readonly url: "https://mcp.contentful.com/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

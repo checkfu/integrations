@@ -30,3 +30,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Dropbox","mcp":{"url":"https://mcp.dropbox.com/mcp","auth":["oauth"]}} as const

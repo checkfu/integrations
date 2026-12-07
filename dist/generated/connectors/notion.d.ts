@@ -17,3 +17,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Notion";
+    readonly mcp: {
+        readonly url: "https://mcp.notion.com/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

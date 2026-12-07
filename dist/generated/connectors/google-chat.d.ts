@@ -21,3 +21,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Google Chat";
+    readonly mcp: {
+        readonly url: "https://chatmcp.googleapis.com/mcp/v1";
+        readonly auth: readonly ["oauth"];
+    };
+};

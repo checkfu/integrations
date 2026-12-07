@@ -88,15 +88,23 @@ async function renderConnectors(services) {
     if (mcp === undefined) return []
     const credentials = Object.fromEntries((mcp.accepts ?? []).map(({ credential }) =>
       [credential, reference.credentials[credential]]))
-    return [[id, { name, mcp, credentials, settings: reference.settings }]]
+    const auth = [
+      ...(mcp.accepts?.some(({ credential, send }) =>
+        credentials[credential].type === "secret" && send?.header?.toLowerCase() === "authorization" &&
+        send.value === "Bearer {token}") ? ["bearer"] : []),
+      ...(mcp.accepts?.some(({ credential }) => credentials[credential].type === "oauth_discovered") ? ["oauth"] : []),
+    ]
+    return [[id, { name, mcp, credentials, settings: reference.settings }, { name, mcp: { url: mcp.url, auth } }]]
   })
   await prepareModules("connectors", entries)
-  await Promise.all(entries.map(([id, connector]) =>
+  await Promise.all(entries.map(([id, connector, preset]) =>
     emit(`connectors/${id}`, [
       `// Generated from catalog/services/${id}.yaml by bun run generate.`,
       'import type { ConnectorDefinition } from "../../connectors.js"',
       "",
       `export default ${JSON.stringify(connector, null, 2)} as const satisfies ConnectorDefinition`,
+      "",
+      `export const preset = ${JSON.stringify(preset)} as const`,
       "",
     ].join("\n"))))
   const alias = id => "connector_" + id.replaceAll("-", "_")

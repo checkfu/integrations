@@ -51,3 +51,5 @@ export default {
     }
   ]
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Mattermost","mcp":{"url":"https://{host}/plugins/mattermost-ai/mcp-server/mcp","auth":["bearer","oauth"]}} as const

@@ -31,3 +31,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "Gong", "mcp": { "url": "https://mcp.gong.io/mcp", "auth": ["oauth"] } };

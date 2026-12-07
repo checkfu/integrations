@@ -22,3 +22,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Calendly","mcp":{"url":"https://mcp.calendly.com","auth":["oauth"]}} as const

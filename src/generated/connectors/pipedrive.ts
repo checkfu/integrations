@@ -30,3 +30,5 @@ export default {
     }
   ]
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Pipedrive","mcp":{"url":"https://mcp.pipedrive.ai/mcp","auth":["oauth"]}} as const

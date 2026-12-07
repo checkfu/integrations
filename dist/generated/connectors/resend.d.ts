@@ -35,3 +35,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Resend";
+    readonly mcp: {
+        readonly url: "https://mcp.resend.com/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

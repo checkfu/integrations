@@ -28,3 +28,10 @@ declare const _default: {
     }];
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Salesforce";
+    readonly mcp: {
+        readonly url: "https://api.salesforce.com/platform/mcp/v1/d/{my_domain}/platform/sobject-all";
+        readonly auth: readonly [];
+    };
+};

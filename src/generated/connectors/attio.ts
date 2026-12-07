@@ -21,3 +21,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Attio","mcp":{"url":"https://mcp.attio.com/mcp","auth":["oauth"]}} as const

@@ -18,3 +18,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Todoist", "mcp": { "url": "https://ai.todoist.net/mcp", "auth": ["oauth"] } };

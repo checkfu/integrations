@@ -44,3 +44,10 @@ declare const _default: {
     }];
 };
 export default _default;
+export declare const preset: {
+    readonly name: "GitLab";
+    readonly mcp: {
+        readonly url: "https://{host}/api/v4/mcp";
+        readonly auth: readonly ["bearer", "oauth"];
+    };
+};

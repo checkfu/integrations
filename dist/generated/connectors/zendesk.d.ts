@@ -26,3 +26,10 @@ declare const _default: {
     }];
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Zendesk";
+    readonly mcp: {
+        readonly url: "https://{subdomain}.zendesk.com/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

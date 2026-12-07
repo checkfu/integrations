@@ -33,3 +33,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Webflow","mcp":{"url":"https://mcp.webflow.com/mcp","auth":[]}} as const

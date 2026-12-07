@@ -28,3 +28,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "DigitalOcean", "mcp": { "url": "https://mcp.digitalocean.com/mcp", "auth": ["bearer"] } };

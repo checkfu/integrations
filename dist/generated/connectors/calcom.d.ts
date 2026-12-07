@@ -18,3 +18,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Cal.com";
+    readonly mcp: {
+        readonly url: "https://mcp.cal.com/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

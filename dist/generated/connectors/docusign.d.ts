@@ -43,3 +43,10 @@ declare const _default: {
     }];
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Docusign eSignature";
+    readonly mcp: {
+        readonly url: "https://{environment.mcp}/mcp";
+        readonly auth: readonly [];
+    };
+};

@@ -28,3 +28,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Asana", "mcp": { "url": "https://mcp.asana.com/v2/mcp", "auth": ["oauth"] } };

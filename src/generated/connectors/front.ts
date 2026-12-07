@@ -35,3 +35,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Front","mcp":{"url":"https://mcp.frontapp.com/mcp","auth":[]}} as const

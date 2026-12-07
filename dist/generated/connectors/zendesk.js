@@ -39,3 +39,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "Zendesk", "mcp": { "url": "https://{subdomain}.zendesk.com/mcp", "auth": ["oauth"] } };

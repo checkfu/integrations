@@ -22,3 +22,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Typeform","mcp":{"url":"https://api.typeform.com/mcp","auth":["oauth"]}} as const

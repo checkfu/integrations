@@ -22,3 +22,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Webflow";
+    readonly mcp: {
+        readonly url: "https://mcp.webflow.com/mcp";
+        readonly auth: readonly [];
+    };
+};

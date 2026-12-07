@@ -18,3 +18,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Vercel", "mcp": { "url": "https://mcp.vercel.com", "auth": ["oauth"] } };

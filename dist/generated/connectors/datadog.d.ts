@@ -42,3 +42,10 @@ declare const _default: {
     }];
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Datadog";
+    readonly mcp: {
+        readonly url: "https://mcp.{site}/v1/mcp";
+        readonly auth: readonly ["bearer", "oauth"];
+    };
+};

@@ -39,3 +39,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Stripe", "mcp": { "url": "https://mcp.stripe.com", "auth": ["oauth"] } };

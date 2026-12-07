@@ -57,3 +57,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "Docusign eSignature", "mcp": { "url": "https://{environment.mcp}/mcp", "auth": [] } };

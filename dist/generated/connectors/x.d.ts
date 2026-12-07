@@ -38,3 +38,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "X";
+    readonly mcp: {
+        readonly url: "https://api.x.com/mcp";
+        readonly auth: readonly ["bearer", "oauth"];
+    };
+};

@@ -37,3 +37,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Bitbucket Cloud", "mcp": { "url": "https://mcp.atlassian.com/v2/mcp", "auth": [] } };

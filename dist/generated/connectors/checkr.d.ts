@@ -17,3 +17,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Checkr";
+    readonly mcp: {
+        readonly url: "https://mcp.checkr.com/customer/";
+        readonly auth: readonly ["oauth"];
+    };
+};

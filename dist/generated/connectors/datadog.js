@@ -51,3 +51,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "Datadog", "mcp": { "url": "https://mcp.{site}/v1/mcp", "auth": ["bearer", "oauth"] } };

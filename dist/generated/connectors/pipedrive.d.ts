@@ -24,3 +24,10 @@ declare const _default: {
     }];
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Pipedrive";
+    readonly mcp: {
+        readonly url: "https://mcp.pipedrive.ai/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

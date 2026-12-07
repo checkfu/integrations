@@ -31,3 +31,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"DigitalOcean","mcp":{"url":"https://mcp.digitalocean.com/mcp","auth":["bearer"]}} as const

@@ -35,3 +35,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Cloudflare";
+    readonly mcp: {
+        readonly url: "https://mcp.cloudflare.com/mcp";
+        readonly auth: readonly ["bearer", "oauth"];
+    };
+};

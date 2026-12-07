@@ -32,3 +32,10 @@ declare const _default: {
     }];
 };
 export default _default;
+export declare const preset: {
+    readonly name: "BambooHR";
+    readonly mcp: {
+        readonly url: "https://{subdomain}.bamboohr.com/api/mcp";
+        readonly auth: readonly ["bearer"];
+    };
+};

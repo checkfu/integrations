@@ -42,3 +42,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Stripe","mcp":{"url":"https://mcp.stripe.com","auth":["oauth"]}} as const

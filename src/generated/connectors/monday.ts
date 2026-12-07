@@ -41,3 +41,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"monday.com","mcp":{"url":"https://mcp.monday.com/mcp","auth":["bearer","oauth"]}} as const

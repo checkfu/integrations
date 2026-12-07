@@ -23,3 +23,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Front";
+    readonly mcp: {
+        readonly url: "https://mcp.frontapp.com/mcp";
+        readonly auth: readonly [];
+    };
+};

@@ -30,3 +30,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Google Calendar","mcp":{"url":"https://calendarmcp.googleapis.com/mcp/v1","auth":["oauth"]}} as const

@@ -18,3 +18,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Notion", "mcp": { "url": "https://mcp.notion.com/mcp", "auth": ["oauth"] } };

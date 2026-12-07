@@ -27,3 +27,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "Pipedrive", "mcp": { "url": "https://mcp.pipedrive.ai/mcp", "auth": ["oauth"] } };

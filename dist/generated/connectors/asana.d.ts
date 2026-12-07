@@ -20,3 +20,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Asana";
+    readonly mcp: {
+        readonly url: "https://mcp.asana.com/v2/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

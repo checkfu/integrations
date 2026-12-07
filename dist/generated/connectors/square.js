@@ -19,3 +19,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Square", "mcp": { "url": "https://mcp.squareup.com/mcp", "auth": ["oauth"] } };

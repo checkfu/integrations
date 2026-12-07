@@ -21,3 +21,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Netlify","mcp":{"url":"https://mcp.netlify.com/mcp","auth":["oauth"]}} as const

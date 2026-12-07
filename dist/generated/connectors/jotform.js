@@ -18,3 +18,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Jotform", "mcp": { "url": "https://mcp.jotform.com", "auth": ["oauth"] } };

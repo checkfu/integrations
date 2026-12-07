@@ -25,3 +25,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "DigitalOcean";
+    readonly mcp: {
+        readonly url: "https://mcp.digitalocean.com/mcp";
+        readonly auth: readonly ["bearer"];
+    };
+};

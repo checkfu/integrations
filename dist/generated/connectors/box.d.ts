@@ -22,3 +22,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Box";
+    readonly mcp: {
+        readonly url: "https://mcp.box.com";
+        readonly auth: readonly [];
+    };
+};

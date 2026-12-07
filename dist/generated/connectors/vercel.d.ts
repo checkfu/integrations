@@ -17,3 +17,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Vercel";
+    readonly mcp: {
+        readonly url: "https://mcp.vercel.com";
+        readonly auth: readonly ["oauth"];
+    };
+};

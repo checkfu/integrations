@@ -27,3 +27,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Google Sheets", "mcp": { "url": "https://sheetsmcp.googleapis.com/mcp/v1", "auth": ["oauth"] } };

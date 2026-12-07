@@ -33,3 +33,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Gmail","mcp":{"url":"https://gmailmcp.googleapis.com/mcp/v1","auth":["oauth"]}} as const

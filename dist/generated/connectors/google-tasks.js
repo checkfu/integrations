@@ -28,3 +28,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Google Tasks", "mcp": { "url": "https://tasksmcp.googleapis.com/mcp/v1", "auth": ["oauth"] } };

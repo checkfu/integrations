@@ -22,3 +22,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"WordPress.com","mcp":{"url":"https://public-api.wordpress.com/wpcom/v2/mcp/v1","auth":["oauth"]}} as const

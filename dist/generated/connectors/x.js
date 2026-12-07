@@ -47,3 +47,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "X", "mcp": { "url": "https://api.x.com/mcp", "auth": ["bearer", "oauth"] } };

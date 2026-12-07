@@ -31,3 +31,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Google Tasks","mcp":{"url":"https://tasksmcp.googleapis.com/mcp/v1","auth":["oauth"]}} as const

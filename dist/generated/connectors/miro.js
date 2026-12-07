@@ -19,3 +19,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Miro", "mcp": { "url": "https://mcp.miro.com/", "auth": ["oauth"] } };

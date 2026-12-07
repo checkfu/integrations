@@ -21,3 +21,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Dropbox";
+    readonly mcp: {
+        readonly url: "https://mcp.dropbox.com/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

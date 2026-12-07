@@ -36,3 +36,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Supabase";
+    readonly mcp: {
+        readonly url: "https://mcp.supabase.com/mcp";
+        readonly auth: readonly ["bearer", "oauth"];
+    };
+};

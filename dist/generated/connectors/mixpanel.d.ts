@@ -39,3 +39,10 @@ declare const _default: {
     }];
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Mixpanel";
+    readonly mcp: {
+        readonly url: "https://{region.mcp}/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

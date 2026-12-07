@@ -37,3 +37,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Box","mcp":{"url":"https://mcp.box.com","auth":[]}} as const

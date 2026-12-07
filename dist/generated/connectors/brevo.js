@@ -29,3 +29,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Brevo", "mcp": { "url": "https://mcp.brevo.com/v1/brevo/mcp", "auth": ["bearer"] } };

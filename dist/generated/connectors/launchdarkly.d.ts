@@ -26,3 +26,10 @@ declare const _default: {
     }];
 };
 export default _default;
+export declare const preset: {
+    readonly name: "LaunchDarkly";
+    readonly mcp: {
+        readonly url: "https://mcp.launchdarkly.com/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

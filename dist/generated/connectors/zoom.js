@@ -114,3 +114,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "Zoom", "mcp": { "url": "https://{region.mcp}/mcp/zoom/streamable", "auth": [] } };

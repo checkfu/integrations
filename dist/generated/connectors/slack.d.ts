@@ -26,3 +26,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Slack";
+    readonly mcp: {
+        readonly url: "https://mcp.slack.com/mcp";
+        readonly auth: readonly [];
+    };
+};

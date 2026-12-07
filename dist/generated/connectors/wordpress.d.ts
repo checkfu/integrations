@@ -18,3 +18,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "WordPress.com";
+    readonly mcp: {
+        readonly url: "https://public-api.wordpress.com/wpcom/v2/mcp/v1";
+        readonly auth: readonly ["oauth"];
+    };
+};

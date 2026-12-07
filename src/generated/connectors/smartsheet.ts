@@ -31,3 +31,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Smartsheet","mcp":{"url":"https://mcp.smartsheet.com","auth":["bearer"]}} as const

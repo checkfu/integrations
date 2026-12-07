@@ -21,3 +21,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Vercel","mcp":{"url":"https://mcp.vercel.com","auth":["oauth"]}} as const

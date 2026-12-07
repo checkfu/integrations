@@ -18,3 +18,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Clerk", "mcp": { "url": "https://mcp.clerk.com/mcp", "auth": ["oauth"] } };

@@ -17,3 +17,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Todoist";
+    readonly mcp: {
+        readonly url: "https://ai.todoist.net/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

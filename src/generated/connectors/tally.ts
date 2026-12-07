@@ -42,3 +42,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Tally","mcp":{"url":"https://api.tally.so/mcp","auth":["bearer","oauth"]}} as const

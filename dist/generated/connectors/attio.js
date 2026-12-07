@@ -18,3 +18,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Attio", "mcp": { "url": "https://mcp.attio.com/mcp", "auth": ["oauth"] } };

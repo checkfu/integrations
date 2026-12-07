@@ -26,3 +26,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Render";
+    readonly mcp: {
+        readonly url: "https://mcp.render.com/mcp";
+        readonly auth: readonly ["bearer"];
+    };
+};

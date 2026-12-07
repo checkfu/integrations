@@ -34,3 +34,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "incident.io";
+    readonly mcp: {
+        readonly url: "https://mcp.incident.io/mcp";
+        readonly auth: readonly ["bearer", "oauth"];
+    };
+};

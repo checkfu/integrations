@@ -42,3 +42,5 @@ export default {
     }
   ]
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Zendesk","mcp":{"url":"https://{subdomain}.zendesk.com/mcp","auth":["oauth"]}} as const

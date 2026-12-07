@@ -26,3 +26,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "CircleCI";
+    readonly mcp: {
+        readonly url: "https://mcp.circleci.com/v1/mcp";
+        readonly auth: readonly ["bearer"];
+    };
+};

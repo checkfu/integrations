@@ -35,3 +35,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Stripe";
+    readonly mcp: {
+        readonly url: "https://mcp.stripe.com";
+        readonly auth: readonly ["oauth"];
+    };
+};

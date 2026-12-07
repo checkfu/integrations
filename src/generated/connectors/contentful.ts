@@ -21,3 +21,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Contentful","mcp":{"url":"https://mcp.contentful.com/mcp","auth":["oauth"]}} as const

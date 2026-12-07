@@ -48,3 +48,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "Mattermost", "mcp": { "url": "https://{host}/plugins/mattermost-ai/mcp-server/mcp", "auth": ["bearer", "oauth"] } };

@@ -65,3 +65,10 @@ declare const _default: {
     }];
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Jira";
+    readonly mcp: {
+        readonly url: "https://mcp.atlassian.com/v2/mcp";
+        readonly auth: readonly ["bearer", "oauth"];
+    };
+};

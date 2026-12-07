@@ -67,3 +67,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Slack","mcp":{"url":"https://mcp.slack.com/mcp","auth":[]}} as const

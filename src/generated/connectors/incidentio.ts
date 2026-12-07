@@ -41,3 +41,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"incident.io","mcp":{"url":"https://mcp.incident.io/mcp","auth":["bearer","oauth"]}} as const

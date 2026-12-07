@@ -21,3 +21,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Checkr","mcp":{"url":"https://mcp.checkr.com/customer/","auth":["oauth"]}} as const

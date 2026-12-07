@@ -22,3 +22,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"ClickUp","mcp":{"url":"https://mcp.clickup.com/mcp","auth":["oauth"]}} as const

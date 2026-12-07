@@ -18,3 +18,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Contentful", "mcp": { "url": "https://mcp.contentful.com/mcp", "auth": ["oauth"] } };

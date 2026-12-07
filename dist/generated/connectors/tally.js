@@ -39,3 +39,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Tally", "mcp": { "url": "https://api.tally.so/mcp", "auth": ["bearer", "oauth"] } };

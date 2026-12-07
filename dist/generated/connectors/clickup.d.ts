@@ -18,3 +18,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "ClickUp";
+    readonly mcp: {
+        readonly url: "https://mcp.clickup.com/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

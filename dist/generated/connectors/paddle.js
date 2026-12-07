@@ -30,3 +30,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Paddle", "mcp": { "url": "https://mcp.paddle.com/mcp", "auth": [] } };

@@ -26,3 +26,10 @@ declare const _default: {
     }];
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Gong";
+    readonly mcp: {
+        readonly url: "https://mcp.gong.io/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

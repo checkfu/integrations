@@ -55,3 +55,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"GitHub","mcp":{"url":"https://api.githubcopilot.com/mcp/","auth":["bearer"]}} as const

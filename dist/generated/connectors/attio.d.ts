@@ -17,3 +17,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Attio";
+    readonly mcp: {
+        readonly url: "https://mcp.attio.com/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

@@ -39,3 +39,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Cloudflare", "mcp": { "url": "https://mcp.cloudflare.com/mcp", "auth": ["bearer", "oauth"] } };

@@ -18,3 +18,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Miro";
+    readonly mcp: {
+        readonly url: "https://mcp.miro.com/";
+        readonly auth: readonly ["oauth"];
+    };
+};

@@ -37,3 +37,4 @@ export default {
         }
     ]
 };
+export const preset = { "name": "BambooHR", "mcp": { "url": "https://{subdomain}.bamboohr.com/api/mcp", "auth": ["bearer"] } };

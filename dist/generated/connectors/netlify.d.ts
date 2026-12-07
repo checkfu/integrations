@@ -17,3 +17,10 @@ declare const _default: {
     };
 };
 export default _default;
+export declare const preset: {
+    readonly name: "Netlify";
+    readonly mcp: {
+        readonly url: "https://mcp.netlify.com/mcp";
+        readonly auth: readonly ["oauth"];
+    };
+};

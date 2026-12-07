@@ -21,3 +21,5 @@ export default {
     }
   }
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Notion","mcp":{"url":"https://mcp.notion.com/mcp","auth":["oauth"]}} as const

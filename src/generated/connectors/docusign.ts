@@ -60,3 +60,5 @@ export default {
     }
   ]
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Docusign eSignature","mcp":{"url":"https://{environment.mcp}/mcp","auth":[]}} as const

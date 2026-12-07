@@ -34,3 +34,5 @@ export default {
     }
   ]
 } as const satisfies ConnectorDefinition
+
+export const preset = {"name":"Gong","mcp":{"url":"https://mcp.gong.io/mcp","auth":["oauth"]}} as const

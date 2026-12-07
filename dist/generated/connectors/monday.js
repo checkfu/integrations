@@ -38,3 +38,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "monday.com", "mcp": { "url": "https://mcp.monday.com/mcp", "auth": ["bearer", "oauth"] } };

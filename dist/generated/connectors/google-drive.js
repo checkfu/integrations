@@ -27,3 +27,4 @@ export default {
         }
     }
 };
+export const preset = { "name": "Google Drive", "mcp": { "url": "https://drivemcp.googleapis.com/mcp/v1", "auth": ["oauth"] } };
