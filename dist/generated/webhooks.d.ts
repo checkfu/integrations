@@ -62,6 +62,27 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In the Clerk Dashboard, open the Webhooks page and choose Add Endpoint.", "Enter this as the endpoint URL: {events_url}", "Under the subscribed events, select the event types to send, then choose Create.", "Copy the Signing Secret from the endpoint's settings page into the box below."];
     };
+    readonly "customer-io": {
+        readonly name: "Customer.io";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "X-CIO-Signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "v0:{timestamp}:{body}";
+            readonly timestamp: {
+                readonly value: "{header.X-CIO-Timestamp}";
+                readonly unit: "s";
+                readonly tolerance_seconds: "host";
+            };
+        }];
+        readonly fields: {
+            readonly event: "{body.object_type}.{body.metric}";
+            readonly id: "{body.event_id}";
+        };
+        readonly instructions: readonly ["Open Reporting Webhooks in the Integrations settings.", "Enter the reporting webhook URL: {events_url}", "Select the reporting events your receiver should process and copy the signing key."];
+    };
     readonly github: {
         readonly name: "GitHub";
         readonly protocol: "github-hmac";

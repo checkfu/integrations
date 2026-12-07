@@ -26,7 +26,10 @@ for (const { source, at, name, secret, headers: sampleHeaders, body: sampleBody,
     const nowMs = Date.parse(at)
     const spec = webhooks[source].verify[0]
     assert.ok(spec.header)
-    const result = await verifyWebhook(source, { headers, body }, secret, { nowMs })
+    const tolerance = spec.timestamp?.tolerance_seconds ?? spec.tolerance_seconds
+    const maximum = tolerance === "host" ? 300 : tolerance
+    const timing = { nowMs, ...(tolerance === "host" ? { timestampToleranceSeconds: maximum } : {}) }
+    const result = await verifyWebhook(source, { headers, body }, secret, timing)
     assert.equal(result.ok, true)
     assert.deepEqual({ proof: result.proof, event: result.event, id: result.id, account: result.account }, expected)
 
@@ -37,11 +40,12 @@ for (const { source, at, name, secret, headers: sampleHeaders, body: sampleBody,
       [{ headers, body: Buffer.concat([body, Buffer.from("\n")]) }, secret],
       [{ headers, body }, secret + "tampered"],
     ]) {
-      assert.equal((await verifyWebhook(source, request, key, { nowMs })).ok, false)
+      assert.equal((await verifyWebhook(source, request, key, timing)).ok, false)
     }
-    const tolerance = spec.timestamp?.tolerance_seconds ?? spec.tolerance_seconds
-    if (typeof tolerance === "number") {
-      assert.deepEqual(await verifyWebhook(source, { headers, body }, secret, { nowMs: nowMs + (tolerance + 1) * 1000 }), {
+    if (typeof maximum === "number") {
+      assert.deepEqual(await verifyWebhook(source, { headers, body }, secret, {
+        ...timing, nowMs: nowMs + (maximum + 1) * 1000,
+      }), {
         ok: false, reason: "timestamp",
       })
     }
@@ -131,4 +135,19 @@ test("Razorpay reports its authenticated event and leaves a caller-supplied deli
   assert.deepEqual(await verifyWebhook("razorpay", request, secret), {
     ...result, claimed: { event: null, id: "altered" },
   })
+})
+
+test("Customer.io retains SDK-compatible proof while requiring a configured freshness limit", async () => {
+  const secret = "signing-secret"
+  const nowMs = 1614265384000
+  const fixture = '{"event_id":"abc","object_type":"email","metric":"delivered"}'
+  const request = await signedRequest("customer-io", fixture, secret, { nowMs })
+  assert.equal(request.headers.get("X-CIO-Signature"),
+    "6f55cf23f9b73a2ff07733fe04421f64ce9ec5e409696edda6b2a80311944230")
+  assert.deepEqual(await verifyWebhook("customer-io", request, secret, { nowMs }), {
+    ok: false, reason: "timestamp",
+  })
+  assert.deepEqual(await verifyWebhook("customer-io", request, secret, {
+    nowMs: nowMs + 61_000, timestampToleranceSeconds: 60,
+  }), { ok: false, reason: "timestamp" })
 })

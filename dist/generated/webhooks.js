@@ -86,6 +86,33 @@ export const webhooks = {
             "Copy the Signing Secret from the endpoint's settings page into the box below."
         ]
     },
+    "customer-io": {
+        "name": "Customer.io",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "hex",
+                "header": "X-CIO-Signature",
+                "header_format": "{signature}",
+                "signed_content": "v0:{timestamp}:{body}",
+                "timestamp": {
+                    "value": "{header.X-CIO-Timestamp}",
+                    "unit": "s",
+                    "tolerance_seconds": "host"
+                }
+            }
+        ],
+        "fields": {
+            "event": "{body.object_type}.{body.metric}",
+            "id": "{body.event_id}"
+        },
+        "instructions": [
+            "Open Reporting Webhooks in the Integrations settings.",
+            "Enter the reporting webhook URL: {events_url}",
+            "Select the reporting events your receiver should process and copy the signing key."
+        ]
+    },
     "github": {
         "name": "GitHub",
         "protocol": "github-hmac",
