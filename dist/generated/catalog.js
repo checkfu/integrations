@@ -44,6 +44,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "amazon-dynamodb",
+        "name": "Amazon DynamoDB",
+        "domain": "aws.amazon.com",
+        "categories": [
+            "databases",
+            "infrastructure"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": false
+            }
+        ]
+    },
+    {
         "id": "amazon-s3",
         "name": "Amazon S3",
         "domain": "aws.amazon.com",
@@ -411,6 +427,22 @@ export const catalog = [
                 "kind": "trigger",
                 "surface": "webhook",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "bubble",
+        "name": "Bubble",
+        "domain": "bubble.io",
+        "categories": [
+            "website-builder",
+            "databases"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
             }
         ]
     },
@@ -2291,6 +2323,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "odoo",
+        "name": "Odoo",
+        "domain": "odoo.com",
+        "categories": [
+            "commerce",
+            "crm"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "okta",
         "name": "Okta",
         "domain": "okta.com",
@@ -2487,6 +2535,28 @@ export const catalog = [
         ]
     },
     {
+        "id": "phantombuster",
+        "name": "PhantomBuster",
+        "domain": "phantombuster.com",
+        "categories": [
+            "sales",
+            "marketing"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "pinecone",
         "name": "Pinecone",
         "domain": "pinecone.io",
@@ -2604,6 +2674,21 @@ export const catalog = [
                 "kind": "trigger",
                 "surface": "webhook",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "pushbullet",
+        "name": "Pushbullet",
+        "domain": "pushbullet.com",
+        "categories": [
+            "messaging"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
             }
         ]
     },

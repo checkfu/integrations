@@ -82,6 +82,13 @@ export const api = {
             "token": "Personal access token"
         }
     },
+    "amazon-dynamodb": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/Welcome.html"
+        },
+        "credentialLabels": {}
+    },
     "amazon-s3": {
         "api": {
             "type": "actions",
@@ -632,6 +639,65 @@ export const api = {
         },
         "credentialLabels": {
             "api_key": "Brevo API key"
+        }
+    },
+    "bubble": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{host}/api/1.1/obj",
+            "accepts": [
+                {
+                    "credential": "user_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "api_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /{typename}?limit=1",
+                "expect": {
+                    "response.count": 1
+                },
+                "response_fields": [
+                    "response.results.0._id"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_things",
+                    "request": "GET /{typename}?limit=5",
+                    "summary": "List up to five records of the configured Bubble data type."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "host",
+                "label": "Live Bubble app hostname",
+                "placeholder": "myapp.bubbleapps.io",
+                "help": "Enter the hostname of your deployed Bubble app or its registered custom domain. Enable the Data API in Settings and deploy the configuration to Live.",
+                "host": {
+                    "owner_named": true
+                }
+            },
+            {
+                "id": "typename",
+                "label": "Private Data API type",
+                "placeholder": "rentalunit",
+                "help": "Enter the enabled type as it appears in the API URL, in lowercase with spaces removed. The check needs a non-sensitive record readable with this token and hidden from unauthenticated clients."
+            }
+        ],
+        "credentialLabels": {
+            "user_token": "Bubble app user token",
+            "api_token": "Bubble administrator API token"
         }
     },
     "calcom": {
@@ -3520,6 +3586,73 @@ export const api = {
             "integration_secret": "Internal integration secret"
         }
     },
+    "odoo": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{host}",
+            "headers": {
+                "Content-Type": "application/json",
+                "X-Odoo-Database": "{database}"
+            },
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "POST /json/2/res.users/context_get",
+                "account": "{uid}"
+            },
+            "actions": [
+                {
+                    "name": "find_one_contact_by_name",
+                    "request": "POST /json/2/res.partner/name_search",
+                    "summary": "Find up to one matching contact by display name and return its database-local ID and display name.",
+                    "input": {
+                        "name": {
+                            "type": "string",
+                            "in": "body",
+                            "description": "Contact display name to search for.",
+                            "required": true
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "in": "body",
+                            "description": "Maximum number of contacts to return.",
+                            "required": true,
+                            "enum": [
+                                1
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "host",
+                "label": "Odoo deployment hostname",
+                "placeholder": "company.odoo.com",
+                "help": "Enter the hostname of your Odoo HTTPS deployment without the scheme, port, or path.",
+                "host": {
+                    "owner_named": true
+                }
+            },
+            {
+                "id": "database",
+                "label": "Odoo database name",
+                "placeholder": "company-db",
+                "help": "Enter the exact database name on the configured deployment. Requests use it for X-Odoo-Database routing."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Odoo External JSON-2 API key"
+        }
+    },
     "okta": {
         "api": {
             "type": "openapi",
@@ -3985,6 +4118,39 @@ export const api = {
             "api_key": "Persona API key"
         }
     },
+    "phantombuster": {
+        "api": {
+            "type": "actions",
+            "url": "https://hub.phantombuster.com/reference",
+            "base_url": "https://api.phantombuster.com/api/v2",
+            "accepts": [
+                {
+                    "credential": "workspace_key",
+                    "send": {
+                        "header": "X-Phantombuster-Key",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /orgs/fetch-resources",
+                "response_fields": [
+                    "agentCount",
+                    "dailyExecutionTime"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "read_workspace_usage",
+                    "request": "GET /orgs/fetch-resources",
+                    "summary": "Read resource limits and usage for the connected workspace."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "workspace_key": "PhantomBuster workspace API key"
+        }
+    },
     "pinecone": {
         "api": {
             "type": "openapi",
@@ -4267,6 +4433,38 @@ export const api = {
         },
         "credentialLabels": {
             "server_token": "Postmark server API token"
+        }
+    },
+    "pushbullet": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.pushbullet.com/v2",
+            "headers": {
+                "Accept": "application/json"
+            },
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Access-Token",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /users/me",
+                "account": "{iden}"
+            },
+            "actions": [
+                {
+                    "name": "list_channel_subscriptions",
+                    "request": "GET /subscriptions?active=true&limit=5",
+                    "summary": "Read up to five active channel subscriptions for the current user."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "access_token": "Pushbullet access token"
         }
     },
     "pushover": {

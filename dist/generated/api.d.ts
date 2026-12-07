@@ -69,6 +69,13 @@ export declare const api: {
             readonly token: "Personal access token";
         };
     };
+    readonly "amazon-dynamodb": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/Welcome.html";
+        };
+        readonly credentialLabels: {};
+    };
     readonly "amazon-s3": {
         readonly api: {
             readonly type: "actions";
@@ -510,6 +517,55 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly api_key: "Brevo API key";
+        };
+    };
+    readonly bubble: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}/api/1.1/obj";
+            readonly accepts: readonly [{
+                readonly credential: "user_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /{typename}?limit=1";
+                readonly expect: {
+                    readonly "response.count": 1;
+                };
+                readonly response_fields: readonly ["response.results.0._id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_things";
+                readonly request: "GET /{typename}?limit=5";
+                readonly summary: "List up to five records of the configured Bubble data type.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Live Bubble app hostname";
+            readonly placeholder: "myapp.bubbleapps.io";
+            readonly help: "Enter the hostname of your deployed Bubble app or its registered custom domain. Enable the Data API in Settings and deploy the configuration to Live.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }, {
+            readonly id: "typename";
+            readonly label: "Private Data API type";
+            readonly placeholder: "rentalunit";
+            readonly help: "Enter the enabled type as it appears in the API URL, in lowercase with spaces removed. The check needs a non-sensitive record readable with this token and hidden from unauthenticated clients.";
+        }];
+        readonly credentialLabels: {
+            readonly user_token: "Bubble app user token";
+            readonly api_token: "Bubble administrator API token";
         };
     };
     readonly calcom: {
@@ -2909,6 +2965,64 @@ export declare const api: {
             readonly integration_secret: "Internal integration secret";
         };
     };
+    readonly odoo: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}";
+            readonly headers: {
+                readonly "Content-Type": "application/json";
+                readonly "X-Odoo-Database": "{database}";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "POST /json/2/res.users/context_get";
+                readonly account: "{uid}";
+            };
+            readonly actions: readonly [{
+                readonly name: "find_one_contact_by_name";
+                readonly request: "POST /json/2/res.partner/name_search";
+                readonly summary: "Find up to one matching contact by display name and return its database-local ID and display name.";
+                readonly input: {
+                    readonly name: {
+                        readonly type: "string";
+                        readonly in: "body";
+                        readonly description: "Contact display name to search for.";
+                        readonly required: true;
+                    };
+                    readonly limit: {
+                        readonly type: "integer";
+                        readonly in: "body";
+                        readonly description: "Maximum number of contacts to return.";
+                        readonly required: true;
+                        readonly enum: readonly [1];
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Odoo deployment hostname";
+            readonly placeholder: "company.odoo.com";
+            readonly help: "Enter the hostname of your Odoo HTTPS deployment without the scheme, port, or path.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }, {
+            readonly id: "database";
+            readonly label: "Odoo database name";
+            readonly placeholder: "company-db";
+            readonly help: "Enter the exact database name on the configured deployment. Requests use it for X-Odoo-Database routing.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Odoo External JSON-2 API key";
+        };
+    };
     readonly okta: {
         readonly api: {
             readonly type: "openapi";
@@ -3282,6 +3396,32 @@ export declare const api: {
             readonly api_key: "Persona API key";
         };
     };
+    readonly phantombuster: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://hub.phantombuster.com/reference";
+            readonly base_url: "https://api.phantombuster.com/api/v2";
+            readonly accepts: readonly [{
+                readonly credential: "workspace_key";
+                readonly send: {
+                    readonly header: "X-Phantombuster-Key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /orgs/fetch-resources";
+                readonly response_fields: readonly ["agentCount", "dailyExecutionTime"];
+            };
+            readonly actions: readonly [{
+                readonly name: "read_workspace_usage";
+                readonly request: "GET /orgs/fetch-resources";
+                readonly summary: "Read resource limits and usage for the connected workspace.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly workspace_key: "PhantomBuster workspace API key";
+        };
+    };
     readonly pinecone: {
         readonly api: {
             readonly type: "openapi";
@@ -3529,6 +3669,34 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly server_token: "Postmark server API token";
+        };
+    };
+    readonly pushbullet: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.pushbullet.com/v2";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Access-Token";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /users/me";
+                readonly account: "{iden}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_channel_subscriptions";
+                readonly request: "GET /subscriptions?active=true&limit=5";
+                readonly summary: "Read up to five active channel subscriptions for the current user.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly access_token: "Pushbullet access token";
         };
     };
     readonly pushover: {

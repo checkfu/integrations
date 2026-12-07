@@ -382,3 +382,26 @@ test("Mailjet contact list actions take the vendor's numeric list ID", () => {
   assert.equal(api.actionRequest("mailjet", "get_contact_list", { list_id: 123 }, settings).url,
     "https://api.mailjet.com/v3/REST/contactslist/123")
 })
+
+test("DynamoDB is listed without offering an unsigned transport", () => {
+  const entry = catalog.find(({ id }) => id === "amazon-dynamodb")
+  assert.ok(entry)
+  assert.equal(entry.apiTools, undefined)
+  assert.deepEqual(entry.capabilities, [{ kind: "connector", surface: "api", supported: false }])
+  assert.equal(api.apiSetup("amazon-dynamodb"), null)
+})
+
+test("PhantomBuster deploys the v2 workspace key separately from its MCP OAuth connection", async () => {
+  assert.equal(mcp.connectors.phantombuster.mcp.registration, "client_id_document")
+  assert.equal(api.checkRequest("phantombuster", "workspace_key").url,
+    "https://api.phantombuster.com/api/v2/orgs/fetch-resources")
+  assert.deepEqual(api.credentialSend("phantombuster", "workspace_key"), {
+    header: "X-Phantombuster-Key", value: "{token}",
+  })
+  assert.deepEqual(await api.readCheck("phantombuster", Response.json({
+    agentCount: 0, dailyExecutionTime: 0,
+  })), { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("phantombuster", Response.json({
+    message: "Invalid key",
+  })), { ok: false, account: null })
+})
