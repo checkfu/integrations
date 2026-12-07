@@ -56,36 +56,6 @@ const { url, transport, auth } = connectors.linear.mcp
 
 Use the URL with a Streamable HTTP MCP client. The catalog lists the supported authentication methods and suggested OAuth scopes, where available. Your application handles OAuth discovery or attaches a separately stored bearer token to requests to the connector URL. See the [Linear MCP documentation](https://linear.app/docs/mcp) for supported credentials and scopes.
 
-## Tool catalogs
-
-Use [`searchToolCatalog`](src/tool-catalog.ts) from `@checkfu/integrations/tool-catalog` to present the tools your application has discovered. Supply definitions from an MCP client's `tools/list` response or any source with tool names. Each result keeps the original definition and exact callable name.
-
-```ts
-import { searchToolCatalog } from "@checkfu/integrations/tool-catalog"
-
-const tools = [
-  { name: "listIssues", description: "Show issues in the repository." },
-  { name: "createIssue", description: "Open a new issue." },
-]
-const page = searchToolCatalog(tools, "list issues", { limit: 20 })
-const next = page.nextOffset === null
-  ? null
-  : searchToolCatalog(tools, "list issues", { limit: 20, offset: page.nextOffset })
-```
-
-Search ranks each tool by how many query terms it matches and where: a name match counts more than a title match, and a title match more than a description match. An exact tool name comes first. Words such as "the", "for", and "tool" are ignored, plural and verb endings match the base word, and common verbs match their synonyms ("make" finds `create_artboard`) at a lower weight. Tools that match at least one term are included. Pass `{ match: "all" }` to include only tools that match every term, which suits a filter that narrows as the user types. Search accepts camel case, underscores, hyphens, and spaces. An empty query lists the available tools in input order. Queries have a 256-character limit and pages have a 100-entry limit. Keep the input catalog stable when paging. The results contain only tools the caller supplied. The host supplies the connection and decides what each user or agent may access.
-
-### Run the MCP catalog example
-
-Run these commands in a new project.
-
-```sh
-npm install @checkfu/integrations @modelcontextprotocol/client@2.4.0
-node node_modules/@checkfu/integrations/examples/mcp-catalog.mjs
-```
-
-For Bun, use `bun add` and run the same script with `bun`. The [example](examples/mcp-catalog.mjs) uses a local MCP endpoint with a generated bearer token and a second endpoint with anonymous access. It reads two pages from each endpoint, ranks matching tools, and prints the exact name and schemas of the selected tool. The server's request log verifies zero tool invocations. The example requires no provider account.
-
 ## Incoming events and channels
 
 The [generic signed webhook](catalog/triggers/webhook.yaml) uses Standard Webhooks. The verifier returns the exact authenticated delivery ID. IDs are opaque, nonempty strings that exclude the signing delimiter (`.`). Apply the host's transport and storage limits when using them as idempotency keys. [`verifyNativeWebhook`](src/webhooks.ts) from `@checkfu/integrations/webhooks` verifies native GitHub, Linear, and Notion deliveries and returns a verified event, account, and deduplication ID. The [Discord channel](catalog/services/discord.yaml) uses signed interactions. Its reply builder returns a standard Fetch request with redirects disabled through manual handling. The host sends the request and handles the response.

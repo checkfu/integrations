@@ -4,7 +4,6 @@ import { catalogByKind } from "@checkfu/integrations/catalog"
 import { discordReplyRequest } from "@checkfu/integrations/channels"
 import { connectors } from "@checkfu/integrations/connectors"
 import { providers } from "@checkfu/integrations/providers"
-import { searchToolCatalog } from "@checkfu/integrations/tool-catalog"
 import { triggers } from "@checkfu/integrations/triggers"
 import { verifyNativeWebhook } from "@checkfu/integrations/webhooks"
 
@@ -12,7 +11,6 @@ assert.ok(Object.values(providers).some(provider => Object.keys(provider.endpoin
 assert.equal(connectors.linear.mcp.transport, "streamable-http")
 assert.ok(catalogByKind.channel.some(entry => entry.id === "discord"))
 assert.equal(discordReplyRequest("123", "fixture", "reply").redirect, "manual")
-assert.equal(searchToolCatalog([{ name: "listIssues" }], "list issues").items[0]?.name, "listIssues")
 assert.equal(triggers.webhook.protocol, "standard-webhooks")
 
 const organizationId = "ae69a7ad-9d20-459f-9d46-152f5376b8a3"
