@@ -633,3 +633,81 @@ test("Webex uses the signed-in user read and names the preregistered Messaging M
   assert.equal(mcp.connectors.webex.mcp.registration, "preregistered")
   assert.equal(mcp.connectors.webex.mcp.url, "https://mcp.webexapis.com/mcp/webex-messaging")
 })
+
+test("Workable checks at most one published role and reads one job shortcode", async () => {
+  const settings = { subdomain: "fixture" }
+  const check = api.checkRequest("workable", "spi_token", settings)
+  assert.equal(check.url, "https://fixture.workable.com/spi/v3/jobs?state=published&limit=1")
+  assert.deepEqual(api.credentialSend("workable", "spi_token"), {
+    header: "Authorization", value: "Bearer {token}",
+  })
+  assert.deepEqual(await api.readCheck("workable", Response.json({ jobs: [] })), { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("workable", Response.json({ paging: {} })), { ok: false, account: null })
+  assert.equal(api.actionRequest("workable", "get_job", { shortcode: "AE84C38EE2" }, settings).url,
+    "https://fixture.workable.com/spi/v3/jobs/AE84C38EE2")
+  assert.equal(mcp.connectors.workable.mcp.registration, "dynamic")
+  assert.equal(mcp.connectors.workable.mcp.url, "https://mcp.workable.com/mcp")
+})
+
+test("Wufoo uses one forms page and exposes no users read", async () => {
+  const settings = { subdomain: "fixture" }
+  const check = api.checkRequest("wufoo", "api_key", settings)
+  assert.equal(check.url, "https://fixture.wufoo.com/api/v3/forms.json?limit=1&page=1")
+  assert.deepEqual(api.credentialSend("wufoo", "api_key"), {
+    basic: { username: "{token}", password: "wufoo" },
+  })
+  assert.deepEqual(await api.readCheck("wufoo", Response.json({ Forms: [] })), { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("wufoo", Response.json({ Users: [] })), { ok: false, account: null })
+  assert.equal(api.actionRequest("wufoo", "get_form", { form_hash: "s1afea8b1vk0jf7" }, settings).url,
+    "https://fixture.wufoo.com/api/v3/forms/s1afea8b1vk0jf7.json")
+  assert.throws(() => api.actionRequest("wufoo", "get_users", {}, settings), /Unknown API action/u)
+})
+
+test("Freshservice and Freshsales use the documented host and key mechanism", async () => {
+  const service = { subdomain: "fixture" }
+  assert.equal(api.checkRequest("freshservice", "api_key", service).url,
+    "https://fixture.freshservice.com/api/v2/tickets?per_page=1&page=1")
+  assert.deepEqual(api.credentialSend("freshservice", "api_key"), {
+    basic: { username: "{key}", password: "X" },
+  })
+  assert.deepEqual(await api.readCheck("freshservice", Response.json({ tickets: [] })), { ok: true, account: null })
+  assert.equal(api.actionRequest("freshservice", "get_ticket", { ticket_id: 12 }, service).url,
+    "https://fixture.freshservice.com/api/v2/tickets/12")
+  assert.equal(mcp.mcpUrl("freshservice", service), "https://fixture.freshservice.com/mcp")
+  assert.equal(mcp.connectors.freshservice.mcp.registration, "dynamic")
+  assert.equal(mcp.credentialHeaders("freshservice", "mcp_agent_key", { key: "fixture-agent-key" }).get("authorization"),
+    "fixture-agent-key")
+  assert.throws(() => mcp.mcpUrl("freshservice", { subdomain: "outside.example" }), /subdomain/u)
+  const sales = { crm_host: "fixture.myfreshworks.com" }
+  assert.equal(api.checkRequest("freshsales", "user_key", sales).url,
+    "https://fixture.myfreshworks.com/crm/sales/api/deals/filters")
+  assert.deepEqual(api.credentialSend("freshsales", "user_key"), {
+    header: "Authorization", value: "Token token={token}",
+  })
+  assert.deepEqual(await api.readCheck("freshsales", Response.json({
+    filters: [{ id: 32, model_class_name: "Deal" }],
+  })), { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("freshsales", Response.json({
+    filters: [{ id: 32, model_class_name: "Contact" }],
+  })), { ok: false, account: null })
+  assert.equal(api.actionRequest("freshsales", "get_deal", { deal_id: 71 }, sales).url,
+    "https://fixture.myfreshworks.com/crm/sales/api/deals/71")
+})
+
+test("Quickbase binds the chosen region, realm, application and table for both reads", async () => {
+  const settings = { region: "eu", realm: "fixture", table_id: "btesttable", app_id: "btestapp" }
+  const check = api.checkRequest("quickbase", "user_token", settings)
+  assert.equal(check.url, "https://api.quickbase.eu/v1/tables/btesttable?appId=btestapp")
+  assert.equal(check.headers.get("qb-realm-hostname"), "fixture.quickbase.eu")
+  assert.deepEqual(api.credentialSend("quickbase", "user_token"), {
+    header: "Authorization", value: "QB-USER-TOKEN {token}",
+  })
+  assert.deepEqual(await api.readCheck("quickbase", Response.json({ id: "btesttable", name: "Work queue" })),
+    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("quickbase", Response.json({ name: "Work queue" })),
+    { ok: false, account: null })
+  const action = api.actionRequest("quickbase", "get_table_metadata", {}, { ...settings, region: "com" })
+  assert.equal(action.url, "https://api.quickbase.com/v1/tables/btesttable?appId=btestapp")
+  assert.equal(action.headers.get("qb-realm-hostname"), "fixture.quickbase.com")
+  assert.throws(() => api.checkRequest("quickbase", "user_token", { ...settings, realm: "outside.test" }), /realm/u)
+})

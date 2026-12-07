@@ -500,6 +500,31 @@ export const mcp_setup = {
             }
         ]
     },
+    "freshservice": {
+        "name": "Freshservice",
+        "url": "https://{subdomain}.freshservice.com/mcp",
+        "settings": [
+            {
+                "id": "subdomain",
+                "label": "Freshservice subdomain",
+                "placeholder": "acme",
+                "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$",
+                "help": "Enter the first label of your original Freshservice hostname. For acme.freshservice.com, enter acme."
+            }
+        ],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to Freshservice"
+            },
+            {
+                "kind": "header",
+                "label": "Freshservice individual agent API key",
+                "header": "Authorization",
+                "format": "raw"
+            }
+        ]
+    },
     "front": {
         "name": "Front",
         "url": "https://mcp.frontapp.com/mcp",
@@ -1479,6 +1504,17 @@ export const mcp_setup = {
             {
                 "kind": "oauth",
                 "label": "Sign in with WordPress.com"
+            }
+        ]
+    },
+    "workable": {
+        "name": "Workable",
+        "url": "https://mcp.workable.com/mcp",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to Workable"
             }
         ]
     },
