@@ -3,6 +3,7 @@ import { readDefinition } from "./catalog-yaml.mjs"
 import { webhookEvidence } from "./webhook-evidence.mjs"
 import { catalog } from "@checkfu/integrations/catalog"
 import { indexedConnectors } from "@checkfu/integrations/index"
+import { forms } from "@checkfu/integrations/validate"
 
 const catalogDirectory = new URL("../catalog/", import.meta.url)
 const targetsFile = await readFile(new URL("targets.csv", catalogDirectory), "utf8")
@@ -24,7 +25,8 @@ const nativeWebhooks = catalog.filter(entry => entry.id !== "webhook" &&
   entry.capabilities.some(item => item.surface === "webhook" && item.supported)).length
 const listed = surface => serviceSurfaces.filter(definition => definition[surface] !== undefined).length
 const withFields = (surface, field) => serviceSurfaces.filter(definition => definition[surface]?.[field] !== undefined).length
-const pollCount = serviceSurfaces.reduce((sum, definition) => sum + (definition.poll?.length ?? 0), 0)
+const pollingServices = serviceSurfaces.filter(({ poll }) => (poll?.length ?? 0) > 0)
+const pollCount = pollingServices.reduce((sum, { poll }) => sum + poll.length, 0)
 const explicitlyListedActions = serviceSurfaces.reduce((sum, definition) => sum + (definition.api?.actions?.length ?? 0), 0)
 const catalogIds = new Set(catalog.map(entry => entry.id))
 const ranked = targets.filter(row => /^\d+,/u.test(row))
@@ -43,13 +45,14 @@ const rows = [
   ["Vendor webhook sources", listed("events"), nativeWebhooks, "Vendor SDK and published example checks"],
   ["Standard Webhooks", 1, supported("webhook") - nativeWebhooks, "Reference implementation check"],
   ["Webhook subscriptions", withFields("events", "subscribe"), serviceSurfaces.filter(({events}) => events?.subscribe?.response_example !== undefined).length, "Request and response fixtures"],
-  ["Polling triggers", pollCount, pollCount, "Vendor response fixtures"],
+  ["Polling recipes", pollCount, pollCount, "Vendor response fixtures"],
+  ["Polling services", pollingServices.length, pollingServices.length, "Distinct services with a recipe"],
   ["Services with an API base", withFields("api", "base_url"), supported("api"), ""],
   ["Credential checks", withFields("api", "check"), withFields("api", "check"), "Request and response fixtures"],
   ["API actions", explicitlyListedActions, explicitlyListedActions, "Request builders"],
   ["Linked OpenAPI documents", serviceSurfaces.filter(({ api }) => api?.type === "openapi").length, serviceSurfaces.filter(({ api }) => api?.type === "openapi" && api.description !== undefined).length, "Import metadata"],
   ["Channels", listed("channel"), supported("channel"), "Vendor SDK and message examples"],
-  ["Custom definition types", "—", 0, ""],
+  ["Guided custom surfaces", Object.keys(forms).length, Object.keys(forms).length, "Package forms for MCP, polls, channels, and webhooks"],
 ]
 
 const sortedEvidence = services.map(definition => [definition.id, webhookEvidence(definition.id, definition)]).sort()
