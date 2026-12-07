@@ -1,19 +1,27 @@
 import { settingNames } from "./templates.js";
 function authentication({ send }, credential) {
-    const { label } = credential;
-    if (credential.type === "oauth" || credential.type === "oauth_discovered")
-        return { kind: "oauth", label };
+    const { label, permissions } = credential;
+    const description = { label, ...(typeof permissions === "string" ? { permissions } : {}) };
+    if (credential.type === "oauth" || credential.type === "oauth_discovered") {
+        const setup = credential.client?.setup;
+        const clientSetup = Array.isArray(setup) ? [...setup] : [];
+        return {
+            kind: "oauth",
+            ...description,
+            ...(clientSetup.length > 0 && clientSetup.every(step => typeof step === "string") ? { clientSetup } : {}),
+        };
+    }
     if (send === undefined || "path" in send)
-        return { kind: "manual", label };
+        return { kind: "manual", ...description };
     if ("basic" in send)
-        return { kind: "basic", label };
+        return { kind: "basic", ...description };
     const template = /^(Bearer )?\{([A-Za-z][A-Za-z0-9_-]*)\}$/u.exec(send.value);
     if (credential.type !== "secret" || credential.fields.length !== 1 ||
         template === null || credential.fields[0]?.id !== template[2] ||
         !/^[A-Za-z0-9_-]+$/u.test(send.header) || Object.keys(send.headers ?? {}).length > 0) {
-        return { kind: "manual", label };
+        return { kind: "manual", ...description };
     }
-    return { kind: "header", label, header: send.header, format: template[1] === undefined ? "raw" : "bearer" };
+    return { kind: "header", ...description, header: send.header, format: template[1] === undefined ? "raw" : "bearer" };
 }
 export function configuredMcpSetup({ name, reference }) {
     const mcp = reference.surfaces.mcp;
