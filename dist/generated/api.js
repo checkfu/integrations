@@ -96,6 +96,13 @@ export const api = {
         },
         "credentialLabels": {}
     },
+    "amazon-sns": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.aws.amazon.com/sns/latest/api/"
+        },
+        "credentialLabels": {}
+    },
     "amazon-sqs": {
         "api": {
             "type": "actions",
@@ -109,6 +116,88 @@ export const api = {
             "url": "https://docs.aws.amazon.com/textract/latest/APIReference/welcome.html"
         },
         "credentialLabels": {}
+    },
+    "apitemplate-io": {
+        "api": {
+            "type": "actions",
+            "url": "https://apitemplate.io/docs/integrations/rest-api/",
+            "base_url": "https://{region.api}",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "X-API-KEY",
+                        "value": "{key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v2/account-information",
+                "expect": {
+                    "status": "success"
+                },
+                "response_fields": [
+                    "api_quota"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_templates",
+                    "request": "GET /v2/list-templates?limit=5",
+                    "summary": "List up to five templates in the connected workspace."
+                }
+            ],
+            "writes": [
+                "delete-object"
+            ],
+            "refused": [
+                {
+                    "method": "GET",
+                    "path": "/v2/delete-object"
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "APITemplate.io API region",
+                "default": "sg",
+                "help": "Choose the API region where your requests and generated files should be processed and stored.",
+                "choices": [
+                    {
+                        "value": "sg",
+                        "label": "Singapore",
+                        "hosts": {
+                            "api": "rest.apitemplate.io"
+                        }
+                    },
+                    {
+                        "value": "eu",
+                        "label": "Europe (Frankfurt)",
+                        "hosts": {
+                            "api": "rest-de.apitemplate.io"
+                        }
+                    },
+                    {
+                        "value": "us",
+                        "label": "US East (N. Virginia)",
+                        "hosts": {
+                            "api": "rest-us.apitemplate.io"
+                        }
+                    },
+                    {
+                        "value": "au",
+                        "label": "Australia (Sydney)",
+                        "hosts": {
+                            "api": "rest-au.apitemplate.io"
+                        }
+                    }
+                ]
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "APITemplate.io API key"
+        }
     },
     "asana": {
         "api": {
@@ -954,6 +1043,53 @@ export const api = {
             "access_token": "Dropbox access token"
         }
     },
+    "elasticsearch": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{deployment_host}",
+            "accepts": [
+                {
+                    "credential": "elasticsearch_api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "ApiKey {key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /_security/_authenticate?filter_path=api_key.id",
+                "account": "{api_key.id}"
+            },
+            "actions": [
+                {
+                    "name": "read_index_field_limit",
+                    "request": "GET /{index_name}/_settings/index.mapping.total_fields.limit?allow_no_indices=false&expand_wildcards=none&include_defaults=true&filter_path=*.settings.index.mapping.total_fields.limit,*.defaults.index.mapping.total_fields.limit",
+                    "summary": "Read the configured or default total-field limit for the selected index."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "deployment_host",
+                "label": "Elasticsearch endpoint hostname",
+                "placeholder": "search.example.com",
+                "help": "Use the hostname of your Elasticsearch HTTPS endpoint on port 443. In Elastic Cloud, copy the Elasticsearch endpoint from Connection details.",
+                "host": {
+                    "owner_named": true
+                }
+            },
+            {
+                "id": "index_name",
+                "label": "Elasticsearch index name",
+                "placeholder": "sample-index",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,254}$",
+                "help": "Enter one concrete index name starting with a lowercase ASCII letter or digit for the metadata read. A name that resolves to an alias or data stream can match several indices."
+            }
+        ],
+        "credentialLabels": {
+            "elasticsearch_api_key": "Elasticsearch API key"
+        }
+    },
     "eventbrite": {
         "api": {
             "type": "actions",
@@ -1635,6 +1771,49 @@ export const api = {
             }
         ],
         "credentialLabels": {}
+    },
+    "gotify": {
+        "api": {
+            "type": "actions",
+            "url": "https://gotify.net/api-docs",
+            "base_url": "https://{host}",
+            "accepts": [
+                {
+                    "credential": "client",
+                    "send": {
+                        "header": "X-Gotify-Key",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /message?limit=1",
+                "response_fields": [
+                    "messages",
+                    "paging"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "read_latest_message",
+                    "request": "GET /message?limit=1",
+                    "summary": "Read at most one recent message visible to the authenticated Gotify client."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "host",
+                "label": "Gotify hostname",
+                "help": "Use the public HTTPS hostname of your Gotify instance on port 443.",
+                "host": {
+                    "owner_named": true
+                }
+            }
+        ],
+        "credentialLabels": {
+            "client": "Gotify client token"
+        }
     },
     "gravity-forms": {
         "api": {
@@ -2605,6 +2784,76 @@ export const api = {
         "credentialLabels": {
             "api_key": "Mailgun API key"
         }
+    },
+    "mailjet": {
+        "api": {
+            "type": "actions",
+            "url": "https://dev.mailjet.com/docs/api-reference",
+            "base_url": "https://{region.api}",
+            "headers": {
+                "Accept": "application/json"
+            },
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "basic": {
+                            "username": "{public_key}",
+                            "password": "{private_key}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v3/REST/contactslist?Limit=1",
+                "expect": {
+                    "Count": [
+                        0,
+                        1
+                    ]
+                }
+            },
+            "actions": [
+                {
+                    "name": "get_contact_list",
+                    "request": "GET /v3/REST/contactslist/{list_id}",
+                    "summary": "Read metadata for a single Mailjet contact list.",
+                    "input": {
+                        "list_id": {
+                            "type": "integer",
+                            "description": "The numeric contact list ID.",
+                            "required": true,
+                            "in": "path"
+                        }
+                    }
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "Mailjet API environment",
+                "help": "Choose US architecture if Mailjet provisioned your account there.",
+                "default": "standard",
+                "choices": [
+                    {
+                        "value": "standard",
+                        "label": "Standard",
+                        "hosts": {
+                            "api": "api.mailjet.com"
+                        }
+                    },
+                    {
+                        "value": "us",
+                        "label": "US architecture",
+                        "hosts": {
+                            "api": "api.us.mailjet.com"
+                        }
+                    }
+                ]
+            }
+        ],
+        "credentialLabels": {}
     },
     "matrix": {
         "api": {

@@ -2,7 +2,8 @@
 
 Take the next unattended rank in `catalog/targets.csv`. Read the vendor's API
 reference, credential setup, webhook reference, MCP guide, and OpenAPI document
-where each exists. Use these sources for the definition. The target list only
+where each exists. Search version migration and developer guides for
+deployment-specific endpoints and role changes. The target list only
 provides service names and their order.
 
 Write one definition in `catalog/services/` or `catalog/providers/` using the
@@ -18,7 +19,11 @@ templates, and verified webhook examples with tampered variants. Run
 `bun scripts/check-sources.mjs catalog/services/<id>.yaml` with the changed
 definitions to check addresses, quotes, and OpenAPI documents. Record any
 pages that require manual review. Before enabling an MCP server, probe its
-documented address.
+documented address and exercise its expected authentication mode. Check the
+public discovery path and record any owner-only route. Run the host importer
+on the exact OpenAPI file before advertising its import. Exercise negative
+inputs for named reads with a claimed resource bound, including vendor aliases
+or wildcard syntax where documented.
 
 Assign matching ranked IDs only after these checks pass. Record duplicates,
 retired services, and reserve replacements in [decisions.md](decisions.md).

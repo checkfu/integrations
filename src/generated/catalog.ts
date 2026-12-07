@@ -78,6 +78,22 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "amazon-sns",
+    "name": "Amazon SNS",
+    "domain": "aws.amazon.com",
+    "categories": [
+      "communications",
+      "messaging"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      }
+    ]
+  },
+  {
     "id": "amazon-sqs",
     "name": "Amazon SQS",
     "domain": "aws.amazon.com",
@@ -117,6 +133,22 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "apitemplate-io",
+    "name": "APITemplate.io",
+    "domain": "apitemplate.io",
+    "categories": [
+      "documents",
+      "design"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
         "supported": true
       }
     ]
@@ -803,6 +835,22 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "elasticsearch",
+    "name": "Elasticsearch",
+    "domain": "elastic.co",
+    "categories": [
+      "databases",
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "eventbrite",
     "name": "Eventbrite",
     "domain": "eventbrite.com",
@@ -1336,6 +1384,22 @@ export const catalog: readonly CatalogEntry[] = [
     "domain": "cloud.google.com",
     "categories": [
       "productivity"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "gotify",
+    "name": "Gotify",
+    "domain": "gotify.net",
+    "categories": [
+      "communications",
+      "messaging"
     ],
     "capabilities": [
       {
@@ -1881,6 +1945,26 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "mailjet",
+    "name": "Mailjet",
+    "domain": "mailjet.com",
+    "categories": [
+      "email"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
       }
     ]
   },

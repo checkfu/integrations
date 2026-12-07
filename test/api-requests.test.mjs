@@ -329,3 +329,56 @@ test("Spotify provides an app credential check and leaves agent tools unavailabl
   assert.equal(request.url, "https://api.spotify.com/v1/artists/artist")
   assert.deepEqual(await api.readCheck("spotify", Response.json({ type: "artist" })), { ok: true, account: null })
 })
+
+
+test("Gotify checks a client through the configured owner's single-message read", async () => {
+  const request = api.checkRequest("gotify", "client", { host: "gotify.example.test" })
+  assert.equal(request.url, "https://gotify.example.test/message?limit=1")
+  assert.deepEqual(api.credentialSend("gotify", "client"), { header: "X-Gotify-Key", value: "{token}" })
+  assert.deepEqual(await api.readCheck("gotify", Response.json({ messages: [], paging: { size: 1 } })),
+    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("gotify", Response.json({ messages: [] })), { ok: false, account: null })
+})
+
+test("the directory leaves unsigned SNS transport reference-only", () => {
+  const entry = catalog.find(({ id }) => id === "amazon-sns")
+  assert.ok(entry)
+  assert.equal(entry.apiTools, undefined)
+  assert.deepEqual(entry.capabilities, [{ kind: "connector", surface: "api", supported: false }])
+  assert.equal(api.apiSetup("amazon-sns"), null)
+})
+
+test("Elasticsearch accepts one configured index and rejects index patterns in the action", () => {
+  const settings = { deployment_host: "elastic.example.test", index_name: "sample-index" }
+  const selected = api.actionRequest("elasticsearch", "read_index_field_limit", {}, settings)
+  const url = new URL(selected.url)
+  assert.equal(url.pathname, "/sample-index/_settings/index.mapping.total_fields.limit")
+  assert.equal(url.searchParams.get("expand_wildcards"), "none")
+  for (const index_name of ["first,second", "_all", "sample*", "UPPERCASE", "a b"]) {
+    assert.throws(() => api.actionRequest("elasticsearch", "read_index_field_limit", {}, { ...settings, index_name }),
+      /Invalid setting: index_name/u)
+  }
+})
+
+test("Mailjet and APITemplate expose governed request builders without requiring a YAML importer", () => {
+  for (const id of ["mailjet", "apitemplate-io"]) {
+    assert.equal(api.openApi(id), null, id)
+    assert.equal(catalog.find(entry => entry.id === id)?.apiTools, undefined, id)
+  }
+})
+
+test("an API operation refusal applies to equivalent encodings of the documented route", () => {
+  for (const path of ["/v2/delete-object", "/v2/%64elete-object", "/v2/delete%2Dobject",
+    "/v%32/delete-object", "/v2/delete-object/"]) {
+    assert.throws(() => api.apiRequest("apitemplate-io", { method: "GET", path }), /definition refuses/u)
+  }
+})
+
+
+test("Mailjet contact list actions take the vendor's numeric list ID", () => {
+  const settings = { region: "standard" }
+  assert.throws(() => api.actionRequest("mailjet", "get_contact_list", { list_id: "invalid-id" }, settings),
+    /Invalid API action input: list_id/u)
+  assert.equal(api.actionRequest("mailjet", "get_contact_list", { list_id: 123 }, settings).url,
+    "https://api.mailjet.com/v3/REST/contactslist/123")
+})

@@ -17,17 +17,25 @@ export function fillCredential(template: string, values: Values): string {
   })
 }
 
-function fillSetting(field: SettingField, value: string | undefined, member: string | undefined, hostname: boolean): string {
+export function checkedSetting(field: SettingField, value: string | undefined, maxLength = Infinity): string {
   const { id } = field
   if (typeof value !== "string" || value === "") throw new Error(`Missing setting: ${id}`)
-  if (value.length > 253 || (field.pattern !== undefined && !new RegExp(field.pattern, "u").test(value))) {
+  if (value.length > maxLength || (field.pattern !== undefined && !new RegExp(field.pattern, "u").test(value))) {
     throw new Error(`Invalid setting: ${id}`)
   }
+  if (field.choices !== undefined && !field.choices.some(choice => choice.value === value)) {
+    throw new Error(`Invalid choice for setting: ${id}`)
+  }
+  return value
+}
+
+function fillSetting(field: SettingField, input: string | undefined, member: string | undefined, hostname: boolean): string {
+  const { id } = field
+  const value = checkedSetting(field, input, 253)
   if (field.choices !== undefined) {
     const selected = field.choices.find(choice => choice.value === value)
-    if (selected === undefined) throw new Error(`Invalid choice for setting: ${id}`)
     if (member !== undefined) {
-      const host = Object.hasOwn(selected.hosts, member) ? selected.hosts[member] : undefined
+      const host = selected !== undefined && Object.hasOwn(selected.hosts, member) ? selected.hosts[member] : undefined
       if (host === undefined || !dnsName.test(host)) throw new Error(`Missing host mapping for setting: ${id}`)
       return host
     }

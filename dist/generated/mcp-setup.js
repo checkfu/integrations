@@ -402,6 +402,11 @@ export const mcp_setup = {
         "url": "https://mcp.linear.app/mcp",
         "settings": []
     },
+    "mailjet": {
+        "name": "Mailjet",
+        "url": "https://dev.mailjet.com/mcp",
+        "settings": []
+    },
     "mattermost": {
         "name": "Mattermost",
         "url": "https://{host}/plugins/mattermost-ai/mcp-server/mcp",

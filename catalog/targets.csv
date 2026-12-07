@@ -122,12 +122,12 @@ rank,service,group,directories_listing_it,catalog_id_today
 121,Spotify,2: in 2 directories,2,spotify
 122,ActiveCampaign,2: in 2 directories,2,activecampaign
 123,Matrix,2: in 2 directories,2,matrix
-124,Gotify,2: in 2 directories,2,
-125,Mailjet,2: in 2 directories,2,
-126,Elasticsearch,2: in 2 directories,2,
-127,APITemplate.io,2: in 2 directories,2,
+124,Gotify,2: in 2 directories,2,gotify
+125,Mailjet,2: in 2 directories,2,mailjet
+126,Elasticsearch,2: in 2 directories,2,elasticsearch
+127,APITemplate.io,2: in 2 directories,2,apitemplate-io
 128,LINE,2: in 2 directories,2,line
-129,Amazon SNS,2: in 2 directories,2,
+129,Amazon SNS,2: in 2 directories,2,amazon-sns
 130,Brevo,2: in 2 directories,2,brevo
 131,Pushbullet,2: in 2 directories,2,
 132,Odoo,2: in 2 directories,2,

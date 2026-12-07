@@ -1,7 +1,7 @@
 import { actionInputs, apiActionDocument, fields, safePath } from "./api-document.js";
 import { readJson } from "./json-response.js";
 import { api as apiCatalog } from "./generated/api.js";
-import { fillCredential, headersForCredential, integrationUrl } from "./templates.js";
+import { checkedSetting, fillCredential, headersForCredential, integrationUrl } from "./templates.js";
 const safeMethods = new Set(["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"]);
 function lookupApi(source) {
     if (typeof source === "string") {
@@ -25,9 +25,9 @@ function templateValue(values, name) {
         throw new Error(`Missing API path or query input: ${name}`);
     return value;
 }
-function pathWith(path, values) {
+function pathWith(path, read) {
     return path.replace(fields, (matched, name, offset) => {
-        const raw = templateValue(values, name);
+        const raw = read(name);
         const quoted = path[offset - 1] === "'" && path[offset + matched.length] === "'";
         const value = quoted ? raw.replaceAll("'", "''") : raw;
         return encodeURIComponent(value).replace(/[!'()*]/gu, character => "%" + character.charCodeAt(0).toString(16).toUpperCase());
@@ -60,6 +60,7 @@ function requestBody(value, form, headers) {
         formValue(encoded, name, item);
     return encoded;
 }
+const comparableRoute = (path) => decodeURIComponent(path).replace(/\/$/u, "") || "/";
 export function apiRequest(source, options, settings = {}) {
     const definition = apiOf(source);
     const { api } = definition;
@@ -70,7 +71,8 @@ export function apiRequest(source, options, settings = {}) {
         throw new Error("Unsupported API method.");
     if (!safePath(options.path))
         throw new Error("Expected a relative API path with safe segments.");
-    if (api.refused?.some(rule => rule.method === method && rule.path === options.path)) {
+    if (api.refused?.some(rule => rule.method === method && typeof rule.path === "string" &&
+        safePath(rule.path) && comparableRoute(rule.path) === comparableRoute(options.path))) {
         throw new Error("The API definition refuses this operation.");
     }
     const base = integrationUrl(api.base_url, definition.settings, settings);
@@ -120,23 +122,30 @@ export function apiSetup(source) {
         }),
     };
 }
-function checkParts(template, values) {
+function checkParts(template, values, settings = []) {
+    const read = (name) => {
+        const setting = settings.find(field => field.id === name);
+        if (setting === undefined)
+            return templateValue(values, name);
+        return checkedSetting(setting, Object.hasOwn(values, name) ? values[name] : setting.default);
+    };
     const [method, relative] = template.split(" ");
     if (method === undefined || relative === undefined)
         throw new Error("Invalid API check definition.");
     const [path = "", query] = relative.split("?", 2);
     const params = new URLSearchParams(query);
     const parsed = Object.fromEntries([...new Set(params.keys())].map(name => [
-        name, params.getAll(name).map(value => value.replace(fields, (_, field) => templateValue(values, field))),
+        name, params.getAll(name).map(value => value.replace(fields, (_, field) => read(field))),
     ]));
-    return { method, path: pathWith(path, values), query: parsed };
+    return { method, path: pathWith(path, read), query: parsed };
 }
 export function checkRequest(source, credential, settings = {}) {
     credentialSend(source, credential);
-    const check = apiOf(source).api.check;
+    const definition = apiOf(source);
+    const check = definition.api.check;
     if (check === undefined)
         throw new Error("This API does not describe a credential check.");
-    return apiRequest(source, checkParts(check.request, settings), settings);
+    return apiRequest(source, checkParts(check.request, settings, definition.settings), settings);
 }
 function at(value, path) {
     let cursor = value;
@@ -257,7 +266,7 @@ export function actionRequest(source, name, input, settings = {}) {
             body[key] = value;
         }
     }
-    const prepared = checkParts(action.request, pathArgs);
+    const prepared = checkParts(action.request, pathArgs, definition.settings);
     const combined = { ...prepared.query };
     for (const key of new Set(query.keys()))
         combined[key] = query.getAll(key);

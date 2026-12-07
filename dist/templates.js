@@ -11,19 +11,25 @@ export function fillCredential(template, values) {
         return value;
     });
 }
-function fillSetting(field, value, member, hostname) {
+export function checkedSetting(field, value, maxLength = Infinity) {
     const { id } = field;
     if (typeof value !== "string" || value === "")
         throw new Error(`Missing setting: ${id}`);
-    if (value.length > 253 || (field.pattern !== undefined && !new RegExp(field.pattern, "u").test(value))) {
+    if (value.length > maxLength || (field.pattern !== undefined && !new RegExp(field.pattern, "u").test(value))) {
         throw new Error(`Invalid setting: ${id}`);
     }
+    if (field.choices !== undefined && !field.choices.some(choice => choice.value === value)) {
+        throw new Error(`Invalid choice for setting: ${id}`);
+    }
+    return value;
+}
+function fillSetting(field, input, member, hostname) {
+    const { id } = field;
+    const value = checkedSetting(field, input, 253);
     if (field.choices !== undefined) {
         const selected = field.choices.find(choice => choice.value === value);
-        if (selected === undefined)
-            throw new Error(`Invalid choice for setting: ${id}`);
         if (member !== undefined) {
-            const host = Object.hasOwn(selected.hosts, member) ? selected.hosts[member] : undefined;
+            const host = selected !== undefined && Object.hasOwn(selected.hosts, member) ? selected.hosts[member] : undefined;
             if (host === undefined || !dnsName.test(host))
                 throw new Error(`Missing host mapping for setting: ${id}`);
             return host;
