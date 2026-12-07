@@ -244,11 +244,11 @@ rank,service,group,directories_listing_it,catalog_id_today
 243,ZeroBounce,2: in 2 directories,2,zerobounce
 244,Zoho Desk,2: in 2 directories,2,zoho-desk
 245,1Password,3: chosen by judgement,1,onepassword
-246,Ably,3: chosen by judgement,0,
-247,Adobe Acrobat Sign,3: chosen by judgement,0,
-248,ADP Workforce Now,3: chosen by judgement,0,
-249,Adyen,3: chosen by judgement,0,
-250,AfterShip,3: chosen by judgement,0,
+246,Ably,3: chosen by judgement,0,ably
+247,Adobe Acrobat Sign,3: chosen by judgement,0,adobe-acrobat-sign
+248,ADP Workforce Now,3: chosen by judgement,0,adp-workforce-now
+249,Adyen,3: chosen by judgement,0,adyen
+250,AfterShip,3: chosen by judgement,0,aftership
 251,Ahrefs,3: chosen by judgement,1,
 252,Airbyte,3: chosen by judgement,0,
 253,Aircall,3: chosen by judgement,1,

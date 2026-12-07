@@ -1,4 +1,31 @@
 export const api = {
+    "ably": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://control.ably.net/v1",
+            "url": "https://ably.com/docs/platform/account/control-api",
+            "accepts": [
+                {
+                    "credential": "control_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /me",
+                "account": "{account.id}",
+                "response_fields": [
+                    "account.id",
+                    "token.id"
+                ]
+            }
+        },
+        "credentialLabels": {
+            "control_token": "Ably Control API access token"
+        }
+    },
     "action-network": {
         "api": {
             "type": "actions",
@@ -134,6 +161,86 @@ export const api = {
         },
         "credentialLabels": {}
     },
+    "adobe-acrobat-sign": {
+        "api": {
+            "type": "actions",
+            "url": "https://secure.adobesign.com/public/docs/restapi/v6",
+            "base_url": "https://api.adobesign.com/api/rest/v6",
+            "headers": {
+                "Accept": "application/json"
+            },
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "actions": [
+                {
+                    "name": "read_access_points",
+                    "request": "GET /baseUris",
+                    "summary": "Read the production API and web access point URLs for the OAuth token's Acrobat Sign shard."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "access_token": "Adobe Acrobat Sign OAuth access token"
+        }
+    },
+    "adp-workforce-now": {
+        "api": {
+            "type": "discovery",
+            "url": "https://developers.adp.com/guides/api-guides"
+        },
+        "credentialLabels": {}
+    },
+    "adyen": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://management-test.adyen.com/v3",
+            "url": "https://docs.adyen.com/api-explorer/Management/3/get/merchants/(merchantId)",
+            "accepts": [
+                {
+                    "credential": "test_account_reader",
+                    "send": {
+                        "header": "X-API-Key",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /merchants/{merchant_id}",
+                "account": "{id}",
+                "response_fields": [
+                    "id",
+                    "status"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_test_merchant",
+                    "request": "GET /merchants/{merchant_id}",
+                    "summary": "Read the selected test merchant's status and configuration, including its associated legal entity name, merchant city, and settlement currency when available.",
+                    "response_media_type": "application/json"
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "merchant_id",
+                "label": "Adyen test merchant ID",
+                "placeholder": "TestMerchant",
+                "pattern": "^[A-Za-z0-9_-]{1,80}$",
+                "help": "Enter the account code from the Adyen test Customer Area. This setting accepts ASCII letters, digits, hyphens, and underscores."
+            }
+        ],
+        "credentialLabels": {
+            "test_account_reader": "Adyen test Management API key"
+        }
+    },
     "affinity": {
         "api": {
             "type": "actions",
@@ -178,6 +285,54 @@ export const api = {
         },
         "credentialLabels": {
             "api_key": "Affinity API key"
+        }
+    },
+    "aftership": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.aftership.com/tracking/2026-07",
+            "url": "https://www.aftership.com/docs/tracking/ukw8ouy82dp1k-get-couriers",
+            "headers": {
+                "Content-Type": "application/json"
+            },
+            "accepts": [
+                {
+                    "credential": "tracking_key",
+                    "send": {
+                        "header": "as-api-key",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /couriers?active=true&slug={courier}",
+                "expect": {
+                    "meta.code": 200
+                },
+                "response_fields": [
+                    "data.total",
+                    "data.couriers"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_active_courier",
+                    "request": "GET /couriers?active=true&slug={courier}",
+                    "summary": "Look up one activated courier. The result contains carrier metadata, including supported languages and configuration field names when available. A successful lookup may return no matching courier."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "courier",
+                "label": "One AfterShip courier code",
+                "placeholder": "ups-api",
+                "pattern": "^[a-z0-9-]{1,64}$",
+                "help": "Choose one carrier identifier. Comma-separated lists are excluded."
+            }
+        ],
+        "credentialLabels": {
+            "tracking_key": "AfterShip Tracking API key"
         }
     },
     "agentmail": {
