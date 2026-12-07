@@ -2014,6 +2014,116 @@ export const api = {
             "api_key": "Freshdesk API key"
         }
     },
+    "freshsales": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{settings.crm_host}/crm/sales/api",
+            "accepts": [
+                {
+                    "credential": "user_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Token token={token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /deals/filters",
+                "expect": {
+                    "filters.0.model_class_name": "Deal"
+                },
+                "response_fields": [
+                    "filters.0.id"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_deal",
+                    "request": "GET /deals/{deal_id}",
+                    "summary": "Retrieve one Freshsales deal by its numeric ID.",
+                    "input": {
+                        "deal_id": {
+                            "type": "integer",
+                            "in": "path",
+                            "required": true,
+                            "description": "The numeric ID of the deal to retrieve."
+                        }
+                    }
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "crm_host",
+                "label": "Freshsales CRM hostname",
+                "placeholder": "your-company.myfreshworks.com",
+                "help": "Enter the hostname from the Bundle alias shown under Profile Settings, then API Settings. This setup covers the documented /crm/sales bundle and accepts myfreshworks.com and freshworks.com tenant hostnames.",
+                "host": {
+                    "suffixes": [
+                        "myfreshworks.com",
+                        "freshworks.com"
+                    ]
+                },
+                "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.(?:myfreshworks|freshworks)\\.com$"
+            }
+        ],
+        "credentialLabels": {
+            "user_key": "Freshsales user API key"
+        }
+    },
+    "freshservice": {
+        "api": {
+            "type": "actions",
+            "url": "https://api.freshservice.com/v2/",
+            "base_url": "https://{subdomain}.freshservice.com/api/v2",
+            "headers": {
+                "Accept": "application/json"
+            },
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "basic": {
+                            "username": "{key}",
+                            "password": "X"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /tickets?per_page=1&page=1",
+                "response_fields": [
+                    "tickets"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_ticket",
+                    "request": "GET /tickets/{ticket_id}",
+                    "summary": "Read one ticket by its numeric ID without requesting expanded resources.",
+                    "input": {
+                        "ticket_id": {
+                            "type": "integer",
+                            "required": true,
+                            "description": "Numeric ID of the ticket."
+                        }
+                    }
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "subdomain",
+                "label": "Freshservice subdomain",
+                "placeholder": "acme",
+                "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$",
+                "help": "Enter the first label of your original Freshservice hostname. For acme.freshservice.com, enter acme."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Freshservice API key"
+        }
+    },
     "front": {
         "api": {
             "type": "openapi",
@@ -5584,6 +5694,87 @@ export const api = {
             "database_key": "Qdrant Cloud database read-only key"
         }
     },
+    "quickbase": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{region.api}/v1",
+            "headers": {
+                "QB-Realm-Hostname": "{realm}.quickbase.{region}"
+            },
+            "accepts": [
+                {
+                    "credential": "user_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "QB-USER-TOKEN {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /tables/{table_id}?appId={app_id}",
+                "response_fields": [
+                    "id",
+                    "name"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_table_metadata",
+                    "request": "GET /tables/{table_id}?appId={app_id}",
+                    "summary": "Read metadata for the configured table in the configured app."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "Quickbase hosting instance",
+                "choices": [
+                    {
+                        "value": "com",
+                        "label": "United States (.com)",
+                        "hosts": {
+                            "api": "api.quickbase.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "eu",
+                        "label": "European Union (.eu)",
+                        "hosts": {
+                            "api": "api.quickbase.eu"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "realm",
+                "label": "Quickbase realm name",
+                "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+                "help": "For a realm such as example.quickbase.com, enter example and select the United States hosting instance."
+            },
+            {
+                "id": "app_id",
+                "label": "Quickbase app ID",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_]{0,127}$",
+                "help": "Enter the app's DBID from the app URL."
+            },
+            {
+                "id": "table_id",
+                "label": "Quickbase table ID",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_]{0,127}$",
+                "help": "Enter the table's DBID from the table URL."
+            }
+        ],
+        "credentialLabels": {
+            "user_token": "Quickbase user token"
+        }
+    },
     "raindrop": {
         "api": {
             "type": "actions",
@@ -7209,6 +7400,53 @@ export const api = {
         },
         "credentialLabels": {}
     },
+    "workable": {
+        "api": {
+            "type": "actions",
+            "url": "https://workable.readme.io/reference/jobs",
+            "base_url": "https://{subdomain}.workable.com/spi/v3",
+            "accepts": [
+                {
+                    "credential": "spi_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /jobs?state=published&limit=1",
+                "response_fields": [
+                    "jobs"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_job",
+                    "request": "GET /jobs/{shortcode}",
+                    "summary": "Read one job visible to the access token by its system-generated shortcode.",
+                    "input": {
+                        "shortcode": {
+                            "type": "string",
+                            "required": true,
+                            "description": "System-generated job shortcode from Workable, such as AE84C38EE2."
+                        }
+                    }
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "subdomain",
+                "label": "Workable account subdomain",
+                "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+                "help": "Enter the account label before .workable.com without the scheme, domain, or path."
+            }
+        ],
+        "credentialLabels": {
+            "spi_token": "Workable SPI access token"
+        }
+    },
     "wrike": {
         "api": {
             "type": "openapi",
@@ -7258,6 +7496,55 @@ export const api = {
         ],
         "credentialLabels": {
             "permanent_token": "Wrike Permanent Access Token"
+        }
+    },
+    "wufoo": {
+        "api": {
+            "type": "actions",
+            "url": "https://wufoo.github.io/docs/",
+            "base_url": "https://{subdomain}.wufoo.com/api/v3",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "basic": {
+                            "username": "{token}",
+                            "password": "wufoo"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /forms.json?limit=1&page=1",
+                "response_fields": [
+                    "Forms"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_form",
+                    "request": "GET /forms/{form_hash}.json",
+                    "summary": "Read metadata for one form by its Wufoo form hash.",
+                    "input": {
+                        "form_hash": {
+                            "type": "string",
+                            "required": true,
+                            "description": "The form hash shown in its API Information page."
+                        }
+                    }
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "subdomain",
+                "label": "Wufoo account subdomain",
+                "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+                "help": "Enter your Wufoo account label before .wufoo.com without a scheme or path."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Wufoo API key"
         }
     },
     "x": {

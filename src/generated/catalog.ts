@@ -1264,6 +1264,43 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "freshsales",
+    "name": "Freshsales",
+    "domain": "freshworks.com",
+    "categories": [
+      "crm",
+      "sales"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "freshservice",
+    "name": "Freshservice",
+    "domain": "freshservice.com",
+    "categories": [
+      "it-service-management",
+      "customer-support"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "front",
     "name": "Front",
     "domain": "frontapp.com",
@@ -3195,6 +3232,21 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "quickbase",
+    "name": "Quickbase",
+    "domain": "quickbase.com",
+    "categories": [
+      "databases"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "quickbooks",
     "name": "QuickBooks Online",
     "domain": "intuit.com",
@@ -4144,6 +4196,26 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "workable",
+    "name": "Workable",
+    "domain": "workable.com",
+    "categories": [
+      "hr"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "wrike",
     "name": "Wrike",
     "domain": "wrike.com",
@@ -4160,6 +4232,21 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "wufoo",
+    "name": "Wufoo",
+    "domain": "wufoo.com",
+    "categories": [
+      "forms"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
         "supported": true
       }
     ]

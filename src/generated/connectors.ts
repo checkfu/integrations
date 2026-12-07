@@ -31,6 +31,7 @@ import connector_dropbox from "./connectors/dropbox.js"
 import connector_dropcontact from "./connectors/dropcontact.js"
 import connector_figma from "./connectors/figma.js"
 import connector_freshdesk from "./connectors/freshdesk.js"
+import connector_freshservice from "./connectors/freshservice.js"
 import connector_front from "./connectors/front.js"
 import connector_github from "./connectors/github.js"
 import connector_gitlab from "./connectors/gitlab.js"
@@ -100,6 +101,7 @@ import connector_vercel from "./connectors/vercel.js"
 import connector_webex from "./connectors/webex.js"
 import connector_webflow from "./connectors/webflow.js"
 import connector_wordpress from "./connectors/wordpress.js"
+import connector_workable from "./connectors/workable.js"
 import connector_wrike from "./connectors/wrike.js"
 import connector_x from "./connectors/x.js"
 import connector_zendesk from "./connectors/zendesk.js"
@@ -138,6 +140,7 @@ export const connectors = {
   "dropcontact": connector_dropcontact,
   "figma": connector_figma,
   "freshdesk": connector_freshdesk,
+  "freshservice": connector_freshservice,
   "front": connector_front,
   "github": connector_github,
   "gitlab": connector_gitlab,
@@ -207,6 +210,7 @@ export const connectors = {
   "webex": connector_webex,
   "webflow": connector_webflow,
   "wordpress": connector_wordpress,
+  "workable": connector_workable,
   "wrike": connector_wrike,
   "x": connector_x,
   "zendesk": connector_zendesk,

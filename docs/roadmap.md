@@ -21,9 +21,9 @@ No other repository is in scope. `checkfu/harnesses` is a third package that als
 
 ## A2. What done looks like
 
-Each number is printed by a script and shown in the README, so nobody has to take it on trust (A9). The words in the table are defined in A8.
+The [README scoreboard](../README.md#coverage) shows current catalog counts and the evidence behind them. The table records the launch targets and the baseline when the roadmap was drafted. A8 defines its terms.
 
-| Surface | At launch | Today |
+| Surface | At launch | At roadmap intake |
 | --- | --- | --- |
 | Services | at least 500 curated definitions: the ranked list in E5, each written from the vendor's documentation with sources | 109 |
 | MCP servers | every curated server connectable (74 today); at least 1,000 more indexed from public registries, each with a sign-in method and the date it last answered | 3 connectable |
@@ -584,7 +584,7 @@ Tick each off as it merges, and note the release it shipped in.
 | 14 | Register, renew and remove webhooks at the vendor | integrations, then checkfu | medium | The package qualifies seven vendor request builders, including Telegram, Mautic, and Typeform. Square qualifies registration, receipt, and removal. The library now exposes setup metadata. Checkfu draft #1761 passed Vault-backed creation, signed delivery, and removal with native Workerd and the GitHub emulator. The Dashboard form, expiry renewal, live tenant checks, and release qualification remain open. |
 | 15 | Polling triggers | integrations, then checkfu | medium | Ten vendor examples cover GitHub issues and comments, GitLab project resources, group issues, and both milestone scopes. Checkfu drafts #1751 and #1754 passed scoped Vault polling, history suppression, and the Dashboard setup journey on the qualified Harnesses 0.0.26 baseline. Merge qualification remains open. |
 | 16 | API requests, credential checks and actions | integrations, then checkfu | medium | Integrations #54 ships the package APIs. Checkfu #1741 adds private Dashboard credential checks. Checkfu #1747 configures catalog API tools and a scoped Vault credential from the Dashboard. |
-| 23 | Seed the catalog to 500 services (numbered last because it was added last; runs in waves from here on) | integrations | large, in batches | Fifteen sourced batches bring the ranked catalog to 203. Every batch ran the source gate and independent review. Batches with material corrections were re-reviewed. Recent batches added request-bound tests, checked host OpenAPI imports, and recorded vendor OAuth resource mismatches. |
+| 23 | Seed the catalog to 500 services (numbered last because it was added last; runs in waves from here on) | integrations | large, in batches | Sixteen sourced batches bring the ranked catalog to 208. Every batch ran the source gate and independent review. Batches with material corrections were re-reviewed. Recent batches added request-bound tests, checked host OpenAPI imports, and recorded vendor OAuth resource mismatches. |
 | | *A good point to publish to npm* | | | |
 | | **Stage 3. Channels and custom** | | | |
 | 17 | Channels: the full message shape, three channels | integrations, then checkfu | medium | The package qualifies Telegram and Slack text receipt and replies from vendor examples. Checkfu bindings, files, and buttons are pending. |

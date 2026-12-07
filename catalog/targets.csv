@@ -172,13 +172,13 @@ rank,service,group,directories_listing_it,catalog_id_today
 171,Chargebee,2: in 2 directories,2,chargebee
 172,Formstack,2: in 2 directories,2,formstack
 173,Webex,2: in 2 directories,2,webex
-174,Freshservice,2: in 2 directories,2,
+174,Freshservice,2: in 2 directories,2,freshservice
 175,Paddle,2: in 2 directories,2,paddle
-176,Quickbase,2: in 2 directories,2,
+176,Quickbase,2: in 2 directories,2,quickbase
 177,Contentful,2: in 2 directories,2,contentful
-178,Freshsales,2: in 2 directories,2,
-179,Workable,2: in 2 directories,2,
-180,Wufoo,2: in 2 directories,2,
+178,Freshsales,2: in 2 directories,2,freshsales
+179,Workable,2: in 2 directories,2,workable
+180,Wufoo,2: in 2 directories,2,wufoo
 181,Affinity,2: in 2 directories,2,
 182,GetResponse,2: in 2 directories,2,
 183,Google Books,2: in 2 directories,2,

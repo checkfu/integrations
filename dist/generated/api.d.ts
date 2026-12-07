@@ -1694,6 +1694,97 @@ export declare const api: {
             readonly api_key: "Freshdesk API key";
         };
     };
+    readonly freshsales: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{settings.crm_host}/crm/sales/api";
+            readonly accepts: readonly [{
+                readonly credential: "user_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Token token={token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /deals/filters";
+                readonly expect: {
+                    readonly "filters.0.model_class_name": "Deal";
+                };
+                readonly response_fields: readonly ["filters.0.id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_deal";
+                readonly request: "GET /deals/{deal_id}";
+                readonly summary: "Retrieve one Freshsales deal by its numeric ID.";
+                readonly input: {
+                    readonly deal_id: {
+                        readonly type: "integer";
+                        readonly in: "path";
+                        readonly required: true;
+                        readonly description: "The numeric ID of the deal to retrieve.";
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "crm_host";
+            readonly label: "Freshsales CRM hostname";
+            readonly placeholder: "your-company.myfreshworks.com";
+            readonly help: "Enter the hostname from the Bundle alias shown under Profile Settings, then API Settings. This setup covers the documented /crm/sales bundle and accepts myfreshworks.com and freshworks.com tenant hostnames.";
+            readonly host: {
+                readonly suffixes: readonly ["myfreshworks.com", "freshworks.com"];
+            };
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.(?:myfreshworks|freshworks)\\.com$";
+        }];
+        readonly credentialLabels: {
+            readonly user_key: "Freshsales user API key";
+        };
+    };
+    readonly freshservice: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://api.freshservice.com/v2/";
+            readonly base_url: "https://{subdomain}.freshservice.com/api/v2";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{key}";
+                        readonly password: "X";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /tickets?per_page=1&page=1";
+                readonly response_fields: readonly ["tickets"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_ticket";
+                readonly request: "GET /tickets/{ticket_id}";
+                readonly summary: "Read one ticket by its numeric ID without requesting expanded resources.";
+                readonly input: {
+                    readonly ticket_id: {
+                        readonly type: "integer";
+                        readonly required: true;
+                        readonly description: "Numeric ID of the ticket.";
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "subdomain";
+            readonly label: "Freshservice subdomain";
+            readonly placeholder: "acme";
+            readonly pattern: "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$";
+            readonly help: "Enter the first label of your original Freshservice hostname. For acme.freshservice.com, enter acme.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Freshservice API key";
+        };
+    };
     readonly front: {
         readonly api: {
             readonly type: "openapi";
@@ -4638,6 +4729,68 @@ export declare const api: {
             readonly database_key: "Qdrant Cloud database read-only key";
         };
     };
+    readonly quickbase: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{region.api}/v1";
+            readonly headers: {
+                readonly "QB-Realm-Hostname": "{realm}.quickbase.{region}";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "user_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "QB-USER-TOKEN {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /tables/{table_id}?appId={app_id}";
+                readonly response_fields: readonly ["id", "name"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_table_metadata";
+                readonly request: "GET /tables/{table_id}?appId={app_id}";
+                readonly summary: "Read metadata for the configured table in the configured app.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Quickbase hosting instance";
+            readonly choices: readonly [{
+                readonly value: "com";
+                readonly label: "United States (.com)";
+                readonly hosts: {
+                    readonly api: "api.quickbase.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }, {
+                readonly value: "eu";
+                readonly label: "European Union (.eu)";
+                readonly hosts: {
+                    readonly api: "api.quickbase.eu";
+                };
+                readonly surfaces: readonly ["api"];
+            }];
+        }, {
+            readonly id: "realm";
+            readonly label: "Quickbase realm name";
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$";
+            readonly help: "For a realm such as example.quickbase.com, enter example and select the United States hosting instance.";
+        }, {
+            readonly id: "app_id";
+            readonly label: "Quickbase app ID";
+            readonly pattern: "^[A-Za-z0-9][A-Za-z0-9_]{0,127}$";
+            readonly help: "Enter the app's DBID from the app URL.";
+        }, {
+            readonly id: "table_id";
+            readonly label: "Quickbase table ID";
+            readonly pattern: "^[A-Za-z0-9][A-Za-z0-9_]{0,127}$";
+            readonly help: "Enter the table's DBID from the table URL.";
+        }];
+        readonly credentialLabels: {
+            readonly user_token: "Quickbase user token";
+        };
+    };
     readonly raindrop: {
         readonly api: {
             readonly type: "actions";
@@ -5987,6 +6140,45 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly workable: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://workable.readme.io/reference/jobs";
+            readonly base_url: "https://{subdomain}.workable.com/spi/v3";
+            readonly accepts: readonly [{
+                readonly credential: "spi_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /jobs?state=published&limit=1";
+                readonly response_fields: readonly ["jobs"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_job";
+                readonly request: "GET /jobs/{shortcode}";
+                readonly summary: "Read one job visible to the access token by its system-generated shortcode.";
+                readonly input: {
+                    readonly shortcode: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "System-generated job shortcode from Workable, such as AE84C38EE2.";
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "subdomain";
+            readonly label: "Workable account subdomain";
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$";
+            readonly help: "Enter the account label before .workable.com without the scheme, domain, or path.";
+        }];
+        readonly credentialLabels: {
+            readonly spi_token: "Workable SPI access token";
+        };
+    };
     readonly wrike: {
         readonly api: {
             readonly type: "openapi";
@@ -6028,6 +6220,47 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly permanent_token: "Wrike Permanent Access Token";
+        };
+    };
+    readonly wufoo: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://wufoo.github.io/docs/";
+            readonly base_url: "https://{subdomain}.wufoo.com/api/v3";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{token}";
+                        readonly password: "wufoo";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /forms.json?limit=1&page=1";
+                readonly response_fields: readonly ["Forms"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_form";
+                readonly request: "GET /forms/{form_hash}.json";
+                readonly summary: "Read metadata for one form by its Wufoo form hash.";
+                readonly input: {
+                    readonly form_hash: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The form hash shown in its API Information page.";
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "subdomain";
+            readonly label: "Wufoo account subdomain";
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$";
+            readonly help: "Enter your Wufoo account label before .wufoo.com without a scheme or path.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Wufoo API key";
         };
     };
     readonly x: {

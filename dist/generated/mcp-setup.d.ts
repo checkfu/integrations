@@ -406,6 +406,26 @@ export declare const mcp_setup: {
             readonly format: "raw";
         }];
     };
+    readonly freshservice: {
+        readonly name: "Freshservice";
+        readonly url: "https://{subdomain}.freshservice.com/mcp";
+        readonly settings: readonly [{
+            readonly id: "subdomain";
+            readonly label: "Freshservice subdomain";
+            readonly placeholder: "acme";
+            readonly pattern: "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$";
+            readonly help: "Enter the first label of your original Freshservice hostname. For acme.freshservice.com, enter acme.";
+        }];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Freshservice";
+        }, {
+            readonly kind: "header";
+            readonly label: "Freshservice individual agent API key";
+            readonly header: "Authorization";
+            readonly format: "raw";
+        }];
+    };
     readonly front: {
         readonly name: "Front";
         readonly url: "https://mcp.frontapp.com/mcp";
@@ -1206,6 +1226,15 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with WordPress.com";
+        }];
+    };
+    readonly workable: {
+        readonly name: "Workable";
+        readonly url: "https://mcp.workable.com/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Workable";
         }];
     };
     readonly wrike: {
