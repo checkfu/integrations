@@ -199,13 +199,13 @@ rank,service,group,directories_listing_it,catalog_id_today
 198,xAI,2: in 2 directories,2,xai
 199,Fathom,2: in 2 directories,2,fathom
 200,SerpApi,2: in 2 directories,2,serpapi
-201,SmartLead,2: in 2 directories,2,
-202,Airtop,2: in 2 directories,2,
-203,Algolia,2: in 2 directories,2,
-204,Apollo,2: in 2 directories,2,
+201,SmartLead,2: in 2 directories,2,smartlead
+202,Browserless,3: promoted from reserve,1,browserless
+203,Algolia,2: in 2 directories,2,algolia
+204,Apollo,2: in 2 directories,2,apollo
 205,Ashby,2: in 2 directories,2,ashby
 206,Attio,2: in 2 directories,2,attio
-207,Amazon Bedrock,2: in 2 directories,2,
+207,Amazon Bedrock,2: in 2 directories,2,amazon-bedrock
 208,AWS IAM,2: in 2 directories,2,
 209,AWS Secrets Manager,2: in 2 directories,2,
 210,Azure Blob Storage,2: in 2 directories,2,
@@ -523,7 +523,6 @@ rank,service,group,directories_listing_it,catalog_id_today
 ,Bland AI,reserve,1,
 ,Bloomerang,reserve,1,
 ,Browse AI,reserve,1,
-,Browserless,reserve,1,
 ,Buttondown,reserve,1,
 ,Capsule CRM,reserve,1,
 ,CB Insights,reserve,1,

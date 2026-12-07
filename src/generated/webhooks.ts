@@ -526,6 +526,32 @@ export const webhooks = {
       "If an event type needs a scope the app does not have yet, add the scope under OAuth & Permissions and reinstall the app to the workspace."
     ]
   },
+  "smartlead": {
+    "name": "Smartlead",
+    "setup": "import",
+    "secretPrefixes": [
+      "whsec_"
+    ],
+    "verify": [
+      {
+        "type": "standard_webhooks",
+        "tolerance_seconds": 300
+      }
+    ],
+    "fields": {
+      "event": "{body.event_type}",
+      "id": "{header.webhook-id}"
+    },
+    "fieldFormats": {
+      "id": "opaque_id"
+    },
+    "instructions": [
+      "Create an HTTPS JSON webhook with the desired events and this destination: {events_url}",
+      "Save the webhook. Edit it, open Security, select Signing secret, and click Enable signing.",
+      "Copy the generated secret, including whsec_. The payload may include lead contact information and message contents.",
+      "If you send a test delivery, use the saved URL so it is signed. Check the signed is_test field before taking any business action."
+    ]
+  },
   "square": {
     "name": "Square",
     "setup": "import",

@@ -255,6 +255,132 @@ export const api = {
             "token": "Personal access token"
         }
     },
+    "algolia": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{application_id}.algolia.net",
+            "headers": {
+                "X-Algolia-Application-ID": "{application_id}"
+            },
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "X-Algolia-API-Key",
+                        "value": "{api_key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /1/indexes?page=0&hitsPerPage=1",
+                "response_fields": [
+                    "items",
+                    "nbPages"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_one_index",
+                    "request": "GET /1/indexes?page=0&hitsPerPage=1",
+                    "summary": "Read the first page of index metadata, with at most one index and its name, size, record count, timestamps, replica and A/B test details when present."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "application_id",
+                "label": "Algolia application ID",
+                "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$",
+                "help": "Copy the Application ID from the Algolia dashboard for the application that issued the API key. Enter the ID by itself."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Algolia API key with List indices access"
+        }
+    },
+    "amazon-bedrock": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{region.api}",
+            "url": "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_GetFoundationModel.html",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /foundation-models/amazon.nova-lite-v1:0",
+                "expect": {
+                    "modelDetails.modelId": "amazon.nova-lite-v1:0"
+                }
+            },
+            "actions": [
+                {
+                    "name": "get_foundation_model",
+                    "request": "GET /foundation-models/{model_id}",
+                    "summary": "Read metadata for one Amazon Nova foundation model in the selected Region, including supported modalities, streaming and lifecycle status when provided.",
+                    "input": {
+                        "model_id": {
+                            "type": "string",
+                            "required": true,
+                            "enum": [
+                                "amazon.nova-lite-v1:0",
+                                "amazon.nova-micro-v1:0"
+                            ],
+                            "description": "Canonical Amazon Nova Lite or Nova Micro foundation model ID."
+                        }
+                    }
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "AWS Region",
+                "help": "Select a Region where the listed Nova models are available. For a short-term Bedrock API key, choose the Region that issued the key.",
+                "default": "us-east-1",
+                "choices": [
+                    {
+                        "value": "us-east-1",
+                        "label": "US East (N. Virginia)",
+                        "hosts": {
+                            "api": "bedrock.us-east-1.amazonaws.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "eu-west-2",
+                        "label": "Europe (London)",
+                        "hosts": {
+                            "api": "bedrock.eu-west-2.amazonaws.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "ap-southeast-2",
+                        "label": "Asia Pacific (Sydney)",
+                        "hosts": {
+                            "api": "bedrock.ap-southeast-2.amazonaws.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    }
+                ]
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Amazon Bedrock API key"
+        }
+    },
     "amazon-dynamodb": {
         "api": {
             "type": "actions",
@@ -409,6 +535,39 @@ export const api = {
         ],
         "credentialLabels": {
             "api_key": "APITemplate.io API key"
+        }
+    },
+    "apollo": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.apollo.io/api/v1",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "X-Api-Key",
+                        "value": "{api_key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /users/api_profile",
+                "account": "{team_id}",
+                "response_fields": [
+                    "id",
+                    "team_id"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_current_user_profile",
+                    "request": "GET /users/api_profile",
+                    "summary": "Read the acting user's ID, workspace ID, name, title, and email. The request uses the default that omits credit balances."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_key": "Apollo scoped API key"
         }
     },
     "asana": {
@@ -999,6 +1158,13 @@ export const api = {
         "credentialLabels": {
             "api_key": "Brevo API key"
         }
+    },
+    "browserless": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.browserless.io/open-api/overview"
+        },
+        "credentialLabels": {}
     },
     "bubble": {
         "api": {
@@ -7041,6 +7207,49 @@ export const api = {
         "credentialLabels": {
             "token": "Bot or user token",
             "bot_token": "Slack bot token"
+        }
+    },
+    "smartlead": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://server.smartlead.ai/api/v1",
+            "accepts": [
+                {
+                    "credential": "admin_api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /users/get-by-api-key",
+                "expect": {
+                    "success": true
+                },
+                "account": "{data.id}",
+                "response_fields": [
+                    "data.id"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_campaign",
+                    "request": "GET /campaigns/{campaign_id}",
+                    "summary": "Read one campaign's status, sending schedule, tracking settings, sending limits, stop conditions, and AI configuration by numeric campaign ID.",
+                    "response_media_type": "application/json",
+                    "input": {
+                        "campaign_id": {
+                            "type": "integer",
+                            "required": true,
+                            "description": "Numeric ID of one Smartlead campaign the key can read."
+                        }
+                    }
+                }
+            ]
+        },
+        "credentialLabels": {
+            "admin_api_key": "Smartlead admin API key"
         }
     },
     "smartsheet": {

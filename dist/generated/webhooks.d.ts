@@ -380,6 +380,23 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["Open your Slack app's settings at api.slack.com/apps. On Basic Information, copy the Signing Secret into the box below and connect.", "Open Event Subscriptions and switch Enable Events on.", "Enter this address as the Request URL: {events_url}", "Slack posts a challenge to that address straight away and it is answered for you. Wait for the green check mark; if the first attempt timed out, choose Retry.", "Under Subscribe to bot events, or under the workspace events section for events seen by the people who authorized the app, add the event types to receive, and save.", "If an event type needs a scope the app does not have yet, add the scope under OAuth & Permissions and reinstall the app to the workspace."];
     };
+    readonly smartlead: {
+        readonly name: "Smartlead";
+        readonly setup: "import";
+        readonly secretPrefixes: readonly ["whsec_"];
+        readonly verify: readonly [{
+            readonly type: "standard_webhooks";
+            readonly tolerance_seconds: 300;
+        }];
+        readonly fields: {
+            readonly event: "{body.event_type}";
+            readonly id: "{header.webhook-id}";
+        };
+        readonly fieldFormats: {
+            readonly id: "opaque_id";
+        };
+        readonly instructions: readonly ["Create an HTTPS JSON webhook with the desired events and this destination: {events_url}", "Save the webhook. Edit it, open Security, select Signing secret, and click Enable signing.", "Copy the generated secret, including whsec_. The payload may include lead contact information and message contents.", "If you send a test delivery, use the saved URL so it is signed. Check the signed is_test field before taking any business action."];
+    };
     readonly square: {
         readonly name: "Square";
         readonly setup: "import";

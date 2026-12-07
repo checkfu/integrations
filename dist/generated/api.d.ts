@@ -215,6 +215,104 @@ export declare const api: {
             readonly token: "Personal access token";
         };
     };
+    readonly algolia: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{application_id}.algolia.net";
+            readonly headers: {
+                readonly "X-Algolia-Application-ID": "{application_id}";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-Algolia-API-Key";
+                    readonly value: "{api_key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /1/indexes?page=0&hitsPerPage=1";
+                readonly response_fields: readonly ["items", "nbPages"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_index";
+                readonly request: "GET /1/indexes?page=0&hitsPerPage=1";
+                readonly summary: "Read the first page of index metadata, with at most one index and its name, size, record count, timestamps, replica and A/B test details when present.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "application_id";
+            readonly label: "Algolia application ID";
+            readonly pattern: "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$";
+            readonly help: "Copy the Application ID from the Algolia dashboard for the application that issued the API key. Enter the ID by itself.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Algolia API key with List indices access";
+        };
+    };
+    readonly "amazon-bedrock": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{region.api}";
+            readonly url: "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_GetFoundationModel.html";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /foundation-models/amazon.nova-lite-v1:0";
+                readonly expect: {
+                    readonly "modelDetails.modelId": "amazon.nova-lite-v1:0";
+                };
+            };
+            readonly actions: readonly [{
+                readonly name: "get_foundation_model";
+                readonly request: "GET /foundation-models/{model_id}";
+                readonly summary: "Read metadata for one Amazon Nova foundation model in the selected Region, including supported modalities, streaming and lifecycle status when provided.";
+                readonly input: {
+                    readonly model_id: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly enum: readonly ["amazon.nova-lite-v1:0", "amazon.nova-micro-v1:0"];
+                        readonly description: "Canonical Amazon Nova Lite or Nova Micro foundation model ID.";
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "AWS Region";
+            readonly help: "Select a Region where the listed Nova models are available. For a short-term Bedrock API key, choose the Region that issued the key.";
+            readonly default: "us-east-1";
+            readonly choices: readonly [{
+                readonly value: "us-east-1";
+                readonly label: "US East (N. Virginia)";
+                readonly hosts: {
+                    readonly api: "bedrock.us-east-1.amazonaws.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }, {
+                readonly value: "eu-west-2";
+                readonly label: "Europe (London)";
+                readonly hosts: {
+                    readonly api: "bedrock.eu-west-2.amazonaws.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }, {
+                readonly value: "ap-southeast-2";
+                readonly label: "Asia Pacific (Sydney)";
+                readonly hosts: {
+                    readonly api: "bedrock.ap-southeast-2.amazonaws.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }];
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Amazon Bedrock API key";
+        };
+    };
     readonly "amazon-dynamodb": {
         readonly api: {
             readonly type: "actions";
@@ -346,6 +444,32 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly api_key: "APITemplate.io API key";
+        };
+    };
+    readonly apollo: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.apollo.io/api/v1";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-Api-Key";
+                    readonly value: "{api_key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /users/api_profile";
+                readonly account: "{team_id}";
+                readonly response_fields: readonly ["id", "team_id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_current_user_profile";
+                readonly request: "GET /users/api_profile";
+                readonly summary: "Read the acting user's ID, workspace ID, name, title, and email. The request uses the default that omits credit balances.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Apollo scoped API key";
         };
     };
     readonly asana: {
@@ -818,6 +942,13 @@ export declare const api: {
         readonly credentialLabels: {
             readonly api_key: "Brevo API key";
         };
+    };
+    readonly browserless: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.browserless.io/open-api/overview";
+        };
+        readonly credentialLabels: {};
     };
     readonly bubble: {
         readonly api: {
@@ -5815,6 +5946,43 @@ export declare const api: {
         readonly credentialLabels: {
             readonly token: "Bot or user token";
             readonly bot_token: "Slack bot token";
+        };
+    };
+    readonly smartlead: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://server.smartlead.ai/api/v1";
+            readonly accepts: readonly [{
+                readonly credential: "admin_api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /users/get-by-api-key";
+                readonly expect: {
+                    readonly success: true;
+                };
+                readonly account: "{data.id}";
+                readonly response_fields: readonly ["data.id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_campaign";
+                readonly request: "GET /campaigns/{campaign_id}";
+                readonly summary: "Read one campaign's status, sending schedule, tracking settings, sending limits, stop conditions, and AI configuration by numeric campaign ID.";
+                readonly response_media_type: "application/json";
+                readonly input: {
+                    readonly campaign_id: {
+                        readonly type: "integer";
+                        readonly required: true;
+                        readonly description: "Numeric ID of one Smartlead campaign the key can read.";
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly admin_api_key: "Smartlead admin API key";
         };
     };
     readonly smartsheet: {

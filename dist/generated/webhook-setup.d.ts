@@ -36,6 +36,12 @@ export declare const webhook_setup: {
         readonly requiresAccount: false;
         readonly events: readonly ["email.sent", "email.delivered", "email.delivery_delayed", "email.bounced", "email.complained", "email.opened", "email.clicked", "email.failed", "email.scheduled", "email.suppressed", "email.received", "domain.created", "domain.updated", "domain.deleted", "contact.created", "contact.updated", "contact.deleted", "contact.topics.updated", "suppression.added", "suppression.removed", "topic.created", "topic.updated", "topic.deleted", "inbox.created", "inbox.updated", "inbox.deleted", "inbox.thread.created", "inbox.thread.folder.updated", "inbox.thread.assigned", "inbox.thread.unassigned", "inbox.thread.labels.updated", "inbox.email.received", "inbox.email.sent", "inbox.draft.created", "inbox.draft.updated", "inbox.draft.sent", "inbox.draft.deleted"];
     };
+    readonly smartlead: {
+        readonly name: "Smartlead";
+        readonly requiresAccount: false;
+        readonly events: readonly ["EMAIL_SENT", "FIRST_EMAIL_SENT", "EMAIL_OPEN", "EMAIL_LINK_CLICK", "EMAIL_REPLY", "EMAIL_BOUNCE", "LEAD_UNSUBSCRIBED", "LEAD_CATEGORY_UPDATED", "CAMPAIGN_STATUS_CHANGED", "MANUAL_STEP_REACHED", "MANUAL_REPLY_SENT", "UNTRACKED_REPLIES"];
+        readonly requires: "A saved webhook on an eligible Smartlead plan and permission to manage its security settings.";
+    };
     readonly stripe: {
         readonly name: "Stripe";
         readonly requiresAccount: false;
