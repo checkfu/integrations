@@ -353,6 +353,152 @@ export const polling = {
                         ]
                     }
                 ]
+            },
+            {
+                "id": "updated_group_issues",
+                "summary": "Group issues updated after setup",
+                "credential": "legacy_token",
+                "request": "GET /api/v4/groups/{group_id}/issues",
+                "inputs": [
+                    {
+                        "id": "group_id",
+                        "label": "Numeric group ID",
+                        "pattern": "^[0-9]+$"
+                    }
+                ],
+                "page_size_parameter": "per_page",
+                "query": {
+                    "order_by": "updated_at",
+                    "sort": "asc",
+                    "per_page": 100,
+                    "scope": "all"
+                },
+                "items": "",
+                "item_id": "id",
+                "occurred_at": {
+                    "unit": "iso",
+                    "value": "updated_at"
+                },
+                "cursor": {
+                    "parameter": "updated_after",
+                    "page_parameter": "page",
+                    "precision_ms": 1
+                },
+                "examples": [
+                    {
+                        "source": "https://docs.gitlab.com/api/issues/#list-all-group-issues",
+                        "inputs": {
+                            "group_id": "4"
+                        },
+                        "settings": {
+                            "host": "gitlab.com"
+                        },
+                        "host": "gitlab.com",
+                        "start": "2016-01-04T15:31:47.176Z",
+                        "body": [
+                            {
+                                "id": 41,
+                                "updated_at": "2016-01-04T15:31:46.176Z"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "updated_group_milestones",
+                "summary": "Group milestones updated after setup",
+                "credential": "legacy_token",
+                "request": "GET /api/v4/groups/{group_id}/milestones",
+                "inputs": [
+                    {
+                        "id": "group_id",
+                        "label": "Numeric group ID",
+                        "pattern": "^[0-9]+$"
+                    }
+                ],
+                "page_size_parameter": "per_page",
+                "query": {
+                    "sort": "updated_asc",
+                    "per_page": 100
+                },
+                "items": "",
+                "item_id": "id",
+                "occurred_at": {
+                    "unit": "iso",
+                    "value": "updated_at"
+                },
+                "cursor": {
+                    "parameter": "updated_after",
+                    "page_parameter": "page",
+                    "precision_ms": 1
+                },
+                "examples": [
+                    {
+                        "source": "https://docs.gitlab.com/api/group_milestones/#list-group-milestones",
+                        "inputs": {
+                            "group_id": "5"
+                        },
+                        "settings": {
+                            "host": "gitlab.com"
+                        },
+                        "host": "gitlab.com",
+                        "start": "2013-10-02T09:24:19Z",
+                        "body": [
+                            {
+                                "id": 12,
+                                "updated_at": "2013-10-02T09:24:18Z"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "updated_project_milestones",
+                "summary": "Project milestones updated after setup",
+                "credential": "legacy_token",
+                "request": "GET /api/v4/projects/{project_id}/milestones",
+                "inputs": [
+                    {
+                        "id": "project_id",
+                        "label": "Numeric project ID",
+                        "pattern": "^[0-9]+$"
+                    }
+                ],
+                "page_size_parameter": "per_page",
+                "query": {
+                    "sort": "updated_asc",
+                    "per_page": 100
+                },
+                "items": "",
+                "item_id": "id",
+                "occurred_at": {
+                    "unit": "iso",
+                    "value": "updated_at"
+                },
+                "cursor": {
+                    "parameter": "updated_after",
+                    "page_parameter": "page",
+                    "precision_ms": 1
+                },
+                "examples": [
+                    {
+                        "source": "https://docs.gitlab.com/api/milestones/#list-all-project-milestones",
+                        "inputs": {
+                            "project_id": "5"
+                        },
+                        "settings": {
+                            "host": "gitlab.com"
+                        },
+                        "host": "gitlab.com",
+                        "start": "2013-10-02T09:24:19Z",
+                        "body": [
+                            {
+                                "id": 12,
+                                "updated_at": "2013-10-02T09:24:18Z"
+                            }
+                        ]
+                    }
+                ]
             }
         ],
         "settings": [

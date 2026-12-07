@@ -212,6 +212,131 @@ declare const _default: {
                         readonly updated_at: "2016-08-11T07:38:12.414Z";
                     }];
                 }];
+            }, {
+                readonly id: "updated_group_issues";
+                readonly summary: "Group issues updated after setup";
+                readonly credential: "legacy_token";
+                readonly request: "GET /api/v4/groups/{group_id}/issues";
+                readonly inputs: readonly [{
+                    readonly id: "group_id";
+                    readonly label: "Numeric group ID";
+                    readonly pattern: "^[0-9]+$";
+                }];
+                readonly page_size_parameter: "per_page";
+                readonly query: {
+                    readonly order_by: "updated_at";
+                    readonly sort: "asc";
+                    readonly per_page: 100;
+                    readonly scope: "all";
+                };
+                readonly items: "";
+                readonly item_id: "id";
+                readonly occurred_at: {
+                    readonly unit: "iso";
+                    readonly value: "updated_at";
+                };
+                readonly cursor: {
+                    readonly parameter: "updated_after";
+                    readonly page_parameter: "page";
+                    readonly precision_ms: 1;
+                };
+                readonly examples: readonly [{
+                    readonly source: "https://docs.gitlab.com/api/issues/#list-all-group-issues";
+                    readonly inputs: {
+                        readonly group_id: "4";
+                    };
+                    readonly settings: {
+                        readonly host: "gitlab.com";
+                    };
+                    readonly host: "gitlab.com";
+                    readonly start: "2016-01-04T15:31:47.176Z";
+                    readonly body: readonly [{
+                        readonly id: 41;
+                        readonly updated_at: "2016-01-04T15:31:46.176Z";
+                    }];
+                }];
+            }, {
+                readonly id: "updated_group_milestones";
+                readonly summary: "Group milestones updated after setup";
+                readonly credential: "legacy_token";
+                readonly request: "GET /api/v4/groups/{group_id}/milestones";
+                readonly inputs: readonly [{
+                    readonly id: "group_id";
+                    readonly label: "Numeric group ID";
+                    readonly pattern: "^[0-9]+$";
+                }];
+                readonly page_size_parameter: "per_page";
+                readonly query: {
+                    readonly sort: "updated_asc";
+                    readonly per_page: 100;
+                };
+                readonly items: "";
+                readonly item_id: "id";
+                readonly occurred_at: {
+                    readonly unit: "iso";
+                    readonly value: "updated_at";
+                };
+                readonly cursor: {
+                    readonly parameter: "updated_after";
+                    readonly page_parameter: "page";
+                    readonly precision_ms: 1;
+                };
+                readonly examples: readonly [{
+                    readonly source: "https://docs.gitlab.com/api/group_milestones/#list-group-milestones";
+                    readonly inputs: {
+                        readonly group_id: "5";
+                    };
+                    readonly settings: {
+                        readonly host: "gitlab.com";
+                    };
+                    readonly host: "gitlab.com";
+                    readonly start: "2013-10-02T09:24:19Z";
+                    readonly body: readonly [{
+                        readonly id: 12;
+                        readonly updated_at: "2013-10-02T09:24:18Z";
+                    }];
+                }];
+            }, {
+                readonly id: "updated_project_milestones";
+                readonly summary: "Project milestones updated after setup";
+                readonly credential: "legacy_token";
+                readonly request: "GET /api/v4/projects/{project_id}/milestones";
+                readonly inputs: readonly [{
+                    readonly id: "project_id";
+                    readonly label: "Numeric project ID";
+                    readonly pattern: "^[0-9]+$";
+                }];
+                readonly page_size_parameter: "per_page";
+                readonly query: {
+                    readonly sort: "updated_asc";
+                    readonly per_page: 100;
+                };
+                readonly items: "";
+                readonly item_id: "id";
+                readonly occurred_at: {
+                    readonly unit: "iso";
+                    readonly value: "updated_at";
+                };
+                readonly cursor: {
+                    readonly parameter: "updated_after";
+                    readonly page_parameter: "page";
+                    readonly precision_ms: 1;
+                };
+                readonly examples: readonly [{
+                    readonly source: "https://docs.gitlab.com/api/milestones/#list-all-project-milestones";
+                    readonly inputs: {
+                        readonly project_id: "5";
+                    };
+                    readonly settings: {
+                        readonly host: "gitlab.com";
+                    };
+                    readonly host: "gitlab.com";
+                    readonly start: "2013-10-02T09:24:19Z";
+                    readonly body: readonly [{
+                        readonly id: 12;
+                        readonly updated_at: "2013-10-02T09:24:18Z";
+                    }];
+                }];
             }];
             readonly events: {
                 readonly accepts: readonly [{
@@ -396,7 +521,8 @@ declare const _default: {
             };
             readonly poll: {
                 readonly read: "2026-12-07";
-                readonly from: readonly ["https://docs.gitlab.com/api/merge_requests/#list-project-merge-requests", "https://docs.gitlab.com/api/pipelines/#list-project-pipelines", "https://docs.gitlab.com/api/deployments/#list-project-deployments"];
+                readonly from: readonly ["https://docs.gitlab.com/api/merge_requests/#list-project-merge-requests", "https://docs.gitlab.com/api/pipelines/#list-project-pipelines", "https://docs.gitlab.com/api/deployments/#list-project-deployments", "https://docs.gitlab.com/api/issues/#list-all-group-issues", "https://docs.gitlab.com/api/group_milestones/#list-group-milestones", "https://docs.gitlab.com/api/milestones/#list-all-project-milestones"];
+                readonly quote: "Return only milestones updated after the given datetime.";
             };
             readonly credentials: {
                 readonly read: "2026-11-28";
