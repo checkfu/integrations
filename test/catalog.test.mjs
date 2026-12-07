@@ -6,6 +6,8 @@ import { channels } from "@checkfu/integrations/channels"
 import { connectors } from "@checkfu/integrations/connectors"
 import { providers } from "@checkfu/integrations/providers"
 import { webhooks } from "@checkfu/integrations/webhooks"
+import { nativeWebhookEvidence } from "../scripts/webhook-evidence.mjs"
+import { vendorGaps } from "./vendor-gaps.mjs"
 
 const idsIn = folder => readdirSync(new URL(`../catalog/${folder}/`, import.meta.url))
   .filter(file => file.endsWith(".yaml"))
@@ -32,15 +34,15 @@ test("the directory covers every YAML entry and indexes each capability", () => 
 test("a service belongs to each matching index with one entry per capability", () => {
   const github = catalog.find(entry => entry.id === "github")
   assert.deepEqual(github?.capabilities, [
-    { kind: "connector", surface: "api" },
-    { kind: "connector", surface: "mcp" },
-    { kind: "connector", surface: "cli" },
-    { kind: "trigger", surface: "webhook" },
+    { kind: "connector", surface: "api", supported: false },
+    { kind: "connector", surface: "mcp", supported: true },
+    { kind: "connector", surface: "cli", supported: false },
+    { kind: "trigger", surface: "webhook", supported: true },
   ])
   assert.equal(catalogByKind.connector.filter(entry => entry === github).length, 1)
   assert.equal(catalogByKind.trigger.filter(entry => entry === github).length, 1)
   assert.deepEqual(catalog.find(entry => entry.id === "webhook")?.capabilities, [
-    { kind: "trigger", surface: "webhook" },
+    { kind: "trigger", surface: "webhook", supported: true },
   ])
 })
 
@@ -51,4 +53,16 @@ test("discoverable entries do not implicitly become runtime adapters", () => {
   assert.deepEqual(Object.keys(channels), ["discord"])
   assert.ok(catalogByKind.provider.some(entry => entry.id === "google-gemini"))
   assert.ok(catalogByKind.channel.some(entry => entry.id === "slack"))
+})
+
+test("every native webhook identifies its vendor verification evidence", () => {
+  const supported = catalog
+    .filter(entry => entry.id !== "webhook" && entry.capabilities.some(capability =>
+      capability.surface === "webhook" && capability.supported))
+    .map(entry => entry.id)
+  for (const id of Object.keys(webhooks)) {
+    if (supported.includes(id)) assert.equal(nativeWebhookEvidence[id], "sdk", id)
+    else assert.ok(vendorGaps[id]?.documentation, id)
+  }
+  assert.deepEqual(supported, Object.keys(nativeWebhookEvidence).filter(id => nativeWebhookEvidence[id] === "sdk"))
 })

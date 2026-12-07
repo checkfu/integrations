@@ -4,11 +4,12 @@ export { catalog }
 
 export type CatalogKind = "provider" | "connector" | "trigger" | "channel"
 
-export type CatalogCapability =
+export type CatalogCapability = { readonly supported: boolean } & (
   | { readonly kind: "provider"; readonly surface: "inference" }
   | { readonly kind: "connector"; readonly surface: "api" | "mcp" | "cli" }
   | { readonly kind: "trigger"; readonly surface: "webhook" }
   | { readonly kind: "channel"; readonly surface: "channel" }
+)
 
 export interface CatalogEntry {
   readonly id: string

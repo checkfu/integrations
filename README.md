@@ -2,6 +2,32 @@
 
 A standalone catalog and protocol library for model providers, MCP connectors, incoming webhooks, and channels. Hosts such as [Checkfu](https://github.com/checkfu/checkfu) use it to discover capabilities and verify protocol messages.
 
+## Coverage
+
+A capability is listed when the catalog describes it. Supported capabilities have a working adapter and evidence for the vendor protocol.
+
+<!-- catalog-coverage:start -->
+| Surface | Listed | Supported | Evidence |
+| --- | ---: | ---: | --- |
+| Ranked definitions | 500 | 109 | 391 remaining |
+| Curated services | 109 | — | Vendor sources in definitions |
+| Model providers | 12 | 3 |  |
+| Curated MCP servers | 74 | 3 |  |
+| Indexed MCP servers | 0 | 0 |  |
+| Vendor webhook sources | 83 | 7 | Vendor SDK checks |
+| Standard Webhooks | 1 | 1 | Reference implementation check |
+| Webhook subscriptions | 34 | 0 |  |
+| Polling triggers | 0 | 0 |  |
+| Services with an API base | 95 | 0 |  |
+| Credential checks | 94 | 0 |  |
+| API actions | 86 | 0 |  |
+| Linked OpenAPI documents | 55 | 0 |  |
+| Channels | 8 | 1 | Interaction SDK check |
+| Custom definition types | — | 0 |  |
+
+SDK checks cover clerk, github, linear, paddle, polar, resend, stripe. Sources awaiting vendor evidence include notion.
+<!-- catalog-coverage:end -->
+
 ## Install
 
 The package includes JavaScript modules and TypeScript declarations for Bun and Node.js 22 or newer. It uses standard Web Crypto and Fetch APIs.
