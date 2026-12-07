@@ -1421,6 +1421,42 @@ export declare const api: {
             readonly api_token: "API token";
         };
     };
+    readonly cohere: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.cohere.com/v1";
+            readonly url: "https://docs.cohere.com/v2/reference/get-model";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "POST /check-api-key";
+                readonly expect: {
+                    readonly valid: true;
+                };
+            };
+            readonly actions: readonly [{
+                readonly name: "get_model_metadata";
+                readonly request: "GET /models/{model_id}";
+                readonly summary: "Read one listed model's metadata, including its name, API compatibility, context length, tokenizer URL, model status flags, features, and sampling defaults when returned.";
+                readonly input: {
+                    readonly model_id: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly enum: readonly ["command-a-03-2025", "rerank-v5.0-fast"];
+                        readonly description: "Select the published identifier for Command A or Rerank 5 Fast.";
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Cohere Platform API key";
+        };
+    };
     readonly confluence: {
         readonly api: {
             readonly type: "openapi";
@@ -1509,6 +1545,32 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly api_key: "Copper Developer API key";
+        };
+    };
+    readonly cursor: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.cursor.com/v1";
+            readonly url: "https://docs.grok.com/build/agents-window/cloud-agent/api/endpoints#api-key-info";
+            readonly accepts: readonly [{
+                readonly credential: "cloud_agents_api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /me";
+                readonly response_fields: readonly ["apiKeyName", "createdAt"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_api_key_info";
+                readonly request: "GET /me";
+                readonly summary: "Read the current Cloud Agents key's display name and creation time, with user ID, email, and names when returned for a user-scoped key.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly cloud_agents_api_key: "Cursor Cloud Agents API key";
         };
     };
     readonly "customer-io": {
@@ -1831,6 +1893,34 @@ export declare const api: {
             readonly api_key: "Dropcontact API key";
         };
     };
+    readonly dub: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.dub.co";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /domains?page=1&pageSize=1";
+                readonly expect: {
+                    readonly length: 1;
+                };
+                readonly response_fields: readonly ["0.id", "0.slug"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_workspace_domain";
+                readonly request: "GET /domains?page=1&pageSize=1";
+                readonly summary: "Read the first page of non-archived workspace domain metadata, with at most one domain, including its name, verification status, fallback URLs, app association settings and registration metadata when present.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Dub workspace API key with Domains read access";
+        };
+    };
     readonly elasticsearch: {
         readonly api: {
             readonly type: "actions";
@@ -1871,6 +1961,40 @@ export declare const api: {
             readonly elasticsearch_api_key: "Elasticsearch API key";
         };
     };
+    readonly elevenlabs: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.elevenlabs.io";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "xi-api-key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v2/voices?voice_type=personal&page_size=1&include_total_count=false";
+                readonly expect: {
+                    readonly has_more: readonly [true, false];
+                };
+                readonly response_fields: readonly ["voices"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_voice_settings";
+                readonly request: "GET /v1/voices/{voice_id}/settings";
+                readonly summary: "Read one existing voice's stability, similarity boost, speaker boost, style, speed and clone-strength settings when present. Returns settings metadata only.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "voice_id";
+            readonly label: "Existing ElevenLabs voice ID";
+            readonly pattern: "^[A-Za-z0-9_-]{1,128}$";
+            readonly help: "In My Voices, open the menu for the voice whose settings you want to read and select Copy voice ID.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "ElevenLabs API key with Voices read access";
+        };
+    };
     readonly eventbrite: {
         readonly api: {
             readonly type: "actions";
@@ -1901,6 +2025,37 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly private_token: "Eventbrite private token";
+        };
+    };
+    readonly exa: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.exa.ai";
+            readonly url: "https://exa.ai/docs/websets/api/teams/get-team-info.md";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-Api-Key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /websets/v0/teams/me";
+                readonly expect: {
+                    readonly object: "team";
+                };
+                readonly account: "{id}";
+                readonly response_fields: readonly ["id", "name"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_websets_team";
+                readonly request: "GET /websets/v0/teams/me";
+                readonly summary: "Read the authenticated team's identity, current Websets concurrency usage, and limits.";
+                readonly response_media_type: "application/json";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Exa API key";
         };
     };
     readonly "facebook-lead-ads": {

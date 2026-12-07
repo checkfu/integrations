@@ -483,6 +483,12 @@ export declare const mcp_setup: {
             readonly format: "bearer";
         }];
     };
+    readonly exa: {
+        readonly name: "Exa";
+        readonly url: "https://mcp.exa.ai/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [];
+    };
     readonly fathom: {
         readonly name: "Fathom";
         readonly url: "https://api.fathom.ai/mcp";

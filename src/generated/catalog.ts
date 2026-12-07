@@ -1061,6 +1061,22 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "cohere",
+    "name": "Cohere",
+    "domain": "cohere.com",
+    "categories": [
+      "infrastructure"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "confluence",
     "name": "Confluence",
     "domain": "atlassian.com",
@@ -1118,6 +1134,22 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "cursor",
+    "name": "Cursor",
+    "domain": "cursor.com",
+    "categories": [
+      "productivity"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },
@@ -1359,6 +1391,22 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "dub",
+    "name": "Dub",
+    "domain": "dub.co",
+    "categories": [
+      "marketing",
+      "analytics"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "elasticsearch",
     "name": "Elasticsearch",
     "domain": "elastic.co",
@@ -1370,6 +1418,26 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "elevenlabs",
+    "name": "ElevenLabs",
+    "domain": "elevenlabs.io",
+    "categories": [
+      "communications"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
         "supported": true
       }
     ]
@@ -1388,6 +1456,33 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true
+      }
+    ]
+  },
+  {
+    "id": "exa",
+    "name": "Exa",
+    "domain": "exa.ai",
+    "categories": [
+      "infrastructure"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": true,
+        "manualSetup": true
       }
     ]
   },

@@ -1720,6 +1720,49 @@ export const api = {
             "api_token": "API token"
         }
     },
+    "cohere": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.cohere.com/v1",
+            "url": "https://docs.cohere.com/v2/reference/get-model",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "POST /check-api-key",
+                "expect": {
+                    "valid": true
+                }
+            },
+            "actions": [
+                {
+                    "name": "get_model_metadata",
+                    "request": "GET /models/{model_id}",
+                    "summary": "Read one listed model's metadata, including its name, API compatibility, context length, tokenizer URL, model status flags, features, and sampling defaults when returned.",
+                    "input": {
+                        "model_id": {
+                            "type": "string",
+                            "required": true,
+                            "enum": [
+                                "command-a-03-2025",
+                                "rerank-v5.0-fast"
+                            ],
+                            "description": "Select the published identifier for Command A or Rerank 5 Fast."
+                        }
+                    }
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_key": "Cohere Platform API key"
+        }
+    },
     "confluence": {
         "api": {
             "type": "openapi",
@@ -1823,6 +1866,39 @@ export const api = {
         ],
         "credentialLabels": {
             "api_key": "Copper Developer API key"
+        }
+    },
+    "cursor": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.cursor.com/v1",
+            "url": "https://docs.grok.com/build/agents-window/cloud-agent/api/endpoints#api-key-info",
+            "accepts": [
+                {
+                    "credential": "cloud_agents_api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /me",
+                "response_fields": [
+                    "apiKeyName",
+                    "createdAt"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_api_key_info",
+                    "request": "GET /me",
+                    "summary": "Read the current Cloud Agents key's display name and creation time, with user ID, email, and names when returned for a user-scoped key."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "cloud_agents_api_key": "Cursor Cloud Agents API key"
         }
     },
     "customer-io": {
@@ -2207,6 +2283,41 @@ export const api = {
             "api_key": "Dropcontact API key"
         }
     },
+    "dub": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.dub.co",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /domains?page=1&pageSize=1",
+                "expect": {
+                    "length": 1
+                },
+                "response_fields": [
+                    "0.id",
+                    "0.slug"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_one_workspace_domain",
+                    "request": "GET /domains?page=1&pageSize=1",
+                    "summary": "Read the first page of non-archived workspace domain metadata, with at most one domain, including its name, verification status, fallback URLs, app association settings and registration metadata when present."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_key": "Dub workspace API key with Domains read access"
+        }
+    },
     "elasticsearch": {
         "api": {
             "type": "actions",
@@ -2254,6 +2365,51 @@ export const api = {
             "elasticsearch_api_key": "Elasticsearch API key"
         }
     },
+    "elevenlabs": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.elevenlabs.io",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "xi-api-key",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v2/voices?voice_type=personal&page_size=1&include_total_count=false",
+                "expect": {
+                    "has_more": [
+                        true,
+                        false
+                    ]
+                },
+                "response_fields": [
+                    "voices"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_voice_settings",
+                    "request": "GET /v1/voices/{voice_id}/settings",
+                    "summary": "Read one existing voice's stability, similarity boost, speaker boost, style, speed and clone-strength settings when present. Returns settings metadata only."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "voice_id",
+                "label": "Existing ElevenLabs voice ID",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                "help": "In My Voices, open the menu for the voice whose settings you want to read and select Copy voice ID."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "ElevenLabs API key with Voices read access"
+        }
+    },
     "eventbrite": {
         "api": {
             "type": "actions",
@@ -2288,6 +2444,44 @@ export const api = {
         },
         "credentialLabels": {
             "private_token": "Eventbrite private token"
+        }
+    },
+    "exa": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.exa.ai",
+            "url": "https://exa.ai/docs/websets/api/teams/get-team-info.md",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "X-Api-Key",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /websets/v0/teams/me",
+                "expect": {
+                    "object": "team"
+                },
+                "account": "{id}",
+                "response_fields": [
+                    "id",
+                    "name"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_websets_team",
+                    "request": "GET /websets/v0/teams/me",
+                    "summary": "Read the authenticated team's identity, current Websets concurrency usage, and limits.",
+                    "response_media_type": "application/json"
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_key": "Exa API key"
         }
     },
     "facebook-lead-ads": {

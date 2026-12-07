@@ -131,6 +131,46 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["Open Reporting Webhooks in the Integrations settings.", "Enter the reporting webhook URL: {events_url}", "Select the reporting events your receiver should process and copy the signing key."];
     };
+    readonly elevenlabs: {
+        readonly name: "ElevenLabs";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "ElevenLabs-Signature";
+            readonly header_format: "t={timestamp},v0={signature}";
+            readonly signed_content: "{timestamp}.{body}";
+            readonly timestamp: {
+                readonly unit: "s";
+                readonly tolerance_seconds: 1800;
+            };
+        }];
+        readonly fields: {
+            readonly event: "{body.type}";
+            readonly account: "{body.data.agent_id}";
+        };
+        readonly instructions: readonly ["Create a workspace webhook that uses HMAC authentication and point it at {events_url}.", "Copy the generated signing secret. Use per-agent post-call transcription overrides when delivery should cover only selected agents. The workspace default applies to all agents.", "Return HTTP 200 for a successful delivery. The payload can contain conversation transcripts, analysis, and personal data."];
+    };
+    readonly exa: {
+        readonly name: "Exa";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "Exa-Signature";
+            readonly header_format: "t={timestamp},v1={signature}";
+            readonly signed_content: "{timestamp}.{body}";
+            readonly timestamp: {
+                readonly unit: "s";
+                readonly tolerance_seconds: 300;
+            };
+        }];
+        readonly fields: {
+            readonly event: "{body.type}";
+            readonly id: "{body.id}";
+        };
+        readonly instructions: readonly ["Create a Websets webhook with the desired event and the final HTTPS endpoint: {events_url}", "Save the returned signing secret. Exa treats redirected deliveries as failures."];
+    };
     readonly github: {
         readonly name: "GitHub";
         readonly protocol: "github-hmac";

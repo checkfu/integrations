@@ -179,6 +179,57 @@ export const webhooks = {
             "Select the reporting events your receiver should process and copy the signing key."
         ]
     },
+    "elevenlabs": {
+        "name": "ElevenLabs",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "hex",
+                "header": "ElevenLabs-Signature",
+                "header_format": "t={timestamp},v0={signature}",
+                "signed_content": "{timestamp}.{body}",
+                "timestamp": {
+                    "unit": "s",
+                    "tolerance_seconds": 1800
+                }
+            }
+        ],
+        "fields": {
+            "event": "{body.type}",
+            "account": "{body.data.agent_id}"
+        },
+        "instructions": [
+            "Create a workspace webhook that uses HMAC authentication and point it at {events_url}.",
+            "Copy the generated signing secret. Use per-agent post-call transcription overrides when delivery should cover only selected agents. The workspace default applies to all agents.",
+            "Return HTTP 200 for a successful delivery. The payload can contain conversation transcripts, analysis, and personal data."
+        ]
+    },
+    "exa": {
+        "name": "Exa",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "hex",
+                "header": "Exa-Signature",
+                "header_format": "t={timestamp},v1={signature}",
+                "signed_content": "{timestamp}.{body}",
+                "timestamp": {
+                    "unit": "s",
+                    "tolerance_seconds": 300
+                }
+            }
+        ],
+        "fields": {
+            "event": "{body.type}",
+            "id": "{body.id}"
+        },
+        "instructions": [
+            "Create a Websets webhook with the desired event and the final HTTPS endpoint: {events_url}",
+            "Save the returned signing secret. Exa treats redirected deliveries as failures."
+        ]
+    },
     "github": {
         "name": "GitHub",
         "protocol": "github-hmac",
