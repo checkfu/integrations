@@ -181,6 +181,19 @@ are available as typed JavaScript objects through the per-definition exports.
 - A message maps its `event`, `kind`, `space`, `sender`, `id`, `text`,
   and `thread`. `each` handles batches. `when`, `skip_if`, and `respond`
   are routing conditions and acknowledgements.
+- A signed direct message can map `admission` for a host that binds the
+  conversation to an installation. It requires the signed webhook delivery ID
+  and reads the `application`, current `message` coordinate, and optional
+  `parent` coordinate from the body. The reply thread uses the parent when
+  supplied and otherwise uses the message coordinate. Any present
+  `account_fields` must agree with the signed channel route. All `when`
+  fields and any present `when_present` fields must match their configured
+  scalar values exactly.
+  The `installation` mapping reads exactly one record from its `items` array. The record maps
+  `team` and `bot_user` and supplies its own `when` and `when_present`
+  conditions. Its team must match the route and its bot user must differ from
+  the sender. Results without complete admission data retain the regular
+  channel message shape.
 - A message can map `files` from a signature-verified JSON body. `items`
   is the path to its attachment array. File-relative paths map the required
   opaque `id` and the optional `name`, `media_type`, and `size` in bytes.
@@ -195,6 +208,11 @@ are available as typed JavaScript objects through the per-definition exports.
   text-only shape.
 - A reply describes the `credential`, `request`, and `body`. It can record
   matching response `expect` fields and templates for `id` and `error`.
+- A channel's `credential_check` uses its reply credential and existing API
+  check request. It maps `team` and `bot_user` from the HTTP 200 JSON receipt,
+  requires identifier fields listed in `required`, and can match typed
+  `when` and `when_present` conditions. The host compares the receipt to
+  signed admission and authorizes the specific workspace and installation.
 - The `catalog` channel adapter exposes authenticated message parsing in
   `/channel-messages`. It reads message fields from the body and reports the
   delivery proof separately. Shared-token message fields remain unsigned claims.

@@ -1,4 +1,6 @@
-import { apiRequest } from "./api.js"
+import { apiRequest, checkRequest } from "./api.js"
+import { channelAdmission, channelCoordinate, channelInstallation } from "./channel-admission.js"
+import type { ChannelAdmission, ChannelInstallation } from "./channel-admission.js"
 import { channelFiles } from "./channel-files.js"
 import type { ChannelFile } from "./channel-files.js"
 import type { ChannelDefinition } from "./channels.js"
@@ -10,6 +12,7 @@ import { verifyWebhook } from "./webhooks.js"
 import type { SignedWebhookOptions, WebhookRequest, WebhookSecrets } from "./webhooks.js"
 
 export type { ChannelFile } from "./channel-files.js"
+export type { ChannelAdmission, ChannelInstallation } from "./channel-admission.js"
 
 export interface ChannelAddress {
   readonly space: string
@@ -28,6 +31,7 @@ export interface ChannelDelivery {
   readonly proof: "signature" | "shared_token"
   readonly account?: string
   readonly messages: readonly ChannelMessage[]
+  readonly admission?: ChannelAdmission
 }
 
 export type CatalogChannelSource = string | ServiceDefinition
@@ -63,8 +67,8 @@ export async function receiveChannel(
   const verified = await verifyWebhook(source, request, secrets, options)
   if (!verified.ok || verified.proof === "jwt") return null
   const event = verified.proof === "signature" ? verified.event : verified.claimed.event
-  const render = (template: string) => renderValue(template, name =>
-    name.startsWith("body.") ? textValue(bodyValue(verified.payload, name.slice(5))) : null)
+  const readBody = (name: string) => name.startsWith("body.") ? bodyValue(verified.payload, name.slice(5)) : undefined
+  const render = (template: string) => renderValue(template, name => textValue(readBody(name)))
   const account = channel.rules.route !== undefined && verified.proof === "signature" ? render(channel.rules.route) : null
   const delivery = { proof: verified.proof, ...(account === null ? {} : { account }) }
   if (channel.rules.route !== undefined && account === null) return { ...delivery, messages: [] }
@@ -81,7 +85,35 @@ export async function receiveChannel(
   if (text === null && files.length === 0) return { ...delivery, messages: [] }
   const messages = [{ kind: rule.kind, space, thread, id, sender, text: text ?? "",
     ...(files.length === 0 ? {} : { files }) }]
-  return { ...delivery, messages }
+  const admission = verified.proof === "signature" && rule.kind === "direct" && rule.admission !== undefined
+    ? channelAdmission(rule.admission, verified.payload, verified.id, {
+        account: channel.rules.route === undefined ? null :
+          renderValue(channel.rules.route, name => channelCoordinate(readBody(name))),
+        space,
+        sender,
+      })
+    : null
+  return { ...delivery, messages, ...(admission === null ? {} : { admission }) }
+}
+
+/** Prepare the configured credential check for the channel's reply credential. */
+export function channelCredentialCheckRequest(source: CatalogChannelSource) {
+  const rules = definition(source)?.rules
+  if (rules?.credential_check === undefined) return null
+  const { credential } = rules.reply
+  return { credential, request: checkRequest(source, credential) }
+}
+
+/** Read the credential identity from the host's direct response to its configured check. */
+export async function readChannelCredentialCheck(source: CatalogChannelSource, response: Response): Promise<ChannelInstallation | null> {
+  const check = definition(source)?.rules.credential_check
+  if (check === undefined || response.status !== 200 || response.redirected) {
+    await response.body?.cancel().catch(() => undefined)
+    return null
+  }
+  const body = await readJson(response, 16 * 1024)
+  if (check.required.some(path => channelCoordinate(bodyValue(body, path)) === null)) return null
+  return channelInstallation(check, body)
 }
 
 /** Accept a direct file response. The host decides how many bytes to consume. */

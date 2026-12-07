@@ -264,9 +264,30 @@ export interface ChannelFileRule {
     readonly skip_when?: JsonObject;
     readonly skip_delivery_when?: JsonObject;
 }
+export interface ChannelInstallationFields {
+    readonly team: string;
+    readonly bot_user: string;
+    readonly when?: JsonObject;
+    readonly when_present?: JsonObject;
+}
+export interface ChannelAdmissionRule {
+    readonly application: string;
+    readonly message: string;
+    readonly parent: string;
+    readonly account_fields?: readonly string[];
+    readonly when?: JsonObject;
+    readonly when_present?: JsonObject;
+    readonly installation: ChannelInstallationFields & {
+        readonly items: string;
+    };
+}
 export interface ChannelSurface {
     readonly base?: string;
+    readonly credential_check?: ChannelInstallationFields & {
+        readonly required: readonly string[];
+    };
     readonly messages: readonly {
+        readonly admission?: ChannelAdmissionRule;
         readonly each?: string;
         readonly event: string;
         readonly files?: ChannelFileRule;

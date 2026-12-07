@@ -1,7 +1,9 @@
+import type { ChannelAdmission, ChannelInstallation } from "./channel-admission.js";
 import type { ChannelFile } from "./channel-files.js";
 import type { ServiceDefinition } from "./definition.js";
 import type { SignedWebhookOptions, WebhookRequest, WebhookSecrets } from "./webhooks.js";
 export type { ChannelFile } from "./channel-files.js";
+export type { ChannelAdmission, ChannelInstallation } from "./channel-admission.js";
 export interface ChannelAddress {
     readonly space: string;
     readonly thread: string | null;
@@ -17,10 +19,18 @@ export interface ChannelDelivery {
     readonly proof: "signature" | "shared_token";
     readonly account?: string;
     readonly messages: readonly ChannelMessage[];
+    readonly admission?: ChannelAdmission;
 }
 export type CatalogChannelSource = string | ServiceDefinition;
 /** Authenticate the delivery before interpreting the configured message. */
 export declare function receiveChannel(source: CatalogChannelSource, request: WebhookRequest, secrets: WebhookSecrets, options?: SignedWebhookOptions): Promise<ChannelDelivery | null>;
+/** Prepare the configured credential check for the channel's reply credential. */
+export declare function channelCredentialCheckRequest(source: CatalogChannelSource): {
+    credential: string;
+    request: Request;
+} | null;
+/** Read the credential identity from the host's direct response to its configured check. */
+export declare function readChannelCredentialCheck(source: CatalogChannelSource, response: Response): Promise<ChannelInstallation | null>;
 /** Accept a direct file response. The host decides how many bytes to consume. */
 export declare function readChannelFile(response: Response): Promise<ReadableStream<Uint8Array> | null>;
 /** Prepare a reply and report the credential that the host must attach when sending it. */

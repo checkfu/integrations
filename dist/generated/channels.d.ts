@@ -15,6 +15,17 @@ export declare const channels: {
         };
         readonly surface: {
             readonly route: "{body.team_id}";
+            readonly credential_check: {
+                readonly team: "team_id";
+                readonly bot_user: "user_id";
+                readonly required: readonly ["bot_id"];
+                readonly when: {
+                    readonly ok: true;
+                };
+                readonly when_present: {
+                    readonly enterprise_id: null;
+                };
+            };
             readonly messages: readonly [{
                 readonly event: "message";
                 readonly when: {
@@ -27,6 +38,34 @@ export declare const channels: {
                 readonly id: "{body.event.channel}:{body.event.ts}";
                 readonly sender: "{body.event.user}";
                 readonly text: "{body.event.text}";
+                readonly admission: {
+                    readonly application: "api_app_id";
+                    readonly message: "event.ts";
+                    readonly parent: "event.thread_ts";
+                    readonly account_fields: readonly ["context_team_id"];
+                    readonly when: {
+                        readonly is_ext_shared_channel: false;
+                    };
+                    readonly when_present: {
+                        readonly context_enterprise_id: null;
+                        readonly enterprise_id: null;
+                        readonly "event.bot_id": null;
+                        readonly "event.bot_profile": null;
+                        readonly "event.subtype": null;
+                    };
+                    readonly installation: {
+                        readonly items: "authorizations";
+                        readonly team: "team_id";
+                        readonly bot_user: "user_id";
+                        readonly when: {
+                            readonly is_bot: true;
+                            readonly is_enterprise_install: false;
+                        };
+                        readonly when_present: {
+                            readonly enterprise_id: null;
+                        };
+                    };
+                };
                 readonly files: {
                     readonly items: "event.files";
                     readonly id: "id";

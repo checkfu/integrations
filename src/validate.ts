@@ -17,7 +17,9 @@ export type { WebhookFormKind, WebhookFormValues } from "./webhook-forms.js"
 export type {
   ApiAction,
   ApiSurface,
+  ChannelAdmissionRule,
   ChannelFileRule,
+  ChannelInstallationFields,
   ChannelSurface,
   CredentialAcceptance,
   CredentialDefinition,

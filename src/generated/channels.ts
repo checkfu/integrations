@@ -18,6 +18,19 @@ export const channels = {
     },
     "surface": {
       "route": "{body.team_id}",
+      "credential_check": {
+        "team": "team_id",
+        "bot_user": "user_id",
+        "required": [
+          "bot_id"
+        ],
+        "when": {
+          "ok": true
+        },
+        "when_present": {
+          "enterprise_id": null
+        }
+      },
       "messages": [
         {
           "event": "message",
@@ -33,6 +46,36 @@ export const channels = {
           "id": "{body.event.channel}:{body.event.ts}",
           "sender": "{body.event.user}",
           "text": "{body.event.text}",
+          "admission": {
+            "application": "api_app_id",
+            "message": "event.ts",
+            "parent": "event.thread_ts",
+            "account_fields": [
+              "context_team_id"
+            ],
+            "when": {
+              "is_ext_shared_channel": false
+            },
+            "when_present": {
+              "context_enterprise_id": null,
+              "enterprise_id": null,
+              "event.bot_id": null,
+              "event.bot_profile": null,
+              "event.subtype": null
+            },
+            "installation": {
+              "items": "authorizations",
+              "team": "team_id",
+              "bot_user": "user_id",
+              "when": {
+                "is_bot": true,
+                "is_enterprise_install": false
+              },
+              "when_present": {
+                "enterprise_id": null
+              }
+            }
+          },
           "files": {
             "items": "event.files",
             "id": "id",

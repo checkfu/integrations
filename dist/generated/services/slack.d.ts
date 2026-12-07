@@ -368,6 +368,17 @@ declare const _default: {
             };
             readonly channel: {
                 readonly route: "{body.team_id}";
+                readonly credential_check: {
+                    readonly team: "team_id";
+                    readonly bot_user: "user_id";
+                    readonly required: readonly ["bot_id"];
+                    readonly when: {
+                        readonly ok: true;
+                    };
+                    readonly when_present: {
+                        readonly enterprise_id: null;
+                    };
+                };
                 readonly messages: readonly [{
                     readonly event: "message";
                     readonly when: {
@@ -380,6 +391,34 @@ declare const _default: {
                     readonly id: "{body.event.channel}:{body.event.ts}";
                     readonly sender: "{body.event.user}";
                     readonly text: "{body.event.text}";
+                    readonly admission: {
+                        readonly application: "api_app_id";
+                        readonly message: "event.ts";
+                        readonly parent: "event.thread_ts";
+                        readonly account_fields: readonly ["context_team_id"];
+                        readonly when: {
+                            readonly is_ext_shared_channel: false;
+                        };
+                        readonly when_present: {
+                            readonly context_enterprise_id: null;
+                            readonly enterprise_id: null;
+                            readonly "event.bot_id": null;
+                            readonly "event.bot_profile": null;
+                            readonly "event.subtype": null;
+                        };
+                        readonly installation: {
+                            readonly items: "authorizations";
+                            readonly team: "team_id";
+                            readonly bot_user: "user_id";
+                            readonly when: {
+                                readonly is_bot: true;
+                                readonly is_enterprise_install: false;
+                            };
+                            readonly when_present: {
+                                readonly enterprise_id: null;
+                            };
+                        };
+                    };
                     readonly files: {
                         readonly items: "event.files";
                         readonly id: "id";
@@ -517,7 +556,7 @@ declare const _default: {
             };
             readonly channel: {
                 readonly read: "2026-12-07";
-                readonly from: readonly ["https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json", "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/events-api/slack_events_api_async_v1.json", "https://docs.slack.dev/reference/events/message.im", "https://docs.slack.dev/reference/events/app_mention", "https://docs.slack.dev/reference/events/message", "https://docs.slack.dev/reference/events/message/message_replied", "https://docs.slack.dev/reference/events/message/bot_message", "https://docs.slack.dev/reference/methods/chat.postMessage/", "https://docs.slack.dev/reference/events/message/file_share/", "https://docs.slack.dev/messaging/working-with-files/#downloading-files", "https://docs.slack.dev/reference/scopes/files.read/", "https://docs.slack.dev/apis/events-api/#callback-field-overview"];
+                readonly from: readonly ["https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json", "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/events-api/slack_events_api_async_v1.json", "https://docs.slack.dev/reference/events/message.im", "https://docs.slack.dev/reference/events/app_mention", "https://docs.slack.dev/reference/events/message", "https://docs.slack.dev/reference/events/message/message_replied", "https://docs.slack.dev/reference/events/message/bot_message", "https://docs.slack.dev/reference/methods/chat.postMessage/", "https://docs.slack.dev/reference/events/message/file_share/", "https://docs.slack.dev/messaging/working-with-files/#downloading-files", "https://docs.slack.dev/reference/scopes/files.read/", "https://docs.slack.dev/apis/events-api/#callback-field-overview", "https://docs.slack.dev/reference/methods/auth.test/"];
             };
             readonly events: {
                 readonly read: "2026-11-29";
