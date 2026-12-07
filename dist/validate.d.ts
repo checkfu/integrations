@@ -38,6 +38,14 @@ export declare const forms: {
             };
         };
     };
+    poll: {
+        readonly fields: readonly import("./form-fields.js").GuidedField[];
+        readonly credential: {
+            readonly id: "token";
+            readonly label: "Bearer token";
+            readonly secret: true;
+        };
+    };
 };
 export { allowedHosts } from "./allowed-hosts.js";
 export type { OutboundHost } from "./allowed-hosts.js";
@@ -62,6 +70,6 @@ export declare function validateDefinition(definition: unknown, options: {
 }): DefinitionValidation;
 export declare function defineService<const T extends ServiceDefinition>(definition: T): T;
 export declare function defineProvider<const T extends ProviderDefinition>(definition: T): T;
-export type GuidedFormKind = WebhookFormKind | "mcp";
+export type GuidedFormKind = WebhookFormKind | "mcp" | "poll";
 /** Create a private service. The host collects and holds the credential separately. */
 export declare function fromForm(kind: GuidedFormKind, values: FormValues): ServiceDefinition;

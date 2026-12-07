@@ -2,7 +2,8 @@ import { isMapping, validateReference } from "./validation.js";
 import { webhookPlan } from "./webhook-plan.js";
 import { forms as webhookForms, webhookFromForm } from "./webhook-forms.js";
 import { mcpForm, mcpFromForm } from "./mcp-form.js";
-export const forms = { ...webhookForms, mcp: mcpForm };
+import { pollForm, pollFromForm } from "./poll-form.js";
+export const forms = { ...webhookForms, mcp: mcpForm, poll: pollForm };
 export { allowedHosts } from "./allowed-hosts.js";
 function assertDefinition(definition) {
     if (!isMapping(definition) || definition.format !== 1 ||
@@ -53,5 +54,9 @@ export function defineProvider(definition) {
 }
 /** Create a private service. The host collects and holds the credential separately. */
 export function fromForm(kind, values) {
-    return defineService(kind === "mcp" ? mcpFromForm(values) : webhookFromForm(kind, values));
+    switch (kind) {
+        case "mcp": return defineService(mcpFromForm(values));
+        case "poll": return defineService(pollFromForm(values));
+        default: return defineService(webhookFromForm(kind, values));
+    }
 }

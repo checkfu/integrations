@@ -377,7 +377,7 @@ export function validateReference(reference, folder, { requireSources = true } =
             for (const [index, poll] of surface.entries()) {
                 const path = `reference.surfaces.poll.${index}`;
                 if (!isMapping(poll) || !isMapping(poll.cursor) || !isMapping(poll.occurred_at) ||
-                    typeof poll.items !== "string" || !Array.isArray(poll.examples) || poll.examples.length === 0 ||
+                    typeof poll.items !== "string" || !Array.isArray(poll.examples) || (requireSources && poll.examples.length === 0) ||
                     !(typeof poll.cursor.precision_ms === "number" && Number.isSafeInteger(poll.cursor.precision_ms) && poll.cursor.precision_ms > 0)) {
                     throw new Error(`${path}: expected a poll definition with a position and vendor example`);
                 }
