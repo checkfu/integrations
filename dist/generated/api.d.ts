@@ -1,0 +1,3163 @@
+export declare const api: {
+    readonly airtable: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.airtable.com";
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "app";
+            }];
+            readonly check: {
+                readonly request: "GET /v0/meta/whoami";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_user_info";
+                readonly request: "GET /v0/meta/whoami";
+                readonly summary: "Get the id of the token's owner, and its scopes when signed in with OAuth.";
+            }, {
+                readonly name: "list_bases";
+                readonly request: "GET /v0/meta/bases";
+                readonly summary: "List the bases the token can reach, with their names and permission levels.";
+            }, {
+                readonly name: "list_webhook_payloads";
+                readonly request: "GET /v0/bases/{baseId}/webhooks/{webhookId}/payloads";
+                readonly summary: "List the changes recorded by a webhook, from a cursor. Also extends the webhook by 7 days.";
+            }];
+        };
+    };
+    readonly asana: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/Asana/openapi/master/defs/asana_oas.yaml";
+            readonly base_url: "https://app.asana.com";
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "api_app";
+            }];
+            readonly check: {
+                readonly request: "GET /api/1.0/users/me";
+                readonly account: "{data.name}";
+            };
+        };
+    };
+    readonly ashby: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.ashbyhq.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{key}";
+                        readonly password: "";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "POST /apiKey.info";
+                readonly account: "{results.title}";
+            };
+            readonly actions: readonly [{
+                readonly name: "api_key_info";
+                readonly request: "POST /apiKey.info";
+                readonly summary: "Return details about the API key that made the request (title, creation time, scopes).";
+                readonly input: {};
+            }, {
+                readonly name: "create_webhook";
+                readonly request: "POST /webhook.create";
+                readonly summary: "Create a webhook setting from webhookType, requestUrl and secretToken (all required). Needs the apiKeysWrite permission.";
+                readonly input: {
+                    readonly webhookType: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The type of webhook to create";
+                        readonly enum: readonly ["applicationSubmit", "applicationUpdate", "candidateHire", "candidateStageChange", "candidateDelete", "candidateMerge", "candidateRecentEmailMessagesUpdated", "interviewPlanTransition", "interviewScheduleCreate", "interviewScheduleUpdate", "jobCreate", "jobUpdate", "jobPostingUpdate", "jobPostingDelete", "jobPostingPublish", "jobPostingUnpublish", "openingCreate", "openingDelete", "openingUpdate", "offerCreate", "offerUpdate", "offerDelete", "pushToHRIS", "surveySubmit", "takeHomeAssignmentAssigned", "takeHomeAssignmentCancelled", "takeHomeAssignmentCompleted", "takeHomeAssignmentSubmitted", "signatureRequestUpdate"];
+                    };
+                    readonly requestUrl: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The URL the webhook will send requests to";
+                    };
+                    readonly secretToken: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The secret token used to sign the webhook request.";
+                    };
+                };
+            }, {
+                readonly name: "delete_webhook";
+                readonly request: "POST /webhook.delete";
+                readonly summary: "Delete a webhook setting by its webhookId. Needs the apiKeysWrite permission.";
+                readonly input: {
+                    readonly webhookId: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The id of the webhook setting to delete";
+                    };
+                };
+            }];
+        };
+    };
+    readonly attio: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://api.attio.com/openapi/api";
+            readonly base_url: "https://api.attio.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "app";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {access_token}";
+                };
+            }];
+            readonly refused: readonly [{
+                readonly status: 200;
+                readonly where: {
+                    readonly active: false;
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v2/self";
+                readonly expect: {
+                    readonly active: true;
+                };
+                readonly account: "{workspace_name}";
+            };
+        };
+    };
+    readonly auth0: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://auth0.com/docs/oas/management/v2/management-api-oas.json";
+            readonly base_url: "https://{tenant_domain}";
+            readonly accepts: readonly [{
+                readonly credential: "management_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v2/tenants/settings";
+                readonly name: "{friendly_name}";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "tenant_domain";
+            readonly label: "Auth0 tenant domain";
+            readonly placeholder: "example-tenant.auth0.com";
+            readonly help: "The domain of your tenant, such as example-tenant.auth0.com or, with a region, example-tenant.au.auth0.com, or a custom domain of your tenant such as login.example.com.";
+            readonly host: {
+                readonly suffixes: readonly ["auth0.com"];
+                readonly owner_named: true;
+            };
+        }];
+    };
+    readonly bamboohr: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{subdomain}.bamboohr.com";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{key}";
+                        readonly password: "x";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v1/employees/directory";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_employees_directory";
+                readonly request: "GET /api/v1/employees/directory";
+                readonly summary: "Get the company directory: a fields list (id, type, name) and the employees, each keyed by field id. Optional query onlyCurrent (default true); false includes future-dated hires.";
+            }, {
+                readonly name: "create_webhook";
+                readonly request: "POST /api/v1/webhooks";
+                readonly summary: "Create a webhook. Body: name, url (https) and format (json or form-encoded) are required; monitorFields (field names, required unless events is given without employee.updated), postFields, includeCompanyDomain and events (employee.created, employee.updated, employee.deleted, employee_with_fields.created, employee_with_fields.updated, employee_with_fields.deleted, company.updated, company.deleted, company-integrations.updated; the employee_with_fields and employee kinds cannot be mixed). The answer holds the privateKey, shown only once.";
+                readonly input: {
+                    readonly name: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "A name for the webhook.";
+                    };
+                    readonly url: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The https address the webhook delivers to.";
+                    };
+                    readonly format: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The format of the deliveries.";
+                        readonly enum: readonly ["json", "form-encoded"];
+                    };
+                    readonly monitorFields: {
+                        readonly type: "array";
+                        readonly description: "The field names to watch; required unless events is given without employee.updated.";
+                    };
+                    readonly events: {
+                        readonly type: "array";
+                        readonly description: "The events to deliver; the employee_with_fields and employee kinds cannot be mixed.";
+                    };
+                };
+            }, {
+                readonly name: "delete_webhook";
+                readonly request: "DELETE /api/v1/webhooks/{id}";
+                readonly summary: "Delete a webhook by its id. Only the credentials that created it can delete it.";
+                readonly input: {};
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "subdomain";
+            readonly label: "BambooHR company domain";
+            readonly placeholder: "mycompany";
+            readonly help: "The text before .bamboohr.com in your company's BambooHR address. If the address is https://mycompany.bamboohr.com, enter mycompany.";
+            readonly pattern: "^[A-Za-z0-9-]+$";
+        }];
+    };
+    readonly basecamp: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/basecamp/basecamp-sdk/main/openapi.json";
+            readonly base_url: "https://3.basecampapi.com";
+            readonly accepts: readonly [{
+                readonly credential: "sign_in";
+            }];
+            readonly check: {
+                readonly request: "GET /authorization.json";
+                readonly account: "{accounts.0.name}";
+            };
+        };
+    };
+    readonly bitbucket: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://api.bitbucket.org/swagger.json";
+            readonly base_url: "https://api.bitbucket.org";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "consumer";
+            }];
+            readonly check: {
+                readonly request: "GET /2.0/user";
+                readonly account: "{display_name}";
+            };
+        };
+    };
+    readonly box: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/box/box-openapi/main/openapi.json";
+            readonly base_url: "https://api.box.com";
+            readonly accepts: readonly [{
+                readonly credential: "dev_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "oauth_app";
+            }];
+            readonly check: {
+                readonly request: "GET /2.0/users/me";
+                readonly account: "{login}";
+            };
+        };
+    };
+    readonly brevo: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://developers.brevo.com/openapi/accounts-and-settings.json";
+            readonly more_descriptions: readonly ["https://developers.brevo.com/openapi/email-api.json", "https://developers.brevo.com/openapi/transactional-sms.json", "https://developers.brevo.com/openapi/transactional-whatsapp.json", "https://developers.brevo.com/openapi/marketing-campaigns.json", "https://developers.brevo.com/openapi/contact-management.json", "https://developers.brevo.com/openapi/events.json", "https://developers.brevo.com/openapi/object-management.json", "https://developers.brevo.com/openapi/sales-crm.json", "https://developers.brevo.com/openapi/conversations.json", "https://developers.brevo.com/openapi/ecommerce.json", "https://developers.brevo.com/openapi/loyalty.json", "https://developers.brevo.com/openapi/wallet.json"];
+            readonly base_url: "https://api.brevo.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "api-key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v3/account";
+                readonly name: "{companyName}";
+            };
+        };
+    };
+    readonly calcom: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://cal.com/docs/api-reference/v2/openapi.json";
+            readonly base_url: "https://api.cal.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v2/me";
+                readonly account: "{data.email}";
+            };
+        };
+    };
+    readonly calendly: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://developer.calendly.com/openapi/calendly-api.yaml";
+            readonly base_url: "https://api.calendly.com";
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "oauth_app";
+            }];
+            readonly check: {
+                readonly request: "GET /users/me";
+                readonly account: "{resource.name}";
+            };
+        };
+    };
+    readonly circleci: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://circleci.com/docs/api/v2/openapi.json";
+            readonly base_url: "https://circleci.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Circle-Token";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v2/me";
+            };
+        };
+    };
+    readonly clerk: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/clerk/openapi-specs/main/bapi/2025-11-10.yml";
+            readonly base_url: "https://api.clerk.com";
+            readonly accepts: readonly [{
+                readonly credential: "secret_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/instance";
+                readonly account: "{id}";
+            };
+        };
+    };
+    readonly clickup: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://developer.clickup.com/openapi/clickup-api-v2-reference.json";
+            readonly base_url: "https://api.clickup.com";
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "{token}";
+                };
+            }, {
+                readonly credential: "api_app";
+            }];
+            readonly check: {
+                readonly request: "GET /api/v2/user";
+                readonly account: "{user.username}";
+            };
+        };
+    };
+    readonly cloudflare: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.cloudflare.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /client/v4/user/tokens/verify";
+            };
+            readonly actions: readonly [{
+                readonly name: "verify_token";
+                readonly request: "GET /client/v4/user/tokens/verify";
+                readonly summary: "Fetch the current status of the token sent in the Authorization header; a valid token answers with a result holding its id and status active.";
+            }];
+        };
+    };
+    readonly confluence: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json";
+            readonly base_url: "https://{site}.atlassian.net";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{email}";
+                        readonly password: "{token}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /wiki/rest/api/space";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "site";
+            readonly label: "Confluence site";
+            readonly placeholder: "your-domain";
+            readonly help: "The first part of your Confluence address. If the address is https://your-domain.atlassian.net, enter your-domain.";
+            readonly pattern: "^[A-Za-z0-9-]+$";
+        }];
+    };
+    readonly contentful: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.contentful.com";
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /users/me";
+                readonly account: "{email}";
+            };
+        };
+    };
+    readonly digitalocean: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://api-engineering.nyc3.digitaloceanspaces.com/spec-ci/DigitalOcean-public.v2.yaml";
+            readonly base_url: "https://api.digitalocean.com";
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "app";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {access_token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v2/account";
+                readonly account: "{account.email}";
+            };
+        };
+    };
+    readonly discord: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/discord/discord-api-spec/main/specs/openapi.json";
+            readonly base_url: "https://discord.com";
+            readonly headers: {
+                readonly "User-Agent": "DiscordBot ({host_url}, {host_version})";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "bot_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bot {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v10/users/@me";
+                readonly account: "{username}";
+            };
+        };
+    };
+    readonly docusign: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/docusign/OpenAPI-Specifications/master/esignature.rest.swagger-v2.1.json";
+            readonly base_url: "https://{environment.api}";
+            readonly accepts: readonly [{
+                readonly credential: "oauth_app";
+            }];
+            readonly check: {
+                readonly request: "GET /restapi/v2.1/current_user/password_rules";
+                readonly account: "{userId}";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "environment";
+            readonly label: "Environment";
+            readonly choices: readonly [{
+                readonly value: "production";
+                readonly label: "Production";
+                readonly hosts: {
+                    readonly account: "account.docusign.com";
+                    readonly mcp: "mcp.docusign.com";
+                    readonly api: "www.docusign.net";
+                };
+            }, {
+                readonly value: "demo";
+                readonly label: "Demo";
+                readonly hosts: {
+                    readonly account: "account-d.docusign.com";
+                    readonly mcp: "mcp-d.docusign.com";
+                    readonly api: "demo.docusign.net";
+                };
+            }];
+        }];
+    };
+    readonly dropbox: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.dropboxapi.com";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "POST /2/users/get_current_account";
+                readonly account: "{name.display_name}";
+            };
+        };
+    };
+    readonly "facebook-messenger": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://graph.facebook.com";
+            readonly accepts: readonly [{
+                readonly credential: "page_access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly actions: readonly [{
+                readonly name: "send_message";
+                readonly request: "POST /v27.0/me/messages";
+                readonly summary: "Sends a message from the Page to a person, by the Page-scoped ID they wrote from.";
+                readonly input: {
+                    readonly recipient: {
+                        readonly type: "object";
+                        readonly required: true;
+                        readonly description: "Who the message is for: {\"id\": \"<PSID>\"}, the Page-scoped ID of the person.";
+                    };
+                    readonly messaging_type: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "RESPONSE for a response to a received message; the page also names updates and tagged messages.";
+                    };
+                    readonly message: {
+                        readonly type: "object";
+                        readonly required: true;
+                        readonly description: "The message, such as {\"text\": \"Hello, world!\"}.";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v27.0/me";
+                readonly account: "{name}";
+            };
+        };
+    };
+    readonly figma: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/figma/rest-api-spec/refs/heads/main/openapi/openapi.yaml";
+            readonly base_url: "https://{version.api}";
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "X-Figma-Token";
+                    readonly value: "{token}";
+                };
+            }, {
+                readonly credential: "oauth_app";
+            }];
+            readonly check: {
+                readonly request: "GET /v1/me";
+                readonly account: "{handle}";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "version";
+            readonly label: "Version";
+            readonly choices: readonly [{
+                readonly value: "common";
+                readonly label: "Figma";
+                readonly hosts: {
+                    readonly api: "api.figma.com";
+                    readonly mcp: "mcp.figma.com";
+                };
+            }, {
+                readonly value: "government";
+                readonly label: "Figma for Government";
+                readonly hosts: {
+                    readonly api: "api.figma-gov.com";
+                    readonly mcp: "mcp.figma-gov.com";
+                };
+            }];
+        }];
+    };
+    readonly freshdesk: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{subdomain}.freshdesk.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{token}";
+                        readonly password: "X";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v2/agents/me";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "subdomain";
+            readonly label: "Freshdesk subdomain";
+            readonly placeholder: "acme";
+            readonly help: "The first part of your Freshdesk address. If the address is https://acme.freshdesk.com, enter acme. Freshdesk says custom domains are not supported for the MCP endpoint, so use the freshdesk.com address.";
+            readonly pattern: "^[A-Za-z0-9-]+$";
+        }];
+    };
+    readonly front: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/frontapp/front-api-specs/main/core-api/core-api.json";
+            readonly base_url: "https://api2.frontapp.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "api_oauth";
+            }];
+            readonly check: {
+                readonly request: "GET /me";
+                readonly name: "name";
+            };
+        };
+    };
+    readonly github: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json";
+            readonly base_url: "https://api.github.com";
+            readonly headers: {
+                readonly Accept: "application/vnd.github+json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "app";
+            }];
+            readonly check: {
+                readonly request: "GET /user";
+                readonly account: "{login}";
+            };
+        };
+    };
+    readonly gitlab: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml";
+            readonly base_url: "https://{host}";
+            readonly writes: readonly ["getApiV4ProjectsIdMergeRequestsMergeRequestIidMergeRef"];
+            readonly accepts: readonly [{
+                readonly credential: "fine_grained_token";
+                readonly send: {
+                    readonly header: "PRIVATE-TOKEN";
+                    readonly value: "{token}";
+                };
+            }, {
+                readonly credential: "legacy_token";
+                readonly send: {
+                    readonly header: "PRIVATE-TOKEN";
+                    readonly value: "{token}";
+                };
+            }, {
+                readonly credential: "app";
+            }];
+            readonly check: {
+                readonly request: "GET /api/v4/user";
+                readonly account: "{username}";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "GitLab host";
+            readonly placeholder: "gitlab.com";
+            readonly help: "The host of your GitLab: gitlab.com for GitLab.com, or the host name of your GitLab Self-Managed or GitLab Dedicated instance (your instance URL without https://).";
+            readonly host: {
+                readonly suffixes: readonly ["gitlab.com"];
+                readonly owner_named: true;
+            };
+            readonly default: "gitlab.com";
+        }];
+    };
+    readonly gmail: {
+        readonly api: {
+            readonly type: "discovery";
+            readonly description: "https://gmail.googleapis.com/$discovery/rest?version=v1";
+            readonly base_url: "https://gmail.googleapis.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_sign_in";
+            }];
+            readonly check: {
+                readonly request: "GET /gmail/v1/users/me/profile";
+                readonly account: "{emailAddress}";
+            };
+        };
+    };
+    readonly gong: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{access_key}";
+                        readonly password: "{access_key_secret}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v2/users";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_users";
+                readonly request: "GET /v2/users";
+                readonly summary: "List the company's Gong users, including inactive users, up to 100 per response.";
+                readonly input: {
+                    readonly cursor: {
+                        readonly type: "string";
+                        readonly description: "The `records.cursor` value from the previous response. Provide it to get the next page of results.";
+                    };
+                    readonly includeAvatars: {
+                        readonly type: "boolean";
+                        readonly description: "Set to true to return avatars.";
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Gong API host";
+            readonly placeholder: "company-17.api.gong.io";
+            readonly help: "The host of your company's API base address, shown in Gong at https://app.gong.io/company/api-authentication?currentTab=MY_API_TAB (a technical administrator can open it). If the base URL is https://company-17.api.gong.io, enter company-17.api.gong.io.";
+            readonly host: {
+                readonly suffixes: readonly ["api.gong.io"];
+            };
+        }];
+    };
+    readonly "google-analytics": {
+        readonly api: {
+            readonly type: "discovery";
+            readonly description: "https://analyticsadmin.googleapis.com/$discovery/rest?version=v1beta";
+            readonly more_descriptions: readonly ["https://analyticsadmin.googleapis.com/$discovery/rest?version=v1alpha"];
+            readonly base_url: "https://analyticsadmin.googleapis.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_sign_in";
+            }];
+            readonly check: {
+                readonly request: "GET /v1beta/accountSummaries";
+                readonly account: "{accountSummaries.0.displayName}";
+            };
+        };
+    };
+    readonly "google-calendar": {
+        readonly api: {
+            readonly type: "discovery";
+            readonly description: "https://calendar-json.googleapis.com/$discovery/rest?version=v3";
+            readonly base_url: "https://www.googleapis.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_sign_in";
+            }];
+            readonly check: {
+                readonly request: "GET /calendar/v3/calendars/primary";
+                readonly account: "{id}";
+            };
+        };
+    };
+    readonly "google-chat": {
+        readonly api: {
+            readonly type: "discovery";
+            readonly description: "https://chat.googleapis.com/$discovery/rest?version=v1";
+            readonly base_url: "https://chat.googleapis.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_sign_in";
+            }];
+            readonly check: {
+                readonly request: "GET /v1/spaces";
+            };
+        };
+    };
+    readonly "google-drive": {
+        readonly api: {
+            readonly type: "discovery";
+            readonly description: "https://www.googleapis.com/discovery/v1/apis/drive/v3/rest";
+            readonly base_url: "https://www.googleapis.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_sign_in";
+            }];
+            readonly check: {
+                readonly request: "GET /drive/v3/about?fields=user";
+                readonly account: "{user.emailAddress}";
+            };
+        };
+    };
+    readonly "google-tasks": {
+        readonly api: {
+            readonly type: "discovery";
+            readonly description: "https://tasks.googleapis.com/$discovery/rest?version=v1";
+            readonly base_url: "https://tasks.googleapis.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_sign_in";
+            }];
+            readonly check: {
+                readonly request: "GET /tasks/v1/users/@me/lists";
+            };
+        };
+    };
+    readonly greenhouse: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://harvest.greenhouse.io";
+            readonly accepts: readonly [{
+                readonly credential: "harvest";
+            }];
+            readonly check: {
+                readonly request: "GET /v3/users";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_users";
+                readonly request: "GET /v3/users";
+                readonly summary: "List users. Optional query: per_page (1 to 500, default 100), ids, created_at, updated_at, deactivated, primary_email, office_ids, department_ids, fields, show_service_accounts. Next page: pass the cursor from the previous response's header as cursor, with no other parameters.";
+            }, {
+                readonly name: "list_jobs";
+                readonly request: "GET /v3/jobs";
+                readonly summary: "List jobs. Optional query: per_page (1 to 500, default 100), ids, status (open, draft, closed), created_at, updated_at, opened_at, closed_at, requisition_id, department_id, office_id, confidential, fields. Next page: pass the cursor from the previous response's header as cursor, with no other parameters.";
+            }, {
+                readonly name: "list_candidates";
+                readonly request: "GET /v3/candidates";
+                readonly summary: "List candidates. Optional query: per_page (1 to 500, default 100), ids, email, tag, created_at, updated_at, last_activity_at, private, custom_field_option_id, fields. Next page: pass the cursor from the previous response's header as cursor, with no other parameters.";
+            }];
+        };
+    };
+    readonly helpscout: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.helpscout.net";
+            readonly accepts: readonly [{
+                readonly credential: "oauth_app";
+            }, {
+                readonly credential: "app_credentials";
+            }];
+            readonly check: {
+                readonly request: "GET /v2/users/me";
+                readonly name: "email";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_current_user";
+                readonly request: "GET /v2/users/me";
+                readonly summary: "Retrieve information about the authenticated user.";
+            }, {
+                readonly name: "create_webhook";
+                readonly request: "POST /v2/webhooks";
+                readonly summary: "Create a webhook. Body: url, events and secret (at most 40 characters) are required; notification, label, payloadVersion (V2 or V3) and mailboxIds are optional.";
+                readonly input: {
+                    readonly url: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The address the webhook delivers to.";
+                    };
+                    readonly events: {
+                        readonly type: "array";
+                        readonly required: true;
+                        readonly description: "The events to deliver.";
+                    };
+                    readonly secret: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The secret the deliveries are signed with, at most 40 characters.";
+                    };
+                    readonly notification: {
+                        readonly type: "boolean";
+                        readonly description: "Whether this is a notification webhook.";
+                    };
+                    readonly label: {
+                        readonly type: "string";
+                        readonly description: "A label for the webhook.";
+                    };
+                    readonly payloadVersion: {
+                        readonly type: "string";
+                        readonly description: "The payload version.";
+                        readonly enum: readonly ["V2", "V3"];
+                    };
+                    readonly mailboxIds: {
+                        readonly type: "array";
+                        readonly description: "The mailboxes the webhook is for.";
+                    };
+                };
+            }, {
+                readonly name: "delete_webhook";
+                readonly request: "DELETE /v2/webhooks/{webhookId}";
+                readonly summary: "Delete a webhook.";
+                readonly input: {};
+            }];
+        };
+    };
+    readonly hubspot: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://api.hubspot.com/public/api/spec/v2/specs/release/165137/version/2026-09";
+            readonly more_descriptions: readonly ["https://api.hubspot.com/public/api/spec/v2/specs/release/138942/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211232/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211234/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/178981/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/160272/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211236/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165138/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165139/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211251/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165141/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165145/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165146/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165147/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211252/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165150/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165152/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211254/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211255/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165157/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165158/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165160/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165161/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165192/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165166/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211231/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165168/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211261/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165170/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165172/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/165173/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211265/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/75320/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211266/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211267/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211268/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211269/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211270/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/143236/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/122230/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211277/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211271/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211272/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211273/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/216499/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211274/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/211275/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/183672/version/2026-09", "https://api.hubspot.com/public/api/spec/v2/specs/release/179638/version/2026-09"];
+            readonly base_url: "https://api.hubapi.com";
+            readonly reads: readonly ["post-_crm_objects_2026-09_objectType_search__crm_objects_2026-09-beta_objectType_search", "post-_crm_objects_2026-09_objectType_batch_read__crm_objects_2026-09-beta_objectType_batch_read"];
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "app";
+            }];
+            readonly check: {
+                readonly request: "GET /crm/objects/2026-09/contacts?limit=1";
+            };
+        };
+    };
+    readonly incidentio: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://api.incident.io/v1/openapiV3.json";
+            readonly base_url: "https://api.incident.io";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/identity";
+                readonly name: "{identity.name}";
+            };
+        };
+    };
+    readonly intercom: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/intercom/Intercom-OpenAPI/main/descriptions/2.18/api.intercom.io.yaml";
+            readonly base_url: "https://{region.api}";
+            readonly headers: {
+                readonly "Intercom-Version": "2.18";
+            };
+            readonly reads: readonly ["PreviewMergeContact"];
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "app";
+            }];
+            readonly check: {
+                readonly request: "GET /me";
+                readonly account: "{app.name}";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Region";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "US";
+                readonly hosts: {
+                    readonly mcp: "mcp.intercom.com";
+                    readonly api: "api.intercom.io";
+                    readonly app: "app.intercom.com";
+                };
+            }, {
+                readonly value: "eu";
+                readonly label: "EU";
+                readonly hosts: {
+                    readonly mcp: "mcp.eu.intercom.com";
+                    readonly api: "api.eu.intercom.io";
+                    readonly app: "app.eu.intercom.com";
+                };
+            }, {
+                readonly value: "au";
+                readonly label: "Australia";
+                readonly surfaces: readonly ["api", "events"];
+                readonly hosts: {
+                    readonly api: "api.au.intercom.io";
+                    readonly app: "app.au.intercom.com";
+                };
+            }];
+            readonly default: "us";
+        }];
+    };
+    readonly jira: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json";
+            readonly base_url: "https://{site}.atlassian.net";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{email}";
+                        readonly password: "{token}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /rest/api/3/myself";
+                readonly account: "{displayName}";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "site";
+            readonly label: "Jira site";
+            readonly placeholder: "your-domain";
+            readonly help: "The first part of your Jira address. If the address is https://your-domain.atlassian.net, enter your-domain.";
+            readonly pattern: "^[A-Za-z0-9-]+$";
+        }];
+    };
+    readonly klaviyo: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/stable.json";
+            readonly base_url: "https://a.klaviyo.com";
+            readonly headers: {
+                readonly revision: "2026-10-15";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Klaviyo-API-Key {token}";
+                };
+            }, {
+                readonly credential: "app";
+            }];
+            readonly check: {
+                readonly request: "GET /api/accounts";
+                readonly account: "{data[0].attributes.contact_information.organization_name}";
+            };
+        };
+    };
+    readonly launchdarkly: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://app.launchdarkly.com/api/v2/openapi.json";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v2/caller-identity";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "LaunchDarkly instance";
+            readonly placeholder: "app.launchdarkly.com";
+            readonly help: "The host of your LaunchDarkly instance, which is the base URI of its REST API; app.launchdarkly.com for the commercial instance, app.eu.launchdarkly.com for the EU instance or app.launchdarkly.us for the federal instance. The hosted MCP server is not available on the EU and federal instances.";
+            readonly host: {
+                readonly suffixes: readonly ["app.launchdarkly.com", "app.eu.launchdarkly.com", "app.launchdarkly.us"];
+            };
+        }];
+    };
+    readonly lemonsqueezy: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.lemonsqueezy.com";
+            readonly headers: {
+                readonly Accept: "application/vnd.api+json";
+                readonly "Content-Type": "application/vnd.api+json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/users/me";
+                readonly account: "{data.attributes.name}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_user";
+                readonly request: "GET /v1/users/me";
+                readonly summary: "Get the user the API key belongs to.";
+            }, {
+                readonly name: "list_stores";
+                readonly request: "GET /v1/stores";
+                readonly summary: "List the stores of the account.";
+            }, {
+                readonly name: "list_orders";
+                readonly request: "GET /v1/orders";
+                readonly summary: "List orders; optional filter[store_id], filter[user_email] and filter[order_number].";
+            }, {
+                readonly name: "list_subscriptions";
+                readonly request: "GET /v1/subscriptions";
+                readonly summary: "List subscriptions; optional filters store_id, order_id, order_item_id, product_id, variant_id, user_email and status, written filter[product_id] and so on.";
+            }, {
+                readonly name: "list_webhooks";
+                readonly request: "GET /v1/webhooks";
+                readonly summary: "List webhooks; optional filter[store_id].";
+            }, {
+                readonly name: "create_webhook";
+                readonly request: "POST /v1/webhooks";
+                readonly summary: "Create a webhook from a JSON:API body of type webhooks with attributes url, events and secret (all required) and optional test_mode, and a store relationship.";
+                readonly input: {
+                    readonly data: {
+                        readonly type: "object";
+                        readonly required: true;
+                        readonly description: "The JSON:API resource object: type (webhooks), attributes (url, events and secret required; optional test_mode, true to create the webhook in test mode) and relationships (store, as data with type stores and the store id).";
+                    };
+                };
+            }, {
+                readonly name: "delete_webhook";
+                readonly request: "DELETE /v1/webhooks/{id}";
+                readonly summary: "Delete a webhook; answers 204 No Content.";
+                readonly input: {};
+            }];
+        };
+    };
+    readonly line: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.line.me";
+            readonly accepts: readonly [{
+                readonly credential: "channel_access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly actions: readonly [{
+                readonly name: "push_message";
+                readonly request: "POST /v2/bot/message/push";
+                readonly summary: "Sends messages to a user, group chat or multi-person chat, by its ID, at any time.";
+                readonly input: {
+                    readonly to: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The ID of the user, group chat or multi-person chat to send to.";
+                    };
+                    readonly messages: {
+                        readonly type: "array";
+                        readonly required: true;
+                        readonly description: "Message objects, such as {\"type\": \"text\", \"text\": \"Hello\"}; up to five in one request.";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v2/bot/info";
+            };
+        };
+    };
+    readonly linear: {
+        readonly api: {
+            readonly type: "graphql";
+            readonly url: "https://api.linear.app/graphql";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "{token}";
+                };
+            }];
+        };
+    };
+    readonly mailchimp: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://api.mailchimp.com/schema/openapi/OpenAPI.json?expand";
+            readonly base_url: "https://api.mailchimp.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }, {
+                readonly credential: "app";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {access_token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /3.0/";
+                readonly name: "{account_name}";
+            };
+            readonly refused: readonly [{
+                readonly status: 403;
+            }];
+        };
+    };
+    readonly mailgun: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml?download";
+            readonly base_url: "https://{region.api}";
+            readonly body: "form";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "api";
+                        readonly password: "{key}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v4/domains";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Mailgun region";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "US";
+                readonly hosts: {
+                    readonly api: "api.mailgun.net";
+                };
+            }, {
+                readonly value: "eu";
+                readonly label: "EU";
+                readonly hosts: {
+                    readonly api: "api.eu.mailgun.net";
+                };
+            }, {
+                readonly value: "au";
+                readonly label: "AU (Contract only)";
+                readonly hosts: {
+                    readonly api: "api.au.mailgun.net";
+                };
+            }];
+        }];
+    };
+    readonly mattermost: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "personal_access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "app";
+            }];
+            readonly actions: readonly [{
+                readonly name: "GetUser";
+                readonly request: "GET /api/v4/users/me";
+                readonly summary: "Get the signed-in user. Sensitive information is sanitized out.";
+            }, {
+                readonly name: "GetTeamsForUser";
+                readonly request: "GET /api/v4/users/{user_id}/teams";
+                readonly summary: "Get a list of teams that a user is on.";
+            }, {
+                readonly name: "GetChannelsForTeamForUser";
+                readonly request: "GET /api/v4/users/{user_id}/teams/{team_id}/channels";
+                readonly summary: "Get all the channels on a team for a user.";
+                readonly input: {
+                    readonly include_deleted: {
+                        readonly type: "boolean";
+                        readonly description: "Defines if deleted channels should be returned or not.";
+                    };
+                    readonly last_delete_at: {
+                        readonly type: "integer";
+                        readonly description: "Filters the deleted channels by this time in epoch format. Does not have any effect if include_deleted is set to false.";
+                    };
+                };
+            }, {
+                readonly name: "GetPostsForChannel";
+                readonly request: "GET /api/v4/channels/{channel_id}/posts";
+                readonly summary: "Get a page of posts in a channel. since must not be used with before, after, page or per_page.";
+                readonly input: {
+                    readonly page: {
+                        readonly type: "integer";
+                        readonly description: "The page to select.";
+                    };
+                    readonly per_page: {
+                        readonly type: "integer";
+                        readonly description: "The number of posts per page.";
+                    };
+                    readonly since: {
+                        readonly type: "integer";
+                        readonly description: "Provide a non-zero value in Unix time milliseconds to select posts modified after that time.";
+                    };
+                    readonly before: {
+                        readonly type: "string";
+                        readonly description: "A post id to select the posts that came before this one.";
+                    };
+                    readonly after: {
+                        readonly type: "string";
+                        readonly description: "A post id to select the posts that came after this one.";
+                    };
+                };
+            }, {
+                readonly name: "GetPostThread";
+                readonly request: "GET /api/v4/posts/{post_id}/thread";
+                readonly summary: "Get a post and the rest of the posts in the same thread.";
+            }, {
+                readonly name: "CreatePost";
+                readonly request: "POST /api/v4/posts";
+                readonly summary: "Create a new post in a channel. To create the post as a comment on another post, provide root_id.";
+                readonly input: {
+                    readonly channel_id: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The channel ID to post in.";
+                    };
+                    readonly message: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The message contents, can be formatted with Markdown.";
+                    };
+                    readonly root_id: {
+                        readonly type: "string";
+                        readonly description: "The post ID to comment on.";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v4/users/me";
+                readonly account: "{username}";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Mattermost host";
+            readonly placeholder: "chat.example.com";
+            readonly help: "The host name of your Mattermost server's Site URL, without https:// and without a path.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
+    };
+    readonly "microsoft-teams": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://smba.trafficmanager.net";
+            readonly accepts: readonly [{
+                readonly credential: "bot";
+            }];
+            readonly actions: readonly [{
+                readonly name: "send_to_conversation";
+                readonly request: "POST /teams/v3/conversations/{conversationId}/activities";
+                readonly summary: "Sends an activity (message) to the specified conversation; it is appended to the end of the conversation. The body is an Activity, such as {\"type\": \"message\", \"text\": \"...\"}.";
+                readonly input: {
+                    readonly type: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The activity's type; message for a message.";
+                    };
+                    readonly text: {
+                        readonly type: "string";
+                        readonly description: "The text of the message.";
+                    };
+                };
+            }];
+            readonly refused: readonly [{
+                readonly status: 401;
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "tenant";
+            readonly label: "App tenant ID";
+            readonly pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$";
+            readonly placeholder: "00000000-0000-0000-0000-000000000000";
+            readonly help: "The bot's App Tenant ID, which you can copy from the Azure Bot's Configuration blade.";
+        }];
+    };
+    readonly miro: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/miroapp/api-clients/main/packages/generator/spec.json";
+            readonly base_url: "https://api.miro.com";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/oauth-token";
+                readonly account: "{user.name}";
+            };
+        };
+    };
+    readonly monday: {
+        readonly api: {
+            readonly type: "graphql";
+            readonly url: "https://api.monday.com/v2";
+            readonly headers: {
+                readonly "API-Version": "2026-10";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "{token}";
+                };
+            }];
+        };
+    };
+    readonly mux: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.mux.com";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{token_id}";
+                        readonly password: "{token_secret}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /system/v1/whoami";
+                readonly account: "{data.organization_name}";
+            };
+            readonly actions: readonly [{
+                readonly name: "whoami";
+                readonly request: "GET /system/v1/whoami";
+                readonly summary: "Retrieve information about the current access token, including its organization and environment.";
+            }, {
+                readonly name: "list_webhooks";
+                readonly request: "GET /system/v1/webhooks";
+                readonly summary: "List the webhooks of the environment.";
+            }, {
+                readonly name: "create_webhook";
+                readonly request: "POST /system/v1/webhooks";
+                readonly summary: "Create a webhook with an address. Needs System write permission; the signing_secret is returned only in this answer.";
+                readonly input: {
+                    readonly address: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The URL where Mux should send webhook notifications. Must be unique among the environment's webhooks.";
+                    };
+                };
+            }, {
+                readonly name: "get_webhook";
+                readonly request: "GET /system/v1/webhooks/{WEBHOOK_ID}";
+                readonly summary: "Retrieve a webhook.";
+            }, {
+                readonly name: "update_webhook";
+                readonly request: "PATCH /system/v1/webhooks/{WEBHOOK_ID}";
+                readonly summary: "Update a webhook.";
+                readonly input: {
+                    readonly address: {
+                        readonly type: "string";
+                        readonly description: "The URL where Mux should send webhook notifications. Must be unique among the environment's webhooks.";
+                    };
+                    readonly enabled: {
+                        readonly type: "boolean";
+                        readonly description: "Whether Mux attempts to deliver notifications to this webhook.";
+                    };
+                };
+            }, {
+                readonly name: "delete_webhook";
+                readonly request: "DELETE /system/v1/webhooks/{WEBHOOK_ID}";
+                readonly summary: "Delete a webhook.";
+                readonly input: {};
+            }];
+        };
+    };
+    readonly netlify: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://open-api.netlify.com/swagger.json";
+            readonly base_url: "https://api.netlify.com";
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v1/sites";
+            };
+        };
+    };
+    readonly notion: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/makenotion/notion-mcp-server/9a8a94cdfaaaac98fa5a7023ad76257bbd26ed3e/scripts/notion-openapi.json";
+            readonly base_url: "https://api.notion.com";
+            readonly headers: {
+                readonly "Notion-Version": "2025-09-03";
+            };
+            readonly reads: readonly ["post-search", "query-data-source"];
+            readonly accepts: readonly [{
+                readonly credential: "integration_secret";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/users/me";
+                readonly account: "{name}";
+            };
+        };
+    };
+    readonly okta: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "SSWS {token}";
+                };
+            }, {
+                readonly credential: "oauth_app";
+            }];
+            readonly check: {
+                readonly request: "GET /api/v1/org";
+                readonly name: "{companyName}";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Okta org domain";
+            readonly placeholder: "acme.okta.com";
+            readonly help: "Your org's whole Okta address, without https://. For https://acme.okta.com enter acme.okta.com. An org on okta.com, oktapreview.com or okta-emea.com can be entered. An org that reaches Okta only through a custom domain, or on another Okta domain, cannot be entered yet: Okta's pages do not say its OAuth sign-in addresses answer on a custom domain.";
+            readonly host: {
+                readonly suffixes: readonly ["okta.com", "oktapreview.com", "okta-emea.com"];
+            };
+        }];
+    };
+    readonly onedrive: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://graph.microsoft.com";
+            readonly accepts: readonly [{
+                readonly credential: "entra_app";
+            }];
+            readonly check: {
+                readonly request: "GET /v1.0/me";
+                readonly account: "{userPrincipalName}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_root_children";
+                readonly request: "GET /v1.0/me/drive/root/children";
+                readonly summary: "List the files and folders in the root of the signed-in person's OneDrive (200 per page; follow @odata.nextLink).";
+            }, {
+                readonly name: "list_children";
+                readonly request: "GET /v1.0/me/drive/items/{item-id}/children";
+                readonly summary: "List the children of a folder, given its item id. Only items with a folder or package facet have children.";
+            }, {
+                readonly name: "get_item";
+                readonly request: "GET /v1.0/me/drive/items/{item-id}";
+                readonly summary: "Get the metadata of a file or folder by item id.";
+            }, {
+                readonly name: "search";
+                readonly request: "GET /v1.0/me/drive/root/search(q='{search-text}')";
+                readonly summary: "Search the signed-in person's drive by file name, metadata or content.";
+            }, {
+                readonly name: "create_folder_in_root";
+                readonly request: "POST /v1.0/me/drive/root/children";
+                readonly summary: "Create a folder in the root of the drive. The body is a driveItem such as name, an empty folder object and @microsoft.graph.conflictBehavior.";
+                readonly input: {
+                    readonly name: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The name of the new folder.";
+                    };
+                    readonly folder: {
+                        readonly type: "object";
+                        readonly required: true;
+                        readonly description: "An empty folder object, which makes the item a folder.";
+                    };
+                    readonly "@microsoft.graph.conflictBehavior": {
+                        readonly type: "string";
+                        readonly description: "What to do when an item with the same name exists.";
+                    };
+                };
+            }, {
+                readonly name: "create_folder";
+                readonly request: "POST /v1.0/me/drive/items/{parent-item-id}/children";
+                readonly summary: "Create a folder under a parent item. The body is a driveItem such as name, an empty folder object and @microsoft.graph.conflictBehavior.";
+                readonly input: {
+                    readonly name: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The name of the new folder.";
+                    };
+                    readonly folder: {
+                        readonly type: "object";
+                        readonly required: true;
+                        readonly description: "An empty folder object, which makes the item a folder.";
+                    };
+                    readonly "@microsoft.graph.conflictBehavior": {
+                        readonly type: "string";
+                        readonly description: "What to do when an item with the same name exists.";
+                    };
+                };
+            }, {
+                readonly name: "delete_item";
+                readonly request: "DELETE /v1.0/me/drive/items/{item-id}";
+                readonly summary: "Delete an item. It goes to the recycle bin; the answer is 204 with no body.";
+                readonly input: {};
+            }, {
+                readonly name: "create_sharing_link";
+                readonly request: "POST /v1.0/me/drive/items/{item-id}/createLink";
+                readonly summary: "Create a sharing link. The body holds type (view, edit or embed) and optionally scope (anonymous, organization or users).";
+                readonly input: {
+                    readonly type: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The kind of link.";
+                        readonly enum: readonly ["view", "edit", "embed"];
+                    };
+                    readonly scope: {
+                        readonly type: "string";
+                        readonly description: "Who the link works for.";
+                        readonly enum: readonly ["anonymous", "organization", "users"];
+                    };
+                };
+            }];
+        };
+    };
+    readonly outlook: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://graph.microsoft.com";
+            readonly accepts: readonly [{
+                readonly credential: "sign_in";
+            }];
+            readonly check: {
+                readonly request: "GET /v1.0/me";
+                readonly account: "{userPrincipalName}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_messages";
+                readonly request: "GET /v1.0/me/messages";
+                readonly summary: "List messages in the signed-in user's mailbox. Takes OData query parameters such as $top (1 to 1000, default 10), $select, $filter and $orderby; follow @odata.nextLink for the next page.";
+            }, {
+                readonly name: "get_message";
+                readonly request: "GET /v1.0/me/messages/{id}";
+                readonly summary: "Get one message by its id. $select limits the properties returned.";
+            }, {
+                readonly name: "send_mail";
+                readonly request: "POST /v1.0/me/sendMail";
+                readonly summary: "Send a message as the signed-in user. The body holds message (required) and optionally saveToSentItems; answers 202 with no body.";
+                readonly input: {
+                    readonly message: {
+                        readonly type: "object";
+                        readonly required: true;
+                        readonly description: "The message to send.";
+                    };
+                    readonly saveToSentItems: {
+                        readonly type: "boolean";
+                        readonly description: "Whether to save the message in Sent Items.";
+                    };
+                };
+            }, {
+                readonly name: "reply_to_message";
+                readonly request: "POST /v1.0/me/messages/{id}/reply";
+                readonly summary: "Reply to the sender of a message. The body holds comment, or a message with the body, but not both; answers 202 with no body and saves the reply in Sent Items.";
+                readonly input: {
+                    readonly comment: {
+                        readonly type: "string";
+                        readonly description: "A comment to include. Give comment or message, not both.";
+                    };
+                    readonly message: {
+                        readonly type: "object";
+                        readonly description: "A message holding the body of the reply. Give comment or message, not both.";
+                    };
+                };
+            }, {
+                readonly name: "list_events";
+                readonly request: "GET /v1.0/me/events";
+                readonly summary: "List events in the signed-in user's default calendar, as single instances and series masters, not expanded occurrences. Takes OData query parameters.";
+            }, {
+                readonly name: "list_calendar_view";
+                readonly request: "GET /v1.0/me/calendar/calendarView?startDateTime={startDateTime}&endDateTime={endDateTime}";
+                readonly summary: "List the events, including occurrences of recurring ones, between two ISO 8601 times. A time with no offset is read as UTC.";
+            }, {
+                readonly name: "create_event";
+                readonly request: "POST /v1.0/me/events";
+                readonly summary: "Create an event in the default calendar. The body holds subject, body, start and end (each a dateTime and timeZone), location and attendees; answers 201 with the event.";
+                readonly input: {
+                    readonly subject: {
+                        readonly type: "string";
+                        readonly description: "The subject of the event.";
+                    };
+                    readonly body: {
+                        readonly type: "object";
+                        readonly description: "The body of the event.";
+                    };
+                    readonly start: {
+                        readonly type: "object";
+                        readonly description: "The start, as a dateTime and a timeZone.";
+                    };
+                    readonly end: {
+                        readonly type: "object";
+                        readonly description: "The end, as a dateTime and a timeZone.";
+                    };
+                    readonly location: {
+                        readonly type: "object";
+                        readonly description: "The location of the event.";
+                    };
+                    readonly attendees: {
+                        readonly type: "array";
+                        readonly description: "The attendees of the event.";
+                    };
+                };
+            }, {
+                readonly name: "update_event";
+                readonly request: "PATCH /v1.0/me/events/{id}";
+                readonly summary: "Change an event. The body holds only the properties to change, such as subject, start, end, attendees, location, body or showAs; answers 200 with the event.";
+                readonly input: {
+                    readonly subject: {
+                        readonly type: "string";
+                        readonly description: "The subject of the event.";
+                    };
+                    readonly body: {
+                        readonly type: "object";
+                        readonly description: "The body of the event.";
+                    };
+                    readonly start: {
+                        readonly type: "object";
+                        readonly description: "The start, as a dateTime and a timeZone.";
+                    };
+                    readonly end: {
+                        readonly type: "object";
+                        readonly description: "The end, as a dateTime and a timeZone.";
+                    };
+                    readonly location: {
+                        readonly type: "object";
+                        readonly description: "The location of the event.";
+                    };
+                    readonly attendees: {
+                        readonly type: "array";
+                        readonly description: "The attendees of the event.";
+                    };
+                    readonly showAs: {
+                        readonly type: "string";
+                        readonly description: "The status to show for the event.";
+                    };
+                };
+            }];
+        };
+    };
+    readonly paddle: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/PaddleHQ/paddle-openapi/main/v1/openapi.yaml";
+            readonly base_url: "https://api.paddle.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /";
+                readonly account: "{data.caller.account.name}";
+            };
+            readonly refused: readonly [{
+                readonly status: 403;
+            }];
+        };
+    };
+    readonly pagerduty: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json";
+            readonly base_url: "https://api.{host}";
+            readonly headers: {
+                readonly Accept: "application/vnd.pagerduty+json;version=2";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Token token={token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /abilities";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "PagerDuty service region";
+            readonly placeholder: "pagerduty.com";
+            readonly help: "Enter pagerduty.com if your PagerDuty account is in the US service region, or eu.pagerduty.com if it is in the EU service region. EU-based accounts have eu in their web address, such as your-subdomain.eu.pagerduty.com.";
+            readonly host: {
+                readonly suffixes: readonly ["pagerduty.com", "eu.pagerduty.com"];
+            };
+        }];
+    };
+    readonly paypal: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/notifications_webhooks_v1.json";
+            readonly more_descriptions: readonly ["https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/checkout_orders_v2.json", "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payment_v2.json", "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/shipping_shipment_tracking_v1.json", "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/catalogs_products_v1.json", "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/customer_disputes_v1.json", "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/invoicing_v2.json", "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/customer_partner_referrals_v2.json", "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payment-experience_web_experience_profiles_v1.json", "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/vault_payment_tokens_v3.json", "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payouts_batch_v1.json", "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/billing_subscriptions_v1.json", "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/reporting_transactions_v1.json"];
+            readonly base_url: "https://api-m.paypal.com";
+            readonly accepts: readonly [{
+                readonly credential: "app";
+            }];
+            readonly check: {
+                readonly request: "GET /v1/notifications/webhooks";
+            };
+        };
+    };
+    readonly persona: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/persona-id/persona-openapi/main/2026-09-29/openapi-bundled.yaml";
+            readonly base_url: "https://api.withpersona.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v1/api-keys";
+            };
+        };
+    };
+    readonly pipedrive: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://developers.pipedrive.com/docs/api/v1/openapi.yaml";
+            readonly base_url: "https://{company}.pipedrive.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "x-api-token";
+                    readonly value: "{token}";
+                };
+            }, {
+                readonly credential: "app";
+            }];
+            readonly check: {
+                readonly request: "GET /api/v1/users/me";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "company";
+            readonly label: "Pipedrive company domain";
+            readonly placeholder: "mycompany";
+            readonly help: "The first part of your Pipedrive address. If the address is https://mycompany.pipedrive.com, enter mycompany.";
+            readonly pattern: "^[A-Za-z0-9-]+$";
+        }];
+    };
+    readonly polar: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://polar.sh/docs/openapi/2026-10.openapi.json";
+            readonly base_url: "https://api.polar.sh";
+            readonly headers: {
+                readonly "Polar-Version": "2026-10";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/organizations/";
+                readonly account: "{items.0.name}";
+            };
+        };
+    };
+    readonly posthog: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{region}.posthog.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/users/@me/";
+                readonly account: "{email}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_current_user";
+                readonly request: "GET /api/users/@me/";
+                readonly summary: "Get the authenticated user (Retrieve users with @me as the uuid); needs the user:read scope.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "PostHog Cloud region";
+            readonly placeholder: "us";
+            readonly help: "Enter us for US Cloud (us.posthog.com) or eu for EU Cloud (eu.posthog.com). Self-hosted installations are not covered.";
+            readonly pattern: "^(us|eu)$";
+        }];
+    };
+    readonly postmark: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.postmarkapp.com";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "server_token";
+                readonly send: {
+                    readonly header: "X-Postmark-Server-Token";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /server";
+                readonly account: "{Name}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_server";
+                readonly request: "GET /server";
+                readonly summary: "Get the server the token belongs to, including its name.";
+            }, {
+                readonly name: "list_webhooks";
+                readonly request: "GET /webhooks";
+                readonly summary: "List the webhooks on the server.";
+            }, {
+                readonly name: "get_webhook";
+                readonly request: "GET /webhooks/{Id}";
+                readonly summary: "Get one webhook by its ID.";
+            }, {
+                readonly name: "create_webhook";
+                readonly request: "POST /webhooks";
+                readonly summary: "Create a webhook with a Url, optional MessageStream, HttpAuth, HttpHeaders and Triggers.";
+                readonly input: {
+                    readonly Url: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "Your webhook URL.";
+                    };
+                    readonly MessageStream: {
+                        readonly type: "string";
+                        readonly description: "The message stream the webhook is tied to; defaults to outbound if omitted.";
+                    };
+                    readonly HttpAuth: {
+                        readonly type: "object";
+                        readonly description: "Custom HTTP Auth username and password pair, as Username and Password.";
+                    };
+                    readonly HttpHeaders: {
+                        readonly type: "array";
+                        readonly description: "Custom HTTP header name and value pairs, each an object with Name and Value.";
+                    };
+                    readonly Triggers: {
+                        readonly type: "object";
+                        readonly description: "The events to enable. Open (Enabled, PostFirstOpenOnly), Click (Enabled), Delivery (Enabled), Bounce (Enabled, IncludeContent), SpamComplaint (Enabled, IncludeContent) and SubscriptionChange (Enabled).";
+                    };
+                    readonly Verify: {
+                        readonly type: "boolean";
+                        readonly description: "Defaults to true. If true, the endpoint is tested against each enabled event before saving; if false, the webhook is saved unverified and receives no events until verified.";
+                    };
+                };
+            }, {
+                readonly name: "edit_webhook";
+                readonly request: "PUT /webhooks/{Id}";
+                readonly summary: "Edit a webhook.";
+                readonly input: {
+                    readonly Url: {
+                        readonly type: "string";
+                        readonly description: "Your webhook URL.";
+                    };
+                    readonly HttpAuth: {
+                        readonly type: "object";
+                        readonly description: "Custom HTTP Auth username and password pair to add, as Username and Password.";
+                    };
+                    readonly HttpHeaders: {
+                        readonly type: "array";
+                        readonly description: "Custom HTTP header name and value pairs to add, each an object with Name and Value.";
+                    };
+                    readonly Triggers: {
+                        readonly type: "object";
+                        readonly description: "The events to change, using the same sub-objects as on create; triggers not given stay unchanged.";
+                    };
+                    readonly Verify: {
+                        readonly type: "boolean";
+                        readonly description: "Defaults to true. If true, the endpoint is tested against each enabled event before saving.";
+                    };
+                };
+            }, {
+                readonly name: "delete_webhook";
+                readonly request: "DELETE /webhooks/{Id}";
+                readonly summary: "Delete a webhook.";
+                readonly input: {};
+            }];
+        };
+    };
+    readonly razorpay: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.razorpay.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_keys";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{key_id}";
+                        readonly password: "{key_secret}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/payments?count=1";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_payments";
+                readonly request: "GET /v1/payments";
+                readonly summary: "List payments, with optional from and to (Unix seconds), count (default 10, maximum 100) and skip.";
+            }, {
+                readonly name: "get_payment";
+                readonly request: "GET /v1/payments/{id}";
+                readonly summary: "Fetch one payment by its ID.";
+            }, {
+                readonly name: "list_orders";
+                readonly request: "GET /v1/orders";
+                readonly summary: "List orders, with optional authorized, receipt, from, to, count (default 10, maximum 100) and skip.";
+            }];
+        };
+    };
+    readonly render: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://api-docs.render.com/openapi/render-public-api-1.json";
+            readonly base_url: "https://api.render.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/owners";
+            };
+        };
+    };
+    readonly resend: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml";
+            readonly base_url: "https://api.resend.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly refused: readonly [{
+                readonly status: 400;
+            }];
+            readonly check: {
+                readonly request: "GET /domains";
+            };
+        };
+    };
+    readonly sanity: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{project_id}.api.sanity.io";
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v2025-02-19/hooks/projects/{project_id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_webhooks";
+                readonly request: "GET /v2025-02-19/hooks/projects/{project_id}";
+                readonly summary: "List all webhooks of the project.";
+            }, {
+                readonly name: "create_webhook";
+                readonly request: "POST /v2025-02-19/hooks/projects/{project_id}";
+                readonly summary: "Create a webhook. A document webhook takes type, name, url, dataset, apiVersion, rule.on (create, update, delete), and optionally description, rule.filter, rule.projection, httpMethod, includeDrafts, includeAllVersions, headers, secret.";
+                readonly input: {
+                    readonly type: {
+                        readonly type: "string";
+                        readonly description: "Must be 'document' for a document webhook; for a transaction webhook set it to 'transaction' or omit it.";
+                    };
+                    readonly name: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "Name of the webhook.";
+                    };
+                    readonly url: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The endpoint that receives the request. It must start with http:// or https:// and must not resolve to a private address.";
+                    };
+                    readonly dataset: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "A dataset name, or * for all datasets in the project.";
+                    };
+                    readonly description: {
+                        readonly type: "string";
+                        readonly description: "Helpful context for the webhook.";
+                    };
+                    readonly rule: {
+                        readonly type: "object";
+                        readonly description: "When the webhook fires: on (required array of create, update, delete), filter (a GROQ filter that determines which document changes trigger it), projection (a GROQ projection that defines the request payload; if empty, the whole changed document is sent).";
+                    };
+                    readonly apiVersion: {
+                        readonly type: "string";
+                        readonly description: "The API version for the GROQ filter and projection, in vYYYY-MM-DD or vX format; required for a document webhook.";
+                    };
+                    readonly httpMethod: {
+                        readonly type: "string";
+                        readonly description: "The HTTP method of the delivery; defaults to POST.";
+                    };
+                    readonly includeDrafts: {
+                        readonly type: "boolean";
+                        readonly description: "Triggers on draft document changes; defaults to false.";
+                    };
+                    readonly includeAllVersions: {
+                        readonly type: "boolean";
+                        readonly description: "Triggers on version document changes; defaults to false.";
+                    };
+                    readonly headers: {
+                        readonly type: "object";
+                        readonly description: "Extra HTTP headers to send, with a 2 kB total limit.";
+                    };
+                    readonly secret: {
+                        readonly type: "string";
+                        readonly description: "Hashed and included in request headers so receivers can verify the origin.";
+                    };
+                    readonly isDisabledByUser: {
+                        readonly type: "boolean";
+                        readonly description: "Disables the webhook so it won't trigger.";
+                    };
+                };
+            }, {
+                readonly name: "get_webhook";
+                readonly request: "GET /v2025-02-19/hooks/projects/{project_id}/{id}";
+                readonly summary: "Get one webhook by its ID.";
+            }, {
+                readonly name: "update_webhook";
+                readonly request: "PATCH /v2025-02-19/hooks/projects/{project_id}/{id}";
+                readonly summary: "Update a webhook.";
+                readonly input: {
+                    readonly name: {
+                        readonly type: "string";
+                        readonly description: "Name of the webhook.";
+                    };
+                    readonly url: {
+                        readonly type: "string";
+                        readonly description: "The endpoint that receives the request.";
+                    };
+                    readonly dataset: {
+                        readonly type: "string";
+                        readonly description: "A dataset name, or * for all datasets in the project.";
+                    };
+                    readonly description: {
+                        readonly type: "string";
+                        readonly description: "Helpful context for the webhook.";
+                    };
+                    readonly rule: {
+                        readonly type: "object";
+                        readonly description: "When the webhook fires: on (required within rule; array of create, update, delete), filter (a GROQ filter), projection (a GROQ projection).";
+                    };
+                    readonly apiVersion: {
+                        readonly type: "string";
+                        readonly description: "The API version for the GROQ filter and projection.";
+                    };
+                    readonly httpMethod: {
+                        readonly type: "string";
+                        readonly description: "The HTTP method of the delivery.";
+                    };
+                    readonly includeDrafts: {
+                        readonly type: "boolean";
+                        readonly description: "Triggers on draft document changes.";
+                    };
+                    readonly includeAllVersions: {
+                        readonly type: "boolean";
+                        readonly description: "Triggers on version document changes.";
+                    };
+                    readonly isDisabledByUser: {
+                        readonly type: "boolean";
+                        readonly description: "Disables the webhook so it won't trigger.";
+                    };
+                    readonly headers: {
+                        readonly type: "object";
+                        readonly description: "Extra HTTP headers to send.";
+                    };
+                    readonly secret: {
+                        readonly type: "string";
+                        readonly description: "The secret used to sign outgoing requests.";
+                    };
+                };
+            }, {
+                readonly name: "delete_webhook";
+                readonly request: "DELETE /v2025-02-19/hooks/projects/{project_id}/{id}";
+                readonly summary: "Delete a webhook by its ID.";
+                readonly input: {};
+            }, {
+                readonly name: "list_webhook_attempts";
+                readonly request: "GET /v2025-02-19/hooks/projects/{project_id}/{id}/attempts";
+                readonly summary: "List the delivery attempts of a webhook.";
+            }, {
+                readonly name: "list_webhook_messages";
+                readonly request: "GET /v2025-02-19/hooks/projects/{project_id}/{id}/messages";
+                readonly summary: "List the messages queued or delivered by a webhook.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "project_id";
+            readonly label: "Sanity project ID";
+            readonly placeholder: "abc123xy";
+            readonly help: "The ID of the Sanity project, shown in the project's settings at sanity.io/manage. Webhooks are created per project, at an address that starts with this ID.";
+            readonly pattern: "^[A-Za-z0-9-]+$";
+        }];
+    };
+    readonly segment: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{region.api}";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /";
+                readonly account: "{data.workspace.name}";
+            };
+            readonly refused: readonly [{
+                readonly status: 403;
+            }];
+            readonly actions: readonly [{
+                readonly name: "get_workspace";
+                readonly request: "GET /";
+                readonly summary: "Get the workspace the token belongs to: data.workspace holds its id, name and slug. The token is scoped to one workspace, so no other is returned.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Region";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "US-based Workspaces";
+                readonly hosts: {
+                    readonly api: "api.segmentapis.com";
+                };
+                readonly surfaces: readonly ["api", "events"];
+            }, {
+                readonly value: "eu";
+                readonly label: "EU-based Workspaces";
+                readonly hosts: {
+                    readonly api: "eu1.api.segmentapis.com";
+                };
+                readonly surfaces: readonly ["api", "events"];
+            }];
+        }];
+    };
+    readonly sendgrid: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mail_v3.yaml";
+            readonly more_descriptions: readonly ["https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_account_provisioning_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_alerts_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_api_keys_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_domain_authentication_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_email_activity_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_email_validation_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_enforced_tls_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_integrations_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_ip_access_management_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_ip_address_management_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_ip_provisioning_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_ip_warmup_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_ips_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_link_branding_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_logs_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mail_settings_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_contacts_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_custom_fields_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_designs_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_lists_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_segments_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_senders_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_singlesends_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_stats_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_test_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_partner_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_recipients_data_erasure_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_reverse_dns_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_scheduled_sends_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_sso_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_stats_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_subusers_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_suppressions_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_teammates_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_templates_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_tracking_settings_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_user_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_verified_senders_v3.yaml", "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_webhooks_v3.yaml"];
+            readonly base_url: "https://api.sendgrid.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v3/user/username";
+                readonly name: "{username}";
+            };
+            readonly refused: readonly [{
+                readonly status: 403;
+            }];
+        };
+    };
+    readonly sentry: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/getsentry/sentry-api-schema/main/openapi-derefed.json";
+            readonly base_url: "https://sentry.io";
+            readonly accepts: readonly [{
+                readonly credential: "auth_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "app";
+            }];
+            readonly check: {
+                readonly request: "GET /api/0/";
+                readonly account: "{user.name}";
+            };
+        };
+    };
+    readonly servicenow: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "oauth_app";
+            }, {
+                readonly credential: "basic";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{username}";
+                        readonly password: "{password}";
+                    };
+                };
+            }];
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly check: {
+                readonly request: "GET /api/now/table/sys_user?sysparm_limit=1";
+                readonly account: "{result.0.sys_id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_users";
+                readonly request: "GET /api/now/table/sys_user";
+                readonly summary: "Retrieve multiple records from the sys_user table, the same table the connection check reads.";
+                readonly input: {
+                    readonly sysparm_query: {
+                        readonly type: "string";
+                        readonly description: "Encoded query used to filter the result set.";
+                    };
+                    readonly sysparm_fields: {
+                        readonly type: "string";
+                        readonly description: "Comma-separated list of fields to return in the response.";
+                    };
+                    readonly sysparm_limit: {
+                        readonly type: "number";
+                        readonly description: "Maximum number of records to return.";
+                    };
+                };
+            }, {
+                readonly name: "list_records";
+                readonly request: "GET /api/now/table/{tableName}";
+                readonly summary: "Retrieve multiple records from the named table.";
+                readonly input: {
+                    readonly sysparm_query: {
+                        readonly type: "string";
+                        readonly description: "Encoded query used to filter the result set.";
+                    };
+                    readonly sysparm_fields: {
+                        readonly type: "string";
+                        readonly description: "Comma-separated list of fields to return in the response.";
+                    };
+                    readonly sysparm_limit: {
+                        readonly type: "number";
+                        readonly description: "Maximum number of records to return.";
+                    };
+                    readonly sysparm_offset: {
+                        readonly type: "number";
+                        readonly description: "Starting record index for which to begin retrieving records. Use this value to paginate record retrieval.";
+                    };
+                    readonly sysparm_display_value: {
+                        readonly type: "string";
+                        readonly description: "Determines the type of data returned, either the actual values from the database or the display values of the fields.";
+                        readonly enum: readonly ["true", "false", "all"];
+                    };
+                };
+            }, {
+                readonly name: "get_record";
+                readonly request: "GET /api/now/table/{tableName}/{sys_id}";
+                readonly summary: "Retrieve the record identified by the sys_id from the named table.";
+                readonly input: {
+                    readonly sysparm_fields: {
+                        readonly type: "string";
+                        readonly description: "Comma-separated list of fields to return in the response.";
+                    };
+                    readonly sysparm_display_value: {
+                        readonly type: "string";
+                        readonly description: "Determines the type of data returned, either the actual values from the database or the display values of the fields.";
+                        readonly enum: readonly ["true", "false", "all"];
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Instance host";
+            readonly placeholder: "myinstance.service-now.com";
+            readonly help: "The host name of your ServiceNow instance, without https:// and without a path, such as myinstance.service-now.com or the custom domain you set up for it.";
+            readonly host: {
+                readonly owner_named: true;
+                readonly suffixes: readonly ["service-now.com"];
+            };
+        }];
+    };
+    readonly shopify: {
+        readonly api: {
+            readonly type: "graphql";
+            readonly url: "https://{shop}.myshopify.com/admin/api/2026-10/graphql.json";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "X-Shopify-Access-Token";
+                    readonly value: "{token}";
+                };
+            }, {
+                readonly credential: "app";
+                readonly send: {
+                    readonly header: "X-Shopify-Access-Token";
+                    readonly value: "{access_token}";
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "shop";
+            readonly label: "Store subdomain";
+            readonly placeholder: "your-development-store";
+            readonly help: "The first part of your store's myshopify.com address. If the address is your-development-store.myshopify.com, enter your-development-store.";
+            readonly pattern: "^[a-zA-Z0-9][a-zA-Z0-9-]*$";
+        }];
+    };
+    readonly slack: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json";
+            readonly base_url: "https://slack.com";
+            readonly body: "form";
+            readonly writes: readonly ["apps_permissions_request", "apps_permissions_users_request", "apps_uninstall", "auth_revoke", "dialog_open", "files_remote_share", "oauth_access", "oauth_token", "oauth_v2_access", "rtm_connect", "views_open", "views_publish", "views_push", "views_update", "workflows_stepCompleted", "workflows_stepFailed", "workflows_updateStep"];
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "app";
+            }];
+            readonly refused: readonly [{
+                readonly status: 200;
+                readonly where: {
+                    readonly ok: false;
+                    readonly error: readonly ["invalid_auth", "token_expired", "token_revoked", "account_inactive", "not_authed"];
+                };
+            }];
+            readonly check: {
+                readonly request: "POST /api/auth.test";
+                readonly expect: {
+                    readonly ok: true;
+                };
+                readonly account: "{user} in {team}";
+            };
+        };
+    };
+    readonly smartsheet: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://developers.smartsheet.com/_bundle/api/smartsheet/openapi.yaml";
+            readonly base_url: "https://api.smartsheet.com";
+            readonly accepts: readonly [{
+                readonly credential: "sign_in";
+            }, {
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /2.0/users/me";
+            };
+        };
+    };
+    readonly square: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json";
+            readonly base_url: "https://connect.squareup.com";
+            readonly headers: {
+                readonly "Square-Version": "2026-11-18";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "api_app";
+            }];
+            readonly check: {
+                readonly request: "GET /v2/locations";
+            };
+        };
+    };
+    readonly stripe: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json";
+            readonly base_url: "https://api.stripe.com";
+            readonly body: "form";
+            readonly reads: readonly ["PostInvoicesCreatePreview"];
+            readonly accepts: readonly [{
+                readonly credential: "agent_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }, {
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/account";
+                readonly account: "{id}";
+            };
+        };
+    };
+    readonly supabase: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://api.supabase.com/api/v1-json";
+            readonly base_url: "https://api.supabase.com";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "own_app";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {access_token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/organizations";
+            };
+        };
+    };
+    readonly tally: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://developers.tally.so/api-reference/openapi.json";
+            readonly base_url: "https://api.tally.so";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /users/me";
+                readonly account: "{fullName}";
+            };
+        };
+    };
+    readonly telegram: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.telegram.org";
+            readonly body: "form";
+            readonly accepts: readonly [{
+                readonly credential: "bot_token";
+                readonly send: {
+                    readonly path: "/bot{token}";
+                };
+            }];
+            readonly actions: readonly [{
+                readonly name: "getMe";
+                readonly request: "GET /getMe";
+                readonly summary: "A simple method for testing your bot's authentication token. Returns the bot's own details.";
+            }, {
+                readonly name: "sendMessage";
+                readonly request: "POST /sendMessage";
+                readonly summary: "Sends a text message (1 to 4096 characters) to a chat, optionally into a forum topic (message_thread_id). Returns the sent message.";
+                readonly input: {
+                    readonly chat_id: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The chat to send to: its id, or a channel's @username.";
+                    };
+                    readonly text: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "Text of the message to be sent, 1 to 4096 characters.";
+                    };
+                    readonly message_thread_id: {
+                        readonly type: "integer";
+                        readonly description: "Unique identifier for the target message thread (topic) of a forum; for forum supergroups only.";
+                    };
+                };
+            }, {
+                readonly name: "getWebhookInfo";
+                readonly request: "GET /getWebhookInfo";
+                readonly summary: "Gets the current webhook status.";
+            }];
+            readonly check: {
+                readonly request: "GET /getMe";
+                readonly expect: {
+                    readonly ok: true;
+                };
+                readonly account: "{result.username}";
+            };
+        };
+    };
+    readonly todoist: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://developer.todoist.com/openapi.json";
+            readonly base_url: "https://api.todoist.com";
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "app";
+            }];
+            readonly check: {
+                readonly request: "GET /api/v1/user";
+                readonly account: "{full_name}";
+            };
+        };
+    };
+    readonly trello: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.trello.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "OAuth oauth_consumer_key=\"{key}\", oauth_token=\"{token}\"";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /1/members/me";
+                readonly account: "{username}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_me";
+                readonly request: "GET /1/members/me";
+                readonly summary: "Get the member the token belongs to.";
+            }];
+        };
+    };
+    readonly twilio: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json";
+            readonly base_url: "https://api.twilio.com";
+            readonly body: "form";
+            readonly accepts: readonly [{
+                readonly credential: "basic";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{sid}";
+                        readonly password: "{secret}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /2010-04-01/Accounts.json";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "account_sid";
+            readonly label: "Account SID";
+            readonly pattern: "^AC[0-9a-fA-F]{32}$";
+            readonly placeholder: "AC00000000000000000000000000000000";
+            readonly help: "Your account's SID, on the Twilio Console dashboard. Replies are sent as messages of this account.";
+        }];
+    };
+    readonly twitch: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.twitch.tv";
+            readonly accepts: readonly [{
+                readonly credential: "app";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {access_token}";
+                    readonly headers: {
+                        readonly "Client-Id": "{client_id}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /helix/eventsub/subscriptions";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_eventsub_subscriptions";
+                readonly request: "GET /helix/eventsub/subscriptions";
+                readonly summary: "List the EventSub webhook and conduit subscriptions the app created. Optional query parameters: status, type, user_id, subscription_id, conduit_id, after; only one filter may be used per request.";
+            }, {
+                readonly name: "create_eventsub_subscription";
+                readonly request: "POST /helix/eventsub/subscriptions";
+                readonly summary: "Create one EventSub subscription. The JSON body needs type, version, condition and transport (method webhook with callback and a secret of 10 to 100 ASCII characters); an app access token is required for the webhook transport.";
+                readonly input: {
+                    readonly type: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The subscription type to create.";
+                    };
+                    readonly version: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The version of the subscription type definition to use.";
+                    };
+                    readonly condition: {
+                        readonly type: "object";
+                        readonly required: true;
+                        readonly description: "Parameter values specific to the subscription type.";
+                    };
+                    readonly transport: {
+                        readonly type: "object";
+                        readonly required: true;
+                        readonly description: "Details for how Twitch sends notifications: method (required; one of webhook, websocket, conduit), callback (HTTPS URL on port 443, webhook only), secret (10 to 100 ASCII characters, webhook only), session_id (websocket only), conduit_id (conduit only).";
+                    };
+                    readonly is_batching_enabled: {
+                        readonly type: "boolean";
+                        readonly description: "Must be true for drop.entitlement.grant and false or omitted for other types.";
+                    };
+                };
+            }, {
+                readonly name: "delete_eventsub_subscription";
+                readonly request: "DELETE /helix/eventsub/subscriptions";
+                readonly summary: "Delete an EventSub subscription; the required query parameter id names it.";
+                readonly input: {
+                    readonly id: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "The ID of the subscription to delete.";
+                        readonly in: "query";
+                    };
+                };
+            }];
+        };
+    };
+    readonly typeform: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.typeform.com";
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly refused: readonly [{
+                readonly status: 403;
+                readonly where: {
+                    readonly code: "AUTHENTICATION_FAILED";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /forms";
+            };
+        };
+    };
+    readonly vercel: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://vercel.com/openapi.json";
+            readonly base_url: "https://api.vercel.com";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly refused: readonly [{
+                readonly status: 403;
+                readonly where: {
+                    readonly "error.invalidToken": true;
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v7/deployments?limit=1";
+            };
+        };
+    };
+    readonly webflow: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/webflow/openapi-spec/main/openapi/v2.yml";
+            readonly base_url: "https://api.webflow.com";
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "app";
+            }];
+            readonly check: {
+                readonly request: "GET /v2/sites";
+            };
+        };
+    };
+    readonly whatsapp: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://graph.facebook.com";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly actions: readonly [{
+                readonly name: "get_phone_number";
+                readonly request: "GET /v27.0/{phone_number_id}";
+                readonly summary: "Gets the business phone number's display number, verified name and quality rating.";
+            }];
+            readonly check: {
+                readonly request: "GET /v27.0/{phone_number_id}";
+                readonly account: "{verified_name} ({display_phone_number})";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "phone_number_id";
+            readonly label: "Phone number ID";
+            readonly pattern: "^[0-9]+$";
+            readonly placeholder: "106540352242922";
+            readonly help: "The business phone number's ID, shown in the Meta App Dashboard under WhatsApp, API Setup. It is not the phone number itself.";
+        }];
+    };
+    readonly "wordpress-site": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "application_password";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{username}";
+                        readonly password: "{password}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /wp-json/wp/v2/users/me";
+                readonly account: "{name}";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Site host";
+            readonly placeholder: "example.com";
+            readonly help: "The host name of your WordPress site, without https:// and without a path.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
+    };
+    readonly wordpress: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://public-api.wordpress.com";
+            readonly accepts: readonly [{
+                readonly credential: "app";
+            }];
+            readonly check: {
+                readonly request: "GET /rest/v1.1/me";
+            };
+        };
+    };
+    readonly x: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://docs.x.com/openapi.json";
+            readonly base_url: "https://api.x.com";
+            readonly accepts: readonly [{
+                readonly credential: "oauth_app";
+            }];
+            readonly check: {
+                readonly request: "GET /2/users/me";
+                readonly account: "{data.username}";
+            };
+        };
+    };
+    readonly xero: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.xero.com";
+            readonly accepts: readonly [{
+                readonly credential: "sign_in";
+            }];
+            readonly check: {
+                readonly request: "GET /connections";
+                readonly account: "{0.tenantName}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_connections";
+                readonly request: "GET /connections";
+                readonly summary: "List the tenants (organisations and Practice Manager accounts) the signed-in person has connected to the app: id, tenantId, tenantType, tenantName, createdDateUtc and updatedDateUtc. Optional query authEventId keeps only those connected in one sign-in.";
+            }];
+        };
+    };
+    readonly youtube: {
+        readonly api: {
+            readonly type: "discovery";
+            readonly description: "https://youtube.googleapis.com/$discovery/rest?version=v3";
+            readonly base_url: "https://youtube.googleapis.com";
+            readonly accepts: readonly [{
+                readonly credential: "sign_in";
+            }];
+            readonly check: {
+                readonly request: "GET /youtube/v3/channels?part=snippet&mine=true";
+                readonly account: "{items.0.snippet.title}";
+            };
+        };
+    };
+    readonly zendesk: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://developer.zendesk.com/zendesk/oas.yaml";
+            readonly base_url: "https://{subdomain}.zendesk.com";
+            readonly reads: readonly ["ValidateTrigger"];
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{email}/token";
+                        readonly password: "{api_token}";
+                    };
+                };
+            }, {
+                readonly credential: "app";
+            }];
+            readonly check: {
+                readonly request: "GET /api/v2/users/me";
+                readonly account: "{user.name}";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "subdomain";
+            readonly label: "Zendesk subdomain";
+            readonly placeholder: "mondocam";
+            readonly help: "The first part of your Zendesk address. If the address is https://mondocam.zendesk.com, enter mondocam. Use your Zendesk core subdomain, not a host-mapped one.";
+            readonly pattern: "^[A-Za-z0-9-]+$";
+        }];
+    };
+    readonly "zoho-crm": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{api_host}";
+            readonly accepts: readonly [{
+                readonly credential: "sign_in";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Zoho-oauthtoken {access_token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /crm/v8/users?type=CurrentUser";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_current_user";
+                readonly request: "GET /crm/v8/users?type=CurrentUser";
+                readonly summary: "Retrieves the currently logged-in CRM user, including full_name and contact details such as email.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "accounts_host";
+            readonly label: "Zoho accounts host";
+            readonly placeholder: "accounts.zoho.com";
+            readonly help: "The accounts address of the data center your Zoho account is in, such as accounts.zoho.com (US) or accounts.zoho.eu (EU).";
+            readonly host: {
+                readonly suffixes: readonly ["accounts.zoho.com", "accounts.zoho.com.au", "accounts.zoho.eu", "accounts.zoho.in", "accounts.zoho.com.cn", "accounts.zoho.jp", "accounts.zoho.sa", "accounts.zohocloud.ca"];
+            };
+        }, {
+            readonly id: "api_host";
+            readonly label: "Zoho API host";
+            readonly placeholder: "www.zohoapis.com";
+            readonly help: "The API domain of your data center. Zoho's pages give www.zohoapis.com (the sample api_domain), www.zohoapis.eu and www.zohoapis.com.cn; for another data center, use the api_domain Zoho returns with the token, if it is one of these.";
+            readonly host: {
+                readonly suffixes: readonly ["www.zohoapis.com", "www.zohoapis.eu", "www.zohoapis.com.cn"];
+            };
+        }];
+    };
+    readonly zoom: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://developers.zoom.us/api/zoap/meetings/methods/";
+            readonly more_descriptions: readonly ["https://developers.zoom.us/api/zoap/users/methods/", "https://developers.zoom.us/api/zoap/accounts/methods/", "https://developers.zoom.us/api/zoap/chat/methods/", "https://developers.zoom.us/api/zoap/phone/methods/", "https://developers.zoom.us/api/zoap/calendar/methods/", "https://developers.zoom.us/api/zoap/mail/methods/", "https://developers.zoom.us/api/zoap/scheduler/methods/", "https://developers.zoom.us/api/zoap/whiteboard/methods/", "https://developers.zoom.us/api/zoap/tasks/methods/"];
+            readonly base_url: "https://{region.api}";
+            readonly accepts: readonly [{
+                readonly credential: "oauth_app";
+            }];
+            readonly check: {
+                readonly request: "GET /v2/users/me";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Region";
+            readonly choices: readonly [{
+                readonly value: "global";
+                readonly label: "Global";
+                readonly hosts: {
+                    readonly mcp: "mcp.zoom.us";
+                    readonly api: "api.zoom.us";
+                };
+            }, {
+                readonly value: "au";
+                readonly label: "Australia";
+                readonly hosts: {
+                    readonly mcp: "mcp-au.zoom.us";
+                    readonly api: "api-au.zoom.us";
+                };
+            }, {
+                readonly value: "ca";
+                readonly label: "Canada";
+                readonly hosts: {
+                    readonly mcp: "mcp-ca.zoom.us";
+                    readonly api: "api-ca.zoom.us";
+                };
+            }, {
+                readonly value: "eu";
+                readonly label: "European Union";
+                readonly hosts: {
+                    readonly mcp: "mcp-eu.zoom.us";
+                    readonly api: "api-eu.zoom.us";
+                };
+            }, {
+                readonly value: "in";
+                readonly label: "India";
+                readonly hosts: {
+                    readonly mcp: "mcp-in.zoom.us";
+                    readonly api: "api-in.zoom.us";
+                };
+            }, {
+                readonly value: "sa";
+                readonly label: "Saudi Arabia";
+                readonly hosts: {
+                    readonly mcp: "mcp-sa.zoom.us";
+                    readonly api: "api-sa.zoom.us";
+                };
+            }, {
+                readonly value: "sg";
+                readonly label: "Singapore";
+                readonly hosts: {
+                    readonly mcp: "mcp-sg.zoom.us";
+                    readonly api: "api-sg.zoom.us";
+                };
+            }, {
+                readonly value: "us";
+                readonly label: "United States";
+                readonly hosts: {
+                    readonly mcp: "mcp-us.zoom.us";
+                    readonly api: "api-us.zoom.us";
+                };
+            }, {
+                readonly value: "uk";
+                readonly label: "UK";
+                readonly hosts: {
+                    readonly api: "api-uk.zoom.us";
+                };
+                readonly surfaces: readonly ["api", "events"];
+            }];
+        }];
+    };
+};

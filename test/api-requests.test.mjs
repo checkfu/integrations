@@ -1,0 +1,138 @@
+import assert from "node:assert/strict"
+import { readdirSync, readFileSync } from "node:fs"
+import { test } from "node:test"
+import { parse } from "yaml"
+import * as api from "@checkfu/integrations/api"
+
+const files = new URL("../catalog/services/", import.meta.url)
+const services = readdirSync(files).filter(name => name.endsWith(".yaml")).map(name =>
+  parse(readFileSync(new URL(name, files), "utf8")))
+
+function settingsFor(definition) {
+  return Object.fromEntries([
+    ["host_url", "https://fixture.example.com"], ["host_version", "test"],
+    ...(definition.reference.settings ?? []).map(field => [field.id,
+      field.default ?? field.choices?.[0]?.value ?? field.host?.suffixes?.[0] ??
+      (field.id === "host" || field.id === "tenant_domain" ? "fixture.example.com" :
+        field.id === "region" ? "us" : field.id === "phone_number_id" ? "12345" : "fixture")]),
+  ])
+}
+
+test("every API base builds a credentials-free request to the declared origin", () => {
+  const bases = services.filter(definition => definition.reference.surfaces.api?.base_url !== undefined)
+  assert.equal(bases.length, 95)
+  for (const definition of bases) {
+    const request = api.apiRequest(definition.id, { method: "GET", path: "/example", query: { limit: 3 } }, settingsFor(definition))
+    const url = new URL(request.url)
+    assert.equal(url.protocol, "https:", definition.id)
+    assert.ok(url.pathname.endsWith("/example"), definition.id)
+    assert.equal(url.searchParams.get("limit"), "3", definition.id)
+    assert.equal(request.headers.has("authorization"), false, definition.id)
+    assert.equal(request.redirect, "manual", definition.id)
+  }
+})
+
+test("all declared checks resolve their path and select the vendor's API credential", () => {
+  const withCheck = services.filter(definition => definition.reference.surfaces.api?.check !== undefined)
+  assert.equal(withCheck.length, 94)
+  for (const definition of withCheck) {
+    const surface = definition.reference.surfaces.api
+    const accepted = surface.accepts?.[0]
+    assert.ok(accepted, definition.id)
+    const request = api.checkRequest(definition.id, accepted.credential, settingsFor(definition))
+    assert.equal(request.method, surface.check.request.split(" ")[0], definition.id)
+    assert.ok(!decodeURI(request.url).includes("{"), definition.id)
+    assert.deepEqual(api.credentialSend(definition.id, accepted.credential), accepted.send, definition.id)
+  }
+})
+
+test("readCheck uses the vendor's expectations and keeps unsigned API credential values out", async () => {
+  assert.deepEqual(await api.readCheck("slack", Response.json({ ok: false, error: "invalid_auth", user: "a", team: "b" })), {
+    ok: false, account: null,
+  })
+  assert.deepEqual(await api.readCheck("slack", Response.json({ ok: true, user: "A", team: "Team" })), {
+    ok: true, account: "A in Team",
+  })
+  assert.deepEqual(await api.readCheck("attio", Response.json({ active: false })), { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("github", Response.json({ login: "fixture" })), {
+    ok: true, account: "fixture",
+  })
+})
+
+test("API requests refuse ambiguous paths and preserve the base path", () => {
+  for (const path of ["https://other.test/example", "//other.test/example", "/../outside", "/a/%2E%2E/b",
+    "/a/%2f%2fother.test", "/a\\b", "/example?token=abc", "/example#target"]) {
+    assert.throws(() => api.apiRequest("stripe", { method: "GET", path }), /path/u)
+  }
+})
+
+test("Stripe encodes its documented form bodies and Telegram exposes its path credential placement", async () => {
+  const request = api.apiRequest("stripe", { method: "POST", path: "/v1/customers",
+    body: { name: "Amelia & Co", metadata: { source: "test" } } })
+  assert.match(request.headers.get("content-type"), /application\/x-www-form-urlencoded/u)
+  assert.deepEqual(Object.fromEntries(new URLSearchParams(await request.text())), {
+    name: "Amelia & Co", "metadata[source]": "test",
+  })
+  const telegram = services.find(entry => entry.id === "telegram")
+  assert.ok(telegram)
+  for (const credential of telegram.reference.surfaces.api.accepts) {
+    assert.deepEqual(api.credentialSend(telegram.id, credential.credential), credential.send)
+  }
+})
+
+test("all written actions expose schemas and build valid requests", () => {
+  let count = 0
+  const samples = { string: "fixture", integer: 1, number: 1, boolean: true, array: ["fixture"], object: { label: "fixture" } }
+  for (const definition of services) {
+    const items = definition.reference.surfaces.api?.actions ?? []
+    if (items.length === 0) continue
+    const tools = api.actions(definition.id)
+    assert.equal(tools.length, items.length, definition.id)
+    for (const item of items) {
+      const { name, request } = item
+      const tool = tools.find(tool => tool.name === name)
+      assert.ok(tool)
+      const input = Object.fromEntries(Object.entries(tool.inputSchema.properties).map(([key, field]) =>
+        [key, field.enum?.[0] ?? samples[field.type]]))
+      const prepared = api.actionRequest(definition.id, name, input, settingsFor(definition))
+      assert.equal(prepared.method, request.split(" ")[0], definition.id + "/" + name)
+      assert.equal(tool.description, item.summary)
+      assert.ok(Object.entries(item.input ?? {}).filter(([,field]) => field.required)
+        .every(([key]) => tool.inputSchema.required.includes(key)))
+      assert.ok(!decodeURI(prepared.url).includes("{"), definition.id + "/" + name)
+      count++
+    }
+  }
+  assert.equal(count, 86)
+})
+
+test("all linked OpenAPI sources provide an import address and API behavior", () => {
+  const definitions = services.filter(definition => definition.reference.surfaces.api?.type === "openapi")
+  assert.equal(definitions.length, 55)
+  for (const definition of definitions) {
+    const surface = definition.reference.surfaces.api
+    const importFacts = api.openApi(definition.id, settingsFor(definition))
+    assert.ok(importFacts, definition.id)
+    assert.equal(importFacts.documentUrl, new URL(surface.description).href, definition.id)
+    assert.equal(importFacts.encoding, surface.body ?? "json", definition.id)
+  }
+})
+
+test("an HTML response does not confirm a credential even with status 200", async () => {
+  assert.deepEqual(await api.readCheck("github", new Response("<h1>Sign in</h1>")), { ok: false, account: null })
+})
+
+test("every listed API credential retains the documented placement", () => {
+  for (const definition of services) {
+    for (const accepted of definition.reference.surfaces.api?.accepts ?? []) {
+      assert.deepEqual(api.credentialSend(definition, accepted.credential), accepted.send, definition.id)
+    }
+  }
+})
+
+test("an operation refusal from a custom definition is applied before a request is built", () => {
+  const source = structuredClone(services.find(entry => entry.id === "github"))
+  source.reference.surfaces.api.refused = [{ method: "POST", path: "/write" }]
+  assert.throws(() => api.apiRequest(source, { method: "POST", path: "/write" }), /refuses/u)
+  assert.equal(api.apiRequest(source, { method: "GET", path: "/write" }).method, "GET")
+})

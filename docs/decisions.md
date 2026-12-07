@@ -45,3 +45,10 @@ and signing-secret fact. A source ID can build a request once it has a documente
 request, API base, and response example. GitHub, Resend, and Airtable are the
 first three. Airtable returns an optional expiration and a different renewal
 response. Registration and custody in Checkfu remain pending.
+## API request and OpenAPI import boundary
+
+Documented API bases now build requests, and checks and actions reuse those
+bases. The existing `refused` records describe authorization responses. The
+request builder only blocks operations where a rule declares a method and path.
+Checkfu keeps its current OpenAPI converter. OpenAPI index expansion awaits
+a source with established redistribution terms and a public-base validator.
