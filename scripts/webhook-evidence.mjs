@@ -9,3 +9,8 @@ export const nativeWebhookEvidence = Object.freeze({
   resend: "sdk",
   stripe: "sdk",
 })
+
+export function webhookEvidence(id, definition) {
+  const examples = definition.reference.surfaces.events?.examples
+  return nativeWebhookEvidence[id] ?? (examples?.length > 0 ? "example" : undefined)
+}

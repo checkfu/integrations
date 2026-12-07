@@ -2031,7 +2031,7 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": true
       },
       {
         "kind": "channel",

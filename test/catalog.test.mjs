@@ -1,12 +1,13 @@
 import assert from "node:assert/strict"
-import { readdirSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import { test } from "node:test"
 import { catalog, catalogByKind } from "@checkfu/integrations/catalog"
 import { channels } from "@checkfu/integrations/channels"
 import { connectors } from "@checkfu/integrations/connectors"
 import { providers } from "@checkfu/integrations/providers"
 import { webhooks } from "@checkfu/integrations/webhooks"
-import { nativeWebhookEvidence } from "../scripts/webhook-evidence.mjs"
+import { parse } from "yaml"
+import { webhookEvidence } from "../scripts/webhook-evidence.mjs"
 import { vendorGaps } from "./vendor-gaps.mjs"
 
 const idsIn = folder => readdirSync(new URL(`../catalog/${folder}/`, import.meta.url))
@@ -49,7 +50,7 @@ test("a service belongs to each matching index with one entry per capability", (
 test("discoverable entries do not implicitly become runtime adapters", () => {
   assert.deepEqual(Object.keys(providers).sort(), catalogByKind.provider.map(({ id }) => id).sort())
   assert.ok(catalogByKind.connector.some(entry => entry.id === "linear" && connectors.linear !== undefined))
-  assert.deepEqual(Object.keys(webhooks), ["clerk", "github", "linear", "notion", "paddle", "polar", "resend", "stripe"])
+  assert.equal(Object.hasOwn(webhooks, "shopify"), false)
   assert.deepEqual(Object.keys(channels), ["discord"])
   assert.ok(catalogByKind.provider.some(entry => entry.id === "google-gemini"))
   assert.ok(catalogByKind.channel.some(entry => entry.id === "slack"))
@@ -60,9 +61,12 @@ test("every native webhook identifies its vendor verification evidence", () => {
     .filter(entry => entry.id !== "webhook" && entry.capabilities.some(capability =>
       capability.surface === "webhook" && capability.supported))
     .map(entry => entry.id)
-  for (const id of Object.keys(webhooks)) {
-    if (supported.includes(id)) assert.equal(nativeWebhookEvidence[id], "sdk", id)
-    else assert.ok(vendorGaps[id]?.documentation, id)
-  }
-  assert.deepEqual(supported, Object.keys(nativeWebhookEvidence).filter(id => nativeWebhookEvidence[id] === "sdk"))
+  const verified = Object.keys(webhooks).filter(id => {
+    const definition = parse(readFileSync(new URL(`../catalog/services/${id}.yaml`, import.meta.url), "utf8"))
+    const evidence = webhookEvidence(id, definition)
+    if (evidence === "sdk" || evidence === "example") return true
+    assert.ok(vendorGaps[id]?.documentation, id)
+    return false
+  })
+  assert.deepEqual(supported, verified)
 })

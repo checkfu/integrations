@@ -1,6 +1,6 @@
 import { readFile, readdir, writeFile } from "node:fs/promises"
 import { readDefinition } from "./catalog-yaml.mjs"
-import { nativeWebhookEvidence } from "./webhook-evidence.mjs"
+import { webhookEvidence } from "./webhook-evidence.mjs"
 import { catalog } from "@checkfu/integrations/catalog"
 
 const catalogDirectory = new URL("../catalog/", import.meta.url)
@@ -38,7 +38,7 @@ const rows = [
   ["Model providers", providers.length, supported("inference"), ""],
   ["Curated MCP servers", listed("mcp"), supported("mcp"), ""],
   ["Indexed MCP servers", 0, 0, ""],
-  ["Vendor webhook sources", listed("events"), nativeWebhooks, "Vendor SDK checks"],
+  ["Vendor webhook sources", listed("events"), nativeWebhooks, "Vendor SDK and published example checks"],
   ["Standard Webhooks", 1, supported("webhook") - nativeWebhooks, "Reference implementation check"],
   ["Webhook subscriptions", withFields("events", "subscribe"), 0, ""],
   ["Polling triggers", listed("polling"), 0, ""],
@@ -50,8 +50,9 @@ const rows = [
   ["Custom definition types", "—", 0, ""],
 ]
 
-const sortedEvidence = Object.entries(nativeWebhookEvidence)
+const sortedEvidence = services.map(definition => [definition.id, webhookEvidence(definition.id, definition)]).sort()
 const checked = sortedEvidence.filter(([, evidence]) => evidence === "sdk").map(([id]) => id).join(", ")
+const examples = sortedEvidence.filter(([, evidence]) => evidence === "example").map(([id]) => id).join(", ")
 const gaps = sortedEvidence.filter(([, evidence]) => evidence === "unverified").map(([id]) => id).join(", ")
 const start = "<!-- catalog-coverage:start -->"
 const end = "<!-- catalog-coverage:end -->"
@@ -60,7 +61,9 @@ const table = [
   "| --- | ---: | ---: | --- |",
   ...rows.map(row => `| ${row.join(" | ")} |`),
   "",
-  `SDK checks cover ${checked}. Sources awaiting vendor evidence include ${gaps}.`,
+  `SDK checks cover ${checked}.`,
+  ...(examples === "" ? [] : [`Published vendor examples cover ${examples}.`]),
+  `Sources awaiting vendor evidence include ${gaps}.`,
 ].join("\n")
 
 const [command, ...extra] = process.argv.slice(2)

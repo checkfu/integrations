@@ -2,9 +2,16 @@ const decoder = new TextDecoder("utf-8", { fatal: true });
 export function isRecord(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
 }
-export function parsePayload(body) {
+export function parsePayload(body, allowForm = false) {
     try {
-        return JSON.parse(decoder.decode(body));
+        const text = decoder.decode(body);
+        if (!allowForm || /^\s*[{[]/u.test(text))
+            return JSON.parse(text);
+        if (!/^[a-zA-Z0-9_.-]+=/u.test(text))
+            return null;
+        const fields = new URLSearchParams(text);
+        const payload = Object.fromEntries(fields);
+        return Object.keys(payload).length === fields.size ? payload : null;
     }
     catch {
         return null;

@@ -127,7 +127,7 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
         : authenticateNative(definition, request, secret, nowMs));
     if (typeof authenticated === "string")
         return { ok: false, reason: authenticated };
-    const payload = parsePayload(request.body);
+    const payload = parsePayload(request.body, definition.bodyFormats?.includes("form"));
     if (!isRecord(payload))
         return { ok: false, reason: "malformed" };
     const read = (field) => {

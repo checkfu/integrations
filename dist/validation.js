@@ -215,6 +215,29 @@ function validateSurface(name, surface, path) {
     }
     if (name === "events") {
         validateVerifier(surface.verify, `${path}.verify`);
+        if (surface.body_formats !== undefined && (!Array.isArray(surface.body_formats) || surface.body_formats.length === 0 ||
+            surface.body_formats.some(format => format !== "json" && format !== "form"))) {
+            throw new Error(`${path}.body_formats: expected json or form`);
+        }
+        if (surface.examples !== undefined) {
+            if (!Array.isArray(surface.examples) || surface.examples.length === 0)
+                throw new Error(`${path}.examples: expected a nonempty array`);
+            for (const [index, example] of surface.examples.entries()) {
+                const at = `${path}.examples.${index}`;
+                const expected = isMapping(example) && isMapping(example.expected) ? example.expected : null;
+                if (!isMapping(example) || !isMapping(example.headers) ||
+                    Object.keys(example.headers).length === 0 || Object.values(example.headers).some(value => typeof value !== "string") ||
+                    expected === null || expected.proof !== "signature" ||
+                    ["event", "id", "account"].some(field => expected[field] !== null && typeof expected[field] !== "string") ||
+                    typeof example.at !== "string" || !Number.isFinite(Date.parse(example.at))) {
+                    throw new Error(`${at}: expected dated request bytes, headers and an expected verification result`);
+                }
+                requireText(example.name, `${at}.name`);
+                requireText(example.secret, `${at}.secret`);
+                requireText(example.body, `${at}.body`);
+                requireHttps(example.source, `${at}.source`);
+            }
+        }
         if (surface.more_verify !== undefined) {
             if (!Array.isArray(surface.more_verify))
                 throw new Error(`${path}.more_verify: expected an array`);
