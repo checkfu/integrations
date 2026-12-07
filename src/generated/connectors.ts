@@ -33,6 +33,7 @@ import connector_google_contacts from "./connectors/google-contacts.js"
 import connector_google_docs from "./connectors/google-docs.js"
 import connector_google_drive from "./connectors/google-drive.js"
 import connector_google_sheets from "./connectors/google-sheets.js"
+import connector_google_slides from "./connectors/google-slides.js"
 import connector_google_tasks from "./connectors/google-tasks.js"
 import connector_helpscout from "./connectors/helpscout.js"
 import connector_highlevel from "./connectors/highlevel.js"
@@ -43,6 +44,7 @@ import connector_jira from "./connectors/jira.js"
 import connector_jotform from "./connectors/jotform.js"
 import connector_klaviyo from "./connectors/klaviyo.js"
 import connector_launchdarkly from "./connectors/launchdarkly.js"
+import connector_lemlist from "./connectors/lemlist.js"
 import connector_linear from "./connectors/linear.js"
 import connector_mattermost from "./connectors/mattermost.js"
 import connector_miro from "./connectors/miro.js"
@@ -69,6 +71,7 @@ import connector_supabase from "./connectors/supabase.js"
 import connector_tally from "./connectors/tally.js"
 import connector_todoist from "./connectors/todoist.js"
 import connector_typeform from "./connectors/typeform.js"
+import connector_uptimerobot from "./connectors/uptimerobot.js"
 import connector_vercel from "./connectors/vercel.js"
 import connector_webflow from "./connectors/webflow.js"
 import connector_wordpress from "./connectors/wordpress.js"
@@ -111,6 +114,7 @@ export const connectors = {
   "google-docs": connector_google_docs,
   "google-drive": connector_google_drive,
   "google-sheets": connector_google_sheets,
+  "google-slides": connector_google_slides,
   "google-tasks": connector_google_tasks,
   "helpscout": connector_helpscout,
   "highlevel": connector_highlevel,
@@ -121,6 +125,7 @@ export const connectors = {
   "jotform": connector_jotform,
   "klaviyo": connector_klaviyo,
   "launchdarkly": connector_launchdarkly,
+  "lemlist": connector_lemlist,
   "linear": connector_linear,
   "mattermost": connector_mattermost,
   "miro": connector_miro,
@@ -147,6 +152,7 @@ export const connectors = {
   "tally": connector_tally,
   "todoist": connector_todoist,
   "typeform": connector_typeform,
+  "uptimerobot": connector_uptimerobot,
   "vercel": connector_vercel,
   "webflow": connector_webflow,
   "wordpress": connector_wordpress,

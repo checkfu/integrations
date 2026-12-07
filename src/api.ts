@@ -205,6 +205,10 @@ export async function readCheck(source: ApiInput, response: Response): Promise<{
   const json = await readJson(response, 128 * 1024)
   if (json === null || typeof json !== "object" ||
     (check.expect !== undefined && !matches(json, check.expect)) ||
+    check.response_fields?.some(field => {
+      const value = at(json, field)
+      return value == null || (typeof value === "string" && value.trim() === "")
+    }) ||
     api.refused?.some(rule => rule.status === response.status && matches(json, rule.where ?? {}))) {
     return { ok: false, account: null }
   }

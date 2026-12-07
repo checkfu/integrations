@@ -41,6 +41,27 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly "amazon-ses": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.aws.amazon.com/ses/latest/APIReference-V2/Welcome.html";
+        };
+        readonly credentialLabels: {};
+    };
+    readonly "amazon-sqs": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/Welcome.html";
+        };
+        readonly credentialLabels: {};
+    };
+    readonly "amazon-textract": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.aws.amazon.com/textract/latest/APIReference/welcome.html";
+        };
+        readonly credentialLabels: {};
+    };
     readonly asana: {
         readonly api: {
             readonly type: "openapi";
@@ -926,6 +947,40 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly "google-bigquery": {
+        readonly api: {
+            readonly type: "discovery";
+            readonly description: "https://bigquery.googleapis.com/$discovery/rest?version=v2";
+            readonly base_url: "https://bigquery.googleapis.com/bigquery/v2";
+            readonly accepts: readonly [{
+                readonly credential: "google_oauth";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /projects/{project_id}/datasets/{dataset_id}?datasetView=METADATA&fields=kind,datasetReference";
+                readonly expect: {
+                    readonly kind: "bigquery#dataset";
+                };
+                readonly response_fields: readonly ["datasetReference.projectId", "datasetReference.datasetId"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_datasets";
+                readonly request: "GET /projects/{project_id}/datasets?maxResults=25";
+                readonly summary: "List up to twenty-five datasets visible to the signed-in caller in the selected project.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "project_id";
+            readonly label: "Google Cloud project ID";
+        }, {
+            readonly id: "dataset_id";
+            readonly label: "BigQuery dataset ID";
+        }];
+        readonly credentialLabels: {};
+    };
     readonly "google-calendar": {
         readonly api: {
             readonly type: "discovery";
@@ -993,6 +1048,34 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly "google-slides": {
+        readonly api: {
+            readonly type: "discovery";
+            readonly description: "https://slides.googleapis.com/$discovery/rest?version=v1";
+            readonly base_url: "https://slides.googleapis.com";
+            readonly accepts: readonly [{
+                readonly credential: "google_oauth";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/presentations/{presentation_id}?fields=presentationId";
+                readonly response_fields: readonly ["presentationId"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_presentation_title";
+                readonly request: "GET /v1/presentations/{presentation_id}?fields=presentationId,title";
+                readonly summary: "Read the title and ID of the configured presentation.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "presentation_id";
+            readonly label: "Google Slides presentation ID";
+        }];
+        readonly credentialLabels: {};
+    };
     readonly "google-tasks": {
         readonly api: {
             readonly type: "discovery";
@@ -1005,6 +1088,36 @@ export declare const api: {
                 readonly request: "GET /tasks/v1/users/@me/lists";
             };
         };
+        readonly credentialLabels: {};
+    };
+    readonly "google-translate": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://translate.googleapis.com";
+            readonly headers: {
+                readonly "x-goog-user-project": "{project_id}";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "google_oauth";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v3/projects/{project_id}/locations/global/supportedLanguages";
+                readonly response_fields: readonly ["languages"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_supported_languages";
+                readonly request: "GET /v3/projects/{project_id}/locations/global/supportedLanguages";
+                readonly summary: "List the languages supported by the default Cloud Translation model.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "project_id";
+            readonly label: "Google Cloud project ID";
+        }];
         readonly credentialLabels: {};
     };
     readonly greenhouse: {
@@ -1353,6 +1466,33 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly api_token: "API access token";
+        };
+    };
+    readonly lemlist: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://developer.lemlist.com/api-reference/openapi/v2.json";
+            readonly base_url: "https://api.lemlist.com/api";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "";
+                        readonly password: "{api_key}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /team/credits";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_campaigns";
+                readonly request: "GET /campaigns?version=v2&limit=10";
+                readonly summary: "List up to ten campaigns.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Lemlist API key";
         };
     };
     readonly lemonsqueezy: {
@@ -2509,6 +2649,13 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly reddit: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://www.reddit.com/dev/api/oauth";
+        };
+        readonly credentialLabels: {};
+    };
     readonly render: {
         readonly api: {
             readonly type: "openapi";
@@ -2992,6 +3139,35 @@ export declare const api: {
             readonly api_token: "Smartsheet API access token";
         };
     };
+    readonly snowflake: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "pat";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly actions: readonly [{
+                readonly name: "list_databases";
+                readonly request: "GET /api/v2/databases?showLimit=1";
+                readonly summary: "List at most one database visible to the active role.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Public Snowflake account hostname";
+            readonly placeholder: "example-account.snowflakecomputing.com";
+            readonly host: {
+                readonly suffixes: readonly ["snowflakecomputing.com"];
+            };
+        }];
+        readonly credentialLabels: {
+            readonly pat: "Snowflake programmatic access token";
+        };
+    };
     readonly square: {
         readonly api: {
             readonly type: "openapi";
@@ -3360,6 +3536,30 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly token: "Typeform personal access token";
+        };
+    };
+    readonly uptimerobot: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.uptimerobot.com/v3";
+            readonly accepts: readonly [{
+                readonly credential: "read_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /tags?limit=1";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_monitor_uptime";
+                readonly request: "GET /monitors/{monitor_id}/stats/uptime";
+                readonly summary: "Read one monitor's uptime statistics for the last 24 hours.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly read_key: "UptimeRobot read-only API key";
         };
     };
     readonly vercel: {

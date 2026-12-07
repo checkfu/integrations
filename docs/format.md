@@ -43,6 +43,8 @@ are available as typed JavaScript objects through the per-definition exports.
 - `check` describes the credential check `request` and any expected response
   in `expect`. The `account` and `name` templates read the identity. When
   `account` is declared, the response must provide its identifier.
+  `response_fields` lists fields that must be present in a successful response.
+  Null fields and blank strings do not satisfy this check.
 - `actions` lists named requests. An action has `name`, `request`, `summary`,
   and optional `input`. Input fields describe their `type`, `description`,
   `required` status, `enum`, and placement `in` the request.

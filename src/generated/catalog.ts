@@ -44,6 +44,53 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "amazon-ses",
+    "name": "Amazon SES",
+    "domain": "aws.amazon.com",
+    "categories": [
+      "email"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      }
+    ]
+  },
+  {
+    "id": "amazon-sqs",
+    "name": "Amazon SQS",
+    "domain": "aws.amazon.com",
+    "categories": [
+      "messaging",
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      }
+    ]
+  },
+  {
+    "id": "amazon-textract",
+    "name": "Amazon Textract",
+    "domain": "aws.amazon.com",
+    "categories": [
+      "documents",
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      }
+    ]
+  },
+  {
     "id": "anthropic",
     "name": "Anthropic",
     "domain": "anthropic.com",
@@ -908,6 +955,22 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "google-bigquery",
+    "name": "Google BigQuery",
+    "domain": "cloud.google.com",
+    "categories": [
+      "analytics",
+      "databases"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "google-calendar",
     "name": "Google Calendar",
     "domain": "google.com",
@@ -1070,6 +1133,27 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "google-slides",
+    "name": "Google Slides",
+    "domain": "google.com",
+    "categories": [
+      "documents",
+      "productivity"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "google-tasks",
     "name": "Google Tasks",
     "domain": "google.com",
@@ -1085,6 +1169,21 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "google-translate",
+    "name": "Google Translate",
+    "domain": "cloud.google.com",
+    "categories": [
+      "productivity"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
         "supported": true
       }
     ]
@@ -1345,6 +1444,27 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "lemlist",
+    "name": "Lemlist",
+    "domain": "lemlist.com",
+    "categories": [
+      "email",
+      "sales"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
       }
     ]
   },
@@ -1996,6 +2116,21 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "reddit",
+    "name": "Reddit",
+    "domain": "reddit.com",
+    "categories": [
+      "social"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      }
+    ]
+  },
+  {
     "id": "render",
     "name": "Render",
     "domain": "render.com",
@@ -2237,6 +2372,22 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "snowflake",
+    "name": "Snowflake",
+    "domain": "snowflake.com",
+    "categories": [
+      "databases",
+      "analytics"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },
@@ -2505,6 +2656,26 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "uptimerobot",
+    "name": "UptimeRobot",
+    "domain": "uptimerobot.com",
+    "categories": [
+      "monitoring"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
       }
     ]
   },

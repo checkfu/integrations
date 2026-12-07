@@ -48,6 +48,27 @@ export const api = {
         },
         "credentialLabels": {}
     },
+    "amazon-ses": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.aws.amazon.com/ses/latest/APIReference-V2/Welcome.html"
+        },
+        "credentialLabels": {}
+    },
+    "amazon-sqs": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/Welcome.html"
+        },
+        "credentialLabels": {}
+    },
+    "amazon-textract": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.aws.amazon.com/textract/latest/APIReference/welcome.html"
+        },
+        "credentialLabels": {}
+    },
     "asana": {
         "api": {
             "type": "openapi",
@@ -1099,6 +1120,50 @@ export const api = {
         },
         "credentialLabels": {}
     },
+    "google-bigquery": {
+        "api": {
+            "type": "discovery",
+            "description": "https://bigquery.googleapis.com/$discovery/rest?version=v2",
+            "base_url": "https://bigquery.googleapis.com/bigquery/v2",
+            "accepts": [
+                {
+                    "credential": "google_oauth",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /projects/{project_id}/datasets/{dataset_id}?datasetView=METADATA&fields=kind,datasetReference",
+                "expect": {
+                    "kind": "bigquery#dataset"
+                },
+                "response_fields": [
+                    "datasetReference.projectId",
+                    "datasetReference.datasetId"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_datasets",
+                    "request": "GET /projects/{project_id}/datasets?maxResults=25",
+                    "summary": "List up to twenty-five datasets visible to the signed-in caller in the selected project."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "project_id",
+                "label": "Google Cloud project ID"
+            },
+            {
+                "id": "dataset_id",
+                "label": "BigQuery dataset ID"
+            }
+        ],
+        "credentialLabels": {}
+    },
     "google-calendar": {
         "api": {
             "type": "discovery",
@@ -1176,6 +1241,42 @@ export const api = {
         },
         "credentialLabels": {}
     },
+    "google-slides": {
+        "api": {
+            "type": "discovery",
+            "description": "https://slides.googleapis.com/$discovery/rest?version=v1",
+            "base_url": "https://slides.googleapis.com",
+            "accepts": [
+                {
+                    "credential": "google_oauth",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v1/presentations/{presentation_id}?fields=presentationId",
+                "response_fields": [
+                    "presentationId"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_presentation_title",
+                    "request": "GET /v1/presentations/{presentation_id}?fields=presentationId,title",
+                    "summary": "Read the title and ID of the configured presentation."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "presentation_id",
+                "label": "Google Slides presentation ID"
+            }
+        ],
+        "credentialLabels": {}
+    },
     "google-tasks": {
         "api": {
             "type": "discovery",
@@ -1190,6 +1291,44 @@ export const api = {
                 "request": "GET /tasks/v1/users/@me/lists"
             }
         },
+        "credentialLabels": {}
+    },
+    "google-translate": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://translate.googleapis.com",
+            "headers": {
+                "x-goog-user-project": "{project_id}"
+            },
+            "accepts": [
+                {
+                    "credential": "google_oauth",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v3/projects/{project_id}/locations/global/supportedLanguages",
+                "response_fields": [
+                    "languages"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_supported_languages",
+                    "request": "GET /v3/projects/{project_id}/locations/global/supportedLanguages",
+                    "summary": "List the languages supported by the default Cloud Translation model."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "project_id",
+                "label": "Google Cloud project ID"
+            }
+        ],
         "credentialLabels": {}
     },
     "greenhouse": {
@@ -1653,6 +1792,37 @@ export const api = {
         ],
         "credentialLabels": {
             "api_token": "API access token"
+        }
+    },
+    "lemlist": {
+        "api": {
+            "type": "openapi",
+            "description": "https://developer.lemlist.com/api-reference/openapi/v2.json",
+            "base_url": "https://api.lemlist.com/api",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "basic": {
+                            "username": "",
+                            "password": "{api_key}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /team/credits"
+            },
+            "actions": [
+                {
+                    "name": "list_campaigns",
+                    "request": "GET /campaigns?version=v2&limit=10",
+                    "summary": "List up to ten campaigns."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_key": "Lemlist API key"
         }
     },
     "lemonsqueezy": {
@@ -3013,6 +3183,13 @@ export const api = {
         },
         "credentialLabels": {}
     },
+    "reddit": {
+        "api": {
+            "type": "actions",
+            "url": "https://www.reddit.com/dev/api/oauth"
+        },
+        "credentialLabels": {}
+    },
     "render": {
         "api": {
             "type": "openapi",
@@ -3634,6 +3811,43 @@ export const api = {
             "api_token": "Smartsheet API access token"
         }
     },
+    "snowflake": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{host}",
+            "accepts": [
+                {
+                    "credential": "pat",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "actions": [
+                {
+                    "name": "list_databases",
+                    "request": "GET /api/v2/databases?showLimit=1",
+                    "summary": "List at most one database visible to the active role."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "host",
+                "label": "Public Snowflake account hostname",
+                "placeholder": "example-account.snowflakecomputing.com",
+                "host": {
+                    "suffixes": [
+                        "snowflakecomputing.com"
+                    ]
+                }
+            }
+        ],
+        "credentialLabels": {
+            "pat": "Snowflake programmatic access token"
+        }
+    },
     "square": {
         "api": {
             "type": "openapi",
@@ -4055,6 +4269,34 @@ export const api = {
         },
         "credentialLabels": {
             "token": "Typeform personal access token"
+        }
+    },
+    "uptimerobot": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.uptimerobot.com/v3",
+            "accepts": [
+                {
+                    "credential": "read_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /tags?limit=1"
+            },
+            "actions": [
+                {
+                    "name": "get_monitor_uptime",
+                    "request": "GET /monitors/{monitor_id}/stats/uptime",
+                    "summary": "Read one monitor's uptime statistics for the last 24 hours."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "read_key": "UptimeRobot read-only API key"
         }
     },
     "vercel": {

@@ -162,6 +162,22 @@ test("every listed API credential retains the documented placement", () => {
   }
 })
 
+test("a Basic credential can use the vendor's empty username", () => {
+  const request = api.checkRequest("lemlist", "api_key")
+  assert.equal(request.url, "https://api.lemlist.com/api/team/credits")
+  const headers = api.credentialHeaders("lemlist", "api_key", { api_key: "catalog-fixture" })
+  assert.equal(headers.get("authorization"), "Basic " + Buffer.from(":catalog-fixture").toString("base64"))
+})
+
+test("resource checks require their response fields without claiming account identity", async () => {
+  assert.deepEqual(await api.readCheck("google-slides", Response.json({})), { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("google-slides", Response.json({ presentationId: "example" })), { ok: true, account: null })
+  const settings = { project_id: "example-project" }
+  assert.equal(api.checkRequest("google-translate", "google_oauth", settings).headers.get("x-goog-user-project"), "example-project")
+  assert.equal(api.actionRequest("google-translate", "list_supported_languages", {}, settings).headers.get("x-goog-user-project"), "example-project")
+  assert.deepEqual(await api.readCheck("google-translate", Response.json({})), { ok: false, account: null })
+})
+
 test("an operation refusal from a custom definition is applied before a request is built", () => {
   const source = structuredClone(services.find(entry => entry.id === "github"))
   source.reference.surfaces.api.refused = [{ method: "POST", path: "/write" }]
