@@ -259,18 +259,18 @@ rank,service,group,directories_listing_it,catalog_id_today
 258,Amazon Selling Partner,3: chosen by judgement,0,amazon-selling-partner
 259,Amplitude,3: chosen by judgement,1,amplitude
 260,AssemblyAI,3: chosen by judgement,1,assemblyai
-261,Attentive,3: chosen by judgement,0,
+261,Attentive,3: chosen by judgement,0,attentive
 262,Auth0,3: chosen by judgement,0,auth0
-263,Autotask,3: chosen by judgement,1,
-264,AWS Cognito,3: chosen by judgement,1,
-265,Azure AI Foundry,3: chosen by judgement,1,
-266,Azure OpenAI,3: chosen by judgement,1,
+263,Autotask,3: chosen by judgement,1,autotask
+264,AWS Cognito,3: chosen by judgement,1,aws-cognito
+265,Azure AI Foundry,3: chosen by judgement,1,azure-ai-foundry
+266,Azure OpenAI,3: chosen by judgement,1,azure-openai
 267,Basecamp,3: chosen by judgement,1,basecamp
-268,Beehiiv,3: chosen by judgement,1,
-269,Better Stack,3: chosen by judgement,0,
-270,BigCommerce,3: chosen by judgement,1,
-271,BILL,3: chosen by judgement,0,
-272,Bitwarden,3: chosen by judgement,1,
+268,Beehiiv,3: chosen by judgement,1,beehiiv
+269,Better Stack,3: chosen by judgement,0,better-stack
+270,BigCommerce,3: chosen by judgement,1,bigcommerce
+271,BILL,3: chosen by judgement,0,bill
+272,Bitwarden,3: chosen by judgement,1,bitwarden
 273,Bluesky,3: chosen by judgement,1,
 274,Braintree,3: chosen by judgement,1,
 275,Brave Search,3: chosen by judgement,1,

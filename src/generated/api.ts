@@ -1089,6 +1089,36 @@ export const api = {
       "api_key": "Ashby API key"
     }
   },
+  "attentive": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.attentivemobile.com/v1",
+      "url": "https://docs.attentive.com/reference/getme",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "app_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /me",
+        "account": "{companyId}",
+        "response_fields": [
+          "companyId",
+          "applicationName"
+        ]
+      }
+    },
+    "credentialLabels": {
+      "app_key": "Attentive private app API key"
+    }
+  },
   "attio": {
     "api": {
       "type": "openapi",
@@ -1167,6 +1197,88 @@ export const api = {
       "management_token": "Management API access token"
     }
   },
+  "autotask": {
+    "api": {
+      "type": "actions",
+      "url": "https://www.autotask.net/help/Developerhelp/Content/APIs/REST/API_Calls/REST_EntityInformationCall.htm",
+      "base_url": "https://{zone_host}/ATServicesRest/V1.0",
+      "accepts": [
+        {
+          "credential": "api_user",
+          "send": {
+            "header": "UserName",
+            "value": "{username}",
+            "headers": {
+              "Secret": "{secret}",
+              "ApiIntegrationCode": "{integration_code}"
+            }
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /Currencies/entityInformation",
+        "response_fields": [
+          "info.name",
+          "info.canQuery",
+          "info.userAccessForQuery"
+        ]
+      }
+    },
+    "settings": [
+      {
+        "id": "zone_host",
+        "label": "Autotask REST zone host",
+        "placeholder": "webservices3.autotask.net",
+        "pattern": "^webservices[1-9][0-9]?\\.autotask\\.net$",
+        "host": {
+          "suffixes": [
+            "autotask.net"
+          ]
+        },
+        "help": "Copy the numbered webservices host for your account from Autotask's zone table. Enter only the host."
+      }
+    ],
+    "credentialLabels": {}
+  },
+  "aws-cognito": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/userinfo-endpoint.html",
+      "base_url": "https://{user_pool_host}",
+      "accepts": [
+        {
+          "credential": "user_access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /oauth2/userInfo",
+        "response_fields": [
+          "sub"
+        ]
+      }
+    },
+    "settings": [
+      {
+        "id": "user_pool_host",
+        "label": "Cognito managed user pool host",
+        "placeholder": "my-pool.auth.us-east-1.amazoncognito.com",
+        "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.auth\\.[a-z]{2}-(?:[a-z]+-)+[0-9]+\\.amazoncognito\\.com$",
+        "host": {
+          "suffixes": [
+            "amazoncognito.com"
+          ]
+        },
+        "help": "Copy the AWS-managed domain for the intended pool. Enter only the host."
+      }
+    ],
+    "credentialLabels": {
+      "user_access_token": "Cognito user access token"
+    }
+  },
   "aws-iam": {
     "api": {
       "type": "actions",
@@ -1187,6 +1299,61 @@ export const api = {
       "url": "https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_DescribeSecret.html"
     },
     "credentialLabels": {}
+  },
+  "azure-ai-foundry": {
+    "api": {
+      "type": "actions",
+      "url": "https://learn.microsoft.com/en-us/rest/api/microsoftfoundry/accountmanagement/projects/get?view=rest-microsoftfoundry-accountmanagement-2025-06-01",
+      "base_url": "https://management.azure.com",
+      "accepts": [
+        {
+          "credential": "arm_access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /subscriptions/{subscription_id}/resourceGroups/{resource_group}/providers/Microsoft.CognitiveServices/accounts/{account_name}/projects/{project_name}?api-version=2025-06-01",
+        "account": "{id}",
+        "response_fields": [
+          "id",
+          "name",
+          "type"
+        ]
+      }
+    },
+    "settings": [
+      {
+        "id": "subscription_id",
+        "label": "Azure subscription ID",
+        "placeholder": "00000000-0000-4000-8000-000000000000",
+        "pattern": "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$",
+        "help": "Copy the subscription ID for the intended project."
+      },
+      {
+        "id": "resource_group",
+        "label": "Azure resource group",
+        "pattern": "^(?!.*\\.$)[A-Za-z0-9_.()-]{1,90}$",
+        "help": "Enter the name of the resource group that contains the Foundry account."
+      },
+      {
+        "id": "account_name",
+        "label": "Foundry account name",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$",
+        "help": "Use the resource name from Azure, rather than the resource's endpoint."
+      },
+      {
+        "id": "project_name",
+        "label": "Foundry project name",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$",
+        "help": "Use the child project's resource name from the same Foundry account."
+      }
+    ],
+    "credentialLabels": {
+      "arm_access_token": "Azure Resource Manager access token"
+    }
   },
   "azure-blob-storage": {
     "api": {
@@ -1284,6 +1451,63 @@ export const api = {
     ],
     "credentialLabels": {
       "personal_access_token": "Organization-scoped Azure DevOps personal access token"
+    }
+  },
+  "azure-openai": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{host}/openai/v1",
+      "url": "https://learn.microsoft.com/en-us/rest/api/microsoft-foundry/azureopenai/models",
+      "accepts": [
+        {
+          "credential": "resource_api_key",
+          "send": {
+            "header": "api-key",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /models/{model_id}",
+        "expect": {
+          "object": "model"
+        },
+        "response_fields": [
+          "id",
+          "owned_by",
+          "created"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_model_metadata",
+          "request": "GET /models/{model_id}",
+          "summary": "Read the identifier, timestamp, and owner of the configured model offering on the selected Azure OpenAI resource."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "Azure OpenAI resource hostname",
+        "placeholder": "example-resource.openai.azure.com",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,61}[a-z0-9]\\.openai\\.azure\\.com$",
+        "host": {
+          "suffixes": [
+            "openai.azure.com"
+          ]
+        },
+        "help": "Copy the Azure OpenAI resource hostname from Keys and Endpoint, without the scheme or path."
+      },
+      {
+        "id": "model_id",
+        "label": "Model identifier",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+        "help": "Enter one model identifier returned by the selected resource's Models API using letters, numbers, periods, underscores, or hyphens."
+      }
+    ],
+    "credentialLabels": {
+      "resource_api_key": "Azure OpenAI resource API key"
     }
   },
   "bamboohr": {
@@ -1459,6 +1683,145 @@ export const api = {
       "api_key": "Baserow database token"
     }
   },
+  "beehiiv": {
+    "api": {
+      "type": "actions",
+      "url": "https://developers.beehiiv.com/api-reference/publications/show",
+      "base_url": "https://api.beehiiv.com/v2",
+      "accepts": [
+        {
+          "credential": "publication_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /publications/{publication_id}",
+        "account": "{data.id}",
+        "response_fields": [
+          "data.id",
+          "data.name"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_publication",
+          "request": "GET /publications/{publication_id}",
+          "summary": "Read the selected publication's ID, name, organization name, referral-program flag, and creation time. The request omits the optional subscriber and engagement statistics expansion."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "publication_id",
+        "label": "Beehiiv publication ID",
+        "placeholder": "pub_00000000-0000-4000-8000-000000000000",
+        "pattern": "^pub_[0-9A-Fa-f-]+$",
+        "help": "Use the prefixed publication ID for the publication that the key is scoped to."
+      }
+    ],
+    "credentialLabels": {
+      "publication_key": "Beehiiv publication-scoped API key"
+    }
+  },
+  "better-stack": {
+    "api": {
+      "type": "actions",
+      "url": "https://betterstack.com/docs/uptime/api/get-a-monitors-availability-summary/",
+      "base_url": "https://incidents.betterstack.com/api/v4",
+      "accepts": [
+        {
+          "credential": "incidents_team_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /monitors/{monitor_id}/sla?from=now-7d&to=now",
+        "expect": {
+          "data.type": "monitor_sla"
+        },
+        "response_fields": [
+          "data.attributes.availability"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_monitor_availability",
+          "request": "GET /monitors/{monitor_id}/sla?from=now-7d&to=now",
+          "summary": "Read the selected monitor's availability, downtime, and incident-duration aggregates from the start of the UTC day seven days ago through the current UTC day."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "monitor_id",
+        "label": "Better Stack monitor ID",
+        "placeholder": "12345",
+        "pattern": "^[0-9]+$",
+        "help": "Use the numeric monitor ID from the selected Incidents team."
+      }
+    ],
+    "credentialLabels": {
+      "incidents_team_key": "Better Stack Incidents team API token"
+    }
+  },
+  "bigcommerce": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.bigcommerce.com/developer/api-reference/rest/admin/management/settings/store-locale/get-settings-locale",
+      "base_url": "https://api.bigcommerce.com/stores/{store_hash}/v3",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "store_token",
+          "send": {
+            "header": "X-Auth-Token",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /settings/store/locale",
+        "response_fields": [
+          "data.default_shopper_language",
+          "data.store_country"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_store_locale",
+          "request": "GET /settings/store/locale",
+          "response_media_type": "application/json",
+          "summary": "Read the store's global shopper language, store country, and language selection method where the store still returns it."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "store_hash",
+        "label": "BigCommerce store hash",
+        "pattern": "^[A-Za-z0-9]+$",
+        "help": "Copy the permanent store ID from the API Path in the store-level API account. Enter only the segment after /stores/."
+      }
+    ],
+    "credentialLabels": {
+      "store_token": "BigCommerce store-level API access token"
+    }
+  },
+  "bill": {
+    "api": {
+      "type": "discovery",
+      "url": "https://developer.bill.com/reference/api-reference-overview"
+    },
+    "credentialLabels": {}
+  },
   "bird": {
     "api": {
       "type": "actions",
@@ -1558,6 +1921,13 @@ export const api = {
     "credentialLabels": {
       "access_token": "Bitly access token"
     }
+  },
+  "bitwarden": {
+    "api": {
+      "type": "discovery",
+      "url": "https://bitwarden.com/help/api/"
+    },
+    "credentialLabels": {}
   },
   "box": {
     "api": {

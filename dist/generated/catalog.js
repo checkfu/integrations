@@ -623,6 +623,27 @@ export const catalog = [
         ]
     },
     {
+        "id": "attentive",
+        "name": "Attentive",
+        "domain": "attentive.com",
+        "categories": [
+            "marketing",
+            "messaging"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "attio",
         "name": "Attio",
         "domain": "attio.com",
@@ -656,6 +677,36 @@ export const catalog = [
             "authentication"
         ],
         "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "autotask",
+        "name": "Autotask",
+        "domain": "autotask.net",
+        "categories": [
+            "customer-support"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "aws-cognito",
+        "name": "Amazon Cognito",
+        "domain": "aws.amazon.com",
+        "categories": [
+            "infrastructure"
+        ],
         "capabilities": [
             {
                 "kind": "connector",
@@ -711,6 +762,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "azure-ai-foundry",
+        "name": "Microsoft Foundry",
+        "domain": "azure.microsoft.com",
+        "categories": [
+            "infrastructure"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "azure-blob-storage",
         "name": "Azure Blob Storage",
         "domain": "azure.microsoft.com",
@@ -732,6 +798,21 @@ export const catalog = [
         "categories": [
             "code-hosting",
             "ci-cd"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "azure-openai",
+        "name": "Azure OpenAI",
+        "domain": "azure.microsoft.com",
+        "categories": [
+            "infrastructure"
         ],
         "capabilities": [
             {
@@ -826,6 +907,79 @@ export const catalog = [
         ]
     },
     {
+        "id": "beehiiv",
+        "name": "Beehiiv",
+        "domain": "beehiiv.com",
+        "categories": [
+            "email",
+            "marketing"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "better-stack",
+        "name": "Better Stack",
+        "domain": "betterstack.com",
+        "categories": [
+            "monitoring",
+            "incident-management",
+            "infrastructure"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "bigcommerce",
+        "name": "BigCommerce",
+        "domain": "bigcommerce.com",
+        "categories": [
+            "commerce"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "bill",
+        "name": "BILL",
+        "domain": "bill.com",
+        "categories": [
+            "payments"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": false
+            }
+        ]
+    },
+    {
         "id": "bird",
         "name": "Bird (MessageBird)",
         "domain": "bird.com",
@@ -889,6 +1043,21 @@ export const catalog = [
                 "kind": "connector",
                 "surface": "mcp",
                 "supported": true
+            }
+        ]
+    },
+    {
+        "id": "bitwarden",
+        "name": "Bitwarden",
+        "domain": "bitwarden.com",
+        "categories": [
+            "authentication"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": false
             }
         ]
     },

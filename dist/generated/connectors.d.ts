@@ -284,6 +284,25 @@ export declare const connectors: {
             };
         };
     };
+    readonly attentive: {
+        readonly name: "Attentive";
+        readonly mcp: {
+            readonly url: "https://attentive-ui-mcp.attentivemobile.com/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_login";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_login: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Attentive MCP";
+                readonly discover: "https://attentive-ui-mcp.attentivemobile.com/mcp";
+                readonly registration: "dynamic";
+                readonly permissions: "Uses the vendor's default read-only business-data mode. The signed-in user's company access and enabled features govern the results. The server can switch among companies accessible to that user, and account reads can contain sensitive marketing data.";
+            };
+        };
+    };
     readonly attio: {
         readonly name: "Attio";
         readonly mcp: {
@@ -378,6 +397,45 @@ export declare const connectors: {
             readonly placeholder: "12345";
             readonly pattern: "^[1-9][0-9]{0,18}$";
             readonly help: "Enter the table ID shown in the table URL or API documentation.";
+        }];
+    };
+    readonly beehiiv: {
+        readonly name: "Beehiiv";
+        readonly mcp: {
+            readonly url: "https://developers.beehiiv.com/_mcp/server";
+            readonly registration: "client_id_document";
+            readonly accepts: readonly [{
+                readonly credential: "docs_oauth";
+            }];
+        };
+        readonly credentials: {
+            readonly docs_oauth: {
+                readonly type: "oauth_discovered";
+                readonly label: "Connect to Beehiiv developer documentation";
+                readonly discover: "https://developers.beehiiv.com/_mcp/server";
+                readonly registration: "client_id_document";
+                readonly permissions: "The documentation server lists four discovery tools for searching, querying, and fetching developer documentation. Publication API credentials and scopes are separate.";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "publication_id";
+            readonly label: "Beehiiv publication ID";
+            readonly placeholder: "pub_00000000-0000-4000-8000-000000000000";
+            readonly pattern: "^pub_[0-9A-Fa-f-]+$";
+            readonly help: "Use the prefixed publication ID for the publication that the key is scoped to.";
+        }];
+    };
+    readonly bigcommerce: {
+        readonly name: "BigCommerce";
+        readonly mcp: {
+            readonly url: "https://docs.bigcommerce.com/mcp";
+        };
+        readonly credentials: {};
+        readonly settings: readonly [{
+            readonly id: "store_hash";
+            readonly label: "BigCommerce store hash";
+            readonly pattern: "^[A-Za-z0-9]+$";
+            readonly help: "Copy the permanent store ID from the API Path in the store-level API account. Enter only the segment after /stores/.";
         }];
     };
     readonly bird: {

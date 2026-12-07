@@ -881,6 +881,31 @@ export declare const api: {
             readonly api_key: "Ashby API key";
         };
     };
+    readonly attentive: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.attentivemobile.com/v1";
+            readonly url: "https://docs.attentive.com/reference/getme";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "app_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /me";
+                readonly account: "{companyId}";
+                readonly response_fields: readonly ["companyId", "applicationName"];
+            };
+        };
+        readonly credentialLabels: {
+            readonly app_key: "Attentive private app API key";
+        };
+    };
     readonly attio: {
         readonly api: {
             readonly type: "openapi";
@@ -948,6 +973,70 @@ export declare const api: {
             readonly management_token: "Management API access token";
         };
     };
+    readonly autotask: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://www.autotask.net/help/Developerhelp/Content/APIs/REST/API_Calls/REST_EntityInformationCall.htm";
+            readonly base_url: "https://{zone_host}/ATServicesRest/V1.0";
+            readonly accepts: readonly [{
+                readonly credential: "api_user";
+                readonly send: {
+                    readonly header: "UserName";
+                    readonly value: "{username}";
+                    readonly headers: {
+                        readonly Secret: "{secret}";
+                        readonly ApiIntegrationCode: "{integration_code}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /Currencies/entityInformation";
+                readonly response_fields: readonly ["info.name", "info.canQuery", "info.userAccessForQuery"];
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "zone_host";
+            readonly label: "Autotask REST zone host";
+            readonly placeholder: "webservices3.autotask.net";
+            readonly pattern: "^webservices[1-9][0-9]?\\.autotask\\.net$";
+            readonly host: {
+                readonly suffixes: readonly ["autotask.net"];
+            };
+            readonly help: "Copy the numbered webservices host for your account from Autotask's zone table. Enter only the host.";
+        }];
+        readonly credentialLabels: {};
+    };
+    readonly "aws-cognito": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.aws.amazon.com/cognito/latest/developerguide/userinfo-endpoint.html";
+            readonly base_url: "https://{user_pool_host}";
+            readonly accepts: readonly [{
+                readonly credential: "user_access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /oauth2/userInfo";
+                readonly response_fields: readonly ["sub"];
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "user_pool_host";
+            readonly label: "Cognito managed user pool host";
+            readonly placeholder: "my-pool.auth.us-east-1.amazoncognito.com";
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.auth\\.[a-z]{2}-(?:[a-z]+-)+[0-9]+\\.amazoncognito\\.com$";
+            readonly host: {
+                readonly suffixes: readonly ["amazoncognito.com"];
+            };
+            readonly help: "Copy the AWS-managed domain for the intended pool. Enter only the host.";
+        }];
+        readonly credentialLabels: {
+            readonly user_access_token: "Cognito user access token";
+        };
+    };
     readonly "aws-iam": {
         readonly api: {
             readonly type: "actions";
@@ -968,6 +1057,50 @@ export declare const api: {
             readonly url: "https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_DescribeSecret.html";
         };
         readonly credentialLabels: {};
+    };
+    readonly "azure-ai-foundry": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://learn.microsoft.com/en-us/rest/api/microsoftfoundry/accountmanagement/projects/get?view=rest-microsoftfoundry-accountmanagement-2025-06-01";
+            readonly base_url: "https://management.azure.com";
+            readonly accepts: readonly [{
+                readonly credential: "arm_access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /subscriptions/{subscription_id}/resourceGroups/{resource_group}/providers/Microsoft.CognitiveServices/accounts/{account_name}/projects/{project_name}?api-version=2025-06-01";
+                readonly account: "{id}";
+                readonly response_fields: readonly ["id", "name", "type"];
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "subscription_id";
+            readonly label: "Azure subscription ID";
+            readonly placeholder: "00000000-0000-4000-8000-000000000000";
+            readonly pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$";
+            readonly help: "Copy the subscription ID for the intended project.";
+        }, {
+            readonly id: "resource_group";
+            readonly label: "Azure resource group";
+            readonly pattern: "^(?!.*\\.$)[A-Za-z0-9_.()-]{1,90}$";
+            readonly help: "Enter the name of the resource group that contains the Foundry account.";
+        }, {
+            readonly id: "account_name";
+            readonly label: "Foundry account name";
+            readonly pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$";
+            readonly help: "Use the resource name from Azure, rather than the resource's endpoint.";
+        }, {
+            readonly id: "project_name";
+            readonly label: "Foundry project name";
+            readonly pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$";
+            readonly help: "Use the child project's resource name from the same Foundry account.";
+        }];
+        readonly credentialLabels: {
+            readonly arm_access_token: "Azure Resource Manager access token";
+        };
     };
     readonly "azure-blob-storage": {
         readonly api: {
@@ -1045,6 +1178,50 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly personal_access_token: "Organization-scoped Azure DevOps personal access token";
+        };
+    };
+    readonly "azure-openai": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}/openai/v1";
+            readonly url: "https://learn.microsoft.com/en-us/rest/api/microsoft-foundry/azureopenai/models";
+            readonly accepts: readonly [{
+                readonly credential: "resource_api_key";
+                readonly send: {
+                    readonly header: "api-key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /models/{model_id}";
+                readonly expect: {
+                    readonly object: "model";
+                };
+                readonly response_fields: readonly ["id", "owned_by", "created"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_model_metadata";
+                readonly request: "GET /models/{model_id}";
+                readonly summary: "Read the identifier, timestamp, and owner of the configured model offering on the selected Azure OpenAI resource.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Azure OpenAI resource hostname";
+            readonly placeholder: "example-resource.openai.azure.com";
+            readonly pattern: "^[a-z0-9][a-z0-9-]{0,61}[a-z0-9]\\.openai\\.azure\\.com$";
+            readonly host: {
+                readonly suffixes: readonly ["openai.azure.com"];
+            };
+            readonly help: "Copy the Azure OpenAI resource hostname from Keys and Endpoint, without the scheme or path.";
+        }, {
+            readonly id: "model_id";
+            readonly label: "Model identifier";
+            readonly pattern: "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$";
+            readonly help: "Enter one model identifier returned by the selected resource's Models API using letters, numbers, periods, underscores, or hyphens.";
+        }];
+        readonly credentialLabels: {
+            readonly resource_api_key: "Azure OpenAI resource API key";
         };
     };
     readonly bamboohr: {
@@ -1193,6 +1370,119 @@ export declare const api: {
             readonly api_key: "Baserow database token";
         };
     };
+    readonly beehiiv: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.beehiiv.com/api-reference/publications/show";
+            readonly base_url: "https://api.beehiiv.com/v2";
+            readonly accepts: readonly [{
+                readonly credential: "publication_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /publications/{publication_id}";
+                readonly account: "{data.id}";
+                readonly response_fields: readonly ["data.id", "data.name"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_publication";
+                readonly request: "GET /publications/{publication_id}";
+                readonly summary: "Read the selected publication's ID, name, organization name, referral-program flag, and creation time. The request omits the optional subscriber and engagement statistics expansion.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "publication_id";
+            readonly label: "Beehiiv publication ID";
+            readonly placeholder: "pub_00000000-0000-4000-8000-000000000000";
+            readonly pattern: "^pub_[0-9A-Fa-f-]+$";
+            readonly help: "Use the prefixed publication ID for the publication that the key is scoped to.";
+        }];
+        readonly credentialLabels: {
+            readonly publication_key: "Beehiiv publication-scoped API key";
+        };
+    };
+    readonly "better-stack": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://betterstack.com/docs/uptime/api/get-a-monitors-availability-summary/";
+            readonly base_url: "https://incidents.betterstack.com/api/v4";
+            readonly accepts: readonly [{
+                readonly credential: "incidents_team_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /monitors/{monitor_id}/sla?from=now-7d&to=now";
+                readonly expect: {
+                    readonly "data.type": "monitor_sla";
+                };
+                readonly response_fields: readonly ["data.attributes.availability"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_monitor_availability";
+                readonly request: "GET /monitors/{monitor_id}/sla?from=now-7d&to=now";
+                readonly summary: "Read the selected monitor's availability, downtime, and incident-duration aggregates from the start of the UTC day seven days ago through the current UTC day.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "monitor_id";
+            readonly label: "Better Stack monitor ID";
+            readonly placeholder: "12345";
+            readonly pattern: "^[0-9]+$";
+            readonly help: "Use the numeric monitor ID from the selected Incidents team.";
+        }];
+        readonly credentialLabels: {
+            readonly incidents_team_key: "Better Stack Incidents team API token";
+        };
+    };
+    readonly bigcommerce: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.bigcommerce.com/developer/api-reference/rest/admin/management/settings/store-locale/get-settings-locale";
+            readonly base_url: "https://api.bigcommerce.com/stores/{store_hash}/v3";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "store_token";
+                readonly send: {
+                    readonly header: "X-Auth-Token";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /settings/store/locale";
+                readonly response_fields: readonly ["data.default_shopper_language", "data.store_country"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_store_locale";
+                readonly request: "GET /settings/store/locale";
+                readonly response_media_type: "application/json";
+                readonly summary: "Read the store's global shopper language, store country, and language selection method where the store still returns it.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "store_hash";
+            readonly label: "BigCommerce store hash";
+            readonly pattern: "^[A-Za-z0-9]+$";
+            readonly help: "Copy the permanent store ID from the API Path in the store-level API account. Enter only the segment after /stores/.";
+        }];
+        readonly credentialLabels: {
+            readonly store_token: "BigCommerce store-level API access token";
+        };
+    };
+    readonly bill: {
+        readonly api: {
+            readonly type: "discovery";
+            readonly url: "https://developer.bill.com/reference/api-reference-overview";
+        };
+        readonly credentialLabels: {};
+    };
     readonly bird: {
         readonly api: {
             readonly type: "actions";
@@ -1277,6 +1567,13 @@ export declare const api: {
         readonly credentialLabels: {
             readonly access_token: "Bitly access token";
         };
+    };
+    readonly bitwarden: {
+        readonly api: {
+            readonly type: "discovery";
+            readonly url: "https://bitwarden.com/help/api/";
+        };
+        readonly credentialLabels: {};
     };
     readonly box: {
         readonly api: {

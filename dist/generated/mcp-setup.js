@@ -179,6 +179,18 @@ export const mcp_setup = {
             }
         ]
     },
+    "attentive": {
+        "name": "Attentive",
+        "url": "https://attentive-ui-mcp.attentivemobile.com/mcp",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to Attentive MCP",
+                "permissions": "Uses the vendor's default read-only business-data mode. The signed-in user's company access and enabled features govern the results. The server can switch among companies accessible to that user, and account reads can contain sensitive marketing data."
+            }
+        ]
+    },
     "attio": {
         "name": "Attio",
         "url": "https://mcp.attio.com/mcp",
@@ -236,6 +248,24 @@ export const mcp_setup = {
                 "permissions": "Choose one workspace and grant only the needed tools. The documented direct integrations select read tools by default."
             }
         ]
+    },
+    "beehiiv": {
+        "name": "Beehiiv",
+        "url": "https://developers.beehiiv.com/_mcp/server",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Connect to Beehiiv developer documentation",
+                "permissions": "The documentation server lists four discovery tools for searching, querying, and fetching developer documentation. Publication API credentials and scopes are separate."
+            }
+        ]
+    },
+    "bigcommerce": {
+        "name": "BigCommerce",
+        "url": "https://docs.bigcommerce.com/mcp",
+        "settings": [],
+        "authentication": []
     },
     "bird": {
         "name": "Bird (MessageBird)",
