@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "checkr";
     readonly name: "Checkr";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "checkr.com";
         readonly categories: readonly ["background-checks"];
@@ -25,6 +30,22 @@ declare const _default: {
                     readonly header_format: "{signature}";
                     readonly signed_content: "{body}";
                 };
+                readonly examples: readonly [{
+                    readonly name: "Checkr verification repository compact JSON vector";
+                    readonly source: "https://github.com/checkr/webhook-verification-examples/blob/eea406d991bec43d6b77932d68f1825d444cc03e/verify_signature.js#L9-L17";
+                    readonly at: "2026-12-07T00:00:00Z";
+                    readonly secret: "test-secret";
+                    readonly headers: {
+                        readonly "X-Checkr-Signature": "b7412f05e981a473b5ecbdb5393afaea02a679db6d7c8e56803512ec4ba98151";
+                    };
+                    readonly body: "{\"monday\":\"75F\",\"tuesday\":\"80F\"}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: null;
+                        readonly id: null;
+                        readonly account: null;
+                    };
+                }];
                 readonly occurred_at: {
                     readonly value: "{body.created_at}";
                     readonly unit: "iso";
@@ -190,8 +211,8 @@ declare const _default: {
                 readonly from: readonly ["https://docs.checkr.com/apis/webhooks", "https://docs.checkr.com/get-started/prerequisites"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://docs.checkr.com/apis/webhooks", "https://docs.checkr.com/apis/openapi/webhooks"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://docs.checkr.com/apis/webhooks", "https://docs.checkr.com/apis/openapi/webhooks", "https://github.com/checkr/webhook-verification-examples/blob/eea406d991bec43d6b77932d68f1825d444cc03e/verify_signature.js"];
             };
         };
     };

@@ -15,6 +15,10 @@ test("the first published form-encoded webhook example is present", () => {
   assert.ok(examples.some(example => example.source === "slack"))
 })
 
+test("Checkr's published compact JSON signature is covered", () => {
+  assert.ok(examples.some(example => example.source === "checkr"))
+})
+
 for (const { source, at, name, secret, headers: sampleHeaders, body: sampleBody, expected } of examples) {
   test(`${source}: ${name} agrees with the vendor example and refuses changes`, async () => {
     const headers = new Headers(sampleHeaders)

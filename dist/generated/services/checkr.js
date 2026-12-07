@@ -2,6 +2,11 @@ export default {
     "format": 1,
     "id": "checkr",
     "name": "Checkr",
+    "surfaces": {
+        "webhook": {
+            "setup": "import"
+        }
+    },
     "reference": {
         "domain": "checkr.com",
         "categories": [
@@ -36,6 +41,24 @@ export default {
                     "header_format": "{signature}",
                     "signed_content": "{body}"
                 },
+                "examples": [
+                    {
+                        "name": "Checkr verification repository compact JSON vector",
+                        "source": "https://github.com/checkr/webhook-verification-examples/blob/eea406d991bec43d6b77932d68f1825d444cc03e/verify_signature.js#L9-L17",
+                        "at": "2026-12-07T00:00:00Z",
+                        "secret": "test-secret",
+                        "headers": {
+                            "X-Checkr-Signature": "b7412f05e981a473b5ecbdb5393afaea02a679db6d7c8e56803512ec4ba98151"
+                        },
+                        "body": "{\"monday\":\"75F\",\"tuesday\":\"80F\"}",
+                        "expected": {
+                            "proof": "signature",
+                            "event": null,
+                            "id": null,
+                            "account": null
+                        }
+                    }
+                ],
                 "occurred_at": {
                     "value": "{body.created_at}",
                     "unit": "iso"
@@ -254,10 +277,11 @@ export default {
                 ]
             },
             "events": {
-                "read": "2026-11-29",
+                "read": "2026-12-07",
                 "from": [
                     "https://docs.checkr.com/apis/webhooks",
-                    "https://docs.checkr.com/apis/openapi/webhooks"
+                    "https://docs.checkr.com/apis/openapi/webhooks",
+                    "https://github.com/checkr/webhook-verification-examples/blob/eea406d991bec43d6b77932d68f1825d444cc03e/verify_signature.js"
                 ]
             }
         }

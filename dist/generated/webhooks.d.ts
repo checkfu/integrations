@@ -1,4 +1,19 @@
 export declare const webhooks: {
+    readonly checkr: {
+        readonly name: "Checkr";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "X-Checkr-Signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{body.type}";
+            readonly id: "{body.id}";
+        };
+    };
     readonly clerk: {
         readonly name: "Clerk";
         readonly protocol: "svix-hmac";
