@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "razorpay";
     readonly name: "Razorpay";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "razorpay.com";
         readonly categories: readonly ["payments"];
@@ -49,6 +54,22 @@ declare const _default: {
                     readonly header_format: "{signature}";
                     readonly signed_content: "{body}";
                 };
+                readonly examples: readonly [{
+                    readonly name: "published Node SDK HMAC fixture";
+                    readonly source: "https://raw.githubusercontent.com/razorpay/razorpay-node/master/test/utils/razorpay-utils.spec.js";
+                    readonly at: "2026-12-07T00:00:00Z";
+                    readonly secret: "123456";
+                    readonly headers: {
+                        readonly "X-Razorpay-Signature": "2fe04e22977002e6c7cb553adab8b460cb9e2a4970d5953cb27a8472752e3bbc";
+                    };
+                    readonly body: "{\"a\":1,\"b\":2,\"c\":{\"d\":3}}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: null;
+                        readonly id: null;
+                        readonly account: null;
+                    };
+                }];
                 readonly event_type: "{body.event}";
                 readonly event_id: "{header.x-razorpay-event-id}";
                 readonly occurred_at: {
@@ -105,8 +126,9 @@ declare const _default: {
                 readonly from: readonly ["https://razorpay.com/docs/us/api/payments/fetch-all-payments", "https://razorpay.com/docs/us/api/payments/fetch-with-id", "https://razorpay.com/docs/us/api/orders/fetch-all"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://razorpay.com/docs/us/webhooks/validate-test", "https://razorpay.com/docs/us/webhooks/setup-edit-payments", "https://razorpay.com/docs/us/webhooks/best-practices", "https://razorpay.com/docs/webhooks/payments.md", "https://razorpay.com/docs/us/webhooks.md", "https://razorpay.com/docs/webhooks/partners/onboarding-apis.md", "https://raw.githubusercontent.com/razorpay/razorpay-node/master/lib/utils/razorpay-utils.js"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://razorpay.com/docs/us/webhooks/validate-test", "https://razorpay.com/docs/us/webhooks/setup-edit-payments", "https://razorpay.com/docs/us/webhooks/best-practices", "https://razorpay.com/docs/webhooks/payments.md", "https://razorpay.com/docs/us/webhooks.md", "https://razorpay.com/docs/webhooks/partners/onboarding-apis.md", "https://raw.githubusercontent.com/razorpay/razorpay-node/master/lib/utils/razorpay-utils.js", "https://raw.githubusercontent.com/razorpay/razorpay-node/master/test/utils/razorpay-utils.spec.js"];
+                readonly quote: "The hash signature is calculated using HMAC with SHA256 algorithm";
             };
         };
     };

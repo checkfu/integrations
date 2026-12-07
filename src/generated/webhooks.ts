@@ -277,6 +277,32 @@ export const webhooks = {
       "Paste the secret into the box below."
     ]
   },
+  "razorpay": {
+    "name": "Razorpay",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "hex",
+        "header": "X-Razorpay-Signature",
+        "header_format": "{signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {
+      "event": "{body.event}",
+      "claimedId": "{header.x-razorpay-event-id}"
+    },
+    "instructions": [
+      "In the Razorpay Dashboard, go to Accounts & Settings, then under Website and app settings click Webhooks.",
+      "Click Add New Webhook.",
+      "In the Webhook Setup pop-up, enter this as the URL: {events_url}",
+      "Enter a Secret (optional on Razorpay's side, but needed here to verify deliveries) and paste the same value into the box below.",
+      "Enter an Alert Email, which receives notices of failures and deactivation.",
+      "Under Active Events, select the events you want.",
+      "Click Create Webhook."
+    ]
+  },
   "resend": {
     "name": "Resend",
     "protocol": "svix-hmac",

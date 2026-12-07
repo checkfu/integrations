@@ -116,3 +116,19 @@ test("Square authenticates the raw body with exactly the configured notification
   assert.equal(generated.headers.get("x-square-hmacsha256-signature"), vendorSignature)
   await assert.rejects(() => signedRequest("square", body, secret), /Missing signed webhook inputs/u)
 })
+
+// Razorpay signs event data in the JSON body. The delivery ID comes from a separate header.
+test("Razorpay reports its authenticated event and leaves a caller-supplied delivery ID as a claim", async () => {
+  const secret = "razorpay-fixture-secret"
+  const request = await signedRequest("razorpay", '{"event":"payment.captured","created_at":1796641200}', secret)
+  request.headers.set("X-Razorpay-Event-Id", "r1")
+  const result = await verifyWebhook("razorpay", request, secret)
+  assert.equal(result.ok, true)
+  assert.equal(result.event, "payment.captured")
+  assert.equal(result.id, null)
+  assert.deepEqual(result.claimed, { event: null, id: "r1" })
+  request.headers.set("X-Razorpay-Event-Id", "altered")
+  assert.deepEqual(await verifyWebhook("razorpay", request, secret), {
+    ...result, claimed: { event: null, id: "altered" },
+  })
+})

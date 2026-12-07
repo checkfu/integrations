@@ -200,6 +200,22 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In Polar, open Settings, Webhooks and click Add Endpoint.", "Enter this as the URL: {events_url}", "Leave the delivery format on Raw, which sends JSON.", "Select the events you want to receive and click Create webhook.", "Open the endpoint and click Copy Secret. Polar generates the secret when it creates the endpoint; you cannot set your own. Secrets generated on or after 8 September 2026, 00:00 UTC follow Standard Webhooks; the endpoint page in the dashboard shows which scheme applies.", "Paste the secret into the box below."];
     };
+    readonly razorpay: {
+        readonly name: "Razorpay";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "X-Razorpay-Signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{body.event}";
+            readonly claimedId: "{header.x-razorpay-event-id}";
+        };
+        readonly instructions: readonly ["In the Razorpay Dashboard, go to Accounts & Settings, then under Website and app settings click Webhooks.", "Click Add New Webhook.", "In the Webhook Setup pop-up, enter this as the URL: {events_url}", "Enter a Secret (optional on Razorpay's side, but needed here to verify deliveries) and paste the same value into the box below.", "Enter an Alert Email, which receives notices of failures and deactivation.", "Under Active Events, select the events you want.", "Click Create Webhook."];
+    };
     readonly resend: {
         readonly name: "Resend";
         readonly protocol: "svix-hmac";
