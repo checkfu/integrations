@@ -171,3 +171,38 @@ test("Square prepares creation and deletion and parses the returned signing key"
   assert.equal(remove.redirect, "manual")
   assert.equal(renewRequest("square", receipt), null)
 })
+
+test("registration setup exposes the credential, inputs, events and lifecycle without a receipt", () => {
+  const { subscriptionSetup } = subscriptions
+  const gitHub = subscriptionSetup("github")
+  assert.deepEqual(gitHub, subscriptionSetup(github))
+  assert.equal(gitHub.credential, "token")
+  assert.deepEqual(gitHub.inputs.map(({ id }) => id), ["owner", "repo"])
+  assert.ok(gitHub.events.includes("issues"))
+  assert.equal(gitHub.secret, "supplied")
+  assert.equal(gitHub.expires, false)
+  assert.equal(gitHub.canRenew, false)
+  assert.equal(gitHub.canRemove, true)
+  assert.equal("request" in gitHub, false)
+
+  const base = subscriptionSetup("airtable")
+  assert.equal(base.secret, "returned")
+  assert.equal(base.expires, true)
+  assert.equal(base.canRenew, true)
+  assert.deepEqual(base.events, [])
+  assert.ok(base.canRemove)
+
+  assert.equal(subscriptionSetup("square").secret, "returned")
+  assert.equal(subscriptionSetup("stripe"), null)
+  assert.equal(subscriptionSetup("unknown"), null)
+  assert.equal(subscriptionSetup({
+    ...github,
+    reference: {
+      ...github.reference,
+      surfaces: {
+        ...github.reference.surfaces,
+        events: { ...github.reference.surfaces.events, subscribe: undefined },
+      },
+    },
+  }), null)
+})

@@ -271,8 +271,13 @@ applies its destination policy before sending requests.
 
 ## Register webhooks
 
+Use `subscriptionSetup(source)` to discover the required API credential and form
+inputs, declared event choices, where the signing secret comes from, and whether
+the vendor defines renewal or removal. This works for curated and custom
+definitions and returns `null` for manual setup.
+
 `@checkfu/integrations/subscriptions` builds and reads vendor registration
-requests for GitHub, Resend, Airtable, Telegram, Mautic, and Typeform. `subscribeRequest` returns a
+requests for GitHub, Resend, Airtable, Telegram, Mautic, Typeform, and Square. `subscribeRequest` returns a
 `Request`, the ID of the vendor credential the host attaches, and whether
 the host supplies, holds, or receives the signing secret. The host sends the
 request, seals its secret, and schedules renewals if the response expires.

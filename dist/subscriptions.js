@@ -3,21 +3,48 @@ import { subscriptions as subscriptionDefinitions } from "./generated/subscripti
 import { integrationUrl } from "./templates.js";
 const placeholder = /\{([A-Za-z][A-Za-z0-9_]*)\}/gu;
 const maxResponse = 64 * 1024;
-function get(source) {
+function definitionOf(source) {
     if (typeof source === "string") {
-        if (!Object.hasOwn(subscriptionDefinitions, source))
-            throw new Error("Unknown webhook subscription source.");
-        return subscriptionDefinitions[source];
+        return Object.hasOwn(subscriptionDefinitions, source)
+            ? subscriptionDefinitions[source]
+            : null;
     }
     const { surfaces, settings } = source.reference;
     const { subscribe, types, type_from_key } = surfaces.events ?? {};
     if (subscribe === undefined || surfaces.api?.base_url === undefined)
-        throw new Error("Unknown webhook subscription source.");
+        return null;
     const eventTypes = types ?? type_from_key?.keys.map(type => ({ type }));
     return {
         base: surfaces.api.base_url, subscribe,
         ...(settings === undefined ? {} : { settings }),
         ...(eventTypes === undefined ? {} : { types: eventTypes }),
+    };
+}
+function get(source) {
+    const definition = definitionOf(source);
+    if (definition === null)
+        throw new Error("Unknown webhook subscription source.");
+    return definition;
+}
+function secretMode(subscribe) {
+    if (subscribe.secret.from_response !== undefined)
+        return "returned";
+    return subscribe.secret.generate === true ? "supplied" : "held";
+}
+export function subscriptionSetup(source) {
+    const definition = definitionOf(source);
+    if (definition === null || definition.subscribe.request === undefined)
+        return null;
+    const { subscribe, settings, types } = definition;
+    return {
+        credential: subscribe.credential,
+        secret: secretMode(subscribe),
+        inputs: subscribe.inputs ?? [],
+        settings: settings ?? [],
+        events: types?.map(({ type }) => type) ?? [],
+        expires: subscribe.expires_at !== undefined || subscribe.lasts_seconds !== undefined,
+        canRenew: subscribe.renew !== undefined,
+        canRemove: subscribe.unsubscribe !== undefined,
     };
 }
 function callback(raw) {
@@ -124,8 +151,7 @@ export function subscribeRequest(source, options) {
             throw new Error("Invalid subscription event flag.");
         return withEventFlag(result, path);
     }, subscribe.body ?? {}) : subscribe.body;
-    const secret = subscribe.secret.from_response !== undefined ? "returned"
-        : subscribe.secret.generate ? "supplied" : "held";
+    const secret = secretMode(subscribe);
     if (secret === "supplied" && !options.secret)
         throw new Error("Supply a webhook signing secret.");
     if (options.secret !== undefined && subscribe.secret.pattern !== undefined &&
