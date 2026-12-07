@@ -580,7 +580,7 @@ Tick each off as it merges, and note the release it shipped in.
 | 10 | Providers: all 12 | integrations, then checkfu | medium | Integrations #46, Checkfu pending |
 | 11 | Verify by scheme, five schemes; add sources one at a time | integrations | medium, then tiny each | Existing HMAC and Standard Webhooks migrated. Other schemes and sources pending. |
 | 12 | Handshakes, header lists and setup steps | integrations, then checkfu | small | ☐ |
-| 13 | The MCP index | integrations, then checkfu | medium | ☐ |
+| 13 | The MCP index | integrations, then checkfu | medium | Official registry normalization and candidate import. Probes, packaged index and Checkfu pending. |
 | 14 | Register, renew and remove webhooks at the vendor | integrations, then checkfu | medium | ☐ |
 | 15 | Polling triggers | integrations, then checkfu | medium | ☐ |
 | 16 | API requests, credential checks and actions | integrations, then checkfu | medium | ☐ |
