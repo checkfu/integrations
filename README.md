@@ -14,9 +14,9 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Model providers | 12 | 12 |  |
 | Curated MCP servers | 88 | 88 |  |
 | Indexed MCP servers | 1496 | 1476 | Credential-free probes |
-| Vendor webhook sources | 88 | 13 | Vendor SDK and published example checks |
+| Vendor webhook sources | 88 | 14 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
-| Webhook subscriptions | 36 | 5 | Request and response fixtures |
+| Webhook subscriptions | 36 | 6 | Request and response fixtures |
 | Polling triggers | 10 | 10 | Vendor response fixtures |
 | Services with an API base | 133 | 133 |  |
 | Credential checks | 130 | 130 | Request and response fixtures |
@@ -26,7 +26,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Custom definition types | — | 0 |  |
 
 SDK checks cover clerk, github, linear, paddle, polar, resend, shopify, stripe.
-Published vendor examples cover bitbucket, checkr, hugging-face, slack, telegram.
+Published vendor examples cover bitbucket, checkr, hugging-face, slack, telegram, typeform.
 Sources awaiting vendor evidence include notion.
 <!-- catalog-coverage:end -->
 
@@ -191,7 +191,7 @@ message for a rejected definition.
 ## Register webhooks
 
 `@checkfu/integrations/subscriptions` builds and reads vendor registration
-requests for GitHub, Resend, Airtable, and Telegram. `subscribeRequest` returns a
+requests for GitHub, Resend, Airtable, Telegram, Mautic, and Typeform. `subscribeRequest` returns a
 `Request`, the ID of the vendor credential the host attaches, and whether
 the host supplies, holds, or receives the signing secret. The host sends the
 request, seals its secret, and schedules renewals if the response expires.

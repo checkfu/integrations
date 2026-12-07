@@ -468,5 +468,28 @@ export const webhooks = {
             "subscription",
             "stopped_message_generation"
         ]
+    },
+    "typeform": {
+        "name": "Typeform",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "base64",
+                "header": "Typeform-Signature",
+                "header_format": "sha256={signature}",
+                "signed_content": "{body}"
+            }
+        ],
+        "fields": {
+            "event": "{body.event_type}",
+            "id": "{body.event_id}",
+            "account": "{body.form_response.form_id}"
+        },
+        "instructions": [
+            "Create the webhook for one form with PUT https://api.typeform.com/forms/{form_id}/webhooks/{tag}, using a personal token or an OAuth access token that has the webhooks:write scope as a bearer token.",
+            "Send a JSON body with url set to {events_url} and enabled set to true. The address must use https.",
+            "Set secret in the same body to the signing secret you entered here."
+        ]
     }
 };

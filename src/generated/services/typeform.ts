@@ -5,6 +5,11 @@ export default {
   "format": 1,
   "id": "typeform",
   "name": "Typeform",
+  "surfaces": {
+    "webhook": {
+      "setup": "import"
+    }
+  },
   "reference": {
     "domain": "typeform.com",
     "categories": [
@@ -64,6 +69,7 @@ export default {
         },
         "event_type": "{body.event_type}",
         "event_id": "{body.event_id}",
+        "event_account": "{body.form_response.form_id}",
         "occurred_at": {
           "value": "{body.form_response.submitted_at}",
           "unit": "iso"
@@ -87,13 +93,30 @@ export default {
           "body": {
             "url": "{events_url}",
             "enabled": true,
-            "secret": "{secret}"
+            "secret": "{secret}",
+            "event_types": {
+              "form_response": false,
+              "form_response_partial": false
+            }
           },
           "secret": {
             "generate": true
           },
           "id": "{tag}",
-          "unsubscribe": "DELETE /forms/{form_id}/webhooks/{subscription_id}"
+          "expect": {
+            "enabled": true,
+            "verify_ssl": true
+          },
+          "unsubscribe": "DELETE /forms/{form_id}/webhooks/{subscription_id}",
+          "response_example": {
+            "source": "https://www.typeform.com/developers/webhooks/reference/create-or-update-webhook/",
+            "body": {
+              "id": "yRtagDm8AT",
+              "tag": "phoenix",
+              "enabled": true,
+              "verify_ssl": true
+            }
+          }
         },
         "types": [
           {
@@ -167,7 +190,7 @@ export default {
         ]
       },
       "events": {
-        "read": "2026-11-29",
+        "read": "2026-12-07",
         "from": [
           "https://www.typeform.com/developers/webhooks/secure-your-webhooks/",
           "https://www.typeform.com/developers/webhooks/example-payload/",
@@ -176,7 +199,8 @@ export default {
           "https://www.typeform.com/developers/webhooks/reference/delete-webhook/",
           "https://www.typeform.com/developers/webhooks/walkthroughs/",
           "https://www.typeform.com/developers/get-started/scopes/"
-        ]
+        ],
+        "quote": "Add prefix sha256= to the binary hash."
       },
       "api": {
         "read": "2026-11-30",

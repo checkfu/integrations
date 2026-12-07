@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "typeform";
     readonly name: "Typeform";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "typeform.com";
         readonly categories: readonly ["forms"];
@@ -47,6 +52,7 @@ declare const _default: {
                 };
                 readonly event_type: "{body.event_type}";
                 readonly event_id: "{body.event_id}";
+                readonly event_account: "{body.form_response.form_id}";
                 readonly occurred_at: {
                     readonly value: "{body.form_response.submitted_at}";
                     readonly unit: "iso";
@@ -68,12 +74,29 @@ declare const _default: {
                         readonly url: "{events_url}";
                         readonly enabled: true;
                         readonly secret: "{secret}";
+                        readonly event_types: {
+                            readonly form_response: false;
+                            readonly form_response_partial: false;
+                        };
                     };
                     readonly secret: {
                         readonly generate: true;
                     };
                     readonly id: "{tag}";
+                    readonly expect: {
+                        readonly enabled: true;
+                        readonly verify_ssl: true;
+                    };
                     readonly unsubscribe: "DELETE /forms/{form_id}/webhooks/{subscription_id}";
+                    readonly response_example: {
+                        readonly source: "https://www.typeform.com/developers/webhooks/reference/create-or-update-webhook/";
+                        readonly body: {
+                            readonly id: "yRtagDm8AT";
+                            readonly tag: "phoenix";
+                            readonly enabled: true;
+                            readonly verify_ssl: true;
+                        };
+                    };
                 };
                 readonly types: readonly [{
                     readonly type: "form_response";
@@ -127,8 +150,9 @@ declare const _default: {
                 readonly from: readonly ["https://www.typeform.com/developers/mcp/core-concepts/", "https://www.typeform.com/developers/webhooks/secure-your-webhooks/"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-07";
                 readonly from: readonly ["https://www.typeform.com/developers/webhooks/secure-your-webhooks/", "https://www.typeform.com/developers/webhooks/example-payload/", "https://www.typeform.com/developers/webhooks/", "https://www.typeform.com/developers/webhooks/reference/create-or-update-webhook/", "https://www.typeform.com/developers/webhooks/reference/delete-webhook/", "https://www.typeform.com/developers/webhooks/walkthroughs/", "https://www.typeform.com/developers/get-started/scopes/"];
+                readonly quote: "Add prefix sha256= to the binary hash.";
             };
             readonly api: {
                 readonly read: "2026-11-30";
