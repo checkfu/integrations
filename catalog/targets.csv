@@ -217,12 +217,12 @@ rank,service,group,directories_listing_it,catalog_id_today
 216,Dub,2: in 2 directories,2,dub
 217,ElevenLabs,2: in 2 directories,2,elevenlabs
 218,Exa,2: in 2 directories,2,exa
-219,Fireflies.ai,2: in 2 directories,2,
-220,Gamma,2: in 2 directories,2,
+219,Fireflies.ai,2: in 2 directories,2,fireflies
+220,Gamma,2: in 2 directories,2,gamma
 221,Gong,2: in 2 directories,2,gong
-222,Google Search,2: in 2 directories,2,
-223,Google Vertex AI,2: in 2 directories,2,
-224,Granola,2: in 2 directories,2,
+222,Google Agent Search,2: successor to Google Custom Search JSON API,2,google-agent-search
+223,Google Vertex AI,2: in 2 directories,2,google-vertex-ai
+224,Granola,2: in 2 directories,2,granola
 225,Greenhouse,2: in 2 directories,2,greenhouse
 226,Instantly,2: in 2 directories,2,
 227,Jira Service Management,2: in 2 directories,2,

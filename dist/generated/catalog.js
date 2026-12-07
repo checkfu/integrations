@@ -1639,6 +1639,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "fireflies",
+        "name": "Fireflies.ai",
+        "domain": "fireflies.ai",
+        "categories": [
+            "communications",
+            "productivity"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": false
+            }
+        ]
+    },
+    {
         "id": "form-io",
         "name": "Form.io",
         "domain": "form.io",
@@ -1750,6 +1766,23 @@ export const catalog = [
                 "kind": "trigger",
                 "surface": "webhook",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "gamma",
+        "name": "Gamma",
+        "domain": "gamma.app",
+        "categories": [
+            "design",
+            "documents",
+            "productivity"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
             }
         ]
     },
@@ -1911,6 +1944,21 @@ export const catalog = [
             "analytics"
         ],
         "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "google-agent-search",
+        "name": "Google Agent Search",
+        "domain": "cloud.google.com",
+        "categories": [
+            "infrastructure"
+        ],
         "capabilities": [
             {
                 "kind": "connector",
@@ -2219,6 +2267,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "google-vertex-ai",
+        "name": "Google Vertex AI",
+        "domain": "cloud.google.com",
+        "categories": [
+            "infrastructure"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "google-workspace-admin",
         "name": "Google Workspace Admin",
         "domain": "google.com",
@@ -2270,6 +2333,22 @@ export const catalog = [
             {
                 "kind": "trigger",
                 "surface": "webhook",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "granola",
+        "name": "Granola",
+        "domain": "granola.ai",
+        "categories": [
+            "documents",
+            "productivity"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
                 "supported": true
             }
         ]

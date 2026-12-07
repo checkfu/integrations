@@ -2749,6 +2749,27 @@ export const api = {
       "api_key": "Firecrawl team API key"
     }
   },
+  "fireflies": {
+    "api": {
+      "type": "graphql",
+      "url": "https://api.fireflies.ai/graphql",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Fireflies.ai API key"
+    }
+  },
   "form-io": {
     "api": {
       "type": "actions",
@@ -3009,6 +3030,40 @@ export const api = {
       "api_token": "Front API token"
     }
   },
+  "gamma": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://public-api.gamma.app",
+      "url": "https://developers.gamma.app/workspace/get-me.md",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "X-API-KEY",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v1.0/me",
+        "account": "{userId} in {workspaceId}",
+        "response_fields": [
+          "userId",
+          "workspaceId"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_one_standard_theme",
+          "request": "GET /v1.0/themes?type=standard&limit=1",
+          "summary": "Read the first page of built-in Gamma themes with at most one theme. Returns a theme ID, name, type, color and tone keywords when present, and pagination metadata."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Gamma API key"
+    }
+  },
   "getresponse": {
     "api": {
       "type": "actions",
@@ -3222,6 +3277,56 @@ export const api = {
       ]
     },
     "credentialLabels": {}
+  },
+  "google-agent-search": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://discoveryengine.googleapis.com",
+      "url": "https://docs.cloud.google.com/generative-ai-app-builder/docs/reference/rest/v1/projects.locations.collections.engines/get",
+      "accepts": [
+        {
+          "credential": "access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v1/projects/{project_id}/locations/global/collections/default_collection/engines/{engine_id}?fields=name,displayName,solutionType,dataStoreIds",
+        "response_fields": [
+          "name",
+          "displayName"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_search_app",
+          "request": "GET /v1/projects/{project_id}/locations/global/collections/default_collection/engines/{engine_id}?fields=name,displayName,solutionType,dataStoreIds",
+          "summary": "Read configuration metadata for the selected global Agent Search app.",
+          "response_media_type": "application/json"
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "project_id",
+        "label": "Google Cloud project ID",
+        "placeholder": "catalog-project",
+        "pattern": "^[a-z][a-z0-9-]{4,28}[a-z0-9]$",
+        "help": "Copy the project ID from the Google Cloud project selector."
+      },
+      {
+        "id": "engine_id",
+        "label": "Agent Search app ID",
+        "placeholder": "catalog-search",
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+        "help": "Use the app ID shown in Google Cloud AI Applications for the app in the global location and default collection."
+      }
+    ],
+    "credentialLabels": {
+      "access_token": "Google Cloud access token"
+    }
   },
   "google-analytics": {
     "api": {
@@ -3554,6 +3659,50 @@ export const api = {
     ],
     "credentialLabels": {}
   },
+  "google-vertex-ai": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{location}-aiplatform.googleapis.com/v1",
+      "accepts": [
+        {
+          "credential": "google_oauth",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /projects/{project_id}/locations/{location}/endpoints?pageSize=1&readMask=name",
+        "response_fields": [
+          "endpoints.0.name"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_one_endpoint",
+          "request": "GET /projects/{project_id}/locations/{location}/endpoints?pageSize=1&readMask=name,displayName,createTime,updateTime",
+          "summary": "Read the resource name, display name, and timestamps of at most one visible endpoint in the configured project and region."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "project_id",
+        "label": "Google Cloud project ID",
+        "pattern": "^[a-z][a-z0-9-]{4,28}[a-z0-9]$",
+        "help": "Enter the project ID that contains your deployed endpoints."
+      },
+      {
+        "id": "location",
+        "placeholder": "us-central1",
+        "label": "Google Cloud endpoint region",
+        "pattern": "^[a-z]+(?:-[a-z]+){1,3}[0-9]+$",
+        "help": "Enter the region of those endpoints, such as us-central1."
+      }
+    ],
+    "credentialLabels": {}
+  },
   "google-workspace-admin": {
     "api": {
       "type": "discovery",
@@ -3684,6 +3833,44 @@ export const api = {
     ],
     "credentialLabels": {
       "service_account_token": "Grafana instance service account token"
+    }
+  },
+  "granola": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://public-api.granola.ai/v1",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /folders?page_size=1",
+        "expect": {
+          "folders.0.object": "folder",
+          "hasMore": [
+            true,
+            false
+          ]
+        },
+        "response_fields": [
+          "folders.0.id"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_one_folder",
+          "request": "GET /folders?page_size=1",
+          "summary": "Read the first visible folder's ID, name, and hierarchy metadata without retrieving any notes or transcripts."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Granola API key"
     }
   },
   "gravity-forms": {
