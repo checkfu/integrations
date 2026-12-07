@@ -5092,6 +5092,13 @@ export declare const api: {
         }];
         readonly credentialLabels: {};
     };
+    readonly neverbounce: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.neverbounce.com/reference/account-info";
+        };
+        readonly credentialLabels: {};
+    };
     readonly nocodb: {
         readonly api: {
             readonly type: "openapi";
@@ -5367,6 +5374,13 @@ export declare const api: {
             readonly organization_key: "Onfleet organization API key";
         };
     };
+    readonly "oracle-fusion-cloud": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.oracle.com/en/cloud/saas/applications-common/26d/farca/Access_Metadata.html";
+        };
+        readonly credentialLabels: {};
+    };
     readonly outlook: {
         readonly api: {
             readonly type: "actions";
@@ -5554,6 +5568,36 @@ export declare const api: {
             readonly api_key: "REST API key";
             readonly incident_read_key: "PagerDuty read-only account REST API key";
         };
+    };
+    readonly parallel: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.parallel.ai/account/service/v1";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "account_oauth";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /balance";
+                readonly expect: {
+                    readonly will_invoice: readonly [true, false];
+                };
+                readonly response_fields: readonly ["org_id", "credit_balance_cents", "pending_debit_balance_cents"];
+                readonly account: "{org_id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_organization_balance";
+                readonly request: "GET /balance";
+                readonly summary: "Read the authenticated organization's ID, available and pending prepaid balances in cents, and whether it is invoiced.";
+            }];
+        };
+        readonly credentialLabels: {};
     };
     readonly paypal: {
         readonly api: {
@@ -7381,6 +7425,13 @@ export declare const api: {
             readonly campaigns_api_key: "Vero Campaigns API key";
         };
     };
+    readonly wealthbox: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://dev.wealthbox.com/";
+        };
+        readonly credentialLabels: {};
+    };
     readonly webex: {
         readonly api: {
             readonly type: "actions";
@@ -7460,6 +7511,44 @@ export declare const api: {
         readonly credentialLabels: {
             readonly access_token: "System user access token";
         };
+    };
+    readonly wikipedia: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://en.wikipedia.org/w/rest.php/v1";
+            readonly headers: {
+                readonly Accept: "application/json";
+                readonly "User-Agent": "{client_name}/1.0 ({contact_url})";
+            };
+            readonly actions: readonly [{
+                readonly name: "read_page_metadata";
+                readonly request: "GET /page/{title}/bare";
+                readonly summary: "Read one public English Wikipedia page's title, latest revision, license, and HTML link. The response contains metadata without the article text.";
+                readonly input: {
+                    readonly title: {
+                        readonly type: "string";
+                        readonly in: "path";
+                        readonly required: true;
+                        readonly description: "Enter the normalized Wikipedia page title without a slash.";
+                    };
+                };
+                readonly response_media_type: "application/json";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "client_name";
+            readonly label: "Wikimedia client name";
+            readonly placeholder: "MetadataReader";
+            readonly pattern: "^[A-Za-z][A-Za-z0-9._-]{1,47}$";
+            readonly help: "Enter a name that identifies the application making requests.";
+        }, {
+            readonly id: "contact_url";
+            readonly label: "Wikimedia operator contact URL";
+            readonly placeholder: "https://example.com/contact";
+            readonly pattern: "^https://[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}(?:/[a-zA-Z0-9./_~%+-]{0,160})?$";
+            readonly help: "Give a public HTTPS page where Wikimedia can contact the client operator.";
+        }];
+        readonly credentialLabels: {};
     };
     readonly woocommerce: {
         readonly api: {

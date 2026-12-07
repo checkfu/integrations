@@ -3500,6 +3500,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "neverbounce",
+        "name": "NeverBounce",
+        "domain": "neverbounce.com",
+        "categories": [
+            "email"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": false
+            }
+        ]
+    },
+    {
         "id": "nocodb",
         "name": "NocoDB",
         "domain": "nocodb.com",
@@ -3650,6 +3665,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "oracle-fusion-cloud",
+        "name": "Oracle Fusion Cloud",
+        "domain": "oracle.com",
+        "categories": [
+            "accounting"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": false
+            }
+        ]
+    },
+    {
         "id": "outlook",
         "name": "Microsoft Outlook",
         "domain": "microsoft.com",
@@ -3725,6 +3755,21 @@ export const catalog = [
                 "kind": "trigger",
                 "surface": "webhook",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "parallel",
+        "name": "Parallel",
+        "domain": "parallel.ai",
+        "categories": [
+            "infrastructure"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
             }
         ]
     },
@@ -4911,6 +4956,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "wealthbox",
+        "name": "Wealthbox",
+        "domain": "wealthbox.com",
+        "categories": [
+            "crm"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": false
+            }
+        ]
+    },
+    {
         "id": "webex",
         "name": "Webex",
         "domain": "webex.com",
@@ -4991,6 +5051,21 @@ export const catalog = [
                 "kind": "channel",
                 "surface": "channel",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "wikipedia",
+        "name": "Wikipedia",
+        "domain": "wikipedia.org",
+        "categories": [
+            "documentation"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
             }
         ]
     },

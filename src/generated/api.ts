@@ -6173,6 +6173,13 @@ export const api = {
     ],
     "credentialLabels": {}
   },
+  "neverbounce": {
+    "api": {
+      "type": "actions",
+      "url": "https://developers.neverbounce.com/reference/account-info"
+    },
+    "credentialLabels": {}
+  },
   "nocodb": {
     "api": {
       "type": "openapi",
@@ -6503,6 +6510,13 @@ export const api = {
       "organization_key": "Onfleet organization API key"
     }
   },
+  "oracle-fusion-cloud": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.oracle.com/en/cloud/saas/applications-common/26d/farca/Access_Metadata.html"
+    },
+    "credentialLabels": {}
+  },
   "outlook": {
     "api": {
       "type": "actions",
@@ -6713,6 +6727,47 @@ export const api = {
       "api_key": "REST API key",
       "incident_read_key": "PagerDuty read-only account REST API key"
     }
+  },
+  "parallel": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.parallel.ai/account/service/v1",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "account_oauth",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /balance",
+        "expect": {
+          "will_invoice": [
+            true,
+            false
+          ]
+        },
+        "response_fields": [
+          "org_id",
+          "credit_balance_cents",
+          "pending_debit_balance_cents"
+        ],
+        "account": "{org_id}"
+      },
+      "actions": [
+        {
+          "name": "get_organization_balance",
+          "request": "GET /balance",
+          "summary": "Read the authenticated organization's ID, available and pending prepaid balances in cents, and whether it is invoiced."
+        }
+      ]
+    },
+    "credentialLabels": {}
   },
   "paypal": {
     "api": {
@@ -8941,6 +8996,13 @@ export const api = {
       "campaigns_api_key": "Vero Campaigns API key"
     }
   },
+  "wealthbox": {
+    "api": {
+      "type": "actions",
+      "url": "https://dev.wealthbox.com/"
+    },
+    "credentialLabels": {}
+  },
   "webex": {
     "api": {
       "type": "actions",
@@ -9033,6 +9095,49 @@ export const api = {
     "credentialLabels": {
       "access_token": "System user access token"
     }
+  },
+  "wikipedia": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://en.wikipedia.org/w/rest.php/v1",
+      "headers": {
+        "Accept": "application/json",
+        "User-Agent": "{client_name}/1.0 ({contact_url})"
+      },
+      "actions": [
+        {
+          "name": "read_page_metadata",
+          "request": "GET /page/{title}/bare",
+          "summary": "Read one public English Wikipedia page's title, latest revision, license, and HTML link. The response contains metadata without the article text.",
+          "input": {
+            "title": {
+              "type": "string",
+              "in": "path",
+              "required": true,
+              "description": "Enter the normalized Wikipedia page title without a slash."
+            }
+          },
+          "response_media_type": "application/json"
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "client_name",
+        "label": "Wikimedia client name",
+        "placeholder": "MetadataReader",
+        "pattern": "^[A-Za-z][A-Za-z0-9._-]{1,47}$",
+        "help": "Enter a name that identifies the application making requests."
+      },
+      {
+        "id": "contact_url",
+        "label": "Wikimedia operator contact URL",
+        "placeholder": "https://example.com/contact",
+        "pattern": "^https://[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}(?:/[a-zA-Z0-9./_~%+-]{0,160})?$",
+        "help": "Give a public HTTPS page where Wikimedia can contact the client operator."
+      }
+    ],
+    "credentialLabels": {}
   },
   "woocommerce": {
     "api": {
