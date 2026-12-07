@@ -26,6 +26,26 @@ export declare const mcp_setup: {
             readonly format: "raw";
         }];
     };
+    readonly airbyte: {
+        readonly name: "Airbyte";
+        readonly url: "https://airbyte.mcp.kapa.ai/";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Connect to Airbyte's documentation MCP";
+            readonly permissions: "The Airbyte Knowledge MCP searches public Airbyte documentation, API specifications, videos, issues, and pull requests. It uses Kapa's OAuth issuer and does not access Airbyte workspace data or connector credentials.";
+        }];
+    };
+    readonly aircall: {
+        readonly name: "Aircall";
+        readonly url: "https://mcp.aircall.io/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Aircall MCP (beta)";
+            readonly permissions: "An Aircall account enrolled in the MCP beta and a user who can create API keys are required. The OAuth grant reads calls and available conversation intelligence across the Aircall account. Aircall offers no per-user restrictions on the grant. Conversation intelligence requires the Aircall AI add-on.";
+        }];
+    };
     readonly airtable: {
         readonly name: "Airtable";
         readonly url: "https://mcp.airtable.com/mcp";
@@ -34,6 +54,44 @@ export declare const mcp_setup: {
             readonly kind: "oauth";
             readonly label: "Sign in with Airtable";
             readonly permissions: "What the signed-in person can already do in Airtable, narrowed to the scopes they approve. Owners, Creators and Editors can read and update records; Commenters and read-only users can only read. This sign-in works on the MCP server only.";
+        }];
+    };
+    readonly airwallex: {
+        readonly name: "Airwallex";
+        readonly url: "https://mcp.sandbox.airwallex.com/docs";
+        readonly settings: readonly [];
+        readonly authentication: readonly [];
+    };
+    readonly amplitude: {
+        readonly name: "Amplitude";
+        readonly url: "https://{region.mcp}/mcp";
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Amplitude data region";
+            readonly help: "Select the data residency of the organization that granted access.";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "US";
+                readonly hosts: {
+                    readonly api: "developer-api.amplitude.com";
+                    readonly mcp: "mcp.amplitude.com";
+                };
+                readonly surfaces: readonly ["api", "mcp"];
+            }, {
+                readonly value: "eu";
+                readonly label: "EU";
+                readonly hosts: {
+                    readonly api: "developer-api.eu.amplitude.com";
+                    readonly mcp: "mcp.eu.amplitude.com";
+                };
+                readonly surfaces: readonly ["api", "mcp"];
+            }];
+        }];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Amplitude MCP";
+            readonly permissions: "An active Amplitude account and permission for the selected projects are required. Discovery advertises all:read and all:write. Available tools can read behavioral analytics, and write features depend on Amplitude roles and settings.";
         }];
     };
     readonly apify: {
@@ -61,6 +119,22 @@ export declare const mcp_setup: {
             readonly label: "Sign in with your Asana MCP app";
             readonly permissions: "Everything the signed-in person can already see and do in Asana, through any tool the MCP server offers now or adds later. Asana has no narrower permissions for MCP. Actions appear in Asana as made by that person. The token works on the MCP server only, not on the API.";
             readonly clientSetup: readonly ["Open Asana's developer console at app.asana.com/0/my-apps and choose Create new app.", "Enter an app name, select \"MCP app\" as the app type, and choose Create app.", "In the sidebar, open OAuth and add this redirect URL: {redirect_url}", "In the sidebar, open Manage distribution. Choose Specific workspaces and add each workspace that will use the app, or choose Any workspace. Save changes.", "Copy the app's client ID and client secret into the boxes below.", "If your organization blocks the app in Asana's app management, Asana asks you at sign-in to send your admin a request to unblock it."];
+        }];
+    };
+    readonly assemblyai: {
+        readonly name: "AssemblyAI";
+        readonly url: "https://mcp.assemblyai.com/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to AssemblyAI MCP";
+            readonly permissions: "Sign in to an AssemblyAI account and approve the app. Calls can read transcripts, submit paid processing or delete transcripts under the account's permissions.";
+        }, {
+            readonly kind: "header";
+            readonly label: "AssemblyAI API key";
+            readonly permissions: "Use a key from the intended AssemblyAI project. Hosted MCP can read full transcripts, submit paid processing and delete transcripts. Tools should be allowed for each task.";
+            readonly header: "Authorization";
+            readonly format: "bearer";
         }];
     };
     readonly attio: {

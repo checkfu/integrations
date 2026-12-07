@@ -406,6 +406,113 @@ export const api = {
             "api_key": "AgentMail API key"
         }
     },
+    "ahrefs": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.ahrefs.com/en/api/reference/subscription-info/get-limits-and-usage",
+            "base_url": "https://api.ahrefs.com/v3",
+            "headers": {
+                "Accept": "application/json"
+            },
+            "accepts": [
+                {
+                    "credential": "workspace_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /subscription-info/limits-and-usage?output=json",
+                "response_fields": [
+                    "limits_and_usage.subscription"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_limits_and_usage",
+                    "request": "GET /subscription-info/limits-and-usage",
+                    "response_media_type": "application/json",
+                    "summary": "Read the workspace subscription tier, API unit allowances and usage, and the current key's expiration and usage limits. This endpoint consumes no API units."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "workspace_key": "Ahrefs workspace API v3 key"
+        }
+    },
+    "airbyte": {
+        "api": {
+            "type": "actions",
+            "url": "https://reference.airbyte.com/reference/getworkspace",
+            "base_url": "https://api.airbyte.com/v1",
+            "headers": {
+                "Accept": "application/json"
+            },
+            "accepts": [
+                {
+                    "credential": "cloud_application",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {access_token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /workspaces/{workspace_id}",
+                "account": "{workspaceId}",
+                "response_fields": [
+                    "workspaceId",
+                    "name",
+                    "dataResidency"
+                ]
+            }
+        },
+        "settings": [
+            {
+                "id": "workspace_id",
+                "label": "Airbyte Cloud workspace UUID",
+                "placeholder": "00000000-0000-4000-8000-000000000000",
+                "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$",
+                "help": "Use the UUID of the existing workspace you want to check."
+            }
+        ],
+        "credentialLabels": {}
+    },
+    "aircall": {
+        "api": {
+            "type": "actions",
+            "url": "https://developers.aircall.io/api-references",
+            "base_url": "https://api.aircall.io/v1",
+            "accepts": [
+                {
+                    "credential": "internal_basic",
+                    "send": {
+                        "basic": {
+                            "username": "{api_id}",
+                            "password": "{api_token}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /ping",
+                "expect": {
+                    "ping": "pong"
+                }
+            },
+            "actions": [
+                {
+                    "name": "ping",
+                    "request": "GET /ping",
+                    "response_media_type": "application/json",
+                    "summary": "Test the Aircall Public API connection. The ping receipt contains no company identifier, calls, contacts, messages, or user records."
+                }
+            ]
+        },
+        "credentialLabels": {}
+    },
     "airtable": {
         "api": {
             "type": "actions",
@@ -574,6 +681,13 @@ export const api = {
             "api_key": "Amazon Bedrock API key"
         }
     },
+    "amazon-cloudwatch": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_GetDashboard.html"
+        },
+        "credentialLabels": {}
+    },
     "amazon-dynamodb": {
         "api": {
             "type": "actions",
@@ -581,10 +695,31 @@ export const api = {
         },
         "credentialLabels": {}
     },
+    "amazon-ec2": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeInstanceTypes.html"
+        },
+        "credentialLabels": {}
+    },
+    "amazon-redshift": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.aws.amazon.com/redshift/latest/APIReference/API_DescribeLoggingStatus.html"
+        },
+        "credentialLabels": {}
+    },
     "amazon-s3": {
         "api": {
             "type": "actions",
             "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/"
+        },
+        "credentialLabels": {}
+    },
+    "amazon-selling-partner": {
+        "api": {
+            "type": "actions",
+            "url": "https://developer-docs.amazon.com/sp-api/reference/getmarketplaceparticipations"
         },
         "credentialLabels": {}
     },
@@ -615,6 +750,71 @@ export const api = {
             "url": "https://docs.aws.amazon.com/textract/latest/APIReference/welcome.html"
         },
         "credentialLabels": {}
+    },
+    "amplitude": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{region.api}",
+            "url": "https://amplitude.com/docs/apis/developer/projects/get-authenticated-context",
+            "accepts": [
+                {
+                    "credential": "developer_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer PAT={token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v1/context",
+                "account": "{data.org.id}",
+                "expect": {
+                    "data.principal.auth_type": "pat"
+                },
+                "response_fields": [
+                    "data.org.id",
+                    "data.principal.auth_type",
+                    "data.principal.scopes"
+                ]
+            }
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "Amplitude data region",
+                "help": "Select the data residency of the organization that granted access.",
+                "default": "us",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "US",
+                        "hosts": {
+                            "api": "developer-api.amplitude.com",
+                            "mcp": "mcp.amplitude.com"
+                        },
+                        "surfaces": [
+                            "api",
+                            "mcp"
+                        ]
+                    },
+                    {
+                        "value": "eu",
+                        "label": "EU",
+                        "hosts": {
+                            "api": "developer-api.eu.amplitude.com",
+                            "mcp": "mcp.eu.amplitude.com"
+                        },
+                        "surfaces": [
+                            "api",
+                            "mcp"
+                        ]
+                    }
+                ]
+            }
+        ],
+        "credentialLabels": {
+            "developer_token": "Amplitude Developer API token"
+        }
     },
     "apify": {
         "api": {

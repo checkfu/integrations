@@ -78,6 +78,51 @@ export declare const connectors: {
             }];
         }];
     };
+    readonly airbyte: {
+        readonly name: "Airbyte";
+        readonly mcp: {
+            readonly url: "https://airbyte.mcp.kapa.ai/";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "knowledge_oauth";
+            }];
+        };
+        readonly credentials: {
+            readonly knowledge_oauth: {
+                readonly type: "oauth_discovered";
+                readonly label: "Connect to Airbyte's documentation MCP";
+                readonly discover: "https://airbyte.mcp.kapa.ai/";
+                readonly registration: "dynamic";
+                readonly permissions: "The Airbyte Knowledge MCP searches public Airbyte documentation, API specifications, videos, issues, and pull requests. It uses Kapa's OAuth issuer and does not access Airbyte workspace data or connector credentials.";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "workspace_id";
+            readonly label: "Airbyte Cloud workspace UUID";
+            readonly placeholder: "00000000-0000-4000-8000-000000000000";
+            readonly pattern: "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$";
+            readonly help: "Use the UUID of the existing workspace you want to check.";
+        }];
+    };
+    readonly aircall: {
+        readonly name: "Aircall";
+        readonly mcp: {
+            readonly url: "https://mcp.aircall.io/mcp";
+            readonly registration: "client_id_document";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_beta_oauth";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_beta_oauth: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Aircall MCP (beta)";
+                readonly discover: "https://mcp.aircall.io/mcp";
+                readonly registration: "client_id_document";
+                readonly permissions: "An Aircall account enrolled in the MCP beta and a user who can create API keys are required. The OAuth grant reads calls and available conversation intelligence across the Aircall account. Aircall offers no per-user restrictions on the grant. Conversation intelligence requires the Aircall AI add-on.";
+            };
+        };
+    };
     readonly airtable: {
         readonly name: "Airtable";
         readonly mcp: {
@@ -96,6 +141,55 @@ export declare const connectors: {
                 readonly registration: "dynamic";
             };
         };
+    };
+    readonly airwallex: {
+        readonly name: "Airwallex";
+        readonly mcp: {
+            readonly url: "https://mcp.sandbox.airwallex.com/docs";
+        };
+        readonly credentials: {};
+    };
+    readonly amplitude: {
+        readonly name: "Amplitude";
+        readonly mcp: {
+            readonly url: "https://{region.mcp}/mcp";
+            readonly registration: "client_id_document";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_login";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_login: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Amplitude MCP";
+                readonly discover: "https://{region.mcp}/mcp";
+                readonly registration: "client_id_document";
+                readonly permissions: "An active Amplitude account and permission for the selected projects are required. Discovery advertises all:read and all:write. Available tools can read behavioral analytics, and write features depend on Amplitude roles and settings.";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Amplitude data region";
+            readonly help: "Select the data residency of the organization that granted access.";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "US";
+                readonly hosts: {
+                    readonly api: "developer-api.amplitude.com";
+                    readonly mcp: "mcp.amplitude.com";
+                };
+                readonly surfaces: readonly ["api", "mcp"];
+            }, {
+                readonly value: "eu";
+                readonly label: "EU";
+                readonly hosts: {
+                    readonly api: "developer-api.eu.amplitude.com";
+                    readonly mcp: "mcp.eu.amplitude.com";
+                };
+                readonly surfaces: readonly ["api", "mcp"];
+            }];
+        }];
     };
     readonly apify: {
         readonly name: "Apify";
@@ -151,6 +245,42 @@ export declare const connectors: {
                 readonly client: {
                     readonly setup: readonly ["Open Asana's developer console at app.asana.com/0/my-apps and choose Create new app.", "Enter an app name, select \"MCP app\" as the app type, and choose Create app.", "In the sidebar, open OAuth and add this redirect URL: {redirect_url}", "In the sidebar, open Manage distribution. Choose Specific workspaces and add each workspace that will use the app, or choose Any workspace. Save changes.", "Copy the app's client ID and client secret into the boxes below.", "If your organization blocks the app in Asana's app management, Asana asks you at sign-in to send your admin a request to unblock it."];
                 };
+            };
+        };
+    };
+    readonly assemblyai: {
+        readonly name: "AssemblyAI";
+        readonly mcp: {
+            readonly url: "https://mcp.assemblyai.com/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_login";
+            }, {
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_login: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to AssemblyAI MCP";
+                readonly discover: "https://mcp.assemblyai.com/mcp";
+                readonly registration: "dynamic";
+                readonly permissions: "Sign in to an AssemblyAI account and approve the app. Calls can read transcripts, submit paid processing or delete transcripts under the account's permissions.";
+            };
+            readonly api_key: {
+                readonly type: "secret";
+                readonly label: "AssemblyAI API key";
+                readonly permissions: "Use a key from the intended AssemblyAI project. Hosted MCP can read full transcripts, submit paid processing and delete transcripts. Tools should be allowed for each task.";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "API key";
+                    readonly secret: true;
+                    readonly help: "Copy a key for the intended project from the AssemblyAI dashboard.";
+                }];
             };
         };
     };
