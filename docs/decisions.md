@@ -107,3 +107,11 @@ Use the same verifier for receipt and diagnostics so the reported failure
 matches delivery behavior. Describe the configured schemes, proof header
 presence and byte length. Raw body prefixes can contain credentials or
 customer data, so diagnostics leave them out.
+
+## Eighth catalog batch and scoped requests
+
+The published Mailjet and APITemplate.io files parse as OpenAPI YAML.
+Checkfu currently decodes JSON for import. Keep those files as source
+references and expose the explicit API requests. The Elasticsearch action
+uses a checked concrete-index setting, and APITemplate.io's operation
+refusal covers equivalent safe encodings of its documented route.

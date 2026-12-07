@@ -52,6 +52,7 @@ import connector_klaviyo from "./connectors/klaviyo.js";
 import connector_launchdarkly from "./connectors/launchdarkly.js";
 import connector_lemlist from "./connectors/lemlist.js";
 import connector_linear from "./connectors/linear.js";
+import connector_mailjet from "./connectors/mailjet.js";
 import connector_mattermost from "./connectors/mattermost.js";
 import connector_miro from "./connectors/miro.js";
 import connector_mixpanel from "./connectors/mixpanel.js";
@@ -141,6 +142,7 @@ export const connectors = {
     "launchdarkly": connector_launchdarkly,
     "lemlist": connector_lemlist,
     "linear": connector_linear,
+    "mailjet": connector_mailjet,
     "mattermost": connector_mattermost,
     "miro": connector_miro,
     "mixpanel": connector_mixpanel,

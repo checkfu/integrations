@@ -368,6 +368,11 @@ export declare const mcp_setup: {
         readonly url: "https://mcp.linear.app/mcp";
         readonly settings: readonly [];
     };
+    readonly mailjet: {
+        readonly name: "Mailjet";
+        readonly url: "https://dev.mailjet.com/mcp";
+        readonly settings: readonly [];
+    };
     readonly mattermost: {
         readonly name: "Mattermost";
         readonly url: "https://{host}/plugins/mattermost-ai/mcp-server/mcp";

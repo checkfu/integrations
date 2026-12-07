@@ -83,6 +83,13 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly "amazon-sns": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.aws.amazon.com/sns/latest/api/";
+        };
+        readonly credentialLabels: {};
+    };
     readonly "amazon-sqs": {
         readonly api: {
             readonly type: "actions";
@@ -96,6 +103,71 @@ export declare const api: {
             readonly url: "https://docs.aws.amazon.com/textract/latest/APIReference/welcome.html";
         };
         readonly credentialLabels: {};
+    };
+    readonly "apitemplate-io": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://apitemplate.io/docs/integrations/rest-api/";
+            readonly base_url: "https://{region.api}";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-API-KEY";
+                    readonly value: "{key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v2/account-information";
+                readonly expect: {
+                    readonly status: "success";
+                };
+                readonly response_fields: readonly ["api_quota"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_templates";
+                readonly request: "GET /v2/list-templates?limit=5";
+                readonly summary: "List up to five templates in the connected workspace.";
+            }];
+            readonly writes: readonly ["delete-object"];
+            readonly refused: readonly [{
+                readonly method: "GET";
+                readonly path: "/v2/delete-object";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "APITemplate.io API region";
+            readonly default: "sg";
+            readonly help: "Choose the API region where your requests and generated files should be processed and stored.";
+            readonly choices: readonly [{
+                readonly value: "sg";
+                readonly label: "Singapore";
+                readonly hosts: {
+                    readonly api: "rest.apitemplate.io";
+                };
+            }, {
+                readonly value: "eu";
+                readonly label: "Europe (Frankfurt)";
+                readonly hosts: {
+                    readonly api: "rest-de.apitemplate.io";
+                };
+            }, {
+                readonly value: "us";
+                readonly label: "US East (N. Virginia)";
+                readonly hosts: {
+                    readonly api: "rest-us.apitemplate.io";
+                };
+            }, {
+                readonly value: "au";
+                readonly label: "Australia (Sydney)";
+                readonly hosts: {
+                    readonly api: "rest-au.apitemplate.io";
+                };
+            }];
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "APITemplate.io API key";
+        };
     };
     readonly asana: {
         readonly api: {
@@ -797,6 +869,46 @@ export declare const api: {
             readonly access_token: "Dropbox access token";
         };
     };
+    readonly elasticsearch: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{deployment_host}";
+            readonly accepts: readonly [{
+                readonly credential: "elasticsearch_api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "ApiKey {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /_security/_authenticate?filter_path=api_key.id";
+                readonly account: "{api_key.id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "read_index_field_limit";
+                readonly request: "GET /{index_name}/_settings/index.mapping.total_fields.limit?allow_no_indices=false&expand_wildcards=none&include_defaults=true&filter_path=*.settings.index.mapping.total_fields.limit,*.defaults.index.mapping.total_fields.limit";
+                readonly summary: "Read the configured or default total-field limit for the selected index.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "deployment_host";
+            readonly label: "Elasticsearch endpoint hostname";
+            readonly placeholder: "search.example.com";
+            readonly help: "Use the hostname of your Elasticsearch HTTPS endpoint on port 443. In Elastic Cloud, copy the Elasticsearch endpoint from Connection details.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }, {
+            readonly id: "index_name";
+            readonly label: "Elasticsearch index name";
+            readonly placeholder: "sample-index";
+            readonly pattern: "^[a-z0-9][a-z0-9._-]{0,254}$";
+            readonly help: "Enter one concrete index name starting with a lowercase ASCII letter or digit for the metadata read. A name that resolves to an alias or data stream can match several indices.";
+        }];
+        readonly credentialLabels: {
+            readonly elasticsearch_api_key: "Elasticsearch API key";
+        };
+    };
     readonly eventbrite: {
         readonly api: {
             readonly type: "actions";
@@ -1370,6 +1482,40 @@ export declare const api: {
             readonly label: "Google Cloud project ID";
         }];
         readonly credentialLabels: {};
+    };
+    readonly gotify: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://gotify.net/api-docs";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "client";
+                readonly send: {
+                    readonly header: "X-Gotify-Key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /message?limit=1";
+                readonly response_fields: readonly ["messages", "paging"];
+            };
+            readonly actions: readonly [{
+                readonly name: "read_latest_message";
+                readonly request: "GET /message?limit=1";
+                readonly summary: "Read at most one recent message visible to the authenticated Gotify client.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Gotify hostname";
+            readonly help: "Use the public HTTPS hostname of your Gotify instance on port 443.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
+        readonly credentialLabels: {
+            readonly client: "Gotify client token";
+        };
     };
     readonly "gravity-forms": {
         readonly api: {
@@ -2150,6 +2296,64 @@ export declare const api: {
         readonly credentialLabels: {
             readonly api_key: "Mailgun API key";
         };
+    };
+    readonly mailjet: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://dev.mailjet.com/docs/api-reference";
+            readonly base_url: "https://{region.api}";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{public_key}";
+                        readonly password: "{private_key}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v3/REST/contactslist?Limit=1";
+                readonly expect: {
+                    readonly Count: readonly [0, 1];
+                };
+            };
+            readonly actions: readonly [{
+                readonly name: "get_contact_list";
+                readonly request: "GET /v3/REST/contactslist/{list_id}";
+                readonly summary: "Read metadata for a single Mailjet contact list.";
+                readonly input: {
+                    readonly list_id: {
+                        readonly type: "integer";
+                        readonly description: "The numeric contact list ID.";
+                        readonly required: true;
+                        readonly in: "path";
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Mailjet API environment";
+            readonly help: "Choose US architecture if Mailjet provisioned your account there.";
+            readonly default: "standard";
+            readonly choices: readonly [{
+                readonly value: "standard";
+                readonly label: "Standard";
+                readonly hosts: {
+                    readonly api: "api.mailjet.com";
+                };
+            }, {
+                readonly value: "us";
+                readonly label: "US architecture";
+                readonly hosts: {
+                    readonly api: "api.us.mailjet.com";
+                };
+            }];
+        }];
+        readonly credentialLabels: {};
     };
     readonly matrix: {
         readonly api: {

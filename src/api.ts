@@ -2,7 +2,7 @@ import { actionInputs, apiActionDocument, fields, safePath } from "./api-documen
 import { readJson } from "./json-response.js"
 import { api as apiCatalog } from "./generated/api.js"
 import type { ApiSurface, CredentialSend, JsonObject, JsonValue, ServiceDefinition, SettingField } from "./definition.js"
-import { fillCredential, headersForCredential, integrationUrl } from "./templates.js"
+import { checkedSetting, fillCredential, headersForCredential, integrationUrl } from "./templates.js"
 import type { Values } from "./templates.js"
 
 export interface ApiDefinition {
@@ -45,9 +45,9 @@ function templateValue(values: Values, name: string): string {
   return value
 }
 
-function pathWith(path: string, values: Values): string {
+function pathWith(path: string, read: (name: string) => string): string {
   return path.replace(fields, (matched, name: string, offset: number) => {
-    const raw = templateValue(values, name)
+    const raw = read(name)
     const quoted = path[offset - 1] === "'" && path[offset + matched.length] === "'"
     const value = quoted ? raw.replaceAll("'", "''") : raw
     return encodeURIComponent(value).replace(/[!'()*]/gu, character =>
@@ -78,6 +78,8 @@ function requestBody(value: JsonValue, form: boolean, headers: Headers): string 
   return encoded
 }
 
+const comparableRoute = (path: string): string => decodeURIComponent(path).replace(/\/$/u, "") || "/"
+
 export function apiRequest(source: ApiInput, options: ApiRequestOptions, settings: Values = {}): Request {
   const definition = apiOf(source)
   const { api } = definition
@@ -85,7 +87,8 @@ export function apiRequest(source: ApiInput, options: ApiRequestOptions, setting
   if (api.base_url === undefined) throw new Error("This API does not describe a base address.")
   if (!safeMethods.has(method)) throw new Error("Unsupported API method.")
   if (!safePath(options.path)) throw new Error("Expected a relative API path with safe segments.")
-  if (api.refused?.some(rule => rule.method === method && rule.path === options.path)) {
+  if (api.refused?.some(rule => rule.method === method && typeof rule.path === "string" &&
+      safePath(rule.path) && comparableRoute(rule.path) === comparableRoute(options.path))) {
     throw new Error("The API definition refuses this operation.")
   }
   const base = integrationUrl(api.base_url, definition.settings, settings)
@@ -135,22 +138,28 @@ export function apiSetup(source: ApiInput) {
   }
 }
 
-function checkParts(template: string, values: Values): ApiRequestOptions {
+function checkParts(template: string, values: Values, settings: readonly SettingField[] = []): ApiRequestOptions {
+  const read = (name: string) => {
+    const setting = settings.find(field => field.id === name)
+    if (setting === undefined) return templateValue(values, name)
+    return checkedSetting(setting, Object.hasOwn(values, name) ? values[name] : setting.default)
+  }
   const [method, relative] = template.split(" ")
   if (method === undefined || relative === undefined) throw new Error("Invalid API check definition.")
   const [path = "", query] = relative.split("?", 2)
   const params = new URLSearchParams(query)
   const parsed = Object.fromEntries([...new Set(params.keys())].map(name => [
-    name, params.getAll(name).map(value => value.replace(fields, (_, field: string) => templateValue(values, field))),
+    name, params.getAll(name).map(value => value.replace(fields, (_, field: string) => read(field))),
   ]))
-  return { method, path: pathWith(path, values), query: parsed }
+  return { method, path: pathWith(path, read), query: parsed }
 }
 
 export function checkRequest(source: ApiInput, credential: string, settings: Values = {}): Request {
   credentialSend(source, credential)
-  const check = apiOf(source).api.check
+  const definition = apiOf(source)
+  const check = definition.api.check
   if (check === undefined) throw new Error("This API does not describe a credential check.")
-  return apiRequest(source, checkParts(check.request, settings), settings)
+  return apiRequest(source, checkParts(check.request, settings, definition.settings), settings)
 }
 
 function at(value: unknown, path: string): unknown {
@@ -272,7 +281,7 @@ export function actionRequest(source: ApiInput, name: string, input: Readonly<Re
       body[key] = value
     }
   }
-  const prepared = checkParts(action.request, pathArgs)
+  const prepared = checkParts(action.request, pathArgs, definition.settings)
   const combined = { ...prepared.query }
   for (const key of new Set(query.keys())) combined[key] = query.getAll(key)
   return apiRequest(source, {
