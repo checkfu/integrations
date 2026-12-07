@@ -228,6 +228,7 @@ if (stale) {
   reportStaleSources([["providers", providers], ["services", services]], Number(days))
 } else {
   const { apiActionDocument } = await import("../src/api-document.ts")
+  const { configuredMcpSetup } = await import("../src/mcp-setup-plan.ts")
   const { settingNames } = await import("../src/templates.ts")
   if (!check) await mkdir(output, { recursive: true })
   await Promise.all([
@@ -240,12 +241,7 @@ if (stale) {
       "",
     ].join("\n")),
     renderConnectors(services),
-    render(services, "services", "mcp-setup", "McpSetup", ({ name, reference }) => {
-      const url = reference.surfaces.mcp?.url
-      if (url === undefined) return null
-      const names = settingNames(url)
-      return { name, url, settings: (reference.settings ?? []).filter(({ id }) => names.has(id)) }
-    }),
+    render(services, "services", "mcp-setup", "McpSetup", definition => configuredMcpSetup(definition) ?? null),
     render(services, "services", "polling", "PollService", ({ reference }) => {
       const { api, poll: polls } = reference.surfaces
       if (polls === undefined) return null

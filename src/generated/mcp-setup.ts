@@ -5,17 +5,35 @@ export const mcp_setup = {
   "airtable": {
     "name": "Airtable",
     "url": "https://mcp.airtable.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Airtable"
+      }
+    ]
   },
   "asana": {
     "name": "Asana",
     "url": "https://mcp.asana.com/v2/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with your Asana MCP app"
+      }
+    ]
   },
   "attio": {
     "name": "Attio",
     "url": "https://mcp.attio.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Attio"
+      }
+    ]
   },
   "bamboohr": {
     "name": "BambooHR",
@@ -28,87 +46,211 @@ export const mcp_setup = {
         "help": "The text before .bamboohr.com in your company's BambooHR address. If the address is https://mycompany.bamboohr.com, enter mycompany.",
         "pattern": "^[A-Za-z0-9-]+$"
       }
+    ],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "BambooHR access token for the MCP server",
+        "header": "Authorization",
+        "format": "bearer"
+      }
     ]
   },
   "baserow": {
     "name": "Baserow",
     "url": "https://api.baserow.io/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Baserow MCP"
+      }
+    ]
   },
   "bitbucket": {
     "name": "Bitbucket Cloud",
     "url": "https://mcp.atlassian.com/v2/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "basic",
+        "label": "Atlassian API token"
+      }
+    ]
   },
   "bitly": {
     "name": "Bitly",
     "url": "https://api-ssl.bitly.com/v4/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Bitly access token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "box": {
     "name": "Box",
     "url": "https://mcp.box.com",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with your own Box MCP integration"
+      }
+    ]
   },
   "brevo": {
     "name": "Brevo",
     "url": "https://mcp.brevo.com/v1/brevo/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Brevo MCP key",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "calcom": {
     "name": "Cal.com",
     "url": "https://mcp.cal.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Cal.com"
+      }
+    ]
   },
   "calendly": {
     "name": "Calendly",
     "url": "https://mcp.calendly.com",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Calendly"
+      }
+    ]
   },
   "checkr": {
     "name": "Checkr",
     "url": "https://mcp.checkr.com/customer/",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Checkr"
+      }
+    ]
   },
   "circleci": {
     "name": "CircleCI",
     "url": "https://mcp.circleci.com/v1/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Personal API token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "clerk": {
     "name": "Clerk",
     "url": "https://mcp.clerk.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Clerk"
+      }
+    ]
   },
   "clickup": {
     "name": "ClickUp",
     "url": "https://mcp.clickup.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with ClickUp"
+      }
+    ]
   },
   "clockify": {
     "name": "Clockify",
     "url": "https://api.clockify.me/mcp-server/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Clockify API key",
+        "header": "X-Api-Key",
+        "format": "raw"
+      }
+    ]
   },
   "cloudflare": {
     "name": "Cloudflare",
     "url": "https://mcp.cloudflare.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Cloudflare"
+      },
+      {
+        "kind": "header",
+        "label": "API token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "coda": {
     "name": "Coda",
     "url": "https://docs.superhuman.com/apis/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Personal access token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "confluence": {
     "name": "Confluence",
     "url": "https://mcp.atlassian.com/v2/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Atlassian"
+      },
+      {
+        "kind": "basic",
+        "label": "Personal API token (MCP server)"
+      }
+    ]
   },
   "contentful": {
     "name": "Contentful",
     "url": "https://mcp.contentful.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Contentful"
+      }
+    ]
   },
   "customer-io": {
     "name": "Customer.io",
@@ -137,6 +279,12 @@ export const mcp_setup = {
           }
         ]
       }
+    ],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Customer.io MCP sign-in"
+      }
     ]
   },
   "datadog": {
@@ -155,17 +303,43 @@ export const mcp_setup = {
           ]
         }
       }
+    ],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Datadog"
+      },
+      {
+        "kind": "header",
+        "label": "Personal or Service Access Token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
     ]
   },
   "deepl": {
     "name": "DeepL",
     "url": "https://mcp.deepl.com/v1/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "DeepL account OAuth"
+      }
+    ]
   },
   "digitalocean": {
     "name": "DigitalOcean",
     "url": "https://mcp.digitalocean.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Personal access token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "docusign": {
     "name": "Docusign eSignature",
@@ -195,17 +369,41 @@ export const mcp_setup = {
           }
         ]
       }
+    ],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with your own Docusign integration key"
+      }
     ]
   },
   "dropbox": {
     "name": "Dropbox",
     "url": "https://mcp.dropbox.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Dropbox"
+      }
+    ]
   },
   "dropcontact": {
     "name": "Dropcontact",
     "url": "https://mcp.dropcontact.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Dropcontact MCP OAuth"
+      },
+      {
+        "kind": "header",
+        "label": "Dropcontact API key",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "figma": {
     "name": "Figma",
@@ -233,6 +431,12 @@ export const mcp_setup = {
           }
         ]
       }
+    ],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Figma"
+      }
     ]
   },
   "freshdesk": {
@@ -246,17 +450,43 @@ export const mcp_setup = {
         "help": "The first part of your Freshdesk address. If the address is https://acme.freshdesk.com, enter acme. Freshdesk says custom domains are not supported for the MCP endpoint, so use the freshdesk.com address.",
         "pattern": "^[A-Za-z0-9-]+$"
       }
+    ],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Freshdesk API key",
+        "header": "Authorization",
+        "format": "raw"
+      }
     ]
   },
   "front": {
     "name": "Front",
     "url": "https://mcp.frontapp.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Front, using your own Front app (MCP server)"
+      }
+    ]
   },
   "github": {
     "name": "GitHub",
     "url": "https://api.githubcopilot.com/mcp/",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Personal access token",
+        "header": "Authorization",
+        "format": "bearer"
+      },
+      {
+        "kind": "oauth",
+        "label": "Sign in with your GitHub App"
+      }
+    ]
   },
   "gitlab": {
     "name": "GitLab",
@@ -275,57 +505,129 @@ export const mcp_setup = {
         },
         "default": "gitlab.com"
       }
+    ],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with GitLab"
+      },
+      {
+        "kind": "header",
+        "label": "Fine-grained personal access token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
     ]
   },
   "gmail": {
     "name": "Gmail",
     "url": "https://gmailmcp.googleapis.com/mcp/v1",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with your Google Cloud OAuth client"
+      }
+    ]
   },
   "gong": {
     "name": "Gong",
     "url": "https://mcp.gong.io/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Gong"
+      }
+    ]
   },
   "google-calendar": {
     "name": "Google Calendar",
     "url": "https://calendarmcp.googleapis.com/mcp/v1",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Google, using your own OAuth client"
+      }
+    ]
   },
   "google-chat": {
     "name": "Google Chat",
     "url": "https://chatmcp.googleapis.com/mcp/v1",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with your Google Cloud OAuth client"
+      }
+    ]
   },
   "google-contacts": {
     "name": "Google Contacts",
     "url": "https://people.googleapis.com/mcp/v1",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with your Google Cloud OAuth client"
+      }
+    ]
   },
   "google-docs": {
     "name": "Google Docs",
     "url": "https://docsmcp.googleapis.com/mcp/v1",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Google, using your own OAuth client"
+      }
+    ]
   },
   "google-drive": {
     "name": "Google Drive",
     "url": "https://drivemcp.googleapis.com/mcp/v1",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Google, using your own OAuth client"
+      }
+    ]
   },
   "google-sheets": {
     "name": "Google Sheets",
     "url": "https://sheetsmcp.googleapis.com/mcp/v1",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Google, using your own OAuth client"
+      }
+    ]
   },
   "google-slides": {
     "name": "Google Slides",
     "url": "https://slidesmcp.googleapis.com/mcp/v1self",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Slides MCP with your own OAuth client"
+      }
+    ]
   },
   "google-tasks": {
     "name": "Google Tasks",
     "url": "https://tasksmcp.googleapis.com/mcp/v1",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with your Google Cloud OAuth client"
+      }
+    ]
   },
   "gravity-forms": {
     "name": "Gravity Forms",
@@ -339,42 +641,104 @@ export const mcp_setup = {
           "owner_named": true
         }
       }
+    ],
+    "authentication": [
+      {
+        "kind": "basic",
+        "label": "WordPress Application Password"
+      }
     ]
   },
   "helpscout": {
     "name": "Help Scout",
     "url": "https://mcp.helpscout.net/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Help Scout (MCP server)"
+      }
+    ]
   },
   "highlevel": {
     "name": "HighLevel",
     "url": "https://services.leadconnectorhq.com/mcp/openai/v2",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to HighLevel MCP"
+      }
+    ]
   },
   "hubspot": {
     "name": "HubSpot",
     "url": "https://mcp.hubspot.com",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with your HubSpot MCP connector"
+      }
+    ]
   },
   "hugging-face": {
     "name": "Hugging Face",
     "url": "https://huggingface.co/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Hugging Face Hub read token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "hunter": {
     "name": "Hunter",
     "url": "https://mcp.hunter.io/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Hunter MCP"
+      },
+      {
+        "kind": "header",
+        "label": "Hunter personal API key",
+        "header": "X-API-Key",
+        "format": "raw"
+      }
+    ]
   },
   "incidentio": {
     "name": "incident.io",
     "url": "https://mcp.incident.io/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with incident.io"
+      },
+      {
+        "kind": "header",
+        "label": "API key",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "insightly": {
     "name": "Insightly CRM",
     "url": "https://mcp.insightly.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Insightly CRM MCP"
+      }
+    ]
   },
   "intercom": {
     "name": "Intercom",
@@ -417,47 +781,126 @@ export const mcp_setup = {
         ],
         "default": "us"
       }
+    ],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Intercom"
+      },
+      {
+        "kind": "header",
+        "label": "Access token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
     ]
   },
   "jina-ai": {
     "name": "Jina AI",
     "url": "https://mcp.jina.ai/v1",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Jina AI API key",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "jira": {
     "name": "Jira",
     "url": "https://mcp.atlassian.com/v2/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Atlassian"
+      },
+      {
+        "kind": "basic",
+        "label": "Personal API token (MCP server)"
+      },
+      {
+        "kind": "header",
+        "label": "Service account API key (MCP server)",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "jotform": {
     "name": "Jotform",
     "url": "https://mcp.jotform.com",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Jotform"
+      }
+    ]
   },
   "klaviyo": {
     "name": "Klaviyo",
     "url": "https://mcp.klaviyo.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Klaviyo"
+      }
+    ]
   },
   "launchdarkly": {
     "name": "LaunchDarkly",
     "url": "https://mcp.launchdarkly.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with LaunchDarkly"
+      }
+    ]
   },
   "lemlist": {
     "name": "Lemlist",
     "url": "https://app.lemlist.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Lemlist MCP"
+      },
+      {
+        "kind": "header",
+        "label": "Lemlist API key",
+        "header": "X-API-Key",
+        "format": "raw"
+      }
+    ]
   },
   "linear": {
     "name": "Linear",
     "url": "https://mcp.linear.app/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Linear"
+      },
+      {
+        "kind": "header",
+        "label": "Personal API key",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "mailjet": {
     "name": "Mailjet",
     "url": "https://dev.mailjet.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": []
   },
   "mattermost": {
     "name": "Mattermost",
@@ -472,12 +915,30 @@ export const mcp_setup = {
           "owner_named": true
         }
       }
+    ],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Mattermost"
+      },
+      {
+        "kind": "header",
+        "label": "Personal access token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
     ]
   },
   "miro": {
     "name": "Miro",
     "url": "https://mcp.miro.com/",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Miro"
+      }
+    ]
   },
   "mixpanel": {
     "name": "Mixpanel",
@@ -510,32 +971,76 @@ export const mcp_setup = {
           }
         ]
       }
+    ],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Mixpanel"
+      }
     ]
   },
   "monday": {
     "name": "monday.com",
     "url": "https://mcp.monday.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with monday.com"
+      },
+      {
+        "kind": "header",
+        "label": "Personal API token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "netlify": {
     "name": "Netlify",
     "url": "https://mcp.netlify.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Netlify"
+      }
+    ]
   },
   "nocodb": {
     "name": "NocoDB",
     "url": "https://app.nocodb.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to NocoDB MCP"
+      }
+    ]
   },
   "notion": {
     "name": "Notion",
     "url": "https://mcp.notion.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Notion"
+      }
+    ]
   },
   "paddle": {
     "name": "Paddle",
     "url": "https://mcp.paddle.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Paddle API key",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "pagerduty": {
     "name": "PagerDuty",
@@ -553,47 +1058,112 @@ export const mcp_setup = {
           ]
         }
       }
+    ],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with PagerDuty"
+      }
     ]
   },
   "persona": {
     "name": "Persona",
     "url": "https://docs.withpersona.com/_mcp/server",
-    "settings": []
+    "settings": [],
+    "authentication": []
   },
   "phantombuster": {
     "name": "PhantomBuster",
     "url": "https://mcp.phantombuster.com",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "PhantomBuster MCP OAuth"
+      }
+    ]
   },
   "pipedrive": {
     "name": "Pipedrive",
     "url": "https://mcp.pipedrive.ai/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Pipedrive"
+      }
+    ]
   },
   "polar": {
     "name": "Polar",
     "url": "https://mcp.polar.sh/mcp/polar-mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Polar"
+      },
+      {
+        "kind": "header",
+        "label": "Organization access token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "posthog": {
     "name": "PostHog",
     "url": "https://mcp.posthog.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Personal API key",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "render": {
     "name": "Render",
     "url": "https://mcp.render.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Render API key",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "resend": {
     "name": "Resend",
     "url": "https://mcp.resend.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Resend"
+      },
+      {
+        "kind": "header",
+        "label": "Resend API key",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "ringcentral": {
     "name": "RingCentral RingEX",
     "url": "https://mcp.labs.ringcentral.com/ringex/phone",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to RingEX Phone MCP"
+      }
+    ]
   },
   "salesforce": {
     "name": "Salesforce",
@@ -606,87 +1176,229 @@ export const mcp_setup = {
         "help": "The first part of your org's My Domain address. If your org is at mycompany.my.salesforce.com, enter mycompany. In Setup, search for My Domain to see it.",
         "pattern": "^[a-zA-Z0-9][a-zA-Z0-9-]*$"
       }
+    ],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with your external client app"
+      }
     ]
   },
   "sanity": {
     "name": "Sanity",
     "url": "https://mcp.sanity.io",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Sanity"
+      },
+      {
+        "kind": "header",
+        "label": "Sanity API token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "sentry": {
     "name": "Sentry",
     "url": "https://mcp.sentry.dev/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Sentry"
+      }
+    ]
   },
   "slack": {
     "name": "Slack",
     "url": "https://mcp.slack.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with your Slack app"
+      }
+    ]
   },
   "smartsheet": {
     "name": "Smartsheet",
     "url": "https://mcp.smartsheet.com",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Smartsheet API access token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "square": {
     "name": "Square",
     "url": "https://mcp.squareup.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Square"
+      }
+    ]
   },
   "stripe": {
     "name": "Stripe",
     "url": "https://mcp.stripe.com",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Stripe"
+      },
+      {
+        "kind": "header",
+        "label": "Agent API key",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "supabase": {
     "name": "Supabase",
     "url": "https://mcp.supabase.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Supabase"
+      },
+      {
+        "kind": "header",
+        "label": "Personal access token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "tally": {
     "name": "Tally",
     "url": "https://api.tally.so/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Tally"
+      },
+      {
+        "kind": "header",
+        "label": "API key",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "todoist": {
     "name": "Todoist",
     "url": "https://ai.todoist.net/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Todoist"
+      }
+    ]
   },
   "typeform": {
     "name": "Typeform",
     "url": "https://api.typeform.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Typeform"
+      }
+    ]
   },
   "uptimerobot": {
     "name": "UptimeRobot",
     "url": "https://mcp.uptimerobot.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to UptimeRobot MCP"
+      },
+      {
+        "kind": "header",
+        "label": "UptimeRobot read-only API key",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "vercel": {
     "name": "Vercel",
     "url": "https://mcp.vercel.com",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with Vercel"
+      }
+    ]
   },
   "webflow": {
     "name": "Webflow",
     "url": "https://mcp.webflow.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with your Webflow app"
+      }
+    ]
   },
   "wordpress": {
     "name": "WordPress.com",
     "url": "https://public-api.wordpress.com/wpcom/v2/mcp/v1",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with WordPress.com"
+      }
+    ]
   },
   "wrike": {
     "name": "Wrike",
     "url": "https://mcp.wrike.com/v2",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Wrike Permanent Access Token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "x": {
     "name": "X",
     "url": "https://api.x.com/mcp",
-    "settings": []
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with your X app (MCP server)"
+      },
+      {
+        "kind": "header",
+        "label": "App-only Bearer token",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
   },
   "zendesk": {
     "name": "Zendesk",
@@ -698,6 +1410,12 @@ export const mcp_setup = {
         "placeholder": "mondocam",
         "help": "The first part of your Zendesk address. If the address is https://mondocam.zendesk.com, enter mondocam. Use your Zendesk core subdomain, not a host-mapped one.",
         "pattern": "^[A-Za-z0-9-]+$"
+      }
+    ],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to the Zendesk MCP server (early access)"
       }
     ]
   },
@@ -785,6 +1503,12 @@ export const mcp_setup = {
             ]
           }
         ]
+      }
+    ],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with your own Zoom app"
       }
     ]
   }
