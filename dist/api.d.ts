@@ -1,8 +1,9 @@
-import type { ApiSurface, CredentialSend, JsonValue, ServiceDefinition, SettingField } from "./definition.js";
+import type { ApiSurface, CredentialSend, JsonObject, JsonValue, ServiceDefinition, SettingField } from "./definition.js";
 import type { Values } from "./templates.js";
 export interface ApiDefinition {
     readonly api: ApiSurface;
     readonly settings?: readonly SettingField[];
+    readonly credentialLabels?: Readonly<Record<string, string>>;
 }
 export type ApiInput = string | ServiceDefinition;
 type QueryScalar = string | number | boolean;
@@ -15,6 +16,14 @@ export interface ApiRequestOptions {
 export declare function apiRequest(source: ApiInput, options: ApiRequestOptions, settings?: Values): Request;
 export declare function credentialSend(source: ApiInput, credential: string): CredentialSend | undefined;
 export declare function credentialHeaders(source: ApiInput, credential: string, values: Values): Headers;
+export declare function apiSetup(source: ApiInput): {
+    settings: readonly SettingField[];
+    documentUrl: string | null;
+    credentials: {
+        id: string;
+        label: string;
+    }[];
+} | null;
 export declare function checkRequest(source: ApiInput, credential: string, settings?: Values): Request;
 export declare function readCheck(source: ApiInput, response: Response): Promise<{
     readonly ok: boolean;
@@ -27,12 +36,14 @@ export interface ApiActionTool {
 }
 export declare function actions(source: ApiInput): readonly ApiActionTool[];
 export declare function actionRequest(source: ApiInput, name: string, input: Readonly<Record<string, JsonValue>>, settings?: Values): Request;
+/** Represent the read actions that preserve their request semantics in OpenAPI. */
+export declare function actionDocument(source: ApiInput, settings?: Values): JsonObject | null;
 export declare function openApi(source: ApiInput, settings?: Values): {
     documentUrl: string;
     moreDocuments: string[];
     baseUrl: string | null;
     encoding: "form" | "json";
     reads: readonly string[];
-    refused: readonly import("./definition.js").JsonObject[];
+    refused: readonly JsonObject[];
 } | null;
 export {};

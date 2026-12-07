@@ -30,12 +30,16 @@ export declare const api: {
                 readonly summary: "List the changes recorded by a webhook, from a cursor. Also extends the webhook by 7 days.";
             }];
         };
+        readonly credentialLabels: {
+            readonly token: "Personal access token";
+        };
     };
     readonly "amazon-s3": {
         readonly api: {
             readonly type: "actions";
             readonly url: "https://docs.aws.amazon.com/AmazonS3/latest/API/";
         };
+        readonly credentialLabels: {};
     };
     readonly asana: {
         readonly api: {
@@ -55,6 +59,9 @@ export declare const api: {
                 readonly request: "GET /api/1.0/users/me";
                 readonly account: "{data.name}";
             };
+        };
+        readonly credentialLabels: {
+            readonly token: "Personal access token";
         };
     };
     readonly ashby: {
@@ -114,6 +121,9 @@ export declare const api: {
                 };
             }];
         };
+        readonly credentialLabels: {
+            readonly api_key: "Ashby API key";
+        };
     };
     readonly attio: {
         readonly api: {
@@ -147,6 +157,9 @@ export declare const api: {
                 readonly account: "{workspace_name}";
             };
         };
+        readonly credentialLabels: {
+            readonly api_key: "Attio API key";
+        };
     };
     readonly auth0: {
         readonly api: {
@@ -175,12 +188,16 @@ export declare const api: {
                 readonly owner_named: true;
             };
         }];
+        readonly credentialLabels: {
+            readonly management_token: "Management API access token";
+        };
     };
     readonly "aws-lambda": {
         readonly api: {
             readonly type: "actions";
             readonly url: "https://docs.aws.amazon.com/lambda/latest/api/Welcome.html";
         };
+        readonly credentialLabels: {};
     };
     readonly bamboohr: {
         readonly api: {
@@ -249,6 +266,9 @@ export declare const api: {
             readonly help: "The text before .bamboohr.com in your company's BambooHR address. If the address is https://mycompany.bamboohr.com, enter mycompany.";
             readonly pattern: "^[A-Za-z0-9-]+$";
         }];
+        readonly credentialLabels: {
+            readonly api_key: "BambooHR API key";
+        };
     };
     readonly basecamp: {
         readonly api: {
@@ -263,6 +283,7 @@ export declare const api: {
                 readonly account: "{accounts.0.name}";
             };
         };
+        readonly credentialLabels: {};
     };
     readonly bitbucket: {
         readonly api: {
@@ -283,6 +304,7 @@ export declare const api: {
                 readonly account: "{display_name}";
             };
         };
+        readonly credentialLabels: {};
     };
     readonly box: {
         readonly api: {
@@ -303,6 +325,9 @@ export declare const api: {
                 readonly account: "{login}";
             };
         };
+        readonly credentialLabels: {
+            readonly dev_token: "Developer token";
+        };
     };
     readonly brevo: {
         readonly api: {
@@ -322,6 +347,9 @@ export declare const api: {
                 readonly name: "{companyName}";
             };
         };
+        readonly credentialLabels: {
+            readonly api_key: "Brevo API key";
+        };
     };
     readonly calcom: {
         readonly api: {
@@ -339,6 +367,9 @@ export declare const api: {
                 readonly request: "GET /v2/me";
                 readonly account: "{data.email}";
             };
+        };
+        readonly credentialLabels: {
+            readonly api_key: "API key";
         };
     };
     readonly calendly: {
@@ -360,6 +391,9 @@ export declare const api: {
                 readonly account: "{resource.name}";
             };
         };
+        readonly credentialLabels: {
+            readonly token: "Personal access token";
+        };
     };
     readonly circleci: {
         readonly api: {
@@ -376,6 +410,9 @@ export declare const api: {
             readonly check: {
                 readonly request: "GET /api/v2/me";
             };
+        };
+        readonly credentialLabels: {
+            readonly api_token: "Personal API token";
         };
     };
     readonly clerk: {
@@ -394,6 +431,9 @@ export declare const api: {
                 readonly request: "GET /v1/instance";
                 readonly account: "{id}";
             };
+        };
+        readonly credentialLabels: {
+            readonly secret_key: "Secret key";
         };
     };
     readonly clickup: {
@@ -415,6 +455,9 @@ export declare const api: {
                 readonly account: "{user.username}";
             };
         };
+        readonly credentialLabels: {
+            readonly token: "Personal API token";
+        };
     };
     readonly cloudflare: {
         readonly api: {
@@ -435,6 +478,9 @@ export declare const api: {
                 readonly request: "GET /client/v4/user/tokens/verify";
                 readonly summary: "Fetch the current status of the token sent in the Authorization header; a valid token answers with a result holding its id and status active.";
             }];
+        };
+        readonly credentialLabels: {
+            readonly api_token: "API token";
         };
     };
     readonly confluence: {
@@ -467,6 +513,7 @@ export declare const api: {
             readonly help: "The first part of your Confluence address. If the address is https://your-domain.atlassian.net, enter your-domain.";
             readonly pattern: "^[A-Za-z0-9-]+$";
         }];
+        readonly credentialLabels: {};
     };
     readonly contentful: {
         readonly api: {
@@ -483,6 +530,9 @@ export declare const api: {
                 readonly request: "GET /users/me";
                 readonly account: "{email}";
             };
+        };
+        readonly credentialLabels: {
+            readonly token: "Contentful personal access token";
         };
     };
     readonly digitalocean: {
@@ -508,6 +558,9 @@ export declare const api: {
                 readonly account: "{account.email}";
             };
         };
+        readonly credentialLabels: {
+            readonly token: "Personal access token";
+        };
     };
     readonly discord: {
         readonly api: {
@@ -528,6 +581,9 @@ export declare const api: {
                 readonly request: "GET /api/v10/users/@me";
                 readonly account: "{username}";
             };
+        };
+        readonly credentialLabels: {
+            readonly bot_token: "Bot token";
         };
     };
     readonly docusign: {
@@ -564,6 +620,7 @@ export declare const api: {
                 };
             }];
         }];
+        readonly credentialLabels: {};
     };
     readonly dropbox: {
         readonly api: {
@@ -581,12 +638,16 @@ export declare const api: {
                 readonly account: "{name.display_name}";
             };
         };
+        readonly credentialLabels: {
+            readonly access_token: "Dropbox access token";
+        };
     };
     readonly "facebook-lead-ads": {
         readonly api: {
             readonly type: "actions";
             readonly url: "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/lead-ads/retrieving";
         };
+        readonly credentialLabels: {};
     };
     readonly "facebook-messenger": {
         readonly api: {
@@ -625,6 +686,9 @@ export declare const api: {
                 readonly request: "GET /v27.0/me";
                 readonly account: "{name}";
             };
+        };
+        readonly credentialLabels: {
+            readonly page_access_token: "Page access token";
         };
     };
     readonly figma: {
@@ -665,6 +729,9 @@ export declare const api: {
                 };
             }];
         }];
+        readonly credentialLabels: {
+            readonly token: "Personal access token";
+        };
     };
     readonly freshdesk: {
         readonly api: {
@@ -690,6 +757,9 @@ export declare const api: {
             readonly help: "The first part of your Freshdesk address. If the address is https://acme.freshdesk.com, enter acme. Freshdesk says custom domains are not supported for the MCP endpoint, so use the freshdesk.com address.";
             readonly pattern: "^[A-Za-z0-9-]+$";
         }];
+        readonly credentialLabels: {
+            readonly api_key: "Freshdesk API key";
+        };
     };
     readonly front: {
         readonly api: {
@@ -709,6 +779,9 @@ export declare const api: {
                 readonly request: "GET /me";
                 readonly name: "name";
             };
+        };
+        readonly credentialLabels: {
+            readonly api_token: "Front API token";
         };
     };
     readonly github: {
@@ -732,6 +805,9 @@ export declare const api: {
                 readonly request: "GET /user";
                 readonly account: "{login}";
             };
+        };
+        readonly credentialLabels: {
+            readonly token: "Personal access token";
         };
     };
     readonly gitlab: {
@@ -771,6 +847,10 @@ export declare const api: {
             };
             readonly default: "gitlab.com";
         }];
+        readonly credentialLabels: {
+            readonly fine_grained_token: "Fine-grained personal access token";
+            readonly legacy_token: "Legacy personal, project or group access token";
+        };
     };
     readonly gmail: {
         readonly api: {
@@ -785,6 +865,7 @@ export declare const api: {
                 readonly account: "{emailAddress}";
             };
         };
+        readonly credentialLabels: {};
     };
     readonly gong: {
         readonly api: {
@@ -827,6 +908,7 @@ export declare const api: {
                 readonly suffixes: readonly ["api.gong.io"];
             };
         }];
+        readonly credentialLabels: {};
     };
     readonly "google-analytics": {
         readonly api: {
@@ -842,6 +924,7 @@ export declare const api: {
                 readonly account: "{accountSummaries.0.displayName}";
             };
         };
+        readonly credentialLabels: {};
     };
     readonly "google-calendar": {
         readonly api: {
@@ -856,6 +939,7 @@ export declare const api: {
                 readonly account: "{id}";
             };
         };
+        readonly credentialLabels: {};
     };
     readonly "google-chat": {
         readonly api: {
@@ -869,6 +953,7 @@ export declare const api: {
                 readonly request: "GET /v1/spaces";
             };
         };
+        readonly credentialLabels: {};
     };
     readonly "google-contacts": {
         readonly api: {
@@ -891,6 +976,7 @@ export declare const api: {
                 readonly summary: "List names for up to ten contacts of the signed-in person.";
             }];
         };
+        readonly credentialLabels: {};
     };
     readonly "google-drive": {
         readonly api: {
@@ -905,6 +991,7 @@ export declare const api: {
                 readonly account: "{user.emailAddress}";
             };
         };
+        readonly credentialLabels: {};
     };
     readonly "google-tasks": {
         readonly api: {
@@ -918,6 +1005,7 @@ export declare const api: {
                 readonly request: "GET /tasks/v1/users/@me/lists";
             };
         };
+        readonly credentialLabels: {};
     };
     readonly greenhouse: {
         readonly api: {
@@ -943,6 +1031,7 @@ export declare const api: {
                 readonly summary: "List candidates. Optional query: per_page (1 to 500, default 100), ids, email, tag, created_at, updated_at, last_activity_at, private, custom_field_option_id, fields. Next page: pass the cursor from the previous response's header as cursor, with no other parameters.";
             }];
         };
+        readonly credentialLabels: {};
     };
     readonly harvest: {
         readonly api: {
@@ -980,6 +1069,7 @@ export declare const api: {
             readonly label: "Application contact";
             readonly help: "Enter an application name and a support email or website for the required User-Agent header.";
         }];
+        readonly credentialLabels: {};
     };
     readonly helpscout: {
         readonly api: {
@@ -1043,6 +1133,7 @@ export declare const api: {
                 readonly input: {};
             }];
         };
+        readonly credentialLabels: {};
     };
     readonly highlevel: {
         readonly api: {
@@ -1075,6 +1166,9 @@ export declare const api: {
             readonly label: "Sub-account location ID";
             readonly help: "Find the Location ID in the sub-account's Business Profile settings.";
         }];
+        readonly credentialLabels: {
+            readonly private_token: "Private Integration token";
+        };
     };
     readonly hubspot: {
         readonly api: {
@@ -1096,6 +1190,9 @@ export declare const api: {
                 readonly request: "GET /crm/objects/2026-09/contacts?limit=1";
             };
         };
+        readonly credentialLabels: {
+            readonly token: "Service key or app access token";
+        };
     };
     readonly incidentio: {
         readonly api: {
@@ -1113,6 +1210,9 @@ export declare const api: {
                 readonly request: "GET /v1/identity";
                 readonly name: "{identity.name}";
             };
+        };
+        readonly credentialLabels: {
+            readonly api_key: "API key";
         };
     };
     readonly intercom: {
@@ -1168,6 +1268,9 @@ export declare const api: {
             }];
             readonly default: "us";
         }];
+        readonly credentialLabels: {
+            readonly access_token: "Access token";
+        };
     };
     readonly jira: {
         readonly api: {
@@ -1195,6 +1298,7 @@ export declare const api: {
             readonly help: "The first part of your Jira address. If the address is https://your-domain.atlassian.net, enter your-domain.";
             readonly pattern: "^[A-Za-z0-9-]+$";
         }];
+        readonly credentialLabels: {};
     };
     readonly klaviyo: {
         readonly api: {
@@ -1217,6 +1321,9 @@ export declare const api: {
                 readonly request: "GET /api/accounts";
                 readonly account: "{data[0].attributes.contact_information.organization_name}";
             };
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Private API key";
         };
     };
     readonly launchdarkly: {
@@ -1244,6 +1351,9 @@ export declare const api: {
                 readonly suffixes: readonly ["app.launchdarkly.com", "app.eu.launchdarkly.com", "app.launchdarkly.us"];
             };
         }];
+        readonly credentialLabels: {
+            readonly api_token: "API access token";
+        };
     };
     readonly lemonsqueezy: {
         readonly api: {
@@ -1302,6 +1412,9 @@ export declare const api: {
                 readonly input: {};
             }];
         };
+        readonly credentialLabels: {
+            readonly api_key: "Lemon Squeezy API key";
+        };
     };
     readonly line: {
         readonly api: {
@@ -1335,6 +1448,9 @@ export declare const api: {
                 readonly request: "GET /v2/bot/info";
             };
         };
+        readonly credentialLabels: {
+            readonly channel_access_token: "Channel access token";
+        };
     };
     readonly linear: {
         readonly api: {
@@ -1347,6 +1463,9 @@ export declare const api: {
                     readonly value: "{token}";
                 };
             }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Personal API key";
         };
     };
     readonly linkedin: {
@@ -1370,6 +1489,7 @@ export declare const api: {
                 readonly summary: "Read the signed-in member's basic profile.";
             }];
         };
+        readonly credentialLabels: {};
     };
     readonly mailchimp: {
         readonly api: {
@@ -1396,6 +1516,9 @@ export declare const api: {
             readonly refused: readonly [{
                 readonly status: 403;
             }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Mailchimp API key";
         };
     };
     readonly mailgun: {
@@ -1440,6 +1563,9 @@ export declare const api: {
                 };
             }];
         }];
+        readonly credentialLabels: {
+            readonly api_key: "Mailgun API key";
+        };
     };
     readonly mattermost: {
         readonly api: {
@@ -1541,6 +1667,9 @@ export declare const api: {
                 readonly owner_named: true;
             };
         }];
+        readonly credentialLabels: {
+            readonly personal_access_token: "Personal access token";
+        };
     };
     readonly "microsoft-dataverse": {
         readonly api: {
@@ -1578,6 +1707,9 @@ export declare const api: {
                 readonly suffixes: readonly ["api.crm.dynamics.com", "api.crm2.dynamics.com", "api.crm3.dynamics.com", "api.crm4.dynamics.com", "api.crm5.dynamics.com", "api.crm6.dynamics.com", "api.crm7.dynamics.com", "api.crm8.dynamics.com", "api.crm11.dynamics.com", "api.crm12.dynamics.com", "api.crm14.dynamics.com", "api.crm15.dynamics.com", "api.crm16.dynamics.com", "api.crm17.dynamics.com", "api.crm19.dynamics.com", "api.crm20.dynamics.com", "api.crm21.dynamics.com", "api.crm22.dynamics.com"];
             };
         }];
+        readonly credentialLabels: {
+            readonly access_token: "Dataverse access token";
+        };
     };
     readonly "microsoft-excel": {
         readonly api: {
@@ -1607,6 +1739,7 @@ export declare const api: {
             readonly label: "Workbook drive item ID";
             readonly help: "Use an .xlsx workbook in your OneDrive for Business.";
         }];
+        readonly credentialLabels: {};
     };
     readonly "microsoft-teams": {
         readonly api: {
@@ -1642,6 +1775,7 @@ export declare const api: {
             readonly placeholder: "00000000-0000-0000-0000-000000000000";
             readonly help: "The bot's App Tenant ID, which you can copy from the Azure Bot's Configuration blade.";
         }];
+        readonly credentialLabels: {};
     };
     readonly "microsoft-to-do": {
         readonly api: {
@@ -1670,6 +1804,7 @@ export declare const api: {
                 readonly summary: "List tasks in a selected list.";
             }];
         };
+        readonly credentialLabels: {};
     };
     readonly miro: {
         readonly api: {
@@ -1688,6 +1823,9 @@ export declare const api: {
                 readonly account: "{user.name}";
             };
         };
+        readonly credentialLabels: {
+            readonly access_token: "Access token";
+        };
     };
     readonly monday: {
         readonly api: {
@@ -1703,6 +1841,9 @@ export declare const api: {
                     readonly value: "{token}";
                 };
             }];
+        };
+        readonly credentialLabels: {
+            readonly api_token: "Personal API token";
         };
     };
     readonly mux: {
@@ -1766,6 +1907,7 @@ export declare const api: {
                 readonly input: {};
             }];
         };
+        readonly credentialLabels: {};
     };
     readonly netlify: {
         readonly api: {
@@ -1782,6 +1924,9 @@ export declare const api: {
             readonly check: {
                 readonly request: "GET /api/v1/sites";
             };
+        };
+        readonly credentialLabels: {
+            readonly token: "Personal access token";
         };
     };
     readonly notion: {
@@ -1804,6 +1949,9 @@ export declare const api: {
                 readonly request: "GET /v1/users/me";
                 readonly account: "{name}";
             };
+        };
+        readonly credentialLabels: {
+            readonly integration_secret: "Internal integration secret";
         };
     };
     readonly okta: {
@@ -1834,6 +1982,9 @@ export declare const api: {
                 readonly suffixes: readonly ["okta.com", "oktapreview.com", "okta-emea.com"];
             };
         }];
+        readonly credentialLabels: {
+            readonly api_token: "Okta API token";
+        };
     };
     readonly onedrive: {
         readonly api: {
@@ -1926,6 +2077,7 @@ export declare const api: {
                 };
             }];
         };
+        readonly credentialLabels: {};
     };
     readonly outlook: {
         readonly api: {
@@ -2049,6 +2201,7 @@ export declare const api: {
                 };
             }];
         };
+        readonly credentialLabels: {};
     };
     readonly paddle: {
         readonly api: {
@@ -2069,6 +2222,9 @@ export declare const api: {
             readonly refused: readonly [{
                 readonly status: 403;
             }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Paddle API key";
         };
     };
     readonly pagerduty: {
@@ -2099,6 +2255,9 @@ export declare const api: {
                 readonly suffixes: readonly ["pagerduty.com", "eu.pagerduty.com"];
             };
         }];
+        readonly credentialLabels: {
+            readonly api_key: "REST API key";
+        };
     };
     readonly paypal: {
         readonly api: {
@@ -2113,6 +2272,7 @@ export declare const api: {
                 readonly request: "GET /v1/notifications/webhooks";
             };
         };
+        readonly credentialLabels: {};
     };
     readonly persona: {
         readonly api: {
@@ -2129,6 +2289,9 @@ export declare const api: {
             readonly check: {
                 readonly request: "GET /api/v1/api-keys";
             };
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Persona API key";
         };
     };
     readonly pipedrive: {
@@ -2156,6 +2319,9 @@ export declare const api: {
             readonly help: "The first part of your Pipedrive address. If the address is https://mycompany.pipedrive.com, enter mycompany.";
             readonly pattern: "^[A-Za-z0-9-]+$";
         }];
+        readonly credentialLabels: {
+            readonly api_token: "Pipedrive API token";
+        };
     };
     readonly polar: {
         readonly api: {
@@ -2176,6 +2342,9 @@ export declare const api: {
                 readonly request: "GET /v1/organizations/";
                 readonly account: "{items.0.name}";
             };
+        };
+        readonly credentialLabels: {
+            readonly access_token: "Organization access token";
         };
     };
     readonly posthog: {
@@ -2206,6 +2375,9 @@ export declare const api: {
             readonly help: "Enter us for US Cloud (us.posthog.com) or eu for EU Cloud (eu.posthog.com). Self-hosted installations are not covered.";
             readonly pattern: "^(us|eu)$";
         }];
+        readonly credentialLabels: {
+            readonly api_key: "Personal API key";
+        };
     };
     readonly postmark: {
         readonly api: {
@@ -2301,6 +2473,9 @@ export declare const api: {
                 readonly input: {};
             }];
         };
+        readonly credentialLabels: {
+            readonly server_token: "Postmark server API token";
+        };
     };
     readonly razorpay: {
         readonly api: {
@@ -2332,6 +2507,7 @@ export declare const api: {
                 readonly summary: "List orders, with optional authorized, receipt, from, to, count (default 10, maximum 100) and skip.";
             }];
         };
+        readonly credentialLabels: {};
     };
     readonly render: {
         readonly api: {
@@ -2348,6 +2524,9 @@ export declare const api: {
             readonly check: {
                 readonly request: "GET /v1/owners";
             };
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Render API key";
         };
     };
     readonly resend: {
@@ -2368,6 +2547,9 @@ export declare const api: {
             readonly check: {
                 readonly request: "GET /domains";
             };
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Resend API key";
         };
     };
     readonly sanity: {
@@ -2529,6 +2711,9 @@ export declare const api: {
             readonly help: "The ID of the Sanity project, shown in the project's settings at sanity.io/manage. Webhooks are created per project, at an address that starts with this ID.";
             readonly pattern: "^[A-Za-z0-9-]+$";
         }];
+        readonly credentialLabels: {
+            readonly token: "Sanity API token";
+        };
     };
     readonly segment: {
         readonly api: {
@@ -2573,6 +2758,9 @@ export declare const api: {
                 readonly surfaces: readonly ["api", "events"];
             }];
         }];
+        readonly credentialLabels: {
+            readonly api_token: "Public API token";
+        };
     };
     readonly sendgrid: {
         readonly api: {
@@ -2595,6 +2783,9 @@ export declare const api: {
                 readonly status: 403;
             }];
         };
+        readonly credentialLabels: {
+            readonly api_key: "SendGrid API key";
+        };
     };
     readonly sentry: {
         readonly api: {
@@ -2614,6 +2805,9 @@ export declare const api: {
                 readonly request: "GET /api/0/";
                 readonly account: "{user.name}";
             };
+        };
+        readonly credentialLabels: {
+            readonly auth_token: "Auth token";
         };
     };
     readonly servicenow: {
@@ -2710,6 +2904,7 @@ export declare const api: {
                 readonly suffixes: readonly ["service-now.com"];
             };
         }];
+        readonly credentialLabels: {};
     };
     readonly shopify: {
         readonly api: {
@@ -2736,6 +2931,9 @@ export declare const api: {
             readonly help: "The first part of your store's myshopify.com address. If the address is your-development-store.myshopify.com, enter your-development-store.";
             readonly pattern: "^[a-zA-Z0-9][a-zA-Z0-9-]*$";
         }];
+        readonly credentialLabels: {
+            readonly access_token: "Admin API access token";
+        };
     };
     readonly slack: {
         readonly api: {
@@ -2768,6 +2966,9 @@ export declare const api: {
                 readonly account: "{user} in {team}";
             };
         };
+        readonly credentialLabels: {
+            readonly token: "Bot or user token";
+        };
     };
     readonly smartsheet: {
         readonly api: {
@@ -2786,6 +2987,9 @@ export declare const api: {
             readonly check: {
                 readonly request: "GET /2.0/users/me";
             };
+        };
+        readonly credentialLabels: {
+            readonly api_token: "Smartsheet API access token";
         };
     };
     readonly square: {
@@ -2808,6 +3012,9 @@ export declare const api: {
             readonly check: {
                 readonly request: "GET /v2/locations";
             };
+        };
+        readonly credentialLabels: {
+            readonly access_token: "Personal access token";
         };
     };
     readonly stripe: {
@@ -2837,6 +3044,19 @@ export declare const api: {
                     readonly object: "account";
                 };
             };
+            readonly actions: readonly [{
+                readonly name: "list_customers";
+                readonly request: "GET /v1/customers";
+                readonly summary: "List the first ten customers, newest first.";
+            }, {
+                readonly name: "get_customer";
+                readonly request: "GET /v1/customers/{customer}";
+                readonly summary: "Read the customer with the given ID.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly agent_key: "Agent API key";
+            readonly api_key: "Restricted or secret API key";
         };
     };
     readonly supabase: {
@@ -2860,6 +3080,9 @@ export declare const api: {
             readonly check: {
                 readonly request: "GET /v1/organizations";
             };
+        };
+        readonly credentialLabels: {
+            readonly access_token: "Personal access token";
         };
     };
     readonly surveymonkey: {
@@ -2896,6 +3119,9 @@ export declare const api: {
             };
             readonly pattern: "^api\\.(?:surveymonkey\\.(?:com|ca)|eu\\.surveymonkey\\.com)$";
         }];
+        readonly credentialLabels: {
+            readonly access_token: "SurveyMonkey access token";
+        };
     };
     readonly tally: {
         readonly api: {
@@ -2913,6 +3139,9 @@ export declare const api: {
                 readonly request: "GET /users/me";
                 readonly account: "{fullName}";
             };
+        };
+        readonly credentialLabels: {
+            readonly api_key: "API key";
         };
     };
     readonly telegram: {
@@ -2963,6 +3192,9 @@ export declare const api: {
                 readonly account: "{result.username}";
             };
         };
+        readonly credentialLabels: {
+            readonly bot_token: "Bot token";
+        };
     };
     readonly todoist: {
         readonly api: {
@@ -2982,6 +3214,9 @@ export declare const api: {
                 readonly request: "GET /api/v1/user";
                 readonly account: "{full_name}";
             };
+        };
+        readonly credentialLabels: {
+            readonly token: "Personal API token";
         };
     };
     readonly trello: {
@@ -3005,6 +3240,7 @@ export declare const api: {
                 readonly summary: "Get the member the token belongs to.";
             }];
         };
+        readonly credentialLabels: {};
     };
     readonly twilio: {
         readonly api: {
@@ -3032,6 +3268,7 @@ export declare const api: {
             readonly placeholder: "AC00000000000000000000000000000000";
             readonly help: "Your account's SID, on the Twilio Console dashboard. Replies are sent as messages of this account.";
         }];
+        readonly credentialLabels: {};
     };
     readonly twitch: {
         readonly api: {
@@ -3098,6 +3335,7 @@ export declare const api: {
                 };
             }];
         };
+        readonly credentialLabels: {};
     };
     readonly typeform: {
         readonly api: {
@@ -3119,6 +3357,9 @@ export declare const api: {
             readonly check: {
                 readonly request: "GET /forms";
             };
+        };
+        readonly credentialLabels: {
+            readonly token: "Typeform personal access token";
         };
     };
     readonly vercel: {
@@ -3143,6 +3384,9 @@ export declare const api: {
                 readonly request: "GET /v7/deployments?limit=1";
             };
         };
+        readonly credentialLabels: {
+            readonly access_token: "Access token";
+        };
     };
     readonly webflow: {
         readonly api: {
@@ -3161,6 +3405,9 @@ export declare const api: {
             readonly check: {
                 readonly request: "GET /v2/sites";
             };
+        };
+        readonly credentialLabels: {
+            readonly token: "Site token or workspace token";
         };
     };
     readonly whatsapp: {
@@ -3191,6 +3438,9 @@ export declare const api: {
             readonly placeholder: "106540352242922";
             readonly help: "The business phone number's ID, shown in the Meta App Dashboard under WhatsApp, API Setup. It is not the phone number itself.";
         }];
+        readonly credentialLabels: {
+            readonly access_token: "System user access token";
+        };
     };
     readonly woocommerce: {
         readonly api: {
@@ -3223,6 +3473,7 @@ export declare const api: {
                 readonly owner_named: true;
             };
         }];
+        readonly credentialLabels: {};
     };
     readonly "wordpress-site": {
         readonly api: {
@@ -3251,6 +3502,7 @@ export declare const api: {
                 readonly owner_named: true;
             };
         }];
+        readonly credentialLabels: {};
     };
     readonly wordpress: {
         readonly api: {
@@ -3263,6 +3515,7 @@ export declare const api: {
                 readonly request: "GET /rest/v1.1/me";
             };
         };
+        readonly credentialLabels: {};
     };
     readonly x: {
         readonly api: {
@@ -3277,6 +3530,7 @@ export declare const api: {
                 readonly account: "{data.username}";
             };
         };
+        readonly credentialLabels: {};
     };
     readonly xero: {
         readonly api: {
@@ -3295,6 +3549,7 @@ export declare const api: {
                 readonly summary: "List the tenants (organisations and Practice Manager accounts) the signed-in person has connected to the app: id, tenantId, tenantType, tenantName, createdDateUtc and updatedDateUtc. Optional query authEventId keeps only those connected in one sign-in.";
             }];
         };
+        readonly credentialLabels: {};
     };
     readonly youtube: {
         readonly api: {
@@ -3309,6 +3564,7 @@ export declare const api: {
                 readonly account: "{items.0.snippet.title}";
             };
         };
+        readonly credentialLabels: {};
     };
     readonly zendesk: {
         readonly api: {
@@ -3339,6 +3595,7 @@ export declare const api: {
             readonly help: "The first part of your Zendesk address. If the address is https://mondocam.zendesk.com, enter mondocam. Use your Zendesk core subdomain, not a host-mapped one.";
             readonly pattern: "^[A-Za-z0-9-]+$";
         }];
+        readonly credentialLabels: {};
     };
     readonly "zoho-crm": {
         readonly api: {
@@ -3377,6 +3634,7 @@ export declare const api: {
                 readonly suffixes: readonly ["www.zohoapis.com", "www.zohoapis.eu", "www.zohoapis.com.cn"];
             };
         }];
+        readonly credentialLabels: {};
     };
     readonly zoom: {
         readonly api: {
@@ -3459,5 +3717,6 @@ export declare const api: {
                 readonly surfaces: readonly ["api", "events"];
             }];
         }];
+        readonly credentialLabels: {};
     };
 };

@@ -63,7 +63,19 @@ export default {
                     "expect": {
                         "object": "account"
                     }
-                }
+                },
+                "actions": [
+                    {
+                        "name": "list_customers",
+                        "request": "GET /v1/customers",
+                        "summary": "List the first ten customers, newest first."
+                    },
+                    {
+                        "name": "get_customer",
+                        "request": "GET /v1/customers/{customer}",
+                        "summary": "Read the customer with the given ID."
+                    }
+                ]
             },
             "events": {
                 "accepts": [
@@ -1309,6 +1321,8 @@ export default {
                 "from": [
                     "https://docs.stripe.com/api",
                     "https://docs.stripe.com/api/accounts/retrieve",
+                    "https://docs.stripe.com/api/customers/list",
+                    "https://docs.stripe.com/api/customers/retrieve",
                     "https://docs.stripe.com/api/authentication",
                     "https://docs.stripe.com/api.md",
                     "https://docs.stripe.com/api/authentication.md",

@@ -236,7 +236,15 @@ if (stale) {
       return { base: api.base_url, settings: reference.settings, types: events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })), subscribe }
     }),
     render(services, "services", "api", "ApiDefinition", ({ reference }) =>
-      reference.surfaces.api === undefined ? null : { api: reference.surfaces.api, settings: reference.settings },
+      reference.surfaces.api === undefined ? null : {
+        api: reference.surfaces.api,
+        settings: reference.settings,
+        credentialLabels: Object.fromEntries((reference.surfaces.api.accepts ?? []).flatMap(({ credential }) => {
+          const option = reference.credentials[credential]
+          return option.type === "secret" && option.fields.length === 1 && option.fields[0].secret !== false
+            ? [[credential, option.label]] : []
+        })),
+      },
     ),
     render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces }) =>
       surfaces?.channel === undefined ? null : { name, channel: surfaces.channel },

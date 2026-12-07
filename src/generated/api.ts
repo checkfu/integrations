@@ -39,13 +39,17 @@ export const api = {
           "summary": "List the changes recorded by a webhook, from a cursor. Also extends the webhook by 7 days."
         }
       ]
+    },
+    "credentialLabels": {
+      "token": "Personal access token"
     }
   },
   "amazon-s3": {
     "api": {
       "type": "actions",
       "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/"
-    }
+    },
+    "credentialLabels": {}
   },
   "asana": {
     "api": {
@@ -68,6 +72,9 @@ export const api = {
         "request": "GET /api/1.0/users/me",
         "account": "{data.name}"
       }
+    },
+    "credentialLabels": {
+      "token": "Personal access token"
     }
   },
   "ashby": {
@@ -162,6 +169,9 @@ export const api = {
           }
         }
       ]
+    },
+    "credentialLabels": {
+      "api_key": "Ashby API key"
     }
   },
   "attio": {
@@ -200,6 +210,9 @@ export const api = {
         },
         "account": "{workspace_name}"
       }
+    },
+    "credentialLabels": {
+      "api_key": "Attio API key"
     }
   },
   "auth0": {
@@ -234,13 +247,17 @@ export const api = {
           "owner_named": true
         }
       }
-    ]
+    ],
+    "credentialLabels": {
+      "management_token": "Management API access token"
+    }
   },
   "aws-lambda": {
     "api": {
       "type": "actions",
       "url": "https://docs.aws.amazon.com/lambda/latest/api/Welcome.html"
-    }
+    },
+    "credentialLabels": {}
   },
   "bamboohr": {
     "api": {
@@ -319,7 +336,10 @@ export const api = {
         "help": "The text before .bamboohr.com in your company's BambooHR address. If the address is https://mycompany.bamboohr.com, enter mycompany.",
         "pattern": "^[A-Za-z0-9-]+$"
       }
-    ]
+    ],
+    "credentialLabels": {
+      "api_key": "BambooHR API key"
+    }
   },
   "basecamp": {
     "api": {
@@ -335,7 +355,8 @@ export const api = {
         "request": "GET /authorization.json",
         "account": "{accounts.0.name}"
       }
-    }
+    },
+    "credentialLabels": {}
   },
   "bitbucket": {
     "api": {
@@ -358,7 +379,8 @@ export const api = {
         "request": "GET /2.0/user",
         "account": "{display_name}"
       }
-    }
+    },
+    "credentialLabels": {}
   },
   "box": {
     "api": {
@@ -381,6 +403,9 @@ export const api = {
         "request": "GET /2.0/users/me",
         "account": "{login}"
       }
+    },
+    "credentialLabels": {
+      "dev_token": "Developer token"
     }
   },
   "brevo": {
@@ -415,6 +440,9 @@ export const api = {
         "request": "GET /v3/account",
         "name": "{companyName}"
       }
+    },
+    "credentialLabels": {
+      "api_key": "Brevo API key"
     }
   },
   "calcom": {
@@ -435,6 +463,9 @@ export const api = {
         "request": "GET /v2/me",
         "account": "{data.email}"
       }
+    },
+    "credentialLabels": {
+      "api_key": "API key"
     }
   },
   "calendly": {
@@ -458,6 +489,9 @@ export const api = {
         "request": "GET /users/me",
         "account": "{resource.name}"
       }
+    },
+    "credentialLabels": {
+      "token": "Personal access token"
     }
   },
   "circleci": {
@@ -477,6 +511,9 @@ export const api = {
       "check": {
         "request": "GET /api/v2/me"
       }
+    },
+    "credentialLabels": {
+      "api_token": "Personal API token"
     }
   },
   "clerk": {
@@ -497,6 +534,9 @@ export const api = {
         "request": "GET /v1/instance",
         "account": "{id}"
       }
+    },
+    "credentialLabels": {
+      "secret_key": "Secret key"
     }
   },
   "clickup": {
@@ -520,6 +560,9 @@ export const api = {
         "request": "GET /api/v2/user",
         "account": "{user.username}"
       }
+    },
+    "credentialLabels": {
+      "token": "Personal API token"
     }
   },
   "cloudflare": {
@@ -545,6 +588,9 @@ export const api = {
           "summary": "Fetch the current status of the token sent in the Authorization header; a valid token answers with a result holding its id and status active."
         }
       ]
+    },
+    "credentialLabels": {
+      "api_token": "API token"
     }
   },
   "confluence": {
@@ -580,7 +626,8 @@ export const api = {
         "help": "The first part of your Confluence address. If the address is https://your-domain.atlassian.net, enter your-domain.",
         "pattern": "^[A-Za-z0-9-]+$"
       }
-    ]
+    ],
+    "credentialLabels": {}
   },
   "contentful": {
     "api": {
@@ -599,6 +646,9 @@ export const api = {
         "request": "GET /users/me",
         "account": "{email}"
       }
+    },
+    "credentialLabels": {
+      "token": "Contentful personal access token"
     }
   },
   "digitalocean": {
@@ -626,6 +676,9 @@ export const api = {
         "request": "GET /v2/account",
         "account": "{account.email}"
       }
+    },
+    "credentialLabels": {
+      "token": "Personal access token"
     }
   },
   "discord": {
@@ -649,6 +702,9 @@ export const api = {
         "request": "GET /api/v10/users/@me",
         "account": "{username}"
       }
+    },
+    "credentialLabels": {
+      "bot_token": "Bot token"
     }
   },
   "docusign": {
@@ -691,7 +747,8 @@ export const api = {
           }
         ]
       }
-    ]
+    ],
+    "credentialLabels": {}
   },
   "dropbox": {
     "api": {
@@ -710,13 +767,17 @@ export const api = {
         "request": "POST /2/users/get_current_account",
         "account": "{name.display_name}"
       }
+    },
+    "credentialLabels": {
+      "access_token": "Dropbox access token"
     }
   },
   "facebook-lead-ads": {
     "api": {
       "type": "actions",
       "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/lead-ads/retrieving"
-    }
+    },
+    "credentialLabels": {}
   },
   "facebook-messenger": {
     "api": {
@@ -759,6 +820,9 @@ export const api = {
         "request": "GET /v27.0/me",
         "account": "{name}"
       }
+    },
+    "credentialLabels": {
+      "page_access_token": "Page access token"
     }
   },
   "figma": {
@@ -806,7 +870,10 @@ export const api = {
           }
         ]
       }
-    ]
+    ],
+    "credentialLabels": {
+      "token": "Personal access token"
+    }
   },
   "freshdesk": {
     "api": {
@@ -835,7 +902,10 @@ export const api = {
         "help": "The first part of your Freshdesk address. If the address is https://acme.freshdesk.com, enter acme. Freshdesk says custom domains are not supported for the MCP endpoint, so use the freshdesk.com address.",
         "pattern": "^[A-Za-z0-9-]+$"
       }
-    ]
+    ],
+    "credentialLabels": {
+      "api_key": "Freshdesk API key"
+    }
   },
   "front": {
     "api": {
@@ -858,6 +928,9 @@ export const api = {
         "request": "GET /me",
         "name": "name"
       }
+    },
+    "credentialLabels": {
+      "api_token": "Front API token"
     }
   },
   "github": {
@@ -884,6 +957,9 @@ export const api = {
         "request": "GET /user",
         "account": "{login}"
       }
+    },
+    "credentialLabels": {
+      "token": "Personal access token"
     }
   },
   "gitlab": {
@@ -932,7 +1008,11 @@ export const api = {
         },
         "default": "gitlab.com"
       }
-    ]
+    ],
+    "credentialLabels": {
+      "fine_grained_token": "Fine-grained personal access token",
+      "legacy_token": "Legacy personal, project or group access token"
+    }
   },
   "gmail": {
     "api": {
@@ -948,7 +1028,8 @@ export const api = {
         "request": "GET /gmail/v1/users/me/profile",
         "account": "{emailAddress}"
       }
-    }
+    },
+    "credentialLabels": {}
   },
   "gong": {
     "api": {
@@ -998,7 +1079,8 @@ export const api = {
           ]
         }
       }
-    ]
+    ],
+    "credentialLabels": {}
   },
   "google-analytics": {
     "api": {
@@ -1017,7 +1099,8 @@ export const api = {
         "request": "GET /v1beta/accountSummaries",
         "account": "{accountSummaries.0.displayName}"
       }
-    }
+    },
+    "credentialLabels": {}
   },
   "google-calendar": {
     "api": {
@@ -1033,7 +1116,8 @@ export const api = {
         "request": "GET /calendar/v3/calendars/primary",
         "account": "{id}"
       }
-    }
+    },
+    "credentialLabels": {}
   },
   "google-chat": {
     "api": {
@@ -1048,7 +1132,8 @@ export const api = {
       "check": {
         "request": "GET /v1/spaces"
       }
-    }
+    },
+    "credentialLabels": {}
   },
   "google-contacts": {
     "api": {
@@ -1074,7 +1159,8 @@ export const api = {
           "summary": "List names for up to ten contacts of the signed-in person."
         }
       ]
-    }
+    },
+    "credentialLabels": {}
   },
   "google-drive": {
     "api": {
@@ -1090,7 +1176,8 @@ export const api = {
         "request": "GET /drive/v3/about?fields=user",
         "account": "{user.emailAddress}"
       }
-    }
+    },
+    "credentialLabels": {}
   },
   "google-tasks": {
     "api": {
@@ -1105,7 +1192,8 @@ export const api = {
       "check": {
         "request": "GET /tasks/v1/users/@me/lists"
       }
-    }
+    },
+    "credentialLabels": {}
   },
   "greenhouse": {
     "api": {
@@ -1136,7 +1224,8 @@ export const api = {
           "summary": "List candidates. Optional query: per_page (1 to 500, default 100), ids, email, tag, created_at, updated_at, last_activity_at, private, custom_field_option_id, fields. Next page: pass the cursor from the previous response's header as cursor, with no other parameters."
         }
       ]
-    }
+    },
+    "credentialLabels": {}
   },
   "harvest": {
     "api": {
@@ -1180,7 +1269,8 @@ export const api = {
         "label": "Application contact",
         "help": "Enter an application name and a support email or website for the required User-Agent header."
       }
-    ]
+    ],
+    "credentialLabels": {}
   },
   "helpscout": {
     "api": {
@@ -1253,7 +1343,8 @@ export const api = {
           "input": {}
         }
       ]
-    }
+    },
+    "credentialLabels": {}
   },
   "highlevel": {
     "api": {
@@ -1291,7 +1382,10 @@ export const api = {
         "label": "Sub-account location ID",
         "help": "Find the Location ID in the sub-account's Business Profile settings."
       }
-    ]
+    ],
+    "credentialLabels": {
+      "private_token": "Private Integration token"
+    }
   },
   "hubspot": {
     "api": {
@@ -1367,6 +1461,9 @@ export const api = {
       "check": {
         "request": "GET /crm/objects/2026-09/contacts?limit=1"
       }
+    },
+    "credentialLabels": {
+      "token": "Service key or app access token"
     }
   },
   "incidentio": {
@@ -1387,6 +1484,9 @@ export const api = {
         "request": "GET /v1/identity",
         "name": "{identity.name}"
       }
+    },
+    "credentialLabels": {
+      "api_key": "API key"
     }
   },
   "intercom": {
@@ -1455,7 +1555,10 @@ export const api = {
         ],
         "default": "us"
       }
-    ]
+    ],
+    "credentialLabels": {
+      "access_token": "Access token"
+    }
   },
   "jira": {
     "api": {
@@ -1486,7 +1589,8 @@ export const api = {
         "help": "The first part of your Jira address. If the address is https://your-domain.atlassian.net, enter your-domain.",
         "pattern": "^[A-Za-z0-9-]+$"
       }
-    ]
+    ],
+    "credentialLabels": {}
   },
   "klaviyo": {
     "api": {
@@ -1512,6 +1616,9 @@ export const api = {
         "request": "GET /api/accounts",
         "account": "{data[0].attributes.contact_information.organization_name}"
       }
+    },
+    "credentialLabels": {
+      "api_key": "Private API key"
     }
   },
   "launchdarkly": {
@@ -1546,7 +1653,10 @@ export const api = {
           ]
         }
       }
-    ]
+    ],
+    "credentialLabels": {
+      "api_token": "API access token"
+    }
   },
   "lemonsqueezy": {
     "api": {
@@ -1614,6 +1724,9 @@ export const api = {
           "input": {}
         }
       ]
+    },
+    "credentialLabels": {
+      "api_key": "Lemon Squeezy API key"
     }
   },
   "line": {
@@ -1651,6 +1764,9 @@ export const api = {
       "check": {
         "request": "GET /v2/bot/info"
       }
+    },
+    "credentialLabels": {
+      "channel_access_token": "Channel access token"
     }
   },
   "linear": {
@@ -1666,6 +1782,9 @@ export const api = {
           }
         }
       ]
+    },
+    "credentialLabels": {
+      "api_key": "Personal API key"
     }
   },
   "linkedin": {
@@ -1692,7 +1811,8 @@ export const api = {
           "summary": "Read the signed-in member's basic profile."
         }
       ]
-    }
+    },
+    "credentialLabels": {}
   },
   "mailchimp": {
     "api": {
@@ -1724,6 +1844,9 @@ export const api = {
           "status": 403
         }
       ]
+    },
+    "credentialLabels": {
+      "api_key": "Mailchimp API key"
     }
   },
   "mailgun": {
@@ -1775,7 +1898,10 @@ export const api = {
           }
         ]
       }
-    ]
+    ],
+    "credentialLabels": {
+      "api_key": "Mailgun API key"
+    }
   },
   "mattermost": {
     "api": {
@@ -1888,7 +2014,10 @@ export const api = {
           "owner_named": true
         }
       }
-    ]
+    ],
+    "credentialLabels": {
+      "personal_access_token": "Personal access token"
+    }
   },
   "microsoft-dataverse": {
     "api": {
@@ -1950,7 +2079,10 @@ export const api = {
           ]
         }
       }
-    ]
+    ],
+    "credentialLabels": {
+      "access_token": "Dataverse access token"
+    }
   },
   "microsoft-excel": {
     "api": {
@@ -1985,7 +2117,8 @@ export const api = {
         "label": "Workbook drive item ID",
         "help": "Use an .xlsx workbook in your OneDrive for Business."
       }
-    ]
+    ],
+    "credentialLabels": {}
   },
   "microsoft-teams": {
     "api": {
@@ -2028,7 +2161,8 @@ export const api = {
         "placeholder": "00000000-0000-0000-0000-000000000000",
         "help": "The bot's App Tenant ID, which you can copy from the Azure Bot's Configuration blade."
       }
-    ]
+    ],
+    "credentialLabels": {}
   },
   "microsoft-to-do": {
     "api": {
@@ -2061,7 +2195,8 @@ export const api = {
           "summary": "List tasks in a selected list."
         }
       ]
-    }
+    },
+    "credentialLabels": {}
   },
   "miro": {
     "api": {
@@ -2081,6 +2216,9 @@ export const api = {
         "request": "GET /v1/oauth-token",
         "account": "{user.name}"
       }
+    },
+    "credentialLabels": {
+      "access_token": "Access token"
     }
   },
   "monday": {
@@ -2099,6 +2237,9 @@ export const api = {
           }
         }
       ]
+    },
+    "credentialLabels": {
+      "api_token": "Personal API token"
     }
   },
   "mux": {
@@ -2170,7 +2311,8 @@ export const api = {
           "input": {}
         }
       ]
-    }
+    },
+    "credentialLabels": {}
   },
   "netlify": {
     "api": {
@@ -2189,6 +2331,9 @@ export const api = {
       "check": {
         "request": "GET /api/v1/sites"
       }
+    },
+    "credentialLabels": {
+      "token": "Personal access token"
     }
   },
   "notion": {
@@ -2216,6 +2361,9 @@ export const api = {
         "request": "GET /v1/users/me",
         "account": "{name}"
       }
+    },
+    "credentialLabels": {
+      "integration_secret": "Internal integration secret"
     }
   },
   "okta": {
@@ -2254,7 +2402,10 @@ export const api = {
           ]
         }
       }
-    ]
+    ],
+    "credentialLabels": {
+      "api_token": "Okta API token"
+    }
   },
   "onedrive": {
     "api": {
@@ -2365,7 +2516,8 @@ export const api = {
           }
         }
       ]
-    }
+    },
+    "credentialLabels": {}
   },
   "outlook": {
     "api": {
@@ -2499,7 +2651,8 @@ export const api = {
           }
         }
       ]
-    }
+    },
+    "credentialLabels": {}
   },
   "paddle": {
     "api": {
@@ -2524,6 +2677,9 @@ export const api = {
           "status": 403
         }
       ]
+    },
+    "credentialLabels": {
+      "api_key": "Paddle API key"
     }
   },
   "pagerduty": {
@@ -2560,7 +2716,10 @@ export const api = {
           ]
         }
       }
-    ]
+    ],
+    "credentialLabels": {
+      "api_key": "REST API key"
+    }
   },
   "paypal": {
     "api": {
@@ -2589,7 +2748,8 @@ export const api = {
       "check": {
         "request": "GET /v1/notifications/webhooks"
       }
-    }
+    },
+    "credentialLabels": {}
   },
   "persona": {
     "api": {
@@ -2608,6 +2768,9 @@ export const api = {
       "check": {
         "request": "GET /api/v1/api-keys"
       }
+    },
+    "credentialLabels": {
+      "api_key": "Persona API key"
     }
   },
   "pipedrive": {
@@ -2639,7 +2802,10 @@ export const api = {
         "help": "The first part of your Pipedrive address. If the address is https://mycompany.pipedrive.com, enter mycompany.",
         "pattern": "^[A-Za-z0-9-]+$"
       }
-    ]
+    ],
+    "credentialLabels": {
+      "api_token": "Pipedrive API token"
+    }
   },
   "polar": {
     "api": {
@@ -2662,6 +2828,9 @@ export const api = {
         "request": "GET /v1/organizations/",
         "account": "{items.0.name}"
       }
+    },
+    "credentialLabels": {
+      "access_token": "Organization access token"
     }
   },
   "posthog": {
@@ -2697,7 +2866,10 @@ export const api = {
         "help": "Enter us for US Cloud (us.posthog.com) or eu for EU Cloud (eu.posthog.com). Self-hosted installations are not covered.",
         "pattern": "^(us|eu)$"
       }
-    ]
+    ],
+    "credentialLabels": {
+      "api_key": "Personal API key"
+    }
   },
   "postmark": {
     "api": {
@@ -2801,6 +2973,9 @@ export const api = {
           "input": {}
         }
       ]
+    },
+    "credentialLabels": {
+      "server_token": "Postmark server API token"
     }
   },
   "razorpay": {
@@ -2838,7 +3013,8 @@ export const api = {
           "summary": "List orders, with optional authorized, receipt, from, to, count (default 10, maximum 100) and skip."
         }
       ]
-    }
+    },
+    "credentialLabels": {}
   },
   "render": {
     "api": {
@@ -2857,6 +3033,9 @@ export const api = {
       "check": {
         "request": "GET /v1/owners"
       }
+    },
+    "credentialLabels": {
+      "api_key": "Render API key"
     }
   },
   "resend": {
@@ -2881,6 +3060,9 @@ export const api = {
       "check": {
         "request": "GET /domains"
       }
+    },
+    "credentialLabels": {
+      "api_key": "Resend API key"
     }
   },
   "sanity": {
@@ -3053,7 +3235,10 @@ export const api = {
         "help": "The ID of the Sanity project, shown in the project's settings at sanity.io/manage. Webhooks are created per project, at an address that starts with this ID.",
         "pattern": "^[A-Za-z0-9-]+$"
       }
-    ]
+    ],
+    "credentialLabels": {
+      "token": "Sanity API token"
+    }
   },
   "segment": {
     "api": {
@@ -3114,7 +3299,10 @@ export const api = {
           }
         ]
       }
-    ]
+    ],
+    "credentialLabels": {
+      "api_token": "Public API token"
+    }
   },
   "sendgrid": {
     "api": {
@@ -3180,6 +3368,9 @@ export const api = {
           "status": 403
         }
       ]
+    },
+    "credentialLabels": {
+      "api_key": "SendGrid API key"
     }
   },
   "sentry": {
@@ -3203,6 +3394,9 @@ export const api = {
         "request": "GET /api/0/",
         "account": "{user.name}"
       }
+    },
+    "credentialLabels": {
+      "auth_token": "Auth token"
     }
   },
   "servicenow": {
@@ -3317,7 +3511,8 @@ export const api = {
           ]
         }
       }
-    ]
+    ],
+    "credentialLabels": {}
   },
   "shopify": {
     "api": {
@@ -3348,7 +3543,10 @@ export const api = {
         "help": "The first part of your store's myshopify.com address. If the address is your-development-store.myshopify.com, enter your-development-store.",
         "pattern": "^[a-zA-Z0-9][a-zA-Z0-9-]*$"
       }
-    ]
+    ],
+    "credentialLabels": {
+      "access_token": "Admin API access token"
+    }
   },
   "slack": {
     "api": {
@@ -3409,6 +3607,9 @@ export const api = {
         },
         "account": "{user} in {team}"
       }
+    },
+    "credentialLabels": {
+      "token": "Bot or user token"
     }
   },
   "smartsheet": {
@@ -3431,6 +3632,9 @@ export const api = {
       "check": {
         "request": "GET /2.0/users/me"
       }
+    },
+    "credentialLabels": {
+      "api_token": "Smartsheet API access token"
     }
   },
   "square": {
@@ -3456,6 +3660,9 @@ export const api = {
       "check": {
         "request": "GET /v2/locations"
       }
+    },
+    "credentialLabels": {
+      "access_token": "Personal access token"
     }
   },
   "stripe": {
@@ -3489,7 +3696,23 @@ export const api = {
         "expect": {
           "object": "account"
         }
-      }
+      },
+      "actions": [
+        {
+          "name": "list_customers",
+          "request": "GET /v1/customers",
+          "summary": "List the first ten customers, newest first."
+        },
+        {
+          "name": "get_customer",
+          "request": "GET /v1/customers/{customer}",
+          "summary": "Read the customer with the given ID."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "agent_key": "Agent API key",
+      "api_key": "Restricted or secret API key"
     }
   },
   "supabase": {
@@ -3516,6 +3739,9 @@ export const api = {
       "check": {
         "request": "GET /v1/organizations"
       }
+    },
+    "credentialLabels": {
+      "access_token": "Personal access token"
     }
   },
   "surveymonkey": {
@@ -3561,7 +3787,10 @@ export const api = {
         },
         "pattern": "^api\\.(?:surveymonkey\\.(?:com|ca)|eu\\.surveymonkey\\.com)$"
       }
-    ]
+    ],
+    "credentialLabels": {
+      "access_token": "SurveyMonkey access token"
+    }
   },
   "tally": {
     "api": {
@@ -3581,6 +3810,9 @@ export const api = {
         "request": "GET /users/me",
         "account": "{fullName}"
       }
+    },
+    "credentialLabels": {
+      "api_key": "API key"
     }
   },
   "telegram": {
@@ -3636,6 +3868,9 @@ export const api = {
         },
         "account": "{result.username}"
       }
+    },
+    "credentialLabels": {
+      "bot_token": "Bot token"
     }
   },
   "todoist": {
@@ -3659,6 +3894,9 @@ export const api = {
         "request": "GET /api/v1/user",
         "account": "{full_name}"
       }
+    },
+    "credentialLabels": {
+      "token": "Personal API token"
     }
   },
   "trello": {
@@ -3685,7 +3923,8 @@ export const api = {
           "summary": "Get the member the token belongs to."
         }
       ]
-    }
+    },
+    "credentialLabels": {}
   },
   "twilio": {
     "api": {
@@ -3716,7 +3955,8 @@ export const api = {
         "placeholder": "AC00000000000000000000000000000000",
         "help": "Your account's SID, on the Twilio Console dashboard. Replies are sent as messages of this account."
       }
-    ]
+    ],
+    "credentialLabels": {}
   },
   "twitch": {
     "api": {
@@ -3788,7 +4028,8 @@ export const api = {
           }
         }
       ]
-    }
+    },
+    "credentialLabels": {}
   },
   "typeform": {
     "api": {
@@ -3814,6 +4055,9 @@ export const api = {
       "check": {
         "request": "GET /forms"
       }
+    },
+    "credentialLabels": {
+      "token": "Typeform personal access token"
     }
   },
   "vercel": {
@@ -3841,6 +4085,9 @@ export const api = {
       "check": {
         "request": "GET /v7/deployments?limit=1"
       }
+    },
+    "credentialLabels": {
+      "access_token": "Access token"
     }
   },
   "webflow": {
@@ -3863,6 +4110,9 @@ export const api = {
       "check": {
         "request": "GET /v2/sites"
       }
+    },
+    "credentialLabels": {
+      "token": "Site token or workspace token"
     }
   },
   "whatsapp": {
@@ -3898,7 +4148,10 @@ export const api = {
         "placeholder": "106540352242922",
         "help": "The business phone number's ID, shown in the Meta App Dashboard under WhatsApp, API Setup. It is not the phone number itself."
       }
-    ]
+    ],
+    "credentialLabels": {
+      "access_token": "System user access token"
+    }
   },
   "woocommerce": {
     "api": {
@@ -3936,7 +4189,8 @@ export const api = {
           "owner_named": true
         }
       }
-    ]
+    ],
+    "credentialLabels": {}
   },
   "wordpress-site": {
     "api": {
@@ -3968,7 +4222,8 @@ export const api = {
           "owner_named": true
         }
       }
-    ]
+    ],
+    "credentialLabels": {}
   },
   "wordpress": {
     "api": {
@@ -3982,7 +4237,8 @@ export const api = {
       "check": {
         "request": "GET /rest/v1.1/me"
       }
-    }
+    },
+    "credentialLabels": {}
   },
   "x": {
     "api": {
@@ -3998,7 +4254,8 @@ export const api = {
         "request": "GET /2/users/me",
         "account": "{data.username}"
       }
-    }
+    },
+    "credentialLabels": {}
   },
   "xero": {
     "api": {
@@ -4020,7 +4277,8 @@ export const api = {
           "summary": "List the tenants (organisations and Practice Manager accounts) the signed-in person has connected to the app: id, tenantId, tenantType, tenantName, createdDateUtc and updatedDateUtc. Optional query authEventId keeps only those connected in one sign-in."
         }
       ]
-    }
+    },
+    "credentialLabels": {}
   },
   "youtube": {
     "api": {
@@ -4036,7 +4294,8 @@ export const api = {
         "request": "GET /youtube/v3/channels?part=snippet&mine=true",
         "account": "{items.0.snippet.title}"
       }
-    }
+    },
+    "credentialLabels": {}
   },
   "zendesk": {
     "api": {
@@ -4073,7 +4332,8 @@ export const api = {
         "help": "The first part of your Zendesk address. If the address is https://mondocam.zendesk.com, enter mondocam. Use your Zendesk core subdomain, not a host-mapped one.",
         "pattern": "^[A-Za-z0-9-]+$"
       }
-    ]
+    ],
+    "credentialLabels": {}
   },
   "zoho-crm": {
     "api": {
@@ -4131,7 +4391,8 @@ export const api = {
           ]
         }
       }
-    ]
+    ],
+    "credentialLabels": {}
   },
   "zoom": {
     "api": {
@@ -4240,6 +4501,7 @@ export const api = {
           }
         ]
       }
-    ]
+    ],
+    "credentialLabels": {}
   }
 } as const satisfies Readonly<Record<string, ApiDefinition>>

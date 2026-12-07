@@ -46,6 +46,9 @@ are available as typed JavaScript objects through the per-definition exports.
 - `actions` lists named requests. An action has `name`, `request`, `summary`,
   and optional `input`. Input fields describe their `type`, `description`,
   `required` status, `enum`, and placement `in` the request.
+  `actionDocument` represents fully expressible GET actions as OpenAPI.
+  Requests that need fixed query values, required static headers, or extra
+  access rules still use `actionRequest`.
 - The `mcp` surface describes the server `url`, accepted credentials, and observed OAuth `registration` method.
 - The `cli` surface lists named command entries with `command`, `credential`,
   `env`, `hosts`, and `install` instructions containing `manager`,

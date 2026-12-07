@@ -52,6 +52,15 @@ declare const _default: {
                         readonly object: "account";
                     };
                 };
+                readonly actions: readonly [{
+                    readonly name: "list_customers";
+                    readonly request: "GET /v1/customers";
+                    readonly summary: "List the first ten customers, newest first.";
+                }, {
+                    readonly name: "get_customer";
+                    readonly request: "GET /v1/customers/{customer}";
+                    readonly summary: "Read the customer with the given ID.";
+                }];
             };
             readonly events: {
                 readonly accepts: readonly [{
@@ -987,7 +996,7 @@ declare const _default: {
             };
             readonly api: {
                 readonly read: "2026-12-07";
-                readonly from: readonly ["https://docs.stripe.com/api", "https://docs.stripe.com/api/accounts/retrieve", "https://docs.stripe.com/api/authentication", "https://docs.stripe.com/api.md", "https://docs.stripe.com/api/authentication.md", "https://docs.stripe.com/api-v2-overview.md", "https://raw.githubusercontent.com/stripe/openapi/master/README.md"];
+                readonly from: readonly ["https://docs.stripe.com/api", "https://docs.stripe.com/api/accounts/retrieve", "https://docs.stripe.com/api/customers/list", "https://docs.stripe.com/api/customers/retrieve", "https://docs.stripe.com/api/authentication", "https://docs.stripe.com/api.md", "https://docs.stripe.com/api/authentication.md", "https://docs.stripe.com/api-v2-overview.md", "https://raw.githubusercontent.com/stripe/openapi/master/README.md"];
             };
             readonly credentials: {
                 readonly read: "2026-11-28";

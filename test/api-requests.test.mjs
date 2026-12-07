@@ -81,6 +81,21 @@ test("Stripe encodes its documented form bodies and Telegram exposes its path cr
   }
 })
 
+test("the catalog describes Stripe key entry and produces bounded read tools", () => {
+  const setup = api.apiSetup("stripe")
+  assert.ok(setup.credentials.some(({ id, label }) => id === "api_key" && label.length > 0))
+  assert.deepEqual(setup.settings, [])
+  assert.equal(setup.documentUrl, "https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json")
+  const tools = api.actionDocument("stripe")
+  assert.deepEqual(tools.servers, [{ url: "https://api.stripe.com/" }])
+  assert.equal(tools.paths["/v1/customers"].get.operationId, "list_customers")
+  assert.deepEqual(tools.paths["/v1/customers/{customer}"].get.parameters, [
+    { name: "customer", in: "path", required: true, schema: { type: "string" } },
+  ])
+  assert.ok(Object.values(tools.paths).every(path => Object.keys(path).length === 1 && Object.hasOwn(path, "get")))
+  assert.equal(api.actionDocument("unknown-catalog-source"), null)
+})
+
 test("all written actions expose schemas and build valid requests", () => {
   let count = 0
   const samples = { string: "fixture", integer: 1, number: 1, boolean: true, array: ["fixture"], object: { label: "fixture" } }
