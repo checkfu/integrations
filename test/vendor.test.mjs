@@ -12,6 +12,7 @@ import Stripe from "stripe"
 import { Webhook as SvixWebhook } from "svix"
 import { verifyDiscordInteraction } from "@checkfu/integrations/channels"
 import { signedRequest } from "@checkfu/integrations/testing"
+import { manualWebhookSetup } from "@checkfu/integrations/webhook-setup"
 import { verifyStandardWebhook, verifyWebhook } from "@checkfu/integrations/webhooks"
 
 const endpointSecret = "whsec_" + Buffer.alloc(32, 7).toString("base64")
@@ -117,6 +118,62 @@ test("AgentMail Svix proof preserves the event ID across distinct delivery IDs",
     await verifyWebhook("agentmail", { body, headers: ambiguous }, endpointSecret, { nowMs: now }),
     { ok: false, reason: "signature" },
   )
+})
+
+test("Beehiiv uses the signed event UID rather than the Svix delivery ID", async () => {
+  assert.deepEqual(manualWebhookSetup("beehiiv")?.events, ["post.sent", "subscription.confirmed"])
+  assert.equal(manualWebhookSetup("beehiiv")?.requiresAccount, false)
+  const sdk = new SvixWebhook(endpointSecret)
+  const event = "post.sent"
+  const uid = "evt_00000000-0000-0000-0000-000000000000"
+  // https://developers.beehiiv.com/webhooks/post/sent
+  const body = Buffer.from(JSON.stringify({
+    data: { id: "post_00000000-0000-0000-0000-000000000000", slug: "more_news" },
+    event_timestamp: 1666800076,
+    event_type: event,
+    uid,
+  }))
+  const now = nowSeconds()
+  for (const id of [deliveryId, deliveryId + "-publication"]) {
+    const headers = new Headers({
+      "svix-id": id,
+      "svix-timestamp": String(now / 1000),
+      "svix-signature": sdk.sign(id, new Date(now), body),
+    })
+    assert.deepEqual(
+      eventFields(await verifyWebhook("beehiiv", { body, headers }, endpointSecret, { nowMs: now })),
+      eventReceipt(uid, event),
+    )
+    const changed = Buffer.from(body.toString().replace(uid, "evt_changed"))
+    assert.deepEqual(await verifyWebhook("beehiiv", { body: changed, headers }, endpointSecret, { nowMs: now }),
+      { ok: false, reason: "signature" })
+  }
+})
+
+test("BigCommerce uses Standard Webhooks with its raw client secret and signed store scope", async () => {
+  assert.deepEqual(manualWebhookSetup("bigcommerce")?.events, ["store/order/statusUpdated"])
+  assert.equal(manualWebhookSetup("bigcommerce")?.requiresAccount, true)
+  const secret = "example-bigcommerce-app-client-secret"
+  // https://docs.bigcommerce.com/developer/docs/integrations/webhooks/https
+  const document = {
+    store_id: "11111",
+    producer: "stores/abcde",
+    scope: "store/order/statusUpdated",
+    data: { type: "order", id: 173331 },
+    hash: "3f9ea420af83450d7ef9f78b08c8af25b2213637",
+  }
+  const body = Buffer.from(JSON.stringify(document))
+  const sdk = new StandardWebhook(Buffer.from(secret).toString("base64"))
+  const now = nowSeconds()
+  for (const id of [deliveryId, deliveryId + "-retry"]) {
+    const headers = new Headers(standardHeaders(id, now, sdk.sign(id, new Date(now), body)))
+    assert.deepEqual(eventFields(await verifyWebhook("bigcommerce", { body, headers }, secret, { nowMs: now })), {
+      ok: true, account: document.producer, event: document.scope, id: document.hash,
+    })
+    const changed = Buffer.from(JSON.stringify({ ...document, producer: "stores/another" }))
+    assert.deepEqual(await verifyWebhook("bigcommerce", { body: changed, headers }, secret, { nowMs: now }),
+      { ok: false, reason: "signature" })
+  }
 })
 
 test("Stripe signs a delivery this library verifies", async () => {

@@ -2,6 +2,14 @@ export default {
     "format": 1,
     "id": "beehiiv",
     "name": "Beehiiv",
+    "surfaces": {
+        "webhook": {
+            "setup": "import",
+            "secretPrefixes": [
+                "whsec_"
+            ]
+        }
+    },
     "reference": {
         "domain": "beehiiv.com",
         "categories": [
@@ -37,6 +45,19 @@ export default {
                 "discover": "https://developers.beehiiv.com/_mcp/server",
                 "registration": "client_id_document",
                 "permissions": "The documentation server lists four discovery tools for searching, querying, and fetching developer documentation. Publication API credentials and scopes are separate."
+            },
+            "signing_secret": {
+                "type": "secret",
+                "label": "Beehiiv webhook signing secret",
+                "permissions": "Verifies deliveries for one webhook endpoint in the selected publication.",
+                "fields": [
+                    {
+                        "id": "secret",
+                        "label": "Webhook signing secret",
+                        "secret": true,
+                        "help": "Copy the signing secret from the endpoint details in Settings, then Webhooks."
+                    }
+                ]
             }
         },
         "surfaces": {
@@ -75,6 +96,52 @@ export default {
                 "accepts": [
                     {
                         "credential": "docs_oauth"
+                    }
+                ]
+            },
+            "events": {
+                "accepts": [
+                    {
+                        "credential": "signing_secret"
+                    }
+                ],
+                "requires": "Beehiiv Lite or higher, with permission to manage webhooks for the selected publication.",
+                "setup": [
+                    "In the publication, open Settings, then Webhooks, and create an endpoint.",
+                    "Use this callback URL: {events_url}",
+                    "Select the event and copy the endpoint's signing secret from its details."
+                ],
+                "verify": {
+                    "type": "hmac_sha256",
+                    "encoding": "base64",
+                    "header": "svix-signature",
+                    "header_format": "v1,{signature}",
+                    "header_separator": " ",
+                    "signing_id": "{header.svix-id}",
+                    "signed_content": "{header.svix-id}.{header.svix-timestamp}.{body}",
+                    "secret": {
+                        "strip_prefix": "whsec_",
+                        "decode": "base64"
+                    },
+                    "timestamp": {
+                        "value": "{header.svix-timestamp}",
+                        "unit": "s",
+                        "tolerance_seconds": 300
+                    }
+                },
+                "event_type": "{body.event_type}",
+                "event_id": "{body.uid}",
+                "field_formats": {
+                    "id": "opaque_id"
+                },
+                "types": [
+                    {
+                        "type": "post.sent",
+                        "summary": "A publication sends a post."
+                    },
+                    {
+                        "type": "subscription.confirmed",
+                        "summary": "A subscriber confirms their subscription."
                     }
                 ]
             }
@@ -122,6 +189,8 @@ export default {
                 "read": "2026-12-07",
                 "from": [
                     "https://developers.beehiiv.com/webhooks/",
+                    "https://developers.beehiiv.com/webhooks/post/sent",
+                    "https://developers.beehiiv.com/webhooks/subscription/confirmed",
                     "https://developers.beehiiv.com/api-reference/webhooks/create",
                     "https://developers.beehiiv.com/api-reference/webhooks/delete"
                 ],
@@ -146,8 +215,8 @@ export default {
             },
             {
                 "surface": "events",
-                "needs": "events.beehiiv_svix_delivery_and_owner_lifecycle",
-                "detail": "Beehiiv documents publication-scoped create and remove routes and Svix delivery on Lite or higher. It exposes the signing secret in the dashboard and documents svix-id, svix-timestamp, and svix-signature. An exact signed delivery vector and owner-authorized registration and cleanup remain unverified."
+                "needs": "events.beehiiv_owner_lifecycle",
+                "detail": "Beehiiv documents publication-scoped create and remove routes on Lite or higher. The create response does not show the signing secret, which the dashboard exposes. The Svix SDK fixture checks the verification recipe. Owner-authorized registration, delivered headers, and cleanup remain unverified."
             }
         ]
     }

@@ -1,6 +1,8 @@
 // Keep this in step with the webhook vendor tests.
 export const nativeWebhookEvidence = Object.freeze({
   agentmail: "sdk",
+  beehiiv: "sdk",
+  bigcommerce: "sdk",
   bitbucket: "example",
   brandfetch: "sdk",
   clerk: "sdk",
