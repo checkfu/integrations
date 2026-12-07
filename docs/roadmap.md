@@ -594,7 +594,7 @@ Tick each off as it merges, and note the release it shipped in.
 | | *Publish the next patch once the A2 bar is met and tell the owner* | | | |
 | | **Stage 4. Hold the line** | | | |
 | 21 | Discord over the Gateway | integrations, then checkfu | medium | ☐ |
-| 22 | Guard Checkfu's side; the routine for adding services | checkfu, integrations | small | ☐ |
+| 22 | Guard Checkfu's side; the routine for adding services | checkfu, integrations | small | `bun run new service <id>` creates a draft without overwriting an existing definition. The draft separates sourced facts and verification examples. The Checkfu literal guard, promotion workflow, and weekly source checks are in progress. |
 
 **What depends on what.** PR 2 protects PRs 5 and 11. PR 5 fixes the result shape everything after it returns. PR 8 gives PRs 9 to 19 their types and the format document. PR 11 gates PRs 12, 14, 17 and 18. PR 17 gates 18, 20 and 21. PR 19 gates 20. PRs 9, 10, 13, 15 and 16 depend only on PR 8 and can be done in any order, or alongside PR 11. PR 22 can start any time after PR 12. PR 23 needs PRs 8, 11, 13, 15 and 16.
 

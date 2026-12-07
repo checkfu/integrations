@@ -96,6 +96,7 @@
     }
   },
   "scripts": {
+    "new": "node scripts/new.mjs",
     "build": "bun scripts/build.mjs",
     "generate": "bun scripts/generate.mjs",
     "generate:check": "bun scripts/generate.mjs --check",
