@@ -30,6 +30,33 @@ export const channels = {
                     "id": "{body.event.channel}:{body.event.ts}",
                     "sender": "{body.event.user}",
                     "text": "{body.event.text}",
+                    "files": {
+                        "items": "event.files",
+                        "id": "id",
+                        "name": "name",
+                        "media_type": "mimetype",
+                        "size": "size",
+                        "url": [
+                            "url_private_download",
+                            "url_private"
+                        ],
+                        "base_url": "https://files.slack.com/files-pri/",
+                        "credential": "bot_token",
+                        "scopes": [
+                            "files:read"
+                        ],
+                        "when": {
+                            "mode": "hosted",
+                            "is_external": false
+                        },
+                        "skip_when": {
+                            "filetype": "remote",
+                            "file_access": "check_file_info"
+                        },
+                        "skip_delivery_when": {
+                            "is_ext_shared_channel": true
+                        }
+                    },
                     "skip_if": [
                         "{body.event.bot_id}",
                         "{body.event.subtype}"

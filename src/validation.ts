@@ -59,6 +59,14 @@ const settingId = /^[a-z][a-z0-9_]*$/u
 const gapCapability = /^[a-z]+(?:\.[a-z0-9_]+)+$/u
 const placeholder = /\{[A-Za-z][A-Za-z0-9_.-]*\}/gu
 const nonempty = (value: unknown) => typeof value === "string" && value.trim() !== ""
+const bodyPath = /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/u
+
+export function channelFileBase(value: unknown): URL | null {
+  if (typeof value !== "string" || value.length > 512 ||
+      !/^https:\/\/[a-z0-9.-]+\/(?:[A-Za-z0-9_-]+\/)+$/u.test(value) || !URL.canParse(value)) return null
+  const url = new URL(value)
+  return url.href === value && !url.hostname.endsWith(".") ? url : null
+}
 
 function requireText(value: unknown, path: string): asserts value is string {
   if (!nonempty(value)) throw new Error(`${path}: expected nonempty text`)
@@ -193,6 +201,34 @@ function validateVerifier(verifier: unknown, path: string) {
   )) throw new Error(`${path}.signing_id: expected a header reference for an HMAC verifier`)
 }
 
+function validateChannelFiles(files: unknown, path: string) {
+  if (!isMapping(files)) throw new Error(`${path}: expected a file mapping`)
+  for (const name of ["items", "id", "name", "media_type", "size"]) {
+    const field = files[name]
+    if (field === undefined && name !== "items" && name !== "id") continue
+    if (typeof field !== "string" || !bodyPath.test(field)) throw new Error(`${path}.${name}: expected a JSON field path`)
+  }
+  if (!Array.isArray(files.url) || files.url.length < 1 || files.url.length > 4 ||
+      files.url.some(field => typeof field !== "string" || !bodyPath.test(field))) {
+    throw new Error(`${path}.url: expected one to four JSON field paths`)
+  }
+  if (channelFileBase(files.base_url) === null) {
+    throw new Error(`${path}.base_url: expected a fixed HTTPS address with a non-root path ending in /`)
+  }
+  requireText(files.credential, `${path}.credential`)
+  if (files.scopes !== undefined && (!Array.isArray(files.scopes) || files.scopes.length === 0 ||
+      files.scopes.some(scope => typeof scope !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/u.test(scope)))) {
+    throw new Error(`${path}.scopes: expected an array of scope names`)
+  }
+  for (const name of ["when", "skip_when", "skip_delivery_when"]) {
+    const conditions = files[name]
+    if (conditions !== undefined && (!isMapping(conditions) || Object.entries(conditions).some(([field, value]) =>
+      !bodyPath.test(field) || (value !== null && !["boolean", "number", "string"].includes(typeof value))))) {
+      throw new Error(`${path}.${name}: expected JSON field paths and scalar values`)
+    }
+  }
+}
+
 function validateSurface(name: string, surface: Record<string, unknown>, path: string) {
   validateAccepts(surface.accepts, `${path}.accepts`)
   if (name === "mcp") requireHttps(surface.url, `${path}.url`)
@@ -209,6 +245,11 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
   if (name === "channel" && surface.base !== undefined &&
       (typeof surface.base !== "string" || !/^\{body\.[A-Za-z][A-Za-z0-9_.-]*\}$/u.test(surface.base))) {
     requireHttps(surface.base, `${path}.base`)
+  }
+  if (name === "channel" && Array.isArray(surface.messages)) {
+    for (const [index, rule] of surface.messages.entries()) {
+      if (isMapping(rule) && rule.files !== undefined) validateChannelFiles(rule.files, `${path}.messages.${index}.files`)
+    }
   }
   if (name === "events") {
     validateVerifier(surface.verify, `${path}.verify`)

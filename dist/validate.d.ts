@@ -85,7 +85,7 @@ export { allowedHosts } from "./allowed-hosts.js";
 export type { OutboundHost } from "./allowed-hosts.js";
 export type { FormValues, GuidedField } from "./form-fields.js";
 export type { WebhookFormKind, WebhookFormValues } from "./webhook-forms.js";
-export type { ApiAction, ApiSurface, ChannelSurface, CredentialAcceptance, CredentialDefinition, CredentialSend, Definition, EventsSurface, EventVerifier, FormField, McpSurface, ProviderDefinition, ServiceDefinition, SettingField, VendorSource, } from "./definition.js";
+export type { ApiAction, ApiSurface, ChannelFileRule, ChannelSurface, CredentialAcceptance, CredentialDefinition, CredentialSend, Definition, EventsSurface, EventVerifier, FormField, McpSurface, ProviderDefinition, ServiceDefinition, SettingField, VendorSource, } from "./definition.js";
 export interface DefinitionIssue {
     readonly path: string;
     readonly message: string;

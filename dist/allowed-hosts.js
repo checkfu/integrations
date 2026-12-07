@@ -47,6 +47,8 @@ export function allowedHosts(definition, settings = {}) {
             else
                 deliveryFields.add(field);
         }
+        for (const rule of channel?.messages ?? [])
+            addresses.push(rule.files?.base_url);
     }
     const targets = new Map();
     for (const address of addresses) {

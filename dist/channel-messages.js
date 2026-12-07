@@ -1,4 +1,5 @@
 import { apiRequest } from "./api.js";
+import { channelFiles } from "./channel-files.js";
 import { channels } from "./generated/channels.js";
 import { readJson } from "./json-response.js";
 import { bodyValue, isRecord, nonempty, readValue, renderValue } from "./webhook-values.js";
@@ -22,7 +23,7 @@ function textValue(value) {
 function conditionsMatch(conditions, render) {
     return conditions === undefined || Object.entries(conditions).every(([key, value]) => ["string", "number", "boolean"].includes(typeof value) && render(key) === String(value));
 }
-/** Authenticate the delivery before interpreting the configured text message. */
+/** Authenticate the delivery before interpreting the configured message. */
 export async function receiveChannel(source, request, secrets, options = {}) {
     const channel = definition(source);
     if (channel === null)
@@ -45,9 +46,21 @@ export async function receiveChannel(source, request, secrets, options = {}) {
     const id = render(rule.id);
     const text = render(rule.text);
     const thread = rule.thread?.map(render).find(part => part !== null) ?? null;
-    const messages = space === null || sender === null || id === null || text === null ? [] :
-        [{ kind: rule.kind, space, thread, id, sender, text }];
+    if (space === null || sender === null || id === null)
+        return { ...delivery, messages: [] };
+    const files = verified.proof === "signature" && rule.files !== undefined ? channelFiles(rule.files, verified.payload) : [];
+    if (text === null && files.length === 0)
+        return { ...delivery, messages: [] };
+    const messages = [{ kind: rule.kind, space, thread, id, sender, text: text ?? "",
+            ...(files.length === 0 ? {} : { files }) }];
     return { ...delivery, messages };
+}
+/** Accept a direct file response. The host decides how many bytes to consume. */
+export async function readChannelFile(response) {
+    if (response.status === 200 && !response.redirected)
+        return response.body;
+    await response.body?.cancel().catch(() => undefined);
+    return null;
 }
 /** Prepare a reply and report the credential that the host must attach when sending it. */
 export function channelReplyRequest(source, address, text) {

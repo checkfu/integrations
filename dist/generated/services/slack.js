@@ -515,6 +515,33 @@ export default {
                         "id": "{body.event.channel}:{body.event.ts}",
                         "sender": "{body.event.user}",
                         "text": "{body.event.text}",
+                        "files": {
+                            "items": "event.files",
+                            "id": "id",
+                            "name": "name",
+                            "media_type": "mimetype",
+                            "size": "size",
+                            "url": [
+                                "url_private_download",
+                                "url_private"
+                            ],
+                            "base_url": "https://files.slack.com/files-pri/",
+                            "credential": "bot_token",
+                            "scopes": [
+                                "files:read"
+                            ],
+                            "when": {
+                                "mode": "hosted",
+                                "is_external": false
+                            },
+                            "skip_when": {
+                                "filetype": "remote",
+                                "file_access": "check_file_info"
+                            },
+                            "skip_delivery_when": {
+                                "is_ext_shared_channel": true
+                            }
+                        },
                         "skip_if": [
                             "{body.event.bot_id}",
                             "{body.event.subtype}"
@@ -636,7 +663,7 @@ export default {
             "bot_token": {
                 "type": "secret",
                 "label": "Slack bot token",
-                "permissions": "Replies as the installed Slack bot in conversations it can access. Add the chat:write bot scope.",
+                "permissions": "Add the chat:write bot scope to reply and files:read only if receiving hosted files.",
                 "fields": [
                     {
                         "id": "token",
@@ -721,7 +748,11 @@ export default {
                     "https://docs.slack.dev/reference/events/message",
                     "https://docs.slack.dev/reference/events/message/message_replied",
                     "https://docs.slack.dev/reference/events/message/bot_message",
-                    "https://docs.slack.dev/reference/methods/chat.postMessage/"
+                    "https://docs.slack.dev/reference/methods/chat.postMessage/",
+                    "https://docs.slack.dev/reference/events/message/file_share/",
+                    "https://docs.slack.dev/messaging/working-with-files/#downloading-files",
+                    "https://docs.slack.dev/reference/scopes/files.read/",
+                    "https://docs.slack.dev/apis/events-api/#callback-field-overview"
                 ]
             },
             "events": {
