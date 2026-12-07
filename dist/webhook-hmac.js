@@ -1,5 +1,5 @@
 import { decodeBase64, decodeHex, decodeStandardSigningSecret, encodeBase64, encodeHex, isFreshTimestamp, signedBytes } from "./signatures.js";
-import { bodyValue, isRecord, nonempty, parsePayload, readValue, renderValue } from "./webhook-values.js";
+import { bodyValue, isOpaqueId, isRecord, nonempty, parsePayload, readValue, renderValue } from "./webhook-values.js";
 const encoder = new TextEncoder();
 const signatureLimit = 1024;
 const algorithms = {
@@ -49,7 +49,13 @@ function signedContent(spec, { headers, body }, timestamp, receiverUrl) {
         const address = configuredAddress(receiverUrl);
         return address === null ? null : signedBytes(address, body);
     }
-    const prefix = renderValue(spec.signed_content.slice(0, -"{body}".length), name => name === "timestamp" ? timestamp : nonempty(readValue(name, headers, null)));
+    const signingId = spec.signing_id?.slice(1, -1).toLowerCase();
+    const prefix = renderValue(spec.signed_content.slice(0, -"{body}".length), name => {
+        if (name === "timestamp")
+            return timestamp;
+        const value = nonempty(readValue(name, headers, null));
+        return name.toLowerCase() === signingId && value !== null && !isOpaqueId(value) ? null : value;
+    });
     return prefix === null ? null : signedBytes(prefix, body);
 }
 function timestampValid(value, unit, limit, nowMs) {
@@ -115,7 +121,7 @@ export async function signHmacRequest(spec, body, secret, timestampSeconds, id, 
     const headers = new Headers();
     const time = String(timestampSeconds);
     const timeHeader = spec.timestamp?.value?.match(/^\{header\.([^{}]+)\}$/u)?.[1];
-    const idHeader = idTemplate?.match(/^\{header\.([^{}]+)\}$/u)?.[1];
+    const idHeader = (spec.signing_id ?? idTemplate)?.match(/^\{header\.([^{}]+)\}$/u)?.[1];
     if (timeHeader !== undefined)
         headers.set(timeHeader, time);
     if (idHeader !== undefined)

@@ -187,6 +187,10 @@ function validateVerifier(verifier: unknown, path: string) {
       throw new Error(`${path}.type: expected a recognized verifier`)
   }
   if (verifier.timestamp !== undefined) validateTimestamp(verifier.timestamp, `${path}.timestamp`)
+  if (verifier.signing_id !== undefined && (
+    typeof verifier.type !== "string" || !verifier.type.startsWith("hmac_") ||
+    typeof verifier.signing_id !== "string" || !/^\{header\.[a-z0-9_-]+\}$/iu.test(verifier.signing_id)
+  )) throw new Error(`${path}.signing_id: expected a header reference for an HMAC verifier`)
 }
 
 function validateSurface(name: string, surface: Record<string, unknown>, path: string) {

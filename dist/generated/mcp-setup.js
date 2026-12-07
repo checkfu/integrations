@@ -15,6 +15,25 @@ export const mcp_setup = {
             }
         ]
     },
+    "agentmail": {
+        "name": "AgentMail",
+        "url": "https://mcp.agentmail.to/mcp",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to AgentMail",
+                "permissions": "OAuth uses your console identity and asks you to select an organization if you belong to several. Review the selected organization and the read and write tools granted to the client."
+            },
+            {
+                "kind": "header",
+                "label": "AgentMail API key",
+                "permissions": "Use an organization-scoped API key with permission to read organization metadata and the required inbox. The inbox action reads one inbox record.",
+                "header": "x-api-key",
+                "format": "raw"
+            }
+        ]
+    },
     "airtable": {
         "name": "Airtable",
         "url": "https://mcp.airtable.com/mcp",
@@ -24,6 +43,25 @@ export const mcp_setup = {
                 "kind": "oauth",
                 "label": "Sign in with Airtable",
                 "permissions": "What the signed-in person can already do in Airtable, narrowed to the scopes they approve. Owners, Creators and Editors can read and update records; Commenters and read-only users can only read. This sign-in works on the MCP server only."
+            }
+        ]
+    },
+    "apify": {
+        "name": "Apify",
+        "url": "https://mcp.apify.com",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to Apify MCP",
+                "permissions": "Sign in with an Apify account and approve access in the browser. The advertised OAuth scopes include full_api_access. Hosted tools can run Actors, and runs can incur platform usage or Actor charges depending on the Actor's pricing. Each Actor declares its own required permissions."
+            },
+            {
+                "kind": "header",
+                "label": "Apify personal API token",
+                "permissions": "Use a scoped token for the account and Actors you need. The API check and action read the token's account and owned Actor metadata without starting a run.",
+                "header": "Authorization",
+                "format": "bearer"
             }
         ]
     },
@@ -163,6 +201,22 @@ export const mcp_setup = {
             }
         ]
     },
+    "brandfetch": {
+        "name": "Brandfetch",
+        "url": "https://mcp.brandfetch.io/mcp",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to Brandfetch",
+                "permissions": "Brandfetch issues the read scope. Some tools consume credits from the selected API key, and send_feedback sends feedback to Brandfetch.",
+                "clientSetup": [
+                    "Create an API key and public client ID in Keys and MCP if the Brandfetch workspace needs them.",
+                    "In Brandfetch's consent screen, choose the workspace's existing API key and client ID and approve access."
+                ]
+            }
+        ]
+    },
     "brevo": {
         "name": "Brevo",
         "url": "https://mcp.brevo.com/v1/brevo/mcp",
@@ -172,6 +226,25 @@ export const mcp_setup = {
                 "kind": "header",
                 "label": "Brevo MCP key",
                 "permissions": "Brevo says this key grants full read and write access to your account through the MCP server. It works on the MCP server only.",
+                "header": "Authorization",
+                "format": "bearer"
+            }
+        ]
+    },
+    "buffer": {
+        "name": "Buffer",
+        "url": "https://mcp.buffer.com/mcp",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in with Buffer",
+                "permissions": "Uses the scopes approved by the Buffer user for the MCP server. The server advertises permissions that can allow creating or changing content."
+            },
+            {
+                "kind": "header",
+                "label": "Buffer personal API key",
+                "permissions": "Acts as the Buffer account across the organizations and channels that account can access. The key's selected API permissions limit operations.",
                 "header": "Authorization",
                 "format": "bearer"
             }
@@ -1767,6 +1840,18 @@ export const mcp_setup = {
                 "kind": "oauth",
                 "label": "Sign in with Vercel",
                 "permissions": "Vercel says a connection to its MCP server has the same access as your Vercel user account, in the teams you grant it during sign-in. Your existing Vercel permissions still apply. This sign-in works on the MCP server only, not on the API."
+            }
+        ]
+    },
+    "vero": {
+        "name": "Vero",
+        "url": "https://mcp.getvero.com/mcp",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to Vero MCP",
+                "permissions": "Request MCP access for the account and sign in through Vero. Use the MCP page under account settings to limit which projects the connection can access or remove the connection. The vendor connection can expose write tools in addition to reads."
             }
         ]
     },

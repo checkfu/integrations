@@ -159,6 +159,7 @@ export interface EventVerifier {
   readonly name?: string
   readonly secret?: { readonly decode?: string; readonly strip_prefix?: string }
   readonly signed_content?: string
+  readonly signing_id?: string
   readonly skew_seconds?: number
   readonly timestamp?: TimestampRule
   readonly token_max_length?: number

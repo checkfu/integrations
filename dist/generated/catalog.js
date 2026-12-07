@@ -59,6 +59,32 @@ export const catalog = [
         ]
     },
     {
+        "id": "agentmail",
+        "name": "AgentMail",
+        "domain": "agentmail.to",
+        "categories": [
+            "email"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            },
+            {
+                "kind": "trigger",
+                "surface": "webhook",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "airtable",
         "name": "Airtable",
         "domain": "airtable.com",
@@ -187,6 +213,26 @@ export const catalog = [
             {
                 "kind": "provider",
                 "surface": "inference",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "apify",
+        "name": "Apify",
+        "domain": "apify.com",
+        "categories": [
+            "infrastructure"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
                 "supported": true
             }
         ]
@@ -494,6 +540,31 @@ export const catalog = [
         ]
     },
     {
+        "id": "brandfetch",
+        "name": "Brandfetch",
+        "domain": "brandfetch.com",
+        "categories": [
+            "marketing"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            },
+            {
+                "kind": "trigger",
+                "surface": "webhook",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "brevo",
         "name": "Brevo",
         "domain": "brevo.com",
@@ -546,6 +617,27 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "buffer",
+        "name": "Buffer",
+        "domain": "buffer.com",
+        "categories": [
+            "marketing",
+            "social"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": false
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
                 "supported": true
             }
         ]
@@ -4140,6 +4232,28 @@ export const catalog = [
             {
                 "kind": "provider",
                 "surface": "inference",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "vero",
+        "name": "Vero",
+        "domain": "getvero.com",
+        "categories": [
+            "email",
+            "marketing"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
                 "supported": true
             }
         ]

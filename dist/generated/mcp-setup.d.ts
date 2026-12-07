@@ -10,6 +10,22 @@ export declare const mcp_setup: {
             readonly clientSetup: readonly ["Add this client's OAuth metadata URL under Settings, Manage Apps, Client URL (CIMD).", "For read-only use, decline write access on the Affinity consent screen."];
         }];
     };
+    readonly agentmail: {
+        readonly name: "AgentMail";
+        readonly url: "https://mcp.agentmail.to/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to AgentMail";
+            readonly permissions: "OAuth uses your console identity and asks you to select an organization if you belong to several. Review the selected organization and the read and write tools granted to the client.";
+        }, {
+            readonly kind: "header";
+            readonly label: "AgentMail API key";
+            readonly permissions: "Use an organization-scoped API key with permission to read organization metadata and the required inbox. The inbox action reads one inbox record.";
+            readonly header: "x-api-key";
+            readonly format: "raw";
+        }];
+    };
     readonly airtable: {
         readonly name: "Airtable";
         readonly url: "https://mcp.airtable.com/mcp";
@@ -18,6 +34,22 @@ export declare const mcp_setup: {
             readonly kind: "oauth";
             readonly label: "Sign in with Airtable";
             readonly permissions: "What the signed-in person can already do in Airtable, narrowed to the scopes they approve. Owners, Creators and Editors can read and update records; Commenters and read-only users can only read. This sign-in works on the MCP server only.";
+        }];
+    };
+    readonly apify: {
+        readonly name: "Apify";
+        readonly url: "https://mcp.apify.com";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Apify MCP";
+            readonly permissions: "Sign in with an Apify account and approve access in the browser. The advertised OAuth scopes include full_api_access. Hosted tools can run Actors, and runs can incur platform usage or Actor charges depending on the Actor's pricing. Each Actor declares its own required permissions.";
+        }, {
+            readonly kind: "header";
+            readonly label: "Apify personal API token";
+            readonly permissions: "Use a scoped token for the account and Actors you need. The API check and action read the token's account and owned Actor metadata without starting a run.";
+            readonly header: "Authorization";
+            readonly format: "bearer";
         }];
     };
     readonly asana: {
@@ -122,6 +154,17 @@ export declare const mcp_setup: {
             readonly clientSetup: readonly ["A Box administrator turns on MCP in the Admin Console.", "In the Admin Console, open Integrations, search for Box MCP server and click Configure.", "Under Additional Configuration, click Add Integration Credentials and save the integration.", "Copy the generated Client ID and Client Secret into the boxes below.", "Enter this as the Redirect URI: {redirect_url}", "Select the access scopes root_readwrite, ai.readwrite and docgen.readwrite (docgen needs an Enterprise Advanced license). Box says the scopes define the maximum set of actions."];
         }];
     };
+    readonly brandfetch: {
+        readonly name: "Brandfetch";
+        readonly url: "https://mcp.brandfetch.io/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Brandfetch";
+            readonly permissions: "Brandfetch issues the read scope. Some tools consume credits from the selected API key, and send_feedback sends feedback to Brandfetch.";
+            readonly clientSetup: readonly ["Create an API key and public client ID in Keys and MCP if the Brandfetch workspace needs them.", "In Brandfetch's consent screen, choose the workspace's existing API key and client ID and approve access."];
+        }];
+    };
     readonly brevo: {
         readonly name: "Brevo";
         readonly url: "https://mcp.brevo.com/v1/brevo/mcp";
@@ -130,6 +173,22 @@ export declare const mcp_setup: {
             readonly kind: "header";
             readonly label: "Brevo MCP key";
             readonly permissions: "Brevo says this key grants full read and write access to your account through the MCP server. It works on the MCP server only.";
+            readonly header: "Authorization";
+            readonly format: "bearer";
+        }];
+    };
+    readonly buffer: {
+        readonly name: "Buffer";
+        readonly url: "https://mcp.buffer.com/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in with Buffer";
+            readonly permissions: "Uses the scopes approved by the Buffer user for the MCP server. The server advertises permissions that can allow creating or changing content.";
+        }, {
+            readonly kind: "header";
+            readonly label: "Buffer personal API key";
+            readonly permissions: "Acts as the Buffer account across the organizations and channels that account can access. The key's selected API permissions limit operations.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -1358,6 +1417,16 @@ export declare const mcp_setup: {
             readonly kind: "oauth";
             readonly label: "Sign in with Vercel";
             readonly permissions: "Vercel says a connection to its MCP server has the same access as your Vercel user account, in the teams you grant it during sign-in. Your existing Vercel permissions still apply. This sign-in works on the MCP server only, not on the API.";
+        }];
+    };
+    readonly vero: {
+        readonly name: "Vero";
+        readonly url: "https://mcp.getvero.com/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Vero MCP";
+            readonly permissions: "Request MCP access for the account and sign in through Vero. Use the MCP page under account settings to limit which projects the connection can access or remove the connection. The vendor connection can expose write tools in addition to reads.";
         }];
     };
     readonly webex: {

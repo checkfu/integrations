@@ -125,6 +125,61 @@ export declare const api: {
             readonly api_key: "Affinity API key";
         };
     };
+    readonly agentmail: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{region.api}/v0";
+            readonly url: "https://docs.agentmail.to/api-reference/organizations/get";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /organizations";
+                readonly account: "{organization_id}";
+                readonly response_fields: readonly ["inbox_count", "domain_count"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_inbox";
+                readonly request: "GET /inboxes/{inbox_id}";
+                readonly summary: "Read one AgentMail inbox record by ID without fetching its messages.";
+                readonly input: {
+                    readonly inbox_id: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "AgentMail inbox ID, such as the address shown in the console.";
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "AgentMail API region";
+            readonly help: "Choose the region that issued your API key. AgentMail offers the EU region on its Enterprise plan. Use https://api.agentmail.eu/v0 with an EU key.";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "United States";
+                readonly hosts: {
+                    readonly api: "api.agentmail.to";
+                };
+                readonly surfaces: readonly ["api"];
+            }, {
+                readonly value: "eu";
+                readonly label: "European Union";
+                readonly hosts: {
+                    readonly api: "api.agentmail.eu";
+                };
+                readonly surfaces: readonly ["api"];
+            }];
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "AgentMail API key";
+        };
+    };
     readonly airtable: {
         readonly api: {
             readonly type: "actions";
@@ -201,6 +256,32 @@ export declare const api: {
             readonly url: "https://docs.aws.amazon.com/textract/latest/APIReference/welcome.html";
         };
         readonly credentialLabels: {};
+    };
+    readonly apify: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.apify.com/v2";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /users/me";
+                readonly account: "{data.id}";
+                readonly response_fields: readonly ["data.username"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_owned_actor";
+                readonly request: "GET /actors?my=1&limit=1";
+                readonly summary: "Read metadata for at most one Actor owned by the token's account.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_token: "Apify personal API token";
+        };
     };
     readonly "apitemplate-io": {
         readonly api: {
@@ -679,6 +760,43 @@ export declare const api: {
             readonly dev_token: "Developer token";
         };
     };
+    readonly brandfetch: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.brandfetch.com/reference/brand-api-domain.md";
+            readonly base_url: "https://api.brandfetch.io/v2";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /viewer";
+                readonly expect: {
+                    readonly type: "api-key";
+                };
+                readonly account: "{organization.id}";
+                readonly response_fields: readonly ["id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_indexed_brand";
+                readonly request: "GET /brands/domain/{brand_domain}?cachedOnly=true";
+                readonly summary: "Read the indexed profile for one configured domain. An unindexed domain returns 204.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "brand_domain";
+            readonly label: "Brand domain";
+            readonly placeholder: "brandfetch.com";
+            readonly pattern: "^(?=.{1,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$";
+            readonly help: "Enter one fully qualified domain, such as brandfetch.com. Use the ASCII form for an internationalized domain.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Brandfetch API key";
+        };
+    };
     readonly brevo: {
         readonly api: {
             readonly type: "openapi";
@@ -748,6 +866,31 @@ export declare const api: {
         readonly credentialLabels: {
             readonly user_token: "Bubble app user token";
             readonly api_token: "Bubble administrator API token";
+        };
+    };
+    readonly buffer: {
+        readonly api: {
+            readonly type: "graphql";
+            readonly url: "https://api.buffer.com";
+            readonly headers: {
+                readonly "Content-Type": "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "api_app";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Buffer personal API key";
         };
     };
     readonly calcom: {
@@ -6152,6 +6295,42 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly access_token: "Access token";
+        };
+    };
+    readonly vero: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.getvero.com/api/v2";
+            readonly accepts: readonly [{
+                readonly credential: "campaigns_api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /broadcasts?limit=1";
+                readonly expect: {
+                    readonly has_more: readonly [true, false];
+                };
+                readonly response_fields: readonly ["data"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_broadcast";
+                readonly request: "GET /broadcasts/{id}";
+                readonly response_media_type: "application/json";
+                readonly input: {
+                    readonly id: {
+                        readonly type: "integer";
+                        readonly required: true;
+                        readonly description: "The numeric ID of the broadcast.";
+                    };
+                };
+                readonly summary: "Read one Vero broadcast's metadata by ID.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly campaigns_api_key: "Vero Campaigns API key";
         };
     };
     readonly webex: {

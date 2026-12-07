@@ -145,6 +145,77 @@ export const api = {
       "api_key": "Affinity API key"
     }
   },
+  "agentmail": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{region.api}/v0",
+      "url": "https://docs.agentmail.to/api-reference/organizations/get",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /organizations",
+        "account": "{organization_id}",
+        "response_fields": [
+          "inbox_count",
+          "domain_count"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_inbox",
+          "request": "GET /inboxes/{inbox_id}",
+          "summary": "Read one AgentMail inbox record by ID without fetching its messages.",
+          "input": {
+            "inbox_id": {
+              "type": "string",
+              "required": true,
+              "description": "AgentMail inbox ID, such as the address shown in the console."
+            }
+          }
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "region",
+        "label": "AgentMail API region",
+        "help": "Choose the region that issued your API key. AgentMail offers the EU region on its Enterprise plan. Use https://api.agentmail.eu/v0 with an EU key.",
+        "default": "us",
+        "choices": [
+          {
+            "value": "us",
+            "label": "United States",
+            "hosts": {
+              "api": "api.agentmail.to"
+            },
+            "surfaces": [
+              "api"
+            ]
+          },
+          {
+            "value": "eu",
+            "label": "European Union",
+            "hosts": {
+              "api": "api.agentmail.eu"
+            },
+            "surfaces": [
+              "api"
+            ]
+          }
+        ]
+      }
+    ],
+    "credentialLabels": {
+      "api_key": "AgentMail API key"
+    }
+  },
   "airtable": {
     "api": {
       "type": "actions",
@@ -228,6 +299,38 @@ export const api = {
       "url": "https://docs.aws.amazon.com/textract/latest/APIReference/welcome.html"
     },
     "credentialLabels": {}
+  },
+  "apify": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.apify.com/v2",
+      "accepts": [
+        {
+          "credential": "api_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /users/me",
+        "account": "{data.id}",
+        "response_fields": [
+          "data.username"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_one_owned_actor",
+          "request": "GET /actors?my=1&limit=1",
+          "summary": "Read metadata for at most one Actor owned by the token's account."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_token": "Apify personal API token"
+    }
   },
   "apitemplate-io": {
     "api": {
@@ -818,6 +921,51 @@ export const api = {
       "dev_token": "Developer token"
     }
   },
+  "brandfetch": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.brandfetch.com/reference/brand-api-domain.md",
+      "base_url": "https://api.brandfetch.io/v2",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /viewer",
+        "expect": {
+          "type": "api-key"
+        },
+        "account": "{organization.id}",
+        "response_fields": [
+          "id"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_indexed_brand",
+          "request": "GET /brands/domain/{brand_domain}?cachedOnly=true",
+          "summary": "Read the indexed profile for one configured domain. An unindexed domain returns 204."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "brand_domain",
+        "label": "Brand domain",
+        "placeholder": "brandfetch.com",
+        "pattern": "^(?=.{1,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$",
+        "help": "Enter one fully qualified domain, such as brandfetch.com. Use the ASCII form for an internationalized domain."
+      }
+    ],
+    "credentialLabels": {
+      "api_key": "Brandfetch API key"
+    }
+  },
   "brevo": {
     "api": {
       "type": "openapi",
@@ -912,6 +1060,34 @@ export const api = {
     "credentialLabels": {
       "user_token": "Bubble app user token",
       "api_token": "Bubble administrator API token"
+    }
+  },
+  "buffer": {
+    "api": {
+      "type": "graphql",
+      "url": "https://api.buffer.com",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        },
+        {
+          "credential": "api_app",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Buffer personal API key"
     }
   },
   "calcom": {
@@ -7421,6 +7597,51 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Access token"
+    }
+  },
+  "vero": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.getvero.com/api/v2",
+      "accepts": [
+        {
+          "credential": "campaigns_api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /broadcasts?limit=1",
+        "expect": {
+          "has_more": [
+            true,
+            false
+          ]
+        },
+        "response_fields": [
+          "data"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_broadcast",
+          "request": "GET /broadcasts/{id}",
+          "response_media_type": "application/json",
+          "input": {
+            "id": {
+              "type": "integer",
+              "required": true,
+              "description": "The numeric ID of the broadcast."
+            }
+          },
+          "summary": "Read one Vero broadcast's metadata by ID."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "campaigns_api_key": "Vero Campaigns API key"
     }
   },
   "webex": {
