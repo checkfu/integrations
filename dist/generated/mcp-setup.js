@@ -893,6 +893,17 @@ export const mcp_setup = {
             }
         ]
     },
+    "mailerlite": {
+        "name": "MailerLite",
+        "url": "https://mcp.mailerlite.com/mcp",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to MailerLite"
+            }
+        ]
+    },
     "mailjet": {
         "name": "Mailjet",
         "url": "https://dev.mailjet.com/mcp",
@@ -1206,6 +1217,17 @@ export const mcp_setup = {
             {
                 "kind": "oauth",
                 "label": "Sign in with Sentry"
+            }
+        ]
+    },
+    "seven": {
+        "name": "seven",
+        "url": "https://mcp.seven.io/mcp",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to seven MCP"
             }
         ]
     },

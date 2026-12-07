@@ -499,3 +499,21 @@ test("action documents preserve JSON negotiation without dropping vendor-specifi
   assert.equal(api.actionDocument("postmark"), null)
   assert.equal(catalog.find(entry => entry.id === "postmark")?.apiTools, undefined)
 })
+
+test("Hacker News prepares an anonymous read of one public Firebase item", () => {
+  const request = api.actionRequest("hacker-news", "get_item", { item_id: 8863 })
+  assert.equal(request.url, "https://hacker-news.firebaseio.com/v0/item/8863.json")
+  assert.equal(request.method, "GET")
+  assert.equal(request.headers.has("authorization"), false)
+  assert.equal(request.redirect, "manual")
+  assert.throws(() => api.actionRequest("hacker-news", "get_item", { item_id: "../maxitem" }), /Invalid/u)
+})
+
+test("seven advertises only the balance read with the JSON response it needs", () => {
+  const document = api.actionDocument("seven")
+  assert.deepEqual(Object.keys(document.paths), ["/balance"])
+  const action = document.paths["/balance"].get
+  assert.equal(action.operationId, "get_balance")
+  assert.deepEqual(action.responses["200"].content, { "application/json": {} })
+  assert.equal(api.actionRequest("seven", "get_balance", {}).headers.get("accept"), "application/json")
+})

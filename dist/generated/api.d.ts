@@ -1962,6 +1962,27 @@ export declare const api: {
             readonly api_key: "Grist API key";
         };
     };
+    readonly "hacker-news": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://github.com/HackerNews/API";
+            readonly base_url: "https://hacker-news.firebaseio.com/v0";
+            readonly actions: readonly [{
+                readonly name: "get_item";
+                readonly request: "GET /item/{item_id}.json";
+                readonly summary: "Read one public Hacker News item by its numeric ID.";
+                readonly input: {
+                    readonly item_id: {
+                        readonly type: "integer";
+                        readonly in: "path";
+                        readonly required: true;
+                        readonly description: "The Hacker News item ID. Use the number from the item URL.";
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {};
+    };
     readonly harvest: {
         readonly api: {
             readonly type: "actions";
@@ -2629,6 +2650,37 @@ export declare const api: {
             readonly api_key: "Mailchimp API key";
         };
     };
+    readonly mailerlite: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://connect.mailerlite.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly check: {
+                readonly request: "GET /api/groups?limit=1&page=1";
+                readonly expect: {
+                    readonly "meta.current_page": 1;
+                };
+                readonly response_fields: readonly ["data", "meta.per_page"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_groups";
+                readonly request: "GET /api/groups?limit=5&page=1";
+                readonly summary: "List up to five subscriber groups in the MailerLite account.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "MailerLite API token";
+        };
+    };
     readonly mailgun: {
         readonly api: {
             readonly type: "openapi";
@@ -2912,6 +2964,48 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly access_token: "Mautic OAuth access token";
+        };
+    };
+    readonly metabase: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://www.metabase.com/docs/latest/api";
+            readonly base_url: "https://{host}/api";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-API-Key";
+                    readonly value: "{key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /user/current";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_saved_card";
+                readonly request: "GET /card/{card_id}";
+                readonly summary: "Read the definition and metadata of one saved question, model, or metric without running its query.";
+                readonly input: {
+                    readonly card_id: {
+                        readonly type: "integer";
+                        readonly required: true;
+                        readonly description: "Numeric ID of the saved question, model, or metric.";
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Metabase hostname";
+            readonly placeholder: "company.metabaseapp.com";
+            readonly help: "Enter the hostname from your Metabase Site URL, without the scheme, port, or path. Use your Metabase Cloud hostname, custom domain, or reachable self-hosted HTTPS hostname.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Metabase API key";
         };
     };
     readonly "microsoft-dataverse": {
@@ -4474,6 +4568,13 @@ export declare const api: {
             readonly api_key: "SendGrid API key";
         };
     };
+    readonly sendy: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://sendy.co/api";
+        };
+        readonly credentialLabels: {};
+    };
     readonly sentry: {
         readonly api: {
             readonly type: "openapi";
@@ -4592,6 +4693,36 @@ export declare const api: {
             };
         }];
         readonly credentialLabels: {};
+    };
+    readonly seven: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/seven-io/api-schemes/master/json/openapi.json";
+            readonly base_url: "https://gateway.seven.io/api";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-Api-Key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /balance";
+                readonly response_fields: readonly ["amount", "currency"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_balance";
+                readonly request: "GET /balance";
+                readonly summary: "Read the amount and currency of the current account balance.";
+                readonly response_media_type: "application/json";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "seven balance API key";
+        };
     };
     readonly shopify: {
         readonly api: {

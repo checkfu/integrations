@@ -57,6 +57,7 @@ import connector_klaviyo from "./connectors/klaviyo.js"
 import connector_launchdarkly from "./connectors/launchdarkly.js"
 import connector_lemlist from "./connectors/lemlist.js"
 import connector_linear from "./connectors/linear.js"
+import connector_mailerlite from "./connectors/mailerlite.js"
 import connector_mailjet from "./connectors/mailjet.js"
 import connector_mattermost from "./connectors/mattermost.js"
 import connector_miro from "./connectors/miro.js"
@@ -78,6 +79,7 @@ import connector_ringcentral from "./connectors/ringcentral.js"
 import connector_salesforce from "./connectors/salesforce.js"
 import connector_sanity from "./connectors/sanity.js"
 import connector_sentry from "./connectors/sentry.js"
+import connector_seven from "./connectors/seven.js"
 import connector_slack from "./connectors/slack.js"
 import connector_smartsheet from "./connectors/smartsheet.js"
 import connector_square from "./connectors/square.js"
@@ -154,6 +156,7 @@ export const connectors = {
   "launchdarkly": connector_launchdarkly,
   "lemlist": connector_lemlist,
   "linear": connector_linear,
+  "mailerlite": connector_mailerlite,
   "mailjet": connector_mailjet,
   "mattermost": connector_mattermost,
   "miro": connector_miro,
@@ -175,6 +178,7 @@ export const connectors = {
   "salesforce": connector_salesforce,
   "sanity": connector_sanity,
   "sentry": connector_sentry,
+  "seven": connector_seven,
   "slack": connector_slack,
   "smartsheet": connector_smartsheet,
   "square": connector_square,

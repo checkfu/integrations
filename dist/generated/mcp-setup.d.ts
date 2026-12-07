@@ -725,6 +725,15 @@ export declare const mcp_setup: {
             readonly format: "bearer";
         }];
     };
+    readonly mailerlite: {
+        readonly name: "MailerLite";
+        readonly url: "https://mcp.mailerlite.com/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to MailerLite";
+        }];
+    };
     readonly mailjet: {
         readonly name: "Mailjet";
         readonly url: "https://dev.mailjet.com/mcp";
@@ -981,6 +990,15 @@ export declare const mcp_setup: {
         readonly authentication: readonly [{
             readonly kind: "oauth";
             readonly label: "Sign in with Sentry";
+        }];
+    };
+    readonly seven: {
+        readonly name: "seven";
+        readonly url: "https://mcp.seven.io/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to seven MCP";
         }];
     };
     readonly slack: {

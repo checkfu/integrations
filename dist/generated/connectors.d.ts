@@ -1735,6 +1735,25 @@ export declare const connectors: {
             };
         };
     };
+    readonly mailerlite: {
+        readonly name: "MailerLite";
+        readonly mcp: {
+            readonly url: "https://mcp.mailerlite.com/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to MailerLite";
+                readonly permissions: "Authorizes the MCP client to read and manage MailerLite account data, including subscribers, campaigns, and groups. Available operations depend on account access.";
+                readonly discover: "https://mcp.mailerlite.com/mcp";
+                readonly registration: "dynamic";
+            };
+        };
+    };
     readonly mailjet: {
         readonly name: "Mailjet";
         readonly mcp: {
@@ -2315,6 +2334,25 @@ export declare const connectors: {
                 readonly label: "Sign in with Sentry";
                 readonly permissions: "What you approve on the consent screen: your Sentry account, reached through the MCP server, limited to the skills (groups of tools: inspect, seer, triage, project-management) you choose there. This sign-in works on the MCP server only, not on the API.";
                 readonly discover: "https://mcp.sentry.dev/mcp";
+            };
+        };
+    };
+    readonly seven: {
+        readonly name: "seven";
+        readonly mcp: {
+            readonly url: "https://mcp.seven.io/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to seven MCP";
+                readonly permissions: "The hosted MCP can use the seven account scopes approved during sign-in.";
+                readonly discover: "https://mcp.seven.io/mcp";
+                readonly registration: "dynamic";
             };
         };
     };

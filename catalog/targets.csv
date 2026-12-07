@@ -145,11 +145,11 @@ rank,service,group,directories_listing_it,catalog_id_today
 144,Toggl Track,2: in 2 directories,2,toggl-track
 145,Ghost,2: in 2 directories,2,ghost
 146,Customer.io,2: in 2 directories,2,customer-io
-147,Metabase,2: in 2 directories,2,
-148,MailerLite,2: in 2 directories,2,
-149,Hacker News,2: in 2 directories,2,
-150,Sendy,2: in 2 directories,2,
-151,seven,2: in 2 directories,2,
+147,Metabase,2: in 2 directories,2,metabase
+148,MailerLite,2: in 2 directories,2,mailerlite
+149,Hacker News,2: in 2 directories,2,hacker-news
+150,Sendy,2: in 2 directories,2,sendy
+151,seven,2: in 2 directories,2,seven
 152,Bitbucket,2: in 2 directories,2,bitbucket
 153,Mindee,2: in 2 directories,2,
 154,Netlify,2: in 2 directories,2,netlify
