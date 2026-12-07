@@ -381,5 +381,53 @@ export const webhooks = {
       "Continue, and enter this as the Endpoint URL: {events_url}",
       "On the destination's page, choose Reveal secret and copy the signing secret (it begins whsec_) into the box below."
     ]
+  },
+  "telegram": {
+    "name": "Telegram",
+    "setup": "generate",
+    "verify": [],
+    "fields": {
+      "claimedId": "{body.update_id}"
+    },
+    "instructions": [
+      "Choose a secret token of 1 to 256 characters (letters, digits, underscore, hyphen), paste it into the box below and connect.",
+      "Call setWebhook for your bot with url set to this address and secret_token set to the same secret: {events_url}",
+      "Telegram then sends every update to that address as an HTTPS POST with the header X-Telegram-Bot-Api-Secret-Token holding the secret."
+    ],
+    "sharedToken": {
+      "header": "X-Telegram-Bot-Api-Secret-Token",
+      "maxLength": 256
+    },
+    "claimedEventKeys": [
+      "message",
+      "edited_message",
+      "channel_post",
+      "edited_channel_post",
+      "business_connection",
+      "business_message",
+      "edited_business_message",
+      "deleted_business_messages",
+      "guest_message",
+      "message_reaction",
+      "message_reaction_count",
+      "inline_query",
+      "chosen_inline_result",
+      "callback_query",
+      "widget_query",
+      "shared_widget_query",
+      "shipping_query",
+      "pre_checkout_query",
+      "purchased_paid_media",
+      "poll",
+      "poll_answer",
+      "my_chat_member",
+      "chat_member",
+      "chat_join_request",
+      "chat_boost",
+      "removed_chat_boost",
+      "managed_bot",
+      "subscription",
+      "stopped_message_generation"
+    ]
   }
 } as const satisfies Readonly<Record<string, WebhookDefinition>>

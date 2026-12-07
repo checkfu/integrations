@@ -9,6 +9,7 @@ export const nativeWebhookEvidence = Object.freeze({
   resend: "sdk",
   shopify: "sdk",
   stripe: "sdk",
+  telegram: "example",
 })
 
 export function webhookEvidence(id, definition) {

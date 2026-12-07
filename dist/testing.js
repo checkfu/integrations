@@ -10,6 +10,8 @@ export async function signedRequest(source, payload, secret, { nowMs = Date.now(
     if (source !== "webhook" && !Object.hasOwn(webhooks, source))
         throw new Error("Unknown webhook source.");
     const definition = source === "webhook" ? undefined : webhooks[source];
+    if (definition?.sharedToken !== undefined)
+        throw new Error("This webhook uses a shared token.");
     const spec = definition?.verify.find(spec => spec.type !== "standard_webhooks" || (secret.startsWith("whsec_") && decodeStandardSigningSecret(secret) !== null));
     if (spec !== undefined && spec.type !== "standard_webhooks") {
         return signHmacRequest(spec, body, secret, timestampSeconds, id, definition?.fields.id);

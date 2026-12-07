@@ -1,6 +1,7 @@
 import type { EventVerifier } from "./definition.js";
 import { webhooks } from "./generated/webhooks.js";
 import type { HmacVerifier } from "./webhook-hmac.js";
+import type { SharedToken } from "./webhook-token.js";
 export { webhookExceptions } from "./webhook-exceptions.js";
 export { webhooks };
 export type NativeWebhookId = keyof typeof webhooks;
@@ -40,6 +41,8 @@ export interface WebhookDefinition extends WebhookAdapter {
     readonly fieldFormats?: Readonly<Partial<Record<"account" | "id", WebhookFieldFormat>>>;
     readonly handshake?: HandshakePlan;
     readonly instructions?: readonly string[];
+    readonly sharedToken?: SharedToken;
+    readonly claimedEventKeys?: readonly string[];
 }
 type AuthFailure = "secret" | "signature" | "timestamp";
 export type VerifiedWebhook = {
@@ -54,7 +57,13 @@ export type VerifiedWebhook = {
     };
     readonly payload: unknown;
 };
-export type WebhookVerification = VerifiedWebhook | {
+export type SharedTokenWebhook = Omit<VerifiedWebhook, "proof" | "event" | "id" | "account"> & {
+    readonly proof: "shared_token";
+    readonly event: null;
+    readonly id: null;
+    readonly account: null;
+};
+export type WebhookVerification = VerifiedWebhook | SharedTokenWebhook | {
     readonly ok: false;
     readonly reason: "unknown_source" | "malformed" | AuthFailure;
 };

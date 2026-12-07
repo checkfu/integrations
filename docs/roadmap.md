@@ -578,7 +578,7 @@ Tick each off as it merges, and note the release it shipped in.
 | | **Stage 2. Width from data** | | | |
 | 9 | Connectors: every curated server | integrations, then checkfu | medium | Integrations #45 and #49. Checkfu #1731 and #1734 cover existing presets and hosted admission. |
 | 10 | Providers: all 12 | integrations, then checkfu | medium | Integrations #46; Checkfu #1731 consumes route authentication and destinations. |
-| 11 | Verify by scheme, five schemes; add sources one at a time | integrations | medium, then tiny each | HMAC and Standard Webhooks are catalog-driven. Slack, Shopify, and Checkr have vendor evidence. More schemes and sources are pending. |
+| 11 | Verify by scheme, five schemes; add sources one at a time | integrations | medium, then tiny each | HMAC, Standard Webhooks, and shared tokens are catalog-driven. Slack, Shopify, Checkr, and Telegram have vendor evidence. Ed25519, JWT, and more sources are pending. |
 | 12 | Handshakes, header lists and setup steps | integrations, then checkfu | small | Package implements Notion capture and signed Slack echo. Checkfu wiring is pending. |
 | 13 | The MCP index | integrations, then checkfu | medium | Official registry normalization, credential-free probes and packaged index. Checkfu adoption pending. |
 | 14 | Register, renew and remove webhooks at the vendor | integrations, then checkfu | medium | Integrations #52 implements three vendor request builders. Checkfu lifecycle is pending. |
