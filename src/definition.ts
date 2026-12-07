@@ -160,6 +160,7 @@ export interface EventVerifier {
   readonly signed_content?: string
   readonly skew_seconds?: number
   readonly timestamp?: TimestampRule
+  readonly token_max_length?: number
   readonly tolerance_seconds?: number | "host"
 }
 

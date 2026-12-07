@@ -72,15 +72,31 @@ function handshakePlan(spec) {
   throw new Error("An unsigned challenge can only capture a single field. An echo requires a signature.")
 }
 
+function sharedTokenPlan(spec) {
+  const { header, body_field, token_max_length = 512 } = spec
+  const headerType = typeof header === "string" && /^[a-z0-9_-]+$/iu.test(header)
+  const bodyType = typeof body_field === "string" && /^[a-z][a-z0-9_]*$/u.test(body_field)
+  if (!(headerType && body_field === undefined || bodyType && header === undefined) ||
+    !Number.isInteger(token_max_length) || token_max_length < 1 || token_max_length > 512) {
+    throw new Error("Expected one shared-token header or JSON field and a supported length")
+  }
+  return { header, bodyField: body_field, maxLength: token_max_length }
+}
+
 export function webhookPlan(id, { name, reference, surfaces }) {
   const adapter = surfaces?.webhook
   if (adapter === undefined) return null
   try {
     const {
       verify: primary, more_verify = [], event_type, event_id, event_account, field_formats, body_formats,
-      handshake, setup,
+      handshake, setup, type_from_key,
     } = reference.surfaces.events
-    const verify = [primary, ...more_verify]
+    const sharedToken = primary.type === "token" ? sharedTokenPlan(primary) : undefined
+    if (sharedToken !== undefined && (more_verify.length > 0 || handshake !== undefined ||
+      (body_formats ?? []).some(format => format !== "json"))) {
+      throw new Error("Shared tokens require one JSON delivery proof with no challenge")
+    }
+    const verify = sharedToken === undefined ? [primary, ...more_verify] : []
     for (const spec of verify) validateSignedTemplate(spec)
     const fields = {}
     const claimed = []
@@ -91,13 +107,24 @@ export function webhookPlan(id, { name, reference, surfaces }) {
       if (tokens.length === 0 || tokens.some(token => !/^(body|header)\.[a-z0-9_.-]+$/u.test(token))) {
         throw new Error(`Invalid ${field} extraction template`)
       }
-      if (coverage.every(proof => tokens.every(token => isCovered(token, proof)))) {
+      if (sharedToken !== undefined && tokens.some(token =>
+        token === `header.${sharedToken.header?.toLowerCase()}` || token === `body.${sharedToken.bodyField}`)) {
+        throw new Error("Webhook metadata must exclude the token")
+      }
+      if (sharedToken === undefined && coverage.every(proof => tokens.every(token => isCovered(token, proof)))) {
         fields[field] = value
       } else {
         claimed.push(`${field} ${value}`)
         if (field === "event") fields.claimedEvent = value
         if (field === "id") fields.claimedId = value
       }
+    }
+    const claimedEventKeys = sharedToken === undefined ? undefined : type_from_key?.keys
+    if (sharedToken !== undefined && type_from_key !== undefined &&
+      (event_type !== undefined || type_from_key.in !== "body" || !Array.isArray(claimedEventKeys) ||
+        claimedEventKeys.some(key => typeof key !== "string" ||
+          !/^[A-Za-z][A-Za-z0-9_-]*$/u.test(key) || key === sharedToken.bodyField))) {
+      throw new Error("Token-authenticated event keys must come from the JSON body and exclude the token")
     }
     for (const spec of verify) {
       if (spec.type === "standard_webhooks") continue
@@ -119,7 +146,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
     if (claimed.length) console.log(`Claimed webhook metadata for ${id}: ${claimed.join(", ")}`)
     return {
       name, ...adapter, verify, fields, fieldFormats: field_formats, bodyFormats: body_formats,
-      handshake: handshakePlan(handshake), instructions: setup,
+      handshake: handshakePlan(handshake), instructions: setup, sharedToken, claimedEventKeys,
     }
   } catch (error) {
     throw new Error(`Invalid executable webhook plan for ${id}: ${error.message}`, { cause: error })

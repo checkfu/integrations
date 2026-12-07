@@ -5,6 +5,11 @@ export default {
   "format": 1,
   "id": "telegram",
   "name": "Telegram",
+  "surfaces": {
+    "webhook": {
+      "setup": "generate"
+    }
+  },
   "reference": {
     "domain": "telegram.org",
     "categories": [
@@ -78,7 +83,8 @@ export default {
         ],
         "verify": {
           "type": "token",
-          "header": "X-Telegram-Bot-Api-Secret-Token"
+          "header": "X-Telegram-Bot-Api-Secret-Token",
+          "token_max_length": 256
         },
         "type_from_key": {
           "in": "body",
@@ -222,12 +228,13 @@ export default {
         ]
       },
       "events": {
-        "read": "2026-11-29",
+        "read": "2026-12-07",
         "from": [
           "https://core.telegram.org/bots/api",
           "https://core.telegram.org/bots/api/methods/setwebhook.md",
           "https://core.telegram.org/bots/webhooks"
-        ]
+        ],
+        "quote": "A secret token to be sent in a header"
       },
       "channel": {
         "read": "2026-11-29",

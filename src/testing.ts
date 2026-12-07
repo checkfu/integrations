@@ -17,6 +17,7 @@ export async function signedRequest(
   const timestampSeconds = Math.floor(nowMs / 1000)
   if (source !== "webhook" && !Object.hasOwn(webhooks, source)) throw new Error("Unknown webhook source.")
   const definition: WebhookDefinition | undefined = source === "webhook" ? undefined : webhooks[source]
+  if (definition?.sharedToken !== undefined) throw new Error("This webhook uses a shared token.")
   const spec = definition?.verify.find(spec =>
     spec.type !== "standard_webhooks" || (secret.startsWith("whsec_") && decodeStandardSigningSecret(secret) !== null))
   if (spec !== undefined && spec.type !== "standard_webhooks") {

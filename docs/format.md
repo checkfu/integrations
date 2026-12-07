@@ -76,6 +76,11 @@ are available as typed JavaScript objects through the per-definition exports.
   `header_sets`, `more_headers`, and `body_field` describe signature placement
   and layout. `secret` can describe how to `decode` credentials or
   `strip_prefix` from them.
+  A `token` verifier accepts one header or one top-level JSON field and can
+  constrain it with `token_max_length`. Its `shared_token` proof leaves
+  account, event, and delivery ID unset. Its event and delivery claims come
+  from the remaining payload or non-secret headers. The payload returned to
+  a host excludes a token carried in the JSON body.
 - `timestamp` describes its `unit`, `value`, and `tolerance_seconds`.
   Token verifiers can give `algorithm`, `issuer`, `more_issuers`,
   `claims`, `keys`, `keys_max_age_seconds`, `skew_seconds`, and `endorsement`.

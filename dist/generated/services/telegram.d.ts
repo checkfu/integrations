@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "telegram";
     readonly name: "Telegram";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "generate";
+        };
+    };
     readonly reference: {
         readonly domain: "telegram.org";
         readonly categories: readonly ["messaging"];
@@ -62,6 +67,7 @@ declare const _default: {
                 readonly verify: {
                     readonly type: "token";
                     readonly header: "X-Telegram-Bot-Api-Secret-Token";
+                    readonly token_max_length: 256;
                 };
                 readonly type_from_key: {
                     readonly in: "body";
@@ -150,8 +156,9 @@ declare const _default: {
                 readonly from: readonly ["https://core.telegram.org/bots/api", "https://core.telegram.org/bots/api/methods/getme.md", "https://core.telegram.org/bots/api/methods/sendmessage.md", "https://core.telegram.org/bots/api/types/botfullinfo.md"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-07";
                 readonly from: readonly ["https://core.telegram.org/bots/api", "https://core.telegram.org/bots/api/methods/setwebhook.md", "https://core.telegram.org/bots/webhooks"];
+                readonly quote: "A secret token to be sent in a header";
             };
             readonly channel: {
                 readonly read: "2026-11-29";
