@@ -1,5 +1,7 @@
 import { isMapping, validateReference } from "./validation.js";
 import { webhookPlan } from "./webhook-plan.js";
+import { webhookFromForm } from "./webhook-forms.js";
+export { forms } from "./webhook-forms.js";
 function assertDefinition(definition) {
     if (!isMapping(definition) || definition.format !== 1 ||
         typeof definition.id !== "string" || !/^[a-z][a-z0-9-]*$/u.test(definition.id) ||
@@ -10,7 +12,7 @@ function assertDefinition(definition) {
     if (!isMapping(reference))
         throw new Error("reference: expected vendor facts and sources");
     const provider = Object.hasOwn(reference, "kind");
-    validateReference(reference, provider ? "providers" : "services");
+    validateReference(reference, provider ? "providers" : "services", { requireSources: false });
     if (!provider) {
         try {
             webhookPlan(definition.id, definition);
@@ -46,4 +48,8 @@ export function defineProvider(definition) {
     if (!Object.hasOwn(definition.reference, "kind"))
         throw new Error("Expected a provider definition.");
     return definition;
+}
+/** Create a private service. The host collects and holds the credential separately. */
+export function fromForm(kind, values) {
+    return defineService(webhookFromForm(kind, values));
 }

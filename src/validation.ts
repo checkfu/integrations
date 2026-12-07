@@ -297,7 +297,9 @@ function validateCredentialReferences(value: unknown, credentials: Record<string
   }
 }
 
-export function validateReference(reference: unknown, folder: string) {
+export function validateReference(
+  reference: unknown, folder: string, { requireSources = true }: { readonly requireSources?: boolean } = {},
+) {
   if (reference === undefined) return
   const provider = folder === "providers"
   if (
@@ -306,7 +308,7 @@ export function validateReference(reference: unknown, folder: string) {
     reference.domain.trim() === "" ||
     !isMapping(reference.credentials) ||
     !isMapping(reference.sources) ||
-    Object.keys(reference.sources).length === 0
+    (requireSources && Object.keys(reference.sources).length === 0)
   ) {
     throw new Error("Invalid vendor domain, credentials, or sources")
   }

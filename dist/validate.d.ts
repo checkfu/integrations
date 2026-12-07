@@ -1,4 +1,7 @@
 import type { Definition, ProviderDefinition, ServiceDefinition } from "./definition.js";
+import type { WebhookFormKind, WebhookFormValues } from "./webhook-forms.js";
+export { forms } from "./webhook-forms.js";
+export type { GuidedField, WebhookFormKind, WebhookFormValues } from "./webhook-forms.js";
 export type { ApiAction, ApiSurface, ChannelSurface, CredentialAcceptance, CredentialDefinition, CredentialSend, Definition, EventsSurface, EventVerifier, FormField, McpSurface, ProviderDefinition, ServiceDefinition, SettingField, VendorSource, } from "./definition.js";
 export interface DefinitionIssue {
     readonly path: string;
@@ -18,3 +21,5 @@ export declare function validateDefinition(definition: unknown, options: {
 }): DefinitionValidation;
 export declare function defineService<const T extends ServiceDefinition>(definition: T): T;
 export declare function defineProvider<const T extends ProviderDefinition>(definition: T): T;
+/** Create a private service. The host collects and holds the credential separately. */
+export declare function fromForm(kind: WebhookFormKind, values: WebhookFormValues): ServiceDefinition;

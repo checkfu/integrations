@@ -200,6 +200,28 @@ private service definition with webhook and channel surfaces. A signed webhook
 routes only on an authenticated event name. The host owns the connection and
 uses the credential ID returned with each prepared reply.
 
+Render `forms.webhook` to guide setup for Standard Webhooks, a signature
+header using HMAC, or a shared-token header. `fromForm` validates the field
+values and returns a private service. Store the credential separately and
+pass it only to the verifier. The round-trip test covers 49 curated
+verification rules that use these fields.
+
+```ts
+import { fromForm } from "@checkfu/integrations/validate"
+
+const source = fromForm("hmac_header", {
+  id: "private-reports",
+  name: "Private reports",
+  domain: "reports.example.com",
+  signature_header: "X-Reports-Signature",
+  signature_prefix: "sha256=",
+  algorithm: "hmac_sha256",
+  encoding: "hex",
+  event_path: "type",
+  id_path: "id",
+})
+```
+
 ## Register webhooks
 
 `@checkfu/integrations/subscriptions` builds and reads vendor registration
