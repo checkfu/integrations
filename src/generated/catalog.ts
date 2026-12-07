@@ -83,7 +83,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "manualSetup": true
       }
     ]
   },
@@ -563,7 +564,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "manualSetup": true
       }
     ]
   },
@@ -743,7 +745,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "manualSetup": true
       }
     ]
   },
@@ -795,7 +798,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "manualSetup": true
       }
     ]
   },
@@ -3191,7 +3195,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "manualSetup": true
       }
     ]
   },
@@ -3377,7 +3382,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "manualSetup": true
       }
     ]
   },
@@ -3596,7 +3602,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "manualSetup": true
       }
     ]
   },
@@ -4002,7 +4009,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "manualSetup": true
       }
     ]
   },
@@ -4280,7 +4288,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "manualSetup": true
       }
     ]
   },

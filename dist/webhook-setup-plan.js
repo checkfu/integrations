@@ -1,0 +1,19 @@
+import { webhookPlan } from "./webhook-plan.js";
+export function configuredManualWebhookSetup(id, service) {
+    const plan = webhookPlan(id, service);
+    const events = service.reference.surfaces.events;
+    if (plan?.setup !== "import" || plan.handshake !== undefined ||
+        plan.fields.event === undefined || plan.fields.id === undefined ||
+        plan.verify.length === 0 || plan.verify.some(spec => spec.type === "ed25519" || spec.timestamp?.tolerance_seconds === "host" ||
+        spec.signed_content?.includes("{url}")))
+        return null;
+    const choices = events?.types?.map(({ type }) => type);
+    if (choices === undefined || choices.length === 0)
+        return null;
+    return {
+        name: plan.name,
+        requiresAccount: plan.fields.account !== undefined,
+        events: choices,
+        ...(events?.requires === undefined ? {} : { requires: events.requires }),
+    };
+}

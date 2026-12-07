@@ -86,6 +86,10 @@
       "types": "./dist/validate.d.ts",
       "default": "./dist/validate.js"
     },
+    "./webhook-setup": {
+      "types": "./dist/webhook-setup.d.ts",
+      "default": "./dist/webhook-setup.js"
+    },
     "./webhooks": {
       "types": "./dist/webhooks.d.ts",
       "default": "./dist/webhooks.js"
