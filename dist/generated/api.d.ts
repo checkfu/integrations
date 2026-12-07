@@ -85,6 +85,46 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly affinity: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developer.affinity.co/api-reference/2026-09-17/lists/get-metadata-on-a-single-list.md";
+            readonly base_url: "https://api.affinity.co/v2";
+            readonly headers: {
+                readonly "X-Affinity-Api-Version": "2026-09-17";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /auth/whoami";
+                readonly account: "{tenant.id}";
+                readonly response_fields: readonly ["user.id"];
+                readonly expect: {
+                    readonly "grant.type": "api-key";
+                };
+            };
+            readonly actions: readonly [{
+                readonly name: "get_list_metadata";
+                readonly request: "GET /lists/{list_id}";
+                readonly summary: "Read configuration and metadata for one list by numeric ID.";
+                readonly input: {
+                    readonly list_id: {
+                        readonly type: "integer";
+                        readonly description: "Numeric ID of a list shared with the API key owner.";
+                        readonly required: true;
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Affinity API key";
+        };
+    };
     readonly airtable: {
         readonly api: {
             readonly type: "actions";
@@ -1041,6 +1081,44 @@ export declare const api: {
             readonly token: "Contentful personal access token";
         };
     };
+    readonly copper: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.copper.com/developer_api/v1";
+            readonly headers: {
+                readonly "Content-Type": "application/json";
+                readonly "X-PW-Application": "developer_api";
+                readonly "X-PW-UserEmail": "{user_email}";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-PW-AccessToken";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /account";
+                readonly account: "{id}";
+                readonly response_fields: readonly ["name", "primary_timezone"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_current_api_user";
+                readonly request: "GET /users/me";
+                readonly summary: "Read the Copper user who owns the selected API key.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "user_email";
+            readonly label: "Copper API key owner's email";
+            readonly placeholder: "owner@example.com";
+            readonly pattern: "^[^@\\s]+@[^@\\s]+$";
+            readonly help: "Use the email address of the Copper administrator who generated the API key.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Copper Developer API key";
+        };
+    };
     readonly "customer-io": {
         readonly api: {
             readonly type: "actions";
@@ -1808,6 +1886,31 @@ export declare const api: {
             readonly api_token: "Front API token";
         };
     };
+    readonly getresponse: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.getresponse.com/v3";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-Auth-Token";
+                    readonly value: "api-key {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /accounts?fields=accountId";
+                readonly account: "{accountId}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_contact_list";
+                readonly request: "GET /campaigns?perPage=1&fields=campaignId,name";
+                readonly summary: "Read the ID and name of at most one GetResponse contact list.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "GetResponse API key";
+        };
+    };
     readonly ghost: {
         readonly api: {
             readonly type: "actions";
@@ -2012,6 +2115,40 @@ export declare const api: {
             readonly id: "dataset_id";
             readonly label: "BigQuery dataset ID";
         }];
+        readonly credentialLabels: {};
+    };
+    readonly "google-books": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://www.googleapis.com/books/v1";
+            readonly url: "https://developers.google.com/books/docs/v1/using";
+            readonly accepts: readonly [{
+                readonly credential: "google_oauth";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /mylibrary/bookshelves/0";
+                readonly expect: {
+                    readonly kind: "books#bookshelf";
+                    readonly id: 0;
+                };
+            };
+            readonly actions: readonly [{
+                readonly name: "get_volume";
+                readonly request: "GET /volumes/{volume_id}?fields=kind,id,volumeInfo(title,subtitle,authors,publisher,publishedDate,infoLink)";
+                readonly summary: "Read one Google Books volume's public bibliographic metadata without personalization fields.";
+                readonly input: {
+                    readonly volume_id: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "Google Books volume identifier.";
+                    };
+                };
+            }];
+        };
         readonly credentialLabels: {};
     };
     readonly "google-calendar": {
@@ -5688,6 +5825,38 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly api_key: "API key";
+        };
+    };
+    readonly tapfiliate: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.tapfiliate.com/1.6";
+            readonly url: "https://developers.tapfiliate.com/";
+            readonly accepts: readonly [{
+                readonly credential: "advertiser_key";
+                readonly send: {
+                    readonly header: "X-Api-Key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /programs/{program_id}/";
+                readonly response_fields: readonly ["id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_program";
+                readonly request: "GET /programs/{program_id}/";
+                readonly summary: "Read the configured Tapfiliate program, including archived status where applicable.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "program_id";
+            readonly label: "Tapfiliate program ID";
+            readonly pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$";
+            readonly help: "Enter the program identifier from the URL of its dashboard page.";
+        }];
+        readonly credentialLabels: {
+            readonly advertiser_key: "Tapfiliate advertiser API key";
         };
     };
     readonly telegram: {

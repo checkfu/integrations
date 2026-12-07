@@ -1,4 +1,15 @@
 export declare const mcp_setup: {
+    readonly affinity: {
+        readonly name: "Affinity";
+        readonly url: "https://mcp.affinity.co/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Affinity account OAuth";
+            readonly permissions: "Requires Scale, Advanced, or Enterprise and an organization policy that permits the client. An Enterprise organization can control which roles manage MCP clients. Affinity provides mcp.read for reads and mcp for reads and writes.";
+            readonly clientSetup: readonly ["Add this client's OAuth metadata URL under Settings, Manage Apps, Client URL (CIMD).", "For read-only use, decline write access on the Affinity consent screen."];
+        }];
+    };
     readonly airtable: {
         readonly name: "Airtable";
         readonly url: "https://mcp.airtable.com/mcp";
@@ -480,6 +491,16 @@ export declare const mcp_setup: {
             readonly label: "Sign in with Front, using your own Front app (MCP server)";
             readonly permissions: "What the signed-in teammate's Front role allows, limited by the read, write and send scopes of the app. This sign-in works on the MCP server only.";
             readonly clientSetup: readonly ["In Front, open Settings, then Company, then Developer, and create an app.", "Add the Front MCP feature to the app and note its client ID and client secret.", "Add this redirect URL: {redirect_url}", "Request only the resource permissions the use needs.", "Copy the client ID and client secret into the boxes below."];
+        }];
+    };
+    readonly getresponse: {
+        readonly name: "GetResponse";
+        readonly url: "https://mcp.getresponse.com/";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to GetResponse MCP";
+            readonly permissions: "MCP actions run with the permissions of the GetResponse account you authorize. The server includes tools that can create or update account data.";
         }];
     };
     readonly github: {

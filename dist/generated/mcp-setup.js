@@ -1,4 +1,20 @@
 export const mcp_setup = {
+    "affinity": {
+        "name": "Affinity",
+        "url": "https://mcp.affinity.co/mcp",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Affinity account OAuth",
+                "permissions": "Requires Scale, Advanced, or Enterprise and an organization policy that permits the client. An Enterprise organization can control which roles manage MCP clients. Affinity provides mcp.read for reads and mcp for reads and writes.",
+                "clientSetup": [
+                    "Add this client's OAuth metadata URL under Settings, Manage Apps, Client URL (CIMD).",
+                    "For read-only use, decline write access on the Affinity consent screen."
+                ]
+            }
+        ]
+    },
     "airtable": {
         "name": "Airtable",
         "url": "https://mcp.airtable.com/mcp",
@@ -618,6 +634,18 @@ export const mcp_setup = {
                     "Request only the resource permissions the use needs.",
                     "Copy the client ID and client secret into the boxes below."
                 ]
+            }
+        ]
+    },
+    "getresponse": {
+        "name": "GetResponse",
+        "url": "https://mcp.getresponse.com/",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to GetResponse MCP",
+                "permissions": "MCP actions run with the permissions of the GetResponse account you authorize. The server includes tools that can create or update account data."
             }
         ]
     },

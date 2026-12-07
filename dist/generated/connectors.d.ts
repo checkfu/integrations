@@ -1,4 +1,26 @@
 export declare const connectors: {
+    readonly affinity: {
+        readonly name: "Affinity";
+        readonly mcp: {
+            readonly url: "https://mcp.affinity.co/mcp";
+            readonly registration: "client_id_document";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_oauth";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_oauth: {
+                readonly type: "oauth_discovered";
+                readonly label: "Affinity account OAuth";
+                readonly discover: "https://mcp.affinity.co/mcp";
+                readonly registration: "client_id_document";
+                readonly permissions: "Requires Scale, Advanced, or Enterprise and an organization policy that permits the client. An Enterprise organization can control which roles manage MCP clients. Affinity provides mcp.read for reads and mcp for reads and writes.";
+                readonly client: {
+                    readonly setup: readonly ["Add this client's OAuth metadata URL under Settings, Manage Apps, Client URL (CIMD).", "For read-only use, decline write access on the Affinity consent screen."];
+                };
+            };
+        };
+    };
     readonly airtable: {
         readonly name: "Airtable";
         readonly mcp: {
@@ -1019,6 +1041,25 @@ export declare const connectors: {
                 readonly client: {
                     readonly setup: readonly ["In Front, open Settings, then Company, then Developer, and create an app.", "Add the Front MCP feature to the app and note its client ID and client secret.", "Add this redirect URL: {redirect_url}", "Request only the resource permissions the use needs.", "Copy the client ID and client secret into the boxes below."];
                 };
+            };
+        };
+    };
+    readonly getresponse: {
+        readonly name: "GetResponse";
+        readonly mcp: {
+            readonly url: "https://mcp.getresponse.com/";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_login";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_login: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to GetResponse MCP";
+                readonly discover: "https://mcp.getresponse.com/";
+                readonly registration: "dynamic";
+                readonly permissions: "MCP actions run with the permissions of the GetResponse account you authorize. The server includes tools that can create or update account data.";
             };
         };
     };
