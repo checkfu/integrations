@@ -220,7 +220,11 @@ message for a rejected definition.
 ## Use a private text channel
 
 `receiveChannel`, `channelReplyRequest`, and `readChannelReply` also accept a
-private service definition with webhook and channel surfaces. A signed webhook
+private service definition with webhook and channel surfaces. Use
+`forms.channel` and `fromForm("channel", values)` to map incoming text,
+conversation, sender, and thread fields and prepare a JSON reply to a fixed
+HTTPS endpoint. Choose one of the guided webhook verifiers and supply the reply
+bearer token separately at dispatch time. A signed webhook
 routes only on an authenticated event name. The host owns the connection and
 uses the credential ID returned with each prepared reply.
 

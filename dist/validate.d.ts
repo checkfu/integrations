@@ -46,6 +46,40 @@ export declare const forms: {
             readonly secret: true;
         };
     };
+    channel: {
+        readonly fields: readonly import("./form-fields.js").GuidedField[];
+        readonly verifiers: {
+            standard_webhooks: {
+                fields: import("./form-fields.js").GuidedField[];
+                credential: {
+                    readonly id: "secret";
+                    readonly label: "Signing secret";
+                    readonly secret: true;
+                };
+            };
+            hmac_header: {
+                fields: import("./form-fields.js").GuidedField[];
+                credential: {
+                    readonly id: "secret";
+                    readonly label: "Signing secret";
+                    readonly secret: true;
+                };
+            };
+            shared_token: {
+                fields: import("./form-fields.js").GuidedField[];
+                credential: {
+                    id: string;
+                    label: string;
+                    secret: true;
+                };
+            };
+        };
+        readonly replyCredential: {
+            readonly id: "token";
+            readonly label: "Reply bearer token";
+            readonly secret: true;
+        };
+    };
 };
 export { allowedHosts } from "./allowed-hosts.js";
 export type { OutboundHost } from "./allowed-hosts.js";
@@ -70,6 +104,6 @@ export declare function validateDefinition(definition: unknown, options: {
 }): DefinitionValidation;
 export declare function defineService<const T extends ServiceDefinition>(definition: T): T;
 export declare function defineProvider<const T extends ProviderDefinition>(definition: T): T;
-export type GuidedFormKind = WebhookFormKind | "mcp" | "poll";
+export type GuidedFormKind = WebhookFormKind | "mcp" | "poll" | "channel";
 /** Create a private service. The host collects and holds the credential separately. */
 export declare function fromForm(kind: GuidedFormKind, values: FormValues): ServiceDefinition;
