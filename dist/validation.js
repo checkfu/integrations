@@ -212,6 +212,18 @@ function validateVerifier(verifier, path) {
         typeof verifier.signing_id !== "string" || !/^\{header\.[a-z0-9_-]+\}$/iu.test(verifier.signing_id)))
         throw new Error(`${path}.signing_id: expected a header reference for an HMAC verifier`);
 }
+function jsonField(value) {
+    return typeof value === "string" && bodyPath.test(value);
+}
+function requireJsonField(value, path) {
+    if (!jsonField(value))
+        throw new Error(`${path}: expected a JSON field path`);
+}
+function validateJsonConditions(conditions, path) {
+    if (conditions !== undefined && (!isMapping(conditions) || Object.entries(conditions).some(([field, value]) => !bodyPath.test(field) || (value !== null && !["boolean", "number", "string"].includes(typeof value))))) {
+        throw new Error(`${path}: expected JSON field paths and scalar values`);
+    }
+}
 function validateChannelFiles(files, path) {
     if (!isMapping(files))
         throw new Error(`${path}: expected a file mapping`);
@@ -219,11 +231,10 @@ function validateChannelFiles(files, path) {
         const field = files[name];
         if (field === undefined && name !== "items" && name !== "id")
             continue;
-        if (typeof field !== "string" || !bodyPath.test(field))
-            throw new Error(`${path}.${name}: expected a JSON field path`);
+        requireJsonField(field, `${path}.${name}`);
     }
     if (!Array.isArray(files.url) || files.url.length < 1 || files.url.length > 4 ||
-        files.url.some(field => typeof field !== "string" || !bodyPath.test(field))) {
+        !files.url.every(jsonField)) {
         throw new Error(`${path}.url: expected one to four JSON field paths`);
     }
     if (channelFileBase(files.base_url) === null) {
@@ -235,11 +246,30 @@ function validateChannelFiles(files, path) {
         throw new Error(`${path}.scopes: expected an array of scope names`);
     }
     for (const name of ["when", "skip_when", "skip_delivery_when"]) {
-        const conditions = files[name];
-        if (conditions !== undefined && (!isMapping(conditions) || Object.entries(conditions).some(([field, value]) => !bodyPath.test(field) || (value !== null && !["boolean", "number", "string"].includes(typeof value))))) {
-            throw new Error(`${path}.${name}: expected JSON field paths and scalar values`);
-        }
+        validateJsonConditions(files[name], `${path}.${name}`);
     }
+}
+function validateInstallation(installation, path) {
+    requireJsonField(installation.team, `${path}.team`);
+    requireJsonField(installation.bot_user, `${path}.bot_user`);
+    validateJsonConditions(installation.when, `${path}.when`);
+    validateJsonConditions(installation.when_present, `${path}.when_present`);
+}
+function validateChannelAdmission(admission, path) {
+    if (!isMapping(admission) || !isMapping(admission.installation)) {
+        throw new Error(`${path}: expected an admission mapping with an installation`);
+    }
+    for (const field of ["application", "message", "parent"]) {
+        requireJsonField(admission[field], `${path}.${field}`);
+    }
+    if (admission.account_fields !== undefined &&
+        (!Array.isArray(admission.account_fields) || !admission.account_fields.every(jsonField))) {
+        throw new Error(`${path}.account_fields: expected an array of JSON field paths`);
+    }
+    validateJsonConditions(admission.when, `${path}.when`);
+    validateJsonConditions(admission.when_present, `${path}.when_present`);
+    validateInstallation(admission.installation, `${path}.installation`);
+    requireJsonField(admission.installation.items, `${path}.installation.items`);
 }
 function validateSurface(name, surface, path) {
     validateAccepts(surface.accepts, `${path}.accepts`);
@@ -262,9 +292,22 @@ function validateSurface(name, surface, path) {
     }
     if (name === "channel" && Array.isArray(surface.messages)) {
         for (const [index, rule] of surface.messages.entries()) {
-            if (isMapping(rule) && rule.files !== undefined)
-                validateChannelFiles(rule.files, `${path}.messages.${index}.files`);
+            if (!isMapping(rule))
+                continue;
+            const at = `${path}.messages.${index}`;
+            if (rule.files !== undefined)
+                validateChannelFiles(rule.files, `${at}.files`);
+            if (rule.admission !== undefined)
+                validateChannelAdmission(rule.admission, `${at}.admission`);
         }
+    }
+    if (name === "channel" && surface.credential_check !== undefined) {
+        const check = surface.credential_check;
+        const at = `${path}.credential_check`;
+        if (!isMapping(check) || !Array.isArray(check.required) || check.required.length === 0 || !check.required.every(jsonField)) {
+            throw new Error(`${at}: expected a mapping with required JSON field paths`);
+        }
+        validateInstallation(check, at);
     }
     if (name === "events") {
         validateVerifier(surface.verify, `${path}.verify`);

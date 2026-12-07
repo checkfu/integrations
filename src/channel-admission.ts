@@ -1,0 +1,60 @@
+import type { ChannelAdmissionRule, ChannelInstallationFields, JsonObject } from "./definition.js"
+import { bodyValue, isRecord } from "./webhook-values.js"
+
+export interface ChannelInstallation {
+  readonly team: string
+  readonly botUser: string
+}
+
+export interface ChannelAdmission {
+  readonly deliveryId: string
+  readonly appId: string
+  readonly installation: ChannelInstallation
+  readonly reply: { readonly space: string; readonly thread: string }
+}
+
+export function channelCoordinate(value: unknown): string | null {
+  return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]{0,255}$/u.test(value) ? value : null
+}
+
+function conditionsMatch(value: unknown, conditions: JsonObject | undefined, optional: boolean) {
+  return Object.entries(conditions ?? {}).every(([path, expected]) => {
+    const actual = bodyValue(value, path)
+    return actual === expected || (optional && actual === undefined)
+  })
+}
+
+export function channelInstallation(fields: ChannelInstallationFields, value: unknown): ChannelInstallation | null {
+  if (!isRecord(value) || !conditionsMatch(value, fields.when, false) ||
+      !conditionsMatch(value, fields.when_present, true)) return null
+  const team = channelCoordinate(bodyValue(value, fields.team))
+  const botUser = channelCoordinate(bodyValue(value, fields.bot_user))
+  return team === null || botUser === null ? null : { team, botUser }
+}
+
+/** Project routing coordinates from a signature-verified payload and mapped direct message. */
+export function channelAdmission(
+  rule: ChannelAdmissionRule, payload: unknown, id: string | null,
+  route: { readonly account: string | null; readonly space: string; readonly sender: string },
+): ChannelAdmission | null {
+  const deliveryId = channelCoordinate(id)
+  const appId = channelCoordinate(bodyValue(payload, rule.application))
+  const message = channelCoordinate(bodyValue(payload, rule.message))
+  const space = channelCoordinate(route.space)
+  const sender = channelCoordinate(route.sender)
+  if (deliveryId === null || appId === null || message === null || space === null || sender === null ||
+      route.account === null || !conditionsMatch(payload, rule.when, false) ||
+      !conditionsMatch(payload, rule.when_present, true)) return null
+  const parent = bodyValue(payload, rule.parent)
+  const thread = parent === undefined ? message : channelCoordinate(parent)
+  if (thread === null || rule.account_fields?.some(path => {
+    const account = bodyValue(payload, path)
+    return account !== undefined && account !== route.account
+  })) return null
+
+  const items = bodyValue(payload, rule.installation.items)
+  if (!Array.isArray(items) || items.length !== 1) return null
+  const installation = channelInstallation(rule.installation, items[0])
+  return installation === null || installation.team !== route.account || installation.botUser === sender
+    ? null : { deliveryId, appId, installation, reply: { space, thread } }
+}

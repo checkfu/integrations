@@ -214,6 +214,17 @@ credential to `https://files.slack.com/files-pri/`, and keeps redirects disabled
 within its byte limit. The authored `files` mapping is also available to private
 signed channels. [Slack file downloads](https://docs.slack.dev/messaging/working-with-files/#downloading-files)
 
+Hosts that bind a Slack DM to a workspace installation can require
+`delivery.admission`. It contains the signed delivery and app IDs, the
+workspace and bot user from one installation, and a reply address whose thread
+identifies the root message. The projection requires Slack's explicit
+non-shared flag on an ordinary DM to a non-Enterprise bot installation.
+Compare its installation with the
+receipt from `channelCredentialCheckRequest` and `readChannelCredentialCheck`,
+using the reply credential from the same workspace. The credential check
+identifies the team and bot user. The signed callback supplies the app ID.
+[Slack callback fields](https://docs.slack.dev/apis/events-api/#callback-field-overview) · [Slack bot credential check](https://docs.slack.dev/reference/methods/auth.test/)
+
 Hosts own credential storage, replay protection, permissions, routing, and deployment. Each catalog surface describes what this library can provide to a host. [Standard Webhooks](https://www.standardwebhooks.com/) · [Discord interactions](https://docs.discord.com/developers/interactions/receiving-and-responding)
 
 ## Verify a private webhook

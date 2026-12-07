@@ -3,6 +3,14 @@
 Give each decision a dated heading. In three to six lines, record the decision,
 the evidence behind it, and the alternative considered.
 
+## 2026-12-07 · Slack channel admission
+
+The optional admission record combines signed routing facts from one local
+direct-message delivery. Use the documented parent timestamp for threaded
+replies and the message timestamp for a new root. Slack's bot credential
+receipt supplies the team and bot user. The host owns the installation match,
+conversation policy, and delivery deduplication.
+
 ## 2026-12-07 · Slack hosted file downloads
 
 The published ordinary direct-message example gives the hosted file fields and
