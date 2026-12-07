@@ -13,6 +13,7 @@ test("the MCP form creates the same connector setup and keeps key custody with t
   assert.equal(JSON.stringify(bearer).includes(token), false)
   assert.deepEqual(mcpSetup(bearer), {
     name: "Private tools", url: base.url, settings: [],
+    authentication: [{ kind: "header", header: "Authorization", format: "bearer", label: "Bearer token" }],
   })
   assert.equal(mcpSetupUrl(bearer), base.url)
   assert.equal(mcpUrl(bearer), base.url)

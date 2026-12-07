@@ -118,6 +118,11 @@ registry entries with an observed registration method and check date. The
 The `none` registration value means the probe observed a public handshake
 and found no OAuth metadata. Tool calls can have separate access requirements.
 
+Use `mcpSetup` to read a server's public credential choices. A one-field
+header credential identifies the header name and whether to send a bare
+token or a bearer value. The setup record leaves credential values with the
+host.
+
 Use `forms.mcp` and `fromForm("mcp", values)` to configure a private HTTPS
 MCP server. The form supports anonymous access, a bearer token held by
 the host, and OAuth through the connector's discovery metadata. The same
