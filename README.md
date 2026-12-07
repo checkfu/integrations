@@ -159,6 +159,12 @@ signature header and a separate timestamp header. Verification uses the
 sender's public key and the exact timestamp followed by the original body.
 Discord interactions use the same verifier.
 
+For a private RS256 JWT webhook, `webhookKeysUrl` gives the key-set URL
+and cache lifetime. The host provides keys it fetched from that URL, the
+expected audience, and any values required by the definition. Verification
+checks signature, issuer, audience, validity times, configured claims,
+and key endorsements. A JWT authenticates its signed token claims. The verifier reports the request’s event and delivery ID as claimed metadata.
+
 Use `explain` to diagnose a captured webhook request. It reports the configured
 schemes, the body length, which proof headers are present, and the verification
 result. It leaves out payload bytes, header values, claimed fields, and secret

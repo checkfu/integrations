@@ -3,6 +3,8 @@ import { webhooks } from "./generated/webhooks.js";
 import type { Ed25519Verifier } from "./webhook-ed25519.js";
 import type { HmacVerifier } from "./webhook-hmac.js";
 import type { SharedToken } from "./webhook-token.js";
+import type { JwtVerifier, WebhookJwtOptions } from "./webhook-jwt.js";
+export type { WebhookJwtOptions, WebhookPublicKey } from "./webhook-jwt.js";
 export { webhookExceptions } from "./webhook-exceptions.js";
 export { webhooks };
 export type NativeWebhookId = keyof typeof webhooks;
@@ -44,6 +46,7 @@ export interface WebhookDefinition extends WebhookAdapter {
     readonly handshake?: HandshakePlan;
     readonly instructions?: readonly string[];
     readonly sharedToken?: SharedToken;
+    readonly jwt?: JwtVerifier;
     readonly claimedEventKeys?: readonly string[];
 }
 type AuthFailure = "secret" | "signature" | "timestamp";
@@ -65,11 +68,23 @@ export type SharedTokenWebhook = Omit<VerifiedWebhook, "proof" | "event" | "id" 
     readonly id: null;
     readonly account: null;
 };
-export type WebhookVerification = VerifiedWebhook | SharedTokenWebhook | {
+export type JwtWebhook = Omit<SharedTokenWebhook, "proof"> & {
+    readonly proof: "jwt";
+};
+export type WebhookVerification = VerifiedWebhook | SharedTokenWebhook | JwtWebhook | {
     readonly ok: false;
-    readonly reason: "unknown_source" | "malformed" | AuthFailure;
+    readonly reason: "unknown_source" | "malformed" | "keys" | "claims" | AuthFailure;
+};
+type WebhookVerificationOptions = {
+    readonly nowMs?: number;
+    readonly jwt?: WebhookJwtOptions;
 };
 export declare function webhookHeaders(source: WebhookSource): readonly string[];
+/** Describe where the host can fetch the verifier's signing keys and how long to keep them. */
+export declare function webhookKeysUrl(source: WebhookSource): {
+    readonly url: string;
+    readonly maxAgeSeconds: number;
+} | null;
 export declare const allWebhookHeaders: readonly string[];
 export declare function setupSteps(source: WebhookSource, { url }: {
     readonly url: string;
@@ -99,10 +114,8 @@ export declare function verifyStandardWebhook(request: WebhookRequest, secrets: 
     readonly nowMs?: number;
 }): Promise<WebhookVerification>;
 /** Verify exact bytes. Only fields covered by the proof are returned as trusted metadata. */
-export declare function verifyWebhook(source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, { nowMs }?: {
-    readonly nowMs?: number;
-}): Promise<WebhookVerification>;
-type WebhookScheme = WebhookDefinition["verify"][number]["type"] | "shared_token";
+export declare function verifyWebhook(source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, { nowMs, jwt }?: WebhookVerificationOptions): Promise<WebhookVerification>;
+type WebhookScheme = WebhookDefinition["verify"][number]["type"] | "shared_token" | "jwt";
 export type WebhookExplanationStep = {
     readonly kind: "scheme";
     readonly schemes: readonly WebhookScheme[];
@@ -116,13 +129,15 @@ export type WebhookExplanationStep = {
 } | {
     readonly kind: "result";
     readonly ok: true;
-    readonly proof: "signature" | "shared_token";
+    readonly proof: Extract<WebhookVerification, {
+        ok: true;
+    }>["proof"];
 } | {
     readonly kind: "result";
     readonly ok: false;
-    readonly reason: "unknown_source" | "malformed" | AuthFailure;
+    readonly reason: Extract<WebhookVerification, {
+        ok: false;
+    }>["reason"];
 };
 /** Describe what verification considers without returning the contents of any request field. */
-export declare function explain(source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, options?: {
-    readonly nowMs?: number;
-}): Promise<readonly WebhookExplanationStep[]>;
+export declare function explain(source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, options?: WebhookVerificationOptions): Promise<readonly WebhookExplanationStep[]>;

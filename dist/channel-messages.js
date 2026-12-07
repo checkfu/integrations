@@ -28,7 +28,7 @@ export async function receiveChannel(source, request, secrets, { nowMs = Date.no
     if (channel === null)
         return null;
     const verified = await verifyWebhook(source, request, secrets, { nowMs });
-    if (!verified.ok)
+    if (!verified.ok || verified.proof === "jwt")
         return null;
     const event = verified.proof === "signature" ? verified.event : verified.claimed.event;
     const render = (template) => renderValue(template, name => name.startsWith("body.") ? textValue(bodyValue(verified.payload, name.slice(5))) : null);
