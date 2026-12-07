@@ -144,6 +144,13 @@ response establishes the current time without replaying history. Persist
 the cursor and pass it to the next request. The host owns the clock, the
 secret, and the delivery schedule.
 
+Use `forms.poll` and `fromForm("poll", values)` for a private HTTPS GET
+endpoint. Describe the item list, ID, timestamp and query parameters. The
+endpoint must return records in ascending timestamp order, accept an ISO 8601
+time cursor and optionally link to the next sequential page. The host keeps the
+bearer token apart from the definition and adds it using `credentialSend`.
+Fixed non-secret query parameters, such as sorting, can go in the address.
+
 ## Incoming events and channels
 
 Use `verifyWebhook` from `@checkfu/integrations/webhooks` to authenticate a delivery. Pass the exact bytes, headers, and the current or previous signing secrets. Successful results contain the signed payload, identity fields, and a separate `claimed` object for unsigned metadata.

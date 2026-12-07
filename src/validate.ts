@@ -3,10 +3,11 @@ import { isMapping, validateReference } from "./validation.js"
 import { webhookPlan } from "./webhook-plan.js"
 import { forms as webhookForms, webhookFromForm } from "./webhook-forms.js"
 import { mcpForm, mcpFromForm } from "./mcp-form.js"
+import { pollForm, pollFromForm } from "./poll-form.js"
 import type { FormValues } from "./form-fields.js"
 import type { WebhookFormKind } from "./webhook-forms.js"
 
-export const forms = { ...webhookForms, mcp: mcpForm }
+export const forms = { ...webhookForms, mcp: mcpForm, poll: pollForm }
 export { allowedHosts } from "./allowed-hosts.js"
 export type { OutboundHost } from "./allowed-hosts.js"
 export type { FormValues, GuidedField } from "./form-fields.js"
@@ -89,9 +90,13 @@ export function defineProvider<const T extends ProviderDefinition>(definition: T
   return definition
 }
 
-export type GuidedFormKind = WebhookFormKind | "mcp"
+export type GuidedFormKind = WebhookFormKind | "mcp" | "poll"
 
 /** Create a private service. The host collects and holds the credential separately. */
 export function fromForm(kind: GuidedFormKind, values: FormValues): ServiceDefinition {
-  return defineService(kind === "mcp" ? mcpFromForm(values) : webhookFromForm(kind, values))
+  switch (kind) {
+    case "mcp": return defineService(mcpFromForm(values))
+    case "poll": return defineService(pollFromForm(values))
+    default: return defineService(webhookFromForm(kind, values))
+  }
 }
