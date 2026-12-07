@@ -177,6 +177,7 @@ test("registration setup exposes the credential, inputs, events and lifecycle wi
   const gitHub = subscriptionSetup("github")
   assert.deepEqual(gitHub, subscriptionSetup(github))
   assert.equal(gitHub.credential, "token")
+  assert.deepEqual(gitHub.send, { header: "Authorization", value: "Bearer {token}" })
   assert.deepEqual(gitHub.inputs.map(({ id }) => id), ["owner", "repo"])
   assert.ok(gitHub.events.includes("issues"))
   assert.equal(gitHub.secret, "supplied")
@@ -193,6 +194,17 @@ test("registration setup exposes the credential, inputs, events and lifecycle wi
   assert.ok(base.canRemove)
 
   assert.equal(subscriptionSetup("square").secret, "returned")
+  assert.deepEqual(subscriptionSetup("square").send, { header: "Authorization", value: "Bearer {token}" })
+  assert.equal(subscriptionSetup({
+    ...github,
+    reference: {
+      ...github.reference,
+      surfaces: {
+        ...github.reference.surfaces,
+        api: { ...github.reference.surfaces.api, accepts: [{ credential: "token" }] },
+      },
+    },
+  }).send, null)
   assert.equal(subscriptionSetup("stripe"), null)
   assert.equal(subscriptionSetup("unknown"), null)
   assert.equal(subscriptionSetup({
@@ -205,4 +217,12 @@ test("registration setup exposes the credential, inputs, events and lifecycle wi
       },
     },
   }), null)
+})
+
+test("registration maps a routed event to its nearest documented subscription event", () => {
+  assert.equal(subscriptions.subscriptionEvent("github", "issues.opened"), "issues")
+  assert.equal(subscriptions.subscriptionEvent("resend", "email.delivered"), "email.delivered")
+  assert.equal(subscriptions.subscriptionEvent("github", "email.delivered"), null)
+  assert.equal(subscriptions.subscriptionEvent("airtable", "records.changed"), null)
+  assert.equal(subscriptions.subscriptionEvent("unknown", "issues.opened"), null)
 })

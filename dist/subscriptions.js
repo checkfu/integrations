@@ -14,8 +14,10 @@ function definitionOf(source) {
     if (subscribe === undefined || surfaces.api?.base_url === undefined)
         return null;
     const eventTypes = types ?? type_from_key?.keys.map(type => ({ type }));
+    const send = surfaces.api.accepts?.find(option => option.credential === subscribe.credential)?.send;
     return {
         base: surfaces.api.base_url, subscribe,
+        ...(send === undefined ? {} : { send }),
         ...(settings === undefined ? {} : { settings }),
         ...(eventTypes === undefined ? {} : { types: eventTypes }),
     };
@@ -35,9 +37,10 @@ export function subscriptionSetup(source) {
     const definition = definitionOf(source);
     if (definition === null || definition.subscribe.request === undefined)
         return null;
-    const { subscribe, settings, types } = definition;
+    const { subscribe, settings, types, send } = definition;
     return {
         credential: subscribe.credential,
+        send: send ?? null,
         secret: secretMode(subscribe),
         inputs: subscribe.inputs ?? [],
         settings: settings ?? [],
@@ -46,6 +49,20 @@ export function subscriptionSetup(source) {
         canRenew: subscribe.renew !== undefined,
         canRemove: subscribe.unsubscribe !== undefined,
     };
+}
+export function subscriptionEvent(source, event) {
+    const setup = subscriptionSetup(source);
+    if (setup === null)
+        return null;
+    let candidate = event;
+    for (;;) {
+        if (setup.events.includes(candidate))
+            return candidate;
+        const separator = candidate.lastIndexOf(".");
+        if (separator === -1)
+            return null;
+        candidate = candidate.slice(0, separator);
+    }
 }
 function callback(raw) {
     const url = URL.parse(raw);

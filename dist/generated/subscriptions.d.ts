@@ -29,6 +29,10 @@ export declare const subscriptions: {
                 readonly request: "POST /v0/bases/{baseId}/webhooks/{subscription_id}/refresh";
             };
         };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
     };
     readonly github: {
         readonly base: "https://api.github.com";
@@ -211,6 +215,10 @@ export declare const subscriptions: {
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /repos/{owner}/{repo}/hooks/{subscription_id}";
         };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
     };
     readonly mautic: {
         readonly base: "https://{host}";
@@ -250,6 +258,10 @@ export declare const subscriptions: {
             };
             readonly id: "{hook.id}";
             readonly unsubscribe: "DELETE /api/hooks/{subscription_id}/delete";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
         };
     };
     readonly resend: {
@@ -341,6 +353,10 @@ export declare const subscriptions: {
             };
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {key}";
         };
     };
     readonly square: {
@@ -634,6 +650,10 @@ export declare const subscriptions: {
             readonly id: "{subscription.id}";
             readonly unsubscribe: "DELETE /v2/webhooks/subscriptions/{subscription_id}";
         };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
     };
     readonly telegram: {
         readonly base: "https://api.telegram.org";
@@ -714,6 +734,9 @@ export declare const subscriptions: {
             };
             readonly unsubscribe: "POST /deleteWebhook";
         };
+        readonly send: {
+            readonly path: "/bot{token}";
+        };
     };
     readonly typeform: {
         readonly base: "https://api.typeform.com";
@@ -752,6 +775,10 @@ export declare const subscriptions: {
                 readonly verify_ssl: true;
             };
             readonly unsubscribe: "DELETE /forms/{form_id}/webhooks/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
         };
     };
 };

@@ -1,4 +1,4 @@
-import type { FormField, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js";
+import type { CredentialSend, FormField, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js";
 import type { Values } from "./templates.js";
 export interface SubscriptionDefinition {
     readonly base: string;
@@ -8,6 +8,7 @@ export interface SubscriptionDefinition {
         readonly subscribe_as?: string;
     }[];
     readonly subscribe: WebhookSubscription;
+    readonly send?: CredentialSend;
 }
 export interface SubscriptionInput {
     readonly url: string;
@@ -30,6 +31,7 @@ export interface SubscriptionBinding {
 }
 export interface SubscriptionSetup {
     readonly credential: string;
+    readonly send: CredentialSend | null;
     readonly secret: PreparedSubscription["secret"];
     readonly inputs: readonly FormField[];
     readonly settings: readonly SettingField[];
@@ -45,6 +47,7 @@ export interface PreparedSubscription {
 }
 type SubscriptionSource = string | ServiceDefinition;
 export declare function subscriptionSetup(source: SubscriptionSource): SubscriptionSetup | null;
+export declare function subscriptionEvent(source: SubscriptionSource, event: string): string | null;
 export declare function subscribeRequest(source: SubscriptionSource, options: SubscriptionInput): PreparedSubscription;
 export declare function readSubscription(source: SubscriptionSource, response: Response, { nowMs, phase }?: {
     readonly nowMs?: number;
