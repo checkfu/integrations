@@ -1,5 +1,21 @@
 export const catalog = [
     {
+        "id": "action-network",
+        "name": "Action Network",
+        "domain": "actionnetwork.org",
+        "categories": [
+            "crm",
+            "email"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "activecampaign",
         "name": "ActiveCampaign",
         "domain": "activecampaign.com",
@@ -3220,6 +3236,37 @@ export const catalog = [
         ]
     },
     {
+        "id": "microsoft-planner",
+        "name": "Microsoft Planner",
+        "domain": "microsoft.com",
+        "categories": [
+            "productivity",
+            "project-management"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "microsoft-power-bi",
+        "name": "Microsoft Power BI",
+        "domain": "microsoft.com",
+        "categories": [
+            "analytics"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "microsoft-sharepoint",
         "name": "Microsoft SharePoint",
         "domain": "sharepoint.com",
@@ -3273,6 +3320,21 @@ export const catalog = [
                 "kind": "connector",
                 "surface": "api",
                 "supported": true
+            }
+        ]
+    },
+    {
+        "id": "millionverifier",
+        "name": "MillionVerifier",
+        "domain": "millionverifier.com",
+        "categories": [
+            "email"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": false
             }
         ]
     },
@@ -3413,6 +3475,22 @@ export const catalog = [
                 "kind": "trigger",
                 "surface": "webhook",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "netsuite",
+        "name": "NetSuite",
+        "domain": "netsuite.com",
+        "categories": [
+            "accounting",
+            "commerce"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
             }
         ]
     },

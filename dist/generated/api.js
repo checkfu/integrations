@@ -1,4 +1,42 @@
 export const api = {
+    "action-network": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://actionnetwork.org",
+            "url": "https://actionnetwork.org/docs/v2/metadata",
+            "headers": {
+                "Accept": "application/hal+json"
+            },
+            "accepts": [
+                {
+                    "credential": "group_api_key",
+                    "send": {
+                        "header": "OSDI-API-Token",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /api/v2/metadata/",
+                "expect": {
+                    "name": "Action Network"
+                },
+                "response_fields": [
+                    "_links.self.href"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_group_metadata_links",
+                    "request": "GET /api/v2/metadata/",
+                    "summary": "Read the metadata resource for this group key, including the service name, documentation links, and the link to the group's custom-field definitions."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "group_api_key": "Action Network group API key"
+        }
+    },
     "activecampaign": {
         "api": {
             "type": "openapi",
@@ -5700,6 +5738,92 @@ export const api = {
         ],
         "credentialLabels": {}
     },
+    "microsoft-planner": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://graph.microsoft.com/v1.0",
+            "headers": {
+                "Accept": "application/json"
+            },
+            "accepts": [
+                {
+                    "credential": "entra_app",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /planner/plans/{plan_id}",
+                "response_fields": [
+                    "id",
+                    "title"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_planner_plan",
+                    "request": "GET /planner/plans/{plan_id}",
+                    "summary": "Read one configured plan's ID, title, creation time, creator and container metadata. Individual tasks and plan details use separate routes.",
+                    "response_media_type": "application/json"
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "plan_id",
+                "label": "Planner plan ID",
+                "placeholder": "AbCdEfGhIjKlMnOpQrStUvWx0123",
+                "pattern": "^[A-Za-z0-9._~-]{28}$",
+                "help": "Copy the 28-character, case-sensitive ID returned by Microsoft Graph for the plan. Enter the ID alone."
+            }
+        ],
+        "credentialLabels": {}
+    },
+    "microsoft-power-bi": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.powerbi.com/v1.0/myorg",
+            "headers": {
+                "Accept": "application/json"
+            },
+            "accepts": [
+                {
+                    "credential": "entra_app",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /groups/{workspace_id}",
+                "response_fields": [
+                    "id",
+                    "name"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_workspace_metadata",
+                    "request": "GET /groups/{workspace_id}",
+                    "summary": "Read one configured workspace's ID, name, read-only and capacity status, plus storage and Azure Log Analytics references when present.",
+                    "response_media_type": "application/json"
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "workspace_id",
+                "label": "Power BI workspace ID",
+                "placeholder": "00000000-0000-0000-0000-000000000001",
+                "pattern": "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$",
+                "help": "Enter the UUID of the existing Power BI workspace. The REST API calls this the group ID."
+            }
+        ],
+        "credentialLabels": {}
+    },
     "microsoft-sharepoint": {
         "api": {
             "type": "actions",
@@ -5811,6 +5935,13 @@ export const api = {
                     "summary": "List tasks in a selected list."
                 }
             ]
+        },
+        "credentialLabels": {}
+    },
+    "millionverifier": {
+        "api": {
+            "type": "actions",
+            "url": "https://developer.millionverifier.com/#operation/api-credits"
         },
         "credentialLabels": {}
     },
@@ -5994,6 +6125,50 @@ export const api = {
         "credentialLabels": {
             "token": "Personal access token"
         }
+    },
+    "netsuite": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{account}.suitetalk.api.netsuite.com/services/rest/record/v1",
+            "headers": {
+                "Accept": "application/schema+json"
+            },
+            "accepts": [
+                {
+                    "credential": "rest_app",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /metadata-catalog/customer",
+                "expect": {
+                    "type": "object"
+                },
+                "response_fields": [
+                    "properties"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_customer_record_schema",
+                    "request": "GET /metadata-catalog/customer",
+                    "summary": "Read the JSON Schema for the customer record type, including field names, types, and links. This reads schema metadata without retrieving customer records or expanding links."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "account",
+                "label": "SuiteTalk host prefix",
+                "placeholder": "123456-sb1",
+                "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+                "help": "Copy the part before .suitetalk.api.netsuite.com from the SuiteTalk URL in Company Information, then Company URLs. Use the discovery value for the intended production or sandbox account."
+            }
+        ],
+        "credentialLabels": {}
     },
     "nocodb": {
         "api": {
