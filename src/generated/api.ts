@@ -8250,6 +8250,34 @@ export const api = {
       "spi_token": "Workable SPI access token"
     }
   },
+  "workos": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.workos.com",
+      "accepts": [
+        {
+          "credential": "environment_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {api_key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /events?events=dsync.user.created,dsync.user.updated&limit=1",
+        "expect": {
+          "object": "list"
+        },
+        "response_fields": [
+          "data",
+          "list_metadata"
+        ]
+      }
+    },
+    "credentialLabels": {
+      "environment_key": "WorkOS environment API key"
+    }
+  },
   "wrike": {
     "api": {
       "type": "openapi",

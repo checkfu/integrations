@@ -9,18 +9,18 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 <!-- catalog-coverage:start -->
 | Surface | Listed | Supported | Evidence |
 | --- | ---: | ---: | --- |
-| Ranked definitions | 500 | 231 | 269 remaining |
-| Curated services | 224 | — | Vendor sources in definitions |
+| Ranked definitions | 500 | 232 | 268 remaining |
+| Curated services | 225 | — | Vendor sources in definitions |
 | Model providers | 12 | 12 |  |
 | Curated MCP servers | 120 | 120 |  |
 | Indexed MCP servers | 1495 | 1475 | Credential-free probes |
 | Vendor webhook sources | 100 | 22 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 40 | 9 | Request and response fixtures |
-| Polling recipes | 10 | 10 | Vendor response fixtures |
-| Polling services | 2 | 2 | Distinct services with a recipe |
-| Services with an API base | 196 | 196 |  |
-| Credential checks | 190 | 190 | Request and response fixtures |
+| Polling recipes | 11 | 11 | Vendor response fixtures |
+| Polling services | 3 | 3 | Distinct services with a recipe |
+| Services with an API base | 197 | 197 |  |
+| Credential checks | 191 | 191 | Request and response fixtures |
 | API actions | 189 | 189 | Request builders |
 | Linked OpenAPI documents | 68 | 68 | Import metadata |
 | Channels | 8 | 3 | Vendor SDK and message examples |

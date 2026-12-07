@@ -516,5 +516,66 @@ export const polling = {
                 "default": "gitlab.com"
             }
         ]
+    },
+    "workos": {
+        "polls": [
+            {
+                "id": "directory_user_changes",
+                "summary": "Read created and updated Directory Sync users in the connected WorkOS environment.",
+                "credential": "environment_key",
+                "request": "GET /events",
+                "query": {
+                    "events": "dsync.user.created,dsync.user.updated",
+                    "limit": 10
+                },
+                "page_size_parameter": "limit",
+                "items": "data",
+                "item_id": "id",
+                "occurred_at": {
+                    "unit": "iso",
+                    "value": "created_at"
+                },
+                "cursor": {
+                    "kind": "opaque",
+                    "parameter": "after",
+                    "initial_parameter": "range_start",
+                    "initial_unit": "iso",
+                    "initial_range": {
+                        "end_parameter": "range_end",
+                        "max_seconds": 2592000,
+                        "lag_seconds": 5
+                    },
+                    "token_field": "list_metadata.after",
+                    "token_from_item_id": true
+                },
+                "examples": [
+                    {
+                        "source": "https://workos.com/docs/reference/events.md",
+                        "inputs": {},
+                        "host": "api.workos.com",
+                        "start": "2026-12-07T12:00:00Z",
+                        "body": {
+                            "object": "list",
+                            "data": [
+                                {
+                                    "object": "event",
+                                    "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+                                    "event": "dsync.user.created",
+                                    "created_at": "2021-06-25T19:07:33.155Z",
+                                    "data": {
+                                        "id": "directory_user_01E1JG7J09H96KYP8HM9B0G5SJ",
+                                        "object": "directory_user"
+                                    }
+                                }
+                            ],
+                            "list_metadata": {
+                                "after": "event_01EHZNVPK3SFK441A1RGBFSHRT"
+                            }
+                        }
+                    }
+                ]
+            }
+        ],
+        "settings": []
     }
 };

@@ -170,3 +170,18 @@ working integration. The [current Airtop homepage](https://www.airtop.ai/)
 announces a future product. Move Browserless from the reserve into rank 202.
 Its read-only MCP Connector has a documented bearer setup. Browserless REST
 and OAuth qualification are tracked separately.
+
+## 2026-12-07 · WorkOS Events API polling
+
+The directory user poll starts at a UTC range timestamp and then uses the
+last event ID. WorkOS's own sync engine retains the preceding ID on an
+empty page and can advance from a nonempty terminal page where pagination
+metadata contains no next marker. The catalog recipe applies the same
+checkpoint rule and checks that any supplied marker agrees with the last
+event. A workspace with no event ID can reach the documented 30-day range
+limit. The poll checks a bounded window ending five seconds before the cap,
+then overlaps that end by one millisecond only after a successful empty
+response, keeping the original activation. Beyond WorkOS's 90-day
+retention, restart the poll and reconcile any missing history separately.
+The credential is an environment key with broader access than the poll's
+two fixed event types.

@@ -290,9 +290,16 @@ export interface PollDefinition {
     readonly kind: "opaque"
     readonly parameter: string
     readonly initial_parameter: string
-    readonly initial_delay_seconds: number
+    readonly initial_unit?: "s" | "iso"
+    readonly initial_delay_seconds?: number
+    readonly initial_range?: {
+      readonly end_parameter: string
+      readonly max_seconds: number
+      readonly lag_seconds: number
+    }
     readonly token_field: string
-    readonly end_field: string
+    readonly token_from_item_id?: true
+    readonly end_field?: string
   }
   readonly examples: readonly {
     readonly source: string

@@ -438,4 +438,59 @@ export declare const polling: {
             readonly default: "gitlab.com";
         }];
     };
+    readonly workos: {
+        readonly polls: readonly [{
+            readonly id: "directory_user_changes";
+            readonly summary: "Read created and updated Directory Sync users in the connected WorkOS environment.";
+            readonly credential: "environment_key";
+            readonly request: "GET /events";
+            readonly query: {
+                readonly events: "dsync.user.created,dsync.user.updated";
+                readonly limit: 10;
+            };
+            readonly page_size_parameter: "limit";
+            readonly items: "data";
+            readonly item_id: "id";
+            readonly occurred_at: {
+                readonly unit: "iso";
+                readonly value: "created_at";
+            };
+            readonly cursor: {
+                readonly kind: "opaque";
+                readonly parameter: "after";
+                readonly initial_parameter: "range_start";
+                readonly initial_unit: "iso";
+                readonly initial_range: {
+                    readonly end_parameter: "range_end";
+                    readonly max_seconds: 2592000;
+                    readonly lag_seconds: 5;
+                };
+                readonly token_field: "list_metadata.after";
+                readonly token_from_item_id: true;
+            };
+            readonly examples: readonly [{
+                readonly source: "https://workos.com/docs/reference/events.md";
+                readonly inputs: {};
+                readonly host: "api.workos.com";
+                readonly start: "2026-12-07T12:00:00Z";
+                readonly body: {
+                    readonly object: "list";
+                    readonly data: readonly [{
+                        readonly object: "event";
+                        readonly id: "event_01EHZNVPK3SFK441A1RGBFSHRT";
+                        readonly event: "dsync.user.created";
+                        readonly created_at: "2021-06-25T19:07:33.155Z";
+                        readonly data: {
+                            readonly id: "directory_user_01E1JG7J09H96KYP8HM9B0G5SJ";
+                            readonly object: "directory_user";
+                        };
+                    }];
+                    readonly list_metadata: {
+                        readonly after: "event_01EHZNVPK3SFK441A1RGBFSHRT";
+                    };
+                };
+            }];
+        }];
+        readonly settings: readonly [];
+    };
 };
