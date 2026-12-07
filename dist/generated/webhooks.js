@@ -254,6 +254,32 @@ export const webhooks = {
             "Enter the webhook secret, choose which events to send, and save."
         ]
     },
+    "grafana": {
+        "name": "Grafana",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "hex",
+                "header": "X-Grafana-Alerting-Signature",
+                "header_format": "{signature}",
+                "signed_content": "{timestamp}:{body}",
+                "timestamp": {
+                    "value": "{header.X-Grafana-Alerting-Timestamp}",
+                    "unit": "s",
+                    "tolerance_seconds": 300
+                }
+            }
+        ],
+        "fields": {
+            "event": "{body.status}"
+        },
+        "instructions": [
+            "In Alerting > Contact points add a Webhook contact point with this HTTPS URL: {events_url}",
+            "Open HMAC Signature. Enter the shared secret. Use X-Grafana-Alerting-Signature for the signature header and set X-Grafana-Alerting-Timestamp as the timestamp header.",
+            "Keep the standard notification payload for firing and resolved events. Send the contact point test and review its receipt."
+        ]
+    },
     "hugging-face": {
         "name": "Hugging Face",
         "setup": "import",

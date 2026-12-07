@@ -2266,6 +2266,11 @@ export const catalog = [
                 "kind": "connector",
                 "surface": "mcp",
                 "supported": true
+            },
+            {
+                "kind": "trigger",
+                "surface": "webhook",
+                "supported": true
             }
         ]
     },

@@ -2,6 +2,11 @@ export default {
     "format": 1,
     "id": "grafana",
     "name": "Grafana",
+    "surfaces": {
+        "webhook": {
+            "setup": "import"
+        }
+    },
     "reference": {
         "domain": "grafana.com",
         "categories": [
@@ -32,6 +37,19 @@ export default {
                         "Enable Grafana Cloud MCP for the stack and complete the browser consent flow with a user who has the required Grafana Assistant permissions."
                     ]
                 }
+            },
+            "alert_signing_secret": {
+                "type": "secret",
+                "label": "Grafana Alerting HMAC secret",
+                "permissions": "Used only to verify alerts from the webhook contact point configured with this secret.",
+                "fields": [
+                    {
+                        "id": "secret",
+                        "label": "Contact point HMAC secret",
+                        "secret": true,
+                        "help": "Use the same HMAC secret in the Grafana Alerting contact point and in the receiving endpoint."
+                    }
+                ]
             }
         },
         "settings": [
@@ -92,6 +110,62 @@ export default {
                 "accepts": [
                     {
                         "credential": "cloud_mcp_sign_in"
+                    }
+                ]
+            },
+            "events": {
+                "by_hand": true,
+                "accepts": [
+                    {
+                        "credential": "alert_signing_secret"
+                    }
+                ],
+                "requires": "Grafana Alerting and permission to configure a Webhook contact point.",
+                "setup": [
+                    "In Alerting > Contact points add a Webhook contact point with this HTTPS URL: {events_url}",
+                    "Open HMAC Signature. Enter the shared secret. Use X-Grafana-Alerting-Signature for the signature header and set X-Grafana-Alerting-Timestamp as the timestamp header.",
+                    "Keep the standard notification payload for firing and resolved events. Send the contact point test and review its receipt."
+                ],
+                "verify": {
+                    "type": "hmac_sha256",
+                    "encoding": "hex",
+                    "header": "X-Grafana-Alerting-Signature",
+                    "header_format": "{signature}",
+                    "signed_content": "{timestamp}:{body}",
+                    "timestamp": {
+                        "value": "{header.X-Grafana-Alerting-Timestamp}",
+                        "unit": "s",
+                        "tolerance_seconds": 300
+                    }
+                },
+                "event_type": "{body.status}",
+                "types": [
+                    {
+                        "type": "firing",
+                        "summary": "The alert group contains at least one firing alert."
+                    },
+                    {
+                        "type": "resolved",
+                        "summary": "All alerts in the group are resolved."
+                    }
+                ],
+                "examples": [
+                    {
+                        "name": "Grafana Alerting sender with the documented timestamp header",
+                        "source": "https://raw.githubusercontent.com/grafana/alerting/d723539b71ab8d878ededb7420a946d0c3062dcc/http/hmac.go",
+                        "at": "2026-12-07T00:00:00Z",
+                        "secret": "test-hmac-secret",
+                        "headers": {
+                            "X-Grafana-Alerting-Signature": "089f7ec1cc77ab28bdbb004342c232cd85620f8b418d4b74c74544110395c93d",
+                            "X-Grafana-Alerting-Timestamp": "1796601600"
+                        },
+                        "body": "{\"status\":\"firing\",\"orgId\":1,\"receiver\":\"fixture\",\"groupKey\":\"{}:{}\"}",
+                        "expected": {
+                            "proof": "signature",
+                            "event": "firing",
+                            "id": null,
+                            "account": null
+                        }
                     }
                 ]
             }
@@ -158,6 +232,14 @@ export default {
                 ],
                 "quote": "X-Grafana-Alerting-Signature"
             },
+            "sender": {
+                "read": "2026-12-07",
+                "from": [
+                    "https://raw.githubusercontent.com/grafana/alerting/d723539b71ab8d878ededb7420a946d0c3062dcc/http/hmac.go",
+                    "https://raw.githubusercontent.com/grafana/alerting/d723539b71ab8d878ededb7420a946d0c3062dcc/http/hmac_test.go"
+                ],
+                "quote": "timestampSeparator = \":\""
+            },
             "signing_input": {
                 "read": "2026-12-07",
                 "from": [
@@ -191,8 +273,8 @@ export default {
             },
             {
                 "surface": "events",
-                "needs": "events.signed_delivery_fixture",
-                "detail": "Grafana Alerting sends webhooks through contact points, managed by the alert notifications receivers API. Its hex HMAC-SHA256 covers the raw body or the timestamp, a colon, and the raw body. A vendor-signed delivery fixture remains unverified."
+                "needs": "events.grafana_owner_delivery_and_registration",
+                "detail": "The pinned Grafana Alerting sender qualifies timestamped contact-point deliveries offline. The secret must be configured with the timestamp header. The group key identifies an alert group. An owner-authorized contact point, one live delivery, and the create and remove lifecycle remain unverified."
             }
         ]
     }

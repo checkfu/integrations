@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "grafana";
     readonly name: "Grafana";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "grafana.com";
         readonly categories: readonly ["monitoring"];
@@ -26,6 +31,17 @@ declare const _default: {
                 readonly client: {
                     readonly setup: readonly ["Enable Grafana Cloud MCP for the stack and complete the browser consent flow with a user who has the required Grafana Assistant permissions."];
                 };
+            };
+            readonly alert_signing_secret: {
+                readonly type: "secret";
+                readonly label: "Grafana Alerting HMAC secret";
+                readonly permissions: "Used only to verify alerts from the webhook contact point configured with this secret.";
+                readonly fields: readonly [{
+                    readonly id: "secret";
+                    readonly label: "Contact point HMAC secret";
+                    readonly secret: true;
+                    readonly help: "Use the same HMAC secret in the Grafana Alerting contact point and in the receiving endpoint.";
+                }];
             };
         };
         readonly settings: readonly [{
@@ -76,6 +92,51 @@ declare const _default: {
                     readonly credential: "cloud_mcp_sign_in";
                 }];
             };
+            readonly events: {
+                readonly by_hand: true;
+                readonly accepts: readonly [{
+                    readonly credential: "alert_signing_secret";
+                }];
+                readonly requires: "Grafana Alerting and permission to configure a Webhook contact point.";
+                readonly setup: readonly ["In Alerting > Contact points add a Webhook contact point with this HTTPS URL: {events_url}", "Open HMAC Signature. Enter the shared secret. Use X-Grafana-Alerting-Signature for the signature header and set X-Grafana-Alerting-Timestamp as the timestamp header.", "Keep the standard notification payload for firing and resolved events. Send the contact point test and review its receipt."];
+                readonly verify: {
+                    readonly type: "hmac_sha256";
+                    readonly encoding: "hex";
+                    readonly header: "X-Grafana-Alerting-Signature";
+                    readonly header_format: "{signature}";
+                    readonly signed_content: "{timestamp}:{body}";
+                    readonly timestamp: {
+                        readonly value: "{header.X-Grafana-Alerting-Timestamp}";
+                        readonly unit: "s";
+                        readonly tolerance_seconds: 300;
+                    };
+                };
+                readonly event_type: "{body.status}";
+                readonly types: readonly [{
+                    readonly type: "firing";
+                    readonly summary: "The alert group contains at least one firing alert.";
+                }, {
+                    readonly type: "resolved";
+                    readonly summary: "All alerts in the group are resolved.";
+                }];
+                readonly examples: readonly [{
+                    readonly name: "Grafana Alerting sender with the documented timestamp header";
+                    readonly source: "https://raw.githubusercontent.com/grafana/alerting/d723539b71ab8d878ededb7420a946d0c3062dcc/http/hmac.go";
+                    readonly at: "2026-12-07T00:00:00Z";
+                    readonly secret: "test-hmac-secret";
+                    readonly headers: {
+                        readonly "X-Grafana-Alerting-Signature": "089f7ec1cc77ab28bdbb004342c232cd85620f8b418d4b74c74544110395c93d";
+                        readonly "X-Grafana-Alerting-Timestamp": "1796601600";
+                    };
+                    readonly body: "{\"status\":\"firing\",\"orgId\":1,\"receiver\":\"fixture\",\"groupKey\":\"{}:{}\"}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "firing";
+                        readonly id: null;
+                        readonly account: null;
+                    };
+                }];
+            };
         };
         readonly sources: {
             readonly credentials: {
@@ -116,6 +177,11 @@ declare const _default: {
                 readonly from: readonly ["https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/webhook-notifier/", "https://grafana.com/docs/grafana/latest/developer-resources/api-reference/http-api/alert-notifications/"];
                 readonly quote: "X-Grafana-Alerting-Signature";
             };
+            readonly sender: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://raw.githubusercontent.com/grafana/alerting/d723539b71ab8d878ededb7420a946d0c3062dcc/http/hmac.go", "https://raw.githubusercontent.com/grafana/alerting/d723539b71ab8d878ededb7420a946d0c3062dcc/http/hmac_test.go"];
+                readonly quote: "timestampSeparator = \":\"";
+            };
             readonly signing_input: {
                 readonly read: "2026-12-07";
                 readonly from: readonly ["https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/webhook-notifier/"];
@@ -141,8 +207,8 @@ declare const _default: {
             readonly detail: "Hosted OAuth discovery is available. Stack enablement and authenticated tool access require Grafana Cloud Assistant permissions and consent. The separate open-source MCP is deployed by the operator and uses Grafana instance credentials.";
         }, {
             readonly surface: "events";
-            readonly needs: "events.signed_delivery_fixture";
-            readonly detail: "Grafana Alerting sends webhooks through contact points, managed by the alert notifications receivers API. Its hex HMAC-SHA256 covers the raw body or the timestamp, a colon, and the raw body. A vendor-signed delivery fixture remains unverified.";
+            readonly needs: "events.grafana_owner_delivery_and_registration";
+            readonly detail: "The pinned Grafana Alerting sender qualifies timestamped contact-point deliveries offline. The secret must be configured with the timestamp header. The group key identifies an alert group. An owner-authorized contact point, one live delivery, and the create and remove lifecycle remain unverified.";
         }];
     };
 };
