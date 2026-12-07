@@ -127,7 +127,8 @@ function validateSend(send, path) {
     if (send.basic !== undefined) {
         if (!isMapping(send.basic))
             throw new Error(`${path}.basic: expected username and password`);
-        requireText(send.basic.username, `${path}.basic.username`);
+        if (typeof send.basic.username !== "string")
+            throw new Error(`${path}.basic.username: expected text`);
         if (typeof send.basic.password !== "string")
             throw new Error(`${path}.basic.password: expected text`);
         return;
@@ -207,6 +208,11 @@ function validateSurface(name, surface, path) {
         for (const key of ["base_url", "document_base_url", "url", "description"]) {
             if (surface[key] !== undefined)
                 requireHttps(surface[key], `${path}.${key}`);
+        }
+        const required = isMapping(surface.check) ? surface.check.response_fields : undefined;
+        if (required !== undefined && (!Array.isArray(required) || required.length === 0 ||
+            required.some(field => typeof field !== "string" || !/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/u.test(field)))) {
+            throw new Error(`${path}.check.response_fields: expected JSON field paths`);
         }
     }
     if (name === "channel" && surface.base !== undefined &&

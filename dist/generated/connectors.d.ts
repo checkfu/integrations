@@ -925,6 +925,32 @@ export declare const connectors: {
             };
         };
     };
+    readonly "google-slides": {
+        readonly name: "Google Slides";
+        readonly mcp: {
+            readonly url: "https://slidesmcp.googleapis.com/mcp/v1self";
+            readonly registration: "preregistered";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Slides MCP with your own OAuth client";
+                readonly discover: "https://slidesmcp.googleapis.com/mcp/v1self";
+                readonly registration: "pre_registered";
+                readonly permissions: "Select the presentations.readonly scope for read-only access.";
+                readonly client: {
+                    readonly setup: readonly ["Enable the Google Slides MCP server and configure the OAuth consent screen.", "Create a Web application client with this authorized redirect URI: {redirect_url}", "Select Use this client for an AI-powered agent and copy the client ID and secret."];
+                };
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "presentation_id";
+            readonly label: "Google Slides presentation ID";
+        }];
+    };
     readonly "google-tasks": {
         readonly name: "Google Tasks";
         readonly mcp: {
@@ -1238,6 +1264,42 @@ export declare const connectors: {
                 readonly suffixes: readonly ["app.launchdarkly.com", "app.eu.launchdarkly.com", "app.launchdarkly.us"];
             };
         }];
+    };
+    readonly lemlist: {
+        readonly name: "Lemlist";
+        readonly mcp: {
+            readonly url: "https://app.lemlist.com/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_sign_in";
+            }, {
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-API-Key";
+                    readonly value: "{api_key}";
+                };
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Lemlist MCP";
+                readonly discover: "https://app.lemlist.com/mcp";
+                readonly registration: "dynamic";
+                readonly client: {
+                    readonly setup: readonly ["Use a client name other than the reserved Lemlist name."];
+                };
+            };
+            readonly api_key: {
+                readonly type: "secret";
+                readonly label: "Lemlist API key";
+                readonly fields: readonly [{
+                    readonly id: "api_key";
+                    readonly label: "API key";
+                    readonly secret: true;
+                }];
+            };
+        };
     };
     readonly linear: {
         readonly name: "Linear";
@@ -1977,6 +2039,44 @@ export declare const connectors: {
                 readonly permissions: "What the signed-in person can see and do in their Typeform accounts through the MCP tools: forms, pages, themes, response insights, automations and contacts. Typeform says the person cannot choose scopes and must grant all of them. This sign-in works on the MCP server only.";
                 readonly discover: "https://api.typeform.com/mcp";
                 readonly registration: "metadata_document";
+            };
+        };
+    };
+    readonly uptimerobot: {
+        readonly name: "UptimeRobot";
+        readonly mcp: {
+            readonly url: "https://mcp.uptimerobot.com/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_sign_in";
+            }, {
+                readonly credential: "read_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to UptimeRobot MCP";
+                readonly discover: "https://mcp.uptimerobot.com/mcp";
+                readonly registration: "dynamic";
+                readonly permissions: "Select mcp:read for monitoring queries.";
+                readonly client: {
+                    readonly setup: readonly ["Select mcp:read to limit the connection to read access."];
+                };
+            };
+            readonly read_key: {
+                readonly type: "secret";
+                readonly label: "UptimeRobot read-only API key";
+                readonly permissions: "Read the account's monitoring status.";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "Read-only API key";
+                    readonly secret: true;
+                }];
             };
         };
     };

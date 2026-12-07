@@ -64,23 +64,23 @@ rank,service,group,directories_listing_it,catalog_id_today
 63,Google Contacts,1: in 3 or 4 directories,3,google-contacts
 64,YouTube,1: in 3 or 4 directories,3,youtube
 65,Mailgun,1: in 3 or 4 directories,3,mailgun
-66,Reddit,1: in 3 or 4 directories,3,
-67,Google BigQuery,1: in 3 or 4 directories,3,
+66,Reddit,1: in 3 or 4 directories,3,reddit
+67,Google BigQuery,1: in 3 or 4 directories,3,google-bigquery
 68,Microsoft OneDrive,1: in 3 or 4 directories,3,onedrive
 69,Webflow,1: in 3 or 4 directories,3,webflow
-70,Amazon SES,1: in 3 or 4 directories,3,
+70,Amazon SES,1: in 3 or 4 directories,3,amazon-ses
 71,Coda,1: in 3 or 4 directories,3,coda
-72,Google Translate,1: in 3 or 4 directories,3,
-73,Snowflake,1: in 3 or 4 directories,3,
+72,Google Translate,1: in 3 or 4 directories,3,google-translate
+73,Snowflake,1: in 3 or 4 directories,3,snowflake
 74,Zoom,1: in 3 or 4 directories,3,zoom
-75,Lemlist,1: in 3 or 4 directories,3,
-76,Google Slides,1: in 3 or 4 directories,3,
-77,UptimeRobot,1: in 3 or 4 directories,3,
+75,Lemlist,1: in 3 or 4 directories,3,lemlist
+76,Google Slides,1: in 3 or 4 directories,3,google-slides
+77,UptimeRobot,1: in 3 or 4 directories,3,uptimerobot
 78,Linear,1: in 3 or 4 directories,3,linear
-79,Amazon SQS,1: in 3 or 4 directories,3,
+79,Amazon SQS,1: in 3 or 4 directories,3,amazon-sqs
 80,Cal.com,1: in 3 or 4 directories,3,calcom
 81,ServiceNow,1: in 3 or 4 directories,3,servicenow
-82,Amazon Textract,1: in 3 or 4 directories,3,
+82,Amazon Textract,1: in 3 or 4 directories,3,amazon-textract
 83,Google Ads,1: in 3 or 4 directories,3,
 84,Hunter,1: in 3 or 4 directories,3,
 85,PostHog,1: in 3 or 4 directories,3,posthog
