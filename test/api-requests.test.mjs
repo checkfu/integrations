@@ -467,3 +467,35 @@ test("Customer.io reads one configured automation in the designated credential r
     { ok: false, account: null })
   assert.equal(mcp.mcpUrl("customer-io", { region: "eu" }), "https://mcp-eu.customer.io/mcp")
 })
+
+test("action documents preserve JSON negotiation without dropping vendor-specific headers", () => {
+  const base = {
+    format: 1, id: "fixture", name: "Fixture",
+    reference: {
+      domain: "example.test", categories: [], sources: {}, credentials: {},
+      surfaces: { api: {
+        type: "actions", base_url: "https://api.example.test/v1",
+        headers: { Accept: "application/json" },
+        actions: [
+          {
+            name: "get_balance", request: "GET /balance", summary: "Read one balance.",
+            response_media_type: "application/json",
+          },
+          { name: "unqualified_read", request: "GET /other", summary: "An unrelated read." },
+        ],
+      } },
+    },
+  }
+  const document = api.actionDocument(base)
+  assert.deepEqual(Object.keys(document.paths), ["/balance"])
+  assert.deepEqual(document.paths["/balance"].get.responses["200"].content, { "application/json": {} })
+  assert.equal(document.paths["/balance"].get.operationId, "get_balance")
+  const needsVersion = structuredClone(base)
+  needsVersion.reference.surfaces.api.headers["X-Api-Version"] = "2026-12-07"
+  assert.equal(api.actionDocument(needsVersion), null)
+  const needsOtherMedia = structuredClone(base)
+  needsOtherMedia.reference.surfaces.api.headers.Accept = "text/csv"
+  assert.equal(api.actionDocument(needsOtherMedia), null)
+  assert.equal(api.actionDocument("postmark"), null)
+  assert.equal(catalog.find(entry => entry.id === "postmark")?.apiTools, undefined)
+})
