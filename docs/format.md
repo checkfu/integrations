@@ -149,7 +149,17 @@ are available as typed JavaScript objects through the per-definition exports.
   `items` selects the array by dotted path, with an empty path referring to
   the response array itself. `item_id` and `occurred_at` read each record's
   identity and timestamp. The numeric `cursor` declares the date
-  `parameter`, `page_parameter`, and `precision_ms`. A vendor-issued cursor
+  `parameter`, `page_parameter`, and `precision_ms`. A `watermark` cursor
+  also supports a vendor token for pagination within each pass. Its date
+  `parameter` uses an ISO string by default, or epoch seconds or milliseconds
+  via `unit`. An optional `value_template` contains one `{watermark}`.
+  The `next` block uses either `token_field` to read the token directly
+  or `link_field` to extract one value for the configured `page_parameter` from a link for the same
+  origin and path. The next request retains the configured route, filters, and
+  page size. Once a pass finishes it clears the vendor token and advances the
+  watermark. Items after the current time, optionally reduced by
+  `settle_seconds`, are deferred. A bounded page size is required.
+  A vendor-issued cursor that also serves as the next pass's checkpoint
   uses `kind: opaque` and declares its query `parameter`, the dotted
   `token_field` in the response, and an `initial_parameter`. The start uses
   epoch seconds with a positive `initial_delay_seconds` by default. Set

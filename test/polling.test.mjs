@@ -61,6 +61,92 @@ test("GitHub pages keep a stable since value and preserve separate events with t
   assert.deepEqual(retry, { items: [], cursor: secondPage.cursor })
 })
 
+test("watermark polls reuse a bounded vendor token with the same scope and reset it after the terminal page", async () => {
+  const source = (await import("@checkfu/integrations/services/github")).default
+  const custom = structuredClone(source)
+  const poll = custom.reference.surfaces.poll[0]
+  poll.cursor = {
+    kind: "watermark",
+    parameter: "filter",
+    page_parameter: "page[cursor]",
+    precision_ms: 1000,
+    next: { link_field: "links.next" },
+    value_template: "greater-or-equal(updated,{watermark})",
+  }
+  poll.items = "data"
+  const nowMs = Date.parse("2026-12-07T12:00:00Z")
+  const options = { inputs: { owner: "fixture", repo: "chosen" }, cursor: null, nowMs }
+  const empty = { data: [], links: { next: null } }
+  const boot = await readPoll(custom, poll.id, Response.json(empty), options)
+  const active = { ...options, nowMs: nowMs + 10_000, cursor: boot.cursor }
+  const requested = new URL(pollRequest(custom, poll.id, active).url)
+  assert.equal(requested.searchParams.get("filter"), "greater-or-equal(updated,2026-12-07T11:59:59Z)")
+  assert.equal(requested.searchParams.has("page[cursor]"), false)
+  const event = { id: 1, updated_at: "2026-12-07T12:00:02Z" }
+  const first = new URL(requested)
+  first.pathname += "/"
+  first.search = "?page%5Bcursor%5D=receipt%3D&state=closed"
+  const continuation = link => ({ data: [event], links: { next: link } })
+  const firstPage = await readPoll(custom, poll.id, Response.json(continuation(first.href)), active)
+  assert.deepEqual(firstPage.items.map(({ id }) => id), ["1"])
+  const secondOptions = { ...active, cursor: firstPage.cursor }
+  const second = new URL(pollRequest(custom, poll.id, secondOptions).url)
+  assert.equal(second.pathname, requested.pathname)
+  assert.equal(second.searchParams.get("filter"), requested.searchParams.get("filter"))
+  assert.equal(second.searchParams.get("state"), requested.searchParams.get("state"))
+  assert.equal(second.searchParams.get("page[cursor]"), "receipt=")
+  for (const link of [
+    first.href.replace("api.github.com", "outside.example"),
+    first.href.replace("/chosen/", "/outside/"),
+    first.href + "&page%5Bcursor%5D=duplicate",
+  ]) {
+    await assert.rejects(readPoll(custom, poll.id, Response.json(continuation(link)), active), /continuation/u)
+  }
+  await assert.rejects(readPoll(custom, poll.id, Response.json(continuation(first.href)), secondOptions), /continuation/u)
+  const next = { id: 2, updated_at: "2026-12-07T12:00:04Z" }
+  const terminal = await readPoll(custom, poll.id, Response.json({ data: [event, next] }), secondOptions)
+  assert.deepEqual(terminal.items.map(({ id }) => id), ["2"])
+  const nextRound = new URL(pollRequest(custom, poll.id, { ...active, cursor: terminal.cursor }).url)
+  assert.equal(nextRound.searchParams.get("filter"), "greater-or-equal(updated,2026-12-07T12:00:03Z)")
+  assert.equal(nextRound.searchParams.has("page[cursor]"), false)
+})
+
+test("watermark polls defer unsettled rows without retaining a continuation past them", async () => {
+  const source = (await import("@checkfu/integrations/services/github")).default
+  const custom = structuredClone(source)
+  const poll = custom.reference.surfaces.poll[0]
+  poll.cursor = {
+    kind: "watermark",
+    parameter: "occurred_at[after]",
+    page_parameter: "offset",
+    precision_ms: 1000,
+    unit: "s",
+    settle_seconds: 300,
+    next: { token_field: "next_offset" },
+  }
+  poll.items = "data"
+  const nowMs = Date.parse("2026-12-07T12:00:00Z")
+  const options = { inputs: { owner: "fixture", repo: "chosen" }, cursor: null, nowMs }
+  const start = await readPoll(custom, poll.id, Response.json({ data: [] }), options)
+  const ready = { id: 1, updated_at: "2026-12-07T12:00:02.123456Z" }
+  const unsettled = { id: 2, updated_at: "2026-12-07T12:00:04Z" }
+  const active = { ...options, nowMs: nowMs + 303_000, cursor: start.cursor }
+  const continuation = await readPoll(custom, poll.id, Response.json({ data: [ready], next_offset: "next" }), active)
+  assert.equal(new URL(pollRequest(custom, poll.id, { ...active, cursor: continuation.cursor }).url).searchParams.get("offset"), "next")
+  const page = await readPoll(custom, poll.id, Response.json({ data: [unsettled], next_offset: "later" }), {
+    ...active, cursor: continuation.cursor,
+  })
+  assert.deepEqual(continuation.items.map(({ occurredAt }) => occurredAt), ["2026-12-07T12:00:02.123Z"])
+  assert.deepEqual(page.items, [])
+  const restarted = new URL(pollRequest(custom, poll.id, { ...active, cursor: page.cursor }).url)
+  assert.equal(restarted.searchParams.get("occurred_at[after]"), String(nowMs / 1000 + 1))
+  assert.equal(restarted.searchParams.has("offset"), false)
+  const later = await readPoll(custom, poll.id, Response.json({ data: [ready, unsettled] }), {
+    ...active, nowMs: nowMs + 305_000, cursor: page.cursor,
+  })
+  assert.deepEqual(later.items.map(({ id }) => id), ["2"])
+})
+
 test("GitLab project merge requests, pipelines and deployments poll in update order", async () => {
   for (const [id, endpoint, itemId, updatedAt] of [
     ["updated_merge_requests", "merge_requests", 1, "2017-04-29T08:46:00.000Z"],

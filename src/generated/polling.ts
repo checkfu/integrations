@@ -2,6 +2,75 @@
 import type { PollService } from "../polling.js"
 
 export const polling = {
+  "chargebee": {
+    "polls": [
+      {
+        "id": "new_subscriptions",
+        "summary": "Read new subscription-created events for the selected Chargebee site. Event bodies can contain customer and billing details.",
+        "credential": "api_key",
+        "request": "GET /events",
+        "query": {
+          "event_type[is]": "subscription_created",
+          "sort_by[asc]": "occurred_at",
+          "limit": 10
+        },
+        "page_size_parameter": "limit",
+        "items": "list",
+        "item_id": "event.id",
+        "occurred_at": {
+          "unit": "s",
+          "value": "event.occurred_at"
+        },
+        "cursor": {
+          "kind": "watermark",
+          "parameter": "occurred_at[after]",
+          "page_parameter": "offset",
+          "precision_ms": 1000,
+          "unit": "s",
+          "settle_seconds": 300,
+          "next": {
+            "token_field": "next_offset"
+          }
+        },
+        "examples": [
+          {
+            "source": "https://apidocs.chargebee.com/docs/api/events/list-events.md",
+            "inputs": {},
+            "settings": {
+              "site_host": "sample-test.chargebee.com"
+            },
+            "host": "sample-test.chargebee.com",
+            "start": "2023-12-15T13:11:42Z",
+            "body": {
+              "list": [
+                {
+                  "event": {
+                    "id": "ev_16BPgETyVrQbiGhA",
+                    "occurred_at": 1702645601,
+                    "event_type": "subscription_created"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "settings": [
+      {
+        "id": "site_host",
+        "label": "Chargebee site hostname",
+        "placeholder": "your-site-test.chargebee.com",
+        "help": "Enter your Chargebee Billing site's hostname, including its test suffix if applicable. Use the API key from that same site.",
+        "host": {
+          "suffixes": [
+            "chargebee.com"
+          ]
+        },
+        "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.chargebee\\.com$"
+      }
+    ]
+  },
   "github": {
     "polls": [
       {
@@ -519,6 +588,61 @@ export const polling = {
         "default": "gitlab.com"
       }
     ]
+  },
+  "klaviyo": {
+    "polls": [
+      {
+        "id": "new_event_metadata",
+        "summary": "Read new Klaviyo event identifiers and timestamps across the key's account. The request omits event properties and expanded profiles.",
+        "credential": "api_key",
+        "request": "GET /api/events",
+        "query": {
+          "sort": "datetime",
+          "fields[event]": "datetime",
+          "page[size]": 25
+        },
+        "page_size_parameter": "page[size]",
+        "items": "data",
+        "item_id": "id",
+        "occurred_at": {
+          "unit": "iso",
+          "value": "attributes.datetime"
+        },
+        "cursor": {
+          "kind": "watermark",
+          "parameter": "filter",
+          "value_template": "greater-or-equal(datetime,{watermark})",
+          "page_parameter": "page[cursor]",
+          "precision_ms": 1,
+          "next": {
+            "link_field": "links.next"
+          }
+        },
+        "examples": [
+          {
+            "source": "https://developers.klaviyo.com/en/reference/get_events",
+            "inputs": {},
+            "host": "a.klaviyo.com",
+            "start": "2022-11-08T01:23:46Z",
+            "body": {
+              "data": [
+                {
+                  "type": "event",
+                  "id": "string",
+                  "attributes": {
+                    "datetime": "2022-11-08T01:23:45+00:00"
+                  }
+                }
+              ],
+              "links": {
+                "next": null
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "settings": []
   },
   "pagerduty": {
     "polls": [

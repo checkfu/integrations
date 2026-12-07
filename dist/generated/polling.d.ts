@@ -1,4 +1,63 @@
 export declare const polling: {
+    readonly chargebee: {
+        readonly polls: readonly [{
+            readonly id: "new_subscriptions";
+            readonly summary: "Read new subscription-created events for the selected Chargebee site. Event bodies can contain customer and billing details.";
+            readonly credential: "api_key";
+            readonly request: "GET /events";
+            readonly query: {
+                readonly "event_type[is]": "subscription_created";
+                readonly "sort_by[asc]": "occurred_at";
+                readonly limit: 10;
+            };
+            readonly page_size_parameter: "limit";
+            readonly items: "list";
+            readonly item_id: "event.id";
+            readonly occurred_at: {
+                readonly unit: "s";
+                readonly value: "event.occurred_at";
+            };
+            readonly cursor: {
+                readonly kind: "watermark";
+                readonly parameter: "occurred_at[after]";
+                readonly page_parameter: "offset";
+                readonly precision_ms: 1000;
+                readonly unit: "s";
+                readonly settle_seconds: 300;
+                readonly next: {
+                    readonly token_field: "next_offset";
+                };
+            };
+            readonly examples: readonly [{
+                readonly source: "https://apidocs.chargebee.com/docs/api/events/list-events.md";
+                readonly inputs: {};
+                readonly settings: {
+                    readonly site_host: "sample-test.chargebee.com";
+                };
+                readonly host: "sample-test.chargebee.com";
+                readonly start: "2023-12-15T13:11:42Z";
+                readonly body: {
+                    readonly list: readonly [{
+                        readonly event: {
+                            readonly id: "ev_16BPgETyVrQbiGhA";
+                            readonly occurred_at: 1702645601;
+                            readonly event_type: "subscription_created";
+                        };
+                    }];
+                };
+            }];
+        }];
+        readonly settings: readonly [{
+            readonly id: "site_host";
+            readonly label: "Chargebee site hostname";
+            readonly placeholder: "your-site-test.chargebee.com";
+            readonly help: "Enter your Chargebee Billing site's hostname, including its test suffix if applicable. Use the API key from that same site.";
+            readonly host: {
+                readonly suffixes: readonly ["chargebee.com"];
+            };
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.chargebee\\.com$";
+        }];
+    };
     readonly github: {
         readonly polls: readonly [{
             readonly id: "updated_issues";
@@ -437,6 +496,55 @@ export declare const polling: {
             };
             readonly default: "gitlab.com";
         }];
+    };
+    readonly klaviyo: {
+        readonly polls: readonly [{
+            readonly id: "new_event_metadata";
+            readonly summary: "Read new Klaviyo event identifiers and timestamps across the key's account. The request omits event properties and expanded profiles.";
+            readonly credential: "api_key";
+            readonly request: "GET /api/events";
+            readonly query: {
+                readonly sort: "datetime";
+                readonly "fields[event]": "datetime";
+                readonly "page[size]": 25;
+            };
+            readonly page_size_parameter: "page[size]";
+            readonly items: "data";
+            readonly item_id: "id";
+            readonly occurred_at: {
+                readonly unit: "iso";
+                readonly value: "attributes.datetime";
+            };
+            readonly cursor: {
+                readonly kind: "watermark";
+                readonly parameter: "filter";
+                readonly value_template: "greater-or-equal(datetime,{watermark})";
+                readonly page_parameter: "page[cursor]";
+                readonly precision_ms: 1;
+                readonly next: {
+                    readonly link_field: "links.next";
+                };
+            };
+            readonly examples: readonly [{
+                readonly source: "https://developers.klaviyo.com/en/reference/get_events";
+                readonly inputs: {};
+                readonly host: "a.klaviyo.com";
+                readonly start: "2022-11-08T01:23:46Z";
+                readonly body: {
+                    readonly data: readonly [{
+                        readonly type: "event";
+                        readonly id: "string";
+                        readonly attributes: {
+                            readonly datetime: "2022-11-08T01:23:45+00:00";
+                        };
+                    }];
+                    readonly links: {
+                        readonly next: null;
+                    };
+                };
+            }];
+        }];
+        readonly settings: readonly [];
     };
     readonly pagerduty: {
         readonly polls: readonly [{

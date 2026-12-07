@@ -25,7 +25,8 @@ export default {
         "description": "https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/stable.json",
         "base_url": "https://a.klaviyo.com",
         "headers": {
-          "revision": "2026-10-15"
+          "revision": "2026-10-15",
+          "Accept": "application/vnd.api+json"
         },
         "accepts": [
           {
@@ -44,6 +45,58 @@ export default {
           "account": "{data[0].attributes.contact_information.organization_name}"
         }
       },
+      "poll": [
+        {
+          "id": "new_event_metadata",
+          "summary": "Read new Klaviyo event identifiers and timestamps across the key's account. The request omits event properties and expanded profiles.",
+          "credential": "api_key",
+          "request": "GET /api/events",
+          "query": {
+            "sort": "datetime",
+            "fields[event]": "datetime",
+            "page[size]": 25
+          },
+          "page_size_parameter": "page[size]",
+          "items": "data",
+          "item_id": "id",
+          "occurred_at": {
+            "unit": "iso",
+            "value": "attributes.datetime"
+          },
+          "cursor": {
+            "kind": "watermark",
+            "parameter": "filter",
+            "value_template": "greater-or-equal(datetime,{watermark})",
+            "page_parameter": "page[cursor]",
+            "precision_ms": 1,
+            "next": {
+              "link_field": "links.next"
+            }
+          },
+          "examples": [
+            {
+              "source": "https://developers.klaviyo.com/en/reference/get_events",
+              "inputs": {},
+              "host": "a.klaviyo.com",
+              "start": "2022-11-08T01:23:46Z",
+              "body": {
+                "data": [
+                  {
+                    "type": "event",
+                    "id": "string",
+                    "attributes": {
+                      "datetime": "2022-11-08T01:23:45+00:00"
+                    }
+                  }
+                ],
+                "links": {
+                  "next": null
+                }
+              }
+            }
+          ]
+        }
+      ],
       "events": {
         "accepts": [
           {
@@ -80,14 +133,14 @@ export default {
       "api_key": {
         "type": "secret",
         "label": "Private API key",
-        "permissions": "Whatever scopes were given to the private key when it was created in Klaviyo (for example read or write on profiles, lists or campaigns).",
+        "permissions": "Whatever scopes were given to the private key when it was created in Klaviyo (for example read or write on profiles, lists or campaigns). The catalog poll requires events:read.",
         "fields": [
           {
             "id": "token",
             "label": "Private API key",
             "secret": true,
             "placeholder": "pk_...",
-            "help": "Create a private API key in your Klaviyo account settings and give it the scopes the agent needs, including accounts:read."
+            "help": "Create a private API key in your Klaviyo account settings and give it the scopes the agent needs, including accounts:read for the credential check and events:read for polling."
           }
         ]
       },
@@ -165,7 +218,23 @@ export default {
           "https://developers.klaviyo.com/en/docs/working_with_system_webhooks",
           "https://developers.klaviyo.com/en/reference/create_webhook.md"
         ]
+      },
+      "poll": {
+        "read": "2026-12-07",
+        "from": [
+          "https://developers.klaviyo.com/en/reference/get_events",
+          "https://developers.klaviyo.com/en/reference/events",
+          "https://developers.klaviyo.com/en/docs/guide_to_integrating_an_analytics_and_reporting_platform"
+        ],
+        "quote": "Get all events in an account"
       }
-    }
+    },
+    "gaps": [
+      {
+        "surface": "poll",
+        "needs": "poll.klaviyo_owner_event_page_receipt",
+        "detail": "The event route returned 401 without a private key. The poll uses event time and suppresses replay from before activation. Historical events imported with timestamps before the watermark are outside the trigger. An authenticated events:read and multi-page receipt remains unverified."
+      }
+    ]
   }
 } as const satisfies ServiceDefinition

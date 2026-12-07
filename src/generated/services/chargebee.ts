@@ -72,7 +72,60 @@ export default {
             "summary": "List up to two of the most recently created items on a Chargebee Product Catalog 2.0 site."
           }
         ]
-      }
+      },
+      "poll": [
+        {
+          "id": "new_subscriptions",
+          "summary": "Read new subscription-created events for the selected Chargebee site. Event bodies can contain customer and billing details.",
+          "credential": "api_key",
+          "request": "GET /events",
+          "query": {
+            "event_type[is]": "subscription_created",
+            "sort_by[asc]": "occurred_at",
+            "limit": 10
+          },
+          "page_size_parameter": "limit",
+          "items": "list",
+          "item_id": "event.id",
+          "occurred_at": {
+            "unit": "s",
+            "value": "event.occurred_at"
+          },
+          "cursor": {
+            "kind": "watermark",
+            "parameter": "occurred_at[after]",
+            "page_parameter": "offset",
+            "precision_ms": 1000,
+            "unit": "s",
+            "settle_seconds": 300,
+            "next": {
+              "token_field": "next_offset"
+            }
+          },
+          "examples": [
+            {
+              "source": "https://apidocs.chargebee.com/docs/api/events/list-events.md",
+              "inputs": {},
+              "settings": {
+                "site_host": "sample-test.chargebee.com"
+              },
+              "host": "sample-test.chargebee.com",
+              "start": "2023-12-15T13:11:42Z",
+              "body": {
+                "list": [
+                  {
+                    "event": {
+                      "id": "ev_16BPgETyVrQbiGhA",
+                      "occurred_at": 1702645601,
+                      "event_type": "subscription_created"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
     },
     "sources": {
       "credentials": {
@@ -126,6 +179,15 @@ export default {
           "https://apidocs.chargebee.com/docs/api/webhook_endpoints/update-a-webhook-endpoint.md"
         ]
       },
+      "poll": {
+        "read": "2026-12-07",
+        "from": [
+          "https://apidocs.chargebee.com/docs/api/events/list-events.md",
+          "https://apidocs.chargebee.com/docs/api/list-ops.md",
+          "https://apidocs.chargebee.com/docs/api/read-consistency.md"
+        ],
+        "quote": "set `offset` to the value of `next_offset`"
+      },
       "mcp": {
         "read": "2026-12-07",
         "from": [
@@ -137,6 +199,11 @@ export default {
       }
     },
     "gaps": [
+      {
+        "surface": "poll",
+        "needs": "poll.chargebee_site_receipt",
+        "detail": "The subscription-created list is eventually consistent. The recipe holds back the latest five minutes, based on Chargebee's suggested synchronization overlap. A site-scoped key and a live multi-page receipt remain unverified. An event that becomes visible after its timestamp has been passed can be missed."
+      },
       {
         "surface": "api",
         "needs": "api.product_catalog_v1_read",

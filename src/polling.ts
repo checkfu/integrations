@@ -49,11 +49,13 @@ type Window = {
 type Cursor = {
   readonly baseline: Window
   readonly latest: Window
-  readonly page: number
+  readonly page: number | string
 }
 
 type OpaquePosition = Extract<PollDefinition["cursor"], { kind: "opaque" }>
 type OffsetPosition = Extract<PollDefinition["cursor"], { kind: "window_offset" }>
+type WatermarkPosition = Exclude<PollDefinition["cursor"], OpaquePosition | OffsetPosition>
+type TokenWatermarkPosition = Extract<WatermarkPosition, { kind: "watermark" }>
 
 type OpaqueCursor = {
   readonly activation: number
@@ -117,9 +119,10 @@ function validTime(value: unknown): value is number {
     Number.isFinite(new Date(value).getTime())
 }
 
-function decode(cursor: string | null, nowMs: number, precision: number): Cursor {
+function decode(cursor: string | null, nowMs: number, position: WatermarkPosition): Cursor {
   if (cursor === null) {
     if (!validTime(nowMs)) throw new Error("Invalid poll time.")
+    const precision = position.precision_ms
     const initial = { at: Math.floor(nowMs / precision) * precision, seen: [] }
     return { baseline: initial, latest: initial, page: 1 }
   }
@@ -131,9 +134,12 @@ function decode(cursor: string | null, nowMs: number, precision: number): Cursor
     throw new Error("Invalid poll cursor.")
   }
   if (!isRecord(value) || !isWindow(value.baseline) || !isWindow(value.latest) ||
-    value.latest.at < value.baseline.at || typeof value.page !== "number" ||
-    !Number.isSafeInteger(value.page) || value.page < 1) throw new Error("Invalid poll cursor.")
-  return { baseline: value.baseline, latest: value.latest, page: value.page }
+    value.latest.at < value.baseline.at) throw new Error("Invalid poll cursor.")
+  const { baseline, latest, page } = value
+  if (typeof page === "number" && Number.isSafeInteger(page) && page >= 1 &&
+    (position.kind !== "watermark" || page === 1)) return { baseline, latest, page }
+  if (position.kind === "watermark" && validOpaqueToken(page)) return { baseline, latest, page }
+  throw new Error("Invalid poll cursor.")
 }
 
 function validOpaqueToken(value: unknown): value is string {
@@ -189,7 +195,7 @@ function itemOf(value: unknown, poll: PollDefinition) {
   const id = typeof identity === "string" ? identity
     : typeof identity === "number" && Number.isSafeInteger(identity) ? String(identity) : ""
   const time = typeof timestamp === "string" && poll.occurred_at.unit === "iso" &&
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/u.test(timestamp)
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/u.test(timestamp)
     ? Date.parse(timestamp)
     : typeof timestamp === "number" && poll.occurred_at.unit !== "iso"
       ? timestamp * (poll.occurred_at.unit === "s" ? 1000 : 1) : NaN
@@ -207,6 +213,30 @@ function nextPage(headers: Headers, parameter: string, current: number): number 
     throw new Error("Invalid catalog poll page.")
   }
   return page
+}
+
+function continuationFromLink(value: unknown, parameter: string, target: string): string | undefined {
+  const expected = new URL(target)
+  const next = typeof value === "string" && value.length <= 8192 ? URL.parse(value, expected) : null
+  if (next === null || next.origin !== expected.origin ||
+    next.pathname.replace(/\/$/u, "") !== expected.pathname.replace(/\/$/u, "") ||
+    next.username !== "" || next.password !== "" || next.hash !== "") {
+    throw new Error("Invalid catalog poll continuation address.")
+  }
+  const [token, ...duplicates] = next.searchParams.getAll(parameter)
+  if (duplicates.length > 0) throw new Error("Invalid catalog poll continuation token.")
+  return token
+}
+
+function watermarkPage(position: TokenWatermarkPosition, payload: unknown, target: string, current: Cursor["page"]): string | null {
+  const { link_field: link, token_field: fieldName } = position.next
+  const value = field(payload, link ?? fieldName)
+  if (value === null || value === undefined) return null
+  const token = link === undefined ? value : continuationFromLink(value, position.page_parameter, target)
+  if (!validOpaqueToken(token) || token === current) {
+    throw new Error("Invalid catalog poll continuation token.")
+  }
+  return token
 }
 
 function pageSize(poll: PollDefinition, limit: number | undefined) {
@@ -315,12 +345,21 @@ function positionQuery(poll: PollDefinition, options: PollOptions): Readonly<Rec
       ...(end === undefined || range === undefined ? {} : { [range.end_parameter]: new Date(end).toISOString() }),
     }
   }
-  const cursor = decode(options.cursor, nowMs, position.precision_ms)
-  const after = new Date(Math.max(0, cursor.baseline.at - position.precision_ms))
-  const watermark = position.precision_ms >= 1000 ? after.toISOString().replace(/\.\d{3}Z$/u, "Z") : after.toISOString()
+  const cursor = decode(options.cursor, nowMs, position)
+  const after = Math.max(0, cursor.baseline.at - position.precision_ms)
+  const iso = new Date(after).toISOString()
+  const isoWatermark = position.precision_ms >= 1000 ? iso.replace(/\.\d{3}Z$/u, "Z") : iso
+  if (position.kind === "watermark") {
+    const watermark = position.unit === "s" ? Math.floor(after / 1000)
+      : position.unit === "ms" ? after : isoWatermark
+    return {
+      [position.parameter]: position.value_template?.replace("{watermark}", String(watermark)) ?? watermark,
+      ...(typeof cursor.page === "string" ? { [position.page_parameter]: cursor.page } : {}),
+    }
+  }
   return {
-    [position.parameter]: watermark,
-    ...(cursor.page > 1 ? { [position.page_parameter]: cursor.page } : {}),
+    [position.parameter]: isoWatermark,
+    ...(typeof cursor.page === "number" && cursor.page > 1 ? { [position.page_parameter]: cursor.page } : {}),
   }
 }
 
@@ -437,15 +476,23 @@ export function readPollPage(source: PollSource, id: string, payload: unknown, h
   if (poll.cursor.kind === "opaque") return readOpaquePage(poll, poll.cursor, payload, page, options)
   if (poll.cursor.kind === "window_offset") return readOffsetPage(poll, poll.cursor, payload, page, options)
 
-  const current = decode(options.cursor, options.nowMs ?? Date.now(), poll.cursor.precision_ms)
+  const nowMs = options.nowMs ?? Date.now()
+  if (!validTime(nowMs)) throw new Error("Invalid poll time.")
+  const current = decode(options.cursor, nowMs, poll.cursor)
+  const cutoff = poll.cursor.kind === "watermark" ? nowMs - (poll.cursor.settle_seconds ?? 0) * 1000 : Infinity
   const items: PollItem[] = []
   let latestAt = current.latest.at
   let seen = new Set(current.latest.seen)
   let previousTime = 0
+  let deferred = false
   for (const value of page) {
     const { time, item } = itemOf(value, poll)
     if (time < previousTime) throw new Error("Catalog poll items arrived out of order.")
     previousTime = time
+    if (time > cutoff) {
+      deferred = true
+      continue
+    }
     const seenAt = time === latestAt && seen.has(item.id)
     if (options.cursor !== null && time >= current.latest.at && !seenAt &&
       !items.some(row => row.id === item.id && row.occurredAt === item.occurredAt)) items.push(item)
@@ -457,7 +504,10 @@ export function readPollPage(source: PollSource, id: string, payload: unknown, h
     if (time === latestAt) seen.add(item.id)
   }
   const latest = { at: latestAt, seen: [...seen].sort() }
-  const next = options.cursor === null ? null : nextPage(headers, poll.cursor.page_parameter, current.page)
+  const next = options.cursor === null || deferred ? null
+    : poll.cursor.kind === "watermark"
+      ? watermarkPage(poll.cursor, payload, pollRequest(source, id, options).url, current.page)
+      : nextPage(headers, poll.cursor.page_parameter, Number(current.page))
   const cursor = JSON.stringify({ baseline: next === null ? latest : current.baseline, latest, page: next ?? 1 })
   if (cursor.length > 131_072) throw new Error("Catalog poll cursor is too large.")
   return { items, cursor }

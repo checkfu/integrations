@@ -5100,7 +5100,8 @@ export const api = {
             "description": "https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/stable.json",
             "base_url": "https://a.klaviyo.com",
             "headers": {
-                "revision": "2026-10-15"
+                "revision": "2026-10-15",
+                "Accept": "application/vnd.api+json"
             },
             "accepts": [
                 {
