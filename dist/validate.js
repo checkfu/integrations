@@ -2,6 +2,7 @@ import { isMapping, validateReference } from "./validation.js";
 import { webhookPlan } from "./webhook-plan.js";
 import { webhookFromForm } from "./webhook-forms.js";
 export { forms } from "./webhook-forms.js";
+export { allowedHosts } from "./allowed-hosts.js";
 function assertDefinition(definition) {
     if (!isMapping(definition) || definition.format !== 1 ||
         typeof definition.id !== "string" || !/^[a-z][a-z0-9-]*$/u.test(definition.id) ||

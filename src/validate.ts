@@ -5,6 +5,8 @@ import { webhookFromForm } from "./webhook-forms.js"
 import type { WebhookFormKind, WebhookFormValues } from "./webhook-forms.js"
 
 export { forms } from "./webhook-forms.js"
+export { allowedHosts } from "./allowed-hosts.js"
+export type { OutboundHost } from "./allowed-hosts.js"
 export type { GuidedField, WebhookFormKind, WebhookFormValues } from "./webhook-forms.js"
 
 export type {

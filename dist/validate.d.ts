@@ -1,6 +1,8 @@
 import type { Definition, ProviderDefinition, ServiceDefinition } from "./definition.js";
 import type { WebhookFormKind, WebhookFormValues } from "./webhook-forms.js";
 export { forms } from "./webhook-forms.js";
+export { allowedHosts } from "./allowed-hosts.js";
+export type { OutboundHost } from "./allowed-hosts.js";
 export type { GuidedField, WebhookFormKind, WebhookFormValues } from "./webhook-forms.js";
 export type { ApiAction, ApiSurface, ChannelSurface, CredentialAcceptance, CredentialDefinition, CredentialSend, Definition, EventsSurface, EventVerifier, FormField, McpSurface, ProviderDefinition, ServiceDefinition, SettingField, VendorSource, } from "./definition.js";
 export interface DefinitionIssue {
