@@ -1,5 +1,6 @@
 import type { EventVerifier } from "./definition.js";
 import type { SignedWebhookOptions, WebhookRequest } from "./webhooks.js";
+export declare const sortedFormSignedContent = "{url}{form_sorted}";
 declare const algorithms: {
     readonly hmac_sha1: {
         readonly hash: "SHA-1";

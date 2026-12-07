@@ -3,7 +3,7 @@ import { webhooks } from "./generated/webhooks.js"
 import { decodeStandardSigningSecret, encodeBase64, signHmacSha256, signedBytes, standardSignatureLimit, verifyStandardDelivery } from "./signatures.js"
 import { webhookPlan } from "./webhook-plan.js"
 import { webhookExceptions } from "./webhook-exceptions.js"
-import { hmacKeyBytes, isHmacType, verifyHmac } from "./webhook-hmac.js"
+import { hmacKeyBytes, isHmacType, sortedFormSignedContent, verifyHmac } from "./webhook-hmac.js"
 import { verifyEd25519 } from "./webhook-ed25519.js"
 import type { Ed25519Verifier } from "./webhook-ed25519.js"
 import type { HmacVerificationOptions, HmacVerifier, SignatureResult } from "./webhook-hmac.js"
@@ -299,7 +299,7 @@ function claimedValue(
   })
 }
 
-/** Verify exact bytes. Only fields covered by the proof are returned as trusted metadata. */
+/** Verify a delivery proof. Only fields covered by the proof are returned as trusted metadata. */
 export async function verifyWebhook(
   source: WebhookSource,
   request: WebhookRequest,
@@ -347,6 +347,10 @@ export async function verifyWebhook(
       ? "secret"
       : authenticateNative(definition, request, secret, { ...timing, nowMs }))
   if (typeof authenticated === "string") return { ok: false, reason: authenticated }
+  if (definition.verify[0]?.signed_content === sortedFormSignedContent) {
+    // Concatenation without delimiters allows different form fields to produce the same signed string.
+    return { ok: true, proof: "signature", payload: null, id: null, event: null, account: null, claimed: unclaimed }
+  }
   const payload = parsePayload(request.body, definition.bodyFormats?.includes("form"))
   if (!isRecord(payload)) return { ok: false, reason: "malformed" }
   const read = (field: keyof WebhookFields) => {

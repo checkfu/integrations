@@ -82,7 +82,19 @@ are available as typed JavaScript objects through the per-definition exports.
   `header_sets`, `more_headers`, and `body_field` describe signature placement
   and layout. HMAC can sign the registered receiver URL followed by the raw
   body using `{url}{body}`. The host supplies the exact configured URL in
-  the verification options. HMAC types are `hmac_sha1`, `hmac_sha256`, and
+  the verification options. The `{url}{form_sorted}` layout signs the exact
+  configured HTTPS URL followed by sorted, decoded name/value pairs without
+  delimiters. The receiver supplies the registered address in `receiverUrl`
+  and preserves the port and query spelling. The form must have one or more
+  UTF-8 pairs with unique decoded names made of ASCII letters, digits,
+  underscores, dots, or hyphens. Empty values are allowed. Malformed encoding
+  and repeated names fail verification. The optional
+  `reject_url_query_parameter` refuses one named query parameter, including its
+  percent-encoded spelling. Twilio uses it to exclude its `bodySHA256` variant.
+  Different forms can produce the same signed string. This layout returns
+  `proof: "signature"` and `payload: null` and leaves all routing metadata and
+  claims unset. Its definition uses one verifier without a handshake,
+  metadata templates, timestamps, or signing IDs. HMAC types are `hmac_sha1`, `hmac_sha256`, and
   `hmac_sha512`. In the HMAC `secret` block, `decode` selects `base64` or `hex`
   key decoding. Hex keys require a nonempty, even number of hexadecimal
   characters. `strip_prefix`, if set, removes a required prefix before decoding.

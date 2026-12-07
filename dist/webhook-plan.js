@@ -1,4 +1,4 @@
-import { isHmacType } from "./webhook-hmac.js";
+import { isHmacType, sortedFormSignedContent } from "./webhook-hmac.js";
 import { isMapping } from "./validation.js";
 import { ed25519Plan } from "./webhook-ed25519.js";
 import { jwtPlan } from "./webhook-jwt.js";
@@ -34,10 +34,22 @@ function executableVerifier(spec) {
     if (encoding !== "hex" && encoding !== "base64")
         throw new Error("Unsupported HMAC signature encoding");
     const signed = inputs(signed_content);
-    if (typeof signed_content !== "string" || signed.filter(value => value === "body").length !== 1 || !signed_content.endsWith("{body}")) {
+    if (typeof signed_content !== "string" || (signed_content !== sortedFormSignedContent &&
+        (signed.filter(value => value === "body").length !== 1 || !signed_content.endsWith("{body}")))) {
         throw new Error("HMAC signed content must end in the exact body bytes");
     }
     const executable = { ...spec, type, encoding, header, header_format, signed_content };
+    if (signed_content === sortedFormSignedContent) {
+        if (spec.timestamp !== undefined || spec.signing_id !== undefined || format.includes("timestamp")) {
+            throw new Error("Sorted form proof cannot carry a signed timestamp or delivery ID");
+        }
+        const rejectedParameter = spec.reject_url_query_parameter;
+        if (rejectedParameter !== undefined &&
+            (typeof rejectedParameter !== "string" || !/^[A-Za-z0-9._~-]+$/u.test(rejectedParameter))) {
+            throw new Error("Expected one rejected URL query parameter name");
+        }
+        return executable;
+    }
     const proof = signedInputs(executable);
     const hasTimestamp = header_format.includes("{timestamp}");
     if (signed.some(value => value !== "body" && !(value === "url" && signed_content === "{url}{body}") &&
@@ -188,7 +200,17 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         if (jwt !== undefined && (adapter.secretPrefixes !== undefined || type_from_key !== undefined)) {
             throw new Error("JWT uses a key set and explicit event fields");
         }
-        const verify = tokenProof ? [] : [primary, ...more_verify].map(executableVerifier);
+        const definitions = [primary, ...more_verify];
+        if (definitions.some(spec => spec.signed_content === sortedFormSignedContent || spec.reject_url_query_parameter !== undefined)) {
+            if (!isHmacType(primary.type) || primary.signed_content !== sortedFormSignedContent ||
+                more_verify.length > 0 || handshake !== undefined) {
+                throw new Error("Sorted form proof requires one HMAC verifier without a handshake");
+            }
+            if ([event_type, event_id, event_account, events.occurred_at, type_from_key].some(value => value !== undefined)) {
+                throw new Error("Sorted form proof cannot route webhook metadata");
+            }
+        }
+        const verify = tokenProof ? [] : definitions.map(executableVerifier);
         const fields = {};
         const coverage = verify.map(signedInputs);
         for (const [field, value] of [["event", event_type], ["id", event_id], ["account", event_account]]) {

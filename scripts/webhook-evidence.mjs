@@ -15,6 +15,7 @@ export const nativeWebhookEvidence = Object.freeze({
   square: "example",
   stripe: "sdk",
   telegram: "example",
+  twilio: "example",
   typeform: "example",
 })
 

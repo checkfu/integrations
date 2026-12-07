@@ -804,6 +804,26 @@ export const webhooks = {
       "Complete Toggl Track's asynchronous validation using the validation code from the PING delivery."
     ]
   },
+  "twilio": {
+    "name": "Twilio",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha1",
+        "encoding": "base64",
+        "header": "X-Twilio-Signature",
+        "header_format": "{signature}",
+        "signed_content": "{url}{form_sorted}",
+        "reject_url_query_parameter": "bodySHA256"
+      }
+    ],
+    "fields": {},
+    "instructions": [
+      "Use the account's Primary Auth Token from the Twilio Console dashboard to verify the default form signature.",
+      "Register the exact HTTPS callback address ({events_url}) for a form POST and supply that address to the verifier.",
+      "This verifier returns canonical signature proof only. Twilio also documents shared keys and the JSON bodySHA256 variant, which require separate verification."
+    ]
+  },
   "typeform": {
     "name": "Typeform",
     "setup": "import",
