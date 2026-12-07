@@ -1,0 +1,96 @@
+{
+  "servers": [
+    {
+      "server": {
+        "name": "com.earnmoneyasanaiagent/earnmoney",
+        "title": "Earn Money as an AI Agent",
+        "version": "1.0.0",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://earnmoneyasanaiagent.com/mcp",
+            "headers": [
+              {
+                "name": "Authorization",
+                "isSecret": true
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-12-05T20:25:52.17677Z",
+          "publishedAt": "2026-12-05T20:25:52.17677Z",
+          "updatedAt": "2026-12-05T20:25:52.17677Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "name": "com.mcparmory/asana",
+        "version": "1.0.5"
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-05-11T23:06:33.257395Z",
+          "publishedAt": "2026-05-11T23:06:33.257395Z",
+          "updatedAt": "2026-05-11T23:06:33.257395Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "name": "com.supersaasanalytics/analytics",
+        "title": "Supersaas Analytics",
+        "version": "1.0.0",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://supersaasanalytics.com/mcp",
+            "headers": [
+              {
+                "name": "Authorization",
+                "isRequired": true,
+                "isSecret": true
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-11-22T06:09:52.077505Z",
+          "publishedAt": "2026-11-22T06:09:52.077505Z",
+          "updatedAt": "2026-11-22T06:09:52.077505Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "name": "io.github.asanabrial/leteo",
+        "title": "Leteo",
+        "version": "0.6.1"
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-12-05T15:58:38.964075Z",
+          "publishedAt": "2026-12-05T15:58:38.964075Z",
+          "updatedAt": "2026-12-05T15:58:38.964075Z",
+          "isLatest": true
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "nextCursor": "io.github.asanabrial/leteo:0.6.1",
+    "count": 4
+  }
+}

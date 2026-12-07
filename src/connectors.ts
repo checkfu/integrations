@@ -4,6 +4,8 @@ import type { CredentialDefinition, CredentialSend, McpSurface, ServiceDefinitio
 import type { Values } from "./templates.js"
 
 export { connectors }
+export { fromRegistryEntry } from "./registry-connector.js"
+export type { RegistryAuth, RegistryConnector, RegistryTransport } from "./registry-connector.js"
 
 export interface ConnectorDefinition {
   readonly name: string

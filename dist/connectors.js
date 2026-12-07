@@ -1,6 +1,7 @@
 import { connectors } from "./generated/connectors.js";
 import { headersForCredential, integrationUrl } from "./templates.js";
 export { connectors };
+export { fromRegistryEntry } from "./registry-connector.js";
 function getConnector(source) {
     if (typeof source === "string") {
         if (!Object.hasOwn(connectors, source))

@@ -104,6 +104,11 @@ const registration = connectors.linear.mcp.registration
 
 Supply tenant or regional settings when the address requires them. Your application chooses the MCP transport, obtains credentials, and sends the requests. Use `credentialSend` if your host applies the credential rule when it sends. See [Linear's MCP documentation](https://linear.app/docs/mcp) for supported credentials and scopes.
 
+Use `fromRegistryEntry(json)` to read an individual v0.1 MCP registry record
+as a connector definition. It returns `null` if there is no fixed HTTPS remote.
+The returned definition has the `indexed` tier, the declared transport, and a
+credential hint. Your application supplies and governs any credentials.
+
 
 ## Incoming events and channels
 
