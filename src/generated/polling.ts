@@ -520,6 +520,81 @@ export const polling = {
       }
     ]
   },
+  "pagerduty": {
+    "polls": [
+      {
+        "id": "new_incidents",
+        "summary": "Read newly created incidents visible to the connected PagerDuty account key.",
+        "credential": "incident_read_key",
+        "request": "GET /incidents",
+        "query": {
+          "sort_by": "created_at:asc,incident_number:asc",
+          "time_zone": "UTC",
+          "limit": 25
+        },
+        "page_size_parameter": "limit",
+        "items": "incidents",
+        "item_id": "id",
+        "occurred_at": {
+          "value": "created_at",
+          "unit": "iso"
+        },
+        "cursor": {
+          "kind": "window_offset",
+          "parameter": "since",
+          "end_parameter": "until",
+          "page_parameter": "offset",
+          "precision_ms": 1000,
+          "max_seconds": 3600,
+          "max_records": 10000,
+          "offset_field": "offset",
+          "limit_field": "limit",
+          "more_field": "more",
+          "ordinal_field": "incident_number"
+        },
+        "examples": [
+          {
+            "source": "https://docs.pagerduty.com/developer/api/reference/rest/incidents/list-incidents",
+            "inputs": {},
+            "settings": {
+              "host": "pagerduty.com"
+            },
+            "host": "api.pagerduty.com",
+            "start": "2015-10-06T21:30:42Z",
+            "max_page_size": 1,
+            "body": {
+              "incidents": [
+                {
+                  "id": "PT4KHLK",
+                  "type": "incident",
+                  "incident_number": 1234,
+                  "created_at": "2015-10-06T21:30:42Z"
+                }
+              ],
+              "limit": 1,
+              "offset": 0,
+              "more": true
+            }
+          }
+        ]
+      }
+    ],
+    "settings": [
+      {
+        "id": "host",
+        "label": "PagerDuty service region",
+        "placeholder": "pagerduty.com",
+        "pattern": "^(?:eu\\.)?pagerduty\\.com$",
+        "help": "Enter pagerduty.com if your PagerDuty account is in the US service region, or eu.pagerduty.com if it is in the EU service region. EU-based accounts have eu in their web address, such as your-subdomain.eu.pagerduty.com.",
+        "host": {
+          "suffixes": [
+            "pagerduty.com",
+            "eu.pagerduty.com"
+          ]
+        }
+      }
+    ]
+  },
   "workos": {
     "polls": [
       {

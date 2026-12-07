@@ -185,3 +185,14 @@ response, keeping the original activation. Beyond WorkOS's 90-day
 retention, restart the poll and reconcile any missing history separately.
 The credential is an environment key with broader access than the poll's
 two fixed event types.
+
+## 2026-12-07 · PagerDuty incident polling
+
+The incident list supports ascending creation time and incident number.
+The poll freezes each UTC window and page size until the response reports
+completion. It checks the echoed offset and limit, and uses a one-second
+overlap at the lower bound so the next window can include incidents created
+exactly at the preceding end. Cursor advancement stops if the ordered page
+or receipt cannot be validated, or if the vendor's 10,000-record cap would
+prevent another page. Responses only describe new incident creation. Live
+tests of concurrent visibility changes remain pending.

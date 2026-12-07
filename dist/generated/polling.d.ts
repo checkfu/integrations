@@ -438,6 +438,70 @@ export declare const polling: {
             readonly default: "gitlab.com";
         }];
     };
+    readonly pagerduty: {
+        readonly polls: readonly [{
+            readonly id: "new_incidents";
+            readonly summary: "Read newly created incidents visible to the connected PagerDuty account key.";
+            readonly credential: "incident_read_key";
+            readonly request: "GET /incidents";
+            readonly query: {
+                readonly sort_by: "created_at:asc,incident_number:asc";
+                readonly time_zone: "UTC";
+                readonly limit: 25;
+            };
+            readonly page_size_parameter: "limit";
+            readonly items: "incidents";
+            readonly item_id: "id";
+            readonly occurred_at: {
+                readonly value: "created_at";
+                readonly unit: "iso";
+            };
+            readonly cursor: {
+                readonly kind: "window_offset";
+                readonly parameter: "since";
+                readonly end_parameter: "until";
+                readonly page_parameter: "offset";
+                readonly precision_ms: 1000;
+                readonly max_seconds: 3600;
+                readonly max_records: 10000;
+                readonly offset_field: "offset";
+                readonly limit_field: "limit";
+                readonly more_field: "more";
+                readonly ordinal_field: "incident_number";
+            };
+            readonly examples: readonly [{
+                readonly source: "https://docs.pagerduty.com/developer/api/reference/rest/incidents/list-incidents";
+                readonly inputs: {};
+                readonly settings: {
+                    readonly host: "pagerduty.com";
+                };
+                readonly host: "api.pagerduty.com";
+                readonly start: "2015-10-06T21:30:42Z";
+                readonly max_page_size: 1;
+                readonly body: {
+                    readonly incidents: readonly [{
+                        readonly id: "PT4KHLK";
+                        readonly type: "incident";
+                        readonly incident_number: 1234;
+                        readonly created_at: "2015-10-06T21:30:42Z";
+                    }];
+                    readonly limit: 1;
+                    readonly offset: 0;
+                    readonly more: true;
+                };
+            }];
+        }];
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "PagerDuty service region";
+            readonly placeholder: "pagerduty.com";
+            readonly pattern: "^(?:eu\\.)?pagerduty\\.com$";
+            readonly help: "Enter pagerduty.com if your PagerDuty account is in the US service region, or eu.pagerduty.com if it is in the EU service region. EU-based accounts have eu in their web address, such as your-subdomain.eu.pagerduty.com.";
+            readonly host: {
+                readonly suffixes: readonly ["pagerduty.com", "eu.pagerduty.com"];
+            };
+        }];
+    };
     readonly workos: {
         readonly polls: readonly [{
             readonly id: "directory_user_changes";

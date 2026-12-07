@@ -1166,6 +1166,7 @@ export declare const mcp_setup: {
             readonly id: "host";
             readonly label: "PagerDuty service region";
             readonly placeholder: "pagerduty.com";
+            readonly pattern: "^(?:eu\\.)?pagerduty\\.com$";
             readonly help: "Enter pagerduty.com if your PagerDuty account is in the US service region, or eu.pagerduty.com if it is in the EU service region. EU-based accounts have eu in their web address, such as your-subdomain.eu.pagerduty.com.";
             readonly host: {
                 readonly suffixes: readonly ["pagerduty.com", "eu.pagerduty.com"];

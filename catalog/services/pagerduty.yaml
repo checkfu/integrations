@@ -21,8 +21,55 @@ reference:
           send:
             header: Authorization
             value: Token token={token}
+        - credential: incident_read_key
+          send:
+            header: Authorization
+            value: Token token={token}
       check:
         request: GET /abilities
+    poll:
+      - id: new_incidents
+        summary: Read newly created incidents visible to the connected PagerDuty account key.
+        credential: incident_read_key
+        request: GET /incidents
+        query:
+          sort_by: created_at:asc,incident_number:asc
+          time_zone: UTC
+          limit: 25
+        page_size_parameter: limit
+        items: incidents
+        item_id: id
+        occurred_at:
+          value: created_at
+          unit: iso
+        cursor:
+          kind: window_offset
+          parameter: since
+          end_parameter: until
+          page_parameter: offset
+          precision_ms: 1000
+          max_seconds: 3600
+          max_records: 10000
+          offset_field: offset
+          limit_field: limit
+          more_field: more
+          ordinal_field: incident_number
+        examples:
+          - source: https://docs.pagerduty.com/developer/api/reference/rest/incidents/list-incidents
+            inputs: {}
+            settings: { host: pagerduty.com }
+            host: api.pagerduty.com
+            start: "2015-10-06T21:30:42Z"
+            max_page_size: 1
+            body:
+              incidents:
+                - id: PT4KHLK
+                  type: incident
+                  incident_number: 1234
+                  created_at: "2015-10-06T21:30:42Z"
+              limit: 1
+              offset: 0
+              more: true
     events:
       accepts:
         - credential: webhook_secret
@@ -128,6 +175,7 @@ reference:
     - id: host
       label: PagerDuty service region
       placeholder: pagerduty.com
+      pattern: '^(?:eu\.)?pagerduty\.com$'
       help: Enter pagerduty.com if your PagerDuty account is in the US service region, or eu.pagerduty.com
         if it is in the EU service region. EU-based accounts have eu in their web address, such as
         your-subdomain.eu.pagerduty.com.
@@ -163,6 +211,15 @@ reference:
           secret: true
           help: In PagerDuty, create an API key with the access the agent needs. A user-level key acts as that
             user; an account-level key is tied to the account and can be read-only.
+    incident_read_key:
+      type: secret
+      label: PagerDuty read-only account REST API key
+      permissions: An account key created with Read-only API Key can read data across the PagerDuty account via GET requests. The poll reads new incident records, which can include incident details and linked user, service, and team IDs.
+      fields:
+        - id: token
+          label: Read-only REST API key
+          secret: true
+          help: An admin or account owner can create a dedicated general access API key in Integrations, Developer Tools, API Access Keys. Check Read-only API Key and copy the key for the intended region.
     webhook_secret:
       type: secret
       label: Webhook subscription secret
@@ -198,9 +255,28 @@ reference:
       from:
         - https://docs.pagerduty.com/developer/authentication
         - https://docs.pagerduty.com/developer/oauth-functionality.md
+    poll:
+      read: 2026-12-07
+      quote: "A maximum of two fields can be included, separated by a comma."
+      from:
+        - https://docs.pagerduty.com/developer/api/reference/rest/incidents/list-incidents
+        - https://docs.pagerduty.com/developer/pagination
+        - https://docs.pagerduty.com/workflow-actions/pagerduty-incident-management/create-an-incident
+        - https://docs.pagerduty.com/incident-management/incidents/navigate-incidents-page
+    poll_key:
+      read: 2026-12-07
+      quote: "Optionally, check Read-only API Key to restrict the key to `GET` calls only."
+      from:
+        - https://docs.pagerduty.com/account-admin/api-access-keys
+        - https://docs.pagerduty.com/developer/authentication
+        - https://docs.pagerduty.com/get-started/service-regions
     events:
       read: 2026-11-29
       from:
         - https://docs.pagerduty.com/developer/verifying-webhook-signatures
         - https://docs.pagerduty.com/developer/webhooks-overview
         - https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json
+  gaps:
+    - surface: poll
+      needs: poll.pagerduty_owner_replay
+      detail: The published receipt qualifies ascending creation polling. An authenticated multi-page replay and snapshot consistency across concurrent account visibility changes remain unverified. A window with more than 10,000 records stops at the vendor limit and needs reconciliation.

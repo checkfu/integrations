@@ -4915,6 +4915,12 @@ export declare const api: {
                     readonly header: "Authorization";
                     readonly value: "Token token={token}";
                 };
+            }, {
+                readonly credential: "incident_read_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Token token={token}";
+                };
             }];
             readonly check: {
                 readonly request: "GET /abilities";
@@ -4924,6 +4930,7 @@ export declare const api: {
             readonly id: "host";
             readonly label: "PagerDuty service region";
             readonly placeholder: "pagerduty.com";
+            readonly pattern: "^(?:eu\\.)?pagerduty\\.com$";
             readonly help: "Enter pagerduty.com if your PagerDuty account is in the US service region, or eu.pagerduty.com if it is in the EU service region. EU-based accounts have eu in their web address, such as your-subdomain.eu.pagerduty.com.";
             readonly host: {
                 readonly suffixes: readonly ["pagerduty.com", "eu.pagerduty.com"];
@@ -4931,6 +4938,7 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly api_key: "REST API key";
+            readonly incident_read_key: "PagerDuty read-only account REST API key";
         };
     };
     readonly paypal: {

@@ -5916,6 +5916,13 @@ export const api = {
             "header": "Authorization",
             "value": "Token token={token}"
           }
+        },
+        {
+          "credential": "incident_read_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Token token={token}"
+          }
         }
       ],
       "check": {
@@ -5927,6 +5934,7 @@ export const api = {
         "id": "host",
         "label": "PagerDuty service region",
         "placeholder": "pagerduty.com",
+        "pattern": "^(?:eu\\.)?pagerduty\\.com$",
         "help": "Enter pagerduty.com if your PagerDuty account is in the US service region, or eu.pagerduty.com if it is in the EU service region. EU-based accounts have eu in their web address, such as your-subdomain.eu.pagerduty.com.",
         "host": {
           "suffixes": [
@@ -5937,7 +5945,8 @@ export const api = {
       }
     ],
     "credentialLabels": {
-      "api_key": "REST API key"
+      "api_key": "REST API key",
+      "incident_read_key": "PagerDuty read-only account REST API key"
     }
   },
   "paypal": {
