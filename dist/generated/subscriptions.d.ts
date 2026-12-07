@@ -34,6 +34,50 @@ export declare const subscriptions: {
             readonly value: "Bearer {token}";
         };
     };
+    readonly copper: {
+        readonly base: "https://api.copper.com/developer_api/v1";
+        readonly settings: readonly [{
+            readonly id: "user_email";
+            readonly label: "Copper API key owner's email";
+            readonly placeholder: "owner@example.com";
+            readonly pattern: "^[^@\\s]+@[^@\\s]+$";
+            readonly help: "Use the email address of the Copper administrator who generated the API key.";
+        }];
+        readonly types: readonly [{
+            readonly type: "lead.update";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /webhooks";
+            readonly body: {
+                readonly target: "{events_url}";
+                readonly type: "lead";
+                readonly event: "update";
+                readonly secret: {
+                    readonly secret: "{secret}";
+                };
+                readonly custom_field_computed_values: false;
+            };
+            readonly secret: {
+                readonly generate: true;
+            };
+            readonly expect: {
+                readonly type: "lead";
+                readonly event: "update";
+            };
+            readonly id: "{id}";
+            readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "X-PW-AccessToken";
+            readonly value: "{token}";
+        };
+        readonly headers: {
+            readonly "content-type": "application/json";
+            readonly "x-pw-application": "developer_api";
+            readonly "x-pw-useremail": "{user_email}";
+        };
+    };
     readonly github: {
         readonly base: "https://api.github.com";
         readonly types: readonly [{

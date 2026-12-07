@@ -1,7 +1,8 @@
 import { readJson } from "./json-response.js"
 import type { CredentialSend, FormField, JsonObject, JsonValue, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js"
 import { subscriptions as subscriptionDefinitions } from "./generated/subscriptions.js"
-import { integrationUrl } from "./templates.js"
+import { configuredSubscription } from "./subscription-plan.js"
+import { headersForSettings, integrationUrl } from "./templates.js"
 import type { Values } from "./templates.js"
 
 export interface SubscriptionDefinition {
@@ -10,6 +11,7 @@ export interface SubscriptionDefinition {
   readonly types?: readonly { readonly type: string; readonly subscribe_as?: string }[]
   readonly subscribe: WebhookSubscription
   readonly send?: CredentialSend
+  readonly headers?: Readonly<Record<string, string>>
 }
 
 export interface SubscriptionInput {
@@ -63,17 +65,7 @@ function definitionOf(source: SubscriptionSource): SubscriptionDefinition | null
       ? subscriptionDefinitions[source as keyof typeof subscriptionDefinitions]
       : null
   }
-  const { surfaces, settings } = source.reference
-  const { subscribe, types, type_from_key } = surfaces.events ?? {}
-  if (subscribe === undefined || surfaces.api?.base_url === undefined) return null
-  const eventTypes = types ?? type_from_key?.keys.map(type => ({ type }))
-  const send = surfaces.api.accepts?.find(option => option.credential === subscribe.credential)?.send
-  return {
-    base: surfaces.api.base_url, subscribe,
-    ...(send === undefined ? {} : { send }),
-    ...(settings === undefined ? {} : { settings }),
-    ...(eventTypes === undefined ? {} : { types: eventTypes }),
-  }
+  return configuredSubscription(source)
 }
 
 function get(source: SubscriptionSource): SubscriptionDefinition {
@@ -172,10 +164,12 @@ function requestOf(
   if (/[{}]/u.test(path) || /(?:^|\/)\.{1,2}(?:\/|\?|$)/u.test(path)) throw new Error("Invalid subscription request path.")
   const base = integrationUrl(definition.base, definition.settings, settings)
   const url = new URL(base.href.replace(/\/$/u, "") + path)
+  const headers = new Headers({ accept: "application/json" })
+  if (body !== undefined) headers.set("content-type", "application/json")
+  headersForSettings(definition.headers, definition.settings, settings, headers)
   return new Request(url, {
     ...(method === undefined ? {} : { method }), redirect: "manual",
-    headers: body === undefined ? { accept: "application/json" }
-      : { accept: "application/json", "content-type": "application/json" },
+    headers,
     ...(body === undefined ? {} : { body: JSON.stringify(bodyFrom(body, values)) }),
   })
 }

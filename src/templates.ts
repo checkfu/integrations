@@ -9,6 +9,9 @@ const dnsName = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)*[a-z\d](?:[a-z\d-]{0,6
 export const settingNames = (template: string) =>
   new Set(Array.from(template.matchAll(settingPlaceholder), ([, id]) => id))
 
+export const valueNames = (template: string) =>
+  new Set(Array.from(template.matchAll(valuePlaceholder), ([, name]) => name).filter(name => name !== undefined))
+
 export function fillCredential(template: string, values: Values): string {
   return template.replace(valuePlaceholder, (_, name: string) => {
     const value = Object.hasOwn(values, name) ? values[name] : undefined
@@ -27,6 +30,25 @@ export function checkedSetting(field: SettingField, value: string | undefined, m
     throw new Error(`Invalid choice for setting: ${id}`)
   }
   return value
+}
+
+export function headersForSettings(
+  templates: Readonly<Record<string, string>> | undefined,
+  fields: readonly SettingField[] = [],
+  settings: Values = {},
+  headers = new Headers(),
+): Headers {
+  for (const [name, template] of Object.entries(templates ?? {})) {
+    const referenced = settingNames(template)
+    const values = { ...settings }
+    for (const field of fields) {
+      if (referenced.has(field.id)) {
+        values[field.id] = checkedSetting(field, Object.hasOwn(settings, field.id) ? settings[field.id] : field.default)
+      }
+    }
+    headers.set(name, fillCredential(template, values))
+  }
+  return headers
 }
 
 function fillSetting(field: SettingField, input: string | undefined, member: string | undefined, hostname: boolean): string {

@@ -73,6 +73,51 @@ declare const _default: {
                     readonly body_field: "secret";
                 };
                 readonly event_type: "{body.type}.{body.event}";
+                readonly types: readonly [{
+                    readonly type: "lead.update";
+                    readonly summary: "A lead was updated.";
+                }];
+                readonly subscribe: {
+                    readonly credential: "api_key";
+                    readonly api_headers: readonly ["Content-Type", "X-PW-Application", "X-PW-UserEmail"];
+                    readonly request: "POST /webhooks";
+                    readonly body: {
+                        readonly target: "{events_url}";
+                        readonly type: "lead";
+                        readonly event: "update";
+                        readonly secret: {
+                            readonly secret: "{secret}";
+                        };
+                        readonly custom_field_computed_values: false;
+                    };
+                    readonly secret: {
+                        readonly generate: true;
+                    };
+                    readonly expect: {
+                        readonly type: "lead";
+                        readonly event: "update";
+                    };
+                    readonly id: "{id}";
+                    readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
+                    readonly response_example: {
+                        readonly source: "https://developer.copper.com/webhooks/create-new-subscription.html";
+                        readonly body: {
+                            readonly id: 17065;
+                            readonly target: "https://your.endpoint.here";
+                            readonly type: "lead";
+                            readonly event: "update";
+                            readonly secret: {
+                                readonly secret: "hook_source";
+                                readonly key: "copper_notifications";
+                            };
+                            readonly headers: {
+                                readonly Authentication: "Bearer token";
+                            };
+                            readonly custom_field_computed_values: false;
+                            readonly created_at: 1489173015;
+                        };
+                    };
+                };
             };
         };
         readonly sources: {
@@ -127,8 +172,8 @@ declare const _default: {
             readonly detail: "Copper's delivery example carries a configured shared token as a top-level JSON field. This can authenticate the sender while leaving event metadata as claims. Native catalog evidence currently requires a delivery signature and cannot record this shared-token fixture.";
         }, {
             readonly surface: "events";
-            readonly needs: "events.copper_subscription_auth";
-            readonly detail: "Copper documents creating, updating and deleting subscriptions at /webhooks and /webhooks/{subscription_id}. Registration needs the application and key owner email headers in addition to the API key. The subscription builder does not carry the API's configured headers. Copper also supports custom notification headers.";
+            readonly needs: "events.copper_subscription_pairs";
+            readonly detail: "The catalog prepares creation and removal for the documented lead.update subscription. Copper accepts one entity and one event per subscription. Other pairs and updates remain outside the catalog setup.";
         }];
     };
 };

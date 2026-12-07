@@ -2,7 +2,7 @@ import { actionInputs, apiActionDocument, fields, safePath } from "./api-documen
 import { readJson } from "./json-response.js"
 import { api as apiCatalog } from "./generated/api.js"
 import type { ApiSurface, CredentialSend, JsonObject, JsonValue, ServiceDefinition, SettingField } from "./definition.js"
-import { checkedSetting, fillCredential, headersForCredential, integrationUrl, settingNames } from "./templates.js"
+import { checkedSetting, headersForCredential, headersForSettings, integrationUrl } from "./templates.js"
 import type { Values } from "./templates.js"
 
 export interface ApiDefinition {
@@ -96,17 +96,7 @@ export function apiRequest(source: ApiInput, options: ApiRequestOptions, setting
   for (const [name, input] of Object.entries(options.query ?? {})) {
     for (const value of Array.isArray(input) ? input : [input]) url.searchParams.append(name, String(value))
   }
-  const headers = new Headers()
-  for (const [name, template] of Object.entries(api.headers ?? {})) {
-    const fields = settingNames(template)
-    const values = { ...settings }
-    for (const field of definition.settings ?? []) {
-      if (fields.has(field.id)) {
-        values[field.id] = checkedSetting(field, Object.hasOwn(settings, field.id) ? settings[field.id] : field.default)
-      }
-    }
-    headers.set(name, fillCredential(template, values))
-  }
+  const headers = headersForSettings(api.headers, definition.settings, settings)
   return new Request(url, {
     method, headers, redirect: "manual",
     ...(options.body === undefined ? {} : { body: requestBody(options.body, api.body === "form", headers) }),

@@ -171,6 +171,7 @@ export interface EventVerifier {
 }
 export interface WebhookSubscription {
     readonly credential: string;
+    readonly api_headers?: readonly string[];
     readonly secret: {
         readonly from_response?: string;
         readonly generate?: boolean | JsonObject;

@@ -1,0 +1,56 @@
+import type { ApiSurface, ServiceDefinition, SettingField } from "./definition.js"
+import type { SubscriptionDefinition } from "./subscriptions.js"
+import { valueNames } from "./templates.js"
+
+const headerName = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/u
+
+function apiHeaderTemplates(
+  api: ApiSurface,
+  selected: readonly string[] | undefined,
+  settings: readonly SettingField[] = [],
+): Readonly<Record<string, string>> | undefined {
+  if (selected === undefined) return undefined
+  if (!Array.isArray(selected)) throw new Error("Invalid subscription API headers.")
+  const reserved = new Set([
+    "authorization", "proxy-authorization", "cookie", "set-cookie", "api-key", "x-api-key",
+    "host", "content-length", "transfer-encoding", "connection", "keep-alive", "te", "trailer", "upgrade",
+  ])
+  for (const { send } of api.accepts ?? []) {
+    if (send === undefined || !("header" in send)) continue
+    reserved.add(send.header.toLowerCase())
+    for (const extra of Object.keys(send.headers ?? {})) reserved.add(extra.toLowerCase())
+  }
+  const settingsNames = new Set(settings.filter(field => field.secret !== true).map(field => field.id))
+  const templates = new Map<string, string>()
+  for (const name of selected) {
+    if (typeof name !== "string") throw new Error("Invalid subscription API header.")
+    const normalized = name.toLowerCase()
+    const available = Object.entries(api.headers ?? {}).filter(([header]) => header.toLowerCase() === normalized)
+    const template = available.length === 1 ? available[0]?.[1] : undefined
+    if (!headerName.test(name) || reserved.has(normalized) || templates.has(normalized) || typeof template !== "string" ||
+        (normalized === "content-type" && template.trim().toLowerCase() !== "application/json") ||
+        [...valueNames(template)].some(field => !settingsNames.has(field))) {
+      throw new Error(`Invalid subscription API header: ${name}`)
+    }
+    templates.set(normalized, template)
+  }
+  return Object.fromEntries(templates)
+}
+
+export function configuredSubscription({ reference }: ServiceDefinition): SubscriptionDefinition | null {
+  const { surfaces: { api, events }, settings } = reference
+  if (api?.base_url === undefined || events?.subscribe === undefined) return null
+  const { api_headers, response_example, ...subscribe } = events.subscribe
+  const types = events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })) ??
+    events.type_from_key?.keys.map(type => ({ type }))
+  const send = api.accepts?.find(option => option.credential === subscribe.credential)?.send
+  const headers = apiHeaderTemplates(api, api_headers, settings)
+  return {
+    base: api.base_url,
+    ...(settings === undefined ? {} : { settings }),
+    ...(types === undefined ? {} : { types }),
+    subscribe,
+    ...(send === undefined ? {} : { send }),
+    ...(headers === undefined ? {} : { headers }),
+  }
+}

@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import * as subscriptions from "@checkfu/integrations/subscriptions"
 import airtable from "@checkfu/integrations/services/airtable"
+import copper from "@checkfu/integrations/services/copper"
 import resend from "@checkfu/integrations/services/resend"
 import github from "@checkfu/integrations/services/github"
 
@@ -9,6 +10,120 @@ const { subscribeRequest, readSubscription, renewRequest, unsubscribeRequest } =
 const endpoint = "https://checks.example.com/received"
 const nowMs = Date.parse("2026-12-07T12:00:00Z")
 const inputs = { owner: "test-account", repo: "sample" }
+
+test("subscription headers opt in to checked API settings for every request", () => {
+  const source = structuredClone(github)
+  source.reference.settings = [{ id: "team", label: "Team", pattern: "^[a-z]+$", default: "default" }]
+  const { api, events } = source.reference.surfaces
+  api.headers = { "X-Team": "{team}", "X-Api-Version": "stable", "X-Unselected": "ignored" }
+  events.subscribe.api_headers = ["x-team", "X-Api-Version"]
+  events.subscribe.renew = { request: "PATCH /repos/{owner}/{repo}/hooks/{subscription_id}", body: { active: true } }
+  const options = { url: endpoint, events: ["issue_comment"], secret: "fixture-secret", inputs }
+  const binding = { id: "5", inputs, settings: { team: "example" } }
+
+  assert.equal(subscribeRequest(source, options).request.headers.get("x-team"), "default")
+  for (const request of [
+    subscribeRequest(source, { ...options, settings: binding.settings }).request,
+    renewRequest(source, binding),
+    unsubscribeRequest(source, binding),
+  ]) {
+    assert.equal(request.headers.get("x-team"), "example")
+    assert.equal(request.headers.get("x-api-version"), "stable")
+    assert.equal(request.headers.has("x-unselected"), false)
+    assert.equal(request.headers.has("authorization"), false)
+  }
+
+  assert.throws(() => subscribeRequest(source, { ...options, settings: { team: "not allowed" } }), /Invalid setting: team/u)
+  assert.throws(() => unsubscribeRequest(source, { ...binding, settings: { team: "" } }), /Missing setting: team/u)
+})
+
+test("subscription header selection rejects credentials, undeclared inputs, and secret settings", () => {
+  const source = structuredClone(github)
+  source.reference.settings = [{ id: "private_value", label: "Secret", secret: true }]
+  const { api, events } = source.reference.surfaces
+  api.headers = { Authorization: "fixture", Cookie: "fixture", "X-Token": "fixture", "X-Other-Token": "fixture",
+    "X-Undeclared": "{undeclared}", "X-Private": "{private_value}" }
+  api.accepts.push({ credential: "token", send: { header: "X-Token", value: "{token}", headers: { "X-Other-Token": "{other}" } } })
+  const options = { url: endpoint, events: ["issue_comment"], secret: "fixture-secret", inputs,
+    settings: { undeclared: "fixture", private_value: "fixture" } }
+
+  for (const header of ["authorization", "cOoKiE", "X-Token", "x-other-token", "X-Undeclared", "X-Private", "X-Missing"]) {
+    events.subscribe.api_headers = [header]
+    assert.throws(() => subscribeRequest(source, options), /subscription API header/u, header)
+  }
+})
+
+test("subscription API header names must be valid HTTP field names", () => {
+  const source = structuredClone(github)
+  const { api, events } = source.reference.surfaces
+  api.headers = { "X-Bad Header": "fixture" }
+  events.subscribe.api_headers = ["X-Bad Header"]
+  const options = { url: endpoint, events: ["issue_comment"], secret: "fixture-secret", inputs }
+
+  assert.throws(() => subscribeRequest(source, options), /Invalid subscription API header: X-Bad Header/u)
+})
+
+test("subscription headers preserve the HTTP transport and JSON media type", () => {
+  const source = structuredClone(github)
+  source.reference.settings = [{ id: "content_type", label: "Content type" }]
+  const { api, events } = source.reference.surfaces
+  const options = {
+    url: endpoint, events: ["issue_comment"], secret: "fixture-secret", inputs,
+    settings: { content_type: "application/json" },
+  }
+  for (const name of ["Connection", "Keep-Alive", "TE", "Trailer", "Upgrade", "Host", "Content-Length", "Transfer-Encoding"]) {
+    api.headers = { [name]: "fixture" }
+    events.subscribe.api_headers = [name]
+    assert.throws(() => subscribeRequest(source, options), /Invalid subscription API header/u, name)
+  }
+
+  events.subscribe.api_headers = ["Content-Type"]
+  for (const type of ["text/plain", "application/x-www-form-urlencoded", "{content_type}"]) {
+    api.headers = { "Content-Type": type }
+    assert.throws(() => subscribeRequest(source, options), /Invalid subscription API header/u, type)
+  }
+  api.headers = { "Content-Type": "application/json" }
+  assert.equal(subscribeRequest(source, options).request.headers.get("content-type"), "application/json")
+})
+
+test("Copper prepares the documented lead update webhook and returns only its receipt", async () => {
+  // https://developer.copper.com/webhooks/create-new-subscription.html
+  // https://developer.copper.com/webhooks/delete-subscription-unsubscribe.html
+  const { response_example } = copper.reference.surfaces.events.subscribe
+  const settings = { user_email: "owner@example.com" }
+  for (const source of ["copper", copper]) {
+    const options = { url: endpoint, events: ["lead.update"], secret: "receiver-fixture-token", settings }
+    const { request, credential, secret } = subscribeRequest(source, options)
+    assert.equal(request.method, "POST")
+    assert.equal(request.url, "https://api.copper.com/developer_api/v1/webhooks")
+    assert.deepEqual(await request.json(), {
+      target: endpoint, type: "lead", event: "update", secret: { secret: options.secret }, custom_field_computed_values: false,
+    })
+    assert.equal(credential, "api_key")
+    assert.equal(secret, "supplied")
+    assert.equal(subscriptions.subscriptionSetup(source).canRemove, true)
+    const receipt = await readSubscription(source, Response.json(response_example.body, { status: 201 }))
+    assert.deepEqual(receipt, { id: "17065", secret: null, expiresAt: null })
+    await assert.rejects(readSubscription(source, Response.json({ ...response_example.body, type: "person" })), /response/u)
+    const remove = unsubscribeRequest(source, { ...receipt, settings })
+    assert.equal(remove.method, "DELETE")
+    assert.equal(remove.url, "https://api.copper.com/developer_api/v1/webhooks/17065")
+    assert.equal(remove.body, null)
+    for (const outbound of [request, remove]) {
+      assert.equal(outbound.redirect, "manual")
+      assert.equal(outbound.headers.get("x-pw-application"), "developer_api")
+      assert.equal(outbound.headers.get("x-pw-useremail"), settings.user_email)
+      assert.equal(outbound.headers.get("content-type"), "application/json")
+      assert.equal(outbound.headers.has("x-pw-accesstoken"), false)
+      assert.equal(outbound.headers.has("authorization"), false)
+    }
+    assert.equal(renewRequest(source, { ...receipt, settings }), null)
+    assert.throws(() => subscribeRequest(source, { ...options, secret: undefined }), /secret/u)
+    assert.throws(() => subscribeRequest(source, { ...options, events: ["person.update"] }), /event/u)
+    assert.throws(() => unsubscribeRequest(source, { ...receipt, settings: { user_email: "invalid" } }), /Invalid setting: user_email/u)
+    assert.throws(() => unsubscribeRequest(source, { ...receipt, id: "../other", settings }), /input/u)
+  }
+})
 
 test("GitHub registration and removal use the same source, path and input values", async () => {
   const prepared = subscribeRequest(github, {url:endpoint, inputs, events:["issue_comment"], secret:"sample-signing-secret", nowMs})

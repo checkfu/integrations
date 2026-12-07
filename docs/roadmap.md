@@ -1028,6 +1028,7 @@ Other public directories of MCP servers exist, and one I measured lists 1,336 di
    - The definition's `subscribe.credential` names which credential the host must attach; `credentialSend` (PR 9) says how. The host attaches it; these functions never see it.
 2. Some vendors generate the signing secret and return it (`secret.from_response`); others take one you generate. `subscribeRequest` accepts an optional `secret` and says in its result type which case applies.
 3. One generic test per definition: build the request, feed `readSubscription` a response shaped like the vendor's documented one (store it under `examples`, as in PR 11), check the three values.
+4. Copper prepares create and remove requests for `lead.update` using selected API header templates and a vendor response fixture. Native delivery qualification for Copper's shared token remains open.
 
 **Steps, checkfu**
 

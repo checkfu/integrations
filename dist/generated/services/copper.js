@@ -92,7 +92,58 @@ export default {
                     "type": "token",
                     "body_field": "secret"
                 },
-                "event_type": "{body.type}.{body.event}"
+                "event_type": "{body.type}.{body.event}",
+                "types": [
+                    {
+                        "type": "lead.update",
+                        "summary": "A lead was updated."
+                    }
+                ],
+                "subscribe": {
+                    "credential": "api_key",
+                    "api_headers": [
+                        "Content-Type",
+                        "X-PW-Application",
+                        "X-PW-UserEmail"
+                    ],
+                    "request": "POST /webhooks",
+                    "body": {
+                        "target": "{events_url}",
+                        "type": "lead",
+                        "event": "update",
+                        "secret": {
+                            "secret": "{secret}"
+                        },
+                        "custom_field_computed_values": false
+                    },
+                    "secret": {
+                        "generate": true
+                    },
+                    "expect": {
+                        "type": "lead",
+                        "event": "update"
+                    },
+                    "id": "{id}",
+                    "unsubscribe": "DELETE /webhooks/{subscription_id}",
+                    "response_example": {
+                        "source": "https://developer.copper.com/webhooks/create-new-subscription.html",
+                        "body": {
+                            "id": 17065,
+                            "target": "https://your.endpoint.here",
+                            "type": "lead",
+                            "event": "update",
+                            "secret": {
+                                "secret": "hook_source",
+                                "key": "copper_notifications"
+                            },
+                            "headers": {
+                                "Authentication": "Bearer token"
+                            },
+                            "custom_field_computed_values": false,
+                            "created_at": 1489173015
+                        }
+                    }
+                }
             }
         },
         "sources": {
@@ -176,8 +227,8 @@ export default {
             },
             {
                 "surface": "events",
-                "needs": "events.copper_subscription_auth",
-                "detail": "Copper documents creating, updating and deleting subscriptions at /webhooks and /webhooks/{subscription_id}. Registration needs the application and key owner email headers in addition to the API key. The subscription builder does not carry the API's configured headers. Copper also supports custom notification headers."
+                "needs": "events.copper_subscription_pairs",
+                "detail": "The catalog prepares creation and removal for the documented lead.update subscription. Copper accepts one entity and one event per subscription. Other pairs and updates remain outside the catalog setup."
             }
         ]
     }

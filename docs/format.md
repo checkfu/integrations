@@ -105,6 +105,11 @@ are available as typed JavaScript objects through the per-definition exports.
   fixed body `values`.
 - `subscribe` describes a vendor webhook registration. Its `credential`,
   `request`, `body`, `inputs`, and `types_as` build the initialization.
+  `api_headers` selects named API request headers for creation, renewal, and
+  removal. Header names are case-insensitive and templates can reference only
+  declared non-secret settings. The transport owns connection and framing
+  headers. A selected Content-Type must be `application/json`. The host
+  attaches the separate credential.
   For `types_as: flags`, each selected event sets its dotted `subscribe_as`
   path to `true` in the request body. Declare any false defaults in `body`.
   The `secret` is `held`, generated with `generate`, or read `from_response`.
