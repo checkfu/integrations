@@ -2,8 +2,6 @@ format: 1
 id: cloudflare-workers-ai
 name: Cloudflare Workers AI
 reference:
-  revision: 0621be370cd4d86c32c310390df03f5a64b1a105
-  path: catalog/providers/cloudflare-workers-ai.yaml
   domain: cloudflare.com
   kind: direct
   speaks:

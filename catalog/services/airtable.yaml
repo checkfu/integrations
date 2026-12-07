@@ -2,8 +2,6 @@ format: 1
 id: airtable
 name: Airtable
 reference:
-  revision: 0621be370cd4d86c32c310390df03f5a64b1a105
-  path: catalog/checked/airtable.yaml
   domain: airtable.com
   categories:
     - databases

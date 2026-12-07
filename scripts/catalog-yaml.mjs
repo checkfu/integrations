@@ -286,22 +286,18 @@ function validateCredentialReferences(value, credentials, path) {
   }
 }
 
-export function validateReference(reference, folder, file) {
+export function validateReference(reference, folder) {
   if (reference === undefined) return
   const provider = folder === "providers"
-  const expectedPath = `catalog/${provider ? "providers" : "checked"}/${file}`
   if (
     !isMapping(reference) ||
-    typeof reference.revision !== "string" ||
-    !/^[a-f0-9]{40}$/u.test(reference.revision) ||
-    reference.path !== expectedPath ||
     typeof reference.domain !== "string" ||
     reference.domain.trim() === "" ||
     !isMapping(reference.credentials) ||
     !isMapping(reference.sources) ||
     Object.keys(reference.sources).length === 0
   ) {
-    throw new Error("Invalid reference provenance, domain, credentials, or sources")
+    throw new Error("Invalid vendor domain, credentials, or sources")
   }
 
   for (const [name, credential] of Object.entries(reference.credentials)) {

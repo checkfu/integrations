@@ -31,7 +31,7 @@ const channels = catalogByKind.channel
 
 One service can appear in several indexes. Each entry lists the capabilities described in its YAML. The package includes the YAML under `catalog/`, with endpoint, authentication, and source information where available. The discovery entries describe vendor capabilities. The runtime exports below contain the definitions and protocol helpers implemented by this package.
 
-The directory includes 109 checked service definitions and 12 model provider definitions from the [pinned reference catalog](https://github.com/andyrewlee/integrations/tree/0621be370cd4d86c32c310390df03f5a64b1a105/catalog), plus the built-in signed webhook and schedule entries. Andrew Lee wrote the imported definitions and first published them in the reference repository under [Apache 2.0](https://github.com/andyrewlee/integrations/blob/0621be370cd4d86c32c310390df03f5a64b1a105/LICENSE). This package distributes them under MIT. The import retains capability and credential metadata, source URLs and dates, and a link to the original YAML. CI validates the definitions and generated indexes. The tests exercise the runtime adapters with fixtures.
+Andrew Lee wrote the original definitions from the vendors’ documentation. Each service and provider records the public vendor pages consulted and when they were reviewed.
 
 ## Providers
 
@@ -80,21 +80,11 @@ archive="$(npm pack --ignore-scripts --silent)"
 bun run verify:installed "$archive"
 ```
 
-Preview a reference update before importing it. Pass a local checkout and a full Git commit SHA.
-
-```sh
-bun run preview:reference /path/to/reference-checkout <full-commit-sha> --json
-```
-
-Omit `--json` for a text report. The command prints changed field paths and conflicts and leaves both checkouts untouched. Exit `0` means no conflicts, `2` means conflicts need review, and `1` means the comparison could not run. Pass `--as-of YYYY-MM-DD --max-age-days N` together to report how long ago sources were reviewed.
-
-Resolve any conflicts separately, then pass the same SHA to `bun run import:reference /path/to/reference-checkout <full-commit-sha>`. Omit the SHA to reproduce the pinned import. Review the changed definitions and regenerate the exports.
-
-The importer checks every candidate before writing. A removed upstream entry or a collision with a local ID stops the import. Resolve the affected entries in a separate catalog change. An upstream display-name change follows the source when the local name matches its old source name. Local name overrides are preserved. Keep the old Git objects available when names differ so the importer can tell the two cases apart.
+Run `bun run generate --stale 365` to list vendor pages last reviewed more than a year ago. The report is sorted by review date.
 
 Reference settings describe per-connection values such as a region, tenant host, or account identifier. Related caveats describe limits in the reference definition. Hosts supply the values and implement the corresponding setup.
 
-Generation and import check credential fields, HTTPS endpoint templates, and event verifier definitions. An invalid definition reports the field that needs attention. These checks establish structure. Vendor compatibility and credential permissions require separate verification.
+Generation checks credential fields, HTTPS endpoint templates, and event verifier definitions. An invalid definition reports the field that needs attention. These checks establish structure. Vendor compatibility and credential permissions require separate verification.
 
 For a new entry or route, include the vendor documentation for its endpoint and authentication in the pull request. Tests use no service accounts or API keys.
 
