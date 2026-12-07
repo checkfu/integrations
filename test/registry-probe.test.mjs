@@ -1,6 +1,19 @@
 import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
+import { fileURLToPath } from "node:url"
 import { test } from "node:test"
 import { classifyMcp, isPublicAddress, qualifiedObservation } from "../scripts/mcp-probe.mjs"
+
+test("a missing exact registry ID fails before any probes", () => {
+  const script = fileURLToPath(new URL("../scripts/probe-index.mjs", import.meta.url))
+  const run = spawnSync(process.execPath, [script, "--id", "invalid.invalid/missing", "--sample"], {
+    encoding: "utf8",
+    timeout: 5_000,
+  })
+  assert.equal(run.status, 1)
+  assert.equal(run.stdout, "")
+  assert.match(run.stderr, /No registry entries for invalid\.invalid\/missing/u)
+})
 
 test("registry probes permit only globally routable DNS answers", () => {
   for (const address of ["0.0.0.0", "10.0.0.1", "100.64.0.1", "127.0.0.1", "169.254.169.254", "172.16.0.1",

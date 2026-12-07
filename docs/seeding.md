@@ -16,13 +16,19 @@ missing facts or unsupported protocols in `gaps`. Use public vendor signature
 examples and their exact bytes when available. Omit real or realistic secrets.
 
 Run `bun run generate`, `bun run build`, `bun run stats --write`, and
-`bun run verify`. The generic suites exercise declared API requests, MCP
-templates, and verified webhook examples with tampered variants. Run
+`bun run verify`. Shared suites exercise declared API requests, MCP
+templates, webhook examples and their tampered variants, and the initial
+and replay behavior of polling recipes. Official and custom definitions use
+the same request planners and response readers. Add a Checkfu journey when
+the integration introduces a different transport, credential flow, or
+lifecycle. A representative journey covers the shared behavior. Use native
+emulate.dev support where it covers that journey.
+
+Run
 `bun scripts/check-sources.mjs catalog/services/<id>.yaml` with the changed
 definitions to check addresses, quotes, and OpenAPI documents. Record any
-pages that require manual review. Before enabling an MCP server, probe its
-documented address and exercise its expected authentication mode. Check the
-public discovery path and record any owner-only route. Run the host importer
+pages that require manual review. Before enabling MCP setup, check the
+documented public discovery path and record any owner-only route. Run the host importer
 on the exact OpenAPI file before advertising its import. Exercise negative
 inputs for named reads with a claimed resource bound, including vendor aliases
 or wildcard syntax where documented.
@@ -48,3 +54,21 @@ retired services, and reserve replacements in [decisions.md](decisions.md).
 Have a fresh reviewer recheck five randomly selected definitions field by
 field against the sources. Record the findings in the pull request. Redo a
 batch if the sample has more than one incorrect field.
+
+## Promoting an indexed MCP server
+
+Find the exact registry ID and address in `catalog/index/official.jsonl`.
+Run `node scripts/probe-index.mjs --id '<registry-id>' --sample` to refresh
+the anonymous handshake and discovery observations for that ID alone. The
+sample prints one result per address and leaves the index files untouched.
+A handshake can identify a registration mode. A key, registered client, or
+owner consent still needs its own check before the corresponding setup is
+qualified.
+
+Look up the vendor's setup guide, confirm the address and intended clients,
+and record the reviewed URL, accepted authentication, scopes, and outstanding
+checks in the curated definition. For a new service, start with
+`bun run new service <service-id>`. Regenerate the catalog and run the
+verification above. The generated index suppresses the duplicate of an
+address covered by the curated definition while the registry record retains
+its provenance.
