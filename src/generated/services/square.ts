@@ -78,17 +78,40 @@ export default {
         "subscribe": {
           "credential": "access_token",
           "request": "POST /v2/webhooks/subscriptions",
+          "inputs": [
+            {
+              "id": "name",
+              "label": "Subscription name",
+              "help": "Use a label that identifies the receiver in the Square Developer Console."
+            }
+          ],
           "body": {
             "subscription": {
+              "name": "{name}",
               "event_types": "{types}",
-              "notification_url": "{events_url}"
+              "notification_url": "{events_url}",
+              "api_version": "2026-11-18",
+              "enabled": true
             }
           },
           "secret": {
             "from_response": "{subscription.signature_key}"
           },
+          "expect": {
+            "subscription.enabled": true
+          },
           "id": "{subscription.id}",
-          "unsubscribe": "DELETE /v2/webhooks/subscriptions/{subscription_id}"
+          "unsubscribe": "DELETE /v2/webhooks/subscriptions/{subscription_id}",
+          "response_example": {
+            "source": "https://developer.squareup.com/reference/square/webhook-subscriptions-api/create-webhook-subscription",
+            "body": {
+              "subscription": {
+                "id": "fixture-subscription",
+                "enabled": true,
+                "signature_key": "fixture-signing-key"
+              }
+            }
+          }
         },
         "types": [
           {
@@ -724,6 +747,9 @@ export default {
           "https://developer.squareup.com/docs/webhooks/overview.md",
           "https://developer.squareup.com/docs/webhooks/step2subscribe",
           "https://developer.squareup.com/docs/webhooks/webhook-subscriptions-api",
+          "https://developer.squareup.com/reference/square/webhook-subscriptions-api/create-webhook-subscription",
+          "https://developer.squareup.com/reference/square/webhook-subscriptions-api/delete-webhook-subscription",
+          "https://developer.squareup.com/reference/square/objects/WebhookSubscription",
           "https://developer.squareup.com/docs/webhooks/v2webhook-events-tech-ref.md",
           "https://developer.squareup.com/reference/square/webhooks",
           "https://raw.githubusercontent.com/square/square-python-sdk/master/src/square/utils/webhooks_helper.py",
