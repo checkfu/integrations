@@ -2511,7 +2511,7 @@ export const catalog = [
             {
                 "kind": "channel",
                 "surface": "channel",
-                "supported": false
+                "supported": true
             }
         ]
     },

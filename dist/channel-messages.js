@@ -24,9 +24,14 @@ export async function receiveChannel(source, request, secrets, { nowMs = Date.no
         return null;
     const event = verified.event ?? verified.claimed.event;
     const render = (template) => renderValue(template, name => name.startsWith("body.") ? textValue(bodyValue(verified.payload, name.slice(5))) : null);
-    const rule = channel.rules.messages.find(rule => rule.event === event && conditionsMatch(rule.when, render));
+    const account = channel.rules.route !== undefined && verified.proof === "signature" ? render(channel.rules.route) : null;
+    const delivery = { proof: verified.proof, ...(account === null ? {} : { account }) };
+    if (channel.rules.route !== undefined && account === null)
+        return { ...delivery, messages: [] };
+    const rule = channel.rules.messages.find(rule => rule.event === event && conditionsMatch(rule.when, render) &&
+        !rule.skip_if?.some(template => render(template) !== null));
     if (rule === undefined)
-        return { proof: verified.proof, messages: [] };
+        return { ...delivery, messages: [] };
     const space = render(rule.space);
     const sender = render(rule.sender);
     const id = render(rule.id);
@@ -34,7 +39,7 @@ export async function receiveChannel(source, request, secrets, { nowMs = Date.no
     const thread = rule.thread?.map(render).find(part => part !== null) ?? null;
     const messages = space === null || sender === null || id === null || text === null ? [] :
         [{ kind: rule.kind, space, thread, id, sender, text }];
-    return { proof: verified.proof, messages };
+    return { ...delivery, messages };
 }
 /** Prepare a reply and report the credential that the host must attach when sending it. */
 export function channelReplyRequest(source, address, text) {

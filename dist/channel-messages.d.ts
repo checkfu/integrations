@@ -9,13 +9,15 @@ export interface ChannelMessage extends ChannelAddress {
     readonly sender: string;
     readonly text: string;
 }
+export interface ChannelDelivery {
+    readonly proof: "signature" | "shared_token";
+    readonly account?: string;
+    readonly messages: readonly ChannelMessage[];
+}
 /** Authenticate the delivery before interpreting the configured text message. */
 export declare function receiveChannel(source: string, request: WebhookRequest, secrets: WebhookSecrets, { nowMs }?: {
     nowMs?: number | undefined;
-}): Promise<{
-    readonly proof: "signature" | "shared_token";
-    readonly messages: readonly ChannelMessage[];
-} | null>;
+}): Promise<ChannelDelivery | null>;
 /** Prepare a reply and report the credential that the host must attach when sending it. */
 export declare function channelReplyRequest(source: string, address: ChannelAddress, text: string): {
     credential: string;

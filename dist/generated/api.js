@@ -3993,6 +3993,13 @@ export const api = {
                     }
                 },
                 {
+                    "credential": "bot_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
                     "credential": "app"
                 }
             ],
@@ -4020,7 +4027,8 @@ export const api = {
             }
         },
         "credentialLabels": {
-            "token": "Bot or user token"
+            "token": "Bot or user token",
+            "bot_token": "Slack bot token"
         }
     },
     "smartsheet": {

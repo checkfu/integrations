@@ -3275,6 +3275,12 @@ export declare const api: {
                     readonly value: "Bearer {token}";
                 };
             }, {
+                readonly credential: "bot_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
                 readonly credential: "app";
             }];
             readonly refused: readonly [{
@@ -3294,6 +3300,7 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly token: "Bot or user token";
+            readonly bot_token: "Slack bot token";
         };
     };
     readonly smartsheet: {
