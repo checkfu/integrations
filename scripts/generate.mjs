@@ -257,10 +257,10 @@ if (stale) {
       const names = settingNames(api?.base_url ?? "")
       return { polls, settings: (reference.settings ?? []).filter(({ id }) => names.has(id)) }
     }),
-    render(services, "services", "subscriptions", "SubscriptionDefinition", definition => {
+    render(services, "services", "subscriptions", "SubscriptionDefinition", (definition, id) => {
       const subscribe = definition.reference.surfaces.events?.subscribe
       return subscribe?.request !== undefined && subscribe.response_example !== undefined
-        ? configuredSubscription(definition) : null
+        ? configuredSubscription({ ...definition, format: 1, id }) : null
     }),
     render(services, "services", "api", "ApiDefinition", ({ reference }) =>
       reference.surfaces.api === undefined ? null : {

@@ -2,7 +2,7 @@ import { readJson } from "./json-response.js"
 import type { CredentialSend, FormField, JsonObject, JsonValue, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js"
 import { subscriptions as subscriptionDefinitions } from "./generated/subscriptions.js"
 import { configuredSubscription } from "./subscription-plan.js"
-import { headersForSettings, integrationUrl } from "./templates.js"
+import { headersForSettings, integrationUrl, subscriptionRequestPattern } from "./templates.js"
 import type { Values } from "./templates.js"
 
 export interface SubscriptionDefinition {
@@ -41,6 +41,7 @@ export interface SubscriptionSetup {
   readonly send: CredentialSend | null
   readonly secret: PreparedSubscription["secret"]
   readonly inputs: readonly FormField[]
+  readonly accountInput?: string
   readonly settings: readonly SettingField[]
   readonly events: readonly string[]
   readonly expires: boolean
@@ -88,6 +89,7 @@ export function subscriptionSetup(source: SubscriptionSource): SubscriptionSetup
     send: send ?? null,
     secret: secretMode(subscribe),
     inputs: subscribe.inputs ?? [],
+    ...(subscribe.account_input === undefined ? {} : { accountInput: subscribe.account_input }),
     settings: settings ?? [],
     events: types?.map(({ type }) => type) ?? [],
     expires: subscribe.expires_at !== undefined || subscribe.lasts_seconds !== undefined,
@@ -149,7 +151,7 @@ function requestOf(
   settings: Values | undefined,
   body: JsonObject | undefined,
 ): Request {
-  const rule = /^(POST|PUT|PATCH|DELETE) (\/[^\s\\]*)$/u.exec(template)
+  const rule = subscriptionRequestPattern.exec(template)
   if (rule === null) throw new Error("Invalid subscription request.")
   const [, method, templatePath] = rule
   if (templatePath === undefined || templatePath.startsWith("//") || templatePath.includes("#")) {

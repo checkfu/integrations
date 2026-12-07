@@ -1,7 +1,7 @@
 import { readJson } from "./json-response.js";
 import { subscriptions as subscriptionDefinitions } from "./generated/subscriptions.js";
 import { configuredSubscription } from "./subscription-plan.js";
-import { headersForSettings, integrationUrl } from "./templates.js";
+import { headersForSettings, integrationUrl, subscriptionRequestPattern } from "./templates.js";
 const placeholder = /\{([A-Za-z][A-Za-z0-9_]*)\}/gu;
 const maxResponse = 64 * 1024;
 function definitionOf(source) {
@@ -33,6 +33,7 @@ export function subscriptionSetup(source) {
         send: send ?? null,
         secret: secretMode(subscribe),
         inputs: subscribe.inputs ?? [],
+        ...(subscribe.account_input === undefined ? {} : { accountInput: subscribe.account_input }),
         settings: settings ?? [],
         events: types?.map(({ type }) => type) ?? [],
         expires: subscribe.expires_at !== undefined || subscribe.lasts_seconds !== undefined,
@@ -90,7 +91,7 @@ function bodyFrom(value, values) {
     return value;
 }
 function requestOf(definition, template, values, settings, body) {
-    const rule = /^(POST|PUT|PATCH|DELETE) (\/[^\s\\]*)$/u.exec(template);
+    const rule = subscriptionRequestPattern.exec(template);
     if (rule === null)
         throw new Error("Invalid subscription request.");
     const [, method, templatePath] = rule;

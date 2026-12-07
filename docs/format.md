@@ -105,6 +105,10 @@ are available as typed JavaScript objects through the per-definition exports.
   fixed body `values`.
 - `subscribe` describes a vendor webhook registration. Its `credential`,
   `request`, `body`, `inputs`, and `types_as` build the initialization.
+  `account_input` names the required non-secret input carrying the same
+  identifier as the verified `event_account`. It must appear as an entire
+  create request path segment or JSON value. `subscriptionSetup` exposes it
+  as `accountInput` so the host can require an exact match before dispatch.
   `api_headers` selects named API request headers for creation, renewal, and
   removal. Header names are case-insensitive and templates can reference only
   declared non-secret settings. The transport owns connection and framing

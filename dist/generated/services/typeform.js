@@ -73,6 +73,7 @@ export default {
                 },
                 "subscribe": {
                     "credential": "token",
+                    "account_input": "form_id",
                     "request": "PUT /forms/{form_id}/webhooks/{tag}",
                     "inputs": [
                         {

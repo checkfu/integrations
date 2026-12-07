@@ -1,5 +1,6 @@
 import type { CredentialSend, SettingField } from "./definition.js";
 export type Values = Readonly<Record<string, string>>;
+export declare const subscriptionRequestPattern: RegExp;
 export declare const settingNames: (template: string) => Set<string | undefined>;
 export declare const valueNames: (template: string) => Set<string>;
 export declare function fillCredential(template: string, values: Values): string;
