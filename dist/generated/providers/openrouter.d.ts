@@ -2,19 +2,28 @@ declare const _default: {
     readonly format: 1;
     readonly id: "openrouter";
     readonly name: "OpenRouter";
-    readonly endpoints: {
-        readonly "anthropic-messages": "https://openrouter.ai/api";
-        readonly "openai-completions": null;
-    };
-    readonly auth: {
-        readonly kind: "bearer";
-    };
     readonly reference: {
         readonly domain: "openrouter.ai";
+        readonly environment: "OPENROUTER_API_KEY";
+        readonly key_prefix: "sk-or-v1-";
         readonly kind: "gateway";
         readonly speaks: readonly [{
             readonly format: "openai-completions";
             readonly base_url: "https://openrouter.ai/api/v1";
+            readonly send: {
+                readonly header: "Authorization";
+                readonly value: "Bearer {key}";
+            };
+        }, {
+            readonly format: "openai-responses";
+            readonly base_url: "https://openrouter.ai/api/v1";
+            readonly send: {
+                readonly header: "Authorization";
+                readonly value: "Bearer {key}";
+            };
+        }, {
+            readonly format: "anthropic-messages";
+            readonly base_url: "https://openrouter.ai/api";
             readonly send: {
                 readonly header: "Authorization";
                 readonly value: "Bearer {key}";
@@ -40,6 +49,14 @@ declare const _default: {
             };
         };
         readonly sources: {
+            readonly native_routes: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://openrouter.ai/docs/api/api-reference/responses/create-a-response", "https://openrouter.ai/docs/api/api-reference/anthropic-messages/create-messages?explorer=true"];
+            };
+            readonly credential_conventions: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://openrouter.ai/developers", "https://openrouter.ai/docs/api/api-reference/o-auth/exchange-auth-code-for-api-key"];
+            };
             readonly speaks: {
                 readonly read: "2026-11-29";
                 readonly from: readonly ["https://openrouter.ai/docs/api_reference/authentication", "https://openrouter.ai/docs/api/api-reference/api-keys/get-current-api-key"];

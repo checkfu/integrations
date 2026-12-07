@@ -7,6 +7,8 @@ export default {
   "name": "Vercel AI Gateway",
   "reference": {
     "domain": "vercel.com",
+    "environment": "AI_GATEWAY_API_KEY",
+    "key_prefix": null,
     "kind": "gateway",
     "speaks": [
       {
@@ -52,6 +54,12 @@ export default {
       }
     },
     "sources": {
+      "credential_conventions": {
+        "read": "2026-12-07",
+        "from": [
+          "https://vercel.com/docs/ai-gateway/authentication-and-byok"
+        ]
+      },
       "speaks": {
         "read": "2026-11-29",
         "from": [

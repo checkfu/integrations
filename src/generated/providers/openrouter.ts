@@ -5,20 +5,31 @@ export default {
   "format": 1,
   "id": "openrouter",
   "name": "OpenRouter",
-  "endpoints": {
-    "anthropic-messages": "https://openrouter.ai/api",
-    "openai-completions": null
-  },
-  "auth": {
-    "kind": "bearer"
-  },
   "reference": {
     "domain": "openrouter.ai",
+    "environment": "OPENROUTER_API_KEY",
+    "key_prefix": "sk-or-v1-",
     "kind": "gateway",
     "speaks": [
       {
         "format": "openai-completions",
         "base_url": "https://openrouter.ai/api/v1",
+        "send": {
+          "header": "Authorization",
+          "value": "Bearer {key}"
+        }
+      },
+      {
+        "format": "openai-responses",
+        "base_url": "https://openrouter.ai/api/v1",
+        "send": {
+          "header": "Authorization",
+          "value": "Bearer {key}"
+        }
+      },
+      {
+        "format": "anthropic-messages",
+        "base_url": "https://openrouter.ai/api",
         "send": {
           "header": "Authorization",
           "value": "Bearer {key}"
@@ -47,6 +58,20 @@ export default {
       }
     },
     "sources": {
+      "native_routes": {
+        "read": "2026-12-07",
+        "from": [
+          "https://openrouter.ai/docs/api/api-reference/responses/create-a-response",
+          "https://openrouter.ai/docs/api/api-reference/anthropic-messages/create-messages?explorer=true"
+        ]
+      },
+      "credential_conventions": {
+        "read": "2026-12-07",
+        "from": [
+          "https://openrouter.ai/developers",
+          "https://openrouter.ai/docs/api/api-reference/o-auth/exchange-auth-code-for-api-key"
+        ]
+      },
       "speaks": {
         "read": "2026-11-29",
         "from": [

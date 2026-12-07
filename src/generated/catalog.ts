@@ -437,7 +437,7 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": false
+        "supported": true
       }
     ]
   },
@@ -449,7 +449,7 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": false
+        "supported": true
       }
     ]
   },
@@ -536,7 +536,7 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": false
+        "supported": true
       }
     ]
   },
@@ -968,7 +968,7 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": false
+        "supported": true
       }
     ]
   },
@@ -1040,7 +1040,7 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": false
+        "supported": true
       }
     ]
   },
@@ -1412,7 +1412,7 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": false
+        "supported": true
       }
     ]
   },
@@ -2223,7 +2223,7 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": false
+        "supported": true
       }
     ]
   },
@@ -2355,7 +2355,7 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": false
+        "supported": true
       }
     ]
   },
@@ -2488,7 +2488,7 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": false
+        "supported": true
       }
     ]
   },

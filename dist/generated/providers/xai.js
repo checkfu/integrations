@@ -4,6 +4,8 @@ export default {
     "name": "xAI",
     "reference": {
         "domain": "x.ai",
+        "environment": "XAI_API_KEY",
+        "key_prefix": null,
         "kind": "direct",
         "speaks": [
             {
@@ -39,6 +41,12 @@ export default {
             }
         },
         "sources": {
+            "credential_conventions": {
+                "read": "2026-12-07",
+                "from": [
+                    "https://docs.grok.com/developers/quickstart"
+                ]
+            },
             "speaks": {
                 "read": "2026-11-29",
                 "from": [

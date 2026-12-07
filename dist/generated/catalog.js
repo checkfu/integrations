@@ -434,7 +434,7 @@ export const catalog = [
             {
                 "kind": "provider",
                 "surface": "inference",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -446,7 +446,7 @@ export const catalog = [
             {
                 "kind": "provider",
                 "surface": "inference",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -533,7 +533,7 @@ export const catalog = [
             {
                 "kind": "provider",
                 "surface": "inference",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -965,7 +965,7 @@ export const catalog = [
             {
                 "kind": "provider",
                 "surface": "inference",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -1037,7 +1037,7 @@ export const catalog = [
             {
                 "kind": "provider",
                 "surface": "inference",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -1409,7 +1409,7 @@ export const catalog = [
             {
                 "kind": "provider",
                 "surface": "inference",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -2220,7 +2220,7 @@ export const catalog = [
             {
                 "kind": "provider",
                 "surface": "inference",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -2352,7 +2352,7 @@ export const catalog = [
             {
                 "kind": "provider",
                 "surface": "inference",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -2485,7 +2485,7 @@ export const catalog = [
             {
                 "kind": "provider",
                 "surface": "inference",
-                "supported": false
+                "supported": true
             }
         ]
     },

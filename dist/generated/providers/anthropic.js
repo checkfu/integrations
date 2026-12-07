@@ -2,15 +2,10 @@ export default {
     "format": 1,
     "id": "anthropic",
     "name": "Anthropic",
-    "endpoints": {
-        "anthropic-messages": null
-    },
-    "auth": {
-        "kind": "api_key_header",
-        "header": "x-api-key"
-    },
     "reference": {
         "domain": "anthropic.com",
+        "environment": "ANTHROPIC_API_KEY",
+        "key_prefix": "sk-ant-",
         "kind": "direct",
         "speaks": [
             {
@@ -52,6 +47,12 @@ export default {
             }
         },
         "sources": {
+            "credential_conventions": {
+                "read": "2026-12-07",
+                "from": [
+                    "https://platform.claude.com/docs/en/get-api-key"
+                ]
+            },
             "speaks": {
                 "read": "2026-11-29",
                 "from": [

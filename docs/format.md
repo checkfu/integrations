@@ -80,12 +80,13 @@ are available as typed JavaScript objects through the per-definition exports.
 ## Providers and runtime records
 
 - A provider's `kind` identifies a direct provider or a gateway.
+  `environment` names the customary API-key variable. `key_prefix` gives a
+  documented example prefix or is null when the vendor gives none.
   `speaks` lists each inference `format`, `base_url`, and credential `send`.
 - `models` can describe a list `request`, `send`, `headers`, `items`,
   and templates for model `id`, `name`, `context_window`, and
   `max_output`. `only` filters the returned models.
-- The top-level runtime `surfaces`, provider `endpoints`, and `auth` drive
-  the existing adapter exports. Channels give `protocol`, `apiBaseUrl`, and
+- The top-level runtime `surfaces` drive the existing adapter exports. Channels give `protocol`, `apiBaseUrl`, and
   `toleranceSeconds`. The runtime `webhook` block gives `protocol` and
   `setup`.
 

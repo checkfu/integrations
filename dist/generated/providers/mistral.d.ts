@@ -4,6 +4,8 @@ declare const _default: {
     readonly name: "Mistral AI";
     readonly reference: {
         readonly domain: "mistral.ai";
+        readonly environment: "MISTRAL_API_KEY";
+        readonly key_prefix: null;
         readonly kind: "direct";
         readonly speaks: readonly [{
             readonly format: "openai-completions";
@@ -46,6 +48,10 @@ declare const _default: {
             };
         };
         readonly sources: {
+            readonly credential_conventions: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://docs.mistral.ai/getting-started/quickstarts/studio/activate-and-generate-api-key"];
+            };
             readonly speaks: {
                 readonly read: "2026-11-29";
                 readonly from: readonly ["https://docs.mistral.ai/llms/inference/conversations/chat-completion/llms.txt", "https://docs.mistral.ai/llms/inference/conversations/responses/llms.txt", "https://docs.mistral.ai/llms/getting-started/quickstarts/studio/activate-and-generate-api-key/llms.txt"];

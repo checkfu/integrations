@@ -4,6 +4,8 @@ export default {
     "name": "Cloudflare AI Gateway",
     "reference": {
         "domain": "cloudflare.com",
+        "environment": "CLOUDFLARE_API_TOKEN",
+        "key_prefix": null,
         "kind": "gateway",
         "speaks": [
             {
@@ -49,6 +51,12 @@ export default {
             }
         },
         "sources": {
+            "credential_conventions": {
+                "read": "2026-12-07",
+                "from": [
+                    "https://developers.cloudflare.com/ai-gateway/configuration/authentication/"
+                ]
+            },
             "speaks": {
                 "read": "2026-11-29",
                 "from": [

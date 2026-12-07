@@ -7,6 +7,8 @@ export default {
   "name": "DeepSeek",
   "reference": {
     "domain": "deepseek.com",
+    "environment": "DEEPSEEK_API_KEY",
+    "key_prefix": null,
     "kind": "direct",
     "speaks": [
       {
@@ -51,6 +53,12 @@ export default {
       }
     },
     "sources": {
+      "credential_conventions": {
+        "read": "2026-12-07",
+        "from": [
+          "https://api-docs.deepseek.com/"
+        ]
+      },
       "speaks": {
         "read": "2026-11-29",
         "from": [

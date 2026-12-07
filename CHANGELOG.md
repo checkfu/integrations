@@ -14,6 +14,10 @@ fields, and functions under **Breaking**, along with migration instructions.
 
 ### Breaking
 
+- Provider authentication and base addresses are per inference format. Use
+  `providerRequest` or read the provider's `routes` in place of `auth` and
+  `endpoints`.
+
 - The package ships typed definitions through `/services/<id>` and
   `/providers/<id>`. Read those imports in place of bundled YAML.
 

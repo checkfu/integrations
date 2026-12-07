@@ -11,7 +11,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | --- | ---: | ---: | --- |
 | Ranked definitions | 500 | 109 | 391 remaining |
 | Curated services | 109 | — | Vendor sources in definitions |
-| Model providers | 12 | 3 |  |
+| Model providers | 12 | 12 |  |
 | Curated MCP servers | 74 | 74 |  |
 | Indexed MCP servers | 0 | 0 |  |
 | Vendor webhook sources | 83 | 7 | Vendor SDK checks |
@@ -76,13 +76,14 @@ The per-definition shape may change before 1.0. See the [catalog format](docs/fo
 ## Providers
 
 ```ts
-import { providers } from "@checkfu/integrations/providers"
+import { providerRequest, providers } from "@checkfu/integrations/providers"
 
-const { auth, endpoints } = providers.openrouter
-const baseURL = endpoints["openai-completions"]
+const { baseURL, headers } = providerRequest("openrouter", "openai-completions", apiKey)
+const { environment } = providers.openrouter
 ```
 
-Each definition supplies a service name, SDK base URLs by inference format, and the authentication scheme. Your application supplies the credentials and sends the requests. For the current endpoints and authentication requirements, see the [OpenAI](https://platform.openai.com/docs/api-reference/authentication), [Anthropic](https://platform.claude.com/docs/en/manage-claude/authentication), and [OpenRouter](https://openrouter.ai/docs/api/api-reference/anthropic-messages/create-messages) API documentation.
+A provider can declare a different authentication rule for each inference format. Supply the API key and any required account or gateway settings. The package returns the address and headers. Your application makes the request.
+
 
 ## Connectors
 

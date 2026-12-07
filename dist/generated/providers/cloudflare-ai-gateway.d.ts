@@ -4,6 +4,8 @@ declare const _default: {
     readonly name: "Cloudflare AI Gateway";
     readonly reference: {
         readonly domain: "cloudflare.com";
+        readonly environment: "CLOUDFLARE_API_TOKEN";
+        readonly key_prefix: null;
         readonly kind: "gateway";
         readonly speaks: readonly [{
             readonly format: "openai-completions";
@@ -41,6 +43,10 @@ declare const _default: {
             };
         };
         readonly sources: {
+            readonly credential_conventions: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://developers.cloudflare.com/ai-gateway/configuration/authentication/"];
+            };
             readonly speaks: {
                 readonly read: "2026-11-29";
                 readonly from: readonly ["https://developers.cloudflare.com/ai-gateway/usage/chat-completion/", "https://developers.cloudflare.com/ai-gateway/configuration/authentication/", "https://developers.cloudflare.com/ai-gateway/usage/providers/anthropic/"];

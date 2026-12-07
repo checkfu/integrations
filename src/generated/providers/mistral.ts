@@ -7,6 +7,8 @@ export default {
   "name": "Mistral AI",
   "reference": {
     "domain": "mistral.ai",
+    "environment": "MISTRAL_API_KEY",
+    "key_prefix": null,
     "kind": "direct",
     "speaks": [
       {
@@ -54,6 +56,12 @@ export default {
       }
     },
     "sources": {
+      "credential_conventions": {
+        "read": "2026-12-07",
+        "from": [
+          "https://docs.mistral.ai/getting-started/quickstarts/studio/activate-and-generate-api-key"
+        ]
+      },
       "speaks": {
         "read": "2026-11-29",
         "from": [

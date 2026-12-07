@@ -47,7 +47,7 @@ test("a service belongs to each matching index with one entry per capability", (
 })
 
 test("discoverable entries do not implicitly become runtime adapters", () => {
-  assert.deepEqual(Object.keys(providers), ["anthropic", "openai", "openrouter"])
+  assert.deepEqual(Object.keys(providers).sort(), catalogByKind.provider.map(({ id }) => id).sort())
   assert.ok(catalogByKind.connector.some(entry => entry.id === "linear" && connectors.linear !== undefined))
   assert.deepEqual(Object.keys(webhooks), ["clerk", "github", "linear", "notion", "paddle", "polar", "resend", "stripe"])
   assert.deepEqual(Object.keys(channels), ["discord"])

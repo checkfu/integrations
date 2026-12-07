@@ -312,6 +312,10 @@ export function validateReference(reference: unknown, folder: string) {
       if (!isMapping(protocol)) throw new Error(`${at}: expected a protocol mapping`)
       requireText(protocol.format, `${at}.format`)
       requireHttps(protocol.base_url, `${at}.base_url`)
+      validateSend(protocol.send, `${at}.send`)
+      if (isMapping(protocol.send) && protocol.send.path !== undefined) {
+        throw new Error(`${at}.send: inference routes use header credentials`)
+      }
     }
     validateCredentialReferences(
       { speaks: reference.speaks, models: reference.models }, reference.credentials, "reference",

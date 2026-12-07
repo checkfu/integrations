@@ -1,24 +1,25 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { providers } from "@checkfu/integrations/providers"
+import { providers, providerRequest } from "@checkfu/integrations/providers"
 
 test("provider endpoints are HTTPS base URLs without credentials or query parameters", () => {
-  for (const provider of Object.values(providers)) {
-    const endpoints = Object.values(provider.endpoints)
-    assert.ok(endpoints.length > 0)
-    for (const value of endpoints) {
-      const url = new URL(value)
+  for (const [id, provider] of Object.entries(providers)) {
+    const routes = Object.keys(provider.routes)
+    assert.ok(routes.length > 0)
+    for (const format of routes) {
+      const { baseURL } = providerRequest(id, format, "example-key", { account_id: "sample", gateway_id: "sample" })
+      const url = new URL(baseURL)
       assert.equal(url.protocol, "https:")
       assert.equal(url.username + url.password + url.search + url.hash, "")
-      assert.ok(!value.endsWith("/"))
+      assert.ok(!baseURL.endsWith("/"))
     }
   }
 })
 
 test("OpenRouter's native Messages and OpenAI-compatible routes use the same origin", () => {
-  const { endpoints } = providers.openrouter
+  const { routes } = providers.openrouter
   assert.equal(
-    new URL(endpoints["anthropic-messages"] + "/v1/messages").href,
-    new URL(endpoints["openai-completions"] + "/messages").href,
+    new URL(routes["anthropic-messages"].base_url + "/v1/messages").href,
+    new URL(routes["openai-completions"].base_url + "/messages").href,
   )
 })
