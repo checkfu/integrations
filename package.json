@@ -33,6 +33,10 @@
       "types": "./dist/connectors.d.ts",
       "default": "./dist/connectors.js"
     },
+    "./connectors/*": {
+      "types": "./dist/generated/connectors/*.d.ts",
+      "default": "./dist/generated/connectors/*.js"
+    },
     "./services/*": {
       "types": "./dist/generated/services/*.d.ts",
       "default": "./dist/generated/services/*.js"
@@ -42,6 +46,10 @@
       "default": "./dist/generated/providers/*.js"
     },
     "./package.json": "./package.json",
+    "./provider-names": {
+      "types": "./dist/generated/provider-names.d.ts",
+      "default": "./dist/generated/provider-names.js"
+    },
     "./providers": {
       "types": "./dist/providers.d.ts",
       "default": "./dist/providers.js"

@@ -58,7 +58,7 @@ function render(entries, folder, exportName, typeName, project) {
   ].join("\n"))
 }
 
-async function renderDefinitions(folder, entries, type) {
+async function prepareModules(folder, entries) {
   const directory = new URL(`${folder}/`, output)
   if (!check) await mkdir(directory, { recursive: true })
   const expected = new Set(entries.map(([id]) => `${id}.ts`))
@@ -67,6 +67,10 @@ async function renderDefinitions(folder, entries, type) {
     if (check) throw new Error(`Generated module ${folder}/${file} is obsolete. Run bun run generate.`)
     await rm(new URL(file, directory))
   }
+}
+
+async function renderDefinitions(folder, entries, type) {
+  await prepareModules(folder, entries)
   await Promise.all(entries.map(([id, definition]) =>
     emit(`${folder}/${id}`, [
       `// Generated from catalog/${folder}/${id}.yaml by bun run generate.`,
@@ -76,6 +80,43 @@ async function renderDefinitions(folder, entries, type) {
       "",
     ].join("\n")),
   ))
+}
+
+async function renderConnectors(services) {
+  const entries = services.flatMap(([id, { name, reference }]) => {
+    const mcp = reference.surfaces.mcp
+    if (mcp === undefined) return []
+    const credentials = Object.fromEntries((mcp.accepts ?? []).map(({ credential }) =>
+      [credential, reference.credentials[credential]]))
+    const auth = [
+      ...(mcp.accepts?.some(({ credential, send }) =>
+        credentials[credential].type === "secret" && send?.header?.toLowerCase() === "authorization" &&
+        send.value === "Bearer {token}") ? ["bearer"] : []),
+      ...(mcp.accepts?.some(({ credential }) => credentials[credential].type === "oauth_discovered") ? ["oauth"] : []),
+    ]
+    return [[id, { name, mcp, credentials, settings: reference.settings }, { name, mcp: { url: mcp.url, auth } }]]
+  })
+  await prepareModules("connectors", entries)
+  await Promise.all(entries.map(([id, connector, preset]) =>
+    emit(`connectors/${id}`, [
+      `// Generated from catalog/services/${id}.yaml by bun run generate.`,
+      'import type { ConnectorDefinition } from "../../connectors.js"',
+      "",
+      `export default ${JSON.stringify(connector, null, 2)} as const satisfies ConnectorDefinition`,
+      "",
+      `export const preset = ${JSON.stringify(preset)} as const`,
+      "",
+    ].join("\n"))))
+  const alias = id => "connector_" + id.replaceAll("-", "_")
+  return emit("connectors", [
+    "// Generated from catalog/services/ by bun run generate.",
+    ...entries.map(([id]) => `import ${alias(id)} from "./connectors/${id}.js"`),
+    "",
+    "export const connectors = {",
+    ...entries.map(([id]) => `  "${id}": ${alias(id)},`),
+    "} as const",
+    "",
+  ].join("\n"))
 }
 
 function runtimeProvider({ name, reference }) {
@@ -163,13 +204,7 @@ if (stale) {
       `export const providerNames = ${JSON.stringify(Object.fromEntries(providers.map(([id, { name }]) => [id, name])), null, 2)} as const`,
       "",
     ].join("\n")),
-    render(services, "services", "connectors", "ConnectorDefinition", ({ name, reference }) => {
-      const mcp = reference?.surfaces?.mcp
-      if (mcp === undefined) return null
-      const credentials = Object.fromEntries((mcp.accepts ?? []).map(({ credential }) =>
-        [credential, reference.credentials[credential]]))
-      return { name, mcp, credentials, settings: reference.settings }
-    }),
+    renderConnectors(services),
     render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces }) =>
       surfaces?.channel === undefined ? null : { name, channel: surfaces.channel },
     ),

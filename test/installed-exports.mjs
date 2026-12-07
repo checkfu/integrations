@@ -1,5 +1,7 @@
 import assert from "node:assert/strict"
 import { createHash, randomBytes } from "node:crypto"
+import linear from "@checkfu/integrations/connectors/linear"
+import { providerNames } from "@checkfu/integrations/provider-names"
 import { catalogByKind } from "@checkfu/integrations/catalog"
 import { discordReplyRequest } from "@checkfu/integrations/channels"
 import { connectors } from "@checkfu/integrations/connectors"
@@ -9,6 +11,8 @@ import { verifyWebhook } from "@checkfu/integrations/webhooks"
 
 assert.ok(Object.values(providers).some(provider => Object.keys(provider.routes).length > 0))
 assert.equal(connectors.linear.mcp.registration, "client_id_document")
+assert.equal(linear, connectors.linear)
+assert.equal(providerNames.openai, providers.openai.name)
 assert.ok(catalogByKind.channel.some(entry => entry.id === "discord"))
 assert.equal(discordReplyRequest("123", "fixture", "reply").redirect, "manual")
 assert.ok(catalogByKind.trigger.some(entry => entry.id === "webhook"))
