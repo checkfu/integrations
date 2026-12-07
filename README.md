@@ -222,6 +222,12 @@ const source = fromForm("hmac_header", {
 })
 ```
 
+Use `allowedHosts(definition, settings)` to inspect outbound destinations
+before saving a private definition. Supplied values use the catalog's hostname
+rules. The result also identifies hostname settings still to resolve and
+addresses that depend on OAuth discovery or an incoming delivery. The host
+applies its destination policy before sending requests.
+
 ## Register webhooks
 
 `@checkfu/integrations/subscriptions` builds and reads vendor registration
