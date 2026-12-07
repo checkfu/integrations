@@ -75,6 +75,11 @@ export declare const mcp_setup: {
         readonly url: "https://mcp.clickup.com/mcp";
         readonly settings: readonly [];
     };
+    readonly clockify: {
+        readonly name: "Clockify";
+        readonly url: "https://api.clockify.me/mcp-server/mcp";
+        readonly settings: readonly [];
+    };
     readonly cloudflare: {
         readonly name: "Cloudflare";
         readonly url: "https://mcp.cloudflare.com/mcp";
@@ -107,6 +112,11 @@ export declare const mcp_setup: {
                 readonly suffixes: readonly ["datadoghq.com", "datadoghq.eu"];
             };
         }];
+    };
+    readonly deepl: {
+        readonly name: "DeepL";
+        readonly url: "https://mcp.deepl.com/v1/mcp";
+        readonly settings: readonly [];
     };
     readonly digitalocean: {
         readonly name: "DigitalOcean";
@@ -141,6 +151,11 @@ export declare const mcp_setup: {
     readonly dropbox: {
         readonly name: "Dropbox";
         readonly url: "https://mcp.dropbox.com/mcp";
+        readonly settings: readonly [];
+    };
+    readonly dropcontact: {
+        readonly name: "Dropcontact";
+        readonly url: "https://mcp.dropcontact.com/mcp";
         readonly settings: readonly [];
     };
     readonly figma: {

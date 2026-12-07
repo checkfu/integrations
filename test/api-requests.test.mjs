@@ -405,3 +405,46 @@ test("PhantomBuster deploys the v2 workspace key separately from its MCP OAuth c
     message: "Invalid key",
   })), { ok: false, account: null })
 })
+
+test("DeepL sends usage checks only to the selected documented API endpoint", async () => {
+  for (const [endpoint, host] of Object.entries({
+    pro: "api.deepl.com",
+    free: "api-free.deepl.com",
+    united_states: "api-us.deepl.com",
+    japan: "api-jp.deepl.com",
+  })) {
+    const request = api.checkRequest("deepl", "api_key", { endpoint })
+    assert.equal(request.url, "https://" + host + "/v2/usage")
+    assert.equal(request.headers.has("authorization"), false)
+  }
+  assert.deepEqual(api.credentialSend("deepl", "api_key"), {
+    header: "Authorization", value: "DeepL-Auth-Key {token}",
+  })
+  assert.deepEqual(await api.readCheck("deepl", Response.json({ character_count: 0, character_limit: 500000 })),
+    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("deepl", Response.json({ message: "Missing Authorization header" })),
+    { ok: false, account: null })
+  assert.equal(mcp.connectors.deepl.mcp.url, "https://mcp.deepl.com/v1/mcp")
+})
+
+test("Dropcontact prepares independent REST and MCP authentication for the same key", async () => {
+  const request = api.checkRequest("dropcontact", "api_key")
+  assert.equal(request.url, "https://api.dropcontact.com/v1/account/credits")
+  assert.equal(request.headers.has("x-access-token"), false)
+  assert.deepEqual(api.credentialSend("dropcontact", "api_key"), {
+    header: "X-Access-Token", value: "{token}",
+  })
+  assert.deepEqual(await api.readCheck("dropcontact", Response.json({ credits: 0 })), { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("dropcontact", Response.json({ detail: "no-credentials" })),
+    { ok: false, account: null })
+  assert.deepEqual(mcp.credentialSend("dropcontact", "api_key"), {
+    header: "Authorization", value: "Bearer {token}",
+  })
+})
+
+test("Grist profile checks reject the anonymous user even when the endpoint returns an ID", async () => {
+  assert.deepEqual(await api.readCheck("grist", Response.json({ id: 42, anonymous: true })),
+    { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("grist", Response.json({ id: 101, name: "Helga Hufflepuff" })),
+    { ok: true, account: "101" })
+})

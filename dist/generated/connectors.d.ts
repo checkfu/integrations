@@ -320,6 +320,69 @@ export declare const connectors: {
             };
         };
     };
+    readonly clockify: {
+        readonly name: "Clockify";
+        readonly mcp: {
+            readonly url: "https://api.clockify.me/mcp-server/mcp";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-Api-Key";
+                    readonly value: "{token}";
+                };
+            }];
+        };
+        readonly credentials: {
+            readonly api_key: {
+                readonly type: "secret";
+                readonly label: "Clockify API key";
+                readonly permissions: "The key acts with its owner's Clockify roles and access. The credential check and project action use read endpoints.";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "API key";
+                    readonly secret: true;
+                    readonly help: "Generate the key in your Clockify profile's API settings. Send it as the value of X-Api-Key.";
+                }];
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Clockify API data region";
+            readonly help: "Select the data region of the workspace for REST API requests.";
+            readonly default: "global";
+            readonly choices: readonly [{
+                readonly value: "global";
+                readonly label: "Global";
+                readonly hosts: {
+                    readonly api: "api.clockify.me";
+                };
+            }, {
+                readonly value: "eu";
+                readonly label: "EU (Germany)";
+                readonly hosts: {
+                    readonly api: "euc1.clockify.me";
+                };
+            }, {
+                readonly value: "us";
+                readonly label: "USA";
+                readonly hosts: {
+                    readonly api: "use2.clockify.me";
+                };
+            }, {
+                readonly value: "uk";
+                readonly label: "UK";
+                readonly hosts: {
+                    readonly api: "euw2.clockify.me";
+                };
+            }, {
+                readonly value: "au";
+                readonly label: "Australia";
+                readonly hosts: {
+                    readonly api: "apse2.clockify.me";
+                };
+            }];
+        }];
+    };
     readonly cloudflare: {
         readonly name: "Cloudflare";
         readonly mcp: {
@@ -493,6 +556,56 @@ export declare const connectors: {
             };
         }];
     };
+    readonly deepl: {
+        readonly name: "DeepL";
+        readonly mcp: {
+            readonly url: "https://mcp.deepl.com/v1/mcp";
+            readonly registration: "client_id_document";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_oauth";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_oauth: {
+                readonly type: "oauth_discovered";
+                readonly label: "DeepL account OAuth";
+                readonly discover: "https://mcp.deepl.com/v1/mcp";
+                readonly registration: "client_id_document";
+                readonly permissions: "Signing in connects as the DeepL account user, with that user's individual permissions.";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "endpoint";
+            readonly label: "DeepL API endpoint";
+            readonly help: "Use the standard endpoint for ordinary keys and the Free endpoint for keys ending in :fx. Regional endpoints require a participating plan and setup with DeepL.";
+            readonly default: "pro";
+            readonly choices: readonly [{
+                readonly value: "pro";
+                readonly label: "Standard API endpoint";
+                readonly hosts: {
+                    readonly api: "api.deepl.com";
+                };
+            }, {
+                readonly value: "free";
+                readonly label: "Free API endpoint (:fx keys)";
+                readonly hosts: {
+                    readonly api: "api-free.deepl.com";
+                };
+            }, {
+                readonly value: "united_states";
+                readonly label: "United States region";
+                readonly hosts: {
+                    readonly api: "api-us.deepl.com";
+                };
+            }, {
+                readonly value: "japan";
+                readonly label: "Japan region";
+                readonly hosts: {
+                    readonly api: "api-jp.deepl.com";
+                };
+            }];
+        }];
+    };
     readonly digitalocean: {
         readonly name: "DigitalOcean";
         readonly mcp: {
@@ -582,6 +695,42 @@ export declare const connectors: {
                 readonly client: {
                     readonly setup: readonly ["In the Dropbox App Console (dropbox.com/developers/apps), create an app with Scoped access and Full Dropbox access.", "Enable the file, sharing, account and file request permissions.", "Add this as a redirect URI in the app's OAuth 2 settings: {redirect_url}", "Copy the app key and app secret into the boxes below. If you add a scope later, reconnect to the server."];
                 };
+            };
+        };
+    };
+    readonly dropcontact: {
+        readonly name: "Dropcontact";
+        readonly mcp: {
+            readonly url: "https://mcp.dropcontact.com/mcp";
+            readonly registration: "client_id_document";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_oauth";
+            }, {
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_oauth: {
+                readonly type: "oauth_discovered";
+                readonly label: "Dropcontact MCP OAuth";
+                readonly discover: "https://mcp.dropcontact.com/mcp";
+                readonly registration: "client_id_document";
+                readonly permissions: "Connects the chosen Dropcontact account. Using enrichment or verification MCP tools can consume its credits.";
+            };
+            readonly api_key: {
+                readonly type: "secret";
+                readonly label: "Dropcontact API key";
+                readonly permissions: "The key grants access to the account and its credits. Enrichment and email verification can consume credits.";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "API key";
+                    readonly secret: true;
+                    readonly help: "Create an API key in the Dropcontact app.";
+                }];
             };
         };
     };

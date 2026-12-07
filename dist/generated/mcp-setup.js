@@ -77,6 +77,11 @@ export const mcp_setup = {
         "url": "https://mcp.clickup.com/mcp",
         "settings": []
     },
+    "clockify": {
+        "name": "Clockify",
+        "url": "https://api.clockify.me/mcp-server/mcp",
+        "settings": []
+    },
     "cloudflare": {
         "name": "Cloudflare",
         "url": "https://mcp.cloudflare.com/mcp",
@@ -114,6 +119,11 @@ export const mcp_setup = {
                 }
             }
         ]
+    },
+    "deepl": {
+        "name": "DeepL",
+        "url": "https://mcp.deepl.com/v1/mcp",
+        "settings": []
     },
     "digitalocean": {
         "name": "DigitalOcean",
@@ -153,6 +163,11 @@ export const mcp_setup = {
     "dropbox": {
         "name": "Dropbox",
         "url": "https://mcp.dropbox.com/mcp",
+        "settings": []
+    },
+    "dropcontact": {
+        "name": "Dropcontact",
+        "url": "https://mcp.dropcontact.com/mcp",
         "settings": []
     },
     "figma": {

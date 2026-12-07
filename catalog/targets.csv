@@ -134,12 +134,12 @@ rank,service,group,directories_listing_it,catalog_id_today
 133,Bubble,2: in 2 directories,2,bubble
 134,PhantomBuster,2: in 2 directories,2,phantombuster
 135,Amazon DynamoDB,2: in 2 directories,2,amazon-dynamodb
-136,DeepL,2: in 2 directories,2,
+136,DeepL,2: in 2 directories,2,deepl
 137,Google Chat,2: in 2 directories,2,google-chat
-138,Clockify,2: in 2 directories,2,
-139,Raindrop,2: in 2 directories,2,
-140,Grist,2: in 2 directories,2,
-141,Dropcontact,2: in 2 directories,2,
+138,Clockify,2: in 2 directories,2,clockify
+139,Raindrop,2: in 2 directories,2,raindrop
+140,Grist,2: in 2 directories,2,grist
+141,Dropcontact,2: in 2 directories,2,dropcontact
 142,Bitly,2: in 2 directories,2,
 143,Google Workspace Admin,2: in 2 directories,2,
 144,Toggl Track,2: in 2 directories,2,
