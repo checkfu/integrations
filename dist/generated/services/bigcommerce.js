@@ -2,6 +2,11 @@ export default {
     "format": 1,
     "id": "bigcommerce",
     "name": "BigCommerce",
+    "surfaces": {
+        "webhook": {
+            "setup": "import"
+        }
+    },
     "reference": {
         "domain": "bigcommerce.com",
         "categories": [
@@ -26,6 +31,19 @@ export default {
                         "label": "Store API access token",
                         "secret": true,
                         "help": "In the merchant control panel, open Settings, then API accounts, create a store-level V2/V3 API token, and copy its access token."
+                    }
+                ]
+            },
+            "signing_secret": {
+                "type": "secret",
+                "label": "BigCommerce app client secret",
+                "permissions": "Verifies signed webhooks dispatched for that BigCommerce app. The client secret also belongs to the app's API credentials.",
+                "fields": [
+                    {
+                        "id": "secret",
+                        "label": "App client secret",
+                        "secret": true,
+                        "help": "Paste the original client secret for the app that created the webhook, without base64 encoding."
                     }
                 ]
             }
@@ -65,6 +83,45 @@ export default {
             },
             "mcp": {
                 "url": "https://docs.bigcommerce.com/mcp"
+            },
+            "events": {
+                "accepts": [
+                    {
+                        "credential": "signing_secret"
+                    }
+                ],
+                "requires": "Access to the app and its webhook configuration. The callback must use HTTPS on port 443.",
+                "setup": [
+                    "Create a webhook with the app's access token through the store's Webhooks API and select the listed scope.",
+                    "Set its destination to {events_url}",
+                    "Set the expected signed store identity to stores/ followed by the store hash, and enter the app's client secret."
+                ],
+                "verify": {
+                    "type": "hmac_sha256",
+                    "encoding": "base64",
+                    "header": "webhook-signature",
+                    "header_format": "v1,{signature}",
+                    "header_separator": " ",
+                    "signing_id": "{header.webhook-id}",
+                    "signed_content": "{header.webhook-id}.{header.webhook-timestamp}.{body}",
+                    "timestamp": {
+                        "value": "{header.webhook-timestamp}",
+                        "unit": "s",
+                        "tolerance_seconds": 300
+                    }
+                },
+                "event_type": "{body.scope}",
+                "event_account": "{body.producer}",
+                "event_id": "{body.hash}",
+                "field_formats": {
+                    "id": "opaque_id"
+                },
+                "types": [
+                    {
+                        "type": "store/order/statusUpdated",
+                        "summary": "An order changes status in the expected store."
+                    }
+                ]
             }
         },
         "sources": {
@@ -104,7 +161,10 @@ export default {
             "events": {
                 "read": "2026-12-07",
                 "from": [
-                    "https://docs.bigcommerce.com/developer/docs/integrations/webhooks/https"
+                    "https://docs.bigcommerce.com/developer/docs/integrations/webhooks/https",
+                    "https://docs.bigcommerce.com/developer/docs/integrations/webhooks/event-reference/events",
+                    "https://docs.bigcommerce.com/developer/api-reference/rest/integrations/webhooks/create-webhooks",
+                    "https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md"
                 ],
                 "quote": "We recommend validating the signature and timestamp before processing any webhook event."
             }
@@ -127,8 +187,8 @@ export default {
             },
             {
                 "surface": "events",
-                "needs": "events.bigcommerce_signed_vector_and_owner_cleanup",
-                "detail": "BigCommerce documents HTTPS webhook registration and Standard Webhooks verification using the app client secret. The payload hash supports repeated-event detection. Configured static headers are a separate sender check. A complete vendor-signed delivery vector and owner-authorized registration and cleanup remain unverified."
+                "needs": "events.bigcommerce_signed_delivery_and_owner_lifecycle",
+                "detail": "The Standard Webhooks SDK fixture agrees with BigCommerce's documented client-secret handling and payload. Registration, a real delivery with Standard Webhooks headers, and cleanup remain to be exercised on a test store."
             }
         ]
     }

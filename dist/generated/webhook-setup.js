@@ -13,6 +13,23 @@ export const webhook_setup = {
             "domain.verified"
         ]
     },
+    "beehiiv": {
+        "name": "Beehiiv",
+        "requiresAccount": false,
+        "events": [
+            "post.sent",
+            "subscription.confirmed"
+        ],
+        "requires": "Beehiiv Lite or higher, with permission to manage webhooks for the selected publication."
+    },
+    "bigcommerce": {
+        "name": "BigCommerce",
+        "requiresAccount": true,
+        "events": [
+            "store/order/statusUpdated"
+        ],
+        "requires": "Access to the app and its webhook configuration. The callback must use HTTPS on port 443."
+    },
     "brandfetch": {
         "name": "Brandfetch",
         "requiresAccount": false,

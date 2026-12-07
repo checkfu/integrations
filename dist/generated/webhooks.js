@@ -38,6 +38,78 @@ export const webhooks = {
             "Choose the events and copy the webhook signing secret."
         ]
     },
+    "beehiiv": {
+        "name": "Beehiiv",
+        "setup": "import",
+        "secretPrefixes": [
+            "whsec_"
+        ],
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "base64",
+                "header": "svix-signature",
+                "header_format": "v1,{signature}",
+                "header_separator": " ",
+                "signing_id": "{header.svix-id}",
+                "signed_content": "{header.svix-id}.{header.svix-timestamp}.{body}",
+                "secret": {
+                    "strip_prefix": "whsec_",
+                    "decode": "base64"
+                },
+                "timestamp": {
+                    "value": "{header.svix-timestamp}",
+                    "unit": "s",
+                    "tolerance_seconds": 300
+                }
+            }
+        ],
+        "fields": {
+            "event": "{body.event_type}",
+            "id": "{body.uid}"
+        },
+        "fieldFormats": {
+            "id": "opaque_id"
+        },
+        "instructions": [
+            "In the publication, open Settings, then Webhooks, and create an endpoint.",
+            "Use this callback URL: {events_url}",
+            "Select the event and copy the endpoint's signing secret from its details."
+        ]
+    },
+    "bigcommerce": {
+        "name": "BigCommerce",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "base64",
+                "header": "webhook-signature",
+                "header_format": "v1,{signature}",
+                "header_separator": " ",
+                "signing_id": "{header.webhook-id}",
+                "signed_content": "{header.webhook-id}.{header.webhook-timestamp}.{body}",
+                "timestamp": {
+                    "value": "{header.webhook-timestamp}",
+                    "unit": "s",
+                    "tolerance_seconds": 300
+                }
+            }
+        ],
+        "fields": {
+            "event": "{body.scope}",
+            "id": "{body.hash}",
+            "account": "{body.producer}"
+        },
+        "fieldFormats": {
+            "id": "opaque_id"
+        },
+        "instructions": [
+            "Create a webhook with the app's access token through the store's Webhooks API and select the listed scope.",
+            "Set its destination to {events_url}",
+            "Set the expected signed store identity to stores/ followed by the store hash, and enter the app's client secret."
+        ]
+    },
     "bitbucket": {
         "name": "Bitbucket Cloud",
         "setup": "import",

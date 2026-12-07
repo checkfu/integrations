@@ -30,6 +30,64 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In the AgentMail Console, select the webhook in its organization or inbox.", "Use this callback URL: {events_url}", "Choose the events and copy the webhook signing secret."];
     };
+    readonly beehiiv: {
+        readonly name: "Beehiiv";
+        readonly setup: "import";
+        readonly secretPrefixes: readonly ["whsec_"];
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "base64";
+            readonly header: "svix-signature";
+            readonly header_format: "v1,{signature}";
+            readonly header_separator: " ";
+            readonly signing_id: "{header.svix-id}";
+            readonly signed_content: "{header.svix-id}.{header.svix-timestamp}.{body}";
+            readonly secret: {
+                readonly strip_prefix: "whsec_";
+                readonly decode: "base64";
+            };
+            readonly timestamp: {
+                readonly value: "{header.svix-timestamp}";
+                readonly unit: "s";
+                readonly tolerance_seconds: 300;
+            };
+        }];
+        readonly fields: {
+            readonly event: "{body.event_type}";
+            readonly id: "{body.uid}";
+        };
+        readonly fieldFormats: {
+            readonly id: "opaque_id";
+        };
+        readonly instructions: readonly ["In the publication, open Settings, then Webhooks, and create an endpoint.", "Use this callback URL: {events_url}", "Select the event and copy the endpoint's signing secret from its details."];
+    };
+    readonly bigcommerce: {
+        readonly name: "BigCommerce";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "base64";
+            readonly header: "webhook-signature";
+            readonly header_format: "v1,{signature}";
+            readonly header_separator: " ";
+            readonly signing_id: "{header.webhook-id}";
+            readonly signed_content: "{header.webhook-id}.{header.webhook-timestamp}.{body}";
+            readonly timestamp: {
+                readonly value: "{header.webhook-timestamp}";
+                readonly unit: "s";
+                readonly tolerance_seconds: 300;
+            };
+        }];
+        readonly fields: {
+            readonly event: "{body.scope}";
+            readonly id: "{body.hash}";
+            readonly account: "{body.producer}";
+        };
+        readonly fieldFormats: {
+            readonly id: "opaque_id";
+        };
+        readonly instructions: readonly ["Create a webhook with the app's access token through the store's Webhooks API and select the listed scope.", "Set its destination to {events_url}", "Set the expected signed store identity to stores/ followed by the store hash, and enter the app's client secret."];
+    };
     readonly bitbucket: {
         readonly name: "Bitbucket Cloud";
         readonly setup: "import";

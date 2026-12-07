@@ -4,6 +4,18 @@ export declare const webhook_setup: {
         readonly requiresAccount: false;
         readonly events: readonly ["message.received", "message.sent", "message.delivered", "message.bounced", "message.complained", "message.rejected", "message.opened", "domain.verified"];
     };
+    readonly beehiiv: {
+        readonly name: "Beehiiv";
+        readonly requiresAccount: false;
+        readonly events: readonly ["post.sent", "subscription.confirmed"];
+        readonly requires: "Beehiiv Lite or higher, with permission to manage webhooks for the selected publication.";
+    };
+    readonly bigcommerce: {
+        readonly name: "BigCommerce";
+        readonly requiresAccount: true;
+        readonly events: readonly ["store/order/statusUpdated"];
+        readonly requires: "Access to the app and its webhook configuration. The callback must use HTTPS on port 443.";
+    };
     readonly brandfetch: {
         readonly name: "Brandfetch";
         readonly requiresAccount: false;
