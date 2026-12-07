@@ -502,13 +502,13 @@ declare const _default: {
         readonly credentials: {
             readonly app: {
                 readonly type: "oauth";
-                readonly label: "Sign in with your Zendesk OAuth client";
-                readonly permissions: "The read and write scopes on every resource, as the Zendesk user who signs in: read gives access to GET endpoints, write gives access to POST, PUT and DELETE endpoints for creating, updating and deleting resources. The token reaches this one Zendesk account only. Zendesk expires access tokens (after 30 minutes by default for a client created on or after April 30, 2026) and they are renewed for you; the renewal key lasts 30 days by default, after which you sign in again. This sign-in is used on the API only.";
+                readonly label: "Sign in to the Zendesk Support API with OAuth";
+                readonly permissions: "This profile requests the broad read and write scopes as the signed-in Zendesk user in one account. Newer clients use a 30-minute access token and a 30-day refresh token by default. A customer-owned local OAuth client is for that customer's internal integrations. A third-party provider serving Zendesk customers uses its own Zendesk-approved global OAuth client.";
                 readonly authorization_url: "https://{subdomain}.zendesk.com/oauth/authorizations/new";
                 readonly token_url: "https://{subdomain}.zendesk.com/oauth/tokens";
                 readonly scopes: readonly ["read", "write"];
                 readonly client: {
-                    readonly setup: readonly ["In Zendesk Admin Center, signed in as an admin, click Apps and integrations in the sidebar, then select APIs > OAuth clients, and click Add OAuth client.", "Enter a Name, and for Client kind select Confidential.", "Under Redirect URLs enter: {redirect_url}", "Leave Scopes empty, which allows all scopes. If you select scopes there, they must allow read and write, or Zendesk refuses the sign-in with invalid_scope.", "Click Save. A Secret field appears; copy its value now, because Zendesk shows it in full only once. Then click Save again.", "Copy the client's Identifier (the client ID) and the Secret into the boxes below.", "A client created on or after April 30, 2026 expires its tokens by default. On an older client turn on Expire tokens (it cannot be turned off again); without expiry Zendesk says refresh tokens do not work."];
+                    readonly setup: readonly ["For an internal integration, have your organization's Zendesk admin add a Confidential OAuth client in Admin Center under Apps and integrations, APIs, OAuth clients.", "For a third-party integration, use the provider's approved global OAuth client. The provider develops the client in its Zendesk-sponsored developer account and requests global approval from Zendesk through the Marketplace portal. The developer policy applies whether or not the integration is listed on the Marketplace.", "Register {redirect_url} under Redirect URLs. Configure the production callback before submitting a client for global approval.", "Ensure the client allows the read and write scopes this profile requests. Zendesk may restrict the scopes on a global client and returns invalid_scope for a request outside the allowed set.", "Use the client's Identifier and Secret. When saving a new local client, copy the Secret when Zendesk first displays it. That is the only time it is shown in full.", "Clients created on or after April 30, 2026 use expiring access tokens by default. For an older client, the initial authorization request must include expires_in to receive a refresh token."];
                 };
                 readonly refresh: {
                     readonly rotates: true;
@@ -516,8 +516,8 @@ declare const _default: {
             };
             readonly api_token: {
                 readonly type: "secret";
-                readonly label: "API token";
-                readonly permissions: "Everything the Zendesk user whose email address you enter is allowed to do, on any endpoint: an API token has no scopes. Zendesk warns that a token can be used with the email address of anyone in the account, admins included, so treat it as access to the whole account. Zendesk is retiring API tokens: one unused for 30 days is deactivated, and all of them stop working on April 30, 2027.";
+                readonly label: "Existing Support API token for internal use";
+                readonly permissions: "Zendesk permits this credential only for an organization's own internal integration during the Support API token phaseout. An API token has no scopes and can be paired with the email address of anyone in the account, including admins. Zendesk deactivates tokens unused for 30 days and will permanently deactivate all remaining tokens on April 30, 2027.";
                 readonly fields: readonly [{
                     readonly id: "email";
                     readonly label: "Email address";
@@ -527,7 +527,7 @@ declare const _default: {
                     readonly id: "api_token";
                     readonly label: "API token";
                     readonly secret: true;
-                    readonly help: "An API token that already exists and is active, from Admin Center under Apps and integrations, APIs, API tokens. Zendesk stopped creating new API tokens on October 27, 2026, and accounts created on or after July 28, 2026 cannot use them.";
+                    readonly help: "Use an existing active token from your organization's own Admin Center under Apps and integrations, APIs, API tokens. Zendesk blocked new token creation on October 27, 2026. Accounts created on or after July 28, 2026 cannot use API tokens.";
                 }];
             };
             readonly mcp_sign_in: {
@@ -555,6 +555,10 @@ declare const _default: {
             readonly surface: "poll";
             readonly needs: "poll.approved_ticket_change_source";
             readonly detail: "Zendesk is ending incremental ticket-export access for third-party integrations. Direct customers retain access for internal integrations. Zendesk lists the Tickets API as a migration option, and a replacement with equivalent change tracking remains unverified.";
+        }, {
+            readonly surface: "sign-in";
+            readonly needs: "oauth.zendesk_global_client_round_trip";
+            readonly detail: "The SDK supports the documented Support API requests and credential formats for eligible integrations. An externally hosted third-party integration needs its own Zendesk-approved global OAuth client with the production callback and allowed scopes before launch. The production OAuth round trip with an approved client remains unverified.";
         }];
         readonly sources: {
             readonly brand: {
@@ -570,12 +574,14 @@ declare const _default: {
                 readonly from: readonly ["https://developer.zendesk.com/zendesk/oas.yaml", "https://developer.zendesk.com/api-reference/introduction/security-and-auth/", "https://developer.zendesk.com/documentation/authentication/using-oauth-to-authenticate-zendesk-api-requests-in-a-web-app/"];
             };
             readonly credentials: {
-                readonly read: "2026-11-28";
+                readonly read: "2026-12-07";
                 readonly from: readonly ["https://developer.zendesk.com/api-reference/introduction/security-and-auth/", "https://developer.zendesk.com/documentation/authentication/oauth-vs-api-tokens/", "https://developer.zendesk.com/documentation/authentication/oauth-migration/"];
+                readonly quote: "must not use a customer's API credentials, including API tokens or the customer's own OAuth client, to authenticate API calls.";
             };
             readonly app: {
-                readonly read: "2026-11-28";
-                readonly from: readonly ["https://support.zendesk.com/hc/en-us/articles/4408845965210-Using-OAuth-authentication-with-your-application", "https://developer.zendesk.com/api-reference/ticketing/oauth/grant_type_tokens/"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://support.zendesk.com/hc/en-us/articles/4408845965210-Using-OAuth-authentication-with-your-application", "https://developer.zendesk.com/api-reference/ticketing/oauth/grant_type_tokens/", "https://developer.zendesk.com/documentation/authentication/oauth-migration/", "https://developer.zendesk.com/documentation/marketplace/building-a-marketplace-app/set-up-a-global-oauth-client/"];
+                readonly quote: "You must request a global OAuth client from Zendesk to create global OAuth tokens.";
             };
             readonly poll: {
                 readonly read: "2026-12-07";
