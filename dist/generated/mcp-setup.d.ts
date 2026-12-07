@@ -471,6 +471,16 @@ export declare const mcp_setup: {
             readonly format: "bearer";
         }];
     };
+    readonly fathom: {
+        readonly name: "Fathom";
+        readonly url: "https://api.fathom.ai/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Fathom MCP";
+            readonly permissions: "OAuth uses the signed-in user's viewing permissions. Available tools can read meeting summaries, full transcripts, and action items. The hosted server is available on all Fathom plans for work-email accounts. The semantic meeting search tools require Teams in Fathom.";
+        }];
+    };
     readonly figma: {
         readonly name: "Figma";
         readonly url: "https://{version.mcp}/mcp";
@@ -498,6 +508,16 @@ export declare const mcp_setup: {
             readonly label: "Sign in with Figma";
             readonly permissions: "The Figma files the signed-in person can already open, read and, where their seat and file access allow, changed through the MCP tools. This sign-in works on the MCP server only, not on the API. Figma says only clients listed in its MCP catalog can connect to the server, so Figma may refuse this sign-in for a client it has not listed.";
             readonly clientSetup: readonly ["Figma's MCP server accepts only apps listed in the Figma MCP catalog. Enter the client ID of an app Figma has listed."];
+        }];
+    };
+    readonly firecrawl: {
+        readonly name: "Firecrawl";
+        readonly url: "https://mcp.firecrawl.dev/v2/mcp-oauth";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in with Firecrawl";
+            readonly permissions: "The user signs in and approves a Firecrawl team. Each MCP connection gets its own team key, which the client does not see. Available tools and credit usage follow the selected team's plan.";
         }];
     };
     readonly freshdesk: {
@@ -1281,6 +1301,18 @@ export declare const mcp_setup: {
             readonly permissions: "What you approve on the consent screen: your Sentry account, reached through the MCP server, limited to the skills (groups of tools: inspect, seer, triage, project-management) you choose there. This sign-in works on the MCP server only, not on the API.";
         }];
     };
+    readonly serpapi: {
+        readonly name: "SerpApi";
+        readonly url: "https://mcp.serpapi.com/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "header";
+            readonly label: "SerpApi API key";
+            readonly permissions: "Hosted MCP uses the key to search and extract pages on the SerpApi account. Live searches and extraction can consume the account's search quota or credits.";
+            readonly header: "Authorization";
+            readonly format: "bearer";
+        }];
+    };
     readonly seven: {
         readonly name: "seven";
         readonly url: "https://mcp.seven.io/mcp";
@@ -1368,6 +1400,22 @@ export declare const mcp_setup: {
             readonly kind: "header";
             readonly label: "API key";
             readonly permissions: "Everything the key's owner can do in Tally. A key is created in the context of the owner's own user.";
+            readonly header: "Authorization";
+            readonly format: "bearer";
+        }];
+    };
+    readonly tavily: {
+        readonly name: "Tavily";
+        readonly url: "https://mcp.tavily.com/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in with Tavily";
+            readonly permissions: "Calls Tavily tools using the selected personal or organization account's mcp_auth_default key. Members can use the organization key outside its workspace and under restrictive key visibility policies. Tavily can create it in the Default workspace when needed. Organizations can disable the personal account option.";
+        }, {
+            readonly kind: "header";
+            readonly label: "Tavily API key";
+            readonly permissions: "Uses the account and workspace assigned to the key, under its credit limits. The usage endpoint returns both key counters and account plan and pay-as-you-go counters.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];

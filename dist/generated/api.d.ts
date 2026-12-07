@@ -1735,6 +1735,40 @@ export declare const api: {
             readonly page_token: "Facebook Page access token";
         };
     };
+    readonly fathom: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.fathom.ai/api-reference/recordings/get-summary.md";
+            readonly base_url: "https://api.fathom.ai/external/v1";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-Api-Key";
+                    readonly value: "{key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /meeting_types";
+                readonly response_fields: readonly ["items", "limit"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_recording_summary";
+                readonly request: "GET /recordings/{recording_id}/summary";
+                readonly summary: "Read the summary for one recording by numeric ID in the response.";
+                readonly response_media_type: "application/json";
+                readonly input: {
+                    readonly recording_id: {
+                        readonly type: "integer";
+                        readonly required: true;
+                        readonly description: "Numeric ID of a recording the Fathom user can view.";
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Fathom API key";
+        };
+    };
     readonly figma: {
         readonly api: {
             readonly type: "openapi";
@@ -1806,6 +1840,40 @@ export declare const api: {
             readonly help: "Enter the project ID shown in Project settings in the Firebase console.";
         }];
         readonly credentialLabels: {};
+    };
+    readonly firecrawl: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.firecrawl.dev/v2";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "api_app";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /team/credit-usage";
+                readonly expect: {
+                    readonly success: true;
+                };
+                readonly response_fields: readonly ["data.remainingCredits", "data.planCredits"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_credit_usage";
+                readonly request: "GET /team/credit-usage";
+                readonly summary: "Read the authenticated team's remaining credits, plan credits, and billing period dates.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Firecrawl team API key";
+        };
     };
     readonly "form-io": {
         readonly api: {
@@ -2290,6 +2358,33 @@ export declare const api: {
                         readonly description: "Google Books volume identifier.";
                     };
                 };
+            }];
+        };
+        readonly credentialLabels: {};
+    };
+    readonly "google-business-profile": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.google.com/my-business/reference/accountmanagement/rest/v1/accounts/list";
+            readonly base_url: "https://mybusinessaccountmanagement.googleapis.com/v1";
+            readonly accepts: readonly [{
+                readonly credential: "google_oauth";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /accounts?pageSize=1&fields=accounts(name,type)";
+                readonly expect: {
+                    readonly "accounts.0.type": "PERSONAL";
+                };
+                readonly account: "{accounts.0.name}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_personal_account";
+                readonly request: "GET /accounts?pageSize=1&fields=accounts(name,type)";
+                readonly summary: "Read the resource name and type of the current user's personal Business Profile account.";
             }];
         };
         readonly credentialLabels: {};
@@ -5505,6 +5600,26 @@ export declare const api: {
             readonly auth_token: "Auth token";
         };
     };
+    readonly serpapi: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://serpapi.com/locations-api";
+            readonly base_url: "https://serpapi.com";
+            readonly actions: readonly [{
+                readonly name: "find_supported_location";
+                readonly request: "GET /locations.json?q={location_query}&limit=1";
+                readonly summary: "Read the highest-reach matching entry in SerpApi's public location catalog, including its canonical name when found.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "location_query";
+            readonly label: "Location name";
+            readonly placeholder: "Austin";
+            readonly pattern: "^[^\\s\\x00-\\x1f\\x7f](?:[^\\x00-\\x1f\\x7f]{0,198}[^\\s\\x00-\\x1f\\x7f])?$";
+            readonly help: "Enter a city or location name to look up in SerpApi's location catalog.";
+        }];
+        readonly credentialLabels: {};
+    };
     readonly servicenow: {
         readonly api: {
             readonly type: "actions";
@@ -6000,6 +6115,31 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly advertiser_key: "Tapfiliate advertiser API key";
+        };
+    };
+    readonly tavily: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.tavily.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /usage";
+                readonly response_fields: readonly ["key.usage", "account.current_plan"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_api_usage";
+                readonly request: "GET /usage";
+                readonly summary: "Read current-cycle credits for the selected key and the account's plan and pay-as-you-go usage and limits, including endpoint-level counters.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Tavily API key";
         };
     };
     readonly telegram: {

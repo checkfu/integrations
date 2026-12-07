@@ -2076,6 +2076,47 @@ export const api = {
       "page_token": "Facebook Page access token"
     }
   },
+  "fathom": {
+    "api": {
+      "type": "actions",
+      "url": "https://developers.fathom.ai/api-reference/recordings/get-summary.md",
+      "base_url": "https://api.fathom.ai/external/v1",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "X-Api-Key",
+            "value": "{key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /meeting_types",
+        "response_fields": [
+          "items",
+          "limit"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_recording_summary",
+          "request": "GET /recordings/{recording_id}/summary",
+          "summary": "Read the summary for one recording by numeric ID in the response.",
+          "response_media_type": "application/json",
+          "input": {
+            "recording_id": {
+              "type": "integer",
+              "required": true,
+              "description": "Numeric ID of a recording the Fathom user can view."
+            }
+          }
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Fathom API key"
+    }
+  },
   "figma": {
     "api": {
       "type": "openapi",
@@ -2161,6 +2202,48 @@ export const api = {
       }
     ],
     "credentialLabels": {}
+  },
+  "firecrawl": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.firecrawl.dev/v2",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        },
+        {
+          "credential": "api_app",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /team/credit-usage",
+        "expect": {
+          "success": true
+        },
+        "response_fields": [
+          "data.remainingCredits",
+          "data.planCredits"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_credit_usage",
+          "request": "GET /team/credit-usage",
+          "summary": "Read the authenticated team's remaining credits, plan credits, and billing period dates."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Firecrawl team API key"
+    }
   },
   "form-io": {
     "api": {
@@ -2733,6 +2816,37 @@ export const api = {
               "description": "Google Books volume identifier."
             }
           }
+        }
+      ]
+    },
+    "credentialLabels": {}
+  },
+  "google-business-profile": {
+    "api": {
+      "type": "actions",
+      "url": "https://developers.google.com/my-business/reference/accountmanagement/rest/v1/accounts/list",
+      "base_url": "https://mybusinessaccountmanagement.googleapis.com/v1",
+      "accepts": [
+        {
+          "credential": "google_oauth",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /accounts?pageSize=1&fields=accounts(name,type)",
+        "expect": {
+          "accounts.0.type": "PERSONAL"
+        },
+        "account": "{accounts.0.name}"
+      },
+      "actions": [
+        {
+          "name": "get_personal_account",
+          "request": "GET /accounts?pageSize=1&fields=accounts(name,type)",
+          "summary": "Read the resource name and type of the current user's personal Business Profile account."
         }
       ]
     },
@@ -6650,6 +6764,30 @@ export const api = {
       "auth_token": "Auth token"
     }
   },
+  "serpapi": {
+    "api": {
+      "type": "actions",
+      "url": "https://serpapi.com/locations-api",
+      "base_url": "https://serpapi.com",
+      "actions": [
+        {
+          "name": "find_supported_location",
+          "request": "GET /locations.json?q={location_query}&limit=1",
+          "summary": "Read the highest-reach matching entry in SerpApi's public location catalog, including its canonical name when found."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "location_query",
+        "label": "Location name",
+        "placeholder": "Austin",
+        "pattern": "^[^\\s\\x00-\\x1f\\x7f](?:[^\\x00-\\x1f\\x7f]{0,198}[^\\s\\x00-\\x1f\\x7f])?$",
+        "help": "Enter a city or location name to look up in SerpApi's location catalog."
+      }
+    ],
+    "credentialLabels": {}
+  },
   "servicenow": {
     "api": {
       "type": "actions",
@@ -7263,6 +7401,38 @@ export const api = {
     ],
     "credentialLabels": {
       "advertiser_key": "Tapfiliate advertiser API key"
+    }
+  },
+  "tavily": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.tavily.com",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /usage",
+        "response_fields": [
+          "key.usage",
+          "account.current_plan"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_api_usage",
+          "request": "GET /usage",
+          "summary": "Read current-cycle credits for the selected key and the account's plan and pay-as-you-go usage and limits, including endpoint-level counters."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Tavily API key"
     }
   },
   "telegram": {
