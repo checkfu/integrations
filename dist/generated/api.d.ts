@@ -31,6 +31,12 @@ export declare const api: {
             }];
         };
     };
+    readonly "amazon-s3": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.aws.amazon.com/AmazonS3/latest/API/";
+        };
+    };
     readonly asana: {
         readonly api: {
             readonly type: "openapi";
@@ -169,6 +175,12 @@ export declare const api: {
                 readonly owner_named: true;
             };
         }];
+    };
+    readonly "aws-lambda": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.aws.amazon.com/lambda/latest/api/Welcome.html";
+        };
     };
     readonly bamboohr: {
         readonly api: {
@@ -565,6 +577,12 @@ export declare const api: {
             };
         };
     };
+    readonly "facebook-lead-ads": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/lead-ads/retrieving";
+        };
+    };
     readonly "facebook-messenger": {
         readonly api: {
             readonly type: "actions";
@@ -847,6 +865,28 @@ export declare const api: {
             };
         };
     };
+    readonly "google-contacts": {
+        readonly api: {
+            readonly type: "discovery";
+            readonly description: "https://people.googleapis.com/$discovery/rest?version=v1";
+            readonly base_url: "https://people.googleapis.com";
+            readonly accepts: readonly [{
+                readonly credential: "contacts_oauth";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/people/me/connections?pageSize=1&personFields=metadata&sources=READ_SOURCE_TYPE_CONTACT&fields=totalItems";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_contacts";
+                readonly request: "GET /v1/people/me/connections?pageSize=10&personFields=names&sources=READ_SOURCE_TYPE_CONTACT";
+                readonly summary: "List names for up to ten contacts of the signed-in person.";
+            }];
+        };
+    };
     readonly "google-drive": {
         readonly api: {
             readonly type: "discovery";
@@ -898,6 +938,43 @@ export declare const api: {
                 readonly summary: "List candidates. Optional query: per_page (1 to 500, default 100), ids, email, tag, created_at, updated_at, last_activity_at, private, custom_field_option_id, fields. Next page: pass the cursor from the previous response's header as cursor, with no other parameters.";
             }];
         };
+    };
+    readonly harvest: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.harvestapp.com/v2";
+            readonly accepts: readonly [{
+                readonly credential: "harvest_oauth";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly headers: {
+                readonly Accept: "application/json";
+                readonly "Harvest-Account-Id": "{account_id}";
+                readonly "User-Agent": "{user_agent}";
+            };
+            readonly check: {
+                readonly request: "GET /users/me";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_active_project_assignments";
+                readonly request: "GET /users/me/project_assignments?per_page=20";
+                readonly summary: "List up to twenty active project assignments for the signed-in user.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "account_id";
+            readonly label: "Harvest account ID";
+            readonly pattern: "^[0-9]+$";
+            readonly placeholder: "12345";
+        }, {
+            readonly id: "user_agent";
+            readonly label: "Application contact";
+            readonly help: "Enter an application name and a support email or website for the required User-Agent header.";
+        }];
     };
     readonly helpscout: {
         readonly api: {
@@ -961,6 +1038,38 @@ export declare const api: {
                 readonly input: {};
             }];
         };
+    };
+    readonly highlevel: {
+        readonly api: {
+            readonly type: "openapi";
+            readonly description: "https://raw.githubusercontent.com/GoHighLevel/highlevel-api-docs/main/apps/locations.json";
+            readonly base_url: "https://services.leadconnectorhq.com";
+            readonly accepts: readonly [{
+                readonly credential: "private_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly headers: {
+                readonly Accept: "application/json";
+                readonly Version: "2021-07-28";
+            };
+            readonly check: {
+                readonly request: "GET /locations/{location_id}";
+                readonly account: "{location.id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_location";
+                readonly request: "GET /locations/{location_id}";
+                readonly summary: "Read the selected sub-account location.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "location_id";
+            readonly label: "Sub-account location ID";
+            readonly help: "Find the Location ID in the sub-account's Business Profile settings.";
+        }];
     };
     readonly hubspot: {
         readonly api: {
@@ -1235,6 +1344,28 @@ export declare const api: {
             }];
         };
     };
+    readonly linkedin: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.linkedin.com";
+            readonly accepts: readonly [{
+                readonly credential: "member_oidc";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v2/userinfo";
+                readonly account: "{sub}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_userinfo";
+                readonly request: "GET /v2/userinfo";
+                readonly summary: "Read the signed-in member's basic profile.";
+            }];
+        };
+    };
     readonly mailchimp: {
         readonly api: {
             readonly type: "openapi";
@@ -1406,6 +1537,72 @@ export declare const api: {
             };
         }];
     };
+    readonly "microsoft-dataverse": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{api_host}/api/data/v9.2";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly headers: {
+                readonly Accept: "application/json";
+                readonly "OData-Version": "4.0";
+                readonly "OData-MaxVersion": "4.0";
+            };
+            readonly check: {
+                readonly request: "GET /WhoAmI";
+                readonly account: "{OrganizationId}/{UserId}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_accounts";
+                readonly request: "GET /accounts?$select=accountid,name&$top=10";
+                readonly summary: "List up to ten accounts visible to the signed-in user.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "api_host";
+            readonly label: "Dataverse Web API hostname";
+            readonly placeholder: "example.api.crm.dynamics.com";
+            readonly help: "Copy the Web API hostname from Developer resources in the Power Apps environment settings.";
+            readonly pattern: "^[a-zA-Z0-9-]+\\.api\\.";
+            readonly host: {
+                readonly suffixes: readonly ["api.crm.dynamics.com", "api.crm2.dynamics.com", "api.crm3.dynamics.com", "api.crm4.dynamics.com", "api.crm5.dynamics.com", "api.crm6.dynamics.com", "api.crm7.dynamics.com", "api.crm8.dynamics.com", "api.crm11.dynamics.com", "api.crm12.dynamics.com", "api.crm14.dynamics.com", "api.crm15.dynamics.com", "api.crm16.dynamics.com", "api.crm17.dynamics.com", "api.crm19.dynamics.com", "api.crm20.dynamics.com", "api.crm21.dynamics.com", "api.crm22.dynamics.com"];
+            };
+        }];
+    };
+    readonly "microsoft-excel": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://graph.microsoft.com/v1.0";
+            readonly accepts: readonly [{
+                readonly credential: "entra_app";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly check: {
+                readonly request: "GET /me/drive/items/{workbook_item_id}/workbook/worksheets?$select=id&$top=1";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_worksheets";
+                readonly request: "GET /me/drive/items/{workbook_item_id}/workbook/worksheets?$select=id,name";
+                readonly summary: "List worksheet IDs and names in the selected workbook.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "workbook_item_id";
+            readonly label: "Workbook drive item ID";
+            readonly help: "Use an .xlsx workbook in your OneDrive for Business.";
+        }];
+    };
     readonly "microsoft-teams": {
         readonly api: {
             readonly type: "actions";
@@ -1440,6 +1637,34 @@ export declare const api: {
             readonly placeholder: "00000000-0000-0000-0000-000000000000";
             readonly help: "The bot's App Tenant ID, which you can copy from the Azure Bot's Configuration blade.";
         }];
+    };
+    readonly "microsoft-to-do": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://graph.microsoft.com/v1.0";
+            readonly accepts: readonly [{
+                readonly credential: "entra_app";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly check: {
+                readonly request: "GET /me/todo/lists";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_task_lists";
+                readonly request: "GET /me/todo/lists";
+                readonly summary: "List the task lists available to the signed-in user.";
+            }, {
+                readonly name: "list_tasks";
+                readonly request: "GET /me/todo/lists/{task_list_id}/tasks";
+                readonly summary: "List tasks in a selected list.";
+            }];
+        };
     };
     readonly miro: {
         readonly api: {
@@ -2629,6 +2854,41 @@ export declare const api: {
             };
         };
     };
+    readonly surveymonkey: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{api_host}";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly check: {
+                readonly request: "GET /v3/users/me";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_surveys";
+                readonly request: "GET /v3/surveys?page=1&per_page=5";
+                readonly summary: "List the first five surveys available to the signed-in account.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "api_host";
+            readonly label: "SurveyMonkey API hostname";
+            readonly default: "api.surveymonkey.com";
+            readonly help: "Use your account's API hostname. The default is for US accounts.";
+            readonly host: {
+                readonly suffixes: readonly ["api.surveymonkey.com", "api.eu.surveymonkey.com", "api.surveymonkey.ca"];
+            };
+            readonly pattern: "^api\\.(?:surveymonkey\\.(?:com|ca)|eu\\.surveymonkey\\.com)$";
+        }];
+    };
     readonly tally: {
         readonly api: {
             readonly type: "openapi";
@@ -2922,6 +3182,38 @@ export declare const api: {
             readonly pattern: "^[0-9]+$";
             readonly placeholder: "106540352242922";
             readonly help: "The business phone number's ID, shown in the Meta App Dashboard under WhatsApp, API Setup. It is not the phone number itself.";
+        }];
+    };
+    readonly woocommerce: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "read_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{consumer_key}";
+                        readonly password: "{consumer_secret}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /wp-json/wc/v3/products?per_page=1&status=publish&_fields=id";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_published_products";
+                readonly request: "GET /wp-json/wc/v3/products?per_page=10&status=publish";
+                readonly summary: "List up to ten published products in this store.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "WooCommerce store hostname";
+            readonly placeholder: "store.example.com";
+            readonly help: "Use a store serving /wp-json at the site root. Select a WordPress permalink structure other than Plain.";
+            readonly host: {
+                readonly owner_named: true;
+            };
         }];
     };
     readonly "wordpress-site": {

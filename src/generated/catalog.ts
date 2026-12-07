@@ -28,6 +28,22 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "amazon-s3",
+    "name": "Amazon S3",
+    "domain": "aws.amazon.com",
+    "categories": [
+      "files",
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      }
+    ]
+  },
+  {
     "id": "anthropic",
     "name": "Anthropic",
     "domain": "anthropic.com",
@@ -126,6 +142,22 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true
+      }
+    ]
+  },
+  {
+    "id": "aws-lambda",
+    "name": "AWS Lambda",
+    "domain": "aws.amazon.com",
+    "categories": [
+      "hosting",
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
       }
     ]
   },
@@ -636,6 +668,21 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "facebook-lead-ads",
+    "name": "Facebook Lead Ads",
+    "domain": "facebook.com",
+    "categories": [
+      "marketing"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": false
+      }
+    ]
+  },
+  {
     "id": "facebook-messenger",
     "name": "Facebook Messenger",
     "domain": "facebook.com",
@@ -911,6 +958,26 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "google-contacts",
+    "name": "Google Contacts",
+    "domain": "google.com",
+    "categories": [
+      "productivity"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "google-docs",
     "name": "Google Docs",
     "domain": "google.com",
@@ -1055,6 +1122,22 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "harvest",
+    "name": "Harvest",
+    "domain": "getharvest.com",
+    "categories": [
+      "project-management",
+      "productivity"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "helpscout",
     "name": "Help Scout",
     "domain": "helpscout.com",
@@ -1076,6 +1159,27 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "highlevel",
+    "name": "HighLevel",
+    "domain": "gohighlevel.com",
+    "categories": [
+      "crm",
+      "marketing"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
       }
     ]
   },
@@ -1315,6 +1419,21 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "linkedin",
+    "name": "LinkedIn",
+    "domain": "linkedin.com",
+    "categories": [
+      "social"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "mailchimp",
     "name": "Mailchimp",
     "domain": "mailchimp.com",
@@ -1370,6 +1489,36 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "microsoft-dataverse",
+    "name": "Microsoft Dynamics 365 (Dataverse)",
+    "domain": "dynamics.com",
+    "categories": [
+      "crm"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "microsoft-excel",
+    "name": "Microsoft Excel",
+    "domain": "microsoft.com",
+    "categories": [
+      "spreadsheets"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "microsoft-teams",
     "name": "Microsoft Teams",
     "domain": "microsoft.com",
@@ -1391,6 +1540,22 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "channel",
         "surface": "channel",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "microsoft-to-do",
+    "name": "Microsoft To Do",
+    "domain": "microsoft.com",
+    "categories": [
+      "productivity",
+      "project-management"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },
@@ -2151,6 +2316,22 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "surveymonkey",
+    "name": "SurveyMonkey",
+    "domain": "surveymonkey.com",
+    "categories": [
+      "forms",
+      "analytics"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "tally",
     "name": "Tally",
     "domain": "tally.so",
@@ -2426,6 +2607,26 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "channel",
         "surface": "channel",
+        "supported": false
+      }
+    ]
+  },
+  {
+    "id": "woocommerce",
+    "name": "WooCommerce",
+    "domain": "woocommerce.com",
+    "categories": [
+      "commerce"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
         "supported": false
       }
     ]

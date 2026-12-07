@@ -837,6 +837,28 @@ export declare const connectors: {
             };
         };
     };
+    readonly "google-contacts": {
+        readonly name: "Google Contacts";
+        readonly mcp: {
+            readonly url: "https://people.googleapis.com/mcp/v1";
+            readonly registration: "preregistered";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in with your Google Cloud OAuth client";
+                readonly discover: "https://people.googleapis.com/mcp/v1";
+                readonly registration: "pre_registered";
+                readonly permissions: "Request https://www.googleapis.com/auth/contacts.readonly to search the signed-in person's contacts.";
+                readonly client: {
+                    readonly setup: readonly ["Enable People API and the People MCP server for the project.", "Create a web OAuth client and select Use this client for an AI-powered agent.", "Register this authorized redirect URI: {redirect_url}", "Select the scope https://www.googleapis.com/auth/contacts.readonly."];
+                };
+            };
+        };
+    };
     readonly "google-docs": {
         readonly name: "Google Docs";
         readonly mcp: {
@@ -943,6 +965,29 @@ export declare const connectors: {
                 readonly registration: "dynamic";
             };
         };
+    };
+    readonly highlevel: {
+        readonly name: "HighLevel";
+        readonly mcp: {
+            readonly url: "https://services.leadconnectorhq.com/mcp/openai/v2";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to HighLevel MCP";
+                readonly discover: "https://services.leadconnectorhq.com/mcp/openai/v2";
+                readonly registration: "dynamic";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "location_id";
+            readonly label: "Sub-account location ID";
+            readonly help: "Find the Location ID in the sub-account's Business Profile settings.";
+        }];
     };
     readonly hubspot: {
         readonly name: "HubSpot";

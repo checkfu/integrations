@@ -75,3 +75,18 @@ Checkr's verification repository gives the exact compact JSON, fixture key,
 and expected hex digest. The generic verifier checks the exact received
 bytes. The vendor uses the oldest Secret API key for delivery signing, so
 Checkfu activation needs a separate review of production credential custody.
+
+## 2026-12-07 · Dynamics 365 and Dataverse share a definition
+
+The ranked Dynamics 365 target covers applications that use the Dataverse Web
+API, including Sales, Customer Service, and Field Service. Its separate
+Dataverse row duplicated this credential and API. Move Action Network from
+the reserve to that slot. Business Central and Finance and Operations have
+separate vendor APIs.
+
+## 2026-12-07 · HighLevel's canonical MCP URL
+
+The documented examples include a trailing slash. Both URL forms return the
+same OAuth challenge, and the protected-resource document identifies the
+versioned resource without the slash. The unauthenticated probe confirmed
+dynamic registration for that canonical URL.
