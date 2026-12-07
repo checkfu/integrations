@@ -2627,6 +2627,23 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "instantly",
+    "name": "Instantly",
+    "domain": "instantly.ai",
+    "categories": [
+      "email",
+      "sales"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "intercom",
     "name": "Intercom",
     "domain": "intercom.com",
@@ -2712,6 +2729,22 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "jira-service-management",
+    "name": "Jira Service Management",
+    "domain": "atlassian.com",
+    "categories": [
+      "customer-support",
+      "it-service-management"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },
@@ -2913,6 +2946,65 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true
+      }
+    ]
+  },
+  {
+    "id": "linkup",
+    "name": "Linkup",
+    "domain": "linkup.so",
+    "categories": [
+      "infrastructure"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "logrocket",
+    "name": "LogRocket",
+    "domain": "logrocket.com",
+    "categories": [
+      "analytics",
+      "monitoring"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "loops",
+    "name": "Loops",
+    "domain": "loops.so",
+    "categories": [
+      "email",
+      "marketing"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": true,
+        "manualSetup": true
       }
     ]
   },

@@ -9,25 +9,25 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 <!-- catalog-coverage:start -->
 | Surface | Listed | Supported | Evidence |
 | --- | ---: | ---: | --- |
-| Ranked definitions | 500 | 248 | 252 remaining |
-| Curated services | 240 | — | Vendor sources in definitions |
+| Ranked definitions | 500 | 253 | 247 remaining |
+| Curated services | 245 | — | Vendor sources in definitions |
 | Model providers | 12 | 12 |  |
-| Curated MCP servers | 121 | 121 |  |
+| Curated MCP servers | 122 | 122 |  |
 | Indexed MCP servers | 1494 | 1474 | Credential-free probes |
-| Vendor webhook sources | 103 | 25 | Vendor SDK and published example checks |
+| Vendor webhook sources | 104 | 26 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 40 | 9 | Request and response fixtures |
 | Polling recipes | 12 | 12 | Vendor response fixtures |
 | Polling services | 4 | 4 | Distinct services with a recipe |
-| Services with an API base | 209 | 209 |  |
-| Credential checks | 203 | 203 | Request and response fixtures |
-| API actions | 201 | 201 | Request builders |
+| Services with an API base | 214 | 214 |  |
+| Credential checks | 208 | 208 | Request and response fixtures |
+| API actions | 206 | 206 | Request builders |
 | Linked OpenAPI documents | 68 | 68 | Import metadata |
 | Channels | 8 | 3 | Vendor SDK and message examples |
 | Guided custom surfaces | 4 | 4 | Package forms for MCP, polls, channels, and webhooks |
 
 SDK checks cover agentmail, brandfetch, clerk, github, linear, paddle, polar, resend, shopify, stripe.
-Published vendor examples cover bitbucket, checkr, customer-io, elevenlabs, exa, grafana, hugging-face, mindee, razorpay, slack, smartlead, square, telegram, toggl-track, typeform.
+Published vendor examples cover bitbucket, checkr, customer-io, elevenlabs, exa, grafana, hugging-face, loops, mindee, razorpay, slack, smartlead, square, telegram, toggl-track, typeform.
 Sources awaiting vendor evidence include notion.
 <!-- catalog-coverage:end -->
 

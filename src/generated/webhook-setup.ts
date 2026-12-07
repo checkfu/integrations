@@ -150,6 +150,29 @@ export const webhook_setup = {
     ],
     "requires": "Websets API access to the sending team and permission to create its webhook."
   },
+  "loops": {
+    "name": "Loops",
+    "requiresAccount": false,
+    "events": [
+      "contact.created",
+      "contact.unsubscribed",
+      "contact.deleted",
+      "contact.mailingList.subscribed",
+      "contact.mailingList.unsubscribed",
+      "campaign.email.sent",
+      "loop.email.sent",
+      "transactional.email.sent",
+      "email.delivered",
+      "email.softBounced",
+      "email.hardBounced",
+      "email.opened",
+      "email.clicked",
+      "email.unsubscribed",
+      "email.resubscribed",
+      "email.spamReported"
+    ],
+    "requires": "Access to Settings and Webhooks in the intended Loops team. Each account supports one endpoint."
+  },
   "paddle": {
     "name": "Paddle",
     "requiresAccount": false,

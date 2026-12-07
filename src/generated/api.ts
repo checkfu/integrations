@@ -4406,6 +4406,41 @@ export const api = {
       "api_key": "Insightly API key"
     }
   },
+  "instantly": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.instantly.ai",
+      "url": "https://developer.instantly.ai/api-reference/workspace/get-workspace.md",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /api/v2/workspaces/current",
+        "account": "{id}",
+        "response_fields": [
+          "id",
+          "name"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_current_workspace",
+          "request": "GET /api/v2/workspaces/current",
+          "summary": "Read the current workspace's ID, name, owner ID, timestamps, plan IDs, branding, and workspace settings when present.",
+          "response_media_type": "application/json"
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Instantly API v2 key with Workspace read access"
+    }
+  },
   "intercom": {
     "api": {
       "type": "openapi",
@@ -4555,6 +4590,58 @@ export const api = {
     "credentialLabels": {
       "api_key": "Jina AI API key"
     }
+  },
+  "jira-service-management": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.atlassian.com",
+      "url": "https://developer.atlassian.com/cloud/jira/service-desk/rest/api-group-servicedesk/#api-rest-servicedeskapi-servicedesk-servicedeskid-get",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "cloud_sign_in",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /ex/jira/{cloud_id}/rest/servicedeskapi/servicedesk/{service_desk_id}",
+        "response_fields": [
+          "id",
+          "projectId",
+          "projectKey"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_service_desk",
+          "request": "GET /ex/jira/{cloud_id}/rest/servicedeskapi/servicedesk/{service_desk_id}",
+          "summary": "Read one configured service desk's ID, linked project identifiers, names, project type and API link.",
+          "response_media_type": "application/json"
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "cloud_id",
+        "label": "Atlassian Cloud ID",
+        "placeholder": "00000000-0000-0000-0000-000000000001",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:-[a-z0-9][a-z0-9-]{0,62})?$",
+        "help": "Use the complete site ID returned by Atlassian's OAuth accessible-resources endpoint for the selected Jira Service Management Cloud site."
+      },
+      {
+        "id": "service_desk_id",
+        "label": "Jira service desk ID",
+        "placeholder": "1",
+        "pattern": "^[1-9][0-9]{0,18}$",
+        "help": "Enter the numeric ID of the one service desk. Atlassian's project key and prefixed identifier aliases are outside this read."
+      }
+    ],
+    "credentialLabels": {}
   },
   "jira": {
     "api": {
@@ -4869,6 +4956,128 @@ export const api = {
       ]
     },
     "credentialLabels": {}
+  },
+  "linkup": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.linkup.so",
+      "url": "https://docs.linkup.so/pages/documentation/endpoints/account/balance.md",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v1/credits/balance",
+        "response_fields": [
+          "balance"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_credit_balance",
+          "request": "GET /v1/credits/balance",
+          "summary": "Read the Linkup account's current credit balance.",
+          "response_media_type": "application/json"
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Linkup API key"
+    }
+  },
+  "logrocket": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.logrocket.com/v1",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "token {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /orgs/{organization_id}/apps/{project_id}/audit/logs/?limit=10&cursor=1530651654308",
+        "expect": {
+          "has_next": [
+            true,
+            false
+          ]
+        },
+        "response_fields": [
+          "logs.0.action",
+          "logs.0.created_date"
+        ]
+      },
+      "actions": [
+        {
+          "name": "read_audit_log_page",
+          "request": "GET /orgs/{organization_id}/apps/{project_id}/audit/logs/?limit=10&cursor=1530651654308",
+          "summary": "Read the first audit page using the documented limit of ten and initial cursor for the selected app route. Audit entries can include organization events and return actor information, descriptions, timestamps, and session IDs."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "organization_id",
+        "label": "LogRocket organization ID",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+        "help": "Use the first segment of the App ID in Settings, then Project Settings."
+      },
+      {
+        "id": "project_id",
+        "label": "LogRocket project ID",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+        "help": "Use the second segment of the App ID in Settings, then Project Settings."
+      }
+    ],
+    "credentialLabels": {
+      "api_key": "LogRocket project API key"
+    }
+  },
+  "loops": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://app.loops.so/api/v1",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /api-key",
+        "expect": {
+          "success": true
+        },
+        "response_fields": [
+          "teamName"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_workflow_summaries",
+          "request": "GET /workflows?perPage=10",
+          "summary": "Read the first page of up to ten workflow summaries, including IDs, dashboard URLs, names, group IDs, timestamps, and pagination metadata."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Loops API key"
+    }
   },
   "magento": {
     "api": {

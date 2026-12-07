@@ -74,6 +74,7 @@ import connector_klaviyo from "./connectors/klaviyo.js"
 import connector_launchdarkly from "./connectors/launchdarkly.js"
 import connector_lemlist from "./connectors/lemlist.js"
 import connector_linear from "./connectors/linear.js"
+import connector_linkup from "./connectors/linkup.js"
 import connector_mailerlite from "./connectors/mailerlite.js"
 import connector_mailjet from "./connectors/mailjet.js"
 import connector_mattermost from "./connectors/mattermost.js"
@@ -197,6 +198,7 @@ export const connectors = {
   "launchdarkly": connector_launchdarkly,
   "lemlist": connector_lemlist,
   "linear": connector_linear,
+  "linkup": connector_linkup,
   "mailerlite": connector_mailerlite,
   "mailjet": connector_mailjet,
   "mattermost": connector_mattermost,

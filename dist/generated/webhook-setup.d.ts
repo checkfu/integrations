@@ -26,6 +26,12 @@ export declare const webhook_setup: {
         readonly events: readonly ["webset.created", "webset.idle", "webset.search.completed"];
         readonly requires: "Websets API access to the sending team and permission to create its webhook.";
     };
+    readonly loops: {
+        readonly name: "Loops";
+        readonly requiresAccount: false;
+        readonly events: readonly ["contact.created", "contact.unsubscribed", "contact.deleted", "contact.mailingList.subscribed", "contact.mailingList.unsubscribed", "campaign.email.sent", "loop.email.sent", "transactional.email.sent", "email.delivered", "email.softBounced", "email.hardBounced", "email.opened", "email.clicked", "email.unsubscribed", "email.resubscribed", "email.spamReported"];
+        readonly requires: "Access to Settings and Webhooks in the intended Loops team. Each account supports one endpoint.";
+    };
     readonly paddle: {
         readonly name: "Paddle";
         readonly requiresAccount: false;

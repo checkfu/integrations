@@ -330,6 +330,31 @@ export const webhooks = {
       "Open the new webhook and copy its signing secret into the box below."
     ]
   },
+  "loops": {
+    "name": "Loops",
+    "setup": "import",
+    "secretPrefixes": [
+      "whsec_"
+    ],
+    "verify": [
+      {
+        "type": "standard_webhooks",
+        "tolerance_seconds": 300
+      }
+    ],
+    "fields": {
+      "event": "{body.eventName}",
+      "id": "{header.webhook-id}"
+    },
+    "fieldFormats": {
+      "id": "opaque_id"
+    },
+    "instructions": [
+      "In Settings, then Webhooks, enter this receiver URL: {events_url}",
+      "Enable the desired events and copy the signing secret shown there. Loops keeps the previous secret valid for 24 hours after rotation.",
+      "Send a test from Webhooks settings to check delivery. The signed testing.testEvent payload is for receiver setup."
+    ]
+  },
   "mindee": {
     "name": "Mindee",
     "setup": "import",
