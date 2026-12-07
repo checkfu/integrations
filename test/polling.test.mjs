@@ -140,3 +140,35 @@ test("hosts can bound a catalog poll page without changing the vendor's default"
     { id: 2, updated_at: "2026-12-07T12:00:02Z" },
   ]), { ...options, maxPageSize: 1 }), /page/u)
 })
+
+test("GitLab keeps group issues and both milestone scopes on their documented polling routes", async () => {
+  const fixtures = [
+    ["updated_group_issues", "/api/v4/groups/4/issues", { group_id: "4" }, "asc", 41, "2016-01-04T15:31:46.176Z"],
+    ["updated_group_milestones", "/api/v4/groups/5/milestones", { group_id: "5" }, "updated_asc", 12,
+      "2013-10-02T09:24:18.000Z"],
+    ["updated_project_milestones", "/api/v4/projects/5/milestones", { project_id: "5" }, "updated_asc", 12,
+      "2013-10-02T09:24:18.000Z"],
+  ]
+  for (const [poll, path, inputs, sort, itemId, updated] of fixtures) {
+    const source = "gitlab"
+    const settings = { host: "gitlab.com" }
+    const nowMs = Date.parse(updated) - 1
+    const options = { inputs, settings, nowMs, cursor: null, maxPageSize: 3 }
+    const initial = await readPoll(source, poll, Response.json([]), options)
+    const active = { ...options, cursor: initial.cursor }
+    const request = pollRequest(source, poll, active)
+    const url = new URL(request.url)
+    assert.equal(url.origin, "https://gitlab.com")
+    assert.equal(url.pathname, path)
+    assert.equal(url.searchParams.get("sort"), sort)
+    assert.equal(url.searchParams.get("order_by"), sort === "asc" ? "updated_at" : null)
+    assert.equal(url.searchParams.get("updated_after"), new Date(nowMs - 1).toISOString())
+    assert.equal(url.searchParams.get("per_page"), "3")
+    const body = [{ id: itemId, updated_at: updated }]
+    const page = await readPoll(source, poll, Response.json(body), active)
+    assert.deepEqual(page.items.map(({ id, occurredAt }) => [id, occurredAt]), [[String(itemId), updated]])
+    assert.deepEqual(await readPoll(source, poll, Response.json(body), { ...active, cursor: page.cursor }), {
+      items: [], cursor: page.cursor,
+    })
+  }
+})

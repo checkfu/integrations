@@ -582,7 +582,7 @@ Tick each off as it merges, and note the release it shipped in.
 | 12 | Handshakes, header lists and setup steps | integrations, then checkfu | small | Package implements Notion capture and signed Slack echo. Checkfu #1745 merged the public handshake endpoint. |
 | 13 | The MCP index | integrations, then checkfu | medium | Checkfu #1737 adds opt-in Dashboard discovery. The package refresh verifies public OAuth metadata and has 1,476 active entries. |
 | 14 | Register, renew and remove webhooks at the vendor | integrations, then checkfu | medium | The package qualifies four vendor request builders, including Telegram in #72. Checkfu lifecycle is pending. |
-| 15 | Polling triggers | integrations, then checkfu | medium | Seven vendor examples cover GitHub issues, conversations, review comments, and four GitLab project resources. Checkfu trigger is pending. |
+| 15 | Polling triggers | integrations, then checkfu | medium | Ten vendor examples cover GitHub issues and comments, GitLab project resources, group issues, and both milestone scopes. Checkfu trigger is pending. |
 | 16 | API requests, credential checks and actions | integrations, then checkfu | medium | Integrations #54 ships the package APIs. Checkfu #1741 adds private Dashboard credential checks. Governed tool setup is pending. |
 | 23 | Seed the catalog to 500 services (numbered last because it was added last; runs in waves from here on) | integrations | large, in batches | The first five sourced batches bring the ranked catalog to 153. Every batch ran the source gate and an independent sample. The fourth and fifth batches were corrected and re-reviewed after their first samples flagged vendor-field mismatches. |
 | | *A good point to publish to npm* | | | |
