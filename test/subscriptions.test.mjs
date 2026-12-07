@@ -1,6 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { defineService } from "@checkfu/integrations/validate"
 import * as subscriptions from "@checkfu/integrations/subscriptions"
+import agentmail from "@checkfu/integrations/services/agentmail"
 import airtable from "@checkfu/integrations/services/airtable"
 import copper from "@checkfu/integrations/services/copper"
 import resend from "@checkfu/integrations/services/resend"
@@ -152,6 +154,67 @@ test("Resend returns its secret and fails before issuing an unknown event reques
     id:"fixture-hook", secret:"whsec_example", expiresAt:null,
   })
   assert.throws(() => subscribeRequest("resend", {url:endpoint, events:["invalid"], nowMs}), /event/u)
+})
+
+const privateAgentMail = { ...agentmail, id: "private-agentmail" }
+const agentMailSources = ["agentmail", privateAgentMail]
+
+test("AgentMail builds the documented organization webhook requests for curated and private sources", async () => {
+  const setup = subscriptions.subscriptionSetup("agentmail")
+  assert.ok(setup)
+  assert.deepEqual(setup, subscriptions.subscriptionSetup(privateAgentMail))
+  assert.equal(setup.credential, "api_key")
+  assert.deepEqual(setup.send, { header: "Authorization", value: "Bearer {token}" })
+  assert.deepEqual(setup.inputs, [])
+  assert.deepEqual(setup.events, agentmail.reference.surfaces.events.types.map(({ type }) => type))
+  assert.equal(setup.secret, "returned")
+  assert.equal(setup.canRemove, true)
+  assert.equal(setup.canRenew, false)
+
+  const { response_example } = agentmail.reference.surfaces.events.subscribe
+  for (const source of agentMailSources) {
+    for (const [settings, host] of [[undefined, "api.agentmail.to"], [{ region: "eu" }, "api.agentmail.eu"]]) {
+      const registration = subscribeRequest(source, {
+        url: endpoint, events: ["message.received", "message.sent", "message.received"], settings,
+      })
+      assert.equal(registration.credential, "api_key")
+      assert.equal(registration.secret, "returned")
+      assert.equal(registration.request.method, "POST")
+      assert.equal(registration.request.url, `https://${host}/v0/webhooks`)
+      assert.equal(registration.request.redirect, "manual")
+      assert.equal(registration.request.headers.has("authorization"), false)
+      assert.equal(registration.request.headers.get("content-type"), "application/json")
+      assert.deepEqual(await registration.request.json(), { url: endpoint, event_types: ["message.received", "message.sent"] })
+
+      const receipt = await readSubscription(source, Response.json(response_example.body, { status: 200 }))
+      assert.deepEqual(receipt, { id: "webhook_id", secret: "secret", expiresAt: null })
+      const binding = { id: receipt.id, settings }
+      const remove = unsubscribeRequest(source, binding)
+      assert.equal(remove.method, "DELETE")
+      assert.equal(remove.url, `https://${host}/v0/webhooks/webhook_id`)
+      assert.equal(remove.redirect, "manual")
+      assert.equal(remove.headers.has("authorization"), false)
+      assert.equal(remove.body, null)
+      assert.equal(renewRequest(source, binding), null)
+    }
+  }
+})
+
+test("AgentMail refuses empty or unsupported selections and incomplete registration receipts", async () => {
+  const invalid = structuredClone(privateAgentMail)
+  invalid.reference.surfaces.events.subscribe.require_events = "true"
+  assert.throws(() => defineService(invalid), /require_events: expected a boolean/u)
+  for (const source of agentMailSources) {
+    assert.throws(() => subscribeRequest(source, { url: endpoint, events: [] }), /select at least one subscription event/iu)
+    assert.throws(() => subscribeRequest(source, { url: endpoint, events: ["message.received.spam"] }), /unknown subscription event/iu)
+    for (const body of [
+      { webhook_id: "webhook_id", secret: "secret", enabled: false },
+      { webhook_id: "webhook_id", enabled: true },
+      { secret: "secret", enabled: true },
+    ]) {
+      await assert.rejects(readSubscription(source, Response.json(body)), /invalid subscription response/iu)
+    }
+  }
 })
 
 test("Airtable registration observes the response expiration and builds the refresh path", async () => {

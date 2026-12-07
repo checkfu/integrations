@@ -201,6 +201,9 @@ export function subscribeRequest(source: SubscriptionSource, options: Subscripti
   const definition = get(source)
   const { subscribe, types } = definition
   if (subscribe.request === undefined) throw new Error("This source requires manual subscription setup.")
+  if (subscribe.require_events === true && options.events.length === 0) {
+    throw new Error("Select at least one subscription event.")
+  }
   const events = [...new Set(options.events)].map(event => {
     const found = types?.find(option => option.type === event)
     if (event === "" || (types !== undefined && found === undefined)) throw new Error("Unknown subscription event.")

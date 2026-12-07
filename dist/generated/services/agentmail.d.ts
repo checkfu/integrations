@@ -134,6 +134,40 @@ declare const _default: {
                 readonly field_formats: {
                     readonly id: "opaque_id";
                 };
+                readonly subscribe: {
+                    readonly credential: "api_key";
+                    readonly request: "POST /webhooks";
+                    readonly require_events: true;
+                    readonly body: {
+                        readonly url: "{events_url}";
+                        readonly event_types: "{types}";
+                    };
+                    readonly secret: {
+                        readonly from_response: "{secret}";
+                    };
+                    readonly expect: {
+                        readonly enabled: true;
+                    };
+                    readonly id: "{webhook_id}";
+                    readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
+                    readonly response_example: {
+                        readonly source: "https://docs.agentmail.to/api-reference/webhooks/create.md";
+                        readonly body: {
+                            readonly webhook_id: "webhook_id";
+                            readonly url: "url";
+                            readonly secret: "secret";
+                            readonly enabled: true;
+                            readonly updated_at: "2024-01-15T09:30:00Z";
+                            readonly created_at: "2024-01-15T09:30:00Z";
+                            readonly event_types: readonly ["message.received", "message.received"];
+                            readonly pod_ids: readonly ["pod_ids", "pod_ids"];
+                            readonly inbox_ids: readonly ["inbox_ids", "inbox_ids"];
+                            readonly pod_id: "pod_id";
+                            readonly inbox_id: "inbox_id";
+                            readonly client_id: "client_id";
+                        };
+                    };
+                };
                 readonly types: readonly [{
                     readonly type: "message.received";
                     readonly summary: "New inbound message.";
@@ -178,8 +212,13 @@ declare const _default: {
             };
             readonly events: {
                 readonly read: "2026-12-07";
-                readonly from: readonly ["https://docs.agentmail.to/webhooks-overview", "https://docs.agentmail.to/webhook-verification", "https://docs.agentmail.to/api-reference/webhooks/events/message-opened.md", "https://docs.agentmail.to/api-reference/webhooks/create.md", "https://docs.agentmail.to/api-reference/webhooks/delete.md"];
+                readonly from: readonly ["https://docs.agentmail.to/webhooks-overview", "https://docs.agentmail.to/webhook-verification", "https://docs.agentmail.to/api-reference/webhooks/events/message-opened.md"];
                 readonly quote: "Signature verification requires the exact request body.";
+            };
+            readonly subscription: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://docs.agentmail.to/api-reference/webhooks/create.md", "https://docs.agentmail.to/api-reference/webhooks/delete.md", "https://docs.agentmail.to/webhooks-overview#scoping-a-webhook-to-a-pod-or-inbox", "https://docs.agentmail.to/permissions#webhooks"];
+                readonly quote: "omitting it or sending an empty array returns a `400`";
             };
         };
         readonly gaps: readonly [{
@@ -193,7 +232,7 @@ declare const _default: {
         }, {
             readonly surface: "events";
             readonly needs: "events.agentmail_registration_and_live_delivery";
-            readonly detail: "Organization registration uses POST /v0/webhooks with a nonempty event_types array and returns webhook_id and secret. Removal uses DELETE /v0/webhooks/{webhook_id}. API registration, a live delivery, and the vendor's separate queued polling transport are pending.";
+            readonly detail: "The HTTP builders model organization-wide registration and removal for selected events. Live creation and removal require an organization-scoped key with webhook_create and webhook_delete. Live creation, signed delivery, removal, and AgentMail's separate queued polling transport remain unverified.";
         }];
     };
 };

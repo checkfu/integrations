@@ -212,6 +212,10 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
   }
   if (name === "events") {
     validateVerifier(surface.verify, `${path}.verify`)
+    const requireEvents = isMapping(surface.subscribe) ? surface.subscribe.require_events : undefined
+    if (requireEvents !== undefined && typeof requireEvents !== "boolean") {
+      throw new Error(`${path}.subscribe.require_events: expected a boolean`)
+    }
     if (surface.body_formats !== undefined && (!Array.isArray(surface.body_formats) || surface.body_formats.length === 0 ||
         surface.body_formats.some(format => format !== "json" && format !== "form"))) {
       throw new Error(`${path}.body_formats: expected json or form`)
