@@ -3,6 +3,10 @@ declare const _default: {
     readonly id: "telegram";
     readonly name: "Telegram";
     readonly surfaces: {
+        readonly channel: {
+            readonly protocol: "catalog";
+            readonly maxReplyCharacters: 4096;
+        };
         readonly webhook: {
             readonly setup: "generate";
         };

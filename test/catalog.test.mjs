@@ -75,7 +75,7 @@ test("discoverable entries do not implicitly become runtime adapters", () => {
   assert.ok(catalogByKind.connector.some(entry => entry.id === "linear" && connectors.linear !== undefined))
   assert.ok(catalogByKind.trigger.some(entry => entry.id === "twilio"))
   assert.equal(Object.hasOwn(webhooks, "twilio"), false)
-  assert.deepEqual(Object.keys(channels), ["discord"])
+  assert.deepEqual(Object.keys(channels), ["discord", "telegram"])
   assert.ok(catalogByKind.provider.some(entry => entry.id === "google-gemini"))
   assert.ok(catalogByKind.channel.some(entry => entry.id === "slack"))
 })

@@ -1,0 +1,79 @@
+import { apiRequest } from "./api.js";
+import { channels } from "./generated/channels.js";
+import { readJson } from "./json-response.js";
+import { bodyValue, isRecord, nonempty, readValue, renderValue } from "./webhook-values.js";
+import { verifyWebhook } from "./webhooks.js";
+function definition(source) {
+    const entry = Object.hasOwn(channels, source) ? channels[source] : undefined;
+    return entry?.channel.protocol === "catalog" && entry.surface !== undefined
+        ? { rules: entry.surface, maxReplyCharacters: entry.channel.maxReplyCharacters } : null;
+}
+function textValue(value) {
+    return typeof value === "number" && Number.isSafeInteger(value) ? String(value) : nonempty(value);
+}
+function conditionsMatch(conditions, render) {
+    return conditions === undefined || Object.entries(conditions).every(([key, value]) => ["string", "number", "boolean"].includes(typeof value) && render(key) === String(value));
+}
+/** Authenticate the delivery before interpreting the configured text message. */
+export async function receiveChannel(source, request, secrets, { nowMs = Date.now() } = {}) {
+    const channel = definition(source);
+    if (channel === null)
+        return null;
+    const verified = await verifyWebhook(source, request, secrets, { nowMs });
+    if (!verified.ok)
+        return null;
+    const event = verified.event ?? verified.claimed.event;
+    const render = (template) => renderValue(template, name => name.startsWith("body.") ? textValue(bodyValue(verified.payload, name.slice(5))) : null);
+    const rule = channel.rules.messages.find(rule => rule.event === event && conditionsMatch(rule.when, render));
+    if (rule === undefined)
+        return { proof: verified.proof, messages: [] };
+    const space = render(rule.space);
+    const sender = render(rule.sender);
+    const id = render(rule.id);
+    const text = render(rule.text);
+    const thread = rule.thread?.map(render).find(part => part !== null) ?? null;
+    const messages = space === null || sender === null || id === null || text === null ? [] :
+        [{ kind: rule.kind, space, thread, id, sender, text }];
+    return { proof: verified.proof, messages };
+}
+/** Prepare a reply and report the credential that the host must attach when sending it. */
+export function channelReplyRequest(source, address, text) {
+    const channel = definition(source);
+    if (channel === null)
+        throw new Error("Unknown catalog channel.");
+    if (address.space === "" || address.space.length > 256 || (address.thread?.length ?? 0) > 256 ||
+        text === "" || text.length > channel.maxReplyCharacters * 2 ||
+        [...text].length > channel.maxReplyCharacters)
+        throw new Error("Invalid channel reply.");
+    const { reply } = channel.rules;
+    const [method, path] = reply.request.split(" ");
+    if (method === undefined || path === undefined)
+        throw new Error("Invalid channel reply definition.");
+    const values = {
+        "address.space": address.space, "address.thread": address.thread, text,
+    };
+    const body = Object.fromEntries(Object.entries(reply.body).flatMap(([key, template]) => {
+        const value = typeof template === "string"
+            ? renderValue(template, name => Object.hasOwn(values, name) ? values[name] ?? null : null)
+            : template;
+        return value === null ? [] : [[key, value]];
+    }));
+    return { credential: reply.credential, request: apiRequest(source, { method, path, body }) };
+}
+export async function readChannelReply(source, response) {
+    const channel = definition(source);
+    if (channel === null)
+        throw new Error("Unknown catalog channel.");
+    if (!response.ok || response.redirected) {
+        await response.body?.cancel().catch(() => undefined);
+        return { ok: false, id: null };
+    }
+    const payload = await readJson(response, 128 * 1024);
+    const { reply } = channel.rules;
+    if (!isRecord(payload) || Object.entries(reply.expect ?? {}).some(([field, value]) => bodyValue(payload, field) !== value)) {
+        return { ok: false, id: null };
+    }
+    const id = reply.id === undefined ? null :
+        renderValue(reply.id, name => textValue(readValue(name, response.headers, payload)));
+    return { ok: reply.id === undefined || id !== null, id };
+}
