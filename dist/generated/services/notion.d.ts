@@ -47,7 +47,9 @@ declare const _default: {
                 readonly setup: readonly ["Open your integration at app.notion.com/developers/connections and go to the Webhooks tab.", "Choose Create a subscription and enter this URL: {events_url}", "Select the event types and create the subscription.", "Notion sends a one-time verification token here. Copy it from this page.", "Back in Notion, choose Verify, paste the token, and confirm."];
                 readonly handshake: {
                     readonly when: {
+                        readonly method: "POST";
                         readonly body_field: "verification_token";
+                        readonly exact_body: true;
                     };
                     readonly capture: {
                         readonly value: "{body.verification_token}";

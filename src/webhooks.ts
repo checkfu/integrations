@@ -24,12 +24,24 @@ export interface WebhookAdapter {
 export type WebhookFieldFormat = "uuid" | "opaque_id"
 type WebhookFields = Readonly<Partial<Record<"event" | "id" | "account" | "claimedEvent" | "claimedId", string>>>
 
+type HandshakeResponse = { readonly status: number; readonly headers: Readonly<Record<string, string>> }
+type HandshakePlan =
+  | { readonly kind: "capture"; readonly field: string }
+  | {
+      readonly kind: "response"
+      readonly field: string
+      readonly values: Readonly<Record<string, string>>
+      readonly response: HandshakeResponse
+    }
+
 export interface WebhookDefinition extends WebhookAdapter {
   readonly name: string
   readonly verify: readonly (HmacVerifier | (EventVerifier & { readonly type: "standard_webhooks" }))[]
   readonly fields: WebhookFields
   readonly bodyFormats?: readonly ("json" | "form")[]
   readonly fieldFormats?: Readonly<Partial<Record<"account" | "id", WebhookFieldFormat>>>
+  readonly handshake?: HandshakePlan
+  readonly instructions?: readonly string[]
 }
 
 type AuthFailure = "secret" | "signature" | "timestamp"
@@ -50,15 +62,55 @@ export type WebhookVerification = VerifiedWebhook | {
 
 const unclaimed = Object.freeze({ event: null, id: null })
 const encoder = new TextEncoder()
-export function readNotionChallenge(body: Uint8Array): string | null {
-  const data = parsePayload(body)
-  if (!isRecord(data) || Object.keys(data).length !== 1) return null
-  const token = data.verification_token
-  return typeof token === "string" && /^[A-Za-z0-9_-]{20,512}$/u.test(token) ? token : null
-}
 
 function nativeWebhook(source: string): WebhookDefinition | undefined {
   return Object.hasOwn(webhooks, source) ? webhooks[source as NativeWebhookId] : undefined
+}
+
+const standardHeaders = ["webhook-id", "webhook-timestamp", "webhook-signature"]
+const headersIn = (template: string | undefined) =>
+  Array.from(template?.matchAll(/\{header\.([a-z0-9_-]+)\}/giu) ?? [], match => match[1]!)
+
+export function webhookHeaders(source: string): readonly string[] {
+  if (source === "webhook") return [...standardHeaders]
+  const definition = nativeWebhook(source)
+  if (definition === undefined) return []
+  const names = definition.verify.flatMap(spec => spec.type === "standard_webhooks"
+    ? standardHeaders : [spec.header, ...headersIn(spec.signed_content), ...headersIn(spec.timestamp?.value)])
+  return [...new Set([...names, ...Object.values(definition.fields).flatMap(headersIn)].map(name => name.toLowerCase()))]
+}
+
+export const allWebhookHeaders: readonly string[] = Object.freeze(
+  [...new Set(["webhook", ...Object.keys(webhooks)].flatMap(webhookHeaders))],
+)
+
+export function setupSteps(source: string, { url }: { readonly url: string }): readonly string[] {
+  return nativeWebhook(source)?.instructions?.map(step => step.replaceAll("{events_url}", () => url)) ?? []
+}
+
+function captureValue(field: string, data: unknown): string | null {
+  if (!isRecord(data) || Object.keys(data).length !== 1 || !Object.hasOwn(data, field)) return null
+  const token = data[field]
+  return typeof token === "string" && /^[A-Za-z0-9_-]{20,512}$/u.test(token) ? token : null
+}
+
+export async function webhookHandshake(
+  source: string, request: WebhookRequest & { readonly method: string }, secrets: WebhookSecrets = [],
+  { nowMs = Date.now() }: { readonly nowMs?: number } = {},
+): Promise<{ readonly secret: string } | { readonly respond: HandshakeResponse & { readonly body: string } } | null> {
+  const plan = nativeWebhook(source)?.handshake
+  if (plan === undefined || request.method !== "POST") return null
+  const payload = parsePayload(request.body)
+  if (plan.kind === "capture") {
+    const secret = captureValue(plan.field, payload)
+    return secret === null ? null : { secret }
+  }
+  if (!isRecord(payload) || !Object.hasOwn(payload, plan.field)) return null
+  const challenge = nonempty(payload[plan.field])
+  if (challenge === null || Object.entries(plan.values).some(([key, expected]) =>
+    renderValue(key, field => nonempty(readValue(field, request.headers, payload))) !== expected)) return null
+  const verified = await verifyWebhook(source, request, secrets, { nowMs })
+  return verified.ok ? { respond: { ...plan.response, body: challenge } } : null
 }
 
 export function isWebhookEndpointSecret(source: string, secret: string): boolean {

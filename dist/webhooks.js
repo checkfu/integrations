@@ -7,15 +7,47 @@ export { webhookExceptions } from "./webhook-exceptions.js";
 export { webhooks };
 const unclaimed = Object.freeze({ event: null, id: null });
 const encoder = new TextEncoder();
-export function readNotionChallenge(body) {
-    const data = parsePayload(body);
-    if (!isRecord(data) || Object.keys(data).length !== 1)
-        return null;
-    const token = data.verification_token;
-    return typeof token === "string" && /^[A-Za-z0-9_-]{20,512}$/u.test(token) ? token : null;
-}
 function nativeWebhook(source) {
     return Object.hasOwn(webhooks, source) ? webhooks[source] : undefined;
+}
+const standardHeaders = ["webhook-id", "webhook-timestamp", "webhook-signature"];
+const headersIn = (template) => Array.from(template?.matchAll(/\{header\.([a-z0-9_-]+)\}/giu) ?? [], match => match[1]);
+export function webhookHeaders(source) {
+    if (source === "webhook")
+        return [...standardHeaders];
+    const definition = nativeWebhook(source);
+    if (definition === undefined)
+        return [];
+    const names = definition.verify.flatMap(spec => spec.type === "standard_webhooks"
+        ? standardHeaders : [spec.header, ...headersIn(spec.signed_content), ...headersIn(spec.timestamp?.value)]);
+    return [...new Set([...names, ...Object.values(definition.fields).flatMap(headersIn)].map(name => name.toLowerCase()))];
+}
+export const allWebhookHeaders = Object.freeze([...new Set(["webhook", ...Object.keys(webhooks)].flatMap(webhookHeaders))]);
+export function setupSteps(source, { url }) {
+    return nativeWebhook(source)?.instructions?.map(step => step.replaceAll("{events_url}", () => url)) ?? [];
+}
+function captureValue(field, data) {
+    if (!isRecord(data) || Object.keys(data).length !== 1 || !Object.hasOwn(data, field))
+        return null;
+    const token = data[field];
+    return typeof token === "string" && /^[A-Za-z0-9_-]{20,512}$/u.test(token) ? token : null;
+}
+export async function webhookHandshake(source, request, secrets = [], { nowMs = Date.now() } = {}) {
+    const plan = nativeWebhook(source)?.handshake;
+    if (plan === undefined || request.method !== "POST")
+        return null;
+    const payload = parsePayload(request.body);
+    if (plan.kind === "capture") {
+        const secret = captureValue(plan.field, payload);
+        return secret === null ? null : { secret };
+    }
+    if (!isRecord(payload) || !Object.hasOwn(payload, plan.field))
+        return null;
+    const challenge = nonempty(payload[plan.field]);
+    if (challenge === null || Object.entries(plan.values).some(([key, expected]) => renderValue(key, field => nonempty(readValue(field, request.headers, payload))) !== expected))
+        return null;
+    const verified = await verifyWebhook(source, request, secrets, { nowMs });
+    return verified.ok ? { respond: { ...plan.response, body: challenge } } : null;
 }
 export function isWebhookEndpointSecret(source, secret) {
     const definition = nativeWebhook(source);

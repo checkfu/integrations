@@ -45,7 +45,9 @@ reference:
         - Back in Notion, choose Verify, paste the token, and confirm.
       handshake:
         when:
+          method: POST
           body_field: verification_token
+          exact_body: true
         capture:
           value: "{body.verification_token}"
           credential: verification_token

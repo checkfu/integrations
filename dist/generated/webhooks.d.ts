@@ -13,6 +13,7 @@ export declare const webhooks: {
             readonly event: "{body.type}";
             readonly id: "{body.id}";
         };
+        readonly instructions: readonly ["In the Checkr Dashboard, open Account Settings, then Developer Settings, and add a webhook URL (up to two are allowed).", "URL: {events_url}", "The URL must be HTTPS and publicly reachable.", "Paste the account's oldest Secret API key into the box below. Checkr has no separate webhook signing secret."];
     };
     readonly clerk: {
         readonly name: "Clerk";
@@ -43,6 +44,7 @@ export declare const webhooks: {
         readonly fieldFormats: {
             readonly id: "opaque_id";
         };
+        readonly instructions: readonly ["In the Clerk Dashboard, open the Webhooks page and choose Add Endpoint.", "Enter this as the endpoint URL: {events_url}", "Under the subscribed events, select the event types to send, then choose Create.", "Copy the Signing Secret from the endpoint's settings page into the box below."];
     };
     readonly github: {
         readonly name: "GitHub";
@@ -59,6 +61,7 @@ export declare const webhooks: {
             readonly claimedEvent: "{header.X-GitHub-Event}";
             readonly claimedId: "{header.X-GitHub-Delivery}";
         };
+        readonly instructions: readonly ["In the repository or organization, open Settings, then Webhooks, and choose Add webhook.", "Payload URL: {events_url}", "Set the content type to application/json.", "Enter the webhook secret, choose which events to send, and save."];
     };
     readonly linear: {
         readonly name: "Linear";
@@ -80,6 +83,7 @@ export declare const webhooks: {
             readonly claimedEvent: "{header.Linear-Event}.{body.action}";
             readonly claimedId: "{header.Linear-Delivery}";
         };
+        readonly instructions: readonly ["In Linear, open Settings, then API, and choose New webhook.", "URL: {events_url}", "Give it a label, choose the teams and the kinds of data to send, and save.", "Open the new webhook and copy its signing secret into the box below."];
     };
     readonly notion: {
         readonly name: "Notion";
@@ -101,6 +105,11 @@ export declare const webhooks: {
             readonly id: "uuid";
             readonly account: "uuid";
         };
+        readonly handshake: {
+            readonly kind: "capture";
+            readonly field: "verification_token";
+        };
+        readonly instructions: readonly ["Open your integration at app.notion.com/developers/connections and go to the Webhooks tab.", "Choose Create a subscription and enter this URL: {events_url}", "Select the event types and create the subscription.", "Notion sends a one-time verification token here. Copy it from this page.", "Back in Notion, choose Verify, paste the token, and confirm."];
     };
     readonly paddle: {
         readonly name: "Paddle";
@@ -126,6 +135,7 @@ export declare const webhooks: {
         readonly fieldFormats: {
             readonly id: "opaque_id";
         };
+        readonly instructions: readonly ["In Paddle, go to Events > Notifications and click New destination.", "Enter a description, choose the notification type webhook endpoint (URL), and set the API version and usage type.", "Enter this as the URL: {events_url}", "Choose the events you want to receive; only the events you check are sent.", "Click Save destination.", "Paddle's page documents the destination's secret key only in the API response that creates it (endpoint_secret_key, beginning pdl_ntfset_). Copy it into the box below."];
     };
     readonly polar: {
         readonly name: "Polar";
@@ -158,6 +168,7 @@ export declare const webhooks: {
         readonly fieldFormats: {
             readonly id: "opaque_id";
         };
+        readonly instructions: readonly ["In Polar, open Settings, Webhooks and click Add Endpoint.", "Enter this as the URL: {events_url}", "Leave the delivery format on Raw, which sends JSON.", "Select the events you want to receive and click Create webhook.", "Open the endpoint and click Copy Secret. Polar generates the secret when it creates the endpoint; you cannot set your own. Secrets generated on or after 8 September 2026, 00:00 UTC follow Standard Webhooks; the endpoint page in the dashboard shows which scheme applies.", "Paste the secret into the box below."];
     };
     readonly resend: {
         readonly name: "Resend";
@@ -188,6 +199,7 @@ export declare const webhooks: {
         readonly fieldFormats: {
             readonly id: "opaque_id";
         };
+        readonly instructions: readonly ["In the Resend dashboard, open the Webhooks page (resend.com/webhooks) and choose Add Webhook.", "Enter this as the endpoint URL: {events_url}", "Select the events you want to receive, then create the webhook.", "On the webhook's details page, copy the signing secret (it begins whsec_) into the box below."];
     };
     readonly shopify: {
         readonly name: "Shopify";
@@ -203,6 +215,7 @@ export declare const webhooks: {
             readonly claimedEvent: "{header.X-Shopify-Topic}";
             readonly claimedId: "{header.X-Shopify-Webhook-Id}";
         };
+        readonly instructions: readonly ["Open the Dev Dashboard (dev.shopify.com/dashboard), choose Apps, and select the app that is installed on your store. To make one, choose Create app, then Start from Dev Dashboard, name it, create a version whose Scopes cover the topics you want, choose Release, and then Install app on your store.", "Subscribe the app to the webhook topics you want, such as orders/create, with this address as the destination: {events_url}", "Shopify documents two ways to subscribe. With Shopify CLI, add a [[webhooks.subscriptions]] block to the app's shopify.app.toml, with topics set to the list of topics and uri set to the address above, then run shopify app deploy. Or call the GraphQL Admin API mutation webhookSubscriptionCreate with the topic (written like ORDERS_CREATE) and a webhookSubscription whose uri is the address above.", "Use a webhook subscription, not an [[events.subscription]] block. Shopify's newer Events deliveries carry differently named headers and are not accepted here.", "In the Dev Dashboard, open the app's Settings and copy the Client secret under Credentials into the box below."];
     };
     readonly slack: {
         readonly name: "Slack";
@@ -224,6 +237,20 @@ export declare const webhooks: {
             readonly id: "{body.event_id}";
         };
         readonly bodyFormats: readonly ["json", "form"];
+        readonly handshake: {
+            readonly kind: "response";
+            readonly field: "challenge";
+            readonly values: {
+                readonly "{body.type}": "url_verification";
+            };
+            readonly response: {
+                readonly status: 200;
+                readonly headers: {
+                    readonly "Content-Type": "text/plain";
+                };
+            };
+        };
+        readonly instructions: readonly ["Open your Slack app's settings at api.slack.com/apps. On Basic Information, copy the Signing Secret into the box below and connect.", "Open Event Subscriptions and switch Enable Events on.", "Enter this address as the Request URL: {events_url}", "Slack posts a challenge to that address straight away and it is answered for you. Wait for the green check mark; if the first attempt timed out, choose Retry.", "Under Subscribe to bot events, or under the workspace events section for events seen by the people who authorized the app, add the event types to receive, and save.", "If an event type needs a scope the app does not have yet, add the scope under OAuth & Permissions and reinstall the app to the workspace."];
     };
     readonly stripe: {
         readonly name: "Stripe";
@@ -248,5 +275,6 @@ export declare const webhooks: {
         readonly fieldFormats: {
             readonly id: "opaque_id";
         };
+        readonly instructions: readonly ["In the Stripe Dashboard, open the Webhooks tab in Workbench (dashboard.stripe.com/webhooks) and choose Create an event destination.", "Select Your account to receive events from your own account.", "Choose the payload format, Thin or Snapshot. For Snapshot, also select the API version.", "Select the event types to send, then Continue, and choose Webhook endpoint as the destination type.", "Continue, and enter this as the Endpoint URL: {events_url}", "On the destination's page, choose Reveal secret and copy the signing secret (it begins whsec_) into the box below."];
     };
 };

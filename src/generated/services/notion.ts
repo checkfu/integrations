@@ -67,7 +67,9 @@ export default {
         ],
         "handshake": {
           "when": {
-            "body_field": "verification_token"
+            "method": "POST",
+            "body_field": "verification_token",
+            "exact_body": true
           },
           "capture": {
             "value": "{body.verification_token}",
