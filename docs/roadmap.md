@@ -587,7 +587,7 @@ Tick each off as it merges, and note the release it shipped in.
 | 23 | Seed the catalog to 500 services (numbered last because it was added last; runs in waves from here on) | integrations | large, in batches | The first three sourced batches bring the ranked catalog to 139. Every batch ran the source gate and an independent sample. |
 | | *A good point to publish to npm* | | | |
 | | **Stage 3. Channels and custom** | | | |
-| 17 | Channels: the full message shape, three channels | integrations, then checkfu | medium | The package qualifies Telegram text receipt and reply from vendor examples. Checkfu binding, Slack messages, and additional message types are pending. |
+| 17 | Channels: the full message shape, three channels | integrations, then checkfu | medium | The package qualifies Telegram and Slack text receipt and replies from vendor examples. Checkfu bindings, files, and buttons are pending. |
 | 18 | Channels: the rest of the launch list | integrations, then checkfu | small each | ☐ |
 | 19 | Custom definitions and the forms that produce them | integrations | medium | ☐ |
 | 20 | Custom trigger, custom channel and the bridge | checkfu | medium | ☐ |

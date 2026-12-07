@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { signedRequest } from "@checkfu/integrations/testing"
 import { receiveChannel, channelReplyRequest, readChannelReply } from "@checkfu/integrations/channel-messages"
 
 // Message fields from Telegram's webhook examples. The transport token is a fixture.
@@ -59,4 +60,80 @@ test("Telegram replies prepare the exact bot operation without attaching the Vau
     ok: false, id: null,
   })
   assert.throws(() => channelReplyRequest("telegram", { space: "1111111", thread: null }, "💬".repeat(4097)), /Invalid channel reply/u)
+})
+
+// Envelope fields from the Events API examples; the signing key is a local fixture.
+// https://docs.slack.dev/reference/events/app_mention/
+// https://docs.slack.dev/reference/events/message.im/
+// https://docs.slack.dev/reference/methods/chat.postMessage/
+const slackNow = 1780000000000
+const slack = {
+  type: "event_callback",
+  team_id: "T123ABC456",
+  event_id: "Ev0PV52K21",
+  event: {
+    type: "message",
+    channel_type: "im",
+    user: "U2147483697",
+    text: "Hello bot",
+    ts: "1355517523.000005",
+    channel: "D2147483697",
+  },
+}
+
+test("Slack authenticates direct messages and threads app mentions under their original message", async () => {
+  const signed = (payload, signingKey = secret) =>
+    signedRequest("slack", JSON.stringify(payload), signingKey, { nowMs: slackNow })
+  const receive = async (payload, signingKey) =>
+    receiveChannel("slack", await signed(payload, signingKey), secret, { nowMs: slackNow })
+
+  assert.equal(await receive(slack, "wrong_signing_key"), null)
+  assert.deepEqual(await receive(slack), {
+    proof: "signature",
+    account: "T123ABC456",
+    messages: [{
+      kind: "direct", space: "D2147483697", thread: null, id: "D2147483697:1355517523.000005",
+      sender: "U2147483697", text: "Hello bot",
+    }],
+  })
+  const mention = { ...slack, event: { ...slack.event, type: "app_mention", channel: "C123ABC456" } }
+  const top = await receive(mention)
+  assert.deepEqual(top.messages.map(({ kind, space, thread }) => [kind, space, thread]), [
+    ["shared", "C123ABC456", "1355517523.000005"],
+  ])
+  assert.equal((await receive({ ...mention, event: { ...mention.event, thread_ts: "1355517520.000001" } }))
+    .messages[0].thread, "1355517520.000001")
+  for (const delivery of [
+    { ...slack, event: { ...slack.event, bot_id: "B123ABC456", subtype: "bot_message" } },
+    { ...slack, event: { ...slack.event, subtype: "message_changed" } },
+    { ...mention, event: { ...mention.event, bot_id: "B123ABC456" } },
+    { ...slack, event: { ...slack.event, channel_type: "channel" } },
+    { ...slack, type: "url_verification" },
+    { ...slack, team_id: null },
+  ]) {
+    assert.deepEqual((await receive(delivery)).messages, [])
+  }
+})
+
+test("Slack replies use the bot credential and preserve plain text and thread address", async () => {
+  const address = { space: "C123ABC456", thread: "1355517523.000005" }
+  const { request, credential } = channelReplyRequest("slack", address, "Plain <@U123> & café")
+  assert.equal(credential, "bot_token")
+  assert.equal(request.url, "https://slack.com/api/chat.postMessage")
+  assert.equal(request.method, "POST")
+  assert.equal(request.redirect, "manual")
+  assert.equal(request.headers.has("authorization"), false)
+  assert.deepEqual(Object.fromEntries(new URLSearchParams(await request.text())), {
+    channel: address.space, thread_ts: address.thread, text: "Plain <@U123> & café",
+    mrkdwn: "false", unfurl_links: "false", unfurl_media: "false",
+  })
+  const { request: directReply } = channelReplyRequest("slack", { space: "D2147483697", thread: null }, "Hello")
+  assert.equal(new URLSearchParams(await directReply.text()).has("thread_ts"), false)
+  assert.deepEqual(await readChannelReply("slack", Response.json({ ok: true, ts: "1503435956.000247" })), {
+    ok: true, id: "1503435956.000247",
+  })
+  assert.deepEqual(await readChannelReply("slack", Response.json({ ok: false, error: "channel_not_found" })), {
+    ok: false, id: null,
+  })
+  assert.throws(() => channelReplyRequest("slack", address, "💬".repeat(4001)), /Invalid channel reply/u)
 })

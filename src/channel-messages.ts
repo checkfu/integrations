@@ -19,6 +19,12 @@ export interface ChannelMessage extends ChannelAddress {
   readonly text: string
 }
 
+export interface ChannelDelivery {
+  readonly proof: "signature" | "shared_token"
+  readonly account?: string
+  readonly messages: readonly ChannelMessage[]
+}
+
 function definition(source: string) {
   const entry: ChannelDefinition | undefined = Object.hasOwn(channels, source) ? channels[source as keyof typeof channels] : undefined
   return entry?.channel.protocol === "catalog" && entry.surface !== undefined
@@ -37,7 +43,7 @@ function conditionsMatch(conditions: JsonObject | undefined, render: (template: 
 /** Authenticate the delivery before interpreting the configured text message. */
 export async function receiveChannel(
   source: string, request: WebhookRequest, secrets: WebhookSecrets, { nowMs = Date.now() } = {},
-): Promise<{ readonly proof: "signature" | "shared_token"; readonly messages: readonly ChannelMessage[] } | null> {
+): Promise<ChannelDelivery | null> {
   const channel = definition(source)
   if (channel === null) return null
   const verified = await verifyWebhook(source, request, secrets, { nowMs })
@@ -45,8 +51,12 @@ export async function receiveChannel(
   const event = verified.event ?? verified.claimed.event
   const render = (template: string) => renderValue(template, name =>
     name.startsWith("body.") ? textValue(bodyValue(verified.payload, name.slice(5))) : null)
-  const rule = channel.rules.messages.find(rule => rule.event === event && conditionsMatch(rule.when, render))
-  if (rule === undefined) return { proof: verified.proof, messages: [] }
+  const account = channel.rules.route !== undefined && verified.proof === "signature" ? render(channel.rules.route) : null
+  const delivery = { proof: verified.proof, ...(account === null ? {} : { account }) }
+  if (channel.rules.route !== undefined && account === null) return { ...delivery, messages: [] }
+  const rule = channel.rules.messages.find(rule => rule.event === event && conditionsMatch(rule.when, render) &&
+    !rule.skip_if?.some(template => render(template) !== null))
+  if (rule === undefined) return { ...delivery, messages: [] }
   const space = render(rule.space)
   const sender = render(rule.sender)
   const id = render(rule.id)
@@ -54,7 +64,7 @@ export async function receiveChannel(
   const thread = rule.thread?.map(render).find(part => part !== null) ?? null
   const messages = space === null || sender === null || id === null || text === null ? [] :
     [{ kind: rule.kind, space, thread, id, sender, text }]
-  return { proof: verified.proof, messages }
+  return { ...delivery, messages }
 }
 
 /** Prepare a reply and report the credential that the host must attach when sending it. */

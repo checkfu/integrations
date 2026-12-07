@@ -4,6 +4,9 @@ name: Slack
 surfaces:
   webhook:
     setup: import
+  channel:
+    protocol: catalog
+    maxReplyCharacters: 4000
 reference:
   domain: slack.com
   categories:
@@ -39,6 +42,10 @@ reference:
         - workflows_updateStep
       accepts:
         - credential: token
+          send:
+            header: Authorization
+            value: Bearer {token}
+        - credential: bot_token
           send:
             header: Authorization
             value: Bearer {token}
@@ -293,6 +300,7 @@ reference:
       messages:
         - event: message
           when:
+            "{body.type}": event_callback
             "{body.event.channel_type}": im
           kind: direct
           space: "{body.event.channel}"
@@ -305,6 +313,8 @@ reference:
             - "{body.event.bot_id}"
             - "{body.event.subtype}"
         - event: app_mention
+          when:
+            "{body.type}": event_callback
           kind: shared
           space: "{body.event.channel}"
           thread:
@@ -316,12 +326,15 @@ reference:
           skip_if:
             - "{body.event.bot_id}"
       reply:
-        credential: token
+        credential: bot_token
         request: POST /api/chat.postMessage
         body:
           channel: "{address.space}"
           thread_ts: "{address.thread}"
           text: "{text}"
+          mrkdwn: false
+          unfurl_links: false
+          unfurl_media: false
         expect:
           ok: true
         id: "{body.ts}"
@@ -419,6 +432,17 @@ reference:
             the agent needs under Scopes (Bot Token Scopes for a bot token), choose Install to
             Workspace, then copy the access token shown under OAuth Tokens. Leave token rotation
             off: with it on, tokens expire every 12 hours, and it cannot be switched off again."
+    bot_token:
+      type: secret
+      label: Slack bot token
+      permissions: Replies as the installed Slack bot in conversations it can access. Add the chat:write bot scope.
+      fields:
+        - id: token
+          label: Bot token
+          secret: true
+          placeholder: xoxb-...
+          pattern: ^xoxb-.+
+          help: Use the Bot User OAuth Token from OAuth & Permissions for the same Slack app and workspace as the event binding.
     signing_secret:
       type: secret
       label: Signing secret
@@ -468,7 +492,7 @@ reference:
         - https://docs.slack.dev/apis/web-api/rate-limits
         - https://docs.slack.dev/app-management/quickstart-app-settings
     channel:
-      read: 2026-11-29
+      read: 2026-12-07
       from:
         - https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json
         - https://raw.githubusercontent.com/slackapi/slack-api-specs/master/events-api/slack_events_api_async_v1.json
@@ -477,6 +501,7 @@ reference:
         - https://docs.slack.dev/reference/events/message
         - https://docs.slack.dev/reference/events/message/message_replied
         - https://docs.slack.dev/reference/events/message/bot_message
+        - https://docs.slack.dev/reference/methods/chat.postMessage/
     events:
       read: 2026-11-29
       from:

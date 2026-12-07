@@ -6,6 +6,10 @@ declare const _default: {
         readonly webhook: {
             readonly setup: "import";
         };
+        readonly channel: {
+            readonly protocol: "catalog";
+            readonly maxReplyCharacters: 4000;
+        };
     };
     readonly reference: {
         readonly domain: "slack.com";
@@ -26,6 +30,12 @@ declare const _default: {
                 readonly writes: readonly ["apps_permissions_request", "apps_permissions_users_request", "apps_uninstall", "auth_revoke", "dialog_open", "files_remote_share", "oauth_access", "oauth_token", "oauth_v2_access", "rtm_connect", "views_open", "views_publish", "views_push", "views_update", "workflows_stepCompleted", "workflows_stepFailed", "workflows_updateStep"];
                 readonly accepts: readonly [{
                     readonly credential: "token";
+                    readonly send: {
+                        readonly header: "Authorization";
+                        readonly value: "Bearer {token}";
+                    };
+                }, {
+                    readonly credential: "bot_token";
                     readonly send: {
                         readonly header: "Authorization";
                         readonly value: "Bearer {token}";
@@ -361,6 +371,7 @@ declare const _default: {
                 readonly messages: readonly [{
                     readonly event: "message";
                     readonly when: {
+                        readonly "{body.type}": "event_callback";
                         readonly "{body.event.channel_type}": "im";
                     };
                     readonly kind: "direct";
@@ -372,6 +383,9 @@ declare const _default: {
                     readonly skip_if: readonly ["{body.event.bot_id}", "{body.event.subtype}"];
                 }, {
                     readonly event: "app_mention";
+                    readonly when: {
+                        readonly "{body.type}": "event_callback";
+                    };
                     readonly kind: "shared";
                     readonly space: "{body.event.channel}";
                     readonly thread: readonly ["{body.event.thread_ts}", "{body.event.ts}"];
@@ -381,12 +395,15 @@ declare const _default: {
                     readonly skip_if: readonly ["{body.event.bot_id}"];
                 }];
                 readonly reply: {
-                    readonly credential: "token";
+                    readonly credential: "bot_token";
                     readonly request: "POST /api/chat.postMessage";
                     readonly body: {
                         readonly channel: "{address.space}";
                         readonly thread_ts: "{address.thread}";
                         readonly text: "{text}";
+                        readonly mrkdwn: false;
+                        readonly unfurl_links: false;
+                        readonly unfurl_media: false;
                     };
                     readonly expect: {
                         readonly ok: true;
@@ -430,6 +447,19 @@ declare const _default: {
                     readonly help: "In your Slack app's settings at api.slack.com/apps, open OAuth & Permissions, add the scopes the agent needs under Scopes (Bot Token Scopes for a bot token), choose Install to Workspace, then copy the access token shown under OAuth Tokens. Leave token rotation off: with it on, tokens expire every 12 hours, and it cannot be switched off again.";
                 }];
             };
+            readonly bot_token: {
+                readonly type: "secret";
+                readonly label: "Slack bot token";
+                readonly permissions: "Replies as the installed Slack bot in conversations it can access. Add the chat:write bot scope.";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "Bot token";
+                    readonly secret: true;
+                    readonly placeholder: "xoxb-...";
+                    readonly pattern: "^xoxb-.+";
+                    readonly help: "Use the Bot User OAuth Token from OAuth & Permissions for the same Slack app and workspace as the event binding.";
+                }];
+            };
             readonly signing_secret: {
                 readonly type: "secret";
                 readonly label: "Signing secret";
@@ -464,8 +494,8 @@ declare const _default: {
                 readonly from: readonly ["https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json", "https://slack.com/api/METHOD", "https://docs.slack.dev/apis/web-api", "https://docs.slack.dev/reference/methods/auth.test", "https://docs.slack.dev/apis/web-api/rate-limits", "https://docs.slack.dev/app-management/quickstart-app-settings"];
             };
             readonly channel: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json", "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/events-api/slack_events_api_async_v1.json", "https://docs.slack.dev/reference/events/message.im", "https://docs.slack.dev/reference/events/app_mention", "https://docs.slack.dev/reference/events/message", "https://docs.slack.dev/reference/events/message/message_replied", "https://docs.slack.dev/reference/events/message/bot_message"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json", "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/events-api/slack_events_api_async_v1.json", "https://docs.slack.dev/reference/events/message.im", "https://docs.slack.dev/reference/events/app_mention", "https://docs.slack.dev/reference/events/message", "https://docs.slack.dev/reference/events/message/message_replied", "https://docs.slack.dev/reference/events/message/bot_message", "https://docs.slack.dev/reference/methods/chat.postMessage/"];
             };
             readonly events: {
                 readonly read: "2026-11-29";

@@ -10,6 +10,72 @@ export const channels = {
       "toleranceSeconds": 300
     }
   },
+  "slack": {
+    "name": "Slack",
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 4000
+    },
+    "surface": {
+      "route": "{body.team_id}",
+      "messages": [
+        {
+          "event": "message",
+          "when": {
+            "{body.type}": "event_callback",
+            "{body.event.channel_type}": "im"
+          },
+          "kind": "direct",
+          "space": "{body.event.channel}",
+          "thread": [
+            "{body.event.thread_ts}"
+          ],
+          "id": "{body.event.channel}:{body.event.ts}",
+          "sender": "{body.event.user}",
+          "text": "{body.event.text}",
+          "skip_if": [
+            "{body.event.bot_id}",
+            "{body.event.subtype}"
+          ]
+        },
+        {
+          "event": "app_mention",
+          "when": {
+            "{body.type}": "event_callback"
+          },
+          "kind": "shared",
+          "space": "{body.event.channel}",
+          "thread": [
+            "{body.event.thread_ts}",
+            "{body.event.ts}"
+          ],
+          "id": "{body.event.channel}:{body.event.ts}",
+          "sender": "{body.event.user}",
+          "text": "{body.event.text}",
+          "skip_if": [
+            "{body.event.bot_id}"
+          ]
+        }
+      ],
+      "reply": {
+        "credential": "bot_token",
+        "request": "POST /api/chat.postMessage",
+        "body": {
+          "channel": "{address.space}",
+          "thread_ts": "{address.thread}",
+          "text": "{text}",
+          "mrkdwn": false,
+          "unfurl_links": false,
+          "unfurl_media": false
+        },
+        "expect": {
+          "ok": true
+        },
+        "id": "{body.ts}",
+        "error": "{body.error}"
+      }
+    }
+  },
   "telegram": {
     "name": "Telegram",
     "channel": {

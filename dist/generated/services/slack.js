@@ -5,6 +5,10 @@ export default {
     "surfaces": {
         "webhook": {
             "setup": "import"
+        },
+        "channel": {
+            "protocol": "catalog",
+            "maxReplyCharacters": 4000
         }
     },
     "reference": {
@@ -49,6 +53,13 @@ export default {
                 "accepts": [
                     {
                         "credential": "token",
+                        "send": {
+                            "header": "Authorization",
+                            "value": "Bearer {token}"
+                        }
+                    },
+                    {
+                        "credential": "bot_token",
                         "send": {
                             "header": "Authorization",
                             "value": "Bearer {token}"
@@ -493,6 +504,7 @@ export default {
                     {
                         "event": "message",
                         "when": {
+                            "{body.type}": "event_callback",
                             "{body.event.channel_type}": "im"
                         },
                         "kind": "direct",
@@ -510,6 +522,9 @@ export default {
                     },
                     {
                         "event": "app_mention",
+                        "when": {
+                            "{body.type}": "event_callback"
+                        },
                         "kind": "shared",
                         "space": "{body.event.channel}",
                         "thread": [
@@ -525,12 +540,15 @@ export default {
                     }
                 ],
                 "reply": {
-                    "credential": "token",
+                    "credential": "bot_token",
                     "request": "POST /api/chat.postMessage",
                     "body": {
                         "channel": "{address.space}",
                         "thread_ts": "{address.thread}",
-                        "text": "{text}"
+                        "text": "{text}",
+                        "mrkdwn": false,
+                        "unfurl_links": false,
+                        "unfurl_media": false
                     },
                     "expect": {
                         "ok": true
@@ -615,6 +633,21 @@ export default {
                     }
                 ]
             },
+            "bot_token": {
+                "type": "secret",
+                "label": "Slack bot token",
+                "permissions": "Replies as the installed Slack bot in conversations it can access. Add the chat:write bot scope.",
+                "fields": [
+                    {
+                        "id": "token",
+                        "label": "Bot token",
+                        "secret": true,
+                        "placeholder": "xoxb-...",
+                        "pattern": "^xoxb-.+",
+                        "help": "Use the Bot User OAuth Token from OAuth & Permissions for the same Slack app and workspace as the event binding."
+                    }
+                ]
+            },
             "signing_secret": {
                 "type": "secret",
                 "label": "Signing secret",
@@ -679,7 +712,7 @@ export default {
                 ]
             },
             "channel": {
-                "read": "2026-11-29",
+                "read": "2026-12-07",
                 "from": [
                     "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json",
                     "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/events-api/slack_events_api_async_v1.json",
@@ -687,7 +720,8 @@ export default {
                     "https://docs.slack.dev/reference/events/app_mention",
                     "https://docs.slack.dev/reference/events/message",
                     "https://docs.slack.dev/reference/events/message/message_replied",
-                    "https://docs.slack.dev/reference/events/message/bot_message"
+                    "https://docs.slack.dev/reference/events/message/bot_message",
+                    "https://docs.slack.dev/reference/methods/chat.postMessage/"
                 ]
             },
             "events": {
