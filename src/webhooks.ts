@@ -133,7 +133,8 @@ export function isWebhookEndpointSecret(source: NativeWebhookId, secret: string)
   if (protocol === "svix-hmac") {
     return standardSecret(secret) !== null
   }
-  if (protocol === "polar-hmac" || protocol === "stripe-hmac") return secret.startsWith("whsec_")
+  if (protocol === "polar-hmac") return secret.startsWith("whsec_") || secret.startsWith("polar_whs_")
+  if (protocol === "stripe-hmac") return secret.startsWith("whsec_")
   return protocol === "paddle-hmac" && secret.startsWith("pdl_ntfset_")
 }
 

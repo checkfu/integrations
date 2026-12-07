@@ -144,7 +144,7 @@ test("Paddle and this library enforce the same signature freshness limit", async
 const polarKeys = [
   ["decoded", endpointSecret, Buffer.from(endpointSecret.slice("whsec_".length), "base64"), "ignored"],
   ["literal", endpointSecret, endpointSecret, "ignored"],
-  ["legacy prefix", "polar_whs_example_webhook_secret", "polar_whs_example_webhook_secret", "invalid"],
+  ["legacy prefix", "polar_whs_example_webhook_secret", "polar_whs_example_webhook_secret", "ignored"],
 ]
 
 for (const [format, secret, key, expected] of polarKeys) {
@@ -156,7 +156,6 @@ for (const [format, secret, key, expected] of polarKeys) {
     // The SDK checks the signature before it reports an unknown event type.
     await assert.rejects(() => polar.validateEvent(body, headers, secret), polar.PolarWebhookUnknownTypeError)
     await assert.rejects(() => polar.validateEvent(body.subarray(0, -1), headers, secret), polar.PolarWebhookVerificationError)
-    // Existing Polar endpoints can keep the old prefix. The library currently rejects it.
     assert.deepEqual(await verifyNativeWebhook("polar", body, new Headers(headers), secret, now), { type: expected })
   })
 }
