@@ -3,6 +3,7 @@ import type { WebhookDefinition } from "./webhooks.js"
 import type { HmacVerifier } from "./webhook-hmac.js"
 import type { SharedToken } from "./webhook-token.js"
 import { isMapping } from "./validation.ts"
+import { ed25519Plan } from "./webhook-ed25519.ts"
 
 type ExecutableVerifier = WebhookDefinition["verify"][number]
 type WebhookFields = { -readonly [K in keyof WebhookDefinition["fields"]]: WebhookDefinition["fields"][K] }
@@ -27,6 +28,7 @@ function isCovered(value: string, proof: ReadonlySet<string>): boolean {
 function executableVerifier(spec: EventVerifier): ExecutableVerifier {
   const { type, encoding, header, header_format, signed_content } = spec
   if (type === "standard_webhooks") return { ...spec, type }
+  if (type === "ed25519") return ed25519Plan(spec)
   if (type !== "hmac_sha256" && type !== "hmac_sha1") {
     throw new Error(`Unsupported verifier: ${spec.type}`)
   }
@@ -160,7 +162,7 @@ export function webhookPlan(
       throw new Error("Token-authenticated event keys must come from the JSON body and exclude the token")
     }
     for (const spec of verify) {
-      if (spec.type === "standard_webhooks") continue
+      if (spec.type === "standard_webhooks" || spec.type === "ed25519") continue
       const definedId = fields.id?.toLowerCase()
       const allowedId = field_formats?.id === "opaque_id" && /^\{header\.[a-z0-9_-]+\}$/u.test(definedId ?? "")
         ? definedId

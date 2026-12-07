@@ -20,6 +20,7 @@ export async function signedRequest(
   if (definition?.sharedToken !== undefined) throw new Error("This webhook uses a shared token.")
   const spec = definition?.verify.find(spec =>
     spec.type !== "standard_webhooks" || (secret.startsWith("whsec_") && decodeStandardSigningSecret(secret) !== null))
+  if (spec?.type === "ed25519") throw new Error("An Ed25519 fixture needs an independent private signing key.")
   if (spec !== undefined && spec.type !== "standard_webhooks") {
     return signHmacRequest(spec, body, secret, timestampSeconds, id, definition?.fields.id)
   }

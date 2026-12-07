@@ -1,5 +1,6 @@
 import type { EventVerifier, ServiceDefinition } from "./definition.js";
 import { webhooks } from "./generated/webhooks.js";
+import type { Ed25519Verifier } from "./webhook-ed25519.js";
 import type { HmacVerifier } from "./webhook-hmac.js";
 import type { SharedToken } from "./webhook-token.js";
 export { webhookExceptions } from "./webhook-exceptions.js";
@@ -34,7 +35,7 @@ type HandshakePlan = {
 };
 export interface WebhookDefinition extends WebhookAdapter {
     readonly name: string;
-    readonly verify: readonly (HmacVerifier | (EventVerifier & {
+    readonly verify: readonly (HmacVerifier | Ed25519Verifier | (EventVerifier & {
         readonly type: "standard_webhooks";
     }))[];
     readonly fields: WebhookFields;

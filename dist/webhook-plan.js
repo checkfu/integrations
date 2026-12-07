@@ -1,4 +1,5 @@
 import { isMapping } from "./validation.js";
+import { ed25519Plan } from "./webhook-ed25519.js";
 const references = /\{([^{}]+)\}/gu;
 function inputs(template) {
     return Array.from(template?.matchAll(references) ?? [], match => (match[1] ?? "").toLowerCase());
@@ -16,6 +17,8 @@ function executableVerifier(spec) {
     const { type, encoding, header, header_format, signed_content } = spec;
     if (type === "standard_webhooks")
         return { ...spec, type };
+    if (type === "ed25519")
+        return ed25519Plan(spec);
     if (type !== "hmac_sha256" && type !== "hmac_sha1") {
         throw new Error(`Unsupported verifier: ${spec.type}`);
     }
@@ -152,7 +155,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
             throw new Error("Token-authenticated event keys must come from the JSON body and exclude the token");
         }
         for (const spec of verify) {
-            if (spec.type === "standard_webhooks")
+            if (spec.type === "standard_webhooks" || spec.type === "ed25519")
                 continue;
             const definedId = fields.id?.toLowerCase();
             const allowedId = field_formats?.id === "opaque_id" && /^\{header\.[a-z0-9_-]+\}$/u.test(definedId ?? "")
