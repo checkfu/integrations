@@ -19,6 +19,7 @@ export const polling = {
             "label": "Repository name"
           }
         ],
+        "page_size_parameter": "per_page",
         "query": {
           "state": "all",
           "sort": "updated",
@@ -69,6 +70,7 @@ export const polling = {
             "label": "Repository name"
           }
         ],
+        "page_size_parameter": "per_page",
         "query": {
           "sort": "updated",
           "direction": "asc",
@@ -118,6 +120,7 @@ export const polling = {
             "label": "Repository name"
           }
         ],
+        "page_size_parameter": "per_page",
         "query": {
           "sort": "updated",
           "direction": "asc",
@@ -152,7 +155,8 @@ export const polling = {
           }
         ]
       }
-    ]
+    ],
+    "settings": []
   },
   "gitlab": {
     "polls": [
@@ -168,6 +172,7 @@ export const polling = {
             "pattern": "^[0-9]+$"
           }
         ],
+        "page_size_parameter": "per_page",
         "query": {
           "order_by": "updated_at",
           "sort": "asc",
@@ -216,6 +221,7 @@ export const polling = {
             "pattern": "^[0-9]+$"
           }
         ],
+        "page_size_parameter": "per_page",
         "query": {
           "order_by": "updated_at",
           "sort": "asc",
@@ -265,6 +271,7 @@ export const polling = {
             "pattern": "^[0-9]+$"
           }
         ],
+        "page_size_parameter": "per_page",
         "query": {
           "order_by": "updated_at",
           "sort": "asc",
@@ -313,6 +320,7 @@ export const polling = {
             "pattern": "^[0-9]+$"
           }
         ],
+        "page_size_parameter": "per_page",
         "query": {
           "order_by": "updated_at",
           "sort": "asc",
@@ -348,6 +356,21 @@ export const polling = {
             ]
           }
         ]
+      }
+    ],
+    "settings": [
+      {
+        "id": "host",
+        "label": "GitLab host",
+        "placeholder": "gitlab.com",
+        "help": "The host of your GitLab: gitlab.com for GitLab.com, or the host name of your GitLab Self-Managed or GitLab Dedicated instance (your instance URL without https://).",
+        "host": {
+          "suffixes": [
+            "gitlab.com"
+          ],
+          "owner_named": true
+        },
+        "default": "gitlab.com"
       }
     ]
   }

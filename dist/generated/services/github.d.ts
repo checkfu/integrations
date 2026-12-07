@@ -58,6 +58,7 @@ declare const _default: {
                     readonly id: "repo";
                     readonly label: "Repository name";
                 }];
+                readonly page_size_parameter: "per_page";
                 readonly query: {
                     readonly state: "all";
                     readonly sort: "updated";
@@ -100,6 +101,7 @@ declare const _default: {
                     readonly id: "repo";
                     readonly label: "Repository name";
                 }];
+                readonly page_size_parameter: "per_page";
                 readonly query: {
                     readonly sort: "updated";
                     readonly direction: "asc";
@@ -141,6 +143,7 @@ declare const _default: {
                     readonly id: "repo";
                     readonly label: "Repository name";
                 }];
+                readonly page_size_parameter: "per_page";
                 readonly query: {
                     readonly sort: "updated";
                     readonly direction: "asc";

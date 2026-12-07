@@ -100,6 +100,8 @@ are available as typed JavaScript objects through the per-definition exports.
   `source` and representative response `body` used to qualify the request.
 - The `poll` surface describes ordered lists. Each poll has an `id`,
   `summary`, credential, `request`, and optional `inputs` and `query`.
+  An optional `page_size_parameter` names the numeric `query` value a host
+  can lower when requesting and reading a page.
   `items` selects the array by dotted path, with an empty path referring to
   the response array itself. `item_id` and `occurred_at` read each record's
   identity and timestamp. The `cursor` declares the date `parameter`,

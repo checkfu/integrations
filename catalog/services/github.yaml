@@ -44,6 +44,7 @@ reference:
             label: Repository owner
           - id: repo
             label: Repository name
+        page_size_parameter: per_page
         query:
           state: all
           sort: updated
@@ -70,6 +71,7 @@ reference:
             label: Repository owner
           - id: repo
             label: Repository name
+        page_size_parameter: per_page
         query:
           sort: updated
           direction: asc
@@ -95,6 +97,7 @@ reference:
             label: Repository owner
           - id: repo
             label: Repository name
+        page_size_parameter: per_page
         query:
           sort: updated
           direction: asc

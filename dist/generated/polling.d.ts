@@ -12,6 +12,7 @@ export declare const polling: {
                 readonly id: "repo";
                 readonly label: "Repository name";
             }];
+            readonly page_size_parameter: "per_page";
             readonly query: {
                 readonly state: "all";
                 readonly sort: "updated";
@@ -54,6 +55,7 @@ export declare const polling: {
                 readonly id: "repo";
                 readonly label: "Repository name";
             }];
+            readonly page_size_parameter: "per_page";
             readonly query: {
                 readonly sort: "updated";
                 readonly direction: "asc";
@@ -95,6 +97,7 @@ export declare const polling: {
                 readonly id: "repo";
                 readonly label: "Repository name";
             }];
+            readonly page_size_parameter: "per_page";
             readonly query: {
                 readonly sort: "updated";
                 readonly direction: "asc";
@@ -125,6 +128,7 @@ export declare const polling: {
                 }];
             }];
         }];
+        readonly settings: readonly [];
     };
     readonly gitlab: {
         readonly polls: readonly [{
@@ -137,6 +141,7 @@ export declare const polling: {
                 readonly label: "Numeric project ID";
                 readonly pattern: "^[0-9]+$";
             }];
+            readonly page_size_parameter: "per_page";
             readonly query: {
                 readonly order_by: "updated_at";
                 readonly sort: "asc";
@@ -178,6 +183,7 @@ export declare const polling: {
                 readonly label: "Numeric project ID";
                 readonly pattern: "^[0-9]+$";
             }];
+            readonly page_size_parameter: "per_page";
             readonly query: {
                 readonly order_by: "updated_at";
                 readonly sort: "asc";
@@ -220,6 +226,7 @@ export declare const polling: {
                 readonly label: "Numeric project ID";
                 readonly pattern: "^[0-9]+$";
             }];
+            readonly page_size_parameter: "per_page";
             readonly query: {
                 readonly order_by: "updated_at";
                 readonly sort: "asc";
@@ -261,6 +268,7 @@ export declare const polling: {
                 readonly label: "Numeric project ID";
                 readonly pattern: "^[0-9]+$";
             }];
+            readonly page_size_parameter: "per_page";
             readonly query: {
                 readonly order_by: "updated_at";
                 readonly sort: "asc";
@@ -292,6 +300,17 @@ export declare const polling: {
                     readonly updated_at: "2016-08-11T07:38:12.414Z";
                 }];
             }];
+        }];
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "GitLab host";
+            readonly placeholder: "gitlab.com";
+            readonly help: "The host of your GitLab: gitlab.com for GitLab.com, or the host name of your GitLab Self-Managed or GitLab Dedicated instance (your instance URL without https://).";
+            readonly host: {
+                readonly suffixes: readonly ["gitlab.com"];
+                readonly owner_named: true;
+            };
+            readonly default: "gitlab.com";
         }];
     };
 };

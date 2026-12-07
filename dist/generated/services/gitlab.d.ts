@@ -53,6 +53,7 @@ declare const _default: {
                     readonly label: "Numeric project ID";
                     readonly pattern: "^[0-9]+$";
                 }];
+                readonly page_size_parameter: "per_page";
                 readonly query: {
                     readonly order_by: "updated_at";
                     readonly sort: "asc";
@@ -94,6 +95,7 @@ declare const _default: {
                     readonly label: "Numeric project ID";
                     readonly pattern: "^[0-9]+$";
                 }];
+                readonly page_size_parameter: "per_page";
                 readonly query: {
                     readonly order_by: "updated_at";
                     readonly sort: "asc";
@@ -136,6 +138,7 @@ declare const _default: {
                     readonly label: "Numeric project ID";
                     readonly pattern: "^[0-9]+$";
                 }];
+                readonly page_size_parameter: "per_page";
                 readonly query: {
                     readonly order_by: "updated_at";
                     readonly sort: "asc";
@@ -177,6 +180,7 @@ declare const _default: {
                     readonly label: "Numeric project ID";
                     readonly pattern: "^[0-9]+$";
                 }];
+                readonly page_size_parameter: "per_page";
                 readonly query: {
                     readonly order_by: "updated_at";
                     readonly sort: "asc";

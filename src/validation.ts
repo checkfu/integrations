@@ -381,6 +381,14 @@ export function validateReference(reference: unknown, folder: string) {
         for (const field of ["id", "summary", "credential", "request", "item_id"]) requireText(poll[field], `${path}.${field}`)
         for (const field of ["parameter", "page_parameter"]) requireText(poll.cursor[field], `${path}.cursor.${field}`)
         requireText(poll.occurred_at.value, `${path}.occurred_at.value`)
+        const parameter = poll.page_size_parameter
+        if (parameter !== undefined) {
+          const size = typeof parameter === "string" && isMapping(poll.query) ? poll.query[parameter] : undefined
+          if (typeof size !== "number" || !Number.isSafeInteger(size) || size < 1 || size > 100 ||
+            parameter === poll.cursor.parameter || parameter === poll.cursor.page_parameter) {
+            throw new Error(`${path}.page_size_parameter: expected a separate bounded page size query field`)
+          }
+        }
       }
     }
     if (name !== "cli" && name !== "poll" && isMapping(surface)) {

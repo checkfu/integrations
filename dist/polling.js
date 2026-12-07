@@ -1,11 +1,28 @@
 import { readJson } from "./json-response.js";
 import { apiRequest } from "./api.js";
 import { polling } from "./generated/polling.js";
+import { settingNames } from "./templates.js";
+function serviceOf(source) {
+    if (typeof source === "string") {
+        return Object.hasOwn(polling, source) ? polling[source] : undefined;
+    }
+    const { api, poll: polls } = source.reference.surfaces;
+    if (polls === undefined)
+        return undefined;
+    const names = settingNames(api?.base_url ?? "");
+    return { polls, settings: source.reference.settings?.filter(({ id }) => names.has(id)) ?? [] };
+}
+export function pollSetups(source) {
+    const service = serviceOf(source);
+    if (service === undefined)
+        return [];
+    const settings = service.settings ?? [];
+    return service.polls.map(({ id, summary, credential, inputs = [] }) => ({
+        id, summary, credential, inputs, settings,
+    }));
+}
 function definition(source, id) {
-    const entries = typeof source === "string"
-        ? (Object.hasOwn(polling, source) ? polling[source].polls : undefined)
-        : source.reference.surfaces.poll;
-    const poll = entries?.find(entry => entry.id === id);
+    const poll = serviceOf(source)?.polls.find(entry => entry.id === id);
     if (poll === undefined)
         throw new Error("Unknown catalog poll.");
     return poll;
@@ -80,8 +97,20 @@ function nextPage(headers, parameter, current) {
     }
     return page;
 }
+function pageSize(poll, limit) {
+    if (limit === undefined)
+        return undefined;
+    const parameter = poll.page_size_parameter;
+    const defaultSize = parameter === undefined ? undefined : poll.query?.[parameter];
+    if (parameter === undefined || typeof defaultSize !== "number" || !Number.isSafeInteger(defaultSize) ||
+        defaultSize < 1 || defaultSize > 100 || parameter === poll.cursor.parameter || parameter === poll.cursor.page_parameter ||
+        !Number.isSafeInteger(limit) || limit < 1 || limit > 100)
+        throw new Error("Invalid catalog poll page size.");
+    return { parameter, value: Math.min(defaultSize, limit) };
+}
 export function pollRequest(source, id, options) {
     const poll = definition(source, id);
+    const size = pageSize(poll, options.maxPageSize);
     const cursor = decode(options.cursor, options.nowMs ?? Date.now(), poll.cursor.precision_ms);
     const [method, path] = poll.request.split(" ");
     if (method !== "GET" || path === undefined)
@@ -100,6 +129,7 @@ export function pollRequest(source, id, options) {
         method, path: target,
         query: {
             ...poll.query,
+            ...(size === undefined ? {} : { [size.parameter]: size.value }),
             [poll.cursor.parameter]: watermark,
             ...(cursor.page > 1 ? { [poll.cursor.page_parameter]: cursor.page } : {}),
         },
@@ -109,8 +139,9 @@ export function readPollPage(source, id, payload, headers, options) {
     const poll = definition(source, id);
     const current = decode(options.cursor, options.nowMs ?? Date.now(), poll.cursor.precision_ms);
     const page = field(payload, poll.items);
-    if (!Array.isArray(page) || page.length > 100)
+    if (!Array.isArray(page) || page.length > (pageSize(poll, options.maxPageSize)?.value ?? 100)) {
         throw new Error("Invalid catalog poll page.");
+    }
     const items = [];
     let latestAt = current.latest.at;
     let seen = new Set(current.latest.seen);

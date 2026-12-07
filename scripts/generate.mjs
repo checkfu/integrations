@@ -246,9 +246,12 @@ if (stale) {
       const names = settingNames(url)
       return { name, url, settings: (reference.settings ?? []).filter(({ id }) => names.has(id)) }
     }),
-    render(services, "services", "polling", "PollService", ({ reference }) =>
-      reference.surfaces.poll === undefined ? null : { polls: reference.surfaces.poll },
-    ),
+    render(services, "services", "polling", "PollService", ({ reference }) => {
+      const { api, poll: polls } = reference.surfaces
+      if (polls === undefined) return null
+      const names = settingNames(api?.base_url ?? "")
+      return { polls, settings: (reference.settings ?? []).filter(({ id }) => names.has(id)) }
+    }),
     render(services, "services", "subscriptions", "SubscriptionDefinition", ({ reference }) => {
       const { api, events } = reference.surfaces
       if (api?.base_url === undefined || events?.subscribe?.request === undefined ||

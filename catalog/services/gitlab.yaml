@@ -42,6 +42,7 @@ reference:
           - id: project_id
             label: Numeric project ID
             pattern: '^[0-9]+$'
+        page_size_parameter: per_page
         query:
           order_by: updated_at
           sort: asc
@@ -67,6 +68,7 @@ reference:
           - id: project_id
             label: Numeric project ID
             pattern: '^[0-9]+$'
+        page_size_parameter: per_page
         query: { order_by: updated_at, sort: asc, per_page: 100, scope: all }
         items: ""
         item_id: id
@@ -89,6 +91,7 @@ reference:
           - id: project_id
             label: Numeric project ID
             pattern: '^[0-9]+$'
+        page_size_parameter: per_page
         query: { order_by: updated_at, sort: asc, per_page: 100 }
         items: ""
         item_id: id
@@ -111,6 +114,7 @@ reference:
           - id: project_id
             label: Numeric project ID
             pattern: '^[0-9]+$'
+        page_size_parameter: per_page
         query: { order_by: updated_at, sort: asc, per_page: 100 }
         items: ""
         item_id: id
