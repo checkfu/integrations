@@ -7,6 +7,10 @@
 3. Run `bun run generate`, `bun run build`, and `bun run stats --write`.
 4. Run `bun run verify` and include the generated source and distribution.
 
+The shared suites run against catalog definitions. Add a host journey when
+a transport, credential flow, or lifecycle changes. Use a native emulate.dev
+service when it covers the behavior under test. See [curating a service](docs/seeding.md).
+
 ## Add a provider
 
 1. Create `catalog/providers/<id>.yaml` with its inference routes and credential requirements.
@@ -15,7 +19,8 @@
 
 ## Enable a webhook source
 
-1. Add vendor verification evidence to the definition and test suite.
+1. Add vendor verification evidence to the definition. Extend the shared test
+   suite when a source needs a new verification rule.
 2. Verify a signed SDK sample or a documented example. Include wrong-secret,
    changed-body, and stale-timestamp cases where the scheme supports them.
 3. Update the catalog evidence, run `bun run generate` and `bun run build`,
