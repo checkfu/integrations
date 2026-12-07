@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { signedRequest } from "@checkfu/integrations/testing"
-import { receiveChannel, channelReplyRequest, readChannelReply } from "@checkfu/integrations/channel-messages"
+import { receiveChannel, channelReplyRequest, readChannelReply, splitText } from "@checkfu/integrations/channel-messages"
 
 // Message fields from Telegram's webhook examples. The transport token is a fixture.
 // https://core.telegram.org/bots/webhooks#testing-your-bot-with-updates
@@ -136,4 +136,26 @@ test("Slack replies use the bot credential and preserve plain text and thread ad
     ok: false, id: null,
   })
   assert.throws(() => channelReplyRequest("slack", address, "💬".repeat(4001)), /Invalid channel reply/u)
+})
+
+test("channel splitting preserves paragraphs, line endings, and exact message text", () => {
+  const prefix = "A paragraph\r\n\r\n"
+  const next = "x".repeat(4096)
+  const text = prefix + next
+  assert.deepEqual(splitText("telegram", text), [prefix, next])
+  const beforeCrLf = "x".repeat(4095)
+  assert.deepEqual(splitText("telegram", beforeCrLf + "\r\n"), [beforeCrLf, "\r\n"])
+  assert.deepEqual(splitText("telegram", ""), [])
+  const slackFirst = "x".repeat(3997) + "\n"
+  const slackText = slackFirst + "abcd"
+  assert.deepEqual(splitText("slack", slackText), [slackFirst, "abcd"])
+  assert.throws(() => splitText("unknown-channel", text), /unknown catalog channel/iu)
+})
+
+test("channel splitting respects vendor character units without breaking surrogate pairs", () => {
+  const telegram = "🙂".repeat(4096)
+  const discord = "🙂".repeat(1000)
+  assert.deepEqual(splitText("telegram", telegram + "🙂"), [telegram, "🙂"])
+  assert.deepEqual(splitText("discord", discord + "🙂"), [discord, "🙂"])
+  assert.deepEqual(splitText("discord", "x".repeat(1999) + "🙂"), ["x".repeat(1999), "🙂"])
 })

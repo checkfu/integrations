@@ -8,6 +8,7 @@ type ChannelAdapter = {
     readonly protocol: "discord-interactions";
     readonly apiBaseUrl: string;
     readonly toleranceSeconds: number;
+    readonly maxReplyCharacters?: number;
 };
 export interface ChannelDefinition {
     readonly name: string;

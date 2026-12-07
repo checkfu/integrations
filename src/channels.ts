@@ -9,6 +9,7 @@ type ChannelAdapter = { readonly protocol: "catalog"; readonly maxReplyCharacter
   readonly protocol: "discord-interactions"
   readonly apiBaseUrl: string
   readonly toleranceSeconds: number
+  readonly maxReplyCharacters?: number
 }
 
 export interface ChannelDefinition {
@@ -44,7 +45,8 @@ export async function verifyDiscordInteraction(
 
 export function discordReplyRequest(applicationId: string, token: string, reply: string): Request {
   if (!isDiscordId(applicationId) || !validToken(token)) throw new Error("Invalid Discord reply credentials.")
-  const content = reply.length > 2000 ? reply.slice(0, 1999).replace(/[\uD800-\uDBFF]$/u, "") + "…" : reply
+  const limit = channels.discord.channel.maxReplyCharacters
+  const content = reply.length > limit ? reply.slice(0, limit - 1).replace(/[\uD800-\uDBFF]$/u, "") + "…" : reply
   return new Request(`${channels.discord.channel.apiBaseUrl}/webhooks/${applicationId}/${encodeURIComponent(token)}/messages/@original`, {
     method: "PATCH",
     headers: { "content-type": "application/json" },

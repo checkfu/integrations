@@ -33,6 +33,8 @@ export declare function channelCredentialCheckRequest(source: CatalogChannelSour
 export declare function readChannelCredentialCheck(source: CatalogChannelSource, response: Response): Promise<ChannelInstallation | null>;
 /** Accept a direct file response. The host decides how many bytes to consume. */
 export declare function readChannelFile(response: Response): Promise<ReadableStream<Uint8Array> | null>;
+/** Split a reply at the channel's length limit, preferring paragraph and line breaks. */
+export declare function splitText(source: CatalogChannelSource, text: string): readonly string[];
 /** Prepare a reply and report the credential that the host must attach when sending it. */
 export declare function channelReplyRequest(source: CatalogChannelSource, address: ChannelAddress, text: string): {
     credential: string;

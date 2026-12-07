@@ -7,6 +7,7 @@ declare const _default: {
             readonly protocol: "discord-interactions";
             readonly apiBaseUrl: "https://discord.com/api/v10";
             readonly toleranceSeconds: 300;
+            readonly maxReplyCharacters: 2000;
         };
     };
     readonly reference: {
@@ -192,8 +193,8 @@ declare const _default: {
                 readonly from: readonly ["https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/interactions/overview.mdx", "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/interactions/receiving-and-responding.mdx", "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/events/webhook-events.mdx", "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/interactions/application-commands.mdx"];
             };
             readonly channel: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/interactions/receiving-and-responding.mdx", "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/resources/webhook.mdx", "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/resources/message.mdx"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://docs.discord.com/developers/resources/message#create-message", "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/interactions/receiving-and-responding.mdx", "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/resources/webhook.mdx", "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/resources/message.mdx"];
             };
         };
     };

@@ -123,6 +123,41 @@ export async function readChannelFile(response: Response): Promise<ReadableStrea
   return null
 }
 
+/** Split a reply at the channel's length limit, preferring paragraph and line breaks. */
+export function splitText(source: CatalogChannelSource, text: string): readonly string[] {
+  const discord = source === "discord"
+  const limit = discord ? channels.discord.channel.maxReplyCharacters : definition(source)?.maxReplyCharacters
+  if (limit === undefined) throw new Error("Unknown catalog channel.")
+
+  const chunks: string[] = []
+  let start = 0
+  while (start < text.length) {
+    let end = start
+    let characters = 0
+    while (end < text.length && characters < limit) {
+      const width = (text.codePointAt(end) ?? 0) > 0xffff ? 2 : 1
+      const units = discord ? width : 1
+      if (characters + units > limit) break
+      end += width
+      characters += units
+    }
+    if (end === text.length) {
+      chunks.push(text.slice(start))
+      break
+    }
+    if (end - start > 1 && text[end - 1] === "\r" && text[end] === "\n") end--
+    const chunk = text.slice(start, end)
+    const unix = chunk.lastIndexOf("\n\n")
+    const windows = chunk.lastIndexOf("\r\n\r\n")
+    const paragraphEnd = Math.max(unix < 0 ? 0 : unix + 2, windows < 0 ? 0 : windows + 4)
+    const lineEnd = chunk.lastIndexOf("\n") + 1
+    const boundary = paragraphEnd || lineEnd || chunk.length
+    chunks.push(chunk.slice(0, boundary))
+    start += boundary
+  }
+  return chunks
+}
+
 /** Prepare a reply and report the credential that the host must attach when sending it. */
 export function channelReplyRequest(source: CatalogChannelSource, address: ChannelAddress, text: string) {
   const channel = definition(source)
