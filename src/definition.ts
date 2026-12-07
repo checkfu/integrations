@@ -269,6 +269,15 @@ export interface ChannelAdmissionRule {
   readonly installation: ChannelInstallationFields & { readonly items: string }
 }
 
+export interface ChannelRequest {
+  readonly body: JsonObject
+  readonly credential: string
+  readonly error?: string
+  readonly expect?: JsonObject
+  readonly id?: string
+  readonly request: string
+}
+
 export interface ChannelSurface {
   readonly base?: string
   readonly credential_check?: ChannelInstallationFields & { readonly required: readonly string[] }
@@ -287,15 +296,9 @@ export interface ChannelSurface {
     readonly thread?: readonly string[]
     readonly when?: JsonObject
   }[]
-  readonly reply: {
-    readonly body: JsonObject
-    readonly credential: string
-    readonly error?: string
-    readonly expect?: JsonObject
-    readonly id?: string
-    readonly request: string
-  }
+  readonly reply: ChannelRequest
   readonly route?: string
+  readonly typing?: ChannelRequest
 }
 
 export interface CliSurface {
