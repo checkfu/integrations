@@ -5,10 +5,6 @@ surfaces:
   webhook:
     protocol: polar-hmac
     setup: import
-    events:
-      - order.paid
-      - order.refunded
-      - subscription.canceled
 reference:
   domain: polar.sh
   categories:

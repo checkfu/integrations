@@ -7,6 +7,9 @@ fields, and functions under **Breaking**, along with migration instructions.
 
 ### Breaking
 
+- Use `verifyWebhook` or `verifyStandardWebhook` from `/webhooks`. The old native
+  and generic verifier exports and the `/triggers` entry point were removed.
+- Route using authenticated fields. Unsigned provider metadata is in `claimed`.
 - Catalog entries no longer include a repository `source` URL. Read the vendor
   pages and dates in a definition's `reference.sources`.
 

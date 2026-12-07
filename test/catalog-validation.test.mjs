@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { readDefinition, validateReference } from "../scripts/catalog-yaml.mjs"
 
 const catalogUrl = new URL("../catalog/", import.meta.url)
-const catalog = ["providers", "services", "triggers"].flatMap(folder => {
+const catalog = ["providers", "services"].flatMap(folder => {
   const directory = new URL(`${folder}/`, catalogUrl)
   return readdirSync(directory).filter(file => file.endsWith(".yaml")).map(file => ({
     folder,

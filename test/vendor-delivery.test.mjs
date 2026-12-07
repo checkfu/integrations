@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { createServer, serve } from "@emulators/core"
 import { githubPlugin, seedFromConfig as seedGitHub } from "@emulators/github"
 import { linearPlugin, seedFromConfig as seedLinear } from "@emulators/linear"
-import { verifyNativeWebhook } from "@checkfu/integrations/webhooks"
+import { verifyWebhook } from "@checkfu/integrations/webhooks"
 
 const secret = "example-emulator-webhook-secret"
 
@@ -66,8 +66,8 @@ test("a GitHub emulator issue delivery verifies with the expected repository and
     assert.ok(hook.id)
     await request("/issues", 201, { title: "Example issue" })
     const { body, headers } = await receive()
-    const result = await verifyNativeWebhook("github", body, headers, secret)
-    assert.equal(result.type, "event")
+    const result = await verifyWebhook("github", { body, headers }, secret)
+    assert.equal(result.ok, true)
     assert.equal(result.account, String(repo.id))
     assert.equal(result.event, "issues.opened")
   })
@@ -104,8 +104,8 @@ test("a Linear emulator issue delivery verifies with the expected organization a
     )
     assert.equal(issueCreate.success, true)
     const { body, headers } = await receive()
-    const result = await verifyNativeWebhook("linear", body, headers, secret)
-    assert.equal(result.type, "event")
+    const result = await verifyWebhook("linear", { body, headers }, secret)
+    assert.equal(result.ok, true)
     assert.equal(result.account, organization.id)
     assert.equal(result.event, "Issue.create")
   })

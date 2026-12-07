@@ -13,9 +13,6 @@ surfaces:
   webhook:
     protocol: linear-hmac
     setup: import
-    events:
-      - Issue.create
-      - Issue.update
 reference:
   domain: linear.app
   categories:

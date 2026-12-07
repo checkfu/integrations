@@ -1704,16 +1704,6 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
-    "id": "schedule",
-    "name": "Schedule",
-    "capabilities": [
-      {
-        "kind": "trigger",
-        "surface": "schedule"
-      }
-    ]
-  },
-  {
     "id": "segment",
     "name": "Segment",
     "domain": "segment.com",

@@ -38,10 +38,6 @@
       "types": "./dist/providers.d.ts",
       "default": "./dist/providers.js"
     },
-    "./triggers": {
-      "types": "./dist/triggers.d.ts",
-      "default": "./dist/triggers.js"
-    },
     "./webhooks": {
       "types": "./dist/webhooks.d.ts",
       "default": "./dist/webhooks.js"
@@ -63,6 +59,7 @@
     "@emulators/github": "0.15.0",
     "@emulators/linear": "0.15.0",
     "@linear/sdk": "104.1.0",
+    "@octokit/webhooks-examples": "7.6.1",
     "@octokit/webhooks-methods": "6.0.0",
     "@paddle/paddle-node-sdk": "3.13.0",
     "@polar-sh/sdk": "1.5.0",

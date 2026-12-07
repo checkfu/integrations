@@ -1,84 +1,81 @@
 import { webhooks } from "./generated/webhooks.js";
 import { decodeBase64, decodeHex, encodeHex, isFreshTimestamp, signedBytes, verifyStandardDelivery } from "./signatures.js";
 export { webhooks };
-/** The verifier used a destination-specific secret for providers without a signed account field. */
-export const WEBHOOK_ENDPOINT_ACCOUNT = "endpoint";
-const invalid = { type: "invalid" };
-const ignored = { type: "ignored" };
+const unclaimed = Object.freeze({ event: null, id: null });
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+const endpointId = /^[a-z\d_-]{1,256}$/iu;
 function isRecord(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
 }
-function parseObject(body) {
+function parsePayload(body) {
     try {
-        const value = JSON.parse(decoder.decode(body));
-        return isRecord(value) ? value : null;
+        return JSON.parse(decoder.decode(body));
     }
     catch {
         return null;
     }
 }
+function nonempty(value) {
+    return typeof value === "string" && value !== "" ? value : null;
+}
+function normalizedUuid(value) {
+    return typeof value === "string" && uuid.test(value) ? value.toLowerCase() : null;
+}
 export function readNotionChallenge(body) {
-    const data = parseObject(body);
-    if (data === null || Object.keys(data).length !== 1)
+    const data = parsePayload(body);
+    if (!isRecord(data) || Object.keys(data).length !== 1)
         return null;
     const token = data.verification_token;
     return typeof token === "string" && /^[A-Za-z0-9_-]{20,512}$/u.test(token) ? token : null;
 }
 const signatureHeaders = {
-    github: "x-hub-signature-256",
-    linear: "linear-signature",
-    notion: "x-notion-signature",
+    "github-hmac": "x-hub-signature-256",
+    "linear-hmac": "linear-signature",
+    "notion-hmac": "x-notion-signature",
 };
-function readGitHubEvent(data, id) {
-    if (!isRecord(data.repository) || typeof data.repository.id !== "number" ||
-        !Number.isSafeInteger(data.repository.id) || data.repository.id <= 0)
-        return ignored;
-    const entity = isRecord(data.pull_request) ? "pull_request" : isRecord(data.issue) ? "issues" : null;
-    if (entity === null || (data.action !== "opened" && data.action !== "closed"))
-        return ignored;
-    return { type: "event", id, account: String(data.repository.id), event: `${entity}.${data.action}` };
+function eventName(type, action) {
+    return type === null || action === null ? type : `${type}.${action}`;
 }
-async function readLinearEvent(data, nowMs) {
+function readGitHubEvent(data, headers, id) {
+    const repository = isRecord(data.repository) ? data.repository.id : null;
+    const account = typeof repository === "number" && Number.isSafeInteger(repository) && repository > 0 ? String(repository) : null;
+    const action = nonempty(data.action);
+    const pullRequest = isRecord(data.pull_request) && !("comment" in data || "review" in data || "thread" in data);
+    const issue = isRecord(data.issue) && !("comment" in data || "pull_request" in data);
+    const event = action === null ? null : eventName(pullRequest ? "pull_request" : issue ? "issues" : null, action);
+    const claimed = { event: eventName(headers.get("x-github-event"), action), id: headers.get("x-github-delivery") };
+    return { ok: true, proof: "signature", id, account, event, claimed, payload: data };
+}
+async function readLinearEvent(data, headers, nowMs) {
     const { webhookTimestamp, ...event } = data;
     if (typeof webhookTimestamp !== "number" || !Number.isSafeInteger(webhookTimestamp) ||
-        Math.abs(nowMs - webhookTimestamp) > 60_000)
-        return invalid;
-    if (event.type !== "Issue" || (event.action !== "create" && event.action !== "update") ||
-        typeof event.organizationId !== "string" || !uuid.test(event.organizationId))
-        return ignored;
+        !(Math.abs(nowMs - webhookTimestamp) <= 60_000))
+        return { ok: false, reason: "timestamp" };
     // The transport's delivery ID is outside the MAC. Use the signed event excluding its send time.
     const digest = await crypto.subtle.digest("SHA-256", encoder.encode(JSON.stringify(event)));
+    const type = nonempty(event.type);
+    const action = nonempty(event.action);
     return {
-        type: "event",
+        ok: true,
+        proof: "signature",
         id: encodeHex(new Uint8Array(digest)),
-        account: event.organizationId.toLowerCase(),
-        event: `Issue.${event.action}`,
-    };
-}
-function readNotionEvent(data) {
-    if (typeof data.id !== "string" || !uuid.test(data.id) ||
-        typeof data.workspace_id !== "string" || !uuid.test(data.workspace_id) ||
-        (data.type !== "page.created" && data.type !== "page.content_updated"))
-        return ignored;
-    return {
-        type: "event",
-        id: data.id.toLowerCase(),
-        account: data.workspace_id.toLowerCase(),
-        event: data.type,
+        account: normalizedUuid(event.organizationId),
+        event: type === null || action === null ? null : eventName(type, action),
+        claimed: { event: null, id: headers.get("linear-delivery") },
+        payload: data,
     };
 }
 const endpointSignature = {
     "stripe-hmac": { header: "stripe-signature", separator: ",", time: "t", signature: "v1", join: ".", tolerance: 300 },
     "paddle-hmac": { header: "paddle-signature", separator: ";", time: "ts", signature: "h1", join: ":", tolerance: 5 },
 };
-async function verifyTimedBody(protocol, body, headers, key, nowMs) {
+async function verifyTimedBody(protocol, { body, headers }, key, nowMs) {
     const definition = endpointSignature[protocol];
     const header = headers.get(definition.header);
     if (header === null || header.length > 1024)
-        return false;
+        return "signature";
     const fields = header.split(definition.separator).flatMap(part => {
         const field = part.trim();
         const equals = field.indexOf("=");
@@ -87,94 +84,140 @@ async function verifyTimedBody(protocol, body, headers, key, nowMs) {
     const times = fields.filter(([name]) => name === definition.time).map(([, value]) => value);
     const [time] = times;
     if (times.length !== 1 || time === undefined || !isFreshTimestamp(time, definition.tolerance, nowMs))
-        return false;
+        return "timestamp";
     const message = signedBytes(time + definition.join, body);
     const mac = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
     for (const [name, signature] of fields) {
-        const value = name === definition.signature && signature !== undefined ? decodeHex(signature, 32) : null;
+        const value = name === definition.signature ? decodeHex(signature, 32) : null;
         if (value !== null && await crypto.subtle.verify("HMAC", mac, value, message))
-            return true;
+            return { id: null };
     }
-    return false;
+    return "signature";
 }
 function standardSecret(secret) {
     const raw = secret.startsWith("whsec_") ? decodeBase64(secret.slice("whsec_".length)) : null;
     return raw !== null && raw.length >= 24 && raw.length <= 64 ? raw : null;
 }
+function isNativeWebhookId(source) {
+    return Object.hasOwn(webhooks, source);
+}
 export function isWebhookEndpointSecret(source, secret) {
-    const { protocol } = webhooks[source];
-    if (!/^[!-~]{16,512}$/u.test(secret))
+    if (!isNativeWebhookId(source) || !/^[!-~]{16,512}$/u.test(secret))
         return false;
-    if (protocol === "svix-hmac") {
+    const { protocol } = webhooks[source];
+    if (protocol === "svix-hmac")
         return standardSecret(secret) !== null;
-    }
     if (protocol === "polar-hmac")
         return secret.startsWith("whsec_") || secret.startsWith("polar_whs_");
     if (protocol === "stripe-hmac")
         return secret.startsWith("whsec_");
     return protocol === "paddle-hmac" && secret.startsWith("pdl_ntfset_");
 }
-async function verifyEndpointWebhook(source, protocol, body, headers, secret, nowMs) {
-    if (!isWebhookEndpointSecret(source, secret))
-        return invalid;
-    let authenticatedId = null;
-    if (protocol === "svix-hmac" || protocol === "polar-hmac") {
-        const prefix = protocol === "svix-hmac" ? "svix-" : "webhook-";
-        const id = headers.get(prefix + "id");
-        if (id === null || !/^[a-z\d_-]{1,256}$/iu.test(id))
-            return invalid;
-        const fields = {
-            id,
-            timestamp: headers.get(prefix + "timestamp"),
-            signatures: headers.get(prefix + "signature"),
-        };
-        const standard = standardSecret(secret);
-        if (standard !== null) {
-            authenticatedId = await verifyStandardDelivery(body, fields, standard, nowMs, 300);
-        }
-        // Polar also supports secrets issued before it switched to base64 key material.
-        if (authenticatedId === null && protocol === "polar-hmac") {
-            authenticatedId = await verifyStandardDelivery(body, fields, encoder.encode(secret), nowMs, 300);
-        }
-        if (authenticatedId === null)
-            return invalid;
-    }
-    else if (!await verifyTimedBody(protocol, body, headers, encoder.encode(secret), nowMs)) {
-        return invalid;
-    }
-    const payload = parseObject(body);
-    if (payload === null)
-        return invalid;
-    const event = protocol === "paddle-hmac" ? payload.event_type : payload.type;
-    const id = authenticatedId ?? (protocol === "paddle-hmac" ? payload.event_id : payload.id);
-    const events = webhooks[source].events;
-    if (typeof event !== "string" || !events.includes(event) ||
-        typeof id !== "string" || !/^[a-z\d_-]{1,256}$/iu.test(id))
-        return ignored;
-    return { type: "event", id, account: WEBHOOK_ENDPOINT_ACCOUNT, event };
+async function authenticateStandard({ body, headers }, key, prefix, nowMs, endpoint) {
+    const id = headers.get(prefix + "id");
+    if (id === null || (endpoint && !endpointId.test(id)))
+        return "signature";
+    const rejected = await verifyStandardDelivery(body, {
+        id,
+        timestamp: headers.get(prefix + "timestamp"),
+        signatures: headers.get(prefix + "signature"),
+    }, key, nowMs, 300);
+    return rejected ?? { id };
 }
-/** Verify exact bytes and return only the authenticated data needed to select and deduplicate a trigger. */
-export async function verifyNativeWebhook(source, body, headers, secret, nowMs = Date.now()) {
-    if (source !== "github" && source !== "linear" && source !== "notion") {
-        return verifyEndpointWebhook(source, webhooks[source].protocol, body, headers, secret, nowMs);
+async function authenticateEndpoint(source, protocol, request, secret, nowMs) {
+    if (!isWebhookEndpointSecret(source, secret))
+        return "secret";
+    if (protocol === "stripe-hmac" || protocol === "paddle-hmac") {
+        return verifyTimedBody(protocol, request, encoder.encode(secret), nowMs);
     }
-    const signature = headers.get(signatureHeaders[source]);
-    if (signature === null || (source !== "linear" && !signature.startsWith("sha256=")))
-        return invalid;
-    const hex = source === "linear" ? signature : signature.slice("sha256=".length);
-    const bytes = decodeHex(hex, 32);
-    if (bytes === null || secret === "")
-        return invalid;
-    const mac = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
-    if (!await crypto.subtle.verify("HMAC", mac, bytes, new Uint8Array(body)))
-        return invalid;
-    const data = parseObject(body);
-    if (data === null)
-        return invalid;
-    switch (source) {
-        // GitHub signs the body, not delivery metadata. The verified signature is stable on redelivery.
-        case "github": return readGitHubEvent(data, hex.toLowerCase());
-        case "linear": return readLinearEvent(data, nowMs);
-        case "notion": return readNotionEvent(data);
+    const key = standardSecret(secret);
+    if (protocol === "svix-hmac") {
+        return key === null ? "secret" : authenticateStandard(request, key, "svix-", nowMs, true);
     }
+    if (key !== null) {
+        const result = await authenticateStandard(request, key, "webhook-", nowMs, true);
+        if (result !== "signature")
+            return result;
+    }
+    // Legacy Polar endpoints use the literal UTF-8 secret as key material.
+    return authenticateStandard(request, encoder.encode(secret), "webhook-", nowMs, true);
+}
+async function authenticateAccount(protocol, { headers, body }, secret) {
+    if (secret === "")
+        return "secret";
+    const signature = headers.get(signatureHeaders[protocol]);
+    if (signature === null || (protocol !== "linear-hmac" && !signature.startsWith("sha256=")))
+        return "signature";
+    const hex = protocol === "linear-hmac" ? signature : signature.slice("sha256=".length);
+    const mac = decodeHex(hex, 32);
+    if (mac === null)
+        return "signature";
+    const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+    if (!await crypto.subtle.verify("HMAC", key, mac, new Uint8Array(body)))
+        return "signature";
+    return { id: protocol === "github-hmac" ? hex.toLowerCase() : null };
+}
+async function withSecrets(secrets, authenticate) {
+    let failure = "secret";
+    for (const secret of typeof secrets === "string" ? [secrets] : secrets) {
+        const result = await authenticate(secret);
+        if (typeof result !== "string")
+            return result;
+        if (result === "timestamp" || (failure === "secret" && result === "signature"))
+            failure = result;
+    }
+    return failure;
+}
+/** Verify a Standard Webhooks delivery, including its signed opaque id. */
+export async function verifyStandardWebhook(request, secrets, { nowMs = Date.now() } = {}) {
+    const authenticated = await withSecrets(secrets, async (secret) => {
+        const key = standardSecret(secret);
+        return key === null ? "secret" : authenticateStandard(request, key, "webhook-", nowMs, false);
+    });
+    if (typeof authenticated === "string")
+        return { ok: false, reason: authenticated };
+    return {
+        ok: true, proof: "signature", id: authenticated.id, account: null, event: null,
+        claimed: unclaimed, payload: parsePayload(request.body),
+    };
+}
+/** Verify exact bytes. Only fields covered by the proof are returned as trusted metadata. */
+export async function verifyWebhook(source, request, secrets, { nowMs = Date.now() } = {}) {
+    if (source === "webhook")
+        return verifyStandardWebhook(request, secrets, { nowMs });
+    if (!isNativeWebhookId(source))
+        return { ok: false, reason: "unknown_source" };
+    const { protocol } = webhooks[source];
+    const authenticated = await withSecrets(secrets, secret => {
+        switch (protocol) {
+            case "github-hmac":
+            case "linear-hmac":
+            case "notion-hmac":
+                return authenticateAccount(protocol, request, secret);
+            default:
+                return authenticateEndpoint(source, protocol, request, secret, nowMs);
+        }
+    });
+    if (typeof authenticated === "string")
+        return { ok: false, reason: authenticated };
+    const payload = parsePayload(request.body);
+    if (!isRecord(payload))
+        return { ok: false, reason: "malformed" };
+    if (protocol === "github-hmac")
+        return readGitHubEvent(payload, request.headers, authenticated.id);
+    if (protocol === "linear-hmac")
+        return readLinearEvent(payload, request.headers, nowMs);
+    if (protocol === "notion-hmac") {
+        return {
+            ok: true, proof: "signature", id: normalizedUuid(payload.id), account: normalizedUuid(payload.workspace_id),
+            event: nonempty(payload.type), claimed: unclaimed, payload,
+        };
+    }
+    const paddle = protocol === "paddle-hmac";
+    const bodyId = nonempty(paddle ? payload.event_id : payload.id);
+    return {
+        ok: true, proof: "signature",
+        id: authenticated.id ?? (bodyId !== null && endpointId.test(bodyId) ? bodyId : null),
+        account: null, event: nonempty(paddle ? payload.event_type : payload.type), claimed: unclaimed, payload,
+    };
 }

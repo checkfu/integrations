@@ -1,5 +1,0 @@
-format: 1
-id: webhook
-name: Signed webhook
-protocol: standard-webhooks
-toleranceSeconds: 300

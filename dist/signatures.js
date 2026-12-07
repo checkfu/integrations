@@ -35,16 +35,17 @@ export function decodeBase64(value) {
 /** Verify a Standard Webhooks signature using the transport's decoded key and header values. */
 export async function verifyStandardDelivery(body, { id, timestamp, signatures }, secret, nowMs, toleranceSeconds) {
     if (id === null || id === "" || id.includes(".") ||
-        timestamp === null || !isFreshTimestamp(timestamp, toleranceSeconds, nowMs) ||
         signatures === null || signatures.length > 1024) {
-        return null;
+        return "signature";
     }
+    if (timestamp === null || !isFreshTimestamp(timestamp, toleranceSeconds, nowMs))
+        return "timestamp";
     const key = await crypto.subtle.importKey("raw", secret, { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
     const message = signedBytes(`${id}.${timestamp}.`, body);
     for (const signature of signatures.split(/\s+/u)) {
         const value = signature.startsWith("v1,") ? decodeBase64(signature.slice(3)) : null;
         if (value?.length === 32 && await crypto.subtle.verify("HMAC", key, value, message))
-            return id;
+            return null;
     }
-    return null;
+    return "signature";
 }

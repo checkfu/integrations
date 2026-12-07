@@ -2,8 +2,12 @@ import assert from "node:assert/strict"
 import { createHmac, generateKeyPairSync, randomBytes, sign } from "node:crypto"
 import { test } from "node:test"
 import { discordReplyRequest, verifyDiscordInteraction } from "@checkfu/integrations/channels"
-import { verifyWebhookDelivery } from "@checkfu/integrations/triggers"
-import { readNotionChallenge, verifyNativeWebhook, webhooks } from "@checkfu/integrations/webhooks"
+import { readNotionChallenge, verifyWebhook, verifyStandardWebhook } from "@checkfu/integrations/webhooks"
+
+async function verifiedStandardId(body, headers, secret, nowMs) {
+  const result = await verifyStandardWebhook({ body, headers }, secret, { nowMs })
+  return result.ok ? result.id : null
+}
 
 const now = 1_800_000_000_000
 const json = value => Buffer.from(JSON.stringify(value) + "\n")
@@ -42,7 +46,7 @@ function nativeReceipt(source, bytes, edit = () => {}, verifySecret = secret) {
   const mac = createHmac("sha256", secret).update(bytes).digest("hex")
   const headers = new Headers({ [header]: prefix + mac })
   edit(headers, header, prefix, mac)
-  return verifyNativeWebhook(source, bytes, headers, verifySecret, now)
+  return verifyWebhook(source, { body: bytes, headers }, verifySecret, { nowMs: now })
 }
 
 for (const [source, fixture] of Object.entries(native)) {
@@ -53,7 +57,7 @@ for (const [source, fixture] of Object.entries(native)) {
       ["array", json([])],
       ["primitive", json(7)],
     ]) {
-      await t.test(name, async () => assert.deepEqual(await nativeReceipt(source, bytes), { type: "invalid" }))
+      await t.test(name, async () => assert.deepEqual(await nativeReceipt(source, bytes), { ok: false, reason: "malformed" }))
     }
   })
 
@@ -68,16 +72,15 @@ for (const [source, fixture] of Object.entries(native)) {
       ["different secret", () => {}, wrongSecret],
     ]) {
       await t.test(name, async () =>
-        assert.deepEqual(await nativeReceipt(source, bytes, edit, verifySecret), { type: "invalid" }))
+        assert.equal((await nativeReceipt(source, bytes, edit, verifySecret)).ok, false))
     }
   })
 
-  test(`${source} routes every advertised native event`, async t => {
-    assert.deepEqual(Object.keys(fixture.events).sort(), [...webhooks[source].events].sort())
+  test(`${source} reports authenticated event fields`, async t => {
     for (const [event, payload] of Object.entries(fixture.events)) {
       await t.test(event, async () => {
         const receipt = await nativeReceipt(source, json(payload))
-        assert.equal(receipt.type, "event")
+        assert.equal(receipt.ok, true)
         assert.equal(receipt.account, fixture.account)
         assert.equal(receipt.event, event)
         assert.match(receipt.id, source === "notion" ? /^[\da-f-]{36}$/u : /^[\da-f]{64}$/u)
@@ -86,35 +89,30 @@ for (const [source, fixture] of Object.entries(native)) {
   })
 }
 
-test("authenticated events outside the native routing contract are ignored", async t => {
+test("authenticated deliveries report fields independently of Checkfu routing", async t => {
   const github = native.github.events["issues.opened"]
   const linear = native.linear.events["Issue.create"]
   const notion = native.notion.events["page.created"]
-  const cases = {
-    github: [
-      ["missing repository", { repository: undefined }],
-      ["missing repository ID", { repository: {} }],
-      ["nonpositive repository ID", { repository: { id: 0 } }],
-      ["unsafe repository ID", { repository: { id: Number.MAX_SAFE_INTEGER + 1 } }],
-      ["unsupported action", { action: "reopened" }],
-      ["unsupported entity", { issue: undefined, comment: {} }],
-    ],
-    linear: [
-      ["unsupported type", { type: "Comment" }],
-      ["unsupported action", { action: "remove" }],
-      ["malformed organization ID", { organizationId: "not-a-uuid" }],
-    ],
-    notion: [
-      ["unsupported event", { type: "page.deleted" }],
-      ["malformed event ID", { id: "not-a-uuid" }],
-      ["malformed workspace ID", { workspace_id: "not-a-uuid" }],
-    ],
-  }
-  for (const [source, fixture] of Object.entries({ github, linear, notion })) {
-    for (const [name, changes] of cases[source]) {
-      await t.test(`${source} ${name}`, async () =>
-        assert.deepEqual(await nativeReceipt(source, json({ ...fixture, ...changes })), { type: "ignored" }))
-    }
+  const cases = [
+    ["github", github, { repository: undefined }, { account: null }],
+    ["github", github, { repository: {} }, { account: null }],
+    ["github", github, { repository: { id: 0 } }, { account: null }],
+    ["github", github, { repository: { id: Number.MAX_SAFE_INTEGER + 1 } }, { account: null }],
+    ["github", github, { action: "reopened" }, { event: "issues.reopened" }],
+    ["github", github, { comment: {} }, { event: null }],
+    ["linear", linear, { type: "Comment" }, { event: "Comment.create" }],
+    ["linear", linear, { action: "remove" }, { event: "Issue.remove" }],
+    ["linear", linear, { organizationId: "not-a-uuid" }, { account: null }],
+    ["notion", notion, { type: "page.deleted" }, { event: "page.deleted" }],
+    ["notion", notion, { id: "not-a-uuid" }, { id: null }],
+    ["notion", notion, { workspace_id: "not-a-uuid" }, { account: null }],
+  ]
+  for (const [source, fixture, changes, expected] of cases) {
+    await t.test(`${source} ${Object.keys(changes)[0]}`, async () => {
+      const receipt = await nativeReceipt(source, json({ ...fixture, ...changes }))
+      assert.equal(receipt.ok, true)
+      for (const [field, value] of Object.entries(expected)) assert.equal(receipt[field], value)
+    })
   }
 })
 
@@ -123,13 +121,13 @@ test("Linear checks signed millisecond freshness before routing", async t => {
   for (const offset of [-60_001, -60_000, 60_000, 60_001]) {
     await t.test(String(offset), async () => {
       const receipt = await nativeReceipt("linear", json({ ...fixture, webhookTimestamp: now + offset }))
-      assert.equal(receipt.type, Math.abs(offset) === 60_000 ? "event" : "invalid")
+      assert.equal(receipt.ok, Math.abs(offset) === 60_000)
     })
   }
   for (const webhookTimestamp of [undefined, now - 0.5, String(now), now + 60_001]) {
     assert.deepEqual(await nativeReceipt("linear", json({
       ...fixture, type: "Comment", webhookTimestamp,
-    })), { type: "invalid" })
+    })), { ok: false, reason: "timestamp" })
   }
 })
 
@@ -156,12 +154,12 @@ test("Standard Webhooks and Discord enforce both 300-second edges", async t => {
     await t.test(String(offset), async () => {
       const time = String(now / 1000 + offset)
       const fresh = Math.abs(offset) === 300
-      assert.equal(await verifyWebhookDelivery(body, standardHeaders(time), webhookSecret(webhookKey), now),
+      assert.equal(await verifiedStandardId(body, standardHeaders(time), webhookSecret(webhookKey), now),
         fresh ? "receipt" : null)
       assert.equal(await verifyDiscordInteraction(body, discordHeaders(time), discordKey, now), fresh)
     })
   }
-  assert.equal(await verifyWebhookDelivery(body, standardHeaders("invalid"), webhookSecret(webhookKey), now), null)
+  assert.equal(await verifiedStandardId(body, standardHeaders("invalid"), webhookSecret(webhookKey), now), null)
   assert.equal(await verifyDiscordInteraction(body, discordHeaders("invalid"), discordKey, now), false)
 })
 
@@ -169,22 +167,22 @@ test("Standard Webhooks validates headers, key length, and versioned signatures"
   for (const name of ["webhook-id", "webhook-timestamp", "webhook-signature"]) {
     const headers = standardHeaders(timestamp)
     headers.delete(name)
-    assert.equal(await verifyWebhookDelivery(body, headers, webhookSecret(webhookKey), now), null)
+    assert.equal(await verifiedStandardId(body, headers, webhookSecret(webhookKey), now), null)
   }
   for (const keyLength of [23, 24, 64, 65]) {
     const key = randomBytes(keyLength)
-    assert.equal(await verifyWebhookDelivery(body, standardHeaders(timestamp, key), webhookSecret(key), now),
+    assert.equal(await verifiedStandardId(body, standardHeaders(timestamp, key), webhookSecret(key), now),
       keyLength === 24 || keyLength === 64 ? "receipt" : null)
   }
   for (const invalidSecret of ["prefix_" + webhookKey.toString("base64"), "whsec_!!!"]) {
-    assert.equal(await verifyWebhookDelivery(body, standardHeaders(timestamp), invalidSecret, now), null)
+    assert.equal(await verifiedStandardId(body, standardHeaders(timestamp), invalidSecret, now), null)
   }
   const headers = standardHeaders(timestamp)
   const valid = headers.get("webhook-signature")
   headers.set("webhook-signature", "v2,ignored v1,!!! v1,AA==")
-  assert.equal(await verifyWebhookDelivery(body, headers, webhookSecret(webhookKey), now), null)
+  assert.equal(await verifiedStandardId(body, headers, webhookSecret(webhookKey), now), null)
   headers.set("webhook-signature", headers.get("webhook-signature") + " " + valid)
-  assert.equal(await verifyWebhookDelivery(body, headers, webhookSecret(webhookKey), now), "receipt")
+  assert.equal(await verifiedStandardId(body, headers, webhookSecret(webhookKey), now), "receipt")
 })
 
 test("Discord declines absent or malformed metadata and a different valid key", async () => {

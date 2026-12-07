@@ -5,10 +5,6 @@ surfaces:
   webhook:
     protocol: paddle-hmac
     setup: import
-    events:
-      - transaction.completed
-      - transaction.payment_failed
-      - subscription.canceled
 reference:
   domain: paddle.com
   categories:

@@ -58,7 +58,19 @@ Use the URL with a Streamable HTTP MCP client. The catalog lists the supported a
 
 ## Incoming events and channels
 
-The [generic signed webhook](catalog/triggers/webhook.yaml) uses Standard Webhooks. The verifier returns the exact authenticated delivery ID. IDs are opaque, nonempty strings that exclude the signing delimiter (`.`). Apply the host's transport and storage limits when using them as idempotency keys. [`verifyNativeWebhook`](src/webhooks.ts) from `@checkfu/integrations/webhooks` verifies native GitHub, Linear, and Notion deliveries and returns a verified event, account, and deduplication ID. The [Discord channel](catalog/services/discord.yaml) uses signed interactions. Its reply builder returns a standard Fetch request with redirects disabled through manual handling. The host sends the request and handles the response.
+Use `verifyWebhook` from `@checkfu/integrations/webhooks` to authenticate a delivery. Pass the exact bytes, headers, and the current or previous signing secrets. Successful results contain the signed payload, identity fields, and a separate `claimed` object for unsigned metadata.
+
+```ts
+import { verifyWebhook } from "@checkfu/integrations/webhooks"
+
+const body = new Uint8Array(await request.arrayBuffer())
+const result = await verifyWebhook("github", { body, headers: request.headers }, signingSecret)
+if (result.ok && result.event === "issues.opened") {
+  await acceptIssue(result.account, result.id, result.payload)
+}
+```
+
+For GitHub, trusted event names are inferred from issue and pull-request payloads. Other event names come from the claimed header. Use the trusted fields to route and deduplicate deliveries. For an opaque Standard Webhooks delivery, `verifyStandardWebhook` returns the signed ID. The [Discord channel](catalog/services/discord.yaml) uses signed interactions, and its reply builder returns a request with manual redirect handling. The host sends the reply.
 
 Hosts own credential storage, replay protection, permissions, routing, and deployment. Each catalog surface describes what this library can provide to a host. [Standard Webhooks](https://www.standardwebhooks.com/) · [Discord interactions](https://docs.discord.com/developers/interactions/receiving-and-responding)
 

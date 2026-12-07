@@ -11,8 +11,7 @@ import { Webhook as StandardWebhook } from "standardwebhooks"
 import Stripe from "stripe"
 import { Webhook as SvixWebhook } from "svix"
 import { verifyDiscordInteraction } from "@checkfu/integrations/channels"
-import { verifyWebhookDelivery } from "@checkfu/integrations/triggers"
-import { verifyNativeWebhook, WEBHOOK_ENDPOINT_ACCOUNT } from "@checkfu/integrations/webhooks"
+import { verifyStandardWebhook, verifyWebhook } from "@checkfu/integrations/webhooks"
 
 const endpointSecret = "whsec_" + Buffer.alloc(32, 7).toString("base64")
 const deliveryId = "delivery_example"
@@ -23,7 +22,16 @@ const standardHeaders = (id, time, signature) => ({
 })
 const hmac = (key, body, encoding = "hex") => createHmac("sha256", key).update(body).digest(encoding)
 const nowSeconds = () => Math.floor(Date.now() / 1000) * 1000
-const eventReceipt = (id, event) => ({ type: "event", id, event, account: WEBHOOK_ENDPOINT_ACCOUNT })
+const verifiedStandardId = async (body, headers, secret, nowMs) => {
+  const result = await verifyStandardWebhook({ body, headers }, secret, { nowMs })
+  return result.ok ? result.id : null
+}
+const eventFields = (result) => {
+  if (!result.ok) return result
+  const { ok, account, event, id } = result
+  return { ok, account, event, id }
+}
+const eventReceipt = (id, event) => ({ ok: true, id, event, account: null })
 
 test("the packaged library has no runtime or peer dependencies", () => {
   const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"))
@@ -37,19 +45,19 @@ test("Standard Webhooks signs a delivery this library verifies", async () => {
   const now = nowSeconds()
   const sdk = new StandardWebhook(endpointSecret)
   const headers = standardHeaders(deliveryId, now, sdk.sign(deliveryId, new Date(now), body))
-  assert.equal(await verifyWebhookDelivery(body, new Headers(headers), endpointSecret, now), deliveryId)
-  assert.equal(await verifyWebhookDelivery(body.subarray(0, -1), new Headers(headers), endpointSecret, now), null)
+  assert.equal(await verifiedStandardId(body, new Headers(headers), endpointSecret, now), deliveryId)
+  assert.equal(await verifiedStandardId(body.subarray(0, -1), new Headers(headers), endpointSecret, now), null)
 
   // Dots are signing delimiters. The reference SDK accepts them within ids.
   const dottedId = "delivery.example"
   const dotted = standardHeaders(dottedId, now, sdk.sign(dottedId, new Date(now), body))
   assert.deepEqual(sdk.verify(body, dotted), { message: "café" })
-  assert.equal(await verifyWebhookDelivery(body, new Headers(dotted), endpointSecret, now), null)
+  assert.equal(await verifiedStandardId(body, new Headers(dotted), endpointSecret, now), null)
 
   // The current verifier requires the formatted secret. The reference SDK also accepts bare base64.
   const bareSecret = endpointSecret.slice("whsec_".length)
   assert.deepEqual(new StandardWebhook(bareSecret).verify(body, headers), { message: "café" })
-  assert.equal(await verifyWebhookDelivery(body, new Headers(headers), bareSecret, now), null)
+  assert.equal(await verifiedStandardId(body, new Headers(headers), bareSecret, now), null)
 })
 
 for (const [source, event] of [["clerk", "user.created"], ["resend", "email.received"]]) {
@@ -62,7 +70,7 @@ for (const [source, event] of [["clerk", "user.created"], ["resend", "email.rece
       "svix-timestamp": String(now / 1000),
       "svix-signature": sdk.sign(deliveryId, new Date(now), body),
     })
-    assert.deepEqual(await verifyNativeWebhook(source, body, headers, endpointSecret, now), eventReceipt(deliveryId, event))
+    assert.deepEqual(eventFields(await verifyWebhook(source, { body, headers }, endpointSecret, { nowMs: now })), eventReceipt(deliveryId, event))
   })
 }
 
@@ -72,7 +80,7 @@ test("Stripe signs a delivery this library verifies", async () => {
   const now = nowSeconds()
   const signature = await Stripe.webhooks.generateTestHeaderStringAsync({ payload: body, secret: endpointSecret, timestamp: now / 1000 })
   const headers = new Headers({ "stripe-signature": signature })
-  assert.deepEqual(await verifyNativeWebhook("stripe", Buffer.from(body), headers, endpointSecret, now), eventReceipt(deliveryId, event))
+  assert.deepEqual(eventFields(await verifyWebhook("stripe", { body: Buffer.from(body), headers }, endpointSecret, { nowMs: now })), eventReceipt(deliveryId, event))
 })
 
 test("Octokit signs a GitHub delivery this library verifies", async () => {
@@ -80,8 +88,8 @@ test("Octokit signs a GitHub delivery this library verifies", async () => {
   const body = JSON.stringify({ action: "opened", issue: { number: 1 }, repository: { id: 53 } })
   const signature = await signGitHub(secret, body)
   const headers = new Headers({ "x-hub-signature-256": signature })
-  assert.deepEqual(await verifyNativeWebhook("github", Buffer.from(body), headers, secret), {
-    type: "event", event: "issues.opened", account: "53", id: signature.slice("sha256=".length),
+  assert.deepEqual(eventFields(await verifyWebhook("github", { body: Buffer.from(body), headers }, secret)), {
+    ok: true, event: "issues.opened", account: "53", id: signature.slice("sha256=".length),
   })
 })
 
@@ -110,8 +118,8 @@ test("Linear and this library agree on a signed body and its freshness", async (
     const signature = hmac(secret, body)
     if (valid) assert.equal(sdk.verify(body, signature), true)
     else assert.throws(() => sdk.verify(body, signature))
-    const result = await verifyNativeWebhook("linear", body, new Headers({ "linear-signature": signature }), secret, now)
-    assert.equal(result.type, valid ? "event" : "invalid")
+    const result = await verifyWebhook("linear", { body, headers: new Headers({ "linear-signature": signature }) }, secret, { nowMs: now })
+    assert.equal(result.ok, valid)
     if (valid) {
       assert.equal(result.account, account)
       assert.equal(result.event, "Issue.create")
@@ -133,8 +141,8 @@ test("Paddle and this library enforce the same signature freshness limit", async
       const signature = `ts=${timestamp};h1=${hmac(secret, `${timestamp}:${body}`)}`
       const valid = age < 5
       assert.equal(await sdk.webhooks.isSignatureValid(body, secret, signature), valid)
-      const result = await verifyNativeWebhook("paddle", Buffer.from(body), new Headers({ "paddle-signature": signature }), secret, now)
-      assert.deepEqual(result, valid ? eventReceipt(deliveryId, event) : { type: "invalid" })
+      const result = await verifyWebhook("paddle", { body: Buffer.from(body), headers: new Headers({ "paddle-signature": signature }) }, secret, { nowMs: now })
+      assert.deepEqual(eventFields(result), valid ? eventReceipt(deliveryId, event) : { ok: false, reason: "timestamp" })
     }
   } finally {
     Date.now = realNow
@@ -142,12 +150,12 @@ test("Paddle and this library enforce the same signature freshness limit", async
 })
 
 const polarKeys = [
-  ["decoded", endpointSecret, Buffer.from(endpointSecret.slice("whsec_".length), "base64"), "ignored"],
-  ["literal", endpointSecret, endpointSecret, "ignored"],
-  ["legacy prefix", "polar_whs_example_webhook_secret", "polar_whs_example_webhook_secret", "ignored"],
+  ["decoded", endpointSecret, Buffer.from(endpointSecret.slice("whsec_".length), "base64")],
+  ["literal", endpointSecret, endpointSecret],
+  ["legacy prefix", "polar_whs_example_webhook_secret", "polar_whs_example_webhook_secret"],
 ]
 
-for (const [format, secret, key, expected] of polarKeys) {
+for (const [format, secret, key] of polarKeys) {
   test(`Polar signatures using ${format} key material`, async () => {
     const body = Buffer.from('{"type":"fixture.unsupported"}')
     const now = nowSeconds()
@@ -156,6 +164,9 @@ for (const [format, secret, key, expected] of polarKeys) {
     // The SDK checks the signature before it reports an unknown event type.
     await assert.rejects(() => polar.validateEvent(body, headers, secret), polar.PolarWebhookUnknownTypeError)
     await assert.rejects(() => polar.validateEvent(body.subarray(0, -1), headers, secret), polar.PolarWebhookVerificationError)
-    assert.deepEqual(await verifyNativeWebhook("polar", body, new Headers(headers), secret, now), { type: expected })
+    assert.deepEqual(
+      eventFields(await verifyWebhook("polar", { body, headers: new Headers(headers) }, secret, { nowMs: now })),
+      eventReceipt(deliveryId, "fixture.unsupported"),
+    )
   })
 }

@@ -91,19 +91,16 @@ function directoryEntry(id, { name, reference }, capabilities) {
   }
 }
 
-function renderCatalog(providers, services, triggers) {
+function renderCatalog(providers, services) {
   const entries = [
     ...providers.map(([id, definition]) =>
       directoryEntry(id, definition, [{ kind: "provider", surface: "inference" }]),
     ),
     ...services.map(([id, definition]) => directoryEntry(id, definition, serviceCapabilities(definition))),
-    ...triggers.map(([id, definition]) => {
-      const surface = definition.kind === "schedule" ? "schedule" : "webhook"
-      return directoryEntry(id, definition, [{ kind: "trigger", surface }])
-    }),
+    { id: "webhook", name: "Signed webhook", capabilities: [{ kind: "trigger", surface: "webhook" }] },
   ].sort((left, right) => left.id.localeCompare(right.id, "en"))
   if (new Set(entries.map(entry => entry.id)).size !== entries.length) {
-    throw new Error("Catalog IDs must be unique across services, providers, and built-in triggers")
+    throw new Error("Catalog IDs must be unique across services, providers, and the signed webhook")
   }
   return emit("catalog", [
     "// Generated from catalog/ by bun run generate.",
@@ -128,9 +125,9 @@ function reportStaleSources(folders, maxAgeDays) {
   for (const source of stale.sort()) console.log(source)
 }
 
-const [providers, services, triggers] = await Promise.all(["providers", "services", "triggers"].map(readFolder))
+const [providers, services] = await Promise.all(["providers", "services"].map(readFolder))
 if (stale) {
-  reportStaleSources([["providers", providers], ["services", services], ["triggers", triggers]], Number(days))
+  reportStaleSources([["providers", providers], ["services", services]], Number(days))
 } else {
   if (!check) await mkdir(output, { recursive: true })
   await Promise.all([
@@ -141,12 +138,9 @@ if (stale) {
     render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces }) =>
       surfaces?.channel === undefined ? null : { name, channel: surfaces.channel },
     ),
-    render(triggers, "triggers", "triggers", "TriggerDefinition", definition =>
-      definition.kind === "schedule" ? null : definition,
-    ),
     render(services, "services", "webhooks", "WebhookDefinition", ({ name, surfaces }) =>
       surfaces?.webhook === undefined ? null : { name, ...surfaces.webhook },
     ),
-    renderCatalog(providers, services, triggers),
+    renderCatalog(providers, services),
   ])
 }

@@ -5,10 +5,6 @@ surfaces:
   webhook:
     protocol: stripe-hmac
     setup: import
-    events:
-      - checkout.session.completed
-      - payment_intent.payment_failed
-      - charge.refunded
 reference:
   domain: stripe.com
   categories:

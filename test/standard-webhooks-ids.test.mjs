@@ -1,7 +1,12 @@
 import assert from "node:assert/strict"
 import { createHmac, randomBytes } from "node:crypto"
 import { test } from "node:test"
-import { verifyWebhookDelivery } from "@checkfu/integrations/triggers"
+import { verifyStandardWebhook } from "@checkfu/integrations/webhooks"
+
+async function verifiedStandardId(body, headers, secret, nowMs) {
+  const result = await verifyStandardWebhook({ body, headers }, secret, { nowMs })
+  return result.ok ? result.id : null
+}
 
 const now = 1_800_000_000_000
 const timestamp = String(now / 1000)
@@ -32,7 +37,7 @@ test("Standard Webhooks returns the exact authenticated opaque identifier", asyn
   ]) {
     await t.test(label, async () => {
       const headers = signedHeaders(id)
-      assert.equal(await verifyWebhookDelivery(body, headers, secret, now), headers.get("webhook-id"))
+      assert.equal(await verifiedStandardId(body, headers, secret, now), headers.get("webhook-id"))
     })
   }
 })
@@ -40,10 +45,10 @@ test("Standard Webhooks returns the exact authenticated opaque identifier", asyn
 test("Standard Webhooks declines missing, empty, delimited, and unauthenticated identifiers", async () => {
   const missing = signedHeaders("receipt")
   missing.delete("webhook-id")
-  assert.equal(await verifyWebhookDelivery(body, missing, secret, now), null)
-  assert.equal(await verifyWebhookDelivery(body, signedHeaders(""), secret, now), null)
-  assert.equal(await verifyWebhookDelivery(body, signedHeaders("receipt.1"), secret, now), null)
+  assert.equal(await verifiedStandardId(body, missing, secret, now), null)
+  assert.equal(await verifiedStandardId(body, signedHeaders(""), secret, now), null)
+  assert.equal(await verifiedStandardId(body, signedHeaders("receipt.1"), secret, now), null)
   const altered = signedHeaders("account:receipt:1")
   altered.set("webhook-id", "account:receipt:2")
-  assert.equal(await verifyWebhookDelivery(body, altered, secret, now), null)
+  assert.equal(await verifiedStandardId(body, altered, secret, now), null)
 })
