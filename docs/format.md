@@ -93,6 +93,8 @@ are available as typed JavaScript objects through the per-definition exports.
 - `subscribe` describes a vendor webhook registration. Its `credential`,
   `request`, `body`, `inputs`, and `types_as` build the initialization.
   The `secret` is `held`, generated with `generate`, or read `from_response`.
+  A `pattern` can constrain the supplied secret. The optional `expect` maps
+  response fields to the scalar values required for a successful registration.
   Its response `id`, `expires_at`, `lasts_seconds`, `renew`, and `unsubscribe` describe
   the registration lifecycle. A `response_example` records the vendor
   `source` and representative response `body` used to qualify the request.

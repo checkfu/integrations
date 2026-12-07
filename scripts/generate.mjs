@@ -254,7 +254,9 @@ if (stale) {
       if (api?.base_url === undefined || events?.subscribe?.request === undefined ||
         events.subscribe.response_example === undefined) return null
       const { response_example, ...subscribe } = events.subscribe
-      return { base: api.base_url, settings: reference.settings, types: events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })), subscribe }
+      const types = events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })) ??
+        events.type_from_key?.keys.map(type => ({ type }))
+      return { base: api.base_url, settings: reference.settings, types, subscribe }
     }),
     render(services, "services", "api", "ApiDefinition", ({ reference }) =>
       reference.surfaces.api === undefined ? null : {

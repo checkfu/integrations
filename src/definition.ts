@@ -170,6 +170,7 @@ export interface WebhookSubscription {
     readonly from_response?: string
     readonly generate?: boolean | JsonObject
     readonly held?: boolean
+    readonly pattern?: string
   }
   readonly request?: string
   readonly body?: JsonObject
@@ -177,6 +178,7 @@ export interface WebhookSubscription {
   readonly inputs?: readonly FormField[]
   readonly lasts_seconds?: number
   readonly expires_at?: string
+  readonly expect?: Readonly<Record<string, boolean | number | string>>
   readonly response_example?: {
     readonly source: string
     readonly body: JsonObject

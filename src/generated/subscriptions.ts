@@ -426,5 +426,115 @@ export const subscriptions = {
       "id": "{id}",
       "unsubscribe": "DELETE /webhooks/{subscription_id}"
     }
+  },
+  "telegram": {
+    "base": "https://api.telegram.org",
+    "types": [
+      {
+        "type": "message"
+      },
+      {
+        "type": "edited_message"
+      },
+      {
+        "type": "channel_post"
+      },
+      {
+        "type": "edited_channel_post"
+      },
+      {
+        "type": "business_connection"
+      },
+      {
+        "type": "business_message"
+      },
+      {
+        "type": "edited_business_message"
+      },
+      {
+        "type": "deleted_business_messages"
+      },
+      {
+        "type": "guest_message"
+      },
+      {
+        "type": "message_reaction"
+      },
+      {
+        "type": "message_reaction_count"
+      },
+      {
+        "type": "inline_query"
+      },
+      {
+        "type": "chosen_inline_result"
+      },
+      {
+        "type": "callback_query"
+      },
+      {
+        "type": "widget_query"
+      },
+      {
+        "type": "shared_widget_query"
+      },
+      {
+        "type": "shipping_query"
+      },
+      {
+        "type": "pre_checkout_query"
+      },
+      {
+        "type": "purchased_paid_media"
+      },
+      {
+        "type": "poll"
+      },
+      {
+        "type": "poll_answer"
+      },
+      {
+        "type": "my_chat_member"
+      },
+      {
+        "type": "chat_member"
+      },
+      {
+        "type": "chat_join_request"
+      },
+      {
+        "type": "chat_boost"
+      },
+      {
+        "type": "removed_chat_boost"
+      },
+      {
+        "type": "managed_bot"
+      },
+      {
+        "type": "subscription"
+      },
+      {
+        "type": "stopped_message_generation"
+      }
+    ],
+    "subscribe": {
+      "credential": "bot_token",
+      "request": "POST /setWebhook",
+      "body": {
+        "url": "{events_url}",
+        "allowed_updates": "{types}",
+        "secret_token": "{secret}"
+      },
+      "secret": {
+        "generate": true,
+        "pattern": "^[A-Za-z0-9_-]{1,256}$"
+      },
+      "expect": {
+        "ok": true,
+        "result": true
+      },
+      "unsubscribe": "POST /deleteWebhook"
+    }
   }
 } as const satisfies Readonly<Record<string, SubscriptionDefinition>>
