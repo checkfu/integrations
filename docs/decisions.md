@@ -37,3 +37,11 @@ accepted proof leaves a referenced input unsigned. GitHub and Linear retain
 their signed event inference and deduplication rules as named exceptions.
 Notion still lacks a vendor signature example or an SDK verifier. Its
 compatibility adapter remains available with the existing test coverage.
+
+## Qualify subscription requests against vendor examples
+
+The catalog lists 34 subscription records. Some contain only the credential
+and signing-secret fact. A source ID can build a request once it has a documented
+request, API base, and response example. GitHub, Resend, and Airtable are the
+first three. Airtable returns an optional expiration and a different renewal
+response. Registration and custody in Checkfu remain pending.

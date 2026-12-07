@@ -1,0 +1,306 @@
+export declare const subscriptions: {
+    readonly airtable: {
+        readonly base: "https://api.airtable.com";
+        readonly subscribe: {
+            readonly credential: "token";
+            readonly request: "POST /v0/bases/{baseId}/webhooks";
+            readonly inputs: readonly [{
+                readonly id: "baseId";
+                readonly label: "Base ID";
+            }];
+            readonly body: {
+                readonly notificationUrl: "{events_url}";
+                readonly specification: {
+                    readonly options: {
+                        readonly filters: {
+                            readonly dataTypes: readonly ["tableData"];
+                        };
+                    };
+                };
+            };
+            readonly secret: {
+                readonly from_response: "{macSecretBase64}";
+            };
+            readonly id: "{id}";
+            readonly unsubscribe: "DELETE /v0/bases/{baseId}/webhooks/{subscription_id}";
+            readonly lasts_seconds: 604800;
+            readonly expires_at: "{expirationTime}";
+            readonly renew: {
+                readonly request: "POST /v0/bases/{baseId}/webhooks/{subscription_id}/refresh";
+            };
+        };
+    };
+    readonly github: {
+        readonly base: "https://api.github.com";
+        readonly types: readonly [{
+            readonly type: "branch_protection_configuration";
+        }, {
+            readonly type: "branch_protection_rule";
+        }, {
+            readonly type: "check_run";
+        }, {
+            readonly type: "check_suite";
+        }, {
+            readonly type: "code_scanning_alert";
+        }, {
+            readonly type: "commit_comment";
+        }, {
+            readonly type: "create";
+        }, {
+            readonly type: "custom_property";
+        }, {
+            readonly type: "custom_property_values";
+        }, {
+            readonly type: "delete";
+        }, {
+            readonly type: "dependabot_alert";
+        }, {
+            readonly type: "deploy_key";
+        }, {
+            readonly type: "deployment";
+        }, {
+            readonly type: "deployment_protection_rule";
+        }, {
+            readonly type: "deployment_review";
+        }, {
+            readonly type: "deployment_status";
+        }, {
+            readonly type: "discussion";
+        }, {
+            readonly type: "discussion_comment";
+        }, {
+            readonly type: "fork";
+        }, {
+            readonly type: "github_app_authorization";
+        }, {
+            readonly type: "gollum";
+        }, {
+            readonly type: "installation";
+        }, {
+            readonly type: "installation_repositories";
+        }, {
+            readonly type: "installation_target";
+        }, {
+            readonly type: "issue_comment";
+        }, {
+            readonly type: "issue_dependencies";
+        }, {
+            readonly type: "issue_relates_to";
+        }, {
+            readonly type: "issues";
+        }, {
+            readonly type: "label";
+        }, {
+            readonly type: "marketplace_purchase";
+        }, {
+            readonly type: "member";
+        }, {
+            readonly type: "membership";
+        }, {
+            readonly type: "merge_group";
+        }, {
+            readonly type: "meta";
+        }, {
+            readonly type: "milestone";
+        }, {
+            readonly type: "org_block";
+        }, {
+            readonly type: "organization";
+        }, {
+            readonly type: "package";
+        }, {
+            readonly type: "page_build";
+        }, {
+            readonly type: "personal_access_token_request";
+        }, {
+            readonly type: "project";
+        }, {
+            readonly type: "project_card";
+        }, {
+            readonly type: "project_column";
+        }, {
+            readonly type: "projects_v2";
+        }, {
+            readonly type: "projects_v2_item";
+        }, {
+            readonly type: "projects_v2_status_update";
+        }, {
+            readonly type: "public";
+        }, {
+            readonly type: "pull_request";
+        }, {
+            readonly type: "pull_request_review";
+        }, {
+            readonly type: "pull_request_review_comment";
+        }, {
+            readonly type: "pull_request_review_thread";
+        }, {
+            readonly type: "push";
+        }, {
+            readonly type: "registry_package";
+        }, {
+            readonly type: "release";
+        }, {
+            readonly type: "repository";
+        }, {
+            readonly type: "repository_advisory";
+        }, {
+            readonly type: "repository_dispatch";
+        }, {
+            readonly type: "repository_import";
+        }, {
+            readonly type: "repository_ruleset";
+        }, {
+            readonly type: "repository_vulnerability_alert";
+        }, {
+            readonly type: "secret_scanning_alert";
+        }, {
+            readonly type: "secret_scanning_alert_location";
+        }, {
+            readonly type: "secret_scanning_scan";
+        }, {
+            readonly type: "security_advisory";
+        }, {
+            readonly type: "security_and_analysis";
+        }, {
+            readonly type: "sponsorship";
+        }, {
+            readonly type: "star";
+        }, {
+            readonly type: "status";
+        }, {
+            readonly type: "sub_issues";
+        }, {
+            readonly type: "team";
+        }, {
+            readonly type: "team_add";
+        }, {
+            readonly type: "watch";
+        }, {
+            readonly type: "workflow_dispatch";
+        }, {
+            readonly type: "workflow_job";
+        }, {
+            readonly type: "workflow_run";
+        }];
+        readonly subscribe: {
+            readonly credential: "token";
+            readonly request: "POST /repos/{owner}/{repo}/hooks";
+            readonly inputs: readonly [{
+                readonly id: "owner";
+                readonly label: "Repository owner";
+                readonly help: "The account that owns the repository, as in github.com/OWNER/repository.";
+            }, {
+                readonly id: "repo";
+                readonly label: "Repository name";
+                readonly help: "The repository's name, without .git.";
+            }];
+            readonly body: {
+                readonly name: "web";
+                readonly active: true;
+                readonly events: "{types}";
+                readonly config: {
+                    readonly url: "{events_url}";
+                    readonly content_type: "json";
+                    readonly secret: "{secret}";
+                };
+            };
+            readonly secret: {
+                readonly generate: true;
+            };
+            readonly id: "{id}";
+            readonly unsubscribe: "DELETE /repos/{owner}/{repo}/hooks/{subscription_id}";
+        };
+    };
+    readonly resend: {
+        readonly base: "https://api.resend.com";
+        readonly types: readonly [{
+            readonly type: "email.sent";
+        }, {
+            readonly type: "email.delivered";
+        }, {
+            readonly type: "email.delivery_delayed";
+        }, {
+            readonly type: "email.bounced";
+        }, {
+            readonly type: "email.complained";
+        }, {
+            readonly type: "email.opened";
+        }, {
+            readonly type: "email.clicked";
+        }, {
+            readonly type: "email.failed";
+        }, {
+            readonly type: "email.scheduled";
+        }, {
+            readonly type: "email.suppressed";
+        }, {
+            readonly type: "email.received";
+        }, {
+            readonly type: "domain.created";
+        }, {
+            readonly type: "domain.updated";
+        }, {
+            readonly type: "domain.deleted";
+        }, {
+            readonly type: "contact.created";
+        }, {
+            readonly type: "contact.updated";
+        }, {
+            readonly type: "contact.deleted";
+        }, {
+            readonly type: "contact.topics.updated";
+        }, {
+            readonly type: "suppression.added";
+        }, {
+            readonly type: "suppression.removed";
+        }, {
+            readonly type: "topic.created";
+        }, {
+            readonly type: "topic.updated";
+        }, {
+            readonly type: "topic.deleted";
+        }, {
+            readonly type: "inbox.created";
+        }, {
+            readonly type: "inbox.updated";
+        }, {
+            readonly type: "inbox.deleted";
+        }, {
+            readonly type: "inbox.thread.created";
+        }, {
+            readonly type: "inbox.thread.folder.updated";
+        }, {
+            readonly type: "inbox.thread.assigned";
+        }, {
+            readonly type: "inbox.thread.unassigned";
+        }, {
+            readonly type: "inbox.thread.labels.updated";
+        }, {
+            readonly type: "inbox.email.received";
+        }, {
+            readonly type: "inbox.email.sent";
+        }, {
+            readonly type: "inbox.draft.created";
+        }, {
+            readonly type: "inbox.draft.updated";
+        }, {
+            readonly type: "inbox.draft.sent";
+        }, {
+            readonly type: "inbox.draft.deleted";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /webhooks";
+            readonly body: {
+                readonly endpoint: "{events_url}";
+                readonly events: "{types}";
+            };
+            readonly secret: {
+                readonly from_response: "{signing_secret}";
+            };
+            readonly id: "{id}";
+            readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
+        };
+    };
+};

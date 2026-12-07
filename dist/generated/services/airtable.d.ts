@@ -82,7 +82,16 @@ declare const _default: {
                     };
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /v0/bases/{baseId}/webhooks/{subscription_id}";
+                    readonly response_example: {
+                        readonly source: "https://airtable.com/developers/web/api/create-a-webhook";
+                        readonly body: {
+                            readonly id: "ach00000000000000";
+                            readonly macSecretBase64: "someBase64MacSecret";
+                            readonly expirationTime: "2023-01-20T00:00:00.000Z";
+                        };
+                    };
                     readonly lasts_seconds: 604800;
+                    readonly expires_at: "{expirationTime}";
                     readonly renew: {
                         readonly request: "POST /v0/bases/{baseId}/webhooks/{subscription_id}/refresh";
                     };

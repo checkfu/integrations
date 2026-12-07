@@ -41,7 +41,7 @@ const rows = [
   ["Indexed MCP servers", indexedConnectors.length, indexedConnectors.filter(entry => entry.status === "active").length, "Credential-free probes"],
   ["Vendor webhook sources", listed("events"), nativeWebhooks, "Vendor SDK and published example checks"],
   ["Standard Webhooks", 1, supported("webhook") - nativeWebhooks, "Reference implementation check"],
-  ["Webhook subscriptions", withFields("events", "subscribe"), 0, ""],
+  ["Webhook subscriptions", withFields("events", "subscribe"), serviceSurfaces.filter(({events}) => events?.subscribe?.response_example !== undefined).length, "Request and response fixtures"],
   ["Polling triggers", listed("polling"), 0, ""],
   ["Services with an API base", withFields("api", "base_url"), supported("api"), ""],
   ["Credential checks", withFields("api", "check"), 0, ""],

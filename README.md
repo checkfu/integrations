@@ -16,7 +16,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Indexed MCP servers | 1491 | 1491 | Credential-free probes |
 | Vendor webhook sources | 83 | 8 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
-| Webhook subscriptions | 34 | 0 |  |
+| Webhook subscriptions | 34 | 3 | Request and response fixtures |
 | Polling triggers | 0 | 0 |  |
 | Services with an API base | 95 | 0 |  |
 | Credential checks | 94 | 0 |  |
@@ -133,6 +133,14 @@ if (result.ok && result.event === "issues.opened") {
 For GitHub, trusted event names are inferred from issue and pull-request payloads. Other event names come from the claimed header. Use the trusted fields to route and deduplicate deliveries. For Standard Webhooks, `verifyStandardWebhook` returns the signed ID. Use `generateWebhookSecret` to provision a key and `signStandardWebhook` to sign a delivery with the current and previous keys. In fixtures, `signedRequest` from `@checkfu/integrations/testing` builds the raw bytes and headers for a supported webhook. The [Discord channel](catalog/services/discord.yaml) uses signed interactions, and its reply builder returns a request with manual redirect handling. The host sends the reply.
 
 Hosts own credential storage, replay protection, permissions, routing, and deployment. Each catalog surface describes what this library can provide to a host. [Standard Webhooks](https://www.standardwebhooks.com/) · [Discord interactions](https://docs.discord.com/developers/interactions/receiving-and-responding)
+
+## Register webhooks
+
+`@checkfu/integrations/subscriptions` builds and reads vendor registration
+requests for GitHub, Resend, and Airtable. `subscribeRequest` returns a
+`Request`, the ID of the vendor credential the host attaches, and whether
+the host supplies, holds, or receives the signing secret. The host sends the
+request, seals its secret, and schedules renewals if the response expires.
 
 ## Contribute
 

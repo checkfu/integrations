@@ -4,6 +4,7 @@ import { test } from "node:test"
 import { createServer, serve } from "@emulators/core"
 import { githubPlugin, seedFromConfig as seedGitHub } from "@emulators/github"
 import { linearPlugin, seedFromConfig as seedLinear } from "@emulators/linear"
+import { readSubscription, subscribeRequest, unsubscribeRequest } from "@checkfu/integrations/subscriptions"
 import { verifyWebhook } from "@checkfu/integrations/webhooks"
 
 const secret = "example-emulator-webhook-secret"
@@ -37,7 +38,7 @@ async function withReceiver(accept, run) {
   }
 }
 
-test("a GitHub emulator issue delivery verifies with the expected repository and event", async () => {
+test("registration through the catalog delivers and removes a GitHub emulator webhook", async () => {
   await withReceiver(headers => headers.get("x-github-event") === "issues", async (url, receive) => {
     const login = "fixture"
     const name = "webhook-example"
@@ -58,11 +59,22 @@ test("a GitHub emulator issue delivery verifies with the expected repository and
       return result.json()
     }
     const repo = await request("", 200)
-    const hook = await request("/hooks", 201, {
-      name: "web",
-      events: ["issues"],
-      config: { url, secret, content_type: "json" },
+    const inputs = { owner: login, repo: name }
+    const created = subscribeRequest("github", {
+      url: "https://callbacks.example.test/github", inputs, events: ["issues"], secret,
     })
+    const post = await created.request.json()
+    assert.equal(post.config.url, "https://callbacks.example.test/github")
+    assert.equal(created.request.headers.has("authorization"), false)
+    // The emulator sends to the local test receiver in place of the hosted callback.
+    const registrationHeaders = new Headers(created.request.headers)
+    registrationHeaders.set("authorization", `Bearer ${token}`)
+    const send = (path, init) => emulator.app.fetch(new Request(emulator.baseUrl + path, { ...init, headers: registrationHeaders }))
+    const registration = await send(new URL(created.request.url).pathname, {
+      method: created.request.method, body: JSON.stringify({ ...post, config: { ...post.config, url } }),
+    })
+    assert.equal(registration.status, 201)
+    const hook = await readSubscription("github", registration)
     assert.ok(hook.id)
     await request("/issues", 201, { title: "Example issue" })
     const { body, headers } = await receive()
@@ -70,6 +82,9 @@ test("a GitHub emulator issue delivery verifies with the expected repository and
     assert.equal(result.ok, true)
     assert.equal(result.account, String(repo.id))
     assert.equal(result.event, "issues.opened")
+    const remove = unsubscribeRequest("github", { ...hook, inputs })
+    assert.equal((await send(new URL(remove.url).pathname, { method: remove.method })).status, 204)
+    assert.deepEqual(await request("/hooks", 200), [])
   })
 })
 

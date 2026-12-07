@@ -173,6 +173,11 @@ export interface WebhookSubscription {
   readonly id?: string
   readonly inputs?: readonly FormField[]
   readonly lasts_seconds?: number
+  readonly expires_at?: string
+  readonly response_example?: {
+    readonly source: string
+    readonly body: JsonObject
+  }
   readonly renew?: { readonly request: string; readonly body?: JsonObject }
   readonly types_as?: string
   readonly unsubscribe?: string

@@ -77,8 +77,9 @@ are available as typed JavaScript objects through the per-definition exports.
 - `subscribe` describes a vendor webhook registration. Its `credential`,
   `request`, `body`, `inputs`, and `types_as` build the initialization.
   The `secret` is `held`, generated with `generate`, or read `from_response`.
-  Its response `id`, `lasts_seconds`, `renew`, and `unsubscribe` describe
-  the registration lifecycle.
+  Its response `id`, `expires_at`, `lasts_seconds`, `renew`, and `unsubscribe` describe
+  the registration lifecycle. A `response_example` records the vendor
+  `source` and representative response `body` used to qualify the request.
 - The `channel` surface describes how to interpret `messages` and build a
   `reply`. The `base` and `route` describe message destination and account.
 - A message maps its `event`, `kind`, `space`, `sender`, `id`, `text`,
