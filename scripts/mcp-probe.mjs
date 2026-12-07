@@ -33,6 +33,10 @@ function destination(value, allowQuery = false) {
   return url
 }
 
+export function sourceDocumentUrl(value) {
+  return typeof value === "string" ? destination(value.split("#", 1)[0], true) : null
+}
+
 async function publicAnswer(host) {
   const dns = new Resolver({ timeout: 1750, tries: 1 })
   const results = await Promise.allSettled([dns.resolve4(host), dns.resolve6(host)])
@@ -89,7 +93,7 @@ function publicRequest({ waitMs, allowQuery, timeoutMs, maximumBytes, userAgent 
       }, response => {
         const status = response.statusCode
         const headers = new Headers(response.headersDistinct)
-        if (status < 200 || status >= 300) {
+        if (method === "HEAD" || status < 200 || status >= 300) {
           response.destroy()
           resolve({ status, headers, body: "" })
           return
@@ -113,9 +117,9 @@ export function makeProbeRequest({ waitMs = 200 } = {}) {
   })
 }
 
-export function makeSourceRequest() {
+export function makeSourceRequest({ timeoutMs = 12_000 } = {}) {
   return publicRequest({
-    waitMs: 200, allowQuery: true, timeoutMs: 12_000, maximumBytes: 12 * 1024 * 1024,
+    waitMs: 200, allowQuery: true, timeoutMs, maximumBytes: 12 * 1024 * 1024,
     userAgent: "checkfu-integrations-source-review/1 " + repository,
   })
 }

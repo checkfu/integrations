@@ -27,6 +27,10 @@ on the exact OpenAPI file before advertising its import. Exercise negative
 inputs for named reads with a claimed resource bound, including vendor aliases
 or wildcard syntax where documented.
 
+The weekly MCP refresh reports aging citations and the HTTP HEAD status of
+vendor links in Git-tracked curated definitions. Use the authoring source
+check to validate document contents, exact quotes, and OpenAPI files.
+
 For a credential check, verify that the operation requires the intended
 credential. When public access is possible, check an appropriate public
 example without the credential. Return an account identity only if the vendor

@@ -594,7 +594,7 @@ Tick each off as it merges, and note the release it shipped in.
 | | *Publish the next patch once the A2 bar is met and tell the owner* | | | |
 | | **Stage 4. Hold the line** | | | |
 | 21 | Discord over the Gateway | integrations, then checkfu | medium | ☐ |
-| 22 | Guard Checkfu's side; the routine for adding services | checkfu, integrations | small | `bun run new service <id>` creates a draft without overwriting an existing definition. The draft separates sourced facts and verification examples. The Checkfu literal guard, promotion workflow, and weekly source checks are in progress. |
+| 22 | Guard Checkfu's side; the routine for adding services | checkfu, integrations | small | `bun run new service <id>` creates a draft without overwriting an existing definition. The weekly MCP workflow reports stale citations and failed HEAD checks from Git-tracked curated definitions. The Checkfu literal guard and promotion workflow are in progress. |
 
 **What depends on what.** PR 2 protects PRs 5 and 11. PR 5 fixes the result shape everything after it returns. PR 8 gives PRs 9 to 19 their types and the format document. PR 11 gates PRs 12, 14, 17 and 18. PR 17 gates 18, 20 and 21. PR 19 gates 20. PRs 9, 10, 13, 15 and 16 depend only on PR 8 and can be done in any order, or alongside PR 11. PR 22 can start any time after PR 12. PR 23 needs PRs 8, 11, 13, 15 and 16.
 
@@ -1256,7 +1256,7 @@ A fully general form would expose the template language to end users, which nobo
 1. checkfu: one test over `apps/*/src` and `packages/*/src` asserting that no name in `allWebhookHeaders` and no provider, connector or API host from the catalog appears as a string literal. An allowlist holds today's exceptions with a reason each; it may only shrink.
 2. integrations: `bun run new service <id>` writes a skeleton definition with every required key, a `sources` block to fill in and an empty `examples` list. `CONTRIBUTING.md` walks through it in under 60 lines.
 3. integrations: a `promote` path from indexed to curated. An indexed MCP server becomes curated when someone adds setup steps, sources and a probe result. Document it; it is how the 74 grows.
-4. integrations: the weekly workflow from PR 13 also prints sources older than a year and vendor documentation links that no longer answer.
+4. integrations: the weekly workflow from PR 13 prints citations last read before the same UTC calendar date one year earlier. On February 29, it uses February 28 of the prior year. For each distinct vendor source URL, it reports HEAD 404 and 410 as missing and lists refusals, timeouts, unsupported HEAD, and other inconclusive results separately.
 5. Both: the numbers table from A2, printed by `scripts/stats.mjs`, at the top of the README.
 
 **Done when.** Checkfu's guard passes with an allowlist of fewer than five lines; a new service added with the skeleton passes `bun run verify` with no edit outside its own file and the tests.
