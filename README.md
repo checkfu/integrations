@@ -13,7 +13,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Curated services | 109 | — | Vendor sources in definitions |
 | Model providers | 12 | 12 |  |
 | Curated MCP servers | 74 | 74 |  |
-| Indexed MCP servers | 0 | 0 |  |
+| Indexed MCP servers | 1491 | 1491 | Credential-free probes |
 | Vendor webhook sources | 83 | 8 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 34 | 0 |  |
@@ -111,6 +111,10 @@ as a connector definition. It returns `null` if there is no fixed HTTPS remote.
 The returned definition has the `indexed` tier, the declared transport, and a
 credential hint. Your application supplies and governs any credentials.
 
+
+Import `indexedConnectors` from `@checkfu/integrations/index` to browse
+registry entries with an observed registration method and check date. The
+[registry source notes](catalog/index/SOURCES.md) describe how the list is checked.
 
 ## Incoming events and channels
 

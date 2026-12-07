@@ -45,6 +45,10 @@
       "types": "./dist/generated/providers/*.d.ts",
       "default": "./dist/generated/providers/*.js"
     },
+    "./index": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./package.json": "./package.json",
     "./provider-names": {
       "types": "./dist/generated/provider-names.d.ts",

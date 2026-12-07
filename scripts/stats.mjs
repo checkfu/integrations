@@ -2,6 +2,7 @@ import { readFile, readdir, writeFile } from "node:fs/promises"
 import { readDefinition } from "./catalog-yaml.mjs"
 import { webhookEvidence } from "./webhook-evidence.mjs"
 import { catalog } from "@checkfu/integrations/catalog"
+import { indexedConnectors } from "@checkfu/integrations/index"
 
 const catalogDirectory = new URL("../catalog/", import.meta.url)
 const targetsFile = await readFile(new URL("targets.csv", catalogDirectory), "utf8")
@@ -37,7 +38,7 @@ const rows = [
   ["Curated services", services.length, "—", "Vendor sources in definitions"],
   ["Model providers", providers.length, supported("inference"), ""],
   ["Curated MCP servers", listed("mcp"), supported("mcp"), ""],
-  ["Indexed MCP servers", 0, 0, ""],
+  ["Indexed MCP servers", indexedConnectors.length, indexedConnectors.filter(entry => entry.status === "active").length, "Credential-free probes"],
   ["Vendor webhook sources", listed("events"), nativeWebhooks, "Vendor SDK and published example checks"],
   ["Standard Webhooks", 1, supported("webhook") - nativeWebhooks, "Reference implementation check"],
   ["Webhook subscriptions", withFields("events", "subscribe"), 0, ""],

@@ -1,0 +1,177 @@
+import { Resolver } from "node:dns/promises"
+import { request } from "node:https"
+import { BlockList, isIP } from "node:net"
+import { setTimeout as pause } from "node:timers/promises"
+
+const blocked = new BlockList()
+for (const [address, prefix] of [
+  ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8],
+  ["169.254.0.0", 16], ["172.16.0.0", 12], ["192.0.0.0", 24], ["192.0.2.0", 24],
+  ["192.88.99.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["198.51.100.0", 24],
+  ["203.0.113.0", 24], ["224.0.0.0", 3],
+]) blocked.addSubnet(address, prefix, "ipv4")
+for (const [address, prefix] of [["2001::", 23], ["2001:db8::", 32], ["2002::", 16], ["3fff::", 20]]) {
+  blocked.addSubnet(address, prefix, "ipv6")
+}
+const globalV6 = new BlockList()
+globalV6.addSubnet("2000::", 3, "ipv6")
+
+export function isPublicAddress(address) {
+  const version = isIP(address)
+  if (version === 4) return !blocked.check(address, "ipv4")
+  return version === 6 && globalV6.check(address, "ipv6") && !blocked.check(address, "ipv6")
+}
+
+function destination(value) {
+  if (typeof value !== "string" || !value.startsWith("https://") || /[\s\u0000-\u001f\u007f\\?#{}]/u.test(value)) return null
+  const url = URL.parse(value)
+  if (url === null || url.port !== "" || url.username !== "" || url.password !== "") return null
+  const host = url.hostname
+  if (!/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/u.test(host) || isIP(host) ||
+    /\.(arpa|example|home|internal|invalid|lan|local|localdomain|localhost|onion|test)$/u.test(host)) return null
+  return url
+}
+
+async function publicAnswer(host) {
+  const dns = new Resolver({ timeout: 1750, tries: 1 })
+  const results = await Promise.allSettled([dns.resolve4(host), dns.resolve6(host)])
+  const addresses = results.flatMap(result => result.status === "fulfilled" ? result.value : [])
+  if (addresses.length === 0 || addresses.some(ip => !isPublicAddress(ip))) return null
+  return addresses[0]
+}
+
+async function boundedBody(response, sse) {
+  const chunks = []
+  let size = 0
+  for await (const chunk of response) {
+    size += chunk.length
+    if (size > 96 * 1024) throw new Error("Probe response exceeded its byte limit")
+    chunks.push(chunk)
+    if (sse) {
+      const body = Buffer.concat(chunks).toString("utf8")
+      if (initialized(body) || /(?:^|\n)event:\s*endpoint\s*\r?\n(?:[^\n]+\n)*data:[^\n]+/u.test(body)) return body
+    }
+  }
+  return Buffer.concat(chunks).toString("utf8")
+}
+
+/** Issue a bounded HTTPS request using only a prevalidated DNS answer for the connection. */
+export function makeProbeRequest({ waitMs = 200 } = {}) {
+  let nextStart = 0
+  return async (target, { method, body, headers }) => {
+    const url = destination(target)
+    if (url === null) return null
+    const scheduled = Math.max(Date.now(), nextStart)
+    nextStart = scheduled + waitMs
+    await pause(Math.max(0, scheduled - Date.now()))
+    const address = await publicAnswer(url.hostname)
+    if (address === null) return null
+    const family = isIP(address)
+    const signal = AbortSignal.timeout(3500)
+    return new Promise((resolve, reject) => {
+      const outgoing = request(url, {
+        method,
+        headers: {
+          ...headers,
+          "user-agent": "checkfu-integrations-mcp-index/1 (+https://github.com/checkfu/integrations)",
+          "accept-encoding": "identity",
+        },
+        agent: false,
+        family,
+        signal,
+        lookup: (_host, { all }, done) => {
+          if (all) done(null, [{ address, family }])
+          else done(null, address, family)
+        },
+      }, response => {
+        const status = response.statusCode
+        const headers = new Headers(response.headersDistinct)
+        if (status < 200 || status >= 300) {
+          response.destroy()
+          resolve({ status, headers, body: "" })
+          return
+        }
+        boundedBody(response, headers.get("content-type")?.includes("text/event-stream"))
+          .then(body => resolve({ status, headers, body }), reject)
+      })
+      outgoing.once("error", reject)
+      outgoing.end(body)
+    })
+  }
+}
+
+function json(text) {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return null
+  }
+}
+
+function initialized(body) {
+  const frames = body.startsWith("{") ? [body] : body.split(/\r?\n/u).filter(line => line.startsWith("data:")).map(line => line.slice(5).trimStart())
+  return frames.some(frame => {
+    const message = json(frame)
+    return message?.jsonrpc === "2.0" && message.id === 1 &&
+      typeof message.result?.protocolVersion === "string" && typeof message.result?.serverInfo?.name === "string"
+  })
+}
+
+const metadataRequest = { method: "GET", headers: { accept: "application/json" } }
+function objectResponse(response) {
+  return response?.status === 200 && response.headers.get("content-type")?.includes("json") ? json(response.body) : null
+}
+
+async function oauthRegistration(resource, response, send) {
+  const challenge = response.headers.get("www-authenticate") ?? ""
+  if (!/^Bearer\b/iu.test(challenge)) return null
+  const metadataUrl = destination(challenge.match(/\bresource_metadata="([^"]{1,2048})"/iu)?.[1])
+  if (metadataUrl === null || metadataUrl.origin !== resource.origin) return null
+  const metadata = objectResponse(await send(metadataUrl.href, metadataRequest))
+  if (destination(metadata?.resource)?.href !== resource.href || !Array.isArray(metadata.authorization_servers)) return null
+  const issuer = destination(metadata.authorization_servers[0])
+  if (issuer === null) return null
+  const suffix = issuer.pathname === "/" ? "" : issuer.pathname.replace(/\/$/u, "")
+  const discovery = `${issuer.origin}/.well-known/oauth-authorization-server${suffix}`
+  const authorization = objectResponse(await send(discovery, metadataRequest))
+  if (destination(authorization?.issuer)?.href !== issuer.href || destination(authorization.authorization_endpoint) === null ||
+    destination(authorization.token_endpoint) === null) return null
+  if (authorization.client_id_metadata_document_supported === true) return "client_id_document"
+  return destination(authorization.registration_endpoint) === null ? "preregistered" : "dynamic"
+}
+
+const initialize = JSON.stringify({
+  jsonrpc: "2.0", id: 1, method: "initialize",
+  params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "checkfu-mcp-index", version: "1" } },
+})
+
+export async function classifyMcp(row, send) {
+  const resource = destination(row.url)
+  if (resource === null) return null
+  const streamable = row.transport === "streamable-http"
+  const reply = await send(resource.href, streamable
+    ? { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: initialize }
+    : { method: "GET", headers: { accept: "text/event-stream" } })
+  if (reply?.status === 401) {
+    return await oauthRegistration(resource, reply, send) ?? (row.auth === "key" ? "key" : null)
+  }
+  if (reply?.status !== 200) return null
+  const content = reply.headers.get("content-type") ?? ""
+  if (streamable) {
+    return /^(application\/json|text\/event-stream)\b/iu.test(content) && initialized(reply.body.trimStart()) ? "none" : null
+  }
+  const endpoint = reply.body.match(/(?:^|\n)event:\s*endpoint[^\n]*\ndata:\s*(\S+)/u)?.[1]
+  const messages = endpoint === undefined ? null : destination(URL.parse(endpoint, resource)?.href)
+  return content.startsWith("text/event-stream") && messages?.origin === resource.origin ? "none" : null
+}
+
+export function qualifiedObservation(row, registration, date, previous) {
+  if (registration !== null) return { ...row, registration, checked: date, status: "active", failedWeeks: 0 }
+  if (previous === undefined) return null
+  const week = Math.floor((Date.parse(date + "T00:00:00Z") + 3 * 86_400_000) / 604_800_000)
+  const failedWeeks = previous.lastFailureWeek === week ? previous.failedWeeks : previous.failedWeeks + 1
+  return {
+    ...row, registration: previous.registration, checked: date,
+    status: failedWeeks >= 4 ? "gone" : "stale", failedWeeks, lastFailureWeek: week,
+  }
+}

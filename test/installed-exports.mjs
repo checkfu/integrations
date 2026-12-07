@@ -4,6 +4,7 @@ import linear from "@checkfu/integrations/connectors/linear"
 import { providerNames } from "@checkfu/integrations/provider-names"
 import { catalogByKind } from "@checkfu/integrations/catalog"
 import { discordReplyRequest } from "@checkfu/integrations/channels"
+import { indexedConnectors } from "@checkfu/integrations/index"
 import { connectors } from "@checkfu/integrations/connectors"
 import { providers } from "@checkfu/integrations/providers"
 import { signedRequest } from "@checkfu/integrations/testing"
@@ -13,6 +14,8 @@ assert.ok(Object.values(providers).some(provider => Object.keys(provider.routes)
 assert.equal(connectors.linear.mcp.registration, "client_id_document")
 assert.equal(linear, connectors.linear)
 assert.equal(providerNames.openai, providers.openai.name)
+assert.ok(indexedConnectors.filter(entry => entry.status === "active").length >= 1000)
+assert.ok(indexedConnectors.every(entry => entry.registration && entry.checked && entry.tier === "indexed"))
 assert.ok(catalogByKind.channel.some(entry => entry.id === "discord"))
 assert.equal(discordReplyRequest("123", "fixture", "reply").redirect, "manual")
 assert.ok(catalogByKind.trigger.some(entry => entry.id === "webhook"))

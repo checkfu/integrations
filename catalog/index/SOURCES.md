@@ -23,3 +23,17 @@ describes using its curated list in Copilot. The import does not include the
 list because we found no express redistribution permission for that dataset.
 Hosts can still use the same pure conversion function for individual entries
 that they are authorized to read.
+
+## Probe and refresh
+
+The probe contacts each candidate's MCP endpoint once per run, with TLS
+verification, an identifiable User-Agent, a bounded body and deadline, and
+no credentials. It resolves and verifies every DNS answer before pinning
+the connection to a public address. It follows no redirects. A 401 can
+lead to unauthenticated requests for resource-bound OAuth metadata.
+A failed probe preserves previously observed registration and records an
+unsuccessful week. Four unsuccessful weeks mark the address gone.
+
+The weekly workflow verifies a refreshed snapshot and attaches the data and
+diff for review. Applying the diff follows the repository's regular review
+and CI process.
