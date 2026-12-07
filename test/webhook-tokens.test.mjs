@@ -75,3 +75,34 @@ test("a token in the JSON body cannot appear in a generated claim", async () => 
   assert.deepEqual(await verifySharedToken(plan.sharedToken, new Headers(), { secret }, secret), { signature: null })
   assert.equal(await verifySharedToken(plan.sharedToken, new Headers(), { action: secret }, secret), "signature")
 })
+
+// Hugging Face documents the token, delivery header, and the repo.content event in the Hub guide.
+// https://huggingface.co/docs/hub/en/webhooks#webhook-secret
+// https://huggingface.co/docs/hub/en/webhooks#event
+// https://huggingface.co/docs/hub/en/webhooks#delivery-and-retries
+test("Hugging Face proves receiver token possession and marks event metadata as untrusted", async () => {
+  const hubSecret = "test_hub_receiver_secret"
+  const event = { event: { action: "update", scope: "repo.content" }, webhook: { version: 3 } }
+  const request = (payload, token, deliveryId = "delivery-fixture") => ({
+    body: Buffer.from(JSON.stringify(payload)),
+    headers: new Headers({ "content-type": "application/json", "Webhook-Id": deliveryId,
+      ...(token === null ? {} : { "X-Webhook-Secret": token }),
+    }),
+  })
+  const proof = {
+    ok: true, proof: "shared_token", id: null, event: null, account: null,
+  }
+  assert.ok(webhookHeaders("hugging-face").includes("x-webhook-secret"))
+  assert.deepEqual(await verifyWebhook("hugging-face", request(event, hubSecret), hubSecret), {
+    ...proof, claimed: { id: "delivery-fixture", event: "update.repo.content" }, payload: event,
+  })
+  const changed = { ...event, event: { action: "delete", scope: "repo" } }
+  assert.deepEqual(await verifyWebhook("hugging-face", request(changed, hubSecret, "unproven-id"), hubSecret), {
+    ...proof, claimed: { id: "unproven-id", event: "delete.repo" }, payload: changed,
+  })
+  for (const token of [null, "different", `${hubSecret}, ${hubSecret}`]) {
+    assert.deepEqual(await verifyWebhook("hugging-face", request(event, token), hubSecret), {
+      ok: false, reason: "signature",
+    })
+  }
+})

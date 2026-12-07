@@ -63,6 +63,20 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In the repository or organization, open Settings, then Webhooks, and choose Add webhook.", "Payload URL: {events_url}", "Set the content type to application/json.", "Enter the webhook secret, choose which events to send, and save."];
     };
+    readonly "hugging-face": {
+        readonly name: "Hugging Face";
+        readonly setup: "import";
+        readonly verify: readonly [];
+        readonly fields: {
+            readonly claimedEvent: "{body.event.action}.{body.event.scope}";
+            readonly claimedId: "{header.Webhook-Id}";
+        };
+        readonly instructions: readonly ["Open Webhooks in your Hugging Face account settings and choose New webhook.", "Enter this address as the target URL: {events_url}", "Select the repositories or owners and event types to watch. Enter the same secret in the webhook's Secret field and save."];
+        readonly sharedToken: {
+            readonly header: "X-Webhook-Secret";
+            readonly maxLength: 512;
+        };
+    };
     readonly linear: {
         readonly name: "Linear";
         readonly protocol: "linear-hmac";

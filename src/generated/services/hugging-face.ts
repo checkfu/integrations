@@ -5,6 +5,11 @@ export default {
   "format": 1,
   "id": "hugging-face",
   "name": "Hugging Face",
+  "surfaces": {
+    "webhook": {
+      "setup": "import"
+    }
+  },
   "reference": {
     "domain": "huggingface.co",
     "categories": [
@@ -31,7 +36,8 @@ export default {
           {
             "id": "token",
             "label": "Webhook secret",
-            "secret": true
+            "secret": true,
+            "help": "Choose a random ASCII secret without spaces or commas and enter it in your Hub webhook settings."
           }
         ]
       }
@@ -84,6 +90,11 @@ export default {
           }
         ],
         "requires": "A Hub account that can create a webhook for the repositories you want to watch.",
+        "setup": [
+          "Open Webhooks in your Hugging Face account settings and choose New webhook.",
+          "Enter this address as the target URL: {events_url}",
+          "Select the repositories or owners and event types to watch. Enter the same secret in the webhook's Secret field and save."
+        ],
         "verify": {
           "type": "token",
           "header": "X-Webhook-Secret"
@@ -118,7 +129,9 @@ export default {
       "events": {
         "read": "2026-12-07",
         "from": [
-          "https://huggingface.co/docs/hub/en/webhooks#webhook-secret"
+          "https://huggingface.co/docs/hub/en/webhooks#webhook-secret",
+          "https://huggingface.co/docs/hub/en/webhooks#event",
+          "https://huggingface.co/docs/hub/en/webhooks#delivery-and-retries"
         ],
         "quote": "it will be sent along as an X-Webhook-Secret HTTP header on every request"
       }
@@ -131,7 +144,7 @@ export default {
       },
       {
         "surface": "events",
-        "needs": "events.shared_token_fixture",
+        "needs": "events.delivery_from_hub",
         "detail": "The header proves possession of the secret. The body and delivery ID are unsigned claims."
       }
     ]

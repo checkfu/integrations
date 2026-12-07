@@ -2,6 +2,7 @@
 export const nativeWebhookEvidence = Object.freeze({
   clerk: "sdk",
   github: "sdk",
+  "hugging-face": "example",
   linear: "sdk",
   notion: "unverified",
   paddle: "sdk",
