@@ -1,3 +1,4 @@
+import { readJson } from "./json-response.js";
 import { api as apiCatalog } from "./generated/api.js";
 import { fillCredential, headersForCredential, integrationUrl } from "./templates.js";
 const safeMethods = new Set(["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"]);
@@ -152,33 +153,6 @@ function accountFrom(payload, template) {
     });
     return missing || account === "" ? null : account;
 }
-async function readJson(response) {
-    if (response.body === null)
-        return null;
-    const reader = response.body.getReader();
-    const decode = new TextDecoder("utf-8", { fatal: true });
-    let size = 0;
-    let result = "";
-    try {
-        for (;;) {
-            const part = await reader.read();
-            if (part.done)
-                return JSON.parse(result + decode.decode());
-            size += part.value.byteLength;
-            if (size > 128 * 1024) {
-                await reader.cancel();
-                return null;
-            }
-            result += decode.decode(part.value, { stream: true });
-        }
-    }
-    catch {
-        return null;
-    }
-    finally {
-        reader.releaseLock();
-    }
-}
 export async function readCheck(source, response) {
     const { api } = apiOf(source);
     const check = api.check;
@@ -188,7 +162,7 @@ export async function readCheck(source, response) {
         await response.body?.cancel().catch(() => undefined);
         return { ok: false, account: null };
     }
-    const json = await readJson(response);
+    const json = await readJson(response, 128 * 1024);
     if (json === null || typeof json !== "object" ||
         (check.expect !== undefined && !matches(json, check.expect)) ||
         api.refused?.some(rule => rule.status === response.status && matches(json, rule.where ?? {}))) {

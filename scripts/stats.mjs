@@ -24,6 +24,7 @@ const nativeWebhooks = catalog.filter(entry => entry.id !== "webhook" &&
   entry.capabilities.some(item => item.surface === "webhook" && item.supported)).length
 const listed = surface => serviceSurfaces.filter(definition => definition[surface] !== undefined).length
 const withFields = (surface, field) => serviceSurfaces.filter(definition => definition[surface]?.[field] !== undefined).length
+const pollCount = serviceSurfaces.reduce((sum, definition) => sum + (definition.poll?.length ?? 0), 0)
 const explicitlyListedActions = serviceSurfaces.reduce((sum, definition) => sum + (definition.api?.actions?.length ?? 0), 0)
 const catalogIds = new Set(catalog.map(entry => entry.id))
 const ranked = targets.filter(row => /^\d+,/u.test(row))
@@ -42,7 +43,7 @@ const rows = [
   ["Vendor webhook sources", listed("events"), nativeWebhooks, "Vendor SDK and published example checks"],
   ["Standard Webhooks", 1, supported("webhook") - nativeWebhooks, "Reference implementation check"],
   ["Webhook subscriptions", withFields("events", "subscribe"), serviceSurfaces.filter(({events}) => events?.subscribe?.response_example !== undefined).length, "Request and response fixtures"],
-  ["Polling triggers", listed("polling"), 0, ""],
+  ["Polling triggers", pollCount, pollCount, "Vendor response fixtures"],
   ["Services with an API base", withFields("api", "base_url"), supported("api"), ""],
   ["Credential checks", withFields("api", "check"), withFields("api", "check"), "Request and response fixtures"],
   ["API actions", explicitlyListedActions, explicitlyListedActions, "Request builders"],

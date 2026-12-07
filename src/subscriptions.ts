@@ -1,3 +1,4 @@
+import { readJson } from "./json-response.js"
 import type { FormField, JsonObject, JsonValue, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js"
 import { subscriptions as subscriptionDefinitions } from "./generated/subscriptions.js"
 import { integrationUrl } from "./templates.js"
@@ -155,31 +156,6 @@ export function subscribeRequest(source: SubscriptionSource, options: Subscripti
   }
 }
 
-async function responseBody(response: Response): Promise<unknown> {
-  if (!response.ok || response.redirected || response.body === null) throw new Error("Invalid subscription response.")
-  const reader = response.body.getReader()
-  const text = new TextDecoder("utf-8", { fatal: true })
-  let length = 0
-  let json = ""
-  try {
-    for (;;) {
-      const part = await reader.read()
-      if (part.done) break
-      length += part.value.byteLength
-      if (length > maxResponse) {
-        await reader.cancel()
-        throw new Error("Invalid subscription response.")
-      }
-      json += text.decode(part.value, { stream: true })
-    }
-    return JSON.parse(json + text.decode())
-  } catch {
-    throw new Error("Invalid subscription response.")
-  } finally {
-    reader.releaseLock()
-  }
-}
-
 function responseValue(payload: unknown, template: string | undefined): unknown {
   const path = template === undefined ? undefined : /^\{([A-Za-z0-9_.-]+)\}$/u.exec(template)?.[1]
   if (path === undefined) return null
@@ -199,7 +175,12 @@ export async function readSubscription(
   { nowMs, phase = "create" }: { readonly nowMs?: number; readonly phase?: "create" | "renew" } = {},
 ): Promise<SubscriptionReceipt> {
   const { subscribe } = get(source)
-  const body = await responseBody(response)
+  if (!response.ok || response.redirected) {
+    await response.body?.cancel().catch(() => undefined)
+    throw new Error("Invalid subscription response.")
+  }
+  const body = await readJson(response, maxResponse)
+  if (body === null || typeof body !== "object") throw new Error("Invalid subscription response.")
   const creating = phase === "create"
   const identity = creating ? responseValue(body, subscribe.id) : null
   const id = typeof identity === "number" && Number.isSafeInteger(identity) && identity >= 0 ? String(identity) : responseText(identity)

@@ -66,6 +66,10 @@
       "types": "./dist/subscriptions.d.ts",
       "default": "./dist/subscriptions.js"
     },
+    "./polling": {
+      "types": "./dist/polling.d.ts",
+      "default": "./dist/polling.js"
+    },
     "./testing": {
       "types": "./dist/testing.d.ts",
       "default": "./dist/testing.js"

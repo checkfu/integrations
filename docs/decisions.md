@@ -52,3 +52,11 @@ bases. The existing `refused` records describe authorization responses. The
 request builder only blocks operations where a rule declares a method and path.
 Checkfu keeps its current OpenAPI converter. OpenAPI index expansion awaits
 a source with established redistribution terms and a public-base validator.
+
+## Bootstrap polls without replaying history
+
+The first catalog polls use timestamp-ordered GitHub and GitLab issue lists.
+A cursor carries the latest timestamp, the IDs seen at that timestamp, and
+an in-progress page position. The response can advance a page number while
+the request stays on the configured API origin. Checkfu scheduling and more
+vendor response formats are still pending.

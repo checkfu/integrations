@@ -43,6 +43,48 @@ declare const _default: {
                     readonly account: "{username}";
                 };
             };
+            readonly poll: readonly [{
+                readonly id: "updated_issues";
+                readonly summary: "Project issues updated after setup";
+                readonly credential: "fine_grained_token";
+                readonly request: "GET /api/v4/projects/{project_id}/issues";
+                readonly inputs: readonly [{
+                    readonly id: "project_id";
+                    readonly label: "Numeric project ID";
+                    readonly pattern: "^[0-9]+$";
+                }];
+                readonly query: {
+                    readonly order_by: "updated_at";
+                    readonly sort: "asc";
+                    readonly per_page: 100;
+                };
+                readonly items: "";
+                readonly item_id: "id";
+                readonly occurred_at: {
+                    readonly unit: "iso";
+                    readonly value: "updated_at";
+                };
+                readonly cursor: {
+                    readonly parameter: "updated_after";
+                    readonly page_parameter: "page";
+                    readonly precision_ms: 1;
+                };
+                readonly examples: readonly [{
+                    readonly source: "https://docs.gitlab.com/api/issues/#list-project-issues";
+                    readonly inputs: {
+                        readonly project_id: "4";
+                    };
+                    readonly settings: {
+                        readonly host: "gitlab.com";
+                    };
+                    readonly host: "gitlab.com";
+                    readonly start: "2016-01-04T15:31:47.176Z";
+                    readonly body: readonly [{
+                        readonly id: 41;
+                        readonly updated_at: "2016-01-04T15:31:46.176Z";
+                    }];
+                }];
+            }];
             readonly events: {
                 readonly accepts: readonly [{
                     readonly credential: "webhook_signing_token";

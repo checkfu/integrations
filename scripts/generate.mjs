@@ -137,6 +137,7 @@ function serviceCapabilities(id, definition) {
   if (upstream?.api) capabilities.push({ kind: "connector", surface: "api", supported: upstream.api.base_url !== undefined })
   if (upstream?.mcp) capabilities.push({ kind: "connector", surface: "mcp", supported: true })
   if (upstream?.cli) capabilities.push({ kind: "connector", surface: "cli", supported: false })
+  if (upstream?.poll) capabilities.push({ kind: "trigger", surface: "poll", supported: true })
   if (surfaces?.webhook || upstream?.events) {
     capabilities.push({
       kind: "trigger", surface: "webhook",
@@ -224,6 +225,9 @@ if (stale) {
       "",
     ].join("\n")),
     renderConnectors(services),
+    render(services, "services", "polling", "PollService", ({ reference }) =>
+      reference.surfaces.poll === undefined ? null : { polls: reference.surfaces.poll },
+    ),
     render(services, "services", "subscriptions", "SubscriptionDefinition", ({ reference }) => {
       const { api, events } = reference.surfaces
       if (api?.base_url === undefined || events?.subscribe?.request === undefined ||

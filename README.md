@@ -17,7 +17,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Vendor webhook sources | 83 | 8 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 34 | 3 | Request and response fixtures |
-| Polling triggers | 0 | 0 |  |
+| Polling triggers | 2 | 2 | Vendor response fixtures |
 | Services with an API base | 95 | 95 |  |
 | Credential checks | 94 | 94 | Request and response fixtures |
 | API actions | 86 | 86 | Request builders |
@@ -125,6 +125,14 @@ and action definitions. It returns credential placement instructions through
 Use `checkRequest` and `readCheck` to test the credentials a vendor API accepts.
 `actions` returns each documented tool's input schema, and `openApi` returns
 the document address and vendor facts a host needs for importing tools.
+
+## Poll for changes
+
+`@checkfu/integrations/polling` builds GitHub and GitLab issue list requests
+and turns their responses into dated items and an opaque cursor. The first
+response establishes the current time without replaying history. Persist
+the cursor and pass it to the next request. The host owns the clock, the
+secret, and the delivery schedule.
 
 ## Incoming events and channels
 

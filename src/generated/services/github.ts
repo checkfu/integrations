@@ -57,6 +57,58 @@ export default {
           "account": "{login}"
         }
       },
+      "poll": [
+        {
+          "id": "updated_issues",
+          "summary": "Repository issues and pull requests updated after setup",
+          "credential": "token",
+          "request": "GET /repos/{owner}/{repo}/issues",
+          "inputs": [
+            {
+              "id": "owner",
+              "label": "Repository owner"
+            },
+            {
+              "id": "repo",
+              "label": "Repository name"
+            }
+          ],
+          "query": {
+            "state": "all",
+            "sort": "updated",
+            "direction": "asc",
+            "per_page": 100
+          },
+          "items": "",
+          "item_id": "id",
+          "occurred_at": {
+            "unit": "iso",
+            "value": "updated_at"
+          },
+          "cursor": {
+            "parameter": "since",
+            "page_parameter": "page",
+            "precision_ms": 1000
+          },
+          "examples": [
+            {
+              "source": "https://docs.github.com/en/rest/issues/issues#list-repository-issues",
+              "inputs": {
+                "owner": "octocat",
+                "repo": "Hello-World"
+              },
+              "host": "api.github.com",
+              "start": "2011-04-22T13:33:49.000Z",
+              "body": [
+                {
+                  "id": 1,
+                  "updated_at": "2011-04-22T13:33:48Z"
+                }
+              ]
+            }
+          ]
+        }
+      ],
       "events": {
         "accepts": [
           {

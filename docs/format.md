@@ -80,6 +80,14 @@ are available as typed JavaScript objects through the per-definition exports.
   Its response `id`, `expires_at`, `lasts_seconds`, `renew`, and `unsubscribe` describe
   the registration lifecycle. A `response_example` records the vendor
   `source` and representative response `body` used to qualify the request.
+- The `poll` surface describes ordered lists. Each poll has an `id`,
+  `summary`, credential, `request`, and optional `inputs` and `query`.
+  `items` selects the array by dotted path, with an empty path referring to
+  the response array itself. `item_id` and `occurred_at` read each record's
+  identity and timestamp. The `cursor` declares the date `parameter`,
+  `page_parameter`, and `precision_ms`. An example includes the vendor
+  `source`, inputs, optional settings, expected `host`, `body`, and
+  bootstrap time `start`.
 - The `channel` surface describes how to interpret `messages` and build a
   `reply`. The `base` and `route` describe message destination and account.
 - A message maps its `event`, `kind`, `space`, `sender`, `id`, `text`,

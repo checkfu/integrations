@@ -260,9 +260,35 @@ export interface CliSurface {
   readonly name: string
 }
 
+export interface PollDefinition {
+  readonly id: string
+  readonly summary: string
+  readonly credential: string
+  readonly request: string
+  readonly inputs?: readonly FormField[]
+  readonly query?: Readonly<Record<string, string | number | boolean>>
+  readonly items: string
+  readonly item_id: string
+  readonly occurred_at: { readonly unit: "iso" | "s" | "ms"; readonly value: string }
+  readonly cursor: {
+    readonly parameter: string
+    readonly page_parameter: string
+    readonly precision_ms: number
+  }
+  readonly examples: readonly {
+    readonly source: string
+    readonly inputs: Readonly<Record<string, string>>
+    readonly settings?: Readonly<Record<string, string>>
+    readonly host: string
+    readonly body: JsonValue
+    readonly start: string
+  }[]
+}
+
 export interface ServiceSurfaces {
   readonly api?: ApiSurface
   readonly mcp?: McpSurface
+  readonly poll?: readonly PollDefinition[]
   readonly events?: EventsSurface
   readonly channel?: ChannelSurface
   readonly cli?: readonly CliSurface[]

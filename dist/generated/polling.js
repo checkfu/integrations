@@ -1,0 +1,108 @@
+export const polling = {
+    "github": {
+        "polls": [
+            {
+                "id": "updated_issues",
+                "summary": "Repository issues and pull requests updated after setup",
+                "credential": "token",
+                "request": "GET /repos/{owner}/{repo}/issues",
+                "inputs": [
+                    {
+                        "id": "owner",
+                        "label": "Repository owner"
+                    },
+                    {
+                        "id": "repo",
+                        "label": "Repository name"
+                    }
+                ],
+                "query": {
+                    "state": "all",
+                    "sort": "updated",
+                    "direction": "asc",
+                    "per_page": 100
+                },
+                "items": "",
+                "item_id": "id",
+                "occurred_at": {
+                    "unit": "iso",
+                    "value": "updated_at"
+                },
+                "cursor": {
+                    "parameter": "since",
+                    "page_parameter": "page",
+                    "precision_ms": 1000
+                },
+                "examples": [
+                    {
+                        "source": "https://docs.github.com/en/rest/issues/issues#list-repository-issues",
+                        "inputs": {
+                            "owner": "octocat",
+                            "repo": "Hello-World"
+                        },
+                        "host": "api.github.com",
+                        "start": "2011-04-22T13:33:49.000Z",
+                        "body": [
+                            {
+                                "id": 1,
+                                "updated_at": "2011-04-22T13:33:48Z"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "gitlab": {
+        "polls": [
+            {
+                "id": "updated_issues",
+                "summary": "Project issues updated after setup",
+                "credential": "fine_grained_token",
+                "request": "GET /api/v4/projects/{project_id}/issues",
+                "inputs": [
+                    {
+                        "id": "project_id",
+                        "label": "Numeric project ID",
+                        "pattern": "^[0-9]+$"
+                    }
+                ],
+                "query": {
+                    "order_by": "updated_at",
+                    "sort": "asc",
+                    "per_page": 100
+                },
+                "items": "",
+                "item_id": "id",
+                "occurred_at": {
+                    "unit": "iso",
+                    "value": "updated_at"
+                },
+                "cursor": {
+                    "parameter": "updated_after",
+                    "page_parameter": "page",
+                    "precision_ms": 1
+                },
+                "examples": [
+                    {
+                        "source": "https://docs.gitlab.com/api/issues/#list-project-issues",
+                        "inputs": {
+                            "project_id": "4"
+                        },
+                        "settings": {
+                            "host": "gitlab.com"
+                        },
+                        "host": "gitlab.com",
+                        "start": "2016-01-04T15:31:47.176Z",
+                        "body": [
+                            {
+                                "id": 41,
+                                "updated_at": "2016-01-04T15:31:46.176Z"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+};

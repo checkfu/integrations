@@ -1,0 +1,58 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import { readdirSync, readFileSync } from "node:fs"
+import { parse } from "yaml"
+import { pollRequest, readPoll } from "@checkfu/integrations/polling"
+
+const folder = new URL("../catalog/services/", import.meta.url)
+const polls = readdirSync(folder).filter(name => name.endsWith(".yaml")).flatMap(name => {
+  const definition = parse(readFileSync(new URL(name, folder), "utf8"))
+  return (definition.reference.surfaces.poll ?? []).map(poll => [definition.id, poll])
+})
+
+test("vendor examples bootstrap without replaying existing items", async () => {
+  assert.ok(polls.length >= 2)
+  for (const [service, poll] of polls) {
+    for (const example of poll.examples) {
+      const nowMs = Date.parse(example.start)
+      const request = pollRequest(service, poll.id, { inputs: example.inputs, settings: example.settings, cursor: null, nowMs })
+      assert.equal(request.method, "GET", service)
+      assert.equal(request.redirect, "manual", service)
+      assert.equal(request.headers.has("authorization"), false, service)
+      assert.equal(new URL(request.url).hostname, example.host, service)
+      const start = await readPoll(service, poll.id, Response.json(example.body), { cursor: null, nowMs })
+      assert.deepEqual(start.items, [], service)
+      assert.ok(start.cursor, service)
+      const replay = await readPoll(service, poll.id, Response.json(example.body), { cursor: start.cursor, nowMs })
+      assert.deepEqual(replay.items, [], service)
+      assert.equal(replay.cursor, start.cursor, service)
+    }
+  }
+})
+
+test("GitHub pages keep a stable since value and preserve separate events with the same update time", async () => {
+  const source = "github"
+  const poll = "updated_issues"
+  const nowMs = Date.parse("2026-12-07T12:00:00Z")
+  const inputs = { owner: "fixture", repo: "sample" }
+  const boot = await readPoll(source, poll, Response.json([]), { cursor: null, nowMs })
+  const sample = [
+    { id: 1, updated_at: "2026-12-07T12:00:01Z" },
+    { id: 2, updated_at: "2026-12-07T12:00:01Z" },
+  ]
+  const firstUrl = new URL(pollRequest(source, poll, { inputs, cursor: boot.cursor }).url)
+  assert.equal(firstUrl.searchParams.get("since"), "2026-12-07T11:59:59Z")
+  assert.equal(firstUrl.searchParams.get("page"), null)
+  const firstPage = await readPoll(source, poll, Response.json(sample.slice(0, 1), {
+    headers: { link: '<https://outside.example/items?page=2>; rel="next"' },
+  }), { cursor: boot.cursor })
+  assert.deepEqual(firstPage.items.map(({ id }) => id), ["1"])
+  const secondUrl = new URL(pollRequest(source, poll, { inputs, cursor: firstPage.cursor }).url)
+  assert.equal(secondUrl.origin, firstUrl.origin)
+  assert.equal(secondUrl.searchParams.get("since"), firstUrl.searchParams.get("since"))
+  assert.equal(secondUrl.searchParams.get("page"), "2")
+  const secondPage = await readPoll(source, poll, Response.json(sample), { cursor: firstPage.cursor })
+  assert.deepEqual(secondPage.items.map(({ id }) => id), ["2"])
+  const retry = await readPoll(source, poll, Response.json(sample), { cursor: secondPage.cursor })
+  assert.deepEqual(retry, { items: [], cursor: secondPage.cursor })
+})
