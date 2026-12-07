@@ -28,6 +28,11 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 SDK checks cover clerk, github, linear, paddle, polar, resend, stripe. Sources awaiting vendor evidence include notion.
 <!-- catalog-coverage:end -->
 
+The `webhookExceptions` export lists the two sources that need extra code to
+derive trusted metadata. GitHub infers issue and pull request events from signed
+payloads and uses the authenticated signature as the delivery ID. Linear hashes
+the signed event without its send timestamp to recognize retries.
+
 ## Install
 
 The package includes JavaScript modules and TypeScript declarations for Bun and Node.js 22 or newer. It uses standard Web Crypto and Fetch APIs.

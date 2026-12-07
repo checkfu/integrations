@@ -1,4 +1,7 @@
+import type { EventVerifier } from "./definition.js";
 import { webhooks } from "./generated/webhooks.js";
+import type { HmacVerifier } from "./webhook-hmac.js";
+export { webhookExceptions } from "./webhook-exceptions.js";
 export { webhooks };
 export type NativeWebhookId = keyof typeof webhooks;
 export type WebhookRequest = {
@@ -6,12 +9,21 @@ export type WebhookRequest = {
     readonly body: Uint8Array;
 };
 export type WebhookSecrets = string | readonly string[];
-type EndpointProtocol = "svix-hmac" | "polar-hmac" | "stripe-hmac" | "paddle-hmac";
-type AccountProtocol = "github-hmac" | "linear-hmac" | "notion-hmac";
-export interface WebhookDefinition {
-    readonly name: string;
-    readonly protocol: AccountProtocol | EndpointProtocol;
+type LegacyProtocol = "github-hmac" | "linear-hmac" | "notion-hmac" | "svix-hmac" | "polar-hmac" | "stripe-hmac" | "paddle-hmac";
+export interface WebhookAdapter {
+    readonly protocol?: LegacyProtocol;
     readonly setup: "generate" | "import" | "challenge";
+    readonly secretPrefixes?: readonly string[];
+}
+export type WebhookFieldFormat = "uuid" | "opaque_id";
+type WebhookFields = Readonly<Partial<Record<"event" | "id" | "account" | "claimedEvent" | "claimedId", string>>>;
+export interface WebhookDefinition extends WebhookAdapter {
+    readonly name: string;
+    readonly verify: readonly (HmacVerifier | (EventVerifier & {
+        readonly type: "standard_webhooks";
+    }))[];
+    readonly fields: WebhookFields;
+    readonly fieldFormats?: Readonly<Partial<Record<"account" | "id", WebhookFieldFormat>>>;
 }
 type AuthFailure = "secret" | "signature" | "timestamp";
 export type VerifiedWebhook = {

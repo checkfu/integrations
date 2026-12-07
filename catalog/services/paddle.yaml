@@ -5,6 +5,7 @@ surfaces:
   webhook:
     protocol: paddle-hmac
     setup: import
+    secretPrefixes: [pdl_ntfset_]
 reference:
   domain: paddle.com
   categories:
@@ -57,6 +58,8 @@ reference:
           tolerance_seconds: 5
       event_type: "{body.event_type}"
       event_id: "{body.event_id}"
+      field_formats:
+        id: opaque_id
       occurred_at:
         value: "{body.occurred_at}"
         unit: iso

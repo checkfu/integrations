@@ -82,6 +82,11 @@ export default {
                 },
                 "event_type": "{body.type}",
                 "event_id": "{body.id}",
+                "event_account": "{body.workspace_id}",
+                "field_formats": {
+                    "id": "uuid",
+                    "account": "uuid"
+                },
                 "types": [
                     {
                         "type": "page.content_updated",

@@ -1,0 +1,99 @@
+const references = /\{([^{}]+)\}/gu
+
+function inputs(template) {
+  return Array.from(template?.matchAll(references) ?? [], ([, value]) => value.toLowerCase())
+}
+
+function signedInputs(spec) {
+  const signed = spec.type === "standard_webhooks"
+    ? ["header.webhook-id", "header.webhook-timestamp", "body"]
+    : inputs(spec.signed_content)
+  return new Set(signed)
+}
+
+function isCovered(value, proof) {
+  return proof.has(value) || (value.startsWith("body.") && proof.has("body"))
+}
+
+function validateSignedTemplate(spec) {
+  if (spec.type === "standard_webhooks") return
+  if (!["hmac_sha256", "hmac_sha1"].includes(spec.type)) {
+    throw new Error(`Unsupported verifier: ${spec.type}`)
+  }
+  const format = inputs(spec.header_format)
+  if (typeof spec.header !== "string" || format.filter(value => value === "signature").length !== 1 ||
+    format.filter(value => value === "timestamp").length > 1 ||
+    format.some(value => value !== "timestamp" && value !== "signature")) {
+    throw new Error("HMAC needs a signature header and format")
+  }
+  if (!["hex", "base64"].includes(spec.encoding)) throw new Error("Unsupported HMAC signature encoding")
+  const signed = inputs(spec.signed_content)
+  if (signed.filter(value => value === "body").length !== 1 || !spec.signed_content.endsWith("{body}")) {
+    throw new Error("HMAC signed content must end in the exact body bytes")
+  }
+  const proof = signedInputs(spec)
+  const hasTimestamp = spec.header_format.includes("{timestamp}")
+  if (signed.some(value => value !== "body" &&
+    !(value === "timestamp" && (hasTimestamp || spec.timestamp?.value !== undefined)) &&
+    !/^header\.[a-z0-9_-]+$/u.test(value))) {
+    throw new Error("Unsupported HMAC signed input")
+  }
+  if (spec.timestamp !== undefined) {
+    const [timestamp] = inputs(spec.timestamp.value)
+    if (spec.timestamp.value !== undefined && !/^\{(?:header|body)\.[a-z0-9_.-]+\}$/iu.test(spec.timestamp.value)) {
+      throw new Error("Timestamp must read one value")
+    }
+    const fixedTolerance = Number.isFinite(spec.timestamp.tolerance_seconds) && spec.timestamp.tolerance_seconds >= 0
+    const signed = timestamp === undefined ? hasTimestamp && proof.has("timestamp")
+      : isCovered(timestamp, proof) || proof.has("timestamp")
+    if (!fixedTolerance || !signed) throw new Error("Timestamp must be covered by the proof and have a fixed tolerance")
+  }
+}
+
+export function webhookPlan(id, { name, reference, surfaces }) {
+  const adapter = surfaces?.webhook
+  if (adapter === undefined) return null
+  try {
+    const { verify: primary, more_verify = [], event_type, event_id, event_account, field_formats } = reference.surfaces.events
+    const verify = [primary, ...more_verify]
+    for (const spec of verify) validateSignedTemplate(spec)
+    const fields = {}
+    const claimed = []
+    const coverage = verify.map(signedInputs)
+    for (const [field, value] of [["event", event_type], ["id", event_id], ["account", event_account]]) {
+      if (value === undefined) continue
+      const tokens = inputs(value)
+      if (tokens.length === 0 || tokens.some(token => !/^(body|header)\.[a-z0-9_.-]+$/u.test(token))) {
+        throw new Error(`Invalid ${field} extraction template`)
+      }
+      if (coverage.every(proof => tokens.every(token => isCovered(token, proof)))) {
+        fields[field] = value
+      } else {
+        claimed.push(`${field} ${value}`)
+        if (field === "event") fields.claimedEvent = value
+        if (field === "id") fields.claimedId = value
+      }
+    }
+    for (const spec of verify) {
+      if (spec.type === "standard_webhooks") continue
+      const definedId = fields.id?.toLowerCase()
+      const allowedId = field_formats?.id === "opaque_id" && /^\{header\.[a-z0-9_-]+\}$/u.test(definedId ?? "")
+        ? definedId
+        : undefined
+      const time = spec.timestamp?.value?.toLowerCase()
+      const allowed = [allowedId, time].filter(Boolean)
+      const template = spec.signed_content.toLowerCase()
+      const headers = inputs(template).filter(name => name.startsWith("header."))
+      if (headers.some(name => !allowed.includes(`{${name}}`))) {
+        throw new Error("A signed header needs a constrained delivery ID or timestamp format")
+      }
+      if (allowedId !== undefined && headers.includes(allowedId.slice(1, -1)) && !template.includes(allowedId + ".")) {
+        throw new Error("A signed delivery ID must use a delimiter outside its allowed character set")
+      }
+    }
+    if (claimed.length) console.log(`Claimed webhook metadata for ${id}: ${claimed.join(", ")}`)
+    return { name, ...adapter, verify, fields, fieldFormats: field_formats }
+  } catch (error) {
+    throw new Error(`Invalid executable webhook plan for ${id}: ${error.message}`, { cause: error })
+  }
+}

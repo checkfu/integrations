@@ -1,5 +1,5 @@
 import type { ChannelDefinition } from "./channels.js"
-import type { WebhookDefinition } from "./webhooks.js"
+import type { WebhookAdapter, WebhookFieldFormat } from "./webhooks.js"
 
 export type JsonValue = null | boolean | number | string | readonly JsonValue[] | JsonObject
 export type JsonObject = { readonly [key: string]: JsonValue }
@@ -186,6 +186,8 @@ export interface EventsSurface {
   readonly by_hand?: boolean
   readonly deliveries_repeat?: boolean
   readonly event_id?: string
+  readonly event_account?: string
+  readonly field_formats?: Readonly<Partial<Record<"account" | "id", WebhookFieldFormat>>>
   readonly event_type?: string
   readonly handshake?: {
     readonly capture?: JsonObject
@@ -259,7 +261,7 @@ export interface ServiceDefinition extends DefinitionIdentity {
   }
   readonly surfaces?: {
     readonly channel?: ChannelDefinition["channel"]
-    readonly webhook?: Omit<WebhookDefinition, "name">
+    readonly webhook?: WebhookAdapter
   }
 }
 

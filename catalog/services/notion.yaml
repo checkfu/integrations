@@ -59,6 +59,10 @@ reference:
         signed_content: "{body}"
       event_type: "{body.type}"
       event_id: "{body.id}"
+      event_account: "{body.workspace_id}"
+      field_formats:
+        id: uuid
+        account: uuid
       types:
         - type: page.content_updated
           summary: Triggered when the content of a page changes, for example adding or removing a block on the

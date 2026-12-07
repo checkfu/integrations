@@ -8,7 +8,10 @@ export default {
   "surfaces": {
     "webhook": {
       "protocol": "paddle-hmac",
-      "setup": "import"
+      "setup": "import",
+      "secretPrefixes": [
+        "pdl_ntfset_"
+      ]
     }
   },
   "reference": {
@@ -82,6 +85,9 @@ export default {
         },
         "event_type": "{body.event_type}",
         "event_id": "{body.event_id}",
+        "field_formats": {
+          "id": "opaque_id"
+        },
         "occurred_at": {
           "value": "{body.occurred_at}",
           "unit": "iso"

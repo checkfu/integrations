@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { readDefinition, validateReference } from "./catalog-yaml.mjs"
 import { nativeWebhookEvidence } from "./webhook-evidence.mjs"
+import { webhookPlan } from "./webhook-plans.mjs"
 
 const [flag, days, ...extra] = process.argv.slice(2)
 const check = flag === "--check"
@@ -46,7 +47,7 @@ async function emit(exportName, contents) {
 }
 
 function render(entries, folder, exportName, typeName, project) {
-  const projected = entries.map(([id, definition]) => [id, project(definition)])
+  const projected = entries.map(([id, definition]) => [id, project(definition, id)])
   const data = JSON.stringify(Object.fromEntries(projected.filter(([, entry]) => entry !== null)), null, 2)
   return emit(exportName, [
     `// Generated from catalog/${folder}/ by bun run generate.`,
@@ -172,9 +173,7 @@ if (stale) {
     render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces }) =>
       surfaces?.channel === undefined ? null : { name, channel: surfaces.channel },
     ),
-    render(services, "services", "webhooks", "WebhookDefinition", ({ name, surfaces }) =>
-      surfaces?.webhook === undefined ? null : { name, ...surfaces.webhook },
-    ),
+    render(services, "services", "webhooks", "WebhookDefinition", (definition, id) => webhookPlan(id, definition)),
     renderCatalog(providers, services),
   ])
 }

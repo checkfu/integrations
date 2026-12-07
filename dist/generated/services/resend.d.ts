@@ -6,6 +6,7 @@ declare const _default: {
         readonly webhook: {
             readonly protocol: "svix-hmac";
             readonly setup: "import";
+            readonly secretPrefixes: readonly ["whsec_"];
         };
     };
     readonly reference: {
@@ -67,6 +68,9 @@ declare const _default: {
                 };
                 readonly event_type: "{body.type}";
                 readonly event_id: "{header.svix-id}";
+                readonly field_formats: {
+                    readonly id: "opaque_id";
+                };
                 readonly occurred_at: {
                     readonly value: "{body.created_at}";
                     readonly unit: "iso";
