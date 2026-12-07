@@ -17,7 +17,13 @@ export const webhooks = {
     "fields": {
       "event": "{body.type}",
       "id": "{body.id}"
-    }
+    },
+    "instructions": [
+      "In the Checkr Dashboard, open Account Settings, then Developer Settings, and add a webhook URL (up to two are allowed).",
+      "URL: {events_url}",
+      "The URL must be HTTPS and publicly reachable.",
+      "Paste the account's oldest Secret API key into the box below. Checkr has no separate webhook signing secret."
+    ]
   },
   "clerk": {
     "name": "Clerk",
@@ -51,7 +57,13 @@ export const webhooks = {
     },
     "fieldFormats": {
       "id": "opaque_id"
-    }
+    },
+    "instructions": [
+      "In the Clerk Dashboard, open the Webhooks page and choose Add Endpoint.",
+      "Enter this as the endpoint URL: {events_url}",
+      "Under the subscribed events, select the event types to send, then choose Create.",
+      "Copy the Signing Secret from the endpoint's settings page into the box below."
+    ]
   },
   "github": {
     "name": "GitHub",
@@ -69,7 +81,13 @@ export const webhooks = {
     "fields": {
       "claimedEvent": "{header.X-GitHub-Event}",
       "claimedId": "{header.X-GitHub-Delivery}"
-    }
+    },
+    "instructions": [
+      "In the repository or organization, open Settings, then Webhooks, and choose Add webhook.",
+      "Payload URL: {events_url}",
+      "Set the content type to application/json.",
+      "Enter the webhook secret, choose which events to send, and save."
+    ]
   },
   "linear": {
     "name": "Linear",
@@ -92,7 +110,13 @@ export const webhooks = {
     "fields": {
       "claimedEvent": "{header.Linear-Event}.{body.action}",
       "claimedId": "{header.Linear-Delivery}"
-    }
+    },
+    "instructions": [
+      "In Linear, open Settings, then API, and choose New webhook.",
+      "URL: {events_url}",
+      "Give it a label, choose the teams and the kinds of data to send, and save.",
+      "Open the new webhook and copy its signing secret into the box below."
+    ]
   },
   "notion": {
     "name": "Notion",
@@ -115,7 +139,18 @@ export const webhooks = {
     "fieldFormats": {
       "id": "uuid",
       "account": "uuid"
-    }
+    },
+    "handshake": {
+      "kind": "capture",
+      "field": "verification_token"
+    },
+    "instructions": [
+      "Open your integration at app.notion.com/developers/connections and go to the Webhooks tab.",
+      "Choose Create a subscription and enter this URL: {events_url}",
+      "Select the event types and create the subscription.",
+      "Notion sends a one-time verification token here. Copy it from this page.",
+      "Back in Notion, choose Verify, paste the token, and confirm."
+    ]
   },
   "paddle": {
     "name": "Paddle",
@@ -144,7 +179,15 @@ export const webhooks = {
     },
     "fieldFormats": {
       "id": "opaque_id"
-    }
+    },
+    "instructions": [
+      "In Paddle, go to Events > Notifications and click New destination.",
+      "Enter a description, choose the notification type webhook endpoint (URL), and set the API version and usage type.",
+      "Enter this as the URL: {events_url}",
+      "Choose the events you want to receive; only the events you check are sent.",
+      "Click Save destination.",
+      "Paddle's page documents the destination's secret key only in the API response that creates it (endpoint_secret_key, beginning pdl_ntfset_). Copy it into the box below."
+    ]
   },
   "polar": {
     "name": "Polar",
@@ -182,7 +225,15 @@ export const webhooks = {
     },
     "fieldFormats": {
       "id": "opaque_id"
-    }
+    },
+    "instructions": [
+      "In Polar, open Settings, Webhooks and click Add Endpoint.",
+      "Enter this as the URL: {events_url}",
+      "Leave the delivery format on Raw, which sends JSON.",
+      "Select the events you want to receive and click Create webhook.",
+      "Open the endpoint and click Copy Secret. Polar generates the secret when it creates the endpoint; you cannot set your own. Secrets generated on or after 8 September 2026, 00:00 UTC follow Standard Webhooks; the endpoint page in the dashboard shows which scheme applies.",
+      "Paste the secret into the box below."
+    ]
   },
   "resend": {
     "name": "Resend",
@@ -216,7 +267,13 @@ export const webhooks = {
     },
     "fieldFormats": {
       "id": "opaque_id"
-    }
+    },
+    "instructions": [
+      "In the Resend dashboard, open the Webhooks page (resend.com/webhooks) and choose Add Webhook.",
+      "Enter this as the endpoint URL: {events_url}",
+      "Select the events you want to receive, then create the webhook.",
+      "On the webhook's details page, copy the signing secret (it begins whsec_) into the box below."
+    ]
   },
   "shopify": {
     "name": "Shopify",
@@ -233,7 +290,14 @@ export const webhooks = {
     "fields": {
       "claimedEvent": "{header.X-Shopify-Topic}",
       "claimedId": "{header.X-Shopify-Webhook-Id}"
-    }
+    },
+    "instructions": [
+      "Open the Dev Dashboard (dev.shopify.com/dashboard), choose Apps, and select the app that is installed on your store. To make one, choose Create app, then Start from Dev Dashboard, name it, create a version whose Scopes cover the topics you want, choose Release, and then Install app on your store.",
+      "Subscribe the app to the webhook topics you want, such as orders/create, with this address as the destination: {events_url}",
+      "Shopify documents two ways to subscribe. With Shopify CLI, add a [[webhooks.subscriptions]] block to the app's shopify.app.toml, with topics set to the list of topics and uri set to the address above, then run shopify app deploy. Or call the GraphQL Admin API mutation webhookSubscriptionCreate with the topic (written like ORDERS_CREATE) and a webhookSubscription whose uri is the address above.",
+      "Use a webhook subscription, not an [[events.subscription]] block. Shopify's newer Events deliveries carry differently named headers and are not accepted here.",
+      "In the Dev Dashboard, open the app's Settings and copy the Client secret under Credentials into the box below."
+    ]
   },
   "slack": {
     "name": "Slack",
@@ -259,6 +323,27 @@ export const webhooks = {
     "bodyFormats": [
       "json",
       "form"
+    ],
+    "handshake": {
+      "kind": "response",
+      "field": "challenge",
+      "values": {
+        "{body.type}": "url_verification"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "text/plain"
+        }
+      }
+    },
+    "instructions": [
+      "Open your Slack app's settings at api.slack.com/apps. On Basic Information, copy the Signing Secret into the box below and connect.",
+      "Open Event Subscriptions and switch Enable Events on.",
+      "Enter this address as the Request URL: {events_url}",
+      "Slack posts a challenge to that address straight away and it is answered for you. Wait for the green check mark; if the first attempt timed out, choose Retry.",
+      "Under Subscribe to bot events, or under the workspace events section for events seen by the people who authorized the app, add the event types to receive, and save.",
+      "If an event type needs a scope the app does not have yet, add the scope under OAuth & Permissions and reinstall the app to the workspace."
     ]
   },
   "stripe": {
@@ -287,6 +372,14 @@ export const webhooks = {
     },
     "fieldFormats": {
       "id": "opaque_id"
-    }
+    },
+    "instructions": [
+      "In the Stripe Dashboard, open the Webhooks tab in Workbench (dashboard.stripe.com/webhooks) and choose Create an event destination.",
+      "Select Your account to receive events from your own account.",
+      "Choose the payload format, Thin or Snapshot. For Snapshot, also select the API version.",
+      "Select the event types to send, then Continue, and choose Webhook endpoint as the destination type.",
+      "Continue, and enter this as the Endpoint URL: {events_url}",
+      "On the destination's page, choose Reveal secret and copy the signing secret (it begins whsec_) into the box below."
+    ]
   }
 } as const satisfies Readonly<Record<string, WebhookDefinition>>

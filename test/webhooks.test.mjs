@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto"
 import { test } from "node:test"
 import { Webhook } from "standardwebhooks"
 import { signedRequest } from "@checkfu/integrations/testing"
-import { readNotionChallenge, verifyWebhook } from "@checkfu/integrations/webhooks"
+import { verifyWebhook, webhookHandshake } from "@checkfu/integrations/webhooks"
 
 const account = "ae69a7ad-9d20-459f-9d46-152f5376b8a3"
 const eventId = "9fa2f7b0-26f9-4941-be94-229b12b4d5c0"
@@ -47,8 +47,11 @@ test("Linear checks the signed timestamp but keeps one identity when the same ev
 })
 
 test("Notion setup recognizes only the challenge and events require its verification token", async () => {
-  assert.equal(readNotionChallenge(Buffer.from(JSON.stringify({ verification_token: secret }))), secret)
-  assert.equal(readNotionChallenge(Buffer.from(JSON.stringify({ verification_token: secret, id: eventId }))), null)
+  const challenge = value => webhookHandshake("notion", {
+    body: Buffer.from(JSON.stringify(value)), method: "POST", headers: new Headers(),
+  })
+  assert.deepEqual(await challenge({ verification_token: secret }), { secret })
+  assert.equal(await challenge({ verification_token: secret, id: eventId }), null)
   const payload = { type: "page.content_updated", id: eventId, workspace_id: account, data: { title: "café" } }
   const request = await signed("notion", payload)
   assert.deepEqual(await verifyWebhook("notion", request, secret), {

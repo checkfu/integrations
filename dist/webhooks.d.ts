@@ -17,6 +17,19 @@ export interface WebhookAdapter {
 }
 export type WebhookFieldFormat = "uuid" | "opaque_id";
 type WebhookFields = Readonly<Partial<Record<"event" | "id" | "account" | "claimedEvent" | "claimedId", string>>>;
+type HandshakeResponse = {
+    readonly status: number;
+    readonly headers: Readonly<Record<string, string>>;
+};
+type HandshakePlan = {
+    readonly kind: "capture";
+    readonly field: string;
+} | {
+    readonly kind: "response";
+    readonly field: string;
+    readonly values: Readonly<Record<string, string>>;
+    readonly response: HandshakeResponse;
+};
 export interface WebhookDefinition extends WebhookAdapter {
     readonly name: string;
     readonly verify: readonly (HmacVerifier | (EventVerifier & {
@@ -25,6 +38,8 @@ export interface WebhookDefinition extends WebhookAdapter {
     readonly fields: WebhookFields;
     readonly bodyFormats?: readonly ("json" | "form")[];
     readonly fieldFormats?: Readonly<Partial<Record<"account" | "id", WebhookFieldFormat>>>;
+    readonly handshake?: HandshakePlan;
+    readonly instructions?: readonly string[];
 }
 type AuthFailure = "secret" | "signature" | "timestamp";
 export type VerifiedWebhook = {
@@ -43,7 +58,22 @@ export type WebhookVerification = VerifiedWebhook | {
     readonly ok: false;
     readonly reason: "unknown_source" | "malformed" | AuthFailure;
 };
-export declare function readNotionChallenge(body: Uint8Array): string | null;
+export declare function webhookHeaders(source: string): readonly string[];
+export declare const allWebhookHeaders: readonly string[];
+export declare function setupSteps(source: string, { url }: {
+    readonly url: string;
+}): readonly string[];
+export declare function webhookHandshake(source: string, request: WebhookRequest & {
+    readonly method: string;
+}, secrets?: WebhookSecrets, { nowMs }?: {
+    readonly nowMs?: number;
+}): Promise<{
+    readonly secret: string;
+} | {
+    readonly respond: HandshakeResponse & {
+        readonly body: string;
+    };
+} | null>;
 export declare function isWebhookEndpointSecret(source: string, secret: string): boolean;
 export type SignStandardWebhookInput = {
     readonly id: string;

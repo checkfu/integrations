@@ -14,6 +14,9 @@ fields, and functions under **Breaking**, along with migration instructions.
 
 ### Breaking
 
+- Use `webhookHandshake` with the source and request in place of
+  `readNotionChallenge`. A captured setup token is returned as `{ secret }`.
+
 - Provider authentication and base addresses are per inference format. Use
   `providerRequest` or read the provider's `routes` in place of `auth` and
   `endpoints`.

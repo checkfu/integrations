@@ -50,11 +50,36 @@ function validateSignedTemplate(spec) {
   }
 }
 
+function handshakePlan(spec) {
+  if (spec === undefined) return undefined
+  const { when, capture, respond, verify } = spec
+  const field = when?.body_field
+  if (when?.method !== "POST" || typeof field !== "string" || !/^[a-z][a-z0-9_]*$/u.test(field) ||
+    (when.values !== undefined && Object.entries(when.values).some(([key, value]) =>
+      !/^\{body\.[a-z0-9_.-]+\}$/iu.test(key) || typeof value !== "string"))) {
+    throw new Error("Expected a POST webhook challenge with JSON body conditions")
+  }
+  if (capture !== undefined && respond === undefined && when.exact_body === true && verify !== true &&
+    capture.value === `{body.${field}}`) {
+    return { kind: "capture", field }
+  }
+  if (capture === undefined && respond !== undefined && verify === true &&
+    respond.status === 200 && respond.body === `{body.${field}}` &&
+    Object.entries(respond.headers ?? {}).every(([key, value]) =>
+      key.toLowerCase() === "content-type" && value === "text/plain")) {
+    return { kind: "response", field, values: when.values ?? {}, response: { status: 200, headers: respond.headers ?? {} } }
+  }
+  throw new Error("An unsigned challenge can only capture a single field. An echo requires a signature.")
+}
+
 export function webhookPlan(id, { name, reference, surfaces }) {
   const adapter = surfaces?.webhook
   if (adapter === undefined) return null
   try {
-    const { verify: primary, more_verify = [], event_type, event_id, event_account, field_formats, body_formats } = reference.surfaces.events
+    const {
+      verify: primary, more_verify = [], event_type, event_id, event_account, field_formats, body_formats,
+      handshake, setup,
+    } = reference.surfaces.events
     const verify = [primary, ...more_verify]
     for (const spec of verify) validateSignedTemplate(spec)
     const fields = {}
@@ -92,7 +117,10 @@ export function webhookPlan(id, { name, reference, surfaces }) {
       }
     }
     if (claimed.length) console.log(`Claimed webhook metadata for ${id}: ${claimed.join(", ")}`)
-    return { name, ...adapter, verify, fields, fieldFormats: field_formats, bodyFormats: body_formats }
+    return {
+      name, ...adapter, verify, fields, fieldFormats: field_formats, bodyFormats: body_formats,
+      handshake: handshakePlan(handshake), instructions: setup,
+    }
   } catch (error) {
     throw new Error(`Invalid executable webhook plan for ${id}: ${error.message}`, { cause: error })
   }

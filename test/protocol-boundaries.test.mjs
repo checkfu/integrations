@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { Webhook } from "standardwebhooks"
 import { discordReplyRequest, verifyDiscordInteraction } from "@checkfu/integrations/channels"
 import { signedRequest } from "@checkfu/integrations/testing"
-import { readNotionChallenge, verifyWebhook, verifyStandardWebhook } from "@checkfu/integrations/webhooks"
+import { verifyWebhook, verifyStandardWebhook, webhookHandshake } from "@checkfu/integrations/webhooks"
 
 async function verifiedStandardId(body, headers, secret, nowMs) {
   const result = await verifyStandardWebhook({ body, headers }, secret, { nowMs })
@@ -204,14 +204,15 @@ test("Discord declines absent or malformed metadata and a different valid key", 
   }
 })
 
-test("Notion accepts an isolated challenge with a token within the supported length", () => {
+test("Notion accepts an isolated challenge with a token within the supported length", async () => {
+  const challenge = value => webhookHandshake("notion", { body: json(value), headers: new Headers(), method: "POST" })
   for (const length of [19, 20, 512, 513]) {
     const token = randomBytes(length).toString("base64url").slice(0, length)
-    assert.equal(readNotionChallenge(json({ verification_token: token })), length === 20 || length === 512 ? token : null)
+    assert.deepEqual(await challenge({ verification_token: token }), length === 20 || length === 512 ? { secret: token } : null)
   }
   const token = randomBytes(32).toString("base64url")
   for (const payload of [{ verification_token: token, extra: true }, { verification_token: 42 }]) {
-    assert.equal(readNotionChallenge(json(payload)), null)
+    assert.equal(await challenge(payload), null)
   }
 })
 
