@@ -23,6 +23,7 @@ import connector_customer_io from "./connectors/customer-io.js";
 import connector_datadog from "./connectors/datadog.js";
 import connector_deepl from "./connectors/deepl.js";
 import connector_digitalocean from "./connectors/digitalocean.js";
+import connector_discourse from "./connectors/discourse.js";
 import connector_docusign from "./connectors/docusign.js";
 import connector_dropbox from "./connectors/dropbox.js";
 import connector_dropcontact from "./connectors/dropcontact.js";
@@ -41,6 +42,7 @@ import connector_google_drive from "./connectors/google-drive.js";
 import connector_google_sheets from "./connectors/google-sheets.js";
 import connector_google_slides from "./connectors/google-slides.js";
 import connector_google_tasks from "./connectors/google-tasks.js";
+import connector_grafana from "./connectors/grafana.js";
 import connector_gravity_forms from "./connectors/gravity-forms.js";
 import connector_helpscout from "./connectors/helpscout.js";
 import connector_highlevel from "./connectors/highlevel.js";
@@ -53,6 +55,7 @@ import connector_intercom from "./connectors/intercom.js";
 import connector_jina_ai from "./connectors/jina-ai.js";
 import connector_jira from "./connectors/jira.js";
 import connector_jotform from "./connectors/jotform.js";
+import connector_kit from "./connectors/kit.js";
 import connector_klaviyo from "./connectors/klaviyo.js";
 import connector_launchdarkly from "./connectors/launchdarkly.js";
 import connector_lemlist from "./connectors/lemlist.js";
@@ -60,6 +63,7 @@ import connector_linear from "./connectors/linear.js";
 import connector_mailerlite from "./connectors/mailerlite.js";
 import connector_mailjet from "./connectors/mailjet.js";
 import connector_mattermost from "./connectors/mattermost.js";
+import connector_mindee from "./connectors/mindee.js";
 import connector_miro from "./connectors/miro.js";
 import connector_mixpanel from "./connectors/mixpanel.js";
 import connector_monday from "./connectors/monday.js";
@@ -121,6 +125,7 @@ export const connectors = {
     "datadog": connector_datadog,
     "deepl": connector_deepl,
     "digitalocean": connector_digitalocean,
+    "discourse": connector_discourse,
     "docusign": connector_docusign,
     "dropbox": connector_dropbox,
     "dropcontact": connector_dropcontact,
@@ -139,6 +144,7 @@ export const connectors = {
     "google-sheets": connector_google_sheets,
     "google-slides": connector_google_slides,
     "google-tasks": connector_google_tasks,
+    "grafana": connector_grafana,
     "gravity-forms": connector_gravity_forms,
     "helpscout": connector_helpscout,
     "highlevel": connector_highlevel,
@@ -151,6 +157,7 @@ export const connectors = {
     "jina-ai": connector_jina_ai,
     "jira": connector_jira,
     "jotform": connector_jotform,
+    "kit": connector_kit,
     "klaviyo": connector_klaviyo,
     "launchdarkly": connector_launchdarkly,
     "lemlist": connector_lemlist,
@@ -158,6 +165,7 @@ export const connectors = {
     "mailerlite": connector_mailerlite,
     "mailjet": connector_mailjet,
     "mattermost": connector_mattermost,
+    "mindee": connector_mindee,
     "miro": connector_miro,
     "mixpanel": connector_mixpanel,
     "monday": connector_monday,

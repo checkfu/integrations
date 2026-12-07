@@ -341,6 +341,27 @@ export const mcp_setup = {
       }
     ]
   },
+  "discourse": {
+    "name": "Discourse",
+    "url": "https://{host}/mcp",
+    "settings": [
+      {
+        "id": "host",
+        "label": "Discourse forum hostname",
+        "placeholder": "forum.example.com",
+        "help": "Enter the hostname of your forum. Your administrator can enable MCP and control which OAuth clients may connect to that forum.",
+        "host": {
+          "owner_named": true
+        }
+      }
+    ],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Discourse MCP"
+      }
+    ]
+  },
   "docusign": {
     "name": "Docusign eSignature",
     "url": "https://{environment.mcp}/mcp",
@@ -629,6 +650,17 @@ export const mcp_setup = {
       }
     ]
   },
+  "grafana": {
+    "name": "Grafana",
+    "url": "https://mcp.grafana.com/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Grafana Cloud MCP"
+      }
+    ]
+  },
   "gravity-forms": {
     "name": "Gravity Forms",
     "url": "https://{host}/wp-json/mcp/gravityforms",
@@ -840,6 +872,17 @@ export const mcp_setup = {
       }
     ]
   },
+  "kit": {
+    "name": "Kit",
+    "url": "https://app.kit.com/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Kit"
+      }
+    ]
+  },
   "klaviyo": {
     "name": "Klaviyo",
     "url": "https://mcp.klaviyo.com/mcp",
@@ -939,6 +982,12 @@ export const mcp_setup = {
         "format": "bearer"
       }
     ]
+  },
+  "mindee": {
+    "name": "Mindee",
+    "url": "https://docs.mindee.com/~gitbook/mcp",
+    "settings": [],
+    "authentication": []
   },
   "miro": {
     "name": "Miro",

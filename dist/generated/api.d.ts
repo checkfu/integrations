@@ -1084,6 +1084,50 @@ export declare const api: {
             readonly bot_token: "Bot token";
         };
     };
+    readonly discourse: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.discourse.org/";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Api-Key";
+                    readonly value: "{token}";
+                    readonly headers: {
+                        readonly "Api-Username": "{username}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /session/current.json";
+                readonly account: "{current_user.id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_post";
+                readonly request: "GET /posts/{id}.json";
+                readonly summary: "Read one post visible to the configured API user.";
+                readonly input: {
+                    readonly id: {
+                        readonly type: "integer";
+                        readonly in: "path";
+                        readonly required: true;
+                        readonly description: "The numeric post ID.";
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Discourse forum hostname";
+            readonly placeholder: "forum.example.com";
+            readonly help: "Enter the hostname of your forum. Your administrator can enable MCP and control which OAuth clients may connect to that forum.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
+        readonly credentialLabels: {};
+    };
     readonly docusign: {
         readonly api: {
             readonly type: "openapi";
@@ -1847,6 +1891,51 @@ export declare const api: {
             readonly client: "Gotify client token";
         };
     };
+    readonly grafana: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://grafana.com/docs/grafana/latest/developer-resources/api-reference/http-api/dashboard/";
+            readonly base_url: "https://{stack_host}";
+            readonly accepts: readonly [{
+                readonly credential: "service_account_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /apis/dashboard.grafana.app/v1/namespaces/{namespace}/dashboards?limit=1";
+                readonly expect: {
+                    readonly kind: "DashboardList";
+                };
+                readonly response_fields: readonly ["items"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_one_dashboard";
+                readonly request: "GET /apis/dashboard.grafana.app/v1/namespaces/{namespace}/dashboards?limit=1";
+                readonly summary: "List up to one dashboard visible to the service account in the configured namespace.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "stack_host";
+            readonly label: "Grafana Cloud stack hostname";
+            readonly help: "Enter the hostname of the Grafana Cloud stack where the service account was created.";
+            readonly placeholder: "example.grafana.net";
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.grafana\\.net$";
+            readonly host: {
+                readonly suffixes: readonly ["grafana.net"];
+            };
+        }, {
+            readonly id: "namespace";
+            readonly label: "Grafana Cloud dashboard namespace";
+            readonly help: "Enter stacks- followed by the instance ID for the stack.";
+            readonly placeholder: "stacks-12345";
+            readonly pattern: "^stacks-[0-9]+$";
+        }];
+        readonly credentialLabels: {
+            readonly service_account_token: "Grafana instance service account token";
+        };
+    };
     readonly "gravity-forms": {
         readonly api: {
             readonly type: "actions";
@@ -2364,6 +2453,31 @@ export declare const api: {
             readonly pattern: "^[A-Za-z0-9-]+$";
         }];
         readonly credentialLabels: {};
+    };
+    readonly kit: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.kit.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-Kit-Api-Key";
+                    readonly value: "{key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v4/account";
+                readonly account: "{account.id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_tags";
+                readonly request: "GET /v4/tags?per_page=5";
+                readonly summary: "List up to five tags in the connected Kit account.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Kit V4 API key";
+        };
     };
     readonly klaviyo: {
         readonly api: {
@@ -3194,6 +3308,43 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly mindee: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api-v2.mindee.net";
+            readonly url: "https://docs.mindee.com/integrations/api-reference";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "{key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v2/search/models?page=1&per_page=1";
+                readonly expect: {
+                    readonly "pagination.page": 1;
+                    readonly "pagination.per_page": 1;
+                };
+                readonly response_fields: readonly ["models"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_job_status";
+                readonly request: "GET /v2/jobs/{job_id}?redirect=false";
+                readonly summary: "Read the status of one existing inference job without following its redirect to the processed result.";
+                readonly input: {
+                    readonly job_id: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "UUID v4 of an existing Mindee V2 job.";
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Mindee V2 API key";
+        };
+    };
     readonly miro: {
         readonly api: {
             readonly type: "openapi";
@@ -3563,6 +3714,34 @@ export declare const api: {
             }];
         };
         readonly credentialLabels: {};
+    };
+    readonly onfleet: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.onfleet.com/reference/introduction";
+            readonly base_url: "https://onfleet.com/api/v2";
+            readonly accepts: readonly [{
+                readonly credential: "organization_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{token}";
+                        readonly password: "";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /organization";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_organization";
+                readonly request: "GET /organization";
+                readonly summary: "Read the organization associated with the supplied API key.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly organization_key: "Onfleet organization API key";
+        };
     };
     readonly outlook: {
         readonly api: {
