@@ -299,9 +299,17 @@ export interface PollDefinition {
         readonly value: string;
     };
     readonly cursor: {
+        readonly kind?: never;
         readonly parameter: string;
         readonly page_parameter: string;
         readonly precision_ms: number;
+    } | {
+        readonly kind: "opaque";
+        readonly parameter: string;
+        readonly initial_parameter: string;
+        readonly initial_delay_seconds: number;
+        readonly token_field: string;
+        readonly end_field: string;
     };
     readonly examples: readonly {
         readonly source: string;

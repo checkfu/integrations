@@ -551,6 +551,11 @@ declare const _default: {
                 }];
             };
         };
+        readonly gaps: readonly [{
+            readonly surface: "poll";
+            readonly needs: "poll.approved_ticket_change_source";
+            readonly detail: "Zendesk is ending incremental ticket-export access for third-party integrations. Direct customers retain access for internal integrations. Zendesk lists the Tickets API as a migration option, and a replacement with equivalent change tracking remains unverified.";
+        }];
         readonly sources: {
             readonly brand: {
                 readonly read: "2026-11-29";
@@ -571,6 +576,11 @@ declare const _default: {
             readonly app: {
                 readonly read: "2026-11-28";
                 readonly from: readonly ["https://support.zendesk.com/hc/en-us/articles/4408845965210-Using-OAuth-authentication-with-your-application", "https://developer.zendesk.com/api-reference/ticketing/oauth/grant_type_tokens/"];
+            };
+            readonly poll: {
+                readonly read: "2026-12-07";
+                readonly quote: "The time must be more than one minute in the past to avoid missing data.";
+                readonly from: readonly ["https://developer.zendesk.com/api-reference/ticketing/ticket-management/incremental_exports/#incremental-ticket-export-cursor-based", "https://developer.zendesk.com/documentation/api-basics/working-with-data/using-the-incremental-export-api/#excluding-system-updated-tickets-time-based-exports", "https://support.zendesk.com/hc/en-us/articles/4408845965210-Using-OAuth-authentication-with-your-application", "https://developer.zendesk.com/api-reference/ticketing/oauth/grant_type_tokens/", "https://support.zendesk.com/hc/en-us/articles/11249701485338-Announcing-end-of-availability-of-Incremental-APIs-for-third-party-developers", "https://developer.zendesk.com/documentation/marketplace/building-a-marketplace-app/incremental-third-party/"];
             };
             readonly mcp: {
                 readonly read: "2026-11-28";

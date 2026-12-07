@@ -2,6 +2,7 @@ import { readJson } from "./json-response.js";
 import { apiRequest } from "./api.js";
 import { polling } from "./generated/polling.js";
 import { settingNames } from "./templates.js";
+const OPAQUE_TOKEN_LIMIT = 2048;
 function serviceOf(source) {
     if (typeof source === "string") {
         return Object.hasOwn(polling, source) ? polling[source] : undefined;
@@ -34,11 +35,14 @@ function isWindow(value) {
     return isRecord(value) && typeof value.at === "number" && Number.isSafeInteger(value.at) && value.at >= 0 &&
         Array.isArray(value.seen) && value.seen.every(id => typeof id === "string" && id.length > 0 && id.length <= 256);
 }
+function validTime(value) {
+    return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 &&
+        Number.isFinite(new Date(value).getTime());
+}
 function decode(cursor, nowMs, precision) {
     if (cursor === null) {
-        if (!Number.isSafeInteger(nowMs) || nowMs < 0 || !Number.isFinite(new Date(nowMs).getTime())) {
+        if (!validTime(nowMs))
             throw new Error("Invalid poll time.");
-        }
         const initial = { at: Math.floor(nowMs / precision) * precision, seen: [] };
         return { baseline: initial, latest: initial, page: 1 };
     }
@@ -56,6 +60,29 @@ function decode(cursor, nowMs, precision) {
         !Number.isSafeInteger(value.page) || value.page < 1)
         throw new Error("Invalid poll cursor.");
     return { baseline: value.baseline, latest: value.latest, page: value.page };
+}
+function validOpaqueToken(value) {
+    return typeof value === "string" && value.length <= OPAQUE_TOKEN_LIMIT && /^[!-~]+$/u.test(value);
+}
+function decodeOpaque(cursor, nowMs) {
+    if (cursor === null) {
+        if (!validTime(nowMs))
+            throw new Error("Invalid poll time.");
+        return { activation: nowMs, token: null };
+    }
+    let value;
+    try {
+        if (cursor.length > OPAQUE_TOKEN_LIMIT * 2 + 64)
+            throw new Error();
+        value = JSON.parse(cursor);
+    }
+    catch {
+        throw new Error("Invalid poll cursor.");
+    }
+    if (!isRecord(value) || !validTime(value.activation) || (value.token !== null && !validOpaqueToken(value.token))) {
+        throw new Error("Invalid poll cursor.");
+    }
+    return { activation: value.activation, token: value.token };
 }
 function field(value, name) {
     if (name === "")
@@ -80,8 +107,7 @@ function itemOf(value, poll) {
         ? Date.parse(timestamp)
         : typeof timestamp === "number" && poll.occurred_at.unit !== "iso"
             ? timestamp * (poll.occurred_at.unit === "s" ? 1000 : 1) : NaN;
-    if (id === "" || id.length > 256 || !Number.isSafeInteger(time) || time < 0 ||
-        !Number.isFinite(new Date(time).getTime()))
+    if (id === "" || id.length > 256 || !validTime(time))
         throw new Error("Invalid catalog poll item.");
     return { time, item: { id, occurredAt: new Date(time).toISOString(), payload: value } };
 }
@@ -102,16 +128,37 @@ function pageSize(poll, limit) {
         return undefined;
     const parameter = poll.page_size_parameter;
     const defaultSize = parameter === undefined ? undefined : poll.query?.[parameter];
+    const position = poll.cursor;
+    const pageParameter = position.kind === "opaque" ? position.initial_parameter : position.page_parameter;
     if (parameter === undefined || typeof defaultSize !== "number" || !Number.isSafeInteger(defaultSize) ||
-        defaultSize < 1 || defaultSize > 100 || parameter === poll.cursor.parameter || parameter === poll.cursor.page_parameter ||
+        defaultSize < 1 || defaultSize > 100 || parameter === position.parameter || parameter === pageParameter ||
         !Number.isSafeInteger(limit) || limit < 1 || limit > 100)
         throw new Error("Invalid catalog poll page size.");
     return { parameter, value: Math.min(defaultSize, limit) };
 }
+function positionQuery(poll, options) {
+    const position = poll.cursor;
+    const nowMs = options.nowMs ?? Date.now();
+    if (position.kind === "opaque") {
+        const { initial_parameter: initial, parameter, initial_delay_seconds: delay } = position;
+        if (parameter === initial || Object.hasOwn(poll.query ?? {}, initial) || Object.hasOwn(poll.query ?? {}, parameter)) {
+            throw new Error("Invalid catalog poll cursor query.");
+        }
+        const { activation, token } = decodeOpaque(options.cursor, nowMs);
+        return token === null ? { [initial]: Math.max(0, Math.floor(activation / 1000) - delay) } : { [parameter]: token };
+    }
+    const cursor = decode(options.cursor, nowMs, position.precision_ms);
+    const after = new Date(Math.max(0, cursor.baseline.at - position.precision_ms));
+    const watermark = position.precision_ms >= 1000 ? after.toISOString().replace(/\.\d{3}Z$/u, "Z") : after.toISOString();
+    return {
+        [position.parameter]: watermark,
+        ...(cursor.page > 1 ? { [position.page_parameter]: cursor.page } : {}),
+    };
+}
 export function pollRequest(source, id, options) {
     const poll = definition(source, id);
     const size = pageSize(poll, options.maxPageSize);
-    const cursor = decode(options.cursor, options.nowMs ?? Date.now(), poll.cursor.precision_ms);
+    const query = positionQuery(poll, options);
     const [method, path] = poll.request.split(" ");
     if (method !== "GET" || path === undefined)
         throw new Error("Invalid catalog poll request.");
@@ -123,25 +170,46 @@ export function pollRequest(source, id, options) {
             throw new Error(`Invalid poll input: ${name}`);
         return encodeURIComponent(value);
     });
-    const after = new Date(Math.max(0, cursor.baseline.at - poll.cursor.precision_ms));
-    const watermark = poll.cursor.precision_ms >= 1000 ? after.toISOString().replace(/\.\d{3}Z$/u, "Z") : after.toISOString();
     return apiRequest(source, {
         method, path: target,
         query: {
             ...poll.query,
             ...(size === undefined ? {} : { [size.parameter]: size.value }),
-            [poll.cursor.parameter]: watermark,
-            ...(cursor.page > 1 ? { [poll.cursor.page_parameter]: cursor.page } : {}),
+            ...query,
         },
     }, options.settings);
 }
+function readOpaquePage(poll, position, payload, page, options) {
+    const { activation, token } = decodeOpaque(options.cursor, options.nowMs ?? Date.now());
+    const end = field(payload, position.end_field);
+    if (typeof end !== "boolean")
+        throw new Error("Invalid catalog poll page.");
+    const next = field(payload, position.token_field);
+    if (next != null && !validOpaqueToken(next))
+        throw new Error("Invalid catalog poll cursor.");
+    const items = [];
+    for (const value of page) {
+        const { time, item } = itemOf(value, poll);
+        if (time > activation && !items.some(row => row.id === item.id && row.occurredAt === item.occurredAt))
+            items.push(item);
+    }
+    if ((next == null || next === token) && (!end || items.length > 0)) {
+        throw new Error("Catalog poll cursor did not advance.");
+    }
+    if (options.cursor === null && items.length > 0) {
+        return { items: [], cursor: JSON.stringify({ activation, token }) };
+    }
+    return { items, cursor: JSON.stringify({ activation, token: next ?? token }) };
+}
 export function readPollPage(source, id, payload, headers, options) {
     const poll = definition(source, id);
-    const current = decode(options.cursor, options.nowMs ?? Date.now(), poll.cursor.precision_ms);
     const page = field(payload, poll.items);
     if (!Array.isArray(page) || page.length > (pageSize(poll, options.maxPageSize)?.value ?? 100)) {
         throw new Error("Invalid catalog poll page.");
     }
+    if (poll.cursor.kind === "opaque")
+        return readOpaquePage(poll, poll.cursor, payload, page, options);
+    const current = decode(options.cursor, options.nowMs ?? Date.now(), poll.cursor.precision_ms);
     const items = [];
     let latestAt = current.latest.at;
     let seen = new Set(current.latest.seen);

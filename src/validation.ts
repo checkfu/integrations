@@ -381,18 +381,43 @@ export function validateReference(
       for (const [index, poll] of surface.entries()) {
         const path = `reference.surfaces.poll.${index}`
         if (!isMapping(poll) || !isMapping(poll.cursor) || !isMapping(poll.occurred_at) ||
-          typeof poll.items !== "string" || !Array.isArray(poll.examples) || (requireSources && poll.examples.length === 0) ||
-          !(typeof poll.cursor.precision_ms === "number" && Number.isSafeInteger(poll.cursor.precision_ms) && poll.cursor.precision_ms > 0)) {
+          typeof poll.items !== "string" || !Array.isArray(poll.examples) || (requireSources && poll.examples.length === 0)) {
           throw new Error(`${path}: expected a poll definition with a position and vendor example`)
         }
         for (const field of ["id", "summary", "credential", "request", "item_id"]) requireText(poll[field], `${path}.${field}`)
-        for (const field of ["parameter", "page_parameter"]) requireText(poll.cursor[field], `${path}.cursor.${field}`)
         requireText(poll.occurred_at.value, `${path}.occurred_at.value`)
+        const cursor = poll.cursor
+        requireText(cursor.parameter, `${path}.cursor.parameter`)
+        const pageParameter = cursor.kind === "opaque" ? cursor.initial_parameter : cursor.page_parameter
+        if (cursor.kind === "opaque") {
+          for (const field of ["parameter", "initial_parameter"]) {
+            const value = cursor[field]
+            if (typeof value !== "string" || !/^[A-Za-z][A-Za-z0-9_-]*$/u.test(value)) {
+              throw new Error(`${path}.cursor.${field}: expected a query parameter name`)
+            }
+          }
+          for (const field of ["token_field", "end_field"]) requireText(cursor[field], `${path}.cursor.${field}`)
+          if (typeof cursor.initial_delay_seconds !== "number" || !Number.isSafeInteger(cursor.initial_delay_seconds) ||
+            cursor.initial_delay_seconds < 1) {
+            throw new Error(`${path}.cursor.initial_delay_seconds: expected a positive delay in seconds`)
+          }
+          if (cursor.parameter === cursor.initial_parameter ||
+            (isMapping(poll.query) && (Object.hasOwn(poll.query, cursor.parameter) ||
+              (typeof pageParameter === "string" && Object.hasOwn(poll.query, pageParameter))))) {
+            throw new Error(`${path}.query: expected distinct opaque cursor parameters outside the fixed query`)
+          }
+        } else {
+          requireText(cursor.page_parameter, `${path}.cursor.page_parameter`)
+          if (cursor.kind !== undefined || typeof cursor.precision_ms !== "number" ||
+            !Number.isSafeInteger(cursor.precision_ms) || cursor.precision_ms < 1) {
+            throw new Error(`${path}.cursor: expected a numeric page and positive timestamp precision`)
+          }
+        }
         const parameter = poll.page_size_parameter
         if (parameter !== undefined) {
           const size = typeof parameter === "string" && isMapping(poll.query) ? poll.query[parameter] : undefined
           if (typeof size !== "number" || !Number.isSafeInteger(size) || size < 1 || size > 100 ||
-            parameter === poll.cursor.parameter || parameter === poll.cursor.page_parameter) {
+            parameter === cursor.parameter || parameter === pageParameter) {
             throw new Error(`${path}.page_size_parameter: expected a separate bounded page size query field`)
           }
         }
