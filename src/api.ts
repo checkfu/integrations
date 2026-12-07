@@ -1,12 +1,13 @@
 import { readJson } from "./json-response.js"
 import { api as apiCatalog } from "./generated/api.js"
-import type { ApiAction, ApiSurface, CredentialSend, JsonValue, ServiceDefinition, SettingField } from "./definition.js"
+import type { ApiAction, ApiSurface, CredentialSend, JsonObject, JsonValue, ServiceDefinition, SettingField } from "./definition.js"
 import { fillCredential, headersForCredential, integrationUrl } from "./templates.js"
 import type { Values } from "./templates.js"
 
 export interface ApiDefinition {
   readonly api: ApiSurface
   readonly settings?: readonly SettingField[]
+  readonly credentialLabels?: Readonly<Record<string, string>>
 }
 
 export type ApiInput = string | ServiceDefinition
@@ -22,15 +23,20 @@ export interface ApiRequestOptions {
 const safeMethods = new Set(["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"])
 const fields = /\{([A-Za-z][A-Za-z0-9_-]*)\}/gu
 
-function apiOf(source: ApiInput): ApiDefinition {
+function lookupApi(source: ApiInput): ApiDefinition | undefined {
   if (typeof source === "string") {
-    if (!Object.hasOwn(apiCatalog, source)) throw new Error("This service does not describe an API.")
-    return apiCatalog[source as keyof typeof apiCatalog]
+    return Object.hasOwn(apiCatalog, source) ? apiCatalog[source as keyof typeof apiCatalog] : undefined
   }
   const { api } = source.reference.surfaces
+  if (api === undefined) return undefined
   const { settings } = source.reference
-  if (api === undefined) throw new Error("This service does not describe an API.")
   return { api, ...(settings === undefined ? {} : { settings }) }
+}
+
+function apiOf(source: ApiInput): ApiDefinition {
+  const definition = lookupApi(source)
+  if (definition === undefined) throw new Error("This service does not describe an API.")
+  return definition
 }
 
 function templateValue(values: Values, name: string): string {
@@ -115,6 +121,30 @@ export function credentialSend(source: ApiInput, credential: string): Credential
 
 export function credentialHeaders(source: ApiInput, credential: string, values: Values): Headers {
   return headersForCredential(credentialSend(source, credential), values)
+}
+
+function singleSecret(send: CredentialSend | undefined): boolean {
+  if (send === undefined || "path" in send) return false
+  const templates = "basic" in send ? [send.basic.username, send.basic.password]
+    : send.headers === undefined ? [send.value] : []
+  return templates.flatMap(template => [...template.matchAll(fields)]).length === 1
+}
+
+export function apiSetup(source: ApiInput) {
+  const definition = lookupApi(source)
+  if (definition?.api.base_url === undefined) return null
+  const { api, credentialLabels, settings = [] } = definition
+  return {
+    settings,
+    documentUrl: api.type === "openapi" ? api.description ?? null : null,
+    credentials: api.check === undefined ? [] : (api.accepts ?? []).flatMap(({ credential: id, send }) => {
+      const option = typeof source === "string" ? undefined
+        : (Object.hasOwn(source.reference.credentials, id) ? source.reference.credentials[id] : undefined)
+      const label = option?.type === "secret" && option.fields.length === 1 && option.fields[0]?.secret !== false
+        ? option.label : credentialLabels?.[id]
+      return typeof label !== "string" || !singleSecret(send) ? [] : [{ id, label }]
+    }),
+  }
 }
 
 function checkParts(template: string, values: Values): ApiRequestOptions {
@@ -266,6 +296,42 @@ export function actionRequest(source: ApiInput, name: string, input: Readonly<Re
     method, path: prepared.path, query: combined,
     ...(Object.keys(body).length === 0 ? {} : { body }),
   }, settings)
+}
+
+/** Represent the read actions that preserve their request semantics in OpenAPI. */
+export function actionDocument(source: ApiInput, settings: Values = {}): JsonObject | null {
+  const definition = lookupApi(source)
+  if (definition?.api.base_url === undefined ||
+    Object.keys(definition.api.headers ?? {}).length > 0 ||
+    definition.api.refused?.some(rule => rule.method === "GET" && typeof rule.path === "string")) return null
+  const paths: Record<string, JsonObject> = {}
+  for (const action of definition.api.actions ?? []) {
+    const [method, path] = action.request.split(" ")
+    if (method !== "GET" || path === undefined || !safePath(path.replaceAll(fields, "example"))) continue
+    const pathInputs = new Set(Array.from(path.matchAll(fields), ([, field]) => field))
+    if (definition.settings?.some(field => pathInputs.has(field.id))) continue
+    const input = Object.entries(actionInputs(action, definition.settings))
+    if (input.some(([, field]) => !["string", "boolean", "integer", "number"].includes(field.type))) continue
+    if (Object.hasOwn(paths, path)) return null
+    const parameters = input.map(([name, { type, description, enum: choices, required }]) => ({
+      name,
+      in: pathInputs.has(name) ? "path" : "query",
+      required: required === true,
+      ...(description === undefined ? {} : { description }),
+      schema: { type, ...(choices === undefined ? {} : { enum: choices }) },
+    }))
+    paths[path] = { get: {
+      operationId: action.name, summary: action.summary, parameters,
+      responses: { "200": { description: "Successful response" } },
+    } }
+  }
+  if (Object.keys(paths).length === 0) return null
+  return {
+    openapi: "3.1.0",
+    info: { title: typeof source === "string" ? source : source.name, version: "catalog" },
+    servers: [{ url: integrationUrl(definition.api.base_url, definition.settings, settings).href }],
+    paths,
+  }
 }
 
 export function openApi(source: ApiInput, settings: Values = {}) {

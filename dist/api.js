@@ -3,17 +3,21 @@ import { api as apiCatalog } from "./generated/api.js";
 import { fillCredential, headersForCredential, integrationUrl } from "./templates.js";
 const safeMethods = new Set(["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"]);
 const fields = /\{([A-Za-z][A-Za-z0-9_-]*)\}/gu;
-function apiOf(source) {
+function lookupApi(source) {
     if (typeof source === "string") {
-        if (!Object.hasOwn(apiCatalog, source))
-            throw new Error("This service does not describe an API.");
-        return apiCatalog[source];
+        return Object.hasOwn(apiCatalog, source) ? apiCatalog[source] : undefined;
     }
     const { api } = source.reference.surfaces;
-    const { settings } = source.reference;
     if (api === undefined)
-        throw new Error("This service does not describe an API.");
+        return undefined;
+    const { settings } = source.reference;
     return { api, ...(settings === undefined ? {} : { settings }) };
+}
+function apiOf(source) {
+    const definition = lookupApi(source);
+    if (definition === undefined)
+        throw new Error("This service does not describe an API.");
+    return definition;
 }
 function templateValue(values, name) {
     const value = Object.hasOwn(values, name) ? values[name] : undefined;
@@ -104,6 +108,30 @@ export function credentialSend(source, credential) {
 }
 export function credentialHeaders(source, credential, values) {
     return headersForCredential(credentialSend(source, credential), values);
+}
+function singleSecret(send) {
+    if (send === undefined || "path" in send)
+        return false;
+    const templates = "basic" in send ? [send.basic.username, send.basic.password]
+        : send.headers === undefined ? [send.value] : [];
+    return templates.flatMap(template => [...template.matchAll(fields)]).length === 1;
+}
+export function apiSetup(source) {
+    const definition = lookupApi(source);
+    if (definition?.api.base_url === undefined)
+        return null;
+    const { api, credentialLabels, settings = [] } = definition;
+    return {
+        settings,
+        documentUrl: api.type === "openapi" ? api.description ?? null : null,
+        credentials: api.check === undefined ? [] : (api.accepts ?? []).flatMap(({ credential: id, send }) => {
+            const option = typeof source === "string" ? undefined
+                : (Object.hasOwn(source.reference.credentials, id) ? source.reference.credentials[id] : undefined);
+            const label = option?.type === "secret" && option.fields.length === 1 && option.fields[0]?.secret !== false
+                ? option.label : credentialLabels?.[id];
+            return typeof label !== "string" || !singleSecret(send) ? [] : [{ id, label }];
+        }),
+    };
 }
 function checkParts(template, values) {
     const [method, relative] = template.split(" ");
@@ -255,6 +283,47 @@ export function actionRequest(source, name, input, settings = {}) {
         method, path: prepared.path, query: combined,
         ...(Object.keys(body).length === 0 ? {} : { body }),
     }, settings);
+}
+/** Represent the read actions that preserve their request semantics in OpenAPI. */
+export function actionDocument(source, settings = {}) {
+    const definition = lookupApi(source);
+    if (definition?.api.base_url === undefined ||
+        Object.keys(definition.api.headers ?? {}).length > 0 ||
+        definition.api.refused?.some(rule => rule.method === "GET" && typeof rule.path === "string"))
+        return null;
+    const paths = {};
+    for (const action of definition.api.actions ?? []) {
+        const [method, path] = action.request.split(" ");
+        if (method !== "GET" || path === undefined || !safePath(path.replaceAll(fields, "example")))
+            continue;
+        const pathInputs = new Set(Array.from(path.matchAll(fields), ([, field]) => field));
+        if (definition.settings?.some(field => pathInputs.has(field.id)))
+            continue;
+        const input = Object.entries(actionInputs(action, definition.settings));
+        if (input.some(([, field]) => !["string", "boolean", "integer", "number"].includes(field.type)))
+            continue;
+        if (Object.hasOwn(paths, path))
+            return null;
+        const parameters = input.map(([name, { type, description, enum: choices, required }]) => ({
+            name,
+            in: pathInputs.has(name) ? "path" : "query",
+            required: required === true,
+            ...(description === undefined ? {} : { description }),
+            schema: { type, ...(choices === undefined ? {} : { enum: choices }) },
+        }));
+        paths[path] = { get: {
+                operationId: action.name, summary: action.summary, parameters,
+                responses: { "200": { description: "Successful response" } },
+            } };
+    }
+    if (Object.keys(paths).length === 0)
+        return null;
+    return {
+        openapi: "3.1.0",
+        info: { title: typeof source === "string" ? source : source.name, version: "catalog" },
+        servers: [{ url: integrationUrl(definition.api.base_url, definition.settings, settings).href }],
+        paths,
+    };
 }
 export function openApi(source, settings = {}) {
     const definition = apiOf(source);

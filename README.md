@@ -20,7 +20,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Polling triggers | 2 | 2 | Vendor response fixtures |
 | Services with an API base | 104 | 104 |  |
 | Credential checks | 103 | 103 | Request and response fixtures |
-| API actions | 96 | 96 | Request builders |
+| API actions | 98 | 98 | Request builders |
 | Linked OpenAPI documents | 56 | 56 | Import metadata |
 | Channels | 8 | 1 | Interaction SDK check |
 | Custom definition types | — | 0 |  |
@@ -127,6 +127,8 @@ and action definitions. It returns credential placement instructions through
 Use `checkRequest` and `readCheck` to test the credentials a vendor API accepts.
 `actions` returns each documented tool's input schema, and `openApi` returns
 the document address and vendor facts a host needs for importing tools.
+`apiSetup` describes settings and checked single-secret credentials.
+`actionDocument` offers a small OpenAPI document for compatible read actions.
 
 ## Poll for changes
 
