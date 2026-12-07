@@ -107,6 +107,104 @@ export default {
               ]
             }
           ]
+        },
+        {
+          "id": "updated_issue_comments",
+          "summary": "New and edited issue and pull request conversation comments in a repository",
+          "credential": "token",
+          "request": "GET /repos/{owner}/{repo}/issues/comments",
+          "inputs": [
+            {
+              "id": "owner",
+              "label": "Repository owner"
+            },
+            {
+              "id": "repo",
+              "label": "Repository name"
+            }
+          ],
+          "query": {
+            "sort": "updated",
+            "direction": "asc",
+            "per_page": 100
+          },
+          "items": "",
+          "item_id": "id",
+          "occurred_at": {
+            "unit": "iso",
+            "value": "updated_at"
+          },
+          "cursor": {
+            "parameter": "since",
+            "page_parameter": "page",
+            "precision_ms": 1000
+          },
+          "examples": [
+            {
+              "source": "https://docs.github.com/en/rest/issues/comments#list-issue-comments-for-a-repository",
+              "inputs": {
+                "owner": "octocat",
+                "repo": "Hello-World"
+              },
+              "host": "api.github.com",
+              "start": "2011-04-14T16:00:50.000Z",
+              "body": [
+                {
+                  "id": 1,
+                  "updated_at": "2011-04-14T16:00:49Z"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "updated_review_comments",
+          "summary": "New and edited comments on pull request diffs in a repository",
+          "credential": "token",
+          "request": "GET /repos/{owner}/{repo}/pulls/comments",
+          "inputs": [
+            {
+              "id": "owner",
+              "label": "Repository owner"
+            },
+            {
+              "id": "repo",
+              "label": "Repository name"
+            }
+          ],
+          "query": {
+            "sort": "updated",
+            "direction": "asc",
+            "per_page": 100
+          },
+          "items": "",
+          "item_id": "id",
+          "occurred_at": {
+            "unit": "iso",
+            "value": "updated_at"
+          },
+          "cursor": {
+            "parameter": "since",
+            "page_parameter": "page",
+            "precision_ms": 1000
+          },
+          "examples": [
+            {
+              "source": "https://docs.github.com/en/rest/pulls/comments#list-review-comments-in-a-repository",
+              "inputs": {
+                "owner": "octocat",
+                "repo": "Hello-World"
+              },
+              "host": "api.github.com",
+              "start": "2011-04-14T16:00:50.000Z",
+              "body": [
+                {
+                  "id": 10,
+                  "updated_at": "2011-04-14T16:00:49Z"
+                }
+              ]
+            }
+          ]
         }
       ],
       "events": {
@@ -577,6 +675,14 @@ export default {
           "https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries",
           "https://docs.github.com/en/webhooks/webhook-events-and-payloads",
           "https://docs.github.com/en/rest/repos/webhooks?apiVersion=2022-11-28"
+        ]
+      },
+      "poll": {
+        "read": "2026-12-07",
+        "from": [
+          "https://docs.github.com/en/rest/issues/issues#list-repository-issues",
+          "https://docs.github.com/en/rest/issues/comments#list-issue-comments-for-a-repository",
+          "https://docs.github.com/en/rest/pulls/comments#list-review-comments-in-a-repository"
         ]
       },
       "cli": {
