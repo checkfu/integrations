@@ -179,6 +179,28 @@ export const webhooks = {
             "Select the reporting events your receiver should process and copy the signing key."
         ]
     },
+    "discourse": {
+        "name": "Discourse",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "hex",
+                "header": "X-Discourse-Event-Signature",
+                "header_format": "sha256={signature}",
+                "signed_content": "{body}"
+            }
+        ],
+        "fields": {
+            "claimedEvent": "{header.X-Discourse-Event}",
+            "claimedId": "{header.X-Discourse-Event-Id}"
+        },
+        "instructions": [
+            "Open the forum administration webhooks page and add this receiver URL: {events_url}",
+            "Choose JSON and the specific events and categories you need. The system user may expose staff-only content in a payload.",
+            "Configure a signing secret and send a test to confirm delivery."
+        ]
+    },
     "elevenlabs": {
         "name": "ElevenLabs",
         "setup": "import",

@@ -131,6 +131,22 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["Open Reporting Webhooks in the Integrations settings.", "Enter the reporting webhook URL: {events_url}", "Select the reporting events your receiver should process and copy the signing key."];
     };
+    readonly discourse: {
+        readonly name: "Discourse";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "X-Discourse-Event-Signature";
+            readonly header_format: "sha256={signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly claimedEvent: "{header.X-Discourse-Event}";
+            readonly claimedId: "{header.X-Discourse-Event-Id}";
+        };
+        readonly instructions: readonly ["Open the forum administration webhooks page and add this receiver URL: {events_url}", "Choose JSON and the specific events and categories you need. The system user may expose staff-only content in a payload.", "Configure a signing secret and send a test to confirm delivery."];
+    };
     readonly elevenlabs: {
         readonly name: "ElevenLabs";
         readonly setup: "import";

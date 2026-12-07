@@ -2,6 +2,11 @@ export default {
     "format": 1,
     "id": "discourse",
     "name": "Discourse",
+    "surfaces": {
+        "webhook": {
+            "setup": "import"
+        }
+    },
     "reference": {
         "domain": "discourse.org",
         "categories": [
@@ -35,6 +40,19 @@ export default {
                         "id": "username",
                         "label": "API username",
                         "help": "Enter the Discourse user authorized for this key."
+                    }
+                ]
+            },
+            "webhook_secret": {
+                "type": "secret",
+                "label": "Discourse webhook secret",
+                "permissions": "Proves the bytes came from a sender that knows the shared webhook secret.",
+                "fields": [
+                    {
+                        "id": "secret",
+                        "label": "Signing secret",
+                        "secret": true,
+                        "help": "Set a shared secret on the webhook in the forum administration panel and copy it to the receiver."
                     }
                 ]
             },
@@ -96,6 +114,51 @@ export default {
                         "credential": "mcp_sign_in"
                     }
                 ]
+            },
+            "events": {
+                "by_hand": true,
+                "accepts": [
+                    {
+                        "credential": "webhook_secret"
+                    }
+                ],
+                "requires": "Forum administrator access to webhook settings and an endpoint that can receive HTTPS deliveries.",
+                "setup": [
+                    "Open the forum administration webhooks page and add this receiver URL: {events_url}",
+                    "Choose JSON and the specific events and categories you need. The system user may expose staff-only content in a payload.",
+                    "Configure a signing secret and send a test to confirm delivery."
+                ],
+                "verify": {
+                    "type": "hmac_sha256",
+                    "encoding": "hex",
+                    "header": "X-Discourse-Event-Signature",
+                    "header_format": "sha256={signature}",
+                    "signed_content": "{body}"
+                },
+                "event_type": "{header.X-Discourse-Event}",
+                "event_id": "{header.X-Discourse-Event-Id}",
+                "deliveries_repeat": true,
+                "examples": [
+                    {
+                        "name": "Discourse Ruby sender with a synthetic post",
+                        "source": "https://raw.githubusercontent.com/discourse/discourse/32ca07f25ff7f6453f3e9153ecb0810fc5b31fee/app/jobs/regular/emit_web_hook_event.rb",
+                        "at": "2026-12-07T00:00:00Z",
+                        "secret": "fixture-discourse-signing-secret",
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "X-Discourse-Event": "post_created",
+                            "X-Discourse-Event-Id": "42",
+                            "X-Discourse-Event-Signature": "sha256=3ded97c2906d1d518e6772ef82b386ff6533afc92c2704feea0302c519e69cbc"
+                        },
+                        "body": "{\"post\":{\"id\":17,\"topic_id\":4,\"cooked\":\"<p>Café from a fixture</p>\"}}",
+                        "expected": {
+                            "proof": "signature",
+                            "event": null,
+                            "id": null,
+                            "account": null
+                        }
+                    }
+                ]
             }
         },
         "sources": {
@@ -131,7 +194,8 @@ export default {
             "events": {
                 "read": "2026-12-07",
                 "from": [
-                    "https://meta.discourse.org/t/configure-webhooks-that-trigger-on-discourse-events-to-integrate-with-external-services/49045"
+                    "https://meta.discourse.org/t/configure-webhooks-that-trigger-on-discourse-events-to-integrate-with-external-services/49045",
+                    "https://raw.githubusercontent.com/discourse/discourse/32ca07f25ff7f6453f3e9153ecb0810fc5b31fee/app/jobs/regular/emit_web_hook_event.rb"
                 ],
                 "quote": "X-Discourse-Event-Signature consists of sha256= and hmac of raw payload"
             }
@@ -149,8 +213,8 @@ export default {
             },
             {
                 "surface": "events",
-                "needs": "events.discourse_signed_fixture",
-                "detail": "The signature covers the raw payload. Discourse sends an event name and delivery ID in separate headers. A complete vendor-signed specimen to qualify verification remains unverified."
+                "needs": "events.discourse_live_delivery_routing",
+                "detail": "The pinned first-party Ruby sender signs the raw body only. The event name and delivery ID are unsigned claims. No signed delivery time or unique replay identifier is available, so guided event routing and managed deduplication remain unavailable. Owner forum delivery and automated registration remain unverified."
             }
         ]
     }
