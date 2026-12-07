@@ -5,6 +5,11 @@ export default {
   "format": 1,
   "id": "shopify",
   "name": "Shopify",
+  "surfaces": {
+    "webhook": {
+      "setup": "import"
+    }
+  },
   "reference": {
     "domain": "shopify.com",
     "categories": [
@@ -1066,9 +1071,10 @@ export default {
         ]
       },
       "events": {
-        "read": "2026-11-29",
+        "read": "2026-12-07",
         "from": [
           "https://shopify.dev/docs/apps/build/webhooks/verify-deliveries",
+          "https://github.com/Shopify/shopify-app-js/blob/main/packages/apps/shopify-api/docs/guides/webhooks.md",
           "https://shopify.dev/docs/apps/build/webhooks/delivery-structure",
           "https://shopify.dev/docs/api/webhooks/latest.md",
           "https://shopify.dev/docs/apps/build/webhooks/subscribe.md",
@@ -1080,7 +1086,8 @@ export default {
           "https://shopify.dev/docs/api/admin-graphql/latest/mutations/webhookSubscriptionCreate.md",
           "https://shopify.dev/docs/api/admin-graphql/latest/mutations/webhookSubscriptionDelete.md",
           "https://shopify.dev/docs/api/admin-graphql/latest/input-objects/WebhookSubscriptionInput.md"
-        ]
+        ],
+        "quote": "compute HMAC-SHA256 of the raw request body using your app's client secret as the key"
       },
       "cli": {
         "read": "2026-11-29",

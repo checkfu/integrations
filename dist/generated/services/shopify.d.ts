@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "shopify";
     readonly name: "Shopify";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "shopify.com";
         readonly categories: readonly ["commerce"];
@@ -793,8 +798,9 @@ declare const _default: {
                 readonly from: readonly ["https://shopify.dev/docs/apps/build/authentication-authorization/client-credentials-grant", "https://shopify.dev/docs/apps/build/authentication-authorization/legacy/admin-custom-apps", "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens", "https://shopify.dev/docs/apps/build/authentication-authorization/manage-credentials", "https://shopify.dev/docs/apps/build/authentication-authorization/authenticate-standalone-apps.md", "https://shopify.dev/docs/api/admin-rest"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://shopify.dev/docs/apps/build/webhooks/verify-deliveries", "https://shopify.dev/docs/apps/build/webhooks/delivery-structure", "https://shopify.dev/docs/api/webhooks/latest.md", "https://shopify.dev/docs/apps/build/webhooks/subscribe.md", "https://shopify.dev/docs/apps/build/webhooks.md", "https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard.md", "https://shopify.dev/docs/api/admin-graphql/latest/enums/WebhookSubscriptionTopic.md", "https://shopify.dev/docs/apps/build/compliance/privacy-law-compliance.md", "https://shopify.dev/docs/api/events/latest.md", "https://shopify.dev/docs/api/admin-graphql/latest/mutations/webhookSubscriptionCreate.md", "https://shopify.dev/docs/api/admin-graphql/latest/mutations/webhookSubscriptionDelete.md", "https://shopify.dev/docs/api/admin-graphql/latest/input-objects/WebhookSubscriptionInput.md"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://shopify.dev/docs/apps/build/webhooks/verify-deliveries", "https://github.com/Shopify/shopify-app-js/blob/main/packages/apps/shopify-api/docs/guides/webhooks.md", "https://shopify.dev/docs/apps/build/webhooks/delivery-structure", "https://shopify.dev/docs/api/webhooks/latest.md", "https://shopify.dev/docs/apps/build/webhooks/subscribe.md", "https://shopify.dev/docs/apps/build/webhooks.md", "https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard.md", "https://shopify.dev/docs/api/admin-graphql/latest/enums/WebhookSubscriptionTopic.md", "https://shopify.dev/docs/apps/build/compliance/privacy-law-compliance.md", "https://shopify.dev/docs/api/events/latest.md", "https://shopify.dev/docs/api/admin-graphql/latest/mutations/webhookSubscriptionCreate.md", "https://shopify.dev/docs/api/admin-graphql/latest/mutations/webhookSubscriptionDelete.md", "https://shopify.dev/docs/api/admin-graphql/latest/input-objects/WebhookSubscriptionInput.md"];
+                readonly quote: "compute HMAC-SHA256 of the raw request body using your app's client secret as the key";
             };
             readonly cli: {
                 readonly read: "2026-11-29";

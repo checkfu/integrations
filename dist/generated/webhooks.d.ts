@@ -174,6 +174,21 @@ export declare const webhooks: {
             readonly id: "opaque_id";
         };
     };
+    readonly shopify: {
+        readonly name: "Shopify";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "base64";
+            readonly header: "X-Shopify-Hmac-Sha256";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly claimedEvent: "{header.X-Shopify-Topic}";
+            readonly claimedId: "{header.X-Shopify-Webhook-Id}";
+        };
+    };
     readonly slack: {
         readonly name: "Slack";
         readonly setup: "import";
