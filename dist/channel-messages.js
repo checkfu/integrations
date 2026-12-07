@@ -23,11 +23,11 @@ function conditionsMatch(conditions, render) {
     return conditions === undefined || Object.entries(conditions).every(([key, value]) => ["string", "number", "boolean"].includes(typeof value) && render(key) === String(value));
 }
 /** Authenticate the delivery before interpreting the configured text message. */
-export async function receiveChannel(source, request, secrets, { nowMs = Date.now() } = {}) {
+export async function receiveChannel(source, request, secrets, options = {}) {
     const channel = definition(source);
     if (channel === null)
         return null;
-    const verified = await verifyWebhook(source, request, secrets, { nowMs });
+    const verified = await verifyWebhook(source, request, secrets, options);
     if (!verified.ok || verified.proof === "jwt")
         return null;
     const event = verified.proof === "signature" ? verified.event : verified.claimed.event;

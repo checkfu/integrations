@@ -75,11 +75,15 @@ export type WebhookVerification = VerifiedWebhook | SharedTokenWebhook | JwtWebh
     readonly ok: false;
     readonly reason: "unknown_source" | "malformed" | "keys" | "claims" | AuthFailure;
 };
-type WebhookVerificationOptions = {
+export interface SignedWebhookOptions {
     readonly nowMs?: number;
-    readonly jwt?: WebhookJwtOptions;
     /** The host's exact registered HTTPS address for a scheme that signs it. */
     readonly receiverUrl?: string;
+    /** The receiver's freshness limit when the definition delegates this decision. */
+    readonly timestampToleranceSeconds?: number;
+}
+type WebhookVerificationOptions = SignedWebhookOptions & {
+    readonly jwt?: WebhookJwtOptions;
 };
 export declare function webhookHeaders(source: WebhookSource): readonly string[];
 /** Describe where the host can fetch the verifier's signing keys and how long to keep them. */
@@ -93,9 +97,7 @@ export declare function setupSteps(source: WebhookSource, { url }: {
 }): readonly string[];
 export declare function webhookHandshake(source: WebhookSource, request: WebhookRequest & {
     readonly method: string;
-}, secrets?: WebhookSecrets, { nowMs }?: {
-    readonly nowMs?: number;
-}): Promise<{
+}, secrets?: WebhookSecrets, options?: SignedWebhookOptions): Promise<{
     readonly secret: string;
 } | {
     readonly respond: HandshakeResponse & {
@@ -116,7 +118,7 @@ export declare function verifyStandardWebhook(request: WebhookRequest, secrets: 
     readonly nowMs?: number;
 }): Promise<WebhookVerification>;
 /** Verify exact bytes. Only fields covered by the proof are returned as trusted metadata. */
-export declare function verifyWebhook(source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, { nowMs, jwt, receiverUrl }?: WebhookVerificationOptions): Promise<WebhookVerification>;
+export declare function verifyWebhook(source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, { nowMs, jwt, ...timing }?: WebhookVerificationOptions): Promise<WebhookVerification>;
 type WebhookScheme = WebhookDefinition["verify"][number]["type"] | "shared_token" | "jwt";
 export type WebhookExplanationStep = {
     readonly kind: "scheme";

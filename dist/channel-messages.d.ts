@@ -1,5 +1,5 @@
 import type { ServiceDefinition } from "./definition.js";
-import type { WebhookRequest, WebhookSecrets } from "./webhooks.js";
+import type { SignedWebhookOptions, WebhookRequest, WebhookSecrets } from "./webhooks.js";
 export interface ChannelAddress {
     readonly space: string;
     readonly thread: string | null;
@@ -17,9 +17,7 @@ export interface ChannelDelivery {
 }
 export type CatalogChannelSource = string | ServiceDefinition;
 /** Authenticate the delivery before interpreting the configured text message. */
-export declare function receiveChannel(source: CatalogChannelSource, request: WebhookRequest, secrets: WebhookSecrets, { nowMs }?: {
-    nowMs?: number | undefined;
-}): Promise<ChannelDelivery | null>;
+export declare function receiveChannel(source: CatalogChannelSource, request: WebhookRequest, secrets: WebhookSecrets, options?: SignedWebhookOptions): Promise<ChannelDelivery | null>;
 /** Prepare a reply and report the credential that the host must attach when sending it. */
 export declare function channelReplyRequest(source: CatalogChannelSource, address: ChannelAddress, text: string): {
     credential: string;

@@ -1,6 +1,6 @@
 import type { EventVerifier } from "./definition.js"
 import { decodeBase64, decodeHex, decodeStandardSigningSecret, encodeBase64, encodeHex, isFreshTimestamp, signedBytes } from "./signatures.js"
-import type { WebhookRequest } from "./webhooks.js"
+import type { SignedWebhookOptions, WebhookRequest } from "./webhooks.js"
 import { bodyValue, isRecord, nonempty, parsePayload, readValue, renderValue } from "./webhook-values.js"
 
 const encoder = new TextEncoder()
@@ -15,6 +15,10 @@ export type HmacVerifier = EventVerifier & {
 }
 
 export type SignatureResult = { readonly signature: string | null } | "secret" | "signature" | "timestamp"
+
+export interface HmacVerificationOptions extends SignedWebhookOptions {
+  readonly nowMs: number
+}
 
 function keyBytes(spec: HmacVerifier, secret: string) {
   if (secret === "") return null
@@ -67,8 +71,7 @@ export async function verifyHmac(
   spec: HmacVerifier,
   request: WebhookRequest,
   secret: string,
-  nowMs: number,
-  receiverUrl?: string,
+  { nowMs, receiverUrl, timestampToleranceSeconds }: HmacVerificationOptions,
 ): Promise<SignatureResult> {
   const key = keyBytes(spec, secret)
   if (key === null || key.byteLength === 0) return "secret"
@@ -80,7 +83,11 @@ export async function verifyHmac(
   if (signatureFormat === undefined) return "signature"
   const values = separator === undefined ? [header] : header.split(separator).map(value => value.trim())
   const timestampRule = spec.timestamp
-  const tolerance = timestampRule?.tolerance_seconds
+  const declaredTolerance = timestampRule?.tolerance_seconds
+  const tolerance = declaredTolerance === "host" ? timestampToleranceSeconds : declaredTolerance
+  if (declaredTolerance === "host" && (typeof tolerance !== "number" || !Number.isSafeInteger(tolerance) || tolerance < 0)) {
+    return "timestamp"
+  }
   let timestamp = null
   const bodyTimestamp = timestampRule?.value?.match(/^\{body\.([^{}]+)\}$/u)?.[1]
   if (timestampRule !== undefined && typeof tolerance === "number" && bodyTimestamp === undefined) {

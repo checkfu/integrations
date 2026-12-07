@@ -84,6 +84,8 @@ are available as typed JavaScript objects through the per-definition exports.
   from the remaining payload or non-secret headers. The payload returned to
   a host excludes a token carried in the JSON body.
 - `timestamp` describes its `unit`, `value`, and `tolerance_seconds`.
+  An HMAC verifier can use `host` as its tolerance. The receiver must then
+  provide `timestampToleranceSeconds` at verification time.
   Token verifiers can give `algorithm`, `issuer`, `more_issuers`,
   `claims`, `keys`, `keys_max_age_seconds`, `skew_seconds`, and `endorsement`.
 - A `handshake` describes `when` to respond, what to `respond` or

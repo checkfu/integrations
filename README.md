@@ -176,6 +176,10 @@ For Square deliveries, pass the exact notification address registered with
 Square as `{ receiverUrl }` in the verification options. The address comes
 from the host binding and is authenticated together with the body.
 
+For a verifier whose timestamp tolerance is declared as `host`, pass
+`timestampToleranceSeconds` with the receiver's freshness limit. Verification
+rejects the request if the host did not supply a limit.
+
 For a private RS256 JWT webhook, `webhookKeysUrl` gives the key-set URL
 and cache lifetime. The host provides keys it fetched from that URL, the
 expected audience, and any values required by the definition. Verification

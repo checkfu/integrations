@@ -47,7 +47,7 @@ function timestampValid(value, unit, limit, nowMs) {
         return typeof value === "string" && isFreshTimestamp(value, limit, nowMs);
     return typeof value === "number" && Number.isSafeInteger(value) && Math.abs(nowMs - value) <= limit * 1000;
 }
-export async function verifyHmac(spec, request, secret, nowMs, receiverUrl) {
+export async function verifyHmac(spec, request, secret, { nowMs, receiverUrl, timestampToleranceSeconds }) {
     const key = keyBytes(spec, secret);
     if (key === null || key.byteLength === 0)
         return "secret";
@@ -60,7 +60,11 @@ export async function verifyHmac(spec, request, secret, nowMs, receiverUrl) {
         return "signature";
     const values = separator === undefined ? [header] : header.split(separator).map(value => value.trim());
     const timestampRule = spec.timestamp;
-    const tolerance = timestampRule?.tolerance_seconds;
+    const declaredTolerance = timestampRule?.tolerance_seconds;
+    const tolerance = declaredTolerance === "host" ? timestampToleranceSeconds : declaredTolerance;
+    if (declaredTolerance === "host" && (typeof tolerance !== "number" || !Number.isSafeInteger(tolerance) || tolerance < 0)) {
+        return "timestamp";
+    }
     let timestamp = null;
     const bodyTimestamp = timestampRule?.value?.match(/^\{body\.([^{}]+)\}$/u)?.[1];
     if (timestampRule !== undefined && typeof tolerance === "number" && bodyTimestamp === undefined) {
