@@ -89,6 +89,7 @@ test("batch verification rejects malformed items and plans without a raw-body pr
     { batch: undefined },
     { batch: "header.x-line-signature" },
     { batch: "body.entry.*.*.changes" },
+    { event_id: "{body.deliveryId}" },
     { verify: { type: "token", header: "x-token" } },
     { body_formats: ["form"] },
   ]

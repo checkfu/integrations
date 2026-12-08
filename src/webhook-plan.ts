@@ -260,6 +260,9 @@ export function webhookPlan(
       }
       if (!tokenProof && coverage.every(proof => tokens.every(token =>
         token.startsWith("event.") ? proof.has("body") : isCovered(token, proof)))) {
+        if (batch !== undefined && field === "id" && !tokens.some(token => token.startsWith("event."))) {
+          throw new Error("A signed batch delivery ID must come from the event item")
+        }
         fields[field] = value
       } else {
         if (field === "event") fields.claimedEvent = value
