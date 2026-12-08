@@ -5,6 +5,11 @@ export default {
   "format": 1,
   "id": "line",
   "name": "LINE",
+  "surfaces": {
+    "webhook": {
+      "setup": "import"
+    }
+  },
   "reference": {
     "domain": "line.biz",
     "categories": [
@@ -66,9 +71,32 @@ export default {
           "header_format": "{signature}",
           "signed_content": "{body}"
         },
+        "examples": [
+          {
+            "name": "Published signature for an empty webhook confirmation",
+            "source": "https://developers.line.biz/en/docs/messaging-api/verify-webhook-signature/#signature-verification-procedure",
+            "at": "2026-12-07T00:00:00Z",
+            "secret": "8c570fa6dd201bb328f1c1eac23a96d8",
+            "headers": {
+              "x-line-signature": "GhRKmvmHys4Pi8DxkF4+EayaH0OqtJtaZxgTD9fMDLs="
+            },
+            "body": "{\"destination\":\"U8e742f61d673b39c7fff3cecb7536ef0\",\"events\":[]}",
+            "expected": {
+              "proof": "signature",
+              "event": null,
+              "id": null,
+              "account": "U8e742f61d673b39c7fff3cecb7536ef0",
+              "events": []
+            }
+          }
+        ],
         "batch": "body.events",
         "event_type": "{event.type}",
         "event_id": "{event.webhookEventId}",
+        "event_account": "{body.destination}",
+        "field_formats": {
+          "id": "opaque_id"
+        },
         "occurred_at": {
           "value": "{event.timestamp}",
           "unit": "ms"

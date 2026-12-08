@@ -254,3 +254,8 @@ item carries its own metadata and payload. The original envelope stays in
 deduplicate by signed item ID without inventing a batch-level identity.
 Checkfu fan-out is a separate gate for enabling the curated sources.
 [Published empty delivery](https://developers.line.biz/en/docs/messaging-api/verify-webhook-signature/#signature-verification-procedure)
+
+The first catalog examples cover an empty confirmation with a signed envelope
+account and a root array with different signed company accounts per item. Both
+use the same published-fixture runner. Vendor-account delivery receipts remain
+open. [LINE confirmation](https://developers.line.biz/en/docs/messaging-api/verify-webhook-signature/#signature-verification-procedure) · [Intuit CloudEvents and signature procedure](https://developer.intuit.com/app/developer/qbo/docs/develop/webhooks/configure-webhooks)

@@ -176,6 +176,14 @@ export const webhook_setup = {
     ],
     "requires": "Websets API access to the sending team and permission to create its webhook."
   },
+  "line": {
+    "name": "LINE",
+    "requiresAccount": true,
+    "events": [
+      "message"
+    ],
+    "requires": "A Messaging API channel in the LINE Developers Console, with Use webhook turned on."
+  },
   "loops": {
     "name": "Loops",
     "requiresAccount": false,
@@ -314,6 +322,14 @@ export const webhook_setup = {
       "benefit_grant.revoked",
       "organization.updated"
     ]
+  },
+  "quickbooks": {
+    "name": "QuickBooks Online",
+    "requiresAccount": true,
+    "events": [
+      "qbo.customer.created.v1"
+    ],
+    "requires": "An app in an Intuit developer account. Notifications arrive only for QuickBooks Online companies connected and authorized to the app through OAuth 2.0."
   },
   "resend": {
     "name": "Resend",

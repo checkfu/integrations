@@ -565,6 +565,35 @@ export const webhooks = {
       "Choose a signing secret of 6 to 40 characters, paste the same value into the box below, and pick the events to send."
     ]
   },
+  "line": {
+    "name": "LINE",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "base64",
+        "header": "x-line-signature",
+        "header_format": "{signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {
+      "event": "{event.type}",
+      "id": "{event.webhookEventId}",
+      "account": "{body.destination}"
+    },
+    "batch": {
+      "outer": "events"
+    },
+    "fieldFormats": {
+      "id": "opaque_id"
+    },
+    "instructions": [
+      "Copy the channel secret from the channel's Basic settings tab into the box below and connect.",
+      "On the channel's Messaging API tab, enter this as the Webhook URL: {events_url}",
+      "Turn on Use webhook, and choose Verify. LINE's check is an empty list of events, which is answered for you."
+    ]
+  },
   "linear": {
     "name": "Linear",
     "protocol": "linear-hmac",
@@ -753,6 +782,35 @@ export const webhooks = {
       "Select the events you want to receive and click Create webhook.",
       "Open the endpoint and click Copy Secret. Polar generates the secret when it creates the endpoint; you cannot set your own. Secrets generated on or after 8 September 2026, 00:00 UTC follow Standard Webhooks; the endpoint page in the dashboard shows which scheme applies.",
       "Paste the secret into the box below."
+    ]
+  },
+  "quickbooks": {
+    "name": "QuickBooks Online",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "base64",
+        "header": "intuit-signature",
+        "header_format": "{signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {
+      "event": "{event.type}",
+      "id": "{event.id}",
+      "account": "{event.intuitaccountid}"
+    },
+    "batch": {
+      "outer": ""
+    },
+    "instructions": [
+      "Sign in to your Intuit developer account, choose My Hub, then App dashboard, and open the app.",
+      "In the left navigation pane choose Webhooks, then Production for a live app or Development for sandbox and testing.",
+      "Enter this as the Endpoint URL: {events_url}",
+      "Open the Show webhooks dropdown, review the events and operations, and select the ones you want.",
+      "Choose Save. The first notification can take up to five minutes to arrive.",
+      "Copy the Verifier Token shown on the same page into the box below."
     ]
   },
   "razorpay": {

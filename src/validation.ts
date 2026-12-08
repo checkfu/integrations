@@ -334,13 +334,15 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
     }
     if (surface.examples !== undefined) {
       if (!Array.isArray(surface.examples) || surface.examples.length === 0) throw new Error(`${path}.examples: expected a nonempty array`)
+      const hasMetadata = (value: unknown) => isMapping(value) &&
+        ["event", "id", "account"].every(field => value[field] === null || typeof value[field] === "string")
       for (const [index, example] of surface.examples.entries()) {
         const at = `${path}.examples.${index}`
         const expected = isMapping(example) && isMapping(example.expected) ? example.expected : null
         if (!isMapping(example) || !isMapping(example.headers) ||
           Object.keys(example.headers).length === 0 || Object.values(example.headers).some(value => typeof value !== "string") ||
-          expected === null || expected.proof !== "signature" ||
-          ["event", "id", "account"].some(field => expected[field] !== null && typeof expected[field] !== "string") ||
+          expected === null || expected.proof !== "signature" || !hasMetadata(expected) ||
+          (expected.events !== undefined && (!Array.isArray(expected.events) || !expected.events.every(hasMetadata))) ||
           typeof example.at !== "string" || !Number.isFinite(Date.parse(example.at))) {
           throw new Error(`${at}: expected dated request bytes, headers and an expected verification result`)
         }

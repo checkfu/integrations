@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "line";
     readonly name: "LINE";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "line.biz";
         readonly categories: readonly ["messaging"];
@@ -51,9 +56,30 @@ declare const _default: {
                     readonly header_format: "{signature}";
                     readonly signed_content: "{body}";
                 };
+                readonly examples: readonly [{
+                    readonly name: "Published signature for an empty webhook confirmation";
+                    readonly source: "https://developers.line.biz/en/docs/messaging-api/verify-webhook-signature/#signature-verification-procedure";
+                    readonly at: "2026-12-07T00:00:00Z";
+                    readonly secret: "8c570fa6dd201bb328f1c1eac23a96d8";
+                    readonly headers: {
+                        readonly "x-line-signature": "GhRKmvmHys4Pi8DxkF4+EayaH0OqtJtaZxgTD9fMDLs=";
+                    };
+                    readonly body: "{\"destination\":\"U8e742f61d673b39c7fff3cecb7536ef0\",\"events\":[]}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: null;
+                        readonly id: null;
+                        readonly account: "U8e742f61d673b39c7fff3cecb7536ef0";
+                        readonly events: readonly [];
+                    };
+                }];
                 readonly batch: "body.events";
                 readonly event_type: "{event.type}";
                 readonly event_id: "{event.webhookEventId}";
+                readonly event_account: "{body.destination}";
+                readonly field_formats: {
+                    readonly id: "opaque_id";
+                };
                 readonly occurred_at: {
                     readonly value: "{event.timestamp}";
                     readonly unit: "ms";

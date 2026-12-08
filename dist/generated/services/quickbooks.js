@@ -2,6 +2,11 @@ export default {
     "format": 1,
     "id": "quickbooks",
     "name": "QuickBooks Online",
+    "surfaces": {
+        "webhook": {
+            "setup": "import"
+        }
+    },
     "reference": {
         "domain": "intuit.com",
         "categories": [
@@ -30,14 +35,51 @@ export default {
                     "header_format": "{signature}",
                     "signed_content": "{body}"
                 },
+                "examples": [
+                    {
+                        "name": "Two CloudEvents signed using the published signature procedure",
+                        "source": "https://developer.intuit.com/app/developer/qbo/docs/develop/webhooks/configure-webhooks",
+                        "at": "2026-12-07T00:00:00Z",
+                        "secret": "fixture-qbo-webhook-token",
+                        "headers": {
+                            "intuit-signature": "4xkCJcYSn9vrLAGCnMcJnWyyeIPOwqrwUwuVoEMU8GY="
+                        },
+                        "body": "[{\"specversion\":\"1.0\",\"id\":\"88cd52aa-33b6-4351-9aa4-47572edbd068\",\"source\":\"intuit.fixture\",\"type\":\"qbo.customer.created.v1\",\"datacontenttype\":\"application/json\",\"time\":\"2025-09-10T21:31:25.179Z\",\"intuitentityid\":\"1234\",\"intuitaccountid\":\"310687\",\"data\":{}},{\"specversion\":\"1.0\",\"id\":\"88cd52aa-33b6-4351-9aa4-47572edbd069\",\"source\":\"intuit.fixture\",\"type\":\"qbo.customer.created.v1\",\"datacontenttype\":\"application/json\",\"time\":\"2025-09-10T21:31:25.179Z\",\"intuitentityid\":\"1235\",\"intuitaccountid\":\"310688\",\"data\":{}}]",
+                        "expected": {
+                            "proof": "signature",
+                            "event": null,
+                            "id": null,
+                            "account": null,
+                            "events": [
+                                {
+                                    "event": "qbo.customer.created.v1",
+                                    "id": "88cd52aa-33b6-4351-9aa4-47572edbd068",
+                                    "account": "310687"
+                                },
+                                {
+                                    "event": "qbo.customer.created.v1",
+                                    "id": "88cd52aa-33b6-4351-9aa4-47572edbd069",
+                                    "account": "310688"
+                                }
+                            ]
+                        }
+                    }
+                ],
                 "batch": "body",
                 "event_type": "{event.type}",
                 "event_id": "{event.id}",
+                "event_account": "{event.intuitaccountid}",
                 "occurred_at": {
                     "value": "{event.time}",
                     "unit": "iso"
                 },
-                "by_hand": true
+                "by_hand": true,
+                "types": [
+                    {
+                        "type": "qbo.customer.created.v1",
+                        "summary": "A customer record was created in a connected QuickBooks company."
+                    }
+                ]
             }
         },
         "credentials": {

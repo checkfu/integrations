@@ -3720,7 +3720,8 @@ export const catalog = [
             {
                 "kind": "trigger",
                 "surface": "webhook",
-                "supported": false
+                "supported": true,
+                "manualSetup": true
             },
             {
                 "kind": "channel",
@@ -4874,7 +4875,8 @@ export const catalog = [
             {
                 "kind": "trigger",
                 "surface": "webhook",
-                "supported": false
+                "supported": true,
+                "manualSetup": true
             }
         ]
     },
