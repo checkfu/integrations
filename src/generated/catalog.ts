@@ -3740,6 +3740,21 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "hashicorp-vault",
+    "name": "HashiCorp Vault",
+    "domain": "hashicorp.com",
+    "categories": [
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "hcp-terraform",
     "name": "HCP Terraform",
     "domain": "terraform.io",
@@ -3899,6 +3914,22 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "hotjar",
+    "name": "Hotjar",
+    "domain": "hotjar.com",
+    "categories": [
+      "analytics",
+      "forms"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
         "supported": true
       }
     ]
@@ -4074,6 +4105,21 @@ export const catalog: readonly CatalogEntry[] = [
     "domain": "invoiceninja.com",
     "categories": [
       "accounting"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "jenkins",
+    "name": "Jenkins",
+    "domain": "jenkins.io",
+    "categories": [
+      "ci-cd"
     ],
     "capabilities": [
       {
@@ -4423,6 +4469,21 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics",
       "monitoring"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "lokalise",
+    "name": "Lokalise",
+    "domain": "lokalise.com",
+    "categories": [
+      "productivity"
     ],
     "capabilities": [
       {

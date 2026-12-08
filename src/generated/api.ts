@@ -6975,6 +6975,41 @@ export const api = {
     ],
     "credentialLabels": {}
   },
+  "hashicorp-vault": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{host}/v1",
+      "accepts": [
+        {
+          "credential": "service_token",
+          "send": {
+            "header": "X-Vault-Token",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /auth/token/lookup-self",
+        "response_fields": [
+          "data.policies"
+        ]
+      }
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "Vault hostname",
+        "placeholder": "vault.example.com",
+        "host": {
+          "owner_named": true
+        },
+        "help": "Enter the dedicated HTTPS hostname of the intended Vault deployment, without a path or port."
+      }
+    ],
+    "credentialLabels": {
+      "service_token": "Vault service token"
+    }
+  },
   "hcp-terraform": {
     "api": {
       "type": "actions",
@@ -7326,6 +7361,53 @@ export const api = {
     ],
     "credentialLabels": {
       "configuration_key": "Honeycomb configuration API key"
+    }
+  },
+  "hotjar": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.hotjar.io/v1",
+      "accepts": [
+        {
+          "credential": "client",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {access_token}"
+          }
+        },
+        {
+          "credential": "access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /sites/{site_id}/surveys?limit=1&with_questions=false",
+        "response_fields": [
+          "results"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_site_surveys",
+          "request": "GET /sites/{site_id}/surveys?limit=20&with_questions=false",
+          "summary": "Read one page of survey metadata, including names, status, type, dates, API links, and the next cursor. Questions are omitted and survey responses are outside the operation."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "site_id",
+        "label": "Hotjar site ID",
+        "placeholder": "12345",
+        "pattern": "^[1-9][0-9]{0,19}$",
+        "help": "Copy the numeric ID from the Surveys page of the intended Hotjar site."
+      }
+    ],
+    "credentialLabels": {
+      "access_token": "Short-lived Hotjar Responses API token"
     }
   },
   "hubspot": {
@@ -7687,6 +7769,50 @@ export const api = {
     "credentialLabels": {
       "api_token": "Invoice Ninja company API token"
     }
+  },
+  "jenkins": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{host}",
+      "accepts": [
+        {
+          "credential": "api_token",
+          "send": {
+            "basic": {
+              "username": "{user}",
+              "password": "{token}"
+            }
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /whoAmI/api/json?tree=name,authenticated,anonymous",
+        "account": "{name}",
+        "expect": {
+          "authenticated": true,
+          "anonymous": false
+        }
+      },
+      "actions": [
+        {
+          "name": "get_current_user",
+          "request": "GET /whoAmI/api/json?tree=name,authenticated,anonymous",
+          "summary": "Read the current Jenkins username and authentication state from this controller."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "Jenkins server hostname",
+        "placeholder": "ci.example.com",
+        "host": {
+          "owner_named": true
+        },
+        "help": "Enter the hostname of a Jenkins installation served at the root of its own HTTPS address."
+      }
+    ],
+    "credentialLabels": {}
   },
   "jina-ai": {
     "api": {
@@ -8258,6 +8384,46 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "LogRocket project API key"
+    }
+  },
+  "lokalise": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.lokalise.com/api2",
+      "accepts": [
+        {
+          "credential": "api_token",
+          "send": {
+            "header": "X-Api-Token",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /projects/{project_id}",
+        "response_fields": [
+          "project_id"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_project",
+          "request": "GET /projects/{project_id}",
+          "summary": "Read the selected project's name, settings, base language, statistics, team identifiers, and creator ID and email."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "project_id",
+        "label": "Lokalise project ID",
+        "placeholder": "1234567890.12345678",
+        "pattern": "^[A-Fa-f0-9]{1,64}\\.[0-9]{1,32}$",
+        "help": "Enter the identifier of one existing Lokalise project that this account can administer."
+      }
+    ],
+    "credentialLabels": {
+      "api_token": "Lokalise personal API token"
     }
   },
   "loops": {
