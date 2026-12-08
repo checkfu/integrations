@@ -216,8 +216,9 @@ are available as typed JavaScript objects through the per-definition exports.
 - The `channel` surface describes how to interpret `messages` and build a
   `reply`. The `base` and `route` describe message destination and account.
 - A message maps its `event`, `kind`, `space`, `sender`, `id`, `text`,
-  and `thread`. `when`, `skip_if`, and `respond` are routing conditions and
-  acknowledgements. When `events.batch` selects signed items, `body` in a
+  and `thread`. The reference field `each` records a nested message collection.
+  `when`, `skip_if`, and `respond` are routing conditions and acknowledgements.
+  When `events.batch` selects signed items, `body` in a
   message template refers to the item and its signed event account is the
   default channel account. `receiveChannelDeliveries` returns one result
   per authenticated item in delivery order, including an empty result for
