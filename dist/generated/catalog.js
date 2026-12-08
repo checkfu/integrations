@@ -4373,6 +4373,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "kustomer",
+        "name": "Kustomer",
+        "domain": "kustomer.com",
+        "categories": [
+            "customer-support"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "langsmith",
         "name": "LangSmith",
         "domain": "langchain.com",
@@ -4466,6 +4481,21 @@ export const catalog = [
             {
                 "kind": "trigger",
                 "surface": "webhook",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "lever",
+        "name": "Lever",
+        "domain": "lever.co",
+        "categories": [
+            "hr"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
                 "supported": true
             }
         ]
@@ -4580,6 +4610,21 @@ export const catalog = [
             {
                 "kind": "channel",
                 "surface": "channel",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "livechat",
+        "name": "LiveChat",
+        "domain": "livechat.com",
+        "categories": [
+            "customer-support"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
                 "supported": true
             }
         ]

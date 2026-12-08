@@ -8389,6 +8389,50 @@ export const api = {
             "service_token": "Knock management service token"
         }
     },
+    "kustomer": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{org}.api.kustomerapp.com/v1",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /users/current",
+                "expect": {
+                    "data.type": "user"
+                },
+                "response_fields": [
+                    "data.id"
+                ],
+                "account": "{data.id}"
+            },
+            "actions": [
+                {
+                    "name": "get_current_user",
+                    "request": "GET /users/current",
+                    "summary": "Read the user attached to the credential, including profile and contact fields, roles, account status, and password-policy flags."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "org",
+                "label": "Kustomer organization subdomain",
+                "placeholder": "fixture-org",
+                "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+                "help": "Enter the first label of the Kustomer organization address. The organization API host routes to its own region."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Kustomer API key"
+        }
+    },
     "langsmith": {
         "api": {
             "type": "actions",
@@ -8647,6 +8691,48 @@ export const api = {
             "api_key": "Lemon Squeezy API key"
         }
     },
+    "lever": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.lever.co/v1",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "basic": {
+                            "username": "{token}",
+                            "password": ""
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /users/{user_id}",
+                "response_fields": [
+                    "data.id"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_user",
+                    "request": "GET /users/{user_id}",
+                    "summary": "Read the selected recruiting user's profile, email, access role, account dates, and any linked IDs."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "user_id",
+                "label": "Lever user ID",
+                "placeholder": "00000000-0000-4000-8000-000000000000",
+                "pattern": "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$",
+                "help": "Enter the ID of a recruiting team user the credential may read."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Lever API key"
+        }
+    },
     "line": {
         "api": {
             "type": "actions",
@@ -8796,6 +8882,38 @@ export const api = {
         "credentialLabels": {
             "api_key": "Linq Partner API token"
         }
+    },
+    "livechat": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.livechatinc.com/v3.5/configuration/action",
+            "accepts": [
+                {
+                    "credential": "agent_pat",
+                    "send": {
+                        "basic": {
+                            "username": "{account_id}",
+                            "password": "{token}"
+                        }
+                    }
+                }
+            ],
+            "actions": [
+                {
+                    "name": "get_agent",
+                    "request": "POST /get_agent",
+                    "summary": "Read one agent's ID, account ID, name, avatar, role, and configured status after login.",
+                    "input": {
+                        "id": {
+                            "type": "string",
+                            "required": true,
+                            "description": "Enter the agent ID for the token holder."
+                        }
+                    }
+                }
+            ]
+        },
+        "credentialLabels": {}
     },
     "logrocket": {
         "api": {

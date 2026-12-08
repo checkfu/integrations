@@ -1178,3 +1178,32 @@ test("account and profile checks verify their receipts and index stats stay scop
   assert.throws(() => api.actionRequest("meilisearch", "get_index_stats", {}, { ...settings, index_uid: "../other" }), /index_uid/u)
   assert.throws(() => api.checkRequest("meilisearch", "api_key", settings), /credential check/u)
 })
+
+test("operator reads stay scoped to the current or selected user", async () => {
+  const organization = { org: "fixture-org" }
+  const kustomer = api.checkRequest("kustomer", "api_key", organization)
+  assert.equal(kustomer.url, "https://fixture-org.api.kustomerapp.com/v1/users/current")
+  assert.equal(kustomer.redirect, "manual")
+  assert.throws(() => api.checkRequest("kustomer", "api_key", { org: "different.example" }), /org/u)
+  assert.deepEqual(await api.readCheck("kustomer", Response.json({ data: { type: "user", id: "fixture" } })),
+    { ok: true, account: "fixture" })
+  assert.deepEqual(await api.readCheck("kustomer", Response.json({ data: { type: "token", id: "fixture" } })),
+    { ok: false, account: null })
+
+  const user = { user_id: "00000000-0000-4000-8000-000000000000" }
+  assert.equal(api.checkRequest("lever", "api_key", user).url, `https://api.lever.co/v1/users/${user.user_id}`)
+  assert.equal(api.credentialHeaders("lever", "api_key", { token: "fixture" }).get("Authorization"), "Basic Zml4dHVyZTo=")
+  assert.throws(() => api.checkRequest("lever", "api_key", { user_id: "../users" }), /user_id/u)
+  assert.deepEqual(await api.readCheck("lever", Response.json({ data: { id: user.user_id } })),
+    { ok: true, account: null })
+
+  const agent = { id: "agent@example.com" }
+  const livechat = api.actionRequest("livechat", "get_agent", agent)
+  assert.equal(livechat.url, "https://api.livechatinc.com/v3.5/configuration/action/get_agent")
+  assert.equal(livechat.method, "POST")
+  assert.deepEqual(await livechat.json(), agent)
+  assert.throws(() => api.actionRequest("livechat", "get_agent", { ...agent, fields: ["mobile"] }), /Unexpected API action input/u)
+  assert.equal(api.credentialHeaders("livechat", "agent_pat", { account_id: "account", token: "fixture" }).get("Authorization"),
+    "Basic YWNjb3VudDpmaXh0dXJl")
+  assert.throws(() => api.checkRequest("livechat", "agent_pat"), /credential check/u)
+})
