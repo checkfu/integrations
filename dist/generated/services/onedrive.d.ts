@@ -119,6 +119,7 @@ declare const _default: {
                         };
                     };
                     readonly id: "{id}";
+                    readonly expires_at: "{expirationDateTime}";
                     readonly lasts_seconds: 2538000;
                     readonly renew: {
                         readonly request: "PATCH /v1.0/subscriptions/{subscription_id}";
@@ -195,10 +196,15 @@ declare const _default: {
                 readonly from: readonly ["https://learn.microsoft.com/en-us/graph/api/driveitem-list-children?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/driveitem-get?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/driveitem-search?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/driveitem-post-children?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/driveitem-delete?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/driveitem-createlink?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/driveitem-put-content?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/user-get?view=graph-rest-1.0"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-08";
                 readonly from: readonly ["https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks", "https://learn.microsoft.com/en-us/graph/api/subscription-post-subscriptions?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/resources/subscription?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/subscription-update?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/subscription-delete?view=graph-rest-1.0"];
             };
         };
+        readonly gaps: readonly [{
+            readonly surface: "events";
+            readonly needs: "events.onedrive_owner_subscription_lifecycle";
+            readonly detail: "Verify callback validation, credential scope, subscription creation, actual renewal expiry, accepted delivery, and removal on the selected tenant resource.";
+        }];
     };
 };
 export default _default;

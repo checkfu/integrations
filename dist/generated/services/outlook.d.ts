@@ -193,6 +193,7 @@ declare const _default: {
                         };
                     };
                     readonly id: "{id}";
+                    readonly expires_at: "{expirationDateTime}";
                     readonly unsubscribe: "DELETE /v1.0/subscriptions/{subscription_id}";
                 };
             };
@@ -239,10 +240,15 @@ declare const _default: {
                 readonly from: readonly ["https://learn.microsoft.com/en-us/graph/api/user-get?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/user-list-messages?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/message-get?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/user-sendmail?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/message-reply?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/user-list-events?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/calendar-list-calendarview?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/user-post-events?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/event-update?view=graph-rest-1.0", "https://github.com/microsoftgraph/msgraph-metadata"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-08";
                 readonly from: readonly ["https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks", "https://learn.microsoft.com/en-us/graph/api/subscription-post-subscriptions?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/resources/subscription?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/subscription-update?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/subscription-delete?view=graph-rest-1.0"];
             };
         };
+        readonly gaps: readonly [{
+            readonly surface: "events";
+            readonly needs: "events.outlook_owner_subscription_lifecycle";
+            readonly detail: "Verify callback validation, credential scope, subscription creation, actual renewal expiry, accepted delivery, and removal on the selected tenant resource.";
+        }];
     };
 };
 export default _default;

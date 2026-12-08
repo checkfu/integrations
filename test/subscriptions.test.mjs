@@ -8,6 +8,8 @@ import copper from "@checkfu/integrations/services/copper"
 import resend from "@checkfu/integrations/services/resend"
 import github from "@checkfu/integrations/services/github"
 import typeform from "@checkfu/integrations/services/typeform"
+import onedrive from "@checkfu/integrations/services/onedrive"
+import outlook from "@checkfu/integrations/services/outlook"
 import { subscriptions as catalogRecipes } from "../dist/generated/subscriptions.js"
 
 const { subscribeRequest, readSubscription, renewRequest, unsubscribeRequest } = subscriptions
@@ -267,6 +269,25 @@ test("Airtable can report an indefinite subscription and a renewal can return on
   assert.deepEqual(await readSubscription("airtable", Response.json({
     expirationTime:"2026-12-14T10:00:00Z",
   }), { phase: "renew", nowMs }), { id: null, secret: null, expiresAt: "2026-12-14T10:00:00.000Z" })
+})
+
+test("renewable subscriptions use the expiry returned by the vendor, including shorter lifetimes", async () => {
+  const returnedExpiry = "2026-12-07T17:30:00.982Z"
+  for (const source of [outlook, onedrive]) {
+    const created = await readSubscription(source, Response.json({
+      id: "fixture-hook", expirationDateTime: "2026-12-07T17:30:00.9825275+00:00",
+    }, { status: 201 }), { nowMs })
+    assert.deepEqual(created, { id: "fixture-hook", secret: null, expiresAt: returnedExpiry })
+    assert.equal((await readSubscription(source, Response.json({
+      id: "fixture-hook", expirationDateTime: returnedExpiry,
+    }), { phase: "renew", nowMs })).expiresAt, returnedExpiry)
+    assert.equal((await readSubscription(source, Response.json({ id: "fixture-hook" }), {
+      phase: "renew", nowMs,
+    })).expiresAt, null)
+    await assert.rejects(readSubscription(source, Response.json({
+      id: "fixture-hook", expirationDateTime: "unknown",
+    }), { phase: "renew", nowMs }), /subscription response/u)
+  }
 })
 
 // The Bot API uses one webhook per bot and returns true in the result envelope.
