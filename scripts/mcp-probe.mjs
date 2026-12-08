@@ -158,37 +158,39 @@ function advertisedMetadata(resource, response) {
 }
 
 async function oauthRegistration(resource, metadata, send, strictDiscovery) {
-  if (destination(metadata?.resource)?.href !== resource.href || !Array.isArray(metadata.authorization_servers)) return null
+  if (destination(metadata?.resource)?.href !== resource.href || !Array.isArray(metadata.authorization_servers)) return []
   const issuer = destination(metadata.authorization_servers[0])
-  if (issuer === null) return null
+  if (issuer === null) return []
   const suffix = issuer.pathname === "/" ? "" : issuer.pathname.replace(/\/$/u, "")
   const discovery = `${issuer.origin}/.well-known/oauth-authorization-server${suffix}`
   const authorization = objectResponse(await send(discovery, metadataRequest))
   if (destination(authorization?.issuer)?.href !== issuer.href || destination(authorization.authorization_endpoint) === null ||
-    destination(authorization.token_endpoint) === null) return null
-  if (authorization.client_id_metadata_document_supported === true) return "client_id_document"
-  if (destination(authorization.registration_endpoint) !== null) return "dynamic"
+    destination(authorization.token_endpoint) === null) return []
+  const methods = []
+  if (authorization.client_id_metadata_document_supported === true) methods.push("client_id_document")
+  if (destination(authorization.registration_endpoint) !== null) methods.push("dynamic")
+  if (methods.length > 0) return methods
   if (strictDiscovery && (Object.hasOwn(authorization, "registration_endpoint") ||
     (authorization.client_id_metadata_document_supported !== undefined &&
-      typeof authorization.client_id_metadata_document_supported !== "boolean"))) return null
-  return "preregistered"
+      typeof authorization.client_id_metadata_document_supported !== "boolean"))) return []
+  return ["preregistered"]
 }
 
 async function handshakeRegistration(resource, reply, send, strictDiscovery) {
   const declared = advertisedMetadata(resource, reply)
-  if (strictDiscovery && declared === null && reply.headers.has("www-authenticate")) return null
+  if (strictDiscovery && declared === null && reply.headers.has("www-authenticate")) return []
   const path = resource.pathname === "/" ? "" : resource.pathname
   const address = declared ?? `${resource.origin}/.well-known/oauth-protected-resource${path}`
   let response
   try {
     response = await send(address, metadataRequest)
   } catch {
-    return null
+    return []
   }
-  if (response === null) return null
+  if (response === null) return []
   const metadata = objectResponse(response)
   if (metadata?.resource === undefined && declared === null) {
-    return !strictDiscovery || response.status === 404 || response.status === 410 ? "none" : null
+    return !strictDiscovery || response.status === 404 || response.status === 410 ? ["none"] : []
   }
   return oauthRegistration(resource, metadata, send, strictDiscovery)
 }
@@ -198,9 +200,9 @@ const initialize = JSON.stringify({
   params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "checkfu-mcp-index", version: "1" } },
 })
 
-export async function classifyMcp(row, send, { strictDiscovery = false } = {}) {
+export async function probeMcpRegistrationMethods(row, send, { strictDiscovery = false } = {}) {
   const resource = mcpProbeAddress(row.url)
-  if (resource === null) return null
+  if (resource === null) return []
   const streamable = row.transport === "streamable-http"
   const reply = await send(resource.href, streamable
     ? { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: initialize }
@@ -208,19 +210,24 @@ export async function classifyMcp(row, send, { strictDiscovery = false } = {}) {
   if (reply?.status === 401) {
     const address = advertisedMetadata(resource, reply)
     const metadata = address === null ? null : objectResponse(await send(address, metadataRequest))
-    return await oauthRegistration(resource, metadata, send, strictDiscovery) ??
-      (!strictDiscovery && row.auth === "key" ? "key" : null)
+    const methods = await oauthRegistration(resource, metadata, send, strictDiscovery)
+    return methods.length === 0 && !strictDiscovery && row.auth === "key" ? ["key"] : methods
   }
-  if (reply?.status !== 200) return null
+  if (reply?.status !== 200) return []
   const content = reply.headers.get("content-type") ?? ""
   if (streamable) {
     return /^(application\/json|text\/event-stream)\b/iu.test(content) && initialized(reply.body.trimStart())
-      ? handshakeRegistration(resource, reply, send, strictDiscovery) : null
+      ? handshakeRegistration(resource, reply, send, strictDiscovery) : []
   }
   const endpoint = reply.body.match(/(?:^|\n)event:\s*endpoint[^\n]*\ndata:\s*(\S+)/u)?.[1]
   const messages = endpoint === undefined ? null : destination(URL.parse(endpoint, resource)?.href)
   return content.startsWith("text/event-stream") && messages?.origin === resource.origin
-    ? handshakeRegistration(resource, reply, send, strictDiscovery) : null
+    ? handshakeRegistration(resource, reply, send, strictDiscovery) : []
+}
+
+export async function classifyMcp(row, send, options) {
+  const [preferred] = await probeMcpRegistrationMethods(row, send, options)
+  return preferred ?? null
 }
 
 export function qualifiedObservation(row, registration, date, previous) {

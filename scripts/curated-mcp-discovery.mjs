@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url"
 import { catalog } from "@checkfu/integrations/catalog"
 import { connectors, mcpUrl } from "@checkfu/integrations/connectors"
 import { mcpSetup } from "@checkfu/integrations/mcp-setup"
-import { classifyMcp, makeProbeRequest, mcpProbeAddress } from "./mcp-probe.mjs"
+import { makeProbeRequest, mcpProbeAddress, probeMcpRegistrationMethods } from "./mcp-probe.mjs"
 
 const maxConcurrent = 12
 
@@ -53,7 +53,7 @@ async function observe(url, send) {
   let isFirst = true
   let initialHttpStatus = null
   let requestFailed = false
-  const observedRegistration = await classifyMcp({ url, transport: "streamable-http", auth: "unknown" },
+  const observedRegistrations = await probeMcpRegistrationMethods({ url, transport: "streamable-http", auth: "unknown" },
     async (target, request) => {
       try {
         const response = await send(target, request)
@@ -64,9 +64,10 @@ async function observe(url, send) {
         requestFailed = true
         throw error
       }
-    }, { strictDiscovery: true }).catch(() => null)
+    }, { strictDiscovery: true }).catch(() => [])
+  const observedRegistration = observedRegistrations[0] ?? null
   return {
-    observedRegistration, initialHttpStatus,
+    observedRegistration, observedRegistrations, initialHttpStatus,
     status: observedRegistration === null ? "inconclusive" : "observed",
     reason: observedRegistration === null ? (requestFailed ? "request_failed" : "no_discovery_evidence") : null,
   }
@@ -87,9 +88,9 @@ export async function reportCuratedMcp(inputs, send, { now = new Date() } = {}) 
   const summary = { curated, uniqueTargets: targets.length, observed: 0, inconclusive: 0, unprobed: 0, mismatches: 0 }
   const entries = inputs.map(({ skipReason, ...input }) => {
     const observed = skipReason === null ? observations.get(input.url)
-      : { status: "unprobed", reason: skipReason, observedRegistration: null, initialHttpStatus: null }
+      : { status: "unprobed", reason: skipReason, observedRegistration: null, observedRegistrations: [], initialHttpStatus: null }
     const declarationDiffers = input.declaredRegistration !== null && observed.observedRegistration !== null &&
-      input.declaredRegistration !== observed.observedRegistration
+      !observed.observedRegistrations.includes(input.declaredRegistration)
     summary[observed.status]++
     if (declarationDiffers) summary.mismatches++
     return { ...input, ...observed, declarationDiffers }
@@ -114,7 +115,8 @@ function summaryResult({ status, reason, initialHttpStatus, declarationDiffers }
 export function formatCuratedMcpSummary({ checkedAt, summary, entries }) {
   const results = entries.map(entry => {
     const connector = entry.variant === undefined ? entry.id : `${entry.id} (${entry.variant.setting}=${entry.variant.value})`
-    return `| ${connector} | ${entry.declaredAuthentication.join(", ") || "—"} | ${entry.declaredRegistration ?? "—"} | ${entry.observedRegistration ?? "—"} | ${summaryResult(entry)} |`
+    const registrations = entry.observedRegistrations?.join(", ") || entry.observedRegistration || "—"
+    return `| ${connector} | ${entry.declaredAuthentication.join(", ") || "—"} | ${entry.declaredRegistration ?? "—"} | ${registrations} | ${summaryResult(entry)} |`
   })
   return [
     "## Curated MCP discovery",
@@ -124,7 +126,7 @@ export function formatCuratedMcpSummary({ checkedAt, summary, entries }) {
     "",
     "This report uses anonymous Streamable HTTP initialization and public metadata. `none` records a public handshake and absent conventional OAuth resource metadata. Client registration, authorization, and tool access require separate verification.",
     "",
-    "| Connector | Declared authentication | Declared registration | Observed registration | Result |",
+    "| Connector | Declared authentication | Declared registration | Observed registration methods | Result |",
     "| --- | --- | --- | --- | --- |",
     ...results,
     "",
