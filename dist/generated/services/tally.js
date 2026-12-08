@@ -2,6 +2,11 @@ export default {
     "format": 1,
     "id": "tally",
     "name": "Tally",
+    "surfaces": {
+        "webhook": {
+            "setup": "import"
+        }
+    },
     "reference": {
         "domain": "tally.so",
         "categories": [
@@ -60,6 +65,24 @@ export default {
                     "header_format": "{signature}",
                     "signed_content": "{body}"
                 },
+                "examples": [
+                    {
+                        "name": "Tally form response signed with the published Node example",
+                        "source": "https://tally.so/help/webhooks",
+                        "at": "2026-12-07T00:00:00Z",
+                        "secret": "fixture-tally-secret",
+                        "headers": {
+                            "Tally-Signature": "h5B7ifR3bsk2tiaq1N1AHpX/9Y2qQ4FzXtqc0f39CBw="
+                        },
+                        "body": "{\"eventId\":\"a4cb511e-d513-4fa5-baee-b815d718dfd1\",\"eventType\":\"FORM_RESPONSE\",\"createdAt\":\"2026-12-07T00:00:00.000Z\",\"data\":{\"responseId\":\"fixture-response\",\"formId\":\"fixture-form\",\"fields\":[]}}",
+                        "expected": {
+                            "proof": "signature",
+                            "event": "FORM_RESPONSE",
+                            "id": "a4cb511e-d513-4fa5-baee-b815d718dfd1",
+                            "account": null
+                        }
+                    }
+                ],
                 "event_type": "{body.eventType}",
                 "event_id": "{body.eventId}",
                 "occurred_at": {
@@ -163,7 +186,7 @@ export default {
                 ]
             },
             "events": {
-                "read": "2026-11-29",
+                "read": "2026-12-07",
                 "from": [
                     "https://tally.so/help/webhooks",
                     "https://developers.tally.so/api-reference/endpoint/webhooks/post.md",

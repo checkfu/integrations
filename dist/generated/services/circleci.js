@@ -2,6 +2,11 @@ export default {
     "format": 1,
     "id": "circleci",
     "name": "CircleCI",
+    "surfaces": {
+        "webhook": {
+            "setup": "import"
+        }
+    },
     "reference": {
         "domain": "circleci.com",
         "categories": [
@@ -86,8 +91,27 @@ export default {
                     "encoding": "hex",
                     "header": "circleci-signature",
                     "header_format": "v1={signature}",
+                    "header_separator": ",",
                     "signed_content": "{body}"
                 },
+                "examples": [
+                    {
+                        "name": "CircleCI workflow event signed with the published Python example",
+                        "source": "https://circleci.com/docs/guides/integration/outbound-webhooks/#verify-webhook-signatures",
+                        "at": "2026-12-07T00:00:00Z",
+                        "secret": "secret",
+                        "headers": {
+                            "circleci-signature": "v0=deprecated, v1=6b5efcd4dbb0a973bfe3f641354cc4a95a08b59aa8ec9741d7b68019ee0b72e0"
+                        },
+                        "body": "{\"id\":\"fixture-workflow-event\",\"type\":\"workflow-completed\",\"happened_at\":\"2026-12-07T00:00:00.000Z\"}",
+                        "expected": {
+                            "proof": "signature",
+                            "event": "workflow-completed",
+                            "id": "fixture-workflow-event",
+                            "account": null
+                        }
+                    }
+                ],
                 "event_type": "{body.type}",
                 "event_id": "{body.id}",
                 "occurred_at": {
@@ -160,7 +184,7 @@ export default {
                 ]
             },
             "events": {
-                "read": "2026-11-29",
+                "read": "2026-12-07",
                 "from": [
                     "https://circleci.com/docs/guides/integration/outbound-webhooks/",
                     "https://circleci.com/docs/reference/outbound-webhooks-reference/",

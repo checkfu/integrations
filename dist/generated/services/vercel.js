@@ -2,6 +2,11 @@ export default {
     "format": 1,
     "id": "vercel",
     "name": "Vercel",
+    "surfaces": {
+        "webhook": {
+            "setup": "import"
+        }
+    },
     "reference": {
         "domain": "vercel.com",
         "categories": [
@@ -63,6 +68,24 @@ export default {
                     "header_format": "{signature}",
                     "signed_content": "{body}"
                 },
+                "examples": [
+                    {
+                        "name": "Vercel deployment event signed with the published Node example",
+                        "source": "https://vercel.com/docs/webhooks/webhooks-api",
+                        "at": "2026-12-07T00:00:00Z",
+                        "secret": "fixture-vercel-secret",
+                        "headers": {
+                            "x-vercel-signature": "3419dd0d6f493793910b2e2c4161a2bc4a25a2fc"
+                        },
+                        "body": "{\"id\":\"evt_fixture\",\"type\":\"deployment.created\",\"createdAt\":1796601600000,\"payload\":{\"deployment\":{\"id\":\"dpl_fixture\"}}}",
+                        "expected": {
+                            "proof": "signature",
+                            "event": "deployment.created",
+                            "id": "evt_fixture",
+                            "account": null
+                        }
+                    }
+                ],
                 "event_type": "{body.type}",
                 "event_id": "{body.id}",
                 "subscribe": {
@@ -429,7 +452,7 @@ export default {
                 ]
             },
             "events": {
-                "read": "2026-11-29",
+                "read": "2026-12-07",
                 "from": [
                     "https://vercel.com/docs/webhooks/webhooks-api",
                     "https://vercel.com/docs/headers/request-headers.md",

@@ -187,6 +187,30 @@ export const webhooks = {
       "Paste the account's oldest Secret API key into the box below. Checkr has no separate webhook signing secret."
     ]
   },
+  "circleci": {
+    "name": "CircleCI",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "hex",
+        "header": "circleci-signature",
+        "header_format": "v1={signature}",
+        "header_separator": ",",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {
+      "event": "{body.type}",
+      "id": "{body.id}"
+    },
+    "instructions": [
+      "In CircleCI open the project, then Project Settings, then Webhooks, and select Add Webhook.",
+      "Enter a name and this as the receiver URL: {events_url}",
+      "Choose certificate validation and select at least one event.",
+      "Type a secret token and copy the same value into the box below. CircleCI treats the token as optional, but without it nothing is signed."
+    ]
+  },
   "clerk": {
     "name": "Clerk",
     "protocol": "svix-hmac",
@@ -954,6 +978,28 @@ export const webhooks = {
       "On the destination's page, choose Reveal secret and copy the signing secret (it begins whsec_) into the box below."
     ]
   },
+  "tally": {
+    "name": "Tally",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "base64",
+        "header": "Tally-Signature",
+        "header_format": "{signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {
+      "event": "{body.eventType}",
+      "id": "{body.eventId}"
+    },
+    "instructions": [
+      "Publish the form, open its Integrations tab, and choose Connect for Webhooks.",
+      "Endpoint URL: {events_url}",
+      "Turn on the signing secret option and enter the signing secret, then save."
+    ]
+  },
   "telegram": {
     "name": "Telegram",
     "setup": "generate",
@@ -1063,6 +1109,30 @@ export const webhooks = {
       "Create the webhook for one form with PUT https://api.typeform.com/forms/{form_id}/webhooks/{tag}, using a personal token or an OAuth access token that has the webhooks:write scope as a bearer token.",
       "Send a JSON body with url set to {events_url} and enabled set to true. The address must use https.",
       "Set secret in the same body to the signing secret you entered here."
+    ]
+  },
+  "vercel": {
+    "name": "Vercel",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha1",
+        "encoding": "hex",
+        "header": "x-vercel-signature",
+        "header_format": "{signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {
+      "event": "{body.type}",
+      "id": "{body.id}"
+    },
+    "instructions": [
+      "In the Vercel dashboard, choose your team scope and go to Settings, then Webhooks.",
+      "Select the events to listen to, such as Deployment Created, Deployment Error or Project Created.",
+      "Choose the target projects. Project events are available only when All Team Projects is selected.",
+      "Enter this as the endpoint URL: {events_url}",
+      "Click Create Webhook. The Webhook Created dialog shows a secret key that is not shown again. Copy it into the box below, then click Done."
     ]
   }
 } as const satisfies Readonly<Record<string, WebhookDefinition>>

@@ -137,6 +137,23 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In the Checkr Dashboard, open Account Settings, then Developer Settings, and add a webhook URL (up to two are allowed).", "URL: {events_url}", "The URL must be HTTPS and publicly reachable.", "Paste the account's oldest Secret API key into the box below. Checkr has no separate webhook signing secret."];
     };
+    readonly circleci: {
+        readonly name: "CircleCI";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "circleci-signature";
+            readonly header_format: "v1={signature}";
+            readonly header_separator: ",";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{body.type}";
+            readonly id: "{body.id}";
+        };
+        readonly instructions: readonly ["In CircleCI open the project, then Project Settings, then Webhooks, and select Add Webhook.", "Enter a name and this as the receiver URL: {events_url}", "Choose certificate validation and select at least one event.", "Type a secret token and copy the same value into the box below. CircleCI treats the token as optional, but without it nothing is signed."];
+    };
     readonly clerk: {
         readonly name: "Clerk";
         readonly protocol: "svix-hmac";
@@ -620,6 +637,22 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In the Stripe Dashboard, open the Webhooks tab in Workbench (dashboard.stripe.com/webhooks) and choose Create an event destination.", "Select Your account to receive events from your own account.", "Choose the payload format, Thin or Snapshot. For Snapshot, also select the API version.", "Select the event types to send, then Continue, and choose Webhook endpoint as the destination type.", "Continue, and enter this as the Endpoint URL: {events_url}", "On the destination's page, choose Reveal secret and copy the signing secret (it begins whsec_) into the box below."];
     };
+    readonly tally: {
+        readonly name: "Tally";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "base64";
+            readonly header: "Tally-Signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{body.eventType}";
+            readonly id: "{body.eventId}";
+        };
+        readonly instructions: readonly ["Publish the form, open its Integrations tab, and choose Connect for Webhooks.", "Endpoint URL: {events_url}", "Turn on the signing secret option and enter the signing secret, then save."];
+    };
     readonly telegram: {
         readonly name: "Telegram";
         readonly setup: "generate";
@@ -677,5 +710,21 @@ export declare const webhooks: {
             readonly account: "{body.form_response.form_id}";
         };
         readonly instructions: readonly ["Create the webhook for one form with PUT https://api.typeform.com/forms/{form_id}/webhooks/{tag}, using a personal token or an OAuth access token that has the webhooks:write scope as a bearer token.", "Send a JSON body with url set to {events_url} and enabled set to true. The address must use https.", "Set secret in the same body to the signing secret you entered here."];
+    };
+    readonly vercel: {
+        readonly name: "Vercel";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha1";
+            readonly encoding: "hex";
+            readonly header: "x-vercel-signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{body.type}";
+            readonly id: "{body.id}";
+        };
+        readonly instructions: readonly ["In the Vercel dashboard, choose your team scope and go to Settings, then Webhooks.", "Select the events to listen to, such as Deployment Created, Deployment Error or Project Created.", "Choose the target projects. Project events are available only when All Team Projects is selected.", "Enter this as the endpoint URL: {events_url}", "Click Create Webhook. The Webhook Created dialog shows a secret key that is not shown again. Copy it into the box below, then click Done."];
     };
 };
