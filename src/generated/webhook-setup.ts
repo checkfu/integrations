@@ -93,6 +93,15 @@ export const webhook_setup = {
       "form_i9_v2.completed"
     ]
   },
+  "circleci": {
+    "name": "CircleCI",
+    "requiresAccount": false,
+    "events": [
+      "workflow-completed",
+      "job-completed"
+    ],
+    "requires": "Organization admin permissions in CircleCI, which are required to add, update or delete a webhook. A project can have up to 5 webhooks."
+  },
   "clerk": {
     "name": "Clerk",
     "requiresAccount": false,
@@ -650,11 +659,88 @@ export const webhook_setup = {
     ],
     "requires": "Access to Workbench in the Stripe Dashboard for the account or sandbox that sends the events. Stripe allows 16 event destinations for each."
   },
+  "tally": {
+    "name": "Tally",
+    "requiresAccount": false,
+    "events": [
+      "FORM_RESPONSE"
+    ]
+  },
   "typeform": {
     "name": "Typeform",
     "requiresAccount": true,
     "events": [
       "form_response"
     ]
+  },
+  "vercel": {
+    "name": "Vercel",
+    "requiresAccount": false,
+    "events": [
+      "deployment.canceled",
+      "deployment.check-rerequested",
+      "deployment.cleanup",
+      "deployment.created",
+      "deployment.error",
+      "deployment.integration.action.cancel",
+      "deployment.integration.action.cleanup",
+      "deployment.integration.action.start",
+      "deployment.promoted",
+      "deployment.rollback",
+      "deployment.ready",
+      "deployment.succeeded",
+      "domain.created",
+      "domain.auto-renew.changed",
+      "domain.certificate.add",
+      "domain.certificate.add.failed",
+      "domain.certificate.deleted",
+      "domain.certificate.renew",
+      "domain.certificate.renew.failed",
+      "domain.dns.records.changed",
+      "domain.renewal",
+      "domain.renewal.failed",
+      "domain.transfer-in.completed",
+      "domain.transfer-in.failed",
+      "domain.transfer-in.started",
+      "project.domain.created",
+      "project.domain.deleted",
+      "project.domain.moved",
+      "project.domain.unverified",
+      "project.domain.updated",
+      "project.domain.verified",
+      "integration-configuration.permission-upgraded",
+      "integration-configuration.removed",
+      "integration-configuration.scope-change-confirmed",
+      "integration-configuration.transferred",
+      "integration-resource.project-connected",
+      "integration-resource.project-disconnected",
+      "marketplace.invoice.created",
+      "marketplace.invoice.notpaid",
+      "marketplace.invoice.paid",
+      "marketplace.invoice.overdue",
+      "marketplace.invoice.refunded",
+      "marketplace.member.changed",
+      "alerts.triggered",
+      "project.created",
+      "project.env-variable.created",
+      "project.env-variable.updated",
+      "project.env-variable.deleted",
+      "project.removed",
+      "project.renamed",
+      "project.rolling-release.approved",
+      "project.rolling-release.completed",
+      "project.rolling-release.aborted",
+      "project.rolling-release.started",
+      "flag.created",
+      "flag.updated",
+      "flag.deleted",
+      "flag.segment.created",
+      "flag.segment.updated",
+      "flag.segment.deleted",
+      "sandbox.session.started",
+      "sandbox.session.expiring",
+      "sandbox.session.stopped"
+    ],
+    "requires": "A team on a Pro or Enterprise plan, which is where Vercel offers account webhooks, and permission to configure that team's webhooks. A team can have up to 20 custom webhooks."
   }
 } as const satisfies Readonly<Record<string, ManualWebhookSetup>>

@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "vercel";
     readonly name: "Vercel";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "vercel.com";
         readonly categories: readonly ["hosting"];
@@ -47,6 +52,22 @@ declare const _default: {
                     readonly header_format: "{signature}";
                     readonly signed_content: "{body}";
                 };
+                readonly examples: readonly [{
+                    readonly name: "Vercel deployment event signed with the published Node example";
+                    readonly source: "https://vercel.com/docs/webhooks/webhooks-api";
+                    readonly at: "2026-12-07T00:00:00Z";
+                    readonly secret: "fixture-vercel-secret";
+                    readonly headers: {
+                        readonly "x-vercel-signature": "3419dd0d6f493793910b2e2c4161a2bc4a25a2fc";
+                    };
+                    readonly body: "{\"id\":\"evt_fixture\",\"type\":\"deployment.created\",\"createdAt\":1796601600000,\"payload\":{\"deployment\":{\"id\":\"dpl_fixture\"}}}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "deployment.created";
+                        readonly id: "evt_fixture";
+                        readonly account: null;
+                    };
+                }];
                 readonly event_type: "{body.type}";
                 readonly event_id: "{body.id}";
                 readonly subscribe: {
@@ -315,7 +336,7 @@ declare const _default: {
                 readonly from: readonly ["https://vercel.com/docs/accounts/access-tokens", "https://vercel.com/docs/webhooks/webhooks-api", "https://vercel.com/docs/headers/request-headers.md", "https://vercel.com/docs/integrations/create-integration/marketplace-api.md"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-07";
                 readonly from: readonly ["https://vercel.com/docs/webhooks/webhooks-api", "https://vercel.com/docs/headers/request-headers.md", "https://vercel.com/docs/webhooks", "https://vercel.com/docs/sandbox/lifecycle-webhooks", "https://vercel.com/docs/rest-api/webhooks/creates-a-webhook", "https://vercel.com/docs/rest-api/webhooks/deletes-a-webhook.md", "https://vercel.com/openapi.json", "https://vercel.com/docs/accounts/access-tokens"];
             };
             readonly cli: {

@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "circleci";
     readonly name: "CircleCI";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "circleci.com";
         readonly categories: readonly ["ci-cd"];
@@ -70,8 +75,25 @@ declare const _default: {
                     readonly encoding: "hex";
                     readonly header: "circleci-signature";
                     readonly header_format: "v1={signature}";
+                    readonly header_separator: ",";
                     readonly signed_content: "{body}";
                 };
+                readonly examples: readonly [{
+                    readonly name: "CircleCI workflow event signed with the published Python example";
+                    readonly source: "https://circleci.com/docs/guides/integration/outbound-webhooks/#verify-webhook-signatures";
+                    readonly at: "2026-12-07T00:00:00Z";
+                    readonly secret: "secret";
+                    readonly headers: {
+                        readonly "circleci-signature": "v0=deprecated, v1=6b5efcd4dbb0a973bfe3f641354cc4a95a08b59aa8ec9741d7b68019ee0b72e0";
+                    };
+                    readonly body: "{\"id\":\"fixture-workflow-event\",\"type\":\"workflow-completed\",\"happened_at\":\"2026-12-07T00:00:00.000Z\"}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "workflow-completed";
+                        readonly id: "fixture-workflow-event";
+                        readonly account: null;
+                    };
+                }];
                 readonly event_type: "{body.type}";
                 readonly event_id: "{body.id}";
                 readonly occurred_at: {
@@ -125,7 +147,7 @@ declare const _default: {
                 readonly from: readonly ["https://circleci.com/docs/api/v2/", "https://circleci.com/docs/api/v2/openapi.json"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-07";
                 readonly from: readonly ["https://circleci.com/docs/guides/integration/outbound-webhooks/", "https://circleci.com/docs/reference/outbound-webhooks-reference/", "https://circleci.com/docs/api/v2/openapi.json"];
             };
         };

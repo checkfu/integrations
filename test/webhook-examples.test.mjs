@@ -20,6 +20,16 @@ test("Checkr's published compact JSON signature is covered", () => {
   assert.ok(examples.some(example => example.source === "checkr"))
 })
 
+// https://circleci.com/docs/guides/integration/outbound-webhooks/#verify-webhook-signatures
+test("CircleCI signing agrees with the published non-JSON golden vector", async () => {
+  const request = await signedRequest("circleci", "foo", "secret")
+  assert.equal(request.headers.get("circleci-signature"),
+    "v1=773ba44693c7553d6ee20f61ea5d2757a9a4f4a44d2841ae4e95b52e4cd62db4")
+  assert.deepEqual(await verifyWebhook("circleci", request, "secret"), {
+    ok: false, reason: "malformed",
+  })
+})
+
 // https://docs.lemonsqueezy.com/help/webhooks/webhook-requests
 // https://docs.lemonsqueezy.com/help/webhooks/signing-requests
 test("Lemon Squeezy reads the event from the signed resource envelope", async () => {

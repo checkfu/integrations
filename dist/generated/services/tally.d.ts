@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "tally";
     readonly name: "Tally";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "tally.so";
         readonly categories: readonly ["forms"];
@@ -47,6 +52,22 @@ declare const _default: {
                     readonly header_format: "{signature}";
                     readonly signed_content: "{body}";
                 };
+                readonly examples: readonly [{
+                    readonly name: "Tally form response signed with the published Node example";
+                    readonly source: "https://tally.so/help/webhooks";
+                    readonly at: "2026-12-07T00:00:00Z";
+                    readonly secret: "fixture-tally-secret";
+                    readonly headers: {
+                        readonly "Tally-Signature": "h5B7ifR3bsk2tiaq1N1AHpX/9Y2qQ4FzXtqc0f39CBw=";
+                    };
+                    readonly body: "{\"eventId\":\"a4cb511e-d513-4fa5-baee-b815d718dfd1\",\"eventType\":\"FORM_RESPONSE\",\"createdAt\":\"2026-12-07T00:00:00.000Z\",\"data\":{\"responseId\":\"fixture-response\",\"formId\":\"fixture-form\",\"fields\":[]}}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "FORM_RESPONSE";
+                        readonly id: "a4cb511e-d513-4fa5-baee-b815d718dfd1";
+                        readonly account: null;
+                    };
+                }];
                 readonly event_type: "{body.eventType}";
                 readonly event_id: "{body.eventId}";
                 readonly occurred_at: {
@@ -128,7 +149,7 @@ declare const _default: {
                 readonly from: readonly ["https://developers.tally.so/api-reference/api-keys.md", "https://tally.so/help/webhooks"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-07";
                 readonly from: readonly ["https://tally.so/help/webhooks", "https://developers.tally.so/api-reference/endpoint/webhooks/post.md", "https://developers.tally.so/api-reference/endpoint/webhooks/delete.md"];
             };
         };
