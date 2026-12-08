@@ -2878,6 +2878,39 @@ export const api = {
             "api_key": "Clockify API key"
         }
     },
+    "cloudconvert": {
+        "api": {
+            "type": "actions",
+            "url": "https://cloudconvert.com/docs/api-reference/users",
+            "base_url": "https://api.cloudconvert.com/v2",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /users/me",
+                "account": "{data.username}",
+                "response_fields": [
+                    "data.username"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_current_user",
+                    "request": "GET /users/me",
+                    "summary": "Read the current user's account and remaining credits."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_key": "CloudConvert API key"
+        }
+    },
     "cloudflare": {
         "api": {
             "type": "actions",
@@ -3195,6 +3228,106 @@ export const api = {
             "workspace_token": "Databricks workspace user access token"
         }
     },
+    "datocms": {
+        "api": {
+            "type": "actions",
+            "url": "https://www.datocms.com/docs/content-management-api/resources/site/self?language=http",
+            "base_url": "https://site-api.datocms.com",
+            "headers": {
+                "Accept": "application/json",
+                "X-Api-Version": "3"
+            },
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /site?fields%5Bsite%5D=name",
+                "response_fields": [
+                    "data.id",
+                    "data.attributes.name"
+                ]
+            }
+        },
+        "credentialLabels": {
+            "api_key": "DatoCMS Content Management API token"
+        }
+    },
+    "deel": {
+        "api": {
+            "type": "actions",
+            "url": "https://developer.deel.com/api/stable/reference/endpoints/organization-structure/get-organization-structures",
+            "base_url": "https://api.letsdeel.com/rest",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /hris/organization_structures?limit=1",
+                "response_fields": [
+                    "data"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_organization_structures",
+                    "request": "GET /hris/organization_structures",
+                    "summary": "List organization structure records such as departments and teams.",
+                    "input": {
+                        "limit": {
+                            "type": "integer",
+                            "description": "Requested page size."
+                        }
+                    }
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_key": "Deel organization API token"
+        }
+    },
+    "deepgram": {
+        "api": {
+            "type": "actions",
+            "url": "https://developers.deepgram.com/reference/manage/projects/list",
+            "base_url": "https://api.deepgram.com/v1",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Token {key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /projects",
+                "response_fields": [
+                    "projects"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_projects",
+                    "request": "GET /projects",
+                    "summary": "List the projects visible to the Deepgram API key."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_key": "Deepgram API key"
+        }
+    },
     "deepl": {
         "api": {
             "type": "actions",
@@ -3264,6 +3397,38 @@ export const api = {
         ],
         "credentialLabels": {
             "api_key": "DeepL API key"
+        }
+    },
+    "dialpad": {
+        "api": {
+            "type": "actions",
+            "url": "https://developers.dialpad.com/reference/companyget",
+            "base_url": "https://dialpad.com/api/v2",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /company",
+                "response_fields": [
+                    "id"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_company",
+                    "request": "GET /company",
+                    "summary": "Read the company record associated with the Dialpad API key."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_key": "Dialpad company API key"
         }
     },
     "digitalocean": {
@@ -3415,6 +3580,40 @@ export const api = {
         ],
         "credentialLabels": {}
     },
+    "drip": {
+        "api": {
+            "type": "actions",
+            "url": "https://developer.drip.com/",
+            "base_url": "https://api.getdrip.com/v2",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "basic": {
+                            "username": "{key}",
+                            "password": ""
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /accounts",
+                "response_fields": [
+                    "accounts"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_accounts",
+                    "request": "GET /accounts",
+                    "summary": "List the Drip accounts visible to the token."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_key": "Drip API token"
+        }
+    },
     "dropbox": {
         "api": {
             "type": "actions",
@@ -3502,6 +3701,46 @@ export const api = {
         },
         "credentialLabels": {
             "api_key": "Dub workspace API key with Domains read access"
+        }
+    },
+    "easypost": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.easypost.com/docs/shipments",
+            "base_url": "https://api.easypost.com/v2",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "basic": {
+                            "username": "{key}",
+                            "password": ""
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /shipments?page_size=1",
+                "response_fields": [
+                    "shipments"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_recent_shipments",
+                    "request": "GET /shipments",
+                    "summary": "List shipments from the default recent shipment window.",
+                    "input": {
+                        "page_size": {
+                            "type": "integer",
+                            "description": "Number of shipments to return, up to 100."
+                        }
+                    }
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_key": "EasyPost API key"
         }
     },
     "elasticsearch": {

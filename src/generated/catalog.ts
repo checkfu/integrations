@@ -1629,6 +1629,22 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "cloudconvert",
+    "name": "CloudConvert",
+    "domain": "cloudconvert.com",
+    "categories": [
+      "files"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "cloudflare",
     "name": "Cloudflare",
     "domain": "cloudflare.com",
@@ -1849,6 +1865,53 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "datocms",
+    "name": "DatoCMS",
+    "domain": "datocms.com",
+    "categories": [
+      "cms"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "deel",
+    "name": "Deel",
+    "domain": "deel.com",
+    "categories": [
+      "hr"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "deepgram",
+    "name": "Deepgram",
+    "domain": "deepgram.com",
+    "categories": [
+      "communications"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "deepl",
     "name": "DeepL",
     "domain": "deepl.com",
@@ -1878,6 +1941,22 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "dialpad",
+    "name": "Dialpad",
+    "domain": "dialpad.com",
+    "categories": [
+      "communications"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
         "supported": true
       }
     ]
@@ -1982,6 +2061,22 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "drip",
+    "name": "Drip",
+    "domain": "drip.com",
+    "categories": [
+      "marketing"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "dropbox",
     "name": "Dropbox",
     "domain": "dropbox.com",
@@ -2036,6 +2131,22 @@ export const catalog: readonly CatalogEntry[] = [
       "marketing",
       "analytics"
     ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "easypost",
+    "name": "EasyPost",
+    "domain": "easypost.com",
+    "categories": [
+      "commerce"
+    ],
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
