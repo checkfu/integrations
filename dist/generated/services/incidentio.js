@@ -2,6 +2,14 @@ export default {
     "format": 1,
     "id": "incidentio",
     "name": "incident.io",
+    "surfaces": {
+        "webhook": {
+            "setup": "import",
+            "secretPrefixes": [
+                "whsec_"
+            ]
+        }
+    },
     "reference": {
         "domain": "incident.io",
         "categories": [
@@ -60,6 +68,27 @@ export default {
                 },
                 "event_type": "{body.event_type}",
                 "event_id": "{header.webhook-id}",
+                "deliveries_repeat": true,
+                "examples": [
+                    {
+                        "name": "Private incident example signed with the documented Svix transport",
+                        "source": "https://docs.incident.io/openapi/webhooks.json",
+                        "at": "2026-01-27T15:30:00.000Z",
+                        "secret": "whsec_BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+                        "headers": {
+                            "webhook-id": "msg_incident_fixture",
+                            "webhook-timestamp": "1769527800",
+                            "webhook-signature": "v1,a0nbc/xD0t32P6wa1376pBw3+6ttJ2edbTPDXco2JRE="
+                        },
+                        "body": "{\"event_type\":\"private_incident.incident_created_v2\",\"private_incident.incident_created_v2\":{\"id\":\"abc123\"}}",
+                        "expected": {
+                            "proof": "signature",
+                            "event": "private_incident.incident_created_v2",
+                            "id": "msg_incident_fixture",
+                            "account": null
+                        }
+                    }
+                ],
                 "types": [
                     {
                         "type": "public_incident.incident_created_v2",
@@ -270,7 +299,7 @@ export default {
                 ]
             },
             "events": {
-                "read": "2026-11-29",
+                "read": "2026-12-07",
                 "from": [
                     "https://docs.incident.io/integrations/webhooks",
                     "https://docs.incident.io/api-reference/webhooks",
@@ -278,6 +307,13 @@ export default {
                     "https://docs.incident.io/openapi/webhooks.json"
                 ]
             }
-        }
+        },
+        "gaps": [
+            {
+                "surface": "events",
+                "needs": "events.incidentio_owner_signed_delivery",
+                "detail": "The vendor's private incident example is signed offline through the documented Svix transport. Live delivery and an authenticated webhook registration and removal lifecycle remain unverified."
+            }
+        ]
     }
 };

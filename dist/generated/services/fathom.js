@@ -2,6 +2,14 @@ export default {
     "format": 1,
     "id": "fathom",
     "name": "Fathom",
+    "surfaces": {
+        "webhook": {
+            "setup": "import",
+            "secretPrefixes": [
+                "whsec_"
+            ]
+        }
+    },
     "reference": {
         "domain": "fathom.video",
         "categories": [
@@ -107,7 +115,28 @@ export default {
                 "event_id": "{header.webhook-id}",
                 "field_formats": {
                     "id": "opaque_id"
-                }
+                },
+                "deliveries_repeat": true,
+                "examples": [
+                    {
+                        "name": "Meeting-content shape signed with the documented Svix transport",
+                        "source": "https://developers.fathom.ai/api-reference/webhook-payloads/new-meeting-content-ready",
+                        "at": "2026-01-27T15:30:00.000Z",
+                        "secret": "whsec_BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+                        "headers": {
+                            "webhook-id": "msg_fathom_fixture",
+                            "webhook-timestamp": "1769527800",
+                            "webhook-signature": "v1,AFMabgAkMYO7jMjKvYau3LyDxCa01jmT9XT2B1nVPl4="
+                        },
+                        "body": "{\"title\":\"Fixture review\",\"meeting_title\":null,\"meeting_type\":null,\"recording_id\":123456789,\"url\":\"https://fathom.video/fixture\",\"share_url\":\"https://fathom.video/share/fixture\",\"created_at\":\"2026-01-27T14:31:00Z\",\"scheduled_start_time\":\"2026-01-27T14:00:00Z\",\"scheduled_end_time\":\"2026-01-27T14:30:00Z\",\"recording_start_time\":\"2026-01-27T14:00:12Z\",\"recording_end_time\":\"2026-01-27T14:30:00Z\",\"calendar_invitees_domains_type\":\"only_internal\",\"shared_with\":\"no_teams\",\"transcript_language\":\"en\",\"calendar_invitees\":[],\"recorded_by\":{\"name\":\"Fixture User\",\"email\":\"author@example.test\",\"email_domain\":\"example.test\",\"team\":null},\"default_summary\":{\"template_name\":\"general\",\"markdown_formatted\":\"Fixture summary\"}}",
+                        "expected": {
+                            "proof": "signature",
+                            "event": null,
+                            "id": "msg_fathom_fixture",
+                            "account": null
+                        }
+                    }
+                ]
             }
         },
         "sources": {
@@ -194,7 +223,7 @@ export default {
             {
                 "surface": "events",
                 "needs": "events.fathom_live_registration_and_delivery",
-                "detail": "The official TypeScript SDK verifies deliveries through Svix. Vendor-signed request bytes remain unverified. POST /webhooks requires a recording scope and at least one selected meeting data field. DELETE /webhooks/{id} removes a webhook. Automated registration and real delivery remain unverified."
+                "detail": "The official TypeScript SDK verifies deliveries through Svix. The documented payload shape is verified offline using the shared Svix-compatible transport. The meeting payload has no signed event type. POST /webhooks requires a recording scope and at least one selected meeting data field. DELETE /webhooks/{id} removes a webhook. Automated registration and real delivery remain unverified."
             }
         ]
     }

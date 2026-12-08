@@ -5,6 +5,14 @@ export default {
   "format": 1,
   "id": "granola",
   "name": "Granola",
+  "surfaces": {
+    "webhook": {
+      "setup": "import",
+      "secretPrefixes": [
+        "whsec_"
+      ]
+    }
+  },
   "reference": {
     "domain": "granola.ai",
     "categories": [
@@ -22,6 +30,19 @@ export default {
             "label": "API key",
             "secret": true,
             "help": "Create a key in Granola under Settings, Connectors, and API keys or Workspace API keys. For the access check, select a scope with at least one visible folder. Granola's Notes by ID scope is intended for direct note lookups."
+          }
+        ]
+      },
+      "webhook_secret": {
+        "type": "secret",
+        "label": "Granola webhook signing secret",
+        "permissions": "Authenticates webhook deliveries and grants no API access.",
+        "fields": [
+          {
+            "id": "secret",
+            "label": "Webhook signing secret",
+            "secret": true,
+            "help": "Copy the signing secret, including the whsec_ prefix, when creating the webhook."
           }
         ]
       }
@@ -59,6 +80,112 @@ export default {
             "summary": "Read the first visible folder's ID, name, and hierarchy metadata without retrieving any notes or transcripts."
           }
         ]
+      },
+      "events": {
+        "by_hand": true,
+        "deliveries_repeat": true,
+        "accepts": [
+          {
+            "credential": "webhook_secret"
+          }
+        ],
+        "requires": "A Business or Enterprise workspace and the intended webhook note scope.",
+        "setup": [
+          "In Granola, open Settings, then Connectors and Webhooks. Choose the notes and events to receive.",
+          "Paste the receiver URL: {events_url}",
+          "Copy the endpoint's signing secret when Granola displays it."
+        ],
+        "verify": {
+          "type": "standard_webhooks",
+          "tolerance_seconds": 300
+        },
+        "event_type": "{body.event_type}",
+        "event_id": "{body.event_id}",
+        "occurred_at": {
+          "value": "{body.occurred_at}",
+          "unit": "iso"
+        },
+        "require_equal": [
+          [
+            "{header.webhook-id}",
+            "{body.event_id}"
+          ]
+        ],
+        "field_formats": {
+          "id": "opaque_id"
+        },
+        "examples": [
+          {
+            "name": "Granola note example signed with the documented Standard Webhooks library",
+            "source": "https://docs.granola.ai/webhooks.md",
+            "at": "2026-01-27T15:30:00.000Z",
+            "secret": "whsec_BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+            "headers": {
+              "webhook-id": "8f1c2a4e-6b3d-4e8f-9a2b-1c5d7e9f0a3b",
+              "webhook-timestamp": "1769527800",
+              "webhook-signature": "v1,lRy/r5CMjI6xvaA1/h6HeGo9nuBX+Gy4FB0TV1BUw2g="
+            },
+            "body": "{\"event_id\":\"8f1c2a4e-6b3d-4e8f-9a2b-1c5d7e9f0a3b\",\"event_type\":\"note.generated\",\"note_id\":\"not_1d3tmYTlCICgjy\",\"occurred_at\":\"2026-01-27T15:30:00Z\"}",
+            "expected": {
+              "proof": "signature",
+              "event": "note.generated",
+              "id": "8f1c2a4e-6b3d-4e8f-9a2b-1c5d7e9f0a3b",
+              "account": null
+            }
+          }
+        ],
+        "types": [
+          {
+            "type": "note.generated",
+            "summary": "A note's first AI summary is generated."
+          },
+          {
+            "type": "note.edited",
+            "summary": "A note's summary is edited or regenerated."
+          },
+          {
+            "type": "note.access_granted",
+            "summary": "A note is shared with the recipient or one of their folders."
+          }
+        ],
+        "subscribe": {
+          "credential": "api_key",
+          "request": "POST /webhook-endpoints",
+          "require_events": true,
+          "inputs": [
+            {
+              "id": "scope",
+              "label": "Granola note scope",
+              "pattern": "^(?:personal|public|workspace)$",
+              "help": "Enter personal or public for a personal API key, or workspace for a workspace key."
+            }
+          ],
+          "body": {
+            "url": "{events_url}",
+            "scopes": [
+              "{scope}"
+            ],
+            "events": "{types}"
+          },
+          "secret": {
+            "from_response": "{signing_secret}"
+          },
+          "id": "{id}",
+          "expect": {
+            "object": "webhook_endpoint",
+            "enabled": true
+          },
+          "unsubscribe": "DELETE /webhook-endpoints/{subscription_id}",
+          "response_example": {
+            "source": "https://docs.granola.ai/webhooks.md",
+            "body": {
+              "id": "whe_2mKr8fQxLp7Ta3",
+              "object": "webhook_endpoint",
+              "enabled": true,
+              "signing_secret": "whsec_BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc="
+            }
+          }
+        }
       }
     },
     "sources": {
@@ -115,8 +242,8 @@ export default {
       },
       {
         "surface": "events",
-        "needs": "events.granola_signed_delivery_and_registration",
-        "detail": "Granola signs note.access_granted, note.edited, and note.generated with Standard Webhooks and publishes the verifier and an example JSON body. The example has event_id and note_id with no workspace identifier. A matching signed delivery and timestamp policy remain to be qualified. The documented create route POST /v1/webhook-endpoints returns the signing_secret once, and DELETE /v1/webhook-endpoints/{webhook_endpoint_id} removes the endpoint. Keys restricted to selected spaces can manage endpoints created with that exact key. Live registration and removal remain unverified."
+        "needs": "events.granola_owner_registration_and_delivery",
+        "detail": "The documented delivery example is tested offline with the Standard Webhooks reference signer. Registration selects one note scope and does not add a folder filter. Keys restricted to selected spaces can manage endpoints created with that exact key. Owner registration, delivery and removal remain unverified."
       }
     ]
   }

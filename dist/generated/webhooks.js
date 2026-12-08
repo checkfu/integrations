@@ -473,6 +473,30 @@ export const webhooks = {
             "Save the returned signing secret. Exa treats redirected deliveries as failures."
         ]
     },
+    "fathom": {
+        "name": "Fathom",
+        "setup": "import",
+        "secretPrefixes": [
+            "whsec_"
+        ],
+        "verify": [
+            {
+                "type": "standard_webhooks",
+                "tolerance_seconds": 300
+            }
+        ],
+        "fields": {
+            "id": "{header.webhook-id}"
+        },
+        "fieldFormats": {
+            "id": "opaque_id"
+        },
+        "instructions": [
+            "Set the webhook URL in Fathom User Settings to {events_url}.",
+            "Choose which recordings trigger deliveries and which meeting data they include. Include only the fields needed by this workflow.",
+            "Copy the signing secret including its whsec_ prefix."
+        ]
+    },
     "firecrawl": {
         "name": "Firecrawl",
         "setup": "import",
@@ -568,6 +592,37 @@ export const webhooks = {
             "Keep the standard notification payload for firing and resolved events. Send the contact point test and review its receipt."
         ]
     },
+    "granola": {
+        "name": "Granola",
+        "setup": "import",
+        "secretPrefixes": [
+            "whsec_"
+        ],
+        "verify": [
+            {
+                "type": "standard_webhooks",
+                "tolerance_seconds": 300
+            }
+        ],
+        "fields": {
+            "event": "{body.event_type}",
+            "id": "{body.event_id}"
+        },
+        "equalFields": [
+            [
+                "header.webhook-id",
+                "body.event_id"
+            ]
+        ],
+        "fieldFormats": {
+            "id": "opaque_id"
+        },
+        "instructions": [
+            "In Granola, open Settings, then Connectors and Webhooks. Choose the notes and events to receive.",
+            "Paste the receiver URL: {events_url}",
+            "Copy the endpoint's signing secret when Granola displays it."
+        ]
+    },
     "hugging-face": {
         "name": "Hugging Face",
         "setup": "import",
@@ -585,6 +640,28 @@ export const webhooks = {
             "header": "X-Webhook-Secret",
             "maxLength": 512
         }
+    },
+    "incidentio": {
+        "name": "incident.io",
+        "setup": "import",
+        "secretPrefixes": [
+            "whsec_"
+        ],
+        "verify": [
+            {
+                "type": "standard_webhooks",
+                "tolerance_seconds": "host"
+            }
+        ],
+        "fields": {
+            "event": "{body.event_type}",
+            "id": "{header.webhook-id}"
+        },
+        "instructions": [
+            "In incident.io, open Settings, then Webhooks, and create a webhook endpoint.",
+            "URL: {events_url}",
+            "Copy the endpoint's Signing secret into the box below."
+        ]
     },
     "lemonsqueezy": {
         "name": "Lemon Squeezy",

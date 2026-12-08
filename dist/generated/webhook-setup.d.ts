@@ -50,6 +50,17 @@ export declare const webhook_setup: {
         readonly events: readonly ["crawl.started", "crawl.page", "crawl.completed", "batch_scrape.started", "batch_scrape.page", "batch_scrape.completed", "extract.started", "extract.completed", "extract.failed", "agent.started", "agent.action", "agent.completed", "agent.failed", "agent.cancelled", "monitor.page", "monitor.check.completed"];
         readonly requires: "An HTTPS receiver and the account webhook secret. The upstream job must be configured to send events to the receiver.";
     };
+    readonly granola: {
+        readonly name: "Granola";
+        readonly requiresAccount: false;
+        readonly events: readonly ["note.generated", "note.edited", "note.access_granted"];
+        readonly requires: "A Business or Enterprise workspace and the intended webhook note scope.";
+    };
+    readonly incidentio: {
+        readonly name: "incident.io";
+        readonly requiresAccount: false;
+        readonly events: readonly ["public_incident.incident_created_v2", "public_incident.incident_updated_v2", "public_incident.incident_status_updated_v2", "public_incident.follow_up_created_v1", "public_incident.follow_up_updated_v1", "public_incident.follow_up_created_v2", "public_incident.follow_up_updated_v2", "public_incident.action_created_v1", "public_incident.action_updated_v1", "public_incident.postmortem_document_status_updated_v1", "private_incident.incident_created_v2", "private_incident.incident_updated_v2", "private_incident.follow_up_created_v1", "private_incident.follow_up_updated_v1", "private_incident.follow_up_created_v2", "private_incident.follow_up_updated_v2", "private_incident.action_created_v1", "private_incident.action_updated_v1", "private_incident.membership_granted_v1", "private_incident.membership_revoked_v1", "private_incident.postmortem_document_status_updated_v1", "public_alert.alert_created_v1", "public_alert.alert_resolved_v1", "private_alert.alert_created_v1", "private_alert.alert_resolved_v1", "public_escalation.escalation_created_v1", "public_escalation.escalation_status_updated_v1", "private_escalation.escalation_created_v1", "private_escalation.escalation_status_updated_v1", "schedule.created_v1", "schedule.updated_v1", "schedule.deleted_v1", "schedule.shift_change_v1", "status_page_incident.update_shared_v1"];
+    };
     readonly line: {
         readonly name: "LINE";
         readonly requiresAccount: true;

@@ -365,6 +365,45 @@ export declare const subscriptions: {
             readonly value: "Bearer {token}";
         };
     };
+    readonly granola: {
+        readonly base: "https://public-api.granola.ai/v1";
+        readonly types: readonly [{
+            readonly type: "note.generated";
+        }, {
+            readonly type: "note.edited";
+        }, {
+            readonly type: "note.access_granted";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /webhook-endpoints";
+            readonly require_events: true;
+            readonly inputs: readonly [{
+                readonly id: "scope";
+                readonly label: "Granola note scope";
+                readonly pattern: "^(?:personal|public|workspace)$";
+                readonly help: "Enter personal or public for a personal API key, or workspace for a workspace key.";
+            }];
+            readonly body: {
+                readonly url: "{events_url}";
+                readonly scopes: readonly ["{scope}"];
+                readonly events: "{types}";
+            };
+            readonly secret: {
+                readonly from_response: "{signing_secret}";
+            };
+            readonly id: "{id}";
+            readonly expect: {
+                readonly object: "webhook_endpoint";
+                readonly enabled: true;
+            };
+            readonly unsubscribe: "DELETE /webhook-endpoints/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
+    };
     readonly linq: {
         readonly base: "https://api.linqapp.com/api/partner/v3";
         readonly types: readonly [{
