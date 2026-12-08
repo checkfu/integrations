@@ -149,6 +149,7 @@ export default {
                         }
                     },
                     "id": "{id}",
+                    "expires_at": "{expirationDateTime}",
                     "lasts_seconds": 2538000,
                     "renew": {
                         "request": "PATCH /v1.0/subscriptions/{subscription_id}",
@@ -261,7 +262,7 @@ export default {
                 ]
             },
             "events": {
-                "read": "2026-11-29",
+                "read": "2026-12-08",
                 "from": [
                     "https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks",
                     "https://learn.microsoft.com/en-us/graph/api/subscription-post-subscriptions?view=graph-rest-1.0",
@@ -270,6 +271,13 @@ export default {
                     "https://learn.microsoft.com/en-us/graph/api/subscription-delete?view=graph-rest-1.0"
                 ]
             }
-        }
+        },
+        "gaps": [
+            {
+                "surface": "events",
+                "needs": "events.onedrive_owner_subscription_lifecycle",
+                "detail": "Verify callback validation, credential scope, subscription creation, actual renewal expiry, accepted delivery, and removal on the selected tenant resource."
+            }
+        ]
     }
 };
