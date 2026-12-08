@@ -93,6 +93,16 @@ declare const _default: {
                     };
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
+                    readonly response_example: {
+                        readonly source: "https://developers.tally.so/api-reference/endpoint/webhooks/post.md";
+                        readonly body: {
+                            readonly id: "fixture-hook";
+                            readonly url: "https://example.com/hooks/tally";
+                            readonly eventTypes: readonly ["FORM_RESPONSE"];
+                            readonly isEnabled: true;
+                            readonly createdAt: "2026-12-07T00:00:00.000Z";
+                        };
+                    };
                 };
                 readonly types: readonly [{
                     readonly type: "FORM_RESPONSE";
