@@ -155,3 +155,38 @@ test("Slack bot identity uses its documented auth.test receipt and a credential-
   assert.equal(await channels.readChannelCredentialCheck("slack", new Response(" ".repeat(16 * 1024) + JSON.stringify(bot))), null)
   assert.equal(channels.channelCredentialCheckRequest("telegram"), null)
 })
+
+// https://core.telegram.org/bots/api#getme
+// https://core.telegram.org/bots/api#getchat
+test("a private conversation check identifies both the bot and the configured chat", async () => {
+  const bot = "123456"
+  const chat = "900719925474099"
+  const prepared = channels.channelPrivateConversationChecks("telegram", chat)
+  assert.equal(prepared.credential, "bot_token")
+  assert.equal(prepared.identity.url, "https://api.telegram.org/getMe")
+  assert.equal(prepared.conversation.url, "https://api.telegram.org/getChat?chat_id=" + chat)
+  for (const request of [prepared.identity, prepared.conversation]) {
+    assert.equal(request.method, "GET")
+    assert.equal(request.redirect, "manual")
+    assert.equal(request.headers.has("authorization"), false)
+  }
+  assert.equal(channels.channelPrivateConversationChecks("telegram", "1&chat_id=2"), null)
+  assert.equal(channels.channelPrivateConversationChecks("slack", chat), null)
+  assert.equal(await channels.readChannelPrivateIdentity("telegram", Response.json({
+    ok: true, result: { id: Number(bot), is_bot: true, username: "fixture_bot" },
+  })), bot)
+  for (const result of [{ id: Number(bot), is_bot: false }, { id: Number.MAX_SAFE_INTEGER + 1, is_bot: true }]) {
+    assert.equal(await channels.readChannelPrivateIdentity("telegram", Response.json({ ok: true, result })), null)
+  }
+  assert.equal(await channels.readChannelPrivateConversation("telegram", Response.json({
+    ok: true, result: { id: Number(chat), type: "private" },
+  })), chat)
+  for (const type of ["group", "supergroup", "channel"]) {
+    assert.equal(await channels.readChannelPrivateConversation("telegram", Response.json({
+      ok: true, result: { id: Number(chat), type },
+    })), null)
+  }
+  assert.equal(await channels.readChannelPrivateConversation("telegram", Response.json({
+    ok: false, result: { id: Number(chat), type: "private" },
+  })), null)
+})

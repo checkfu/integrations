@@ -303,6 +303,25 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
     }
     validateInstallation(check, at)
   }
+  if (name === "channel" && surface.private_conversation_check !== undefined) {
+    const at = `${path}.private_conversation_check`
+    const check = surface.private_conversation_check
+    if (!isMapping(check) || !isMapping(check.identity) || !isMapping(check.conversation)) {
+      throw new Error(`${at}: expected identity and private conversation checks`)
+    }
+    const { conversation, identity } = check
+    if (typeof conversation.path !== "string" || !/^(?:\/[A-Za-z0-9_-]+)+$/u.test(conversation.path) ||
+        typeof conversation.parameter !== "string" || !settingId.test(conversation.parameter)) {
+      throw new Error(`${at}.conversation: expected a fixed API path and query parameter`)
+    }
+    for (const [name, rule] of Object.entries({ conversation, identity })) {
+      requireJsonField(rule.id, `${at}.${name}.id`)
+      if (!isMapping(rule.when) || Object.keys(rule.when).length === 0) {
+        throw new Error(`${at}.${name}.when: expected an explicit response condition`)
+      }
+      validateJsonConditions(rule.when, `${at}.${name}.when`)
+    }
+  }
   if (name === "events") {
     validateVerifier(surface.verify, `${path}.verify`)
     const requireEvents = isMapping(surface.subscribe) ? surface.subscribe.require_events : undefined

@@ -31,6 +31,16 @@ export declare function channelCredentialCheckRequest(source: CatalogChannelSour
 } | null;
 /** Read the credential identity from the host's direct response to its configured check. */
 export declare function readChannelCredentialCheck(source: CatalogChannelSource, response: Response): Promise<ChannelInstallation | null>;
+/** Prepare the bot identity read and a read of the configured private conversation. */
+export declare function channelPrivateConversationChecks(source: CatalogChannelSource, space: string): {
+    credential: string;
+    identity: Request;
+    conversation: Request;
+} | null;
+/** Read the vendor-issued identity bound to the credential. */
+export declare function readChannelPrivateIdentity(source: CatalogChannelSource, response: Response): Promise<string | null>;
+/** Read the address from a successful private conversation check. */
+export declare function readChannelPrivateConversation(source: CatalogChannelSource, response: Response): Promise<string | null>;
 /** Accept a direct file response. The host decides how many bytes to consume. */
 export declare function readChannelFile(response: Response): Promise<ReadableStream<Uint8Array> | null>;
 /** Split a reply at the channel's length limit, preferring paragraph and line breaks. */
