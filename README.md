@@ -84,7 +84,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 <!-- catalog-coverage:start -->
 | Surface | Listed | Supported | Evidence |
 | --- | ---: | ---: | --- |
-| Ranked definitions | 500 | 357 | 143 remaining |
+| Ranked definitions | 500 | 361 | 139 remaining |
 | Curated services | 354 | — | Vendor sources in definitions |
 | Model providers | 12 | 12 |  |
 | Curated MCP servers | 138 | 138 |  |
