@@ -1,14 +1,16 @@
 {
   "name": "@checkfu/integrations",
   "version": "0.0.7",
-  "description": "Integration catalogs for Checkfu and other TypeScript and JavaScript hosts.",
+  "description": "Catalogs and protocol helpers for model providers, MCP, webhooks, and channels.",
+  "keywords": ["integrations", "mcp", "webhooks", "model-providers", "openapi"],
+  "homepage": "https://github.com/checkfu/integrations#readme",
   "license": "MIT",
   "type": "module",
   "packageManager": "bun@1.4.2",
   "sideEffects": false,
   "repository": {
     "type": "git",
-    "url": "https://github.com/checkfu/integrations.git"
+    "url": "git+https://github.com/checkfu/integrations.git"
   },
   "engines": {
     "node": ">=22"
@@ -109,6 +111,7 @@
     "verify:installed": "node scripts/verify-installed.mjs"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
     "@emulators/core": "0.15.0",
     "@emulators/github": "0.15.0",
     "@emulators/linear": "0.15.0",
@@ -119,6 +122,7 @@
     "@polar-sh/sdk": "1.5.0",
     "@shopify/shopify-api": "15.1.4",
     "discord-interactions": "4.4.0",
+    "publint": "0.3.25",
     "standardwebhooks": "1.4.2",
     "stripe": "23.2.0",
     "svix": "2.11.2",

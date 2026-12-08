@@ -12,7 +12,7 @@ if (path === undefined) throw new Error("Supply the npm tarball to install and v
 const archive = await realpath(path)
 const sha256 = createHash("sha256").update(await readFile(archive)).digest("hex")
 const root = await mkdtemp(join(tmpdir(), "integrations-installed-"))
-const tsc = fileURLToPath(new URL("../node_modules/.bin/tsc", import.meta.url))
+const executable = name => fileURLToPath(new URL(`../node_modules/.bin/${name}`, import.meta.url))
 const environments = [
   { name: "Node", runtime: process.execPath, installer: "npm", args: ["install", "--ignore-scripts", "--no-audit", "--no-fund"] },
   { name: "Bun", runtime: "bun", installer: "bun", args: ["add", "--ignore-scripts"] },
@@ -30,10 +30,20 @@ try {
     assert.deepEqual(await readdir(scope), ["integrations"])
     const installed = join(scope, "integrations")
     assert.equal((await lstat(installed)).isSymbolicLink(), false)
+    const readme = await readFile(join(installed, "README.md"), "utf8")
+    const quickStart = readme.match(/<!-- quick-start:start -->([\s\S]+?)<!-- quick-start:end -->/u)?.[1]
+    assert.ok(quickStart, "The packed README must contain a quick start.")
+    const examples = [...quickStart.matchAll(/```js\n([\s\S]+?)\n```/gu)]
+    assert.equal(examples.length, 5, "The quick start must contain five runnable examples.")
+    for (const [index, [, example]] of examples.entries()) {
+      const filename = `quick-start-${index + 1}.mjs`
+      await writeFile(join(consumer, filename), example)
+      run(runtime, [filename], consumer)
+    }
     for (const file of ["installed-exports.mjs", "installed-types.ts"]) {
       await copyFile(new URL(`../test/${file}`, import.meta.url), join(consumer, file))
     }
-    run(tsc, [
+    run(executable("tsc"), [
       "--noEmit", "--strict", "--noUncheckedIndexedAccess", "--exactOptionalPropertyTypes",
       "--target", "ES2022", "--module", "NodeNext", "installed-types.ts",
     ], consumer)
@@ -44,8 +54,11 @@ try {
     const bundled = run("bun", ["build", "slack-bundle.mjs", "--target=node"], consumer)
     assert.match(bundled, /slack\.com/u)
     assert.doesNotMatch(bundled, /api\.stripe\.com|api\.polar\.sh/u)
-    process.stdout.write(`${name} ${run(runtime, ["--version"], consumer).trim()} verified types, exports and signed delivery.\n`)
+    process.stdout.write(`${name} ${run(runtime, ["--version"], consumer).trim()} verified quick start, types, exports and signed delivery.\n`)
   }
+  process.stdout.write(run(executable("publint"), [archive, "--strict"], root))
+  run(executable("attw"), [archive, "--profile", "esm-only", "--format", "json"], root)
+  process.stdout.write("Are the Types Wrong passed for the ESM package.\n")
   process.stdout.write(`Verified archive SHA-256 ${sha256}\n`)
 } finally {
   await rm(root, { recursive: true, force: true })
