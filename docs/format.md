@@ -248,6 +248,12 @@ are available as typed JavaScript objects through the per-definition exports.
   requires identifier fields listed in `required`, and can match typed
   `when` and `when_present` conditions. The host compares the receipt to
   signed admission and authorizes the specific workspace and installation.
+- A `private_conversation_check` prepares two reads using the reply credential.
+  The `identity` check uses the declared API credential check. The `conversation`
+  check sends the configured address as one query `parameter` on a fixed API
+  `path`. Each response must match its scalar `when` conditions before the
+  interpreter extracts its `id`. The host compares the returned identities
+  with its stored binding. Delivery metadata keeps its original proof level.
 - The `catalog` channel adapter exposes authenticated message parsing in
   `/channel-messages`. It reads message fields from the body and reports the
   delivery proof separately. Shared-token message fields remain unsigned claims.

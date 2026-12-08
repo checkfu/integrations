@@ -1,10 +1,10 @@
 import { apiRequest, checkRequest } from "./api.js"
-import { channelAdmission, channelCoordinate, channelInstallation } from "./channel-admission.js"
+import { channelAdmission, channelCoordinate, channelInstallation, matchesJsonFields } from "./channel-admission.js"
 import type { ChannelAdmission, ChannelInstallation } from "./channel-admission.js"
 import { channelFiles } from "./channel-files.js"
 import type { ChannelFile } from "./channel-files.js"
 import type { ChannelDefinition } from "./channels.js"
-import type { ChannelRequest, JsonObject, ServiceDefinition } from "./definition.js"
+import type { ChannelPrivateConversationCheck, ChannelRequest, JsonObject, ServiceDefinition } from "./definition.js"
 import { channels } from "./generated/channels.js"
 import { readJson } from "./json-response.js"
 import { bodyValue, isRecord, nonempty, readValue, renderValue } from "./webhook-values.js"
@@ -114,6 +114,43 @@ export async function readChannelCredentialCheck(source: CatalogChannelSource, r
   const body = await readJson(response, 16 * 1024)
   if (check.required.some(path => channelCoordinate(bodyValue(body, path)) === null)) return null
   return channelInstallation(check, body)
+}
+
+/** Prepare the bot identity read and a read of the configured private conversation. */
+export function channelPrivateConversationChecks(source: CatalogChannelSource, space: string) {
+  const rules = definition(source)?.rules
+  const conversation = rules?.private_conversation_check?.conversation
+  if (conversation === undefined || rules === undefined || channelCoordinate(space) === null) return null
+  const { credential } = rules.reply
+  return {
+    credential,
+    identity: checkRequest(source, credential),
+    conversation: apiRequest(source, {
+      method: "GET", path: conversation.path, query: { [conversation.parameter]: space },
+    }),
+  }
+}
+
+async function readPrivateCoordinate(
+  check: ChannelPrivateConversationCheck["identity"] | undefined, response: Response,
+) {
+  if (check === undefined || response.status !== 200 || response.redirected) {
+    await response.body?.cancel().catch(() => undefined)
+    return null
+  }
+  const body = await readJson(response, 16 * 1024)
+  if (!isRecord(body) || !matchesJsonFields(body, check.when, false)) return null
+  return channelCoordinate(textValue(bodyValue(body, check.id)))
+}
+
+/** Read the vendor-issued identity bound to the credential. */
+export function readChannelPrivateIdentity(source: CatalogChannelSource, response: Response) {
+  return readPrivateCoordinate(definition(source)?.rules.private_conversation_check?.identity, response)
+}
+
+/** Read the address from a successful private conversation check. */
+export function readChannelPrivateConversation(source: CatalogChannelSource, response: Response) {
+  return readPrivateCoordinate(definition(source)?.rules.private_conversation_check?.conversation, response)
 }
 
 /** Accept a direct file response. The host decides how many bytes to consume. */

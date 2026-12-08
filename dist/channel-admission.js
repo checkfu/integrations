@@ -2,15 +2,15 @@ import { bodyValue, isRecord } from "./webhook-values.js";
 export function channelCoordinate(value) {
     return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]{0,255}$/u.test(value) ? value : null;
 }
-function conditionsMatch(value, conditions, optional) {
+export function matchesJsonFields(value, conditions, optional) {
     return Object.entries(conditions ?? {}).every(([path, expected]) => {
         const actual = bodyValue(value, path);
         return actual === expected || (optional && actual === undefined);
     });
 }
 export function channelInstallation(fields, value) {
-    if (!isRecord(value) || !conditionsMatch(value, fields.when, false) ||
-        !conditionsMatch(value, fields.when_present, true))
+    if (!isRecord(value) || !matchesJsonFields(value, fields.when, false) ||
+        !matchesJsonFields(value, fields.when_present, true))
         return null;
     const team = channelCoordinate(bodyValue(value, fields.team));
     const botUser = channelCoordinate(bodyValue(value, fields.bot_user));
@@ -24,8 +24,8 @@ export function channelAdmission(rule, payload, id, route) {
     const space = channelCoordinate(route.space);
     const sender = channelCoordinate(route.sender);
     if (deliveryId === null || appId === null || message === null || space === null || sender === null ||
-        route.account === null || !conditionsMatch(payload, rule.when, false) ||
-        !conditionsMatch(payload, rule.when_present, true))
+        route.account === null || !matchesJsonFields(payload, rule.when, false) ||
+        !matchesJsonFields(payload, rule.when_present, true))
         return null;
     const parent = bodyValue(payload, rule.parent);
     const thread = parent === undefined ? message : channelCoordinate(parent);

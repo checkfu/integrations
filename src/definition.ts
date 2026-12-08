@@ -259,6 +259,16 @@ export interface ChannelInstallationFields {
   readonly when_present?: JsonObject
 }
 
+export interface ChannelPrivateConversationCheck {
+  readonly identity: { readonly id: string; readonly when: JsonObject }
+  readonly conversation: {
+    readonly path: string
+    readonly parameter: string
+    readonly id: string
+    readonly when: JsonObject
+  }
+}
+
 export interface ChannelAdmissionRule {
   readonly application: string
   readonly message: string
@@ -281,6 +291,7 @@ export interface ChannelRequest {
 export interface ChannelSurface {
   readonly base?: string
   readonly credential_check?: ChannelInstallationFields & { readonly required: readonly string[] }
+  readonly private_conversation_check?: ChannelPrivateConversationCheck
   readonly messages: readonly {
     readonly admission?: ChannelAdmissionRule
     readonly each?: string

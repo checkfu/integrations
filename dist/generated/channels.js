@@ -151,6 +151,24 @@ export const channels = {
             "maxReplyCharacters": 4096
         },
         "surface": {
+            "private_conversation_check": {
+                "identity": {
+                    "id": "result.id",
+                    "when": {
+                        "ok": true,
+                        "result.is_bot": true
+                    }
+                },
+                "conversation": {
+                    "path": "/getChat",
+                    "parameter": "chat_id",
+                    "id": "result.id",
+                    "when": {
+                        "ok": true,
+                        "result.type": "private"
+                    }
+                }
+            },
             "messages": [
                 {
                     "event": "message",

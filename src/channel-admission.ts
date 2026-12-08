@@ -17,7 +17,7 @@ export function channelCoordinate(value: unknown): string | null {
   return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]{0,255}$/u.test(value) ? value : null
 }
 
-function conditionsMatch(value: unknown, conditions: JsonObject | undefined, optional: boolean) {
+export function matchesJsonFields(value: unknown, conditions: JsonObject | undefined, optional: boolean) {
   return Object.entries(conditions ?? {}).every(([path, expected]) => {
     const actual = bodyValue(value, path)
     return actual === expected || (optional && actual === undefined)
@@ -25,8 +25,8 @@ function conditionsMatch(value: unknown, conditions: JsonObject | undefined, opt
 }
 
 export function channelInstallation(fields: ChannelInstallationFields, value: unknown): ChannelInstallation | null {
-  if (!isRecord(value) || !conditionsMatch(value, fields.when, false) ||
-      !conditionsMatch(value, fields.when_present, true)) return null
+  if (!isRecord(value) || !matchesJsonFields(value, fields.when, false) ||
+      !matchesJsonFields(value, fields.when_present, true)) return null
   const team = channelCoordinate(bodyValue(value, fields.team))
   const botUser = channelCoordinate(bodyValue(value, fields.bot_user))
   return team === null || botUser === null ? null : { team, botUser }
@@ -43,8 +43,8 @@ export function channelAdmission(
   const space = channelCoordinate(route.space)
   const sender = channelCoordinate(route.sender)
   if (deliveryId === null || appId === null || message === null || space === null || sender === null ||
-      route.account === null || !conditionsMatch(payload, rule.when, false) ||
-      !conditionsMatch(payload, rule.when_present, true)) return null
+      route.account === null || !matchesJsonFields(payload, rule.when, false) ||
+      !matchesJsonFields(payload, rule.when_present, true)) return null
   const parent = bodyValue(payload, rule.parent)
   const thread = parent === undefined ? message : channelCoordinate(parent)
   if (thread === null || rule.account_fields?.some(path => {

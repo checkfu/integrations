@@ -153,6 +153,24 @@ export default {
                 }
             },
             "channel": {
+                "private_conversation_check": {
+                    "identity": {
+                        "id": "result.id",
+                        "when": {
+                            "ok": true,
+                            "result.is_bot": true
+                        }
+                    },
+                    "conversation": {
+                        "path": "/getChat",
+                        "parameter": "chat_id",
+                        "id": "result.id",
+                        "when": {
+                            "ok": true,
+                            "result.type": "private"
+                        }
+                    }
+                },
                 "messages": [
                     {
                         "event": "message",
@@ -258,10 +276,11 @@ export default {
                 ]
             },
             "api": {
-                "read": "2026-11-29",
+                "read": "2026-12-07",
                 "from": [
                     "https://core.telegram.org/bots/api",
                     "https://core.telegram.org/bots/api/methods/getme.md",
+                    "https://core.telegram.org/bots/api#getchat",
                     "https://core.telegram.org/bots/api/methods/sendmessage.md",
                     "https://core.telegram.org/bots/api/types/botfullinfo.md"
                 ]

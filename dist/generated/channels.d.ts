@@ -129,6 +129,24 @@ export declare const channels: {
             readonly maxReplyCharacters: 4096;
         };
         readonly surface: {
+            readonly private_conversation_check: {
+                readonly identity: {
+                    readonly id: "result.id";
+                    readonly when: {
+                        readonly ok: true;
+                        readonly "result.is_bot": true;
+                    };
+                };
+                readonly conversation: {
+                    readonly path: "/getChat";
+                    readonly parameter: "chat_id";
+                    readonly id: "result.id";
+                    readonly when: {
+                        readonly ok: true;
+                        readonly "result.type": "private";
+                    };
+                };
+            };
             readonly messages: readonly [{
                 readonly event: "message";
                 readonly when: {

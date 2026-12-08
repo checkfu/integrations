@@ -109,6 +109,24 @@ declare const _default: {
                 };
             };
             readonly channel: {
+                readonly private_conversation_check: {
+                    readonly identity: {
+                        readonly id: "result.id";
+                        readonly when: {
+                            readonly ok: true;
+                            readonly "result.is_bot": true;
+                        };
+                    };
+                    readonly conversation: {
+                        readonly path: "/getChat";
+                        readonly parameter: "chat_id";
+                        readonly id: "result.id";
+                        readonly when: {
+                            readonly ok: true;
+                            readonly "result.type": "private";
+                        };
+                    };
+                };
                 readonly messages: readonly [{
                     readonly event: "message";
                     readonly when: {
@@ -194,8 +212,8 @@ declare const _default: {
                 readonly from: readonly ["https://core.telegram.org/bots/api", "https://core.telegram.org/bots/features", "https://core.telegram.org/bots/tutorial", "https://core.telegram.org/bots/api/methods/setwebhook.md"];
             };
             readonly api: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://core.telegram.org/bots/api", "https://core.telegram.org/bots/api/methods/getme.md", "https://core.telegram.org/bots/api/methods/sendmessage.md", "https://core.telegram.org/bots/api/types/botfullinfo.md"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://core.telegram.org/bots/api", "https://core.telegram.org/bots/api/methods/getme.md", "https://core.telegram.org/bots/api#getchat", "https://core.telegram.org/bots/api/methods/sendmessage.md", "https://core.telegram.org/bots/api/types/botfullinfo.md"];
             };
             readonly events: {
                 readonly read: "2026-12-07";
