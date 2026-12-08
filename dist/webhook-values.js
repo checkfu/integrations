@@ -2,14 +2,16 @@ const decoder = new TextDecoder("utf-8", { fatal: true });
 export function isRecord(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
 }
+export function isPositiveInt64(value) {
+    return /^[1-9][0-9]{0,18}$/u.test(value) && (value.length < 19 || value <= "9223372036854775807");
+}
 export function parsePayload(body, allowForm = false, integers) {
     try {
         const text = decoder.decode(body);
         if (!allowForm || /^\s*[{[]/u.test(text)) {
             return JSON.parse(text, integers === undefined ? undefined : function (key, value, context) {
                 const raw = context?.source;
-                if (typeof value === "number" && raw !== undefined && /^[1-9][0-9]{0,18}$/u.test(raw) &&
-                    (raw.length < 19 || raw <= "9223372036854775807")) {
+                if (typeof value === "number" && raw !== undefined && isPositiveInt64(raw)) {
                     const fields = integers.get(this) ?? new Map();
                     fields.set(key, raw);
                     integers.set(this, fields);

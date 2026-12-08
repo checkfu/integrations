@@ -94,9 +94,11 @@ are available as typed JavaScript objects through the per-definition exports.
   format reads one signed JSON number between 1 and Number.MAX_SAFE_INTEGER and
   returns it as a decimal string. `positive_int64` reads the signed JSON token
   from 1 to 9223372036854775807 and returns its exact digits, including above
-  the JavaScript safe integer limit. Quoted numbers, decimals, and exponent
-  notation do not supply an identifier. Both formats require one signed field
-  in the body or a batch item. The generator evaluates the authentication coverage
+  the JavaScript safe integer limit. When a vendor encodes the same signed
+  identifier as either a number or a string, `positive_int64_or_string` also
+  reads canonical decimal strings in that range. Both 64-bit formats reject
+  leading zeroes, decimals, signs, and exponent notation. All integer
+  formats require one signed field in the body or a batch item. The generator evaluates the authentication coverage
   of every field across the supported verification methods. It moves event
   and delivery IDs that depend on unsigned inputs into `claimed`. It drops
   unsigned account fields.
@@ -138,8 +140,8 @@ are available as typed JavaScript objects through the per-definition exports.
   characters. `strip_prefix`, if set, removes a required prefix before decoding.
   `encoding` describes the signature bytes in the header.
   A `{body}{timestamp}` layout signs the raw JSON object followed by the
-  decimal timestamp captured from the signature header. The verifier needs
-  a timestamp unit and freshness limit. Other JSON values are refused
+  timestamp from the signature field or a separate signed header. The verifier
+  needs a timestamp unit and freshness limit. Other JSON values are refused
   because a number could share the same signed bytes with a different split.
   A `token` verifier accepts one header or one top-level JSON field and can
   constrain it with `token_max_length`. Its `shared_token` proof leaves
@@ -147,6 +149,10 @@ are available as typed JavaScript objects through the per-definition exports.
   from the remaining payload or non-secret headers. The payload returned to
   a host excludes a token carried in the JSON body.
 - `timestamp` describes its `unit`, `value`, and `tolerance_seconds`.
+  HMAC timestamps can be epoch seconds (`s`), epoch milliseconds (`ms`),
+  or a date and time with an explicit UTC offset (`iso`). The original
+  timestamp text enters the signature. The parsed instant is used for
+  freshness in either direction from receipt time.
   An HMAC verifier can use `host` as its tolerance. The receiver must then
   provide `timestampToleranceSeconds` at verification time.
   Token verifiers can give `algorithm`, `issuer`, `more_issuers`,

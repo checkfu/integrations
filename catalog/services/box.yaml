@@ -1,6 +1,9 @@
 format: 1
 id: box
 name: Box
+surfaces:
+  webhook:
+    setup: import
 reference:
   domain: box.com
   categories:
@@ -28,24 +31,38 @@ reference:
       accepts:
         - credential: webhook_key
       requires: A Box app with webhooks enabled in the Developer Console and a signature key generated
-        there; creating a webhook through the API needs the manage_webhook scope.
+        there. Use the ID of the existing webhook for account matching. Creating a webhook through the API needs the manage_webhook scope.
       setup:
         - In the Box Developer Console, open your app, then the Webhooks tab, choose Manage
           signature keys and generate a key. Copy the primary key into the box below.
-        - "Create the webhook in the Developer Console, or with POST /2.0/webhooks and a body
-          holding target (id and type, file or folder), address and triggers. Use this as the
-          address: {events_url}"
+        - For manual setup, use the ID of an existing Box webhook as the account field. Box includes that ID in its signed delivery body.
+        - "Update that webhook’s address to: {events_url}"
       verify:
         type: hmac_sha256
         encoding: base64
         header: BOX-SIGNATURE-PRIMARY
         header_format: "{signature}"
-        signed_content: "{body}{header.BOX-DELIVERY-TIMESTAMP}"
+        signed_content: "{body}{timestamp}"
+        timestamp:
+          value: "{header.BOX-DELIVERY-TIMESTAMP}"
+          unit: iso
+          tolerance_seconds: 600
       event_type: "{body.trigger}"
       event_id: "{body.id}"
+      event_account: "{body.webhook.id}"
       occurred_at:
         value: "{body.created_at}"
         unit: iso
+      examples:
+        - name: File upload signed with the published primary-key verifier
+          source: https://developer.box.com/guides/webhooks/v2/signatures-v2
+          at: "2016-07-11T10:10:33-07:00"
+          secret: fixture-box-primary-key
+          headers:
+            BOX-DELIVERY-TIMESTAMP: "2016-07-11T10:10:33-07:00"
+            BOX-SIGNATURE-PRIMARY: u0Ph6cwN9L+0K0TP0+QoM1Fi/p62Jjd09++tns2/lKk=
+          body: '{"type":"webhook_event","id":"fixture-box-event","created_at":"2016-07-11T10:10:32-07:00","trigger":"FILE.UPLOADED","webhook":{"id":"53","type":"webhook"},"created_by":{"type":"user","id":"226067247"},"source":{"type":"file","id":"73835521473"}}'
+          expected: { proof: signature, event: FILE.UPLOADED, id: fixture-box-event, account: "53" }
       types:
         - type: COLLABORATION.CREATED
           summary: A collaboration is created.
@@ -262,7 +279,8 @@ reference:
         - https://raw.githubusercontent.com/box/box-openapi/main/openapi.json
         - https://developer.box.com/reference/get-users-me
     events:
-      read: 2026-11-29
+      read: 2026-12-08
+      quote: append the bytes of the payload body first
       from:
         - https://developer.box.com/guides/webhooks/v2
         - https://developer.box.com/guides/webhooks/v2/signatures-v2
@@ -273,3 +291,5 @@ reference:
         - https://developer.box.com/guides/webhooks.md
         - https://developer.box.com/guides/box-sign/webhooks.md
         - https://developer.box.com/guides/docgen/docgen-getting-started.md
+  gaps:
+    - { surface: events, needs: events.box_primary_rotation, detail: Verify live delivery and primary key rotation on a scoped Box app. Manual setup binds an existing webhook ID. Managed creation needs a safe way to bind the new ID from the registration receipt. }

@@ -138,7 +138,7 @@ export interface McpSurface {
     readonly registration?: "client_id_document" | "dynamic" | "preregistered";
 }
 export interface TimestampRule {
-    readonly unit: "s" | "ms";
+    readonly unit: "s" | "ms" | "iso";
     readonly tolerance_seconds: number | "host";
     readonly value?: string;
 }

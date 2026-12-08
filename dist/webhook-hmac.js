@@ -74,7 +74,7 @@ function canonicalForm(body) {
 }
 function signedContent(spec, { headers, body }, timestamp, receiverUrl) {
     if (spec.signed_content === timestampSuffixSignedContent) {
-        // A JSON object and a decimal timestamp have an unambiguous boundary.
+        // A JSON object ends before the timestamp begins.
         if (timestamp === null || !isRecord(parsePayload(body)))
             return null;
         const suffix = encoder.encode(timestamp);
@@ -107,10 +107,22 @@ function signedContent(spec, { headers, body }, timestamp, receiverUrl) {
     });
     return prefix === null ? null : signedBytes(prefix, body);
 }
+function isoTimestamp(value) {
+    if (typeof value !== "string" ||
+        !/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])[Tt](?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,9})?(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/u.test(value)) {
+        return NaN;
+    }
+    const date = value.slice(0, 10);
+    const midnight = new Date(date + "T00:00:00Z");
+    if (!Number.isFinite(midnight.getTime()) || midnight.toISOString().slice(0, 10) !== date)
+        return NaN;
+    return Date.parse(value);
+}
 function timestampValid(value, unit, limit, nowMs) {
     if (unit === "s")
         return typeof value === "string" && isFreshTimestamp(value, limit, nowMs);
-    return typeof value === "number" && Number.isSafeInteger(value) && Math.abs(nowMs - value) <= limit * 1000;
+    const time = unit === "iso" ? isoTimestamp(value) : value;
+    return typeof time === "number" && Number.isSafeInteger(time) && Math.abs(nowMs - time) <= limit * 1000;
 }
 export async function verifyHmac(spec, request, secret, { nowMs, receiverUrl, timestampToleranceSeconds }) {
     const key = hmacKeyBytes(spec, secret);
@@ -172,7 +184,9 @@ export async function signHmacRequest(spec, body, secret, nowMs, id, idTemplate,
     if (key === null || key.byteLength === 0)
         throw new Error("Invalid webhook signing secret.");
     const headers = new Headers();
-    const time = String(Math.floor(spec.timestamp?.unit === "ms" ? nowMs : nowMs / 1000));
+    const unit = spec.timestamp?.unit;
+    const time = unit === "iso" ? new Date(nowMs).toISOString()
+        : String(Math.floor(unit === "ms" ? nowMs : nowMs / 1000));
     const timeHeader = spec.timestamp?.value?.match(/^\{header\.([^{}]+)\}$/u)?.[1];
     const idHeader = (spec.signing_id ?? idTemplate)?.match(/^\{header\.([^{}]+)\}$/u)?.[1];
     if (timeHeader !== undefined)

@@ -104,6 +104,28 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In the repository, open Repository settings, then Webhooks under Workflow, and choose Add webhook.", "Enter a title.", "URL: {events_url}", "Enter the secret. Bitbucket cannot show it again once the webhook is saved.", "Choose the triggers to send (the default is Repository push) and save."];
     };
+    readonly box: {
+        readonly name: "Box";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "base64";
+            readonly header: "BOX-SIGNATURE-PRIMARY";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{body}{timestamp}";
+            readonly timestamp: {
+                readonly value: "{header.BOX-DELIVERY-TIMESTAMP}";
+                readonly unit: "iso";
+                readonly tolerance_seconds: 600;
+            };
+        }];
+        readonly fields: {
+            readonly event: "{body.trigger}";
+            readonly id: "{body.id}";
+            readonly account: "{body.webhook.id}";
+        };
+        readonly instructions: readonly ["In the Box Developer Console, open your app, then the Webhooks tab, choose Manage signature keys and generate a key. Copy the primary key into the box below.", "For manual setup, use the ID of an existing Box webhook as the account field. Box includes that ID in its signed delivery body.", "Update that webhook’s address to: {events_url}"];
+    };
     readonly brandfetch: {
         readonly name: "Brandfetch";
         readonly setup: "import";
@@ -1098,5 +1120,30 @@ export declare const webhooks: {
             };
         };
         readonly instructions: readonly ["Copy the App Secret of your Meta app from the Meta App Dashboard into the box below and connect.", "In the App Dashboard, open WhatsApp, Configuration, and enter this address as the Callback URL: {events_url}", "Enter the same verification token configured on the receiver, then choose Verify and save. The verification token is separate from the App Secret.", "Under Webhook fields, subscribe to messages, which carries incoming messages and the statuses of outgoing ones."];
+    };
+    readonly zendesk: {
+        readonly name: "Zendesk";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "base64";
+            readonly header: "X-Zendesk-Webhook-Signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{timestamp}{body}";
+            readonly timestamp: {
+                readonly value: "{header.X-Zendesk-Webhook-Signature-Timestamp}";
+                readonly unit: "iso";
+                readonly tolerance_seconds: "host";
+            };
+        }];
+        readonly fields: {
+            readonly event: "{body.type}";
+            readonly id: "{body.id}";
+            readonly account: "{body.account_id}";
+        };
+        readonly fieldFormats: {
+            readonly account: "positive_int64_or_string";
+        };
+        readonly instructions: readonly ["In Zendesk Admin Center, click Apps and integrations in the sidebar, then select Webhooks > Webhooks, and click Create webhook.", "Select Zendesk events, select every event type you want from the dropdown, and click Next. Each webhook has its own signing secret and this connection holds one, so put all the event types on this one webhook.", "Enter a Name, and as the Endpoint URL enter: {events_url}", "Under Authentication, None required is enough. This connection does not look at an API key, basic or bearer credential; it checks each request's signature.", "Click Create webhook. A test sent with Test webhook before this point is signed with Zendesk's static test secret, not the webhook's own, and is refused here.", "Open the new webhook from the Webhooks page. On its details page click Reveal secret and copy the secret into the box below.", "Enter the decimal account ID from an invocation for this Zendesk instance. The captured request in the webhook's invocation attempts includes the account ID. Incoming deliveries are matched using the signed event payload."];
     };
 };

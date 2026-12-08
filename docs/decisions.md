@@ -351,3 +351,16 @@ number token and returns its decimal text. GoTo Webinar sends organizer keys
 above JavaScript’s safe integer limit. Adjacent IDs must stay distinct because
 they can identify different incoming bindings. The ordinary parsed payload and
 existing `positive_integer` fields keep their current behavior.
+
+## 2026-12-08 · ISO timestamps and decimal account IDs
+
+The HMAC interpreter checks calendar-valid timestamp headers with an explicit
+offset. It uses the original header text when computing the signature. Box
+appends the header to the request body and Zendesk prepends it. The receiver
+chooses the freshness window when the vendor delegates that decision.
+
+A source can explicitly accept a 64-bit number or a canonical decimal string
+as the same signed routing key. Zendesk uses quoted IDs in messaging metrics
+and numeric IDs in other event families. Live delivery and retry timestamp
+behavior still need owner verification. Managed Box creation also needs to
+bind the webhook ID returned by registration.
