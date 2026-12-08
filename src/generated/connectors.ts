@@ -27,6 +27,7 @@ import connector_buffer from "./connectors/buffer.js"
 import connector_buildkite from "./connectors/buildkite.js"
 import connector_calcom from "./connectors/calcom.js"
 import connector_calendly from "./connectors/calendly.js"
+import connector_canny from "./connectors/canny.js"
 import connector_canva from "./connectors/canva.js"
 import connector_checkr from "./connectors/checkr.js"
 import connector_chroma from "./connectors/chroma.js"
@@ -165,6 +166,7 @@ export const connectors = {
   "buildkite": connector_buildkite,
   "calcom": connector_calcom,
   "calendly": connector_calendly,
+  "canny": connector_canny,
   "canva": connector_canva,
   "checkr": connector_checkr,
   "chroma": connector_chroma,

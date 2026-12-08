@@ -162,6 +162,22 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["Create the webhook with a POST to /webhook_subscriptions holding url ({events_url}), events, organization, scope (organization, user or group) and, for a personal access token, a signing_key you choose.", "Copy the signing key (the one you sent, or the one shown when the OAuth app was created) into the box below."];
     };
+    readonly canny: {
+        readonly name: "Canny";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "standard_webhooks";
+            readonly tolerance_seconds: 300;
+        }];
+        readonly fields: {
+            readonly event: "{body.type}";
+            readonly id: "{header.webhook-id}";
+        };
+        readonly fieldFormats: {
+            readonly id: "opaque_id";
+        };
+        readonly instructions: readonly ["In Canny, open Settings, then API. Add this webhook URL: {events_url}", "Copy the signing secret displayed on that page."];
+    };
     readonly checkr: {
         readonly name: "Checkr";
         readonly setup: "import";
