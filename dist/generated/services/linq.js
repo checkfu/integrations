@@ -157,6 +157,14 @@ export default {
             },
             "channel": {
                 "route": "{body.partner_id}",
+                "signed_conversation": {
+                    "request": "GET /chats/{address.space}",
+                    "response_id": "id",
+                    "response_when": {
+                        "is_group": false
+                    },
+                    "retry_seconds": 1800
+                },
                 "messages": [
                     {
                         "event": "message.received",
@@ -226,6 +234,7 @@ export default {
                 "read": "2026-12-08",
                 "from": [
                     "https://docs.linqapp.com/channel/imessage/guides/webhooks/events/",
+                    "https://docs.linqapp.com/channel/imessage/api/resources/chats/methods/retrieve/",
                     "https://docs.linqapp.com/channel/imessage/api/typescript/resources/chats/subresources/messages/methods/send/",
                     "https://docs.linqapp.com/channel/imessage/getting-started/key-concepts/"
                 ],
@@ -265,7 +274,7 @@ export default {
             {
                 "surface": "channel",
                 "needs": "channel.replies",
-                "detail": "The package maps signed 2026-02-03 text messages and prepares chat-scoped replies. Verify live receipt and send with a scoped partner credential for this channel. Older webhook layouts and media remain pending."
+                "detail": "The package maps signed 2026-02-03 text messages and prepares chat-scoped replies. The private binding plans a credentialed read of the exact chat and checks the private-chat flag in its receipt. Verify live receipt and send with a scoped partner credential for this channel. Older webhook layouts and media remain pending."
             }
         ]
     }

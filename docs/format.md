@@ -349,6 +349,13 @@ are available as typed JavaScript objects through the per-definition exports.
   selects the resource type. The host compares both returned identities with
   its stored binding. `proof: signature` requires a signed delivery whose
   account matches the stored identity. The default is `shared_token`.
+- A resource-addressed `signed_conversation` uses a GET `request` whose final
+  segment is `{address.space}`. Its POST reply is a child path of that same
+  resource, using the same credential. The direct message supplies the chat,
+  sender, and message ID from the signed JSON body. The read extracts
+  `response_id` after matching the required scalar `response_when` conditions.
+  The host checks that the returned ID matches the bound chat before admitting
+  messages and replying. `retry_seconds` covers automatic redelivery.
 - The `catalog` channel adapter exposes authenticated message parsing in
   `/channel-messages`. It reads message fields from the body and reports the
   delivery proof separately. Shared-token message fields remain unsigned claims.

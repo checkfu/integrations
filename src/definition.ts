@@ -311,11 +311,19 @@ export interface ChannelSurface {
   readonly credential_check?: ChannelInstallationFields & { readonly required: readonly string[] }
   readonly private_conversation_check?: ChannelPrivateConversationCheck
   readonly signed_conversation?: {
-    readonly identity_setting: string
     readonly response_id: string
-    readonly reply_recipient: string
     readonly retry_seconds: number
-  }
+  } & ({
+    readonly identity_setting: string
+    readonly reply_recipient: string
+    readonly request?: never
+    readonly response_when?: never
+  } | {
+    readonly request: string
+    readonly response_when: JsonObject
+    readonly identity_setting?: never
+    readonly reply_recipient?: never
+  })
   readonly messages: readonly {
     readonly admission?: ChannelAdmissionRule
     readonly each?: string

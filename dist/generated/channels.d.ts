@@ -138,6 +138,14 @@ export declare const channels: {
         };
         readonly surface: {
             readonly route: "{body.partner_id}";
+            readonly signed_conversation: {
+                readonly request: "GET /chats/{address.space}";
+                readonly response_id: "id";
+                readonly response_when: {
+                    readonly is_group: false;
+                };
+                readonly retry_seconds: 1800;
+            };
             readonly messages: readonly [{
                 readonly event: "message.received";
                 readonly when: {

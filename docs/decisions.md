@@ -380,3 +380,11 @@ string discriminator. GitHub issue relationships can omit the related issue,
 so the issue rule also requires an action documented for the ordinary issue
 family. The GitHub and Linear delivery receipts keep their existing IDs.
 Routing comment threads still needs a separate account and reply binding.
+
+## 2026-12-08 · Replies bound to a private resource
+
+Some senders identify the conversation with a signed chat ID. The resource
+binding reads that exact chat with the reply credential and matches the returned
+ID and privacy fields. Replies stay under the same chat path. The Linq recipe
+uses its 30-minute automatic retry window. Owner-backed manual replay remains a
+separate check.

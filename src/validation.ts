@@ -335,30 +335,53 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
   if (name === "channel" && surface.signed_conversation !== undefined) {
     const check = surface.signed_conversation
     const at = `${path}.signed_conversation`
-    if (surface.private_conversation_check !== undefined || !isMapping(check) || !hasBatch ||
-        !messageField(surface.route, "body") || !isMapping(surface.reply) || typeof surface.reply.request !== "string" ||
-        !surface.reply.request.split("/").includes("{address.route}") ||
+    if (surface.private_conversation_check !== undefined || !isMapping(check) ||
+        !isMapping(surface.reply) || typeof surface.reply.request !== "string" ||
         typeof check.retry_seconds !== "number" || !Number.isSafeInteger(check.retry_seconds) ||
         check.retry_seconds <= 0 || check.retry_seconds > Number.MAX_SAFE_INTEGER / 1000) {
-      throw new Error(`${at}: expected a signed event batch, scoped reply and valid retry window`)
+      throw new Error(`${at}: expected a scoped reply and valid retry window`)
     }
-    requireText(check.identity_setting, `${at}.identity_setting`)
     requireJsonField(check.response_id, `${at}.response_id`)
     const direct = Array.isArray(surface.messages) ? surface.messages.filter(rule => isMapping(rule) && rule.kind === "direct") : []
-    if (direct.length === 0 || direct.some(rule => {
-      const source = rule.each === undefined ? "body" : "item"
-      return rule.sender !== rule.space || !messageField(rule.sender, source) ||
-        !messageField(rule.id, source) || !messageField(rule.text, source)
-    })) {
-      throw new Error(`${at}: expected the direct sender, message ID and text to come from signed fields`)
-    }
-    requireJsonField(check.reply_recipient, `${at}.reply_recipient`)
-    let recipient: unknown = surface.reply.body
-    for (const field of String(check.reply_recipient).split(".")) {
-      recipient = isMapping(recipient) && Object.hasOwn(recipient, field) ? recipient[field] : undefined
-    }
-    if (recipient !== "{address.space}") {
-      throw new Error(`${at}.reply_recipient: expected the bound conversation in the reply body`)
+    if (check.request !== undefined) {
+      const read = typeof check.request === "string"
+        ? /^GET ((?:\/[A-Za-z0-9_-]+)+\/\{address\.space\})$/u.exec(check.request)?.[1] : undefined
+      const prefix = `POST ${read}`
+      if (read === undefined || !surface.reply.request.startsWith(prefix) ||
+          !/^(?:\/[A-Za-z0-9_-]+)+$/u.test(surface.reply.request.slice(prefix.length)) ||
+          check.identity_setting !== undefined || check.reply_recipient !== undefined ||
+          (surface.route !== undefined && !messageField(surface.route, "body"))) {
+        throw new Error(`${at}.request: expected a read and reply scoped to the same conversation path`)
+      }
+      if (!isMapping(check.response_when) || Object.keys(check.response_when).length === 0) {
+        throw new Error(`${at}.response_when: expected a private conversation receipt predicate`)
+      }
+      validateJsonConditions(check.response_when, `${at}.response_when`)
+      if (direct.length === 0 || direct.some(rule => rule.each !== undefined || rule.thread !== undefined ||
+          !messageField(rule.space, "body") || !messageField(rule.sender, "body") || !messageField(rule.id, "body"))) {
+        throw new Error(`${at}: expected an unthreaded direct message with signed conversation, sender and message fields`)
+      }
+    } else {
+      if (!hasBatch || check.response_when !== undefined || !messageField(surface.route, "body") ||
+          !surface.reply.request.split("/").includes("{address.route}")) {
+        throw new Error(`${at}: expected a signed event batch and a reply scoped to the account route`)
+      }
+      requireText(check.identity_setting, `${at}.identity_setting`)
+      if (direct.length === 0 || direct.some(rule => {
+        const source = rule.each === undefined ? "body" : "item"
+        return rule.sender !== rule.space || !messageField(rule.sender, source) ||
+          !messageField(rule.id, source) || !messageField(rule.text, source)
+      })) {
+        throw new Error(`${at}: expected the direct sender, message ID and text to come from signed fields`)
+      }
+      requireJsonField(check.reply_recipient, `${at}.reply_recipient`)
+      let recipient: unknown = surface.reply.body
+      for (const field of String(check.reply_recipient).split(".")) {
+        recipient = isMapping(recipient) && Object.hasOwn(recipient, field) ? recipient[field] : undefined
+      }
+      if (recipient !== "{address.space}") {
+        throw new Error(`${at}.reply_recipient: expected the bound conversation in the reply body`)
+      }
     }
   }
   if (name === "channel" && surface.private_conversation_check !== undefined) {
@@ -557,7 +580,7 @@ export function validateReference(
   }
   const channel = reference.surfaces.channel
   const signed = isMapping(channel) ? channel.signed_conversation : undefined
-  if (isMapping(signed)) {
+  if (isMapping(signed) && signed.request === undefined) {
     const api = reference.surfaces.api
     const check = isMapping(api) ? api.check : undefined
     if (!isMapping(check) || typeof check.request !== "string" || !check.request.startsWith("GET ") ||
@@ -565,6 +588,15 @@ export function validateReference(
         !reference.settings.some(setting => isMapping(setting) && setting.id === signed.identity_setting) ||
         !check.request.includes(`{${String(signed.identity_setting)}}`)) {
       throw new Error("reference.surfaces.channel.signed_conversation.identity_setting: expected a setting used in the API credential check")
+    }
+  }
+  if (isMapping(channel) && isMapping(signed) && signed.request !== undefined) {
+    const api = reference.surfaces.api
+    const reply = channel.reply
+    const accepted = isMapping(api) && Array.isArray(api.accepts) && isMapping(reply)
+      ? api.accepts.find(credential => isMapping(credential) && credential.credential === reply.credential) : undefined
+    if (!isMapping(api) || !nonempty(api.base_url) || !isMapping(accepted) || !isMapping(accepted.send)) {
+      throw new Error("reference.surfaces.channel.signed_conversation.request: expected an API accepting the reply credential")
     }
   }
   for (const [name, surface] of Object.entries(reference.surfaces)) {

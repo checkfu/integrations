@@ -131,6 +131,14 @@ declare const _default: {
             };
             readonly channel: {
                 readonly route: "{body.partner_id}";
+                readonly signed_conversation: {
+                    readonly request: "GET /chats/{address.space}";
+                    readonly response_id: "id";
+                    readonly response_when: {
+                        readonly is_group: false;
+                    };
+                    readonly retry_seconds: 1800;
+                };
                 readonly messages: readonly [{
                     readonly event: "message.received";
                     readonly when: {
@@ -189,7 +197,7 @@ declare const _default: {
         readonly sources: {
             readonly channel: {
                 readonly read: "2026-12-08";
-                readonly from: readonly ["https://docs.linqapp.com/channel/imessage/guides/webhooks/events/", "https://docs.linqapp.com/channel/imessage/api/typescript/resources/chats/subresources/messages/methods/send/", "https://docs.linqapp.com/channel/imessage/getting-started/key-concepts/"];
+                readonly from: readonly ["https://docs.linqapp.com/channel/imessage/guides/webhooks/events/", "https://docs.linqapp.com/channel/imessage/api/resources/chats/methods/retrieve/", "https://docs.linqapp.com/channel/imessage/api/typescript/resources/chats/subresources/messages/methods/send/", "https://docs.linqapp.com/channel/imessage/getting-started/key-concepts/"];
                 readonly quote: "A message belongs to a chat and is composed of an ordered";
             };
             readonly api: {
@@ -212,7 +220,7 @@ declare const _default: {
         }, {
             readonly surface: "channel";
             readonly needs: "channel.replies";
-            readonly detail: "The package maps signed 2026-02-03 text messages and prepares chat-scoped replies. Verify live receipt and send with a scoped partner credential for this channel. Older webhook layouts and media remain pending.";
+            readonly detail: "The package maps signed 2026-02-03 text messages and prepares chat-scoped replies. The private binding plans a credentialed read of the exact chat and checks the private-chat flag in its receipt. Verify live receipt and send with a scoped partner credential for this channel. Older webhook layouts and media remain pending.";
         }];
     };
 };

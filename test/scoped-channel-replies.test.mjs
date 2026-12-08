@@ -1,8 +1,68 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { Webhook } from "standardwebhooks"
-import { channelReplyRequest, readChannelReply, receiveChannel } from "@checkfu/integrations/channel-messages"
+import {
+  channelReplyRequest, channelSignedConversationCheck, readChannelReply,
+  readChannelSignedConversationIdentity, receiveChannel,
+} from "@checkfu/integrations/channel-messages"
 import linq from "@checkfu/integrations/services/linq"
+import { defineService } from "@checkfu/integrations/validate"
+
+test("a signed resource-addressed binding checks the exact private conversation before sending", async () => {
+  const space = "15fc5a73-aace-49f4-b303-8ee70851eb7e"
+  const source = structuredClone(linq)
+  source.id = "private-resource-chat"
+  source.reference.surfaces.channel.route_format = "digits"
+  const privateSource = defineService(source)
+  for (const catalogSource of ["linq", privateSource]) {
+    const check = channelSignedConversationCheck(catalogSource, space, space)
+    assert.equal(check.credential, "api_key")
+    assert.equal(check.identity.method, "GET")
+    assert.equal(check.identity.url, "https://api.linqapp.com/api/partner/v3/chats/" + space)
+    assert.equal(check.identity.headers.has("Authorization"), false)
+    assert.equal(check.identity.redirect, "manual")
+    assert.equal(channelSignedConversationCheck(catalogSource, space, "another-chat"), null)
+    assert.equal(channelSignedConversationCheck(catalogSource, space), null)
+    assert.equal(channelSignedConversationCheck(catalogSource, "unsafe/path", "unsafe/path"), null)
+    assert.equal(await readChannelSignedConversationIdentity(catalogSource, Response.json({ id: space, is_group: false })), space)
+    for (const variant of [{ is_group: true }, { is_group: "false" }, {}, { is_group: false, id: "" }]) {
+      assert.equal(await readChannelSignedConversationIdentity(catalogSource, Response.json({ id: space, ...variant })), null)
+    }
+    const redirected = Response.json({ id: space, is_group: false })
+    Object.defineProperty(redirected, "redirected", { value: true })
+    assert.equal(await readChannelSignedConversationIdentity(catalogSource, redirected), null)
+  }
+})
+
+test("a resource-addressed binding requires matching read and reply paths and the original JSON bytes", () => {
+  for (const mutate of [
+    channel => { channel.signed_conversation.request = "POST /chats/{address.space}" },
+    channel => { channel.signed_conversation.request = "GET /chats/{address.space}/other" },
+    channel => { channel.signed_conversation.response_when = {} },
+    channel => { channel.reply.request = "POST /other-chats/{address.space}/messages" },
+    channel => { channel.reply.request = "POST /chats/{address.space}-other/messages" },
+    channel => { channel.messages[0].space = "{header.chat}" },
+    channel => { channel.route = "fixture-account-from-definition" },
+  ]) {
+    const source = structuredClone(linq)
+    mutate(source.reference.surfaces.channel)
+    assert.throws(() => defineService(source), /reference\.surfaces\.channel/u)
+  }
+  const partial = structuredClone(linq)
+  partial.reference.surfaces.events.more_verify = [{
+    type: "hmac_sha256", encoding: "hex", header: "X-Signature", header_format: "{signature}", signed_content: "{body.data.chat.id}",
+  }]
+  assert.throws(() => defineService(partial), /exact body bytes/u)
+  const token = structuredClone(linq)
+  token.reference.surfaces.events.verify = { type: "token", header: "X-Endpoint-Token" }
+  assert.throws(() => defineService(token), /signature over the raw JSON body/u)
+  const missingSend = structuredClone(linq)
+  delete missingSend.reference.surfaces.api.accepts[0].send
+  assert.throws(() => defineService(missingSend), /API accepting the reply credential/u)
+  const duplicate = structuredClone(linq)
+  duplicate.reference.surfaces.api.accepts.unshift({ credential: "api_key" })
+  assert.throws(() => defineService(duplicate), /API accepting the reply credential/u)
+})
 
 test("a signed inbound message keeps its conversation and the reply uses the vendor's chat receipt", async () => {
   const [fixture] = linq.reference.surfaces.events.examples
