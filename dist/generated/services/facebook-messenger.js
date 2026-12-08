@@ -59,13 +59,14 @@ export default {
                 "setup": [
                     "Copy the App Secret of your Meta app from the Meta App Dashboard into the box below and connect.",
                     "In the App Dashboard, go to Products, Messenger, Settings, and enter this address in the Callback URL field: {events_url}",
-                    "Enter any text as the Verify token, and choose Verify and save. Meta's check is answered for you.",
+                    "Enter the same verification token configured on the receiver, then choose Verify and save. The verification token is separate from the App Secret.",
                     "Subscribe the Page to the messages field."
                 ],
                 "handshake": {
                     "when": {
                         "method": "GET",
                         "query": "hub.challenge",
+                        "token_query": "hub.verify_token",
                         "values": {
                             "{query.hub.mode}": "subscribe"
                         }

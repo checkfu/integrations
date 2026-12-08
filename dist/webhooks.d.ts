@@ -34,6 +34,12 @@ type HandshakePlan = {
     readonly field: string;
     readonly values: Readonly<Record<string, string>>;
     readonly response: HandshakeResponse;
+} | {
+    readonly kind: "query";
+    readonly field: string;
+    readonly token: string;
+    readonly values: Readonly<Record<string, string>>;
+    readonly response: HandshakeResponse;
 };
 export interface WebhookDefinition extends WebhookAdapter {
     readonly name: string;
@@ -95,6 +101,10 @@ export interface SignedWebhookOptions {
     /** The receiver's freshness limit when the definition delegates this decision. */
     readonly timestampToleranceSeconds?: number;
 }
+export interface WebhookHandshakeOptions extends SignedWebhookOptions {
+    /** The host-held challenge token, separate from the delivery signing secret. */
+    readonly challengeToken?: string;
+}
 type WebhookVerificationOptions = SignedWebhookOptions & {
     readonly jwt?: WebhookJwtOptions;
 };
@@ -110,7 +120,8 @@ export declare function setupSteps(source: WebhookSource, { url }: {
 }): readonly string[];
 export declare function webhookHandshake(source: WebhookSource, request: WebhookRequest & {
     readonly method: string;
-}, secrets?: WebhookSecrets, options?: SignedWebhookOptions): Promise<{
+    readonly query?: URLSearchParams;
+}, secrets?: WebhookSecrets, options?: WebhookHandshakeOptions): Promise<{
     readonly secret: string;
 } | {
     readonly respond: HandshakeResponse & {

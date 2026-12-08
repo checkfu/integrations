@@ -48,11 +48,12 @@ declare const _default: {
                     readonly credential: "app_secret";
                 }];
                 readonly requires: "A Meta app with the Messenger product, subscribed to the Page's messages field (a POST to the Page's subscribed_apps edge with the Page access token), and set to Live to receive notifications for people other than the app's own roles.";
-                readonly setup: readonly ["Copy the App Secret of your Meta app from the Meta App Dashboard into the box below and connect.", "In the App Dashboard, go to Products, Messenger, Settings, and enter this address in the Callback URL field: {events_url}", "Enter any text as the Verify token, and choose Verify and save. Meta's check is answered for you.", "Subscribe the Page to the messages field."];
+                readonly setup: readonly ["Copy the App Secret of your Meta app from the Meta App Dashboard into the box below and connect.", "In the App Dashboard, go to Products, Messenger, Settings, and enter this address in the Callback URL field: {events_url}", "Enter the same verification token configured on the receiver, then choose Verify and save. The verification token is separate from the App Secret.", "Subscribe the Page to the messages field."];
                 readonly handshake: {
                     readonly when: {
                         readonly method: "GET";
                         readonly query: "hub.challenge";
+                        readonly token_query: "hub.verify_token";
                         readonly values: {
                             readonly "{query.hub.mode}": "subscribe";
                         };

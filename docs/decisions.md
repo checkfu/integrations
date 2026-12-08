@@ -301,3 +301,11 @@ Standard Webhooks verifier. Granola verifies that its signed header and body
 IDs match, and the registration request selects one explicit note scope.
 Fathom supplies a stable delivery ID and no signed event type. Its fixture
 qualifies verification. Live registration and delivery still need owner access.
+
+## 2026-12-07 · Query webhook challenges
+
+The receiver holds an endpoint verification token distinct from the delivery
+signing key. It echoes a single challenge only after checking that stored
+token and each declared query condition. The two dormant Meta definitions
+describe the same query handshake. Checkfu token custody, public GET routing
+and live app setup are separate gates.

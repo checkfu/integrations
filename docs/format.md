@@ -122,11 +122,16 @@ are available as typed JavaScript objects through the per-definition exports.
   Token verifiers can give `algorithm`, `issuer`, `more_issuers`,
   `claims`, `keys`, `keys_max_age_seconds`, `skew_seconds`, and `endorsement`.
 - A `handshake` describes `when` to respond, what to `respond` or
-  `capture`, and whether to `verify` the delivery. Activation currently
-  supports POST with a JSON `body_field`. An unsigned capture requires
+  `capture`, and whether to `verify` the delivery. POST activation uses a JSON
+  `body_field`. An unsigned capture requires
   `exact_body: true` and yields only that field when no verification header
   is present. Echoing the field requires a verified delivery and can require
   fixed body `values`.
+  GET activation declares a challenge parameter in `when.query` and a separate
+  token parameter in `when.token_query`. The host supplies the request's parsed
+  `query` and its configured `challengeToken` to `webhookHandshake`.
+  Each declared query parameter must appear exactly once. A matching token
+  authorizes a plain-text response containing the challenge field.
 - `subscribe` describes a vendor webhook registration. Its `credential`,
   `request`, `body`, `inputs`, and `types_as` build the initialization.
   `account_input` names the required non-secret input carrying the same

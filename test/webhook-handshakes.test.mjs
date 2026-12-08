@@ -45,3 +45,58 @@ test("read headers and setup instructions are derived from the definitions", () 
   assert.ok(setupSteps("notion", { url }).some(step => step.includes(url)))
   assert.deepEqual(setupSteps("__proto__", { url }), [])
 })
+
+test("query challenges require a separate token and echo only the declared challenge", async () => {
+  const { defineService } = await import("@checkfu/integrations/validate")
+  const source = defineService({
+    format: 1, id: "private-source", name: "Private fixture",
+    surfaces: { webhook: { setup: "import" } },
+    reference: {
+      domain: "sender.example", categories: [], sources: {}, credentials: {},
+      surfaces: { events: {
+        verify: {
+          type: "hmac_sha256", encoding: "hex", header: "X-Signature",
+          header_format: "sha256={signature}", signed_content: "{body}",
+        },
+        handshake: {
+          when: {
+            method: "GET", query: "activation.challenge", token_query: "activation.token",
+            values: { "{query.activation.mode}": "subscribe" },
+          },
+          respond: { status: 200, body: "{query.activation.challenge}" },
+        },
+      } },
+    },
+  })
+  const token = "separate-challenge-fixture"
+  const proof = { challengeToken: token }
+  const query = new URLSearchParams([
+    ["activation.mode", "subscribe"],
+    ["activation.challenge", "1158201444"],
+    ["activation.token", token],
+  ])
+  const request = { body: new Uint8Array(), headers: new Headers(), method: "GET", query }
+  assert.deepEqual(await webhookHandshake(source, request, "delivery-signing-fixture", proof), {
+    respond: { status: 200, headers: { "Content-Type": "text/plain" }, body: "1158201444" },
+  })
+  assert.equal(await webhookHandshake(source, request, token), null)
+  assert.equal(await webhookHandshake(source, request, undefined, { challengeToken: "wrong-token" }), null)
+  assert.equal(await webhookHandshake(source, { ...request, method: "POST" }, undefined, proof), null)
+  assert.equal(await webhookHandshake(source, { ...request, body: body({}) }, undefined, proof), null)
+  for (const [field, value] of [
+    ["activation.mode", "other"], ["activation.challenge", ""], ["activation.challenge", "x".repeat(513)],
+    ["activation.challenge", "line\nfeed"], ["activation.token", "wrong-token"],
+  ]) {
+    const changed = new URLSearchParams(query)
+    changed.set(field, value)
+    assert.equal(await webhookHandshake(source, { ...request, query: changed }, undefined, proof), null)
+  }
+  for (const name of ["activation.mode", "activation.challenge", "activation.token"]) {
+    const repeated = new URLSearchParams(query)
+    repeated.append(name, repeated.get(name))
+    assert.equal(await webhookHandshake(source, { ...request, query: repeated }, undefined, proof), null)
+  }
+  const exposingToken = structuredClone(source)
+  exposingToken.reference.surfaces.events.handshake.respond.body = "{query.activation.token}"
+  assert.throws(() => defineService(exposingToken), /query challenge/u)
+})
