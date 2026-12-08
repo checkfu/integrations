@@ -256,7 +256,7 @@ are available as typed JavaScript objects through the per-definition exports.
   empty list. `receiveChannel` accepts a single result.
 - A reply request can use `{address.route}` for a whole path segment under
   the catalog API base. The caller supplies the bound account as `route`.
-  The optional `route_format: digits` restricts the signed route and reply
+  Setting `route_format` to `digits` restricts the signed route and reply
   segment to decimal digits. The planner leaves credentials for the host to attach. The response ID
   template can read an array element by index, for example
   `{body.messages.0.id}`.
