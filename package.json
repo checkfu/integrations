@@ -1,6 +1,6 @@
 {
   "name": "@checkfu/integrations",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "Integration catalogs for Checkfu and other TypeScript and JavaScript hosts.",
   "license": "MIT",
   "type": "module",
