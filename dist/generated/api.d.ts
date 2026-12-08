@@ -6365,6 +6365,50 @@ export declare const api: {
             readonly api_token: "Invoice Ninja company API token";
         };
     };
+    readonly jamf: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{tenant}.jamfcloud.com/api/v1";
+            readonly accepts: readonly [{
+                readonly credential: "client";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {access_token}";
+                };
+            }, {
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /buildings/{building_id}";
+                readonly response_fields: readonly ["name"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_building";
+                readonly request: "GET /buildings/{building_id}";
+                readonly summary: "Read the name and address fields of the selected Jamf Pro building.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "tenant";
+            readonly label: "Jamf Pro Cloud tenant";
+            readonly placeholder: "my-company";
+            readonly pattern: "^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$";
+            readonly help: "Use the tenant name from your Jamf Pro Cloud hostname, without the .jamfcloud.com suffix.";
+        }, {
+            readonly id: "building_id";
+            readonly label: "Jamf Pro building ID";
+            readonly placeholder: "42";
+            readonly pattern: "^[1-9][0-9]*$";
+            readonly help: "Use the ID of one existing Building record on this tenant.";
+        }];
+        readonly credentialLabels: {
+            readonly access_token: "Short-lived Jamf Pro API access token";
+        };
+    };
     readonly jenkins: {
         readonly api: {
             readonly type: "actions";
@@ -6498,6 +6542,64 @@ export declare const api: {
         }];
         readonly credentialLabels: {};
     };
+    readonly jumpcloud: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{region.api}/api/v2";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-Api-Key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /usergroups/{group_id}";
+                readonly response_fields: readonly ["id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_user_group";
+                readonly request: "GET /usergroups/{group_id}";
+                readonly summary: "Read one user group's name, attributes, membership settings, and owning organization.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "JumpCloud data region";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "US";
+                readonly hosts: {
+                    readonly api: "console.jumpcloud.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }, {
+                readonly value: "eu";
+                readonly label: "EU";
+                readonly hosts: {
+                    readonly api: "console.eu.jumpcloud.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }, {
+                readonly value: "in";
+                readonly label: "India";
+                readonly hosts: {
+                    readonly api: "console.in.jumpcloud.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }];
+        }, {
+            readonly id: "group_id";
+            readonly label: "JumpCloud user group ID";
+            readonly placeholder: "507f1f77bcf86cd799439011";
+            readonly pattern: "^[A-Fa-f0-9]{24}$";
+            readonly help: "Use the ObjectId shown for one existing JumpCloud user group in this organization.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "JumpCloud API key";
+        };
+    };
     readonly kit: {
         readonly api: {
             readonly type: "actions";
@@ -6593,6 +6695,97 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly service_token: "Knock management service token";
+        };
+    };
+    readonly langsmith: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{region.api}/api/v2";
+            readonly headers: {
+                readonly "X-Tenant-Id": "{workspace_id}";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "workspace_key";
+                readonly send: {
+                    readonly header: "X-API-Key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /sessions/{project_id}?include_stats=false";
+                readonly response_fields: readonly ["id", "tenant_id", "type"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_tracing_project";
+                readonly request: "GET /sessions/{project_id}?include_stats=false";
+                readonly summary: "Read the selected project or experiment's workspace identifiers, description, and metadata. The request sets include_stats=false.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "LangSmith data region";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "US";
+                readonly hosts: {
+                    readonly api: "api.smith.langchain.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }, {
+                readonly value: "eu";
+                readonly label: "EU";
+                readonly hosts: {
+                    readonly api: "eu.api.smith.langchain.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }];
+        }, {
+            readonly id: "project_id";
+            readonly label: "LangSmith project or experiment ID";
+            readonly placeholder: "00000000-0000-4000-8000-000000000000";
+            readonly pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$";
+            readonly help: "Use a tracing project or experiment UUID in the region and workspace that issued the API key.";
+        }, {
+            readonly id: "workspace_id";
+            readonly label: "LangSmith workspace UUID";
+            readonly placeholder: "00000000-0000-4000-8000-000000000001";
+            readonly pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$";
+            readonly help: "Copy the ID of the workspace that owns the selected project or experiment.";
+        }];
+        readonly credentialLabels: {
+            readonly workspace_key: "LangSmith workspace API key";
+        };
+    };
+    readonly lattice: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.latticehq.com/v1";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /department/{department_id}";
+                readonly response_fields: readonly ["id", "name"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_department";
+                readonly request: "GET /department/{department_id}";
+                readonly summary: "Read one department's ID, name, description, URL, and recorded creation time.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "department_id";
+            readonly label: "Lattice department ID";
+            readonly placeholder: "fixture-department";
+            readonly help: "Use the API ID of one department in the organization whose administrator created the credential.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Lattice API key";
         };
     };
     readonly launchdarkly: {

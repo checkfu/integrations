@@ -1087,3 +1087,35 @@ test("administration and localization credential checks use bounded reads and ve
   assert.deepEqual(await api.readCheck("lokalise", Response.json({ id: project })), { ok: false, account: null })
   assert.throws(() => api.checkRequest("lokalise", "api_token", { project_id: `${project}:branch` }), /project_id/u)
 })
+
+test("tenant credential checks read only one selected record on the configured origin", async () => {
+  const jamf = { tenant: "test-tenant", building_id: "42" }
+  assert.equal(api.checkRequest("jamf", "client", jamf).url, "https://test-tenant.jamfcloud.com/api/v1/buildings/42")
+  assert.throws(() => api.checkRequest("jamf", "client", { ...jamf, tenant: "different.example" }), /tenant/u)
+  assert.deepEqual(await api.readCheck("jamf", Response.json({ name: "Building" })), { ok: true, account: null })
+
+  const group = { region: "in", group_id: "507f1f77bcf86cd799439011" }
+  assert.equal(api.checkRequest("jumpcloud", "api_key", group).url,
+    `https://console.in.jumpcloud.com/api/v2/usergroups/${group.group_id}`)
+  assert.equal(api.credentialHeaders("jumpcloud", "api_key", { token: "fixture" }).get("X-Api-Key"), "fixture")
+  assert.deepEqual(await api.readCheck("jumpcloud", Response.json({ id: group.group_id })),
+    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("jumpcloud", Response.json({ name: "Fixture" })),
+    { ok: false, account: null })
+
+  const workspace = "00000000-0000-4000-8000-000000000001"
+  const project = { region: "eu", project_id: "00000000-0000-4000-8000-000000000000", workspace_id: workspace }
+  const langsmith = api.checkRequest("langsmith", "workspace_key", project)
+  assert.equal(langsmith.url, `https://eu.api.smith.langchain.com/api/v2/sessions/${project.project_id}?include_stats=false`)
+  assert.equal(langsmith.headers.get("X-Tenant-Id"), workspace)
+  assert.equal(api.actionRequest("langsmith", "get_tracing_project", {}, project).headers.get("X-Tenant-Id"), workspace)
+  assert.equal(api.credentialHeaders("langsmith", "workspace_key", { token: "fixture" }).get("X-API-Key"), "fixture")
+  assert.throws(() => api.checkRequest("langsmith", "workspace_key", { ...project, workspace_id: "invalid" }), /workspace_id/u)
+  assert.deepEqual(await api.readCheck("langsmith", Response.json({ id: project.project_id, tenant_id: workspace, type: "PROJECT" })),
+    { ok: true, account: null })
+
+  assert.equal(api.checkRequest("lattice", "api_key", { department_id: "fixture-department" }).url,
+    "https://api.latticehq.com/v1/department/fixture-department")
+  assert.deepEqual(await api.readCheck("lattice", Response.json({ id: "fixture-department", name: "Fixture" })),
+    { ok: true, account: null })
+})

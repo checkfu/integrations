@@ -4112,6 +4112,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "jamf",
+        "name": "Jamf Pro",
+        "domain": "jamf.com",
+        "categories": [
+            "it-service-management"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "jenkins",
         "name": "Jenkins",
         "domain": "jenkins.io",
@@ -4206,6 +4221,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "jumpcloud",
+        "name": "JumpCloud",
+        "domain": "jumpcloud.com",
+        "categories": [
+            "identity-verification",
+            "it-service-management"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "kit",
         "name": "Kit",
         "domain": "kit.com",
@@ -4268,6 +4299,36 @@ export const catalog = [
         "domain": "knock.app",
         "categories": [
             "communications"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "langsmith",
+        "name": "LangSmith",
+        "domain": "langchain.com",
+        "categories": [
+            "monitoring"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "lattice",
+        "name": "Lattice",
+        "domain": "lattice.com",
+        "categories": [
+            "hr"
         ],
         "capabilities": [
             {
