@@ -21,6 +21,7 @@ const receipt = {
 }
 const refused = { ok: false, reason: "signature" }
 
+/** @param {string | Buffer} [body] */
 function request(body = form, proof = signature) {
   return { body: Buffer.from(body), headers: new Headers({
     "Content-Type": "application/x-www-form-urlencoded", "X-Twilio-Signature": proof,
@@ -32,7 +33,7 @@ function signatureForContent(content) {
 }
 
 function customDefinition() {
-  const source = structuredClone(twilio)
+  const source = /** @type {any} */ (structuredClone(twilio))
   source.id = "private-sorted-form"
   return source
 }

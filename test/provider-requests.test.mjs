@@ -10,7 +10,8 @@ test("every provider and inference format builds its documented address and auth
   for (const [id, provider] of Object.entries(providers)) {
     assert.match(provider.environment, /^[A-Z][A-Z0-9_]+$/u)
     assert.ok(provider.key_prefix === null || typeof provider.key_prefix === "string")
-    for (const [format, route] of Object.entries(provider.routes)) {
+    for (const [name, route] of Object.entries(provider.routes)) {
+      const format = /** @type {import("@checkfu/integrations/providers").ProviderFormat} */ (name)
       const key = "example_provider_key"
       const settings = { account_id: "sample", gateway_id: "sample" }
       const { baseURL, headers } = providerRequest(id, format, key, settings)

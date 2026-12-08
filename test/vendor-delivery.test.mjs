@@ -56,14 +56,14 @@ test("registration through the catalog delivers and removes a GitHub emulator we
         ...(body === undefined ? {} : { method: "POST", body: JSON.stringify(body) }),
       }))
       assert.equal(result.status, status)
-      return result.json()
+      return /** @type {Promise<any>} */ (result.json())
     }
     const repo = await request("", 200)
     const inputs = { owner: login, repo: name }
     const created = subscribeRequest("github", {
       url: "https://callbacks.example.test/github", inputs, events: ["issues"], secret,
     })
-    const post = await created.request.json()
+    const post = /** @type {any} */ (await created.request.json())
     assert.equal(post.config.url, "https://callbacks.example.test/github")
     assert.equal(created.request.headers.has("authorization"), false)
     // The emulator sends to the local test receiver in place of the hosted callback.
@@ -108,7 +108,7 @@ test("a Linear emulator issue delivery verifies with the expected organization a
         body: JSON.stringify({ query, variables }),
       }))
       assert.equal(response.status, 200)
-      const result = await response.json()
+      const result = /** @type {any} */ (await response.json())
       assert.equal(result.errors, undefined)
       return result.data
     }

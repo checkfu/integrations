@@ -203,7 +203,7 @@ test("Discord and this library agree on signed interaction bytes", async () => {
   const timestamp = String(now / 1000)
   const signature = sign(null, Buffer.concat([Buffer.from(timestamp), body]), privateKey).toString("hex")
   const headers = new Headers({ "x-signature-timestamp": timestamp, "x-signature-ed25519": signature })
-  for (const [bytes, valid] of [[body, true], [body.subarray(0, -1), false]]) {
+  for (const [bytes, valid] of /** @type {Array<[Buffer, boolean]>} */ ([[body, true], [body.subarray(0, -1), false]])) {
     assert.equal(await verifyKey(bytes, signature, timestamp, key), valid)
     assert.equal(await verifyDiscordInteraction(bytes, headers, key, now), valid)
   }
@@ -224,6 +224,7 @@ test("Linear and this library agree on a signed body and its freshness", async (
     const result = await verifyWebhook("linear", { body, headers }, secret, { nowMs: now })
     assert.equal(result.ok, valid)
     if (valid) {
+      assert.ok(result.ok)
       assert.equal(result.account, account)
       assert.equal(result.event, "Issue.create")
     }

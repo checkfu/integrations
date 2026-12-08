@@ -81,7 +81,7 @@ test("configured reply routes preserve HTTPS origin and parse a per-message rece
 })
 
 test("nested channel rules require a signed webhook batch and a common item path", () => {
-  const reference = structuredClone(whatsapp.reference)
+  const reference = /** @type {any} */ (structuredClone(whatsapp.reference))
   const rules = reference.surfaces.channel.messages
   assert.doesNotThrow(() => validateReference(reference, "services"))
   delete reference.surfaces.events.batch
@@ -102,15 +102,15 @@ test("signed conversations plan only the owned account read before receiving a s
   assert.equal(check.identity.redirect, "manual")
   assert.equal(channelSignedConversationCheck("whatsapp", "me"), null)
   assert.equal(channelSignedConversationCheck("line", phoneId), null)
-  const incorrect = structuredClone(whatsapp.reference)
+  const incorrect = /** @type {any} */ (structuredClone(whatsapp.reference))
   incorrect.surfaces.channel.signed_conversation.identity_setting = "unknown"
   assert.throws(() => validateReference(incorrect, "services"), /identity_setting/u)
-  const mutation = structuredClone(whatsapp)
+  const mutation = /** @type {any} */ (structuredClone(whatsapp))
   mutation.reference.surfaces.api.check.request = "POST /v27.0/{phone_number_id}"
   assert.throws(() => validateReference(mutation.reference, "services"), /identity_setting/u)
   assert.equal(channelSignedConversationCheck(mutation, phoneId), null)
   for (const field of ["route", "sender", "space", "id", "text", "reply_recipient"]) {
-    const invalid = structuredClone(whatsapp.reference)
+    const invalid = /** @type {any} */ (structuredClone(whatsapp.reference))
     const channel = invalid.surfaces.channel
     if (field === "route") channel.route = phoneId
     else if (field === "reply_recipient") channel.reply.body.recipient = first

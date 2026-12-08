@@ -9,7 +9,9 @@ test("every listed curated connector resolves from its default or sample setting
     .filter(entry => entry.capabilities.some(capability => capability.surface === "mcp"))
     .map(({ id }) => id).sort()
   assert.deepEqual(Object.keys(connectors).sort(), expected)
-  for (const [id, connector] of Object.entries(connectors)) {
+  /** @type {Array<[string, import("@checkfu/integrations/connectors").ConnectorDefinition]>} */
+  const definitions = Object.entries(connectors)
+  for (const [id, connector] of definitions) {
     const settings = Object.fromEntries((connector.settings ?? []).map(field => [
       field.id, field.default ?? field.placeholder ?? field.choices?.[0]?.value,
     ]))

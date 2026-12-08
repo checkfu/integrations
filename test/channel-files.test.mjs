@@ -157,7 +157,7 @@ test("The file response reader leaves a direct response streaming and cancels re
 })
 
 test("A custom signed channel uses the same file rules with its own paths, host and credential", async () => {
-  const custom = structuredClone(slack)
+  const custom = /** @type {any} */ (structuredClone(slack))
   custom.id = "private-files"
   const items = custom.reference.surfaces.channel.messages[0].files
   items.items = "event.documents"
@@ -179,7 +179,7 @@ test("A custom signed channel uses the same file rules with its own paths, host 
   assert.ok(allowedHosts(source).some(entry => entry.kind === "host" && entry.host === "documents.example.test"))
   assert.ok(allowedHosts(defineService(slack)).some(entry => entry.kind === "host" && entry.host === "files.slack.com"))
 
-  const untrusted = structuredClone(source)
+  const untrusted = /** @type {any} */ (structuredClone(source))
   untrusted.reference.surfaces.events.verify = { type: "token", header: "X-Receiver-Token" }
   untrusted.reference.surfaces.events.body_formats = ["json"]
   delete untrusted.reference.surfaces.events.more_verify
@@ -196,7 +196,7 @@ test("A custom signed channel uses the same file rules with its own paths, host 
     "https://{settings.host}/private/", "https://documents.example.test/%2e/private/",
     "https://documents.example.test@other.test/private/",
   ]) {
-    const invalid = structuredClone(source)
+    const invalid = /** @type {any} */ (structuredClone(source))
     invalid.reference.surfaces.channel.messages[0].files.base_url = base_url
     assert.throws(() => defineService(invalid), /files\.base_url/u)
   }

@@ -96,7 +96,7 @@ test("query challenges require a separate token and echo only the declared chall
     repeated.append(name, repeated.get(name))
     assert.equal(await webhookHandshake(source, { ...request, query: repeated }, undefined, proof), null)
   }
-  const exposingToken = structuredClone(source)
+  const exposingToken = /** @type {any} */ (structuredClone(source))
   exposingToken.reference.surfaces.events.handshake.respond.body = "{query.activation.token}"
   assert.throws(() => defineService(exposingToken), /query challenge/u)
 })
@@ -105,6 +105,7 @@ test("a HEAD reachability probe only returns an empty acknowledgement", async ()
   const { defineService } = await import("@checkfu/integrations/validate")
   const { manualWebhookSetup } = await import("@checkfu/integrations/webhook-setup")
   const { verifyWebhook } = await import("@checkfu/integrations/webhooks")
+  /** @type {import("@checkfu/integrations/validate").ServiceDefinition} */
   const source = {
     format: 1, id: "private-source", name: "Private fixture",
     surfaces: { webhook: { setup: "import" } },
@@ -141,7 +142,7 @@ test("a HEAD reachability probe only returns an empty acknowledgement", async ()
     { respond: { status: 200, headers: { "Set-Cookie": "fixture" } } },
     { respond: { status: 302 } },
   ]) {
-    const invalid = structuredClone(source)
+    const invalid = /** @type {any} */ (structuredClone(source))
     Object.assign(invalid.reference.surfaces.events.handshake, amendment)
     assert.throws(() => defineService(invalid), /HEAD webhook probe/u)
   }

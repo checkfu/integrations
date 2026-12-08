@@ -6,6 +6,8 @@ import * as api from "@checkfu/integrations/api"
 import * as mcp from "@checkfu/integrations/connectors"
 import { catalog } from "@checkfu/integrations/catalog"
 
+/** @typedef {import("@checkfu/integrations/validate").ServiceDefinition} ServiceDefinition */
+
 const files = new URL("../catalog/services/", import.meta.url)
 const services = readdirSync(files).filter(name => name.endsWith(".yaml")).map(name =>
   parse(readFileSync(new URL(name, files), "utf8")))
@@ -148,13 +150,14 @@ test("all written actions expose schemas and build valid requests", () => {
       const { name, request } = item
       const tool = tools.find(tool => tool.name === name)
       assert.ok(tool)
-      const input = Object.fromEntries(Object.entries(tool.inputSchema.properties).map(([key, field]) =>
+      const schema = /** @type {{ properties: Record<string, any>, required: string[] }} */ (tool.inputSchema)
+      const input = Object.fromEntries(Object.entries(schema.properties).map(([key, field]) =>
         [key, field.enum?.[0] ?? samples[field.type]]))
       const prepared = api.actionRequest(definition.id, name, input, settingsFor(definition))
       assert.equal(prepared.method, request.split(" ")[0], definition.id + "/" + name)
       assert.equal(tool.description, item.summary)
       assert.ok(Object.entries(item.input ?? {}).filter(([,field]) => field.required)
-        .every(([key]) => tool.inputSchema.required.includes(key)))
+        .every(([key]) => schema.required.includes(key)))
       assert.ok(!decodeURI(prepared.url).includes("{"), definition.id + "/" + name)
       count++
     }
@@ -306,6 +309,7 @@ test("Rocket.Chat sends its token and user ID together and requires a successful
 })
 
 test("Baserow and NocoDB use bounded confirmed reads with separate REST and MCP credentials", async () => {
+  /** @type {Array<[string, Record<string, string>, string, { header: string, value: string }, string, string, string, string]>} */
   const cases = [
     ["baserow", { table_id: "42" }, "https://api.baserow.io/api/database/rows/table/42/?size=1",
       { header: "Authorization", value: "Token {key}" }, "results", "https://api.baserow.io/api/schema.json", "https://api.baserow.io/mcp", "client_id_document"],
@@ -507,6 +511,7 @@ test("Customer.io reads one configured automation in the designated credential r
 })
 
 test("action documents preserve JSON negotiation without dropping vendor-specific headers", () => {
+  /** @type {ServiceDefinition} */
   const base = {
     format: 1, id: "fixture", name: "Fixture",
     reference: {
@@ -528,10 +533,10 @@ test("action documents preserve JSON negotiation without dropping vendor-specifi
   assert.deepEqual(Object.keys(document.paths), ["/balance"])
   assert.deepEqual(document.paths["/balance"].get.responses["200"].content, { "application/json": {} })
   assert.equal(document.paths["/balance"].get.operationId, "get_balance")
-  const needsVersion = structuredClone(base)
+  const needsVersion = /** @type {any} */ (structuredClone(base))
   needsVersion.reference.surfaces.api.headers["X-Api-Version"] = "2026-12-07"
   assert.equal(api.actionDocument(needsVersion), null)
-  const needsOtherMedia = structuredClone(base)
+  const needsOtherMedia = /** @type {any} */ (structuredClone(base))
   needsOtherMedia.reference.surfaces.api.headers.Accept = "text/csv"
   assert.equal(api.actionDocument(needsOtherMedia), null)
   assert.equal(api.actionDocument("postmark"), null)
@@ -584,6 +589,7 @@ test("a named write projects one documented JSON operation and prepares the same
 })
 
 test("explicit action selection preserves path, query and body placement and rejects unrepresentable writes", () => {
+  /** @type {ServiceDefinition} */
   const source = {
     format: 1, id: "fixture", name: "Fixture",
     reference: {
@@ -686,7 +692,7 @@ test("Grafana builds a bounded dashboard read without advertising the upstream w
   const request = api.actionRequest("grafana", "list_one_dashboard", {}, settings)
   assert.equal(request.url,
     "https://fixture.grafana.net/apis/dashboard.grafana.app/v1/namespaces/stacks-12345/dashboards?limit=1")
-  assert.equal(api.apiSetup("grafana", settings).documentUrl, null)
+  assert.equal(api.apiSetup("grafana").documentUrl, null)
   assert.equal(api.actionDocument("grafana", settings), null)
 })
 

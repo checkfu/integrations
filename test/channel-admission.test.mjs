@@ -104,7 +104,7 @@ test("Slack admission requires one local bot installation and stable signed coor
 })
 
 test("Custom channels use the same signed admission mapping and reject token-only claims", async () => {
-  const custom = structuredClone(slack)
+  const custom = /** @type {any} */ (structuredClone(slack))
   custom.id = "private-channel"
   const rules = custom.reference.surfaces.channel
   rules.messages[0].admission.application = "custom.application"
@@ -115,11 +115,11 @@ test("Custom channels use the same signed admission mapping and reject token-onl
   }
   const source = defineService(custom)
   assert.equal((await receive(payload, source)).admission.appId, "CUSTOM")
-  const invalid = structuredClone(source)
+  const invalid = /** @type {any} */ (structuredClone(source))
   invalid.reference.surfaces.channel.messages[0].admission.parent = "{header.X-Thread}"
   assert.throws(() => defineService(invalid), /admission\.parent/u)
 
-  const tokenOnly = structuredClone(source)
+  const tokenOnly = /** @type {any} */ (structuredClone(source))
   tokenOnly.reference.surfaces.events.verify = { type: "token", header: "X-Receiver-Token" }
   tokenOnly.reference.surfaces.events.body_formats = ["json"]
   delete tokenOnly.reference.surfaces.events.handshake

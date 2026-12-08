@@ -43,7 +43,7 @@ test("Typeform reads an active HTTPS receipt and removes the hook by tag", async
   assert.equal(request.url, "https://api.typeform.com/forms/abc123/webhooks/phoenix")
   assert.equal(request.headers.has("authorization"), false)
   assert.deepEqual(await request.json(), { url: endpoint, enabled: true, secret, event_types: { form_response: true, form_response_partial: false } })
-  const custom = structuredClone(typeform)
+  const custom = /** @type {any} */ (structuredClone(typeform))
   const options = { url: endpoint, inputs, secret, events: ["form_response"] }
   assert.deepEqual(await subscribeRequest(custom, options).request.json(), {
     url: endpoint, enabled: true, secret, event_types: { form_response: true, form_response_partial: false },

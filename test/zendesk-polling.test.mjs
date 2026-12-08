@@ -101,6 +101,7 @@ test("opaque pages fail closed on invalid token, terminal flag, or stalled progr
     await assert.rejects(read(body([], token)), /cursor/u)
     assert.throws(() => request({ ...initial, cursor: JSON.stringify({ activation: nowMs, token }) }), /cursor/u)
   }
+  // @ts-expect-error -- a string end_of_stream flag is an invalid vendor page on purpose
   await assert.rejects(read(body([], "next-token", "false")), /page/u)
   await assert.rejects(read(body([ticket(1, "not-a-timestamp")], "next-token")), /item/u)
   await assert.rejects(read(body([ticket(1, seconds), ticket(2, seconds)], "next-token"), {

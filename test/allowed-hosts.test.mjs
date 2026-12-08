@@ -6,6 +6,8 @@ import datadog from "@checkfu/integrations/services/datadog"
 import slack from "@checkfu/integrations/services/slack"
 import { allowedHosts, fromForm } from "@checkfu/integrations/validate"
 
+/** @typedef {import("@checkfu/integrations/validate").ServiceDefinition} ServiceDefinition */
+
 test("private webhooks declare no outbound destination", () => {
   const webhook = fromForm("shared_token", {
     id: "private-service", name: "Private service", domain: "events.example.test", token_header: "X-Token",
@@ -14,6 +16,7 @@ test("private webhooks declare no outbound destination", () => {
 })
 
 test("fixed credential domains are reported separately from runtime discovery", () => {
+  /** @type {ServiceDefinition} */
   const definition = {
     format: 1, id: "private-mcp", name: "Private MCP",
     reference: {
@@ -36,6 +39,7 @@ test("fixed credential domains are reported separately from runtime discovery", 
 })
 
 test("an unresolved tenant setting stays explicit and a supplied value uses the normal hostname rules", () => {
+  /** @type {ServiceDefinition} */
   const definition = {
     format: 1, id: "private-api", name: "Private API",
     reference: {
@@ -57,12 +61,13 @@ test("an unresolved tenant setting stays explicit and a supplied value uses the 
     { kind: "host", host: "one.vendor.example.test" },
   ])
   assert.throws(() => allowedHosts(definition, { tenant: "vendor.example.test.other.test" }), /suffixes/u)
+  // @ts-expect-error -- a base URL with user information is invalid on purpose
   definition.reference.surfaces.api.base_url = "https://user@unsafe.example.test/v1"
   assert.throws(() => allowedHosts(definition), /without user information/u)
 })
 
 test("an address taken from a delivery remains unresolved until the host checks that delivery", () => {
-  const definition = structuredClone(slack)
+  const definition = /** @type {any} */ (structuredClone(slack))
   definition.reference.surfaces.channel.base = "{body.replyUrl}"
   assert.ok(allowedHosts(definition).some(
     entry => entry.kind === "delivery" && entry.field === "replyUrl",

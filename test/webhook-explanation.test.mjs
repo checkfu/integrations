@@ -35,7 +35,7 @@ test("custom shared-token explanations report proof and omit key material from c
     headers: new Headers({ [name]: secret }),
     body: Buffer.from('{"update_id":4}'),
   }
-  const definition = structuredClone(telegram)
+  const definition = /** @type {any} */ (structuredClone(telegram))
   definition.id = "private-token"
   definition.reference.surfaces.events.verify.header = name.toUpperCase()
   assert.deepEqual(await explain(definition, input, ["prior-key", secret]), [

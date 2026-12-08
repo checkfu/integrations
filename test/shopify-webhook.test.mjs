@@ -36,11 +36,11 @@ test("Shopify's SDK and the catalog verify exact webhook bytes", async () => {
   tampered.set("x-shopify-hmac-sha256", signature.replace(/^./u, signature.startsWith("A") ? "B" : "A"))
   assert.equal((await fromSdk(body, tampered)).valid, false)
 
-  for (const [rawBody, requestHeaders, key] of [
+  for (const [rawBody, requestHeaders, key] of /** @type {Array<[string, Headers, string]>} */ ([
     [body.trimEnd(), headers, secret],
     [body, tampered, secret],
     [body, headers, "wrong fixture"],
-  ]) {
+  ])) {
     assert.equal((await verify(rawBody, requestHeaders, key)).ok, false)
   }
   const relayed = new Headers(headers)

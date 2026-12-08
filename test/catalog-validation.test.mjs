@@ -9,7 +9,7 @@ const catalog = ["providers", "services"].flatMap(folder => {
   return readdirSync(directory).filter(file => file.endsWith(".yaml")).map(file => ({
     folder,
     file,
-    ...readDefinition(file, readFileSync(new URL(file, directory), "utf8")),
+    .../** @type {any} */ (readDefinition(file, readFileSync(new URL(file, directory), "utf8"))),
   }))
 })
 
@@ -56,6 +56,7 @@ function referenceFixture() {
   }
 }
 
+/** @type {Array<[string, unknown]>} */
 const wrongFields = [
   ["credentials.oauth.label", ""],
   ["credentials.oauth.authorization_url", undefined],
@@ -102,7 +103,7 @@ test("required credential, endpoint, and verifier fields identify their path on 
       const parent = segments.reduce((value, segment) => value[segment], malformed)
       if (replacement === undefined) delete parent[key]
       else parent[key] = replacement
-      assert.throws(() => validateReference(malformed, "services"), error => {
+      assert.throws(() => validateReference(malformed, "services"), (/** @type {Error} */ error) => {
         const expectedPath = `reference.${path}`
         assert.ok(error.message.includes(expectedPath), error.message)
         return true
@@ -140,7 +141,7 @@ test("preserves source variants for compound signatures, body tokens, and token 
 })
 
 test("verification variants require their own fields", async t => {
-  for (const [id, path, value] of [
+  for (const [id, path, value] of /** @type {Array<[string, string, unknown]>} */ ([
     ["mailgun", "body_field", undefined],
     ["zoho-crm", "body_field", ""],
     ["render", "tolerance_seconds", "unknown"],
@@ -148,28 +149,28 @@ test("verification variants require their own fields", async t => {
     ["gmail", "claims", []],
     ["netlify", "algorithm", ""],
     ["netlify", "issuer", undefined],
-  ]) {
+  ])) {
     await t.test(`${id} ${path}`, () => {
       const { reference, folder } = catalog.find(entry => entry.id === id)
       const malformed = structuredClone(reference)
       malformed.surfaces.events.verify[path] = value
-      assert.throws(() => validateReference(malformed, folder), error =>
+      assert.throws(() => validateReference(malformed, folder), (/** @type {Error} */ error) =>
         error.message.includes(`reference.surfaces.events.verify.${path}`))
     })
   }
 })
 
 test("preserves the upstream Basic and path credential send forms", () => {
-  for (const [id, variant, malformed] of [
+  for (const [id, variant, malformed] of /** @type {Array<[string, string, unknown]>} */ ([
     ["mailgun", "basic", { username: "example", password: false }],
     ["telegram", "path", "/multiple/segments/{token}"],
-  ]) {
+  ])) {
     const { reference, folder } = catalog.find(entry => entry.id === id)
     const entry = structuredClone(reference)
     const send = entry.surfaces.api.accepts.find(acceptance => acceptance.send?.[variant] !== undefined).send
     validateReference(entry, folder)
     send[variant] = malformed
-    assert.throws(() => validateReference(entry, folder), error =>
+    assert.throws(() => validateReference(entry, folder), (/** @type {Error} */ error) =>
       error.message.includes(`send.${variant}`))
   }
 })

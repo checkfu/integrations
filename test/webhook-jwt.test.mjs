@@ -16,6 +16,7 @@ const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 20
 const key = { ...publicKey.export({ format: "jwk" }), kid: keyId, use: "sig", alg: "RS256", endorsements: ["fixture"] }
 const options = { nowMs, jwt: { audience, keySet: { url, fetchedAtMs: nowMs, keys: [key] } } }
 
+/** @type {import("@checkfu/integrations/validate").ServiceDefinition} */
 const definition = {
   format: 1,
   id: "private-token-source",
@@ -52,7 +53,7 @@ test("a private JWT webhook checks the sender and leaves unsigned delivery metad
   assert.deepEqual(webhookKeysUrl(source), { url, maxAgeSeconds: 600 })
   assert.deepEqual(await verifyWebhook(source, delivery(), [], options), {
     ok: true, proof: "jwt", event: null, id: null, account: null,
-    claimed: { event: "created", id: "delivery-1" }, payload: JSON.parse(body),
+    claimed: { event: "created", id: "delivery-1" }, payload: JSON.parse(body.toString()),
   })
 })
 
@@ -73,7 +74,7 @@ test("JWT verification refuses altered claims, stale keys, ambiguous keys, and u
     { serviceurl: "https://different.example.test" }, { exp: time - 61 }, { nbf: time + 61 }]) {
     assert.equal((await verifyWebhook(source, delivery({ claims }), [], options)).ok, false)
   }
-  const unsigned = JSON.parse(body)
+  const unsigned = JSON.parse(body.toString())
   unsigned.channelId = "another-channel"
   assert.equal((await verifyWebhook(source, delivery({ payload: Buffer.from(JSON.stringify(unsigned)) }), [], options)).ok, false)
   assert.deepEqual(await verifyWebhook(source, delivery(), [], {
@@ -102,7 +103,7 @@ test("JWT diagnostics report the proof without including bearer tokens, bodies, 
   }
   assert.deepEqual(await verifyWebhook(source, request, [], { nowMs }), { ok: false, reason: "keys" })
 
-  const invalidClaim = structuredClone(definition)
+  const invalidClaim = /** @type {any} */ (structuredClone(definition))
   invalidClaim.reference.surfaces.events.event_id = "{header.Authorization}"
   assert.throws(() => defineService(invalidClaim), /must exclude the token/u)
 })

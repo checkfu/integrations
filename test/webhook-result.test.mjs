@@ -1,8 +1,11 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { sign } from "@octokit/webhooks-methods"
-import examples from "@octokit/webhooks-examples" with { type: "json" }
+import published from "@octokit/webhooks-examples" with { type: "json" }
 import { verifyWebhook } from "@checkfu/integrations/webhooks"
+
+// The package's CommonJS declaration file describes the JSON array as a default export.
+const examples = /** @type {Array<{ name: string, examples: any[] }>} */ (/** @type {unknown} */ (published))
 
 const secret = "example-github-webhook-secret"
 
@@ -55,21 +58,25 @@ test("unknown source IDs return a reason even when they name Object prototype pr
 })
 
 test("signed webhook shapes classify comment threads independently of the claimed event", async () => {
-  const published = examples.find(example => example.name === "issue_comment")
-  const payload = published.examples.find(example => example.action === "created")
+  const comments = examples.find(example => example.name === "issue_comment")
+  const payload = comments.examples.find(example => example.action === "created")
   const receipt = await verifyGitHub("push", payload)
   assert.equal(receipt.ok, true)
   assert.equal(receipt.event, "issue_comment.created")
   assert.equal(receipt.claimed.event, "push.created")
   assert.equal(receipt.account, String(payload.repository.id))
   const withoutIssue = { ...payload, issue: null }
-  assert.equal((await verifyGitHub("issue_comment", withoutIssue)).event, null)
+  const unclassified = await verifyGitHub("issue_comment", withoutIssue)
+  assert.ok(unclassified.ok)
+  assert.equal(unclassified.event, null)
 })
 
 test("signed event inference leaves overlapping issue relationship payloads unclassified", async () => {
   const issues = examples.find(example => example.name === "issues")
   const issue = issues.examples.find(example => example.action === "opened")
-  assert.equal((await verifyGitHub("unrelated-claim", issue)).event, "issues.opened")
+  const opened = await verifyGitHub("unrelated-claim", issue)
+  assert.ok(opened.ok)
+  assert.equal(opened.event, "issues.opened")
   for (const action of ["relates_to_added", "relates_to_removed"]) {
     const crossRepository = { action, issue: issue.issue, repository: issue.repository, sender: issue.sender }
     const sameRepository = { ...crossRepository, related_issue_id: 2, related_issue: { id: 2 } }
@@ -84,6 +91,7 @@ test("signed event inference leaves overlapping issue relationship payloads uncl
 
 test("a custom shape needs the original body under every delivery proof", async () => {
   const { defineService } = await import("@checkfu/integrations/validate")
+  /** @type {import("@checkfu/integrations/validate").ServiceDefinition} */
   const source = {
     format: 1, id: "private-events", name: "Private events",
     surfaces: { webhook: { setup: "import" } },
@@ -106,14 +114,19 @@ test("a custom shape needs the original body under every delivery proof", async 
     return verifyWebhook(definition, { body: Buffer.from(body), headers }, secret)
   }
   const receipt = await verify(sample)
+  assert.ok(receipt.ok)
   assert.equal(receipt.event, "comment.add")
   assert.equal(receipt.claimed.event, "sender-claim")
-  assert.equal((await verify({ ...sample, action: "edit" })).event, "comment.edit")
+  const edited = await verify({ ...sample, action: "edit" })
+  assert.ok(edited.ok)
+  assert.equal(edited.event, "comment.edit")
   for (const invalid of [
     { comment: null }, { comment: [] }, { review: null }, { action: undefined },
     { action: 1 }, { action: "ADD" }, { action: " add " }, { action: "delete" },
   ]) {
-    assert.equal((await verify({ ...sample, ...invalid })).event, null)
+    const unshaped = await verify({ ...sample, ...invalid })
+    assert.ok(unshaped.ok)
+    assert.equal(unshaped.event, null)
   }
   for (const patch of [
     { event_shapes: [{ value: "{header.x-event}", objects: ["comment"] }] },
@@ -134,12 +147,12 @@ test("a custom shape needs the original body under every delivery proof", async 
     { event_type: "{body.action}" },
     { verify: { type: "token", header: "x-token" } },
   ]) {
-    const invalid = structuredClone(source)
+    const invalid = /** @type {any} */ (structuredClone(source))
     Object.assign(invalid.reference.surfaces.events, patch)
     assert.throws(() => defineService(invalid), /event shapes/u)
   }
 
-  const partial = structuredClone(source)
+  const partial = /** @type {any} */ (structuredClone(source))
   partial.reference.surfaces.events.more_verify = [
     { ...source.reference.surfaces.events.verify, signed_content: "{body.action}" },
   ]

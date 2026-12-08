@@ -4,7 +4,7 @@ import { providers, providerRequest } from "@checkfu/integrations/providers"
 
 test("provider endpoints are HTTPS base URLs without credentials or query parameters", () => {
   for (const [id, provider] of Object.entries(providers)) {
-    const routes = Object.keys(provider.routes)
+    const routes = /** @type {Array<import("@checkfu/integrations/providers").ProviderFormat>} */ (Object.keys(provider.routes))
     assert.ok(routes.length > 0)
     for (const format of routes) {
       const { baseURL } = providerRequest(id, format, "example-key", { account_id: "sample", gateway_id: "sample" })

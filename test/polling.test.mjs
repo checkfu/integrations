@@ -68,7 +68,7 @@ test("GitHub pages keep a stable since value and preserve separate events with t
 })
 
 test("bounded numeric pages refuse invalid sizes and ambiguous vendor truncation", async () => {
-  const source = structuredClone((await import("@checkfu/integrations/services/github")).default)
+  const source = /** @type {any} */ (structuredClone((await import("@checkfu/integrations/services/github")).default))
   const poll = source.reference.surfaces.poll[0]
   poll.minimum_page_size = 1
   poll.cursor.max_pages = 2
@@ -147,7 +147,7 @@ test("opaque continuation links can read literal field names and retain a termin
 
 test("watermark polls reuse a bounded vendor token with the same scope and reset it after the terminal page", async () => {
   const source = (await import("@checkfu/integrations/services/github")).default
-  const custom = structuredClone(source)
+  const custom = /** @type {any} */ (structuredClone(source))
   const poll = custom.reference.surfaces.poll[0]
   poll.cursor = {
     kind: "watermark",
@@ -197,7 +197,7 @@ test("watermark polls reuse a bounded vendor token with the same scope and reset
 
 test("watermark polls defer unsettled rows without retaining a continuation past them", async () => {
   const source = (await import("@checkfu/integrations/services/github")).default
-  const custom = structuredClone(source)
+  const custom = /** @type {any} */ (structuredClone(source))
   const poll = custom.reference.surfaces.poll[0]
   poll.cursor = {
     kind: "watermark",
@@ -232,11 +232,11 @@ test("watermark polls defer unsettled rows without retaining a continuation past
 })
 
 test("GitLab project merge requests, pipelines and deployments poll in update order", async () => {
-  for (const [id, endpoint, itemId, updatedAt] of [
+  for (const [id, endpoint, itemId, updatedAt] of /** @type {Array<[string, string, number, string]>} */ ([
     ["updated_merge_requests", "merge_requests", 1, "2017-04-29T08:46:00.000Z"],
     ["updated_pipelines", "pipelines", 47, "2016-08-11T11:32:35.169Z"],
     ["updated_deployments", "deployments", 41, "2016-08-11T07:38:12.414Z"],
-  ]) {
+  ])) {
     const nowMs = Date.parse(updatedAt) - 1
     const options = { inputs: { project_id: "1" }, settings: { host: "gitlab.com" }, nowMs, cursor: null }
     const initial = await readPoll("gitlab", id, Response.json([]), options)
@@ -261,10 +261,10 @@ test("GitHub comment polls separate issues from review comments and keep edited 
   const updatedAt = "2011-04-14T16:00:49Z"
   const nowMs = Date.parse(updatedAt) - 1000
   const options = { inputs: { owner: "octocat", repo: "Hello-World" }, nowMs, cursor: null }
-  for (const [poll, path, id] of [
+  for (const [poll, path, id] of /** @type {Array<[string, string, number]>} */ ([
     ["updated_issue_comments", "issues/comments", 1],
     ["updated_review_comments", "pulls/comments", 10],
-  ]) {
+  ])) {
     const bootstrap = await readPoll("github", poll, Response.json([]), options)
     const active = { ...options, cursor: bootstrap.cursor }
     const request = pollRequest("github", poll, active)
@@ -289,7 +289,7 @@ test("poll setup describes the inputs, endpoint settings, and the exact credenti
   const gitlab = (await import("@checkfu/integrations/services/gitlab")).default
   const setups = pollSetups("gitlab")
   assert.deepEqual(pollSetups(gitlab), setups)
-  const custom = structuredClone(gitlab)
+  const custom = /** @type {any} */ (structuredClone(gitlab))
   custom.reference.settings.push({ id: "unused", label: "Unrelated setting" })
   assert.deepEqual(pollSetups(custom), setups)
   const mergeRequests = setups.find(setup => setup.id === "updated_merge_requests")
@@ -316,6 +316,7 @@ test("hosts can bound a catalog poll page without changing the vendor's default"
 })
 
 test("GitLab keeps group issues and both milestone scopes on their documented polling routes", async () => {
+  /** @type {Array<[string, string, Record<string, string>, string, number, string]>} */
   const fixtures = [
     ["updated_group_issues", "/api/v4/groups/4/issues", { group_id: "4" }, "asc", 41, "2016-01-04T15:31:46.176Z"],
     ["updated_group_milestones", "/api/v4/groups/5/milestones", { group_id: "5" }, "updated_asc", 12,

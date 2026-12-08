@@ -7,6 +7,7 @@ import { verifyWebhook, webhookHeaders } from "@checkfu/integrations/webhooks"
 const secret = "fixture-webhook-key"
 const payload = { id: "evt-signed-12", action: "edited", repository: { id: 9 } }
 const json = JSON.stringify(payload)
+/** @type {import("@checkfu/integrations/validate").ServiceDefinition} */
 const custom = {
   ...github,
   id: "private-service",
@@ -34,7 +35,7 @@ test("custom webhook definitions verify the raw body through the same HMAC inter
     "x-private-account": "unsigned-account",
   })
   const body = Buffer.from(json)
-  assert.deepEqual(webhookHeaders(custom).sort(), ["x-private-event", "x-private-signature"])
+  assert.deepEqual([...webhookHeaders(custom)].sort(), ["x-private-event", "x-private-signature"])
   assert.deepEqual(await verifyWebhook(custom, { body, headers }, secret), {
     ok: true, proof: "signature", event: null, id: "evt-signed-12", account: null,
     claimed: { event: "comment", id: null }, payload,
@@ -48,7 +49,7 @@ test("custom definitions can be checked before saving and do not acquire vendor 
   const { defineService, validateDefinition } = await import("@checkfu/integrations/validate")
   assert.equal(defineService(custom), custom)
   assert.deepEqual(validateDefinition(custom, { issues: true }), { ok: true, definition: custom })
-  const bad = structuredClone(custom)
+  const bad = /** @type {any} */ (structuredClone(custom))
   bad.reference.surfaces.events.verify.signed_content = "{body.action}"
   assert.deepEqual(validateDefinition(bad, { issues: true }), {
     ok: false,

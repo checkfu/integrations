@@ -18,7 +18,7 @@ for (const folder of ["services", "providers"]) {
 }
 
 test("custom definitions use the catalog credential and verifier checks", () => {
-  const definition = structuredClone(slack)
+  const definition = /** @type {any} */ (structuredClone(slack))
   delete definition.reference.credentials[definition.reference.surfaces.events.accepts[0].credential]
   assert.throws(() => validateDefinition(definition), /expected a declared credential/u)
   assert.throws(() => validateDefinition({ ...slack, id: "Not An Id" }), /needs format 1/u)

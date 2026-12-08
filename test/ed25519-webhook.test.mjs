@@ -5,6 +5,7 @@ import { verifyKey } from "discord-interactions"
 import { defineService } from "@checkfu/integrations/validate"
 import { verifyWebhook, webhookHeaders } from "@checkfu/integrations/webhooks"
 
+/** @type {import("@checkfu/integrations/validate").ServiceDefinition} */
 const definition = {
   format: 1, id: "private-interactions", name: "Private interactions",
   reference: {
@@ -50,7 +51,7 @@ test("Ed25519 uses the same raw bytes as the Discord SDK and leaves unsigned del
 })
 
 test("Ed25519 requires the separate timestamp and original body in the signed input", () => {
-  const wrong = structuredClone(definition)
+  const wrong = /** @type {any} */ (structuredClone(definition))
   wrong.reference.surfaces.events.verify.signed_content = "{body}"
   assert.throws(() => defineService(wrong), /Ed25519.*timestamp and raw body/u)
 })

@@ -27,6 +27,13 @@ function curatedMcpVariants(setup) {
   })
 }
 
+/**
+ * @param {ReadonlyArray<{
+ *   readonly id: string,
+ *   readonly capabilities: ReadonlyArray<{ readonly kind: string, readonly surface: string, readonly supported: boolean }>,
+ * }>} [entries]
+ * @param {Readonly<Record<string, { readonly mcp: { readonly url?: string, readonly registration?: string } }>>} [definitions]
+ */
 export function curatedMcpInputs(entries = catalog, setupFor = mcpSetup, definitions = connectors) {
   return entries.flatMap(({ id, capabilities }) => {
     const capability = capabilities.find(item => item.kind === "connector" && item.surface === "mcp")
@@ -36,7 +43,7 @@ export function curatedMcpInputs(entries = catalog, setupFor = mcpSetup, definit
     const template = typeof rawAddress === "string" && rawAddress.startsWith("https://") && /\{[^{}]+\}/u.test(rawAddress)
     const url = template ? rawAddress : mcpProbeAddress(rawAddress)?.href ?? null
     const declaredAuthentication = [...new Set((setup?.authentication ?? []).map(
-      ({ kind, format }) => kind === "header" && format === "bearer" ? "bearer" : kind,
+      method => method.kind === "header" && method.format === "bearer" ? "bearer" : method.kind,
     ))].sort()
     const declaredRegistration = definitions[id]?.mcp?.registration ?? null
     const skipReason = !capability.supported ? "unsupported" : setup === undefined ? "missing_setup"

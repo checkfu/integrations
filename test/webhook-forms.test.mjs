@@ -119,6 +119,7 @@ test("the separate timestamp is signed and checked against its configured tolera
 
 const allowedKeys = (value, keys) => Object.keys(value).every(key => keys.includes(key))
 
+/** @returns {[import("@checkfu/integrations/validate").WebhookFormKind, Record<string, any>] | undefined} */
 function formFor(spec) {
   if (spec.type === "standard_webhooks" && typeof spec.tolerance_seconds === "number" &&
       allowedKeys(spec, ["type", "tolerance_seconds"])) {

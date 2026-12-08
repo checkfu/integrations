@@ -28,7 +28,7 @@ test("the setup catalog resolves the same curated addresses and settings", () =>
 
 test("MCP setup describes the documented authentication mode and safe credential placement", () => {
   const clockify = mcpSetup("clockify")
-  assert.deepEqual(clockify.authentication.map(({ kind, header, format }) => ({ kind, header, format })), [
+  assert.deepEqual(clockify.authentication.map((/** @type {any} */ { kind, header, format }) => ({ kind, header, format })), [
     { kind: "header", header: "X-Api-Key", format: "raw" },
   ])
   assert.ok(mcpSetup("deepl").authentication.some(({ kind }) => kind === "oauth"))
@@ -60,6 +60,7 @@ test("custom OAuth setup projects only its documented public prerequisites", () 
   const permissions = "An administrator must approve tool access."
   const clientSetup = ["Register the callback.", "Ask an administrator to approve the client."]
   const privateSecret = "private-oauth-secret-in-config"
+  /** @type {any} -- secrets are placed in unsupported credential fields on purpose */
   const definition = {
     format: 1, id: "private-server", name: "Private",
     reference: {
@@ -89,6 +90,7 @@ test("custom OAuth setup projects only its documented public prerequisites", () 
 
 test("setup projects static credential metadata without copying secret values", () => {
   const privateSecret = "private-secret-supplied-in-config"
+  /** @type {import("@checkfu/integrations/validate").ServiceDefinition} */
   const definition = {
     format: 1, id: "private-server", name: "Private",
     reference: {

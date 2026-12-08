@@ -10,7 +10,7 @@ import { defineService } from "@checkfu/integrations/validate"
 
 test("a signed resource-addressed binding checks the exact private conversation before sending", async () => {
   const space = "15fc5a73-aace-49f4-b303-8ee70851eb7e"
-  const source = structuredClone(linq)
+  const source = /** @type {any} */ (structuredClone(linq))
   source.id = "private-resource-chat"
   source.reference.surfaces.channel.route_format = "digits"
   const privateSource = defineService(source)
@@ -48,18 +48,18 @@ test("a resource-addressed binding requires matching read and reply paths and th
     mutate(source.reference.surfaces.channel)
     assert.throws(() => defineService(source), /reference\.surfaces\.channel/u)
   }
-  const partial = structuredClone(linq)
+  const partial = /** @type {any} */ (structuredClone(linq))
   partial.reference.surfaces.events.more_verify = [{
     type: "hmac_sha256", encoding: "hex", header: "X-Signature", header_format: "{signature}", signed_content: "{body.data.chat.id}",
   }]
   assert.throws(() => defineService(partial), /exact body bytes/u)
-  const token = structuredClone(linq)
+  const token = /** @type {any} */ (structuredClone(linq))
   token.reference.surfaces.events.verify = { type: "token", header: "X-Endpoint-Token" }
   assert.throws(() => defineService(token), /signature over the raw JSON body/u)
-  const missingSend = structuredClone(linq)
+  const missingSend = /** @type {any} */ (structuredClone(linq))
   delete missingSend.reference.surfaces.api.accepts[0].send
   assert.throws(() => defineService(missingSend), /API accepting the reply credential/u)
-  const duplicate = structuredClone(linq)
+  const duplicate = /** @type {any} */ (structuredClone(linq))
   duplicate.reference.surfaces.api.accepts.unshift({ credential: "api_key" })
   assert.throws(() => defineService(duplicate), /API accepting the reply credential/u)
 })
