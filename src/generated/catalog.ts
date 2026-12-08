@@ -1897,6 +1897,21 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "crisp",
+    "name": "Crisp",
+    "domain": "crisp.chat",
+    "categories": [
+      "customer-support"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "cursor",
     "name": "Cursor",
     "domain": "cursor.com",
@@ -2171,6 +2186,21 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "drata",
+    "name": "Drata",
+    "domain": "drata.com",
+    "categories": [
+      "it-service-management"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "drip",
     "name": "Drip",
     "domain": "drip.com",
@@ -2240,6 +2270,21 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing",
       "analytics"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "dynatrace",
+    "name": "Dynatrace",
+    "domain": "dynatrace.com",
+    "categories": [
+      "monitoring"
     ],
     "capabilities": [
       {
@@ -3726,6 +3771,21 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "knock",
+    "name": "Knock",
+    "domain": "knock.app",
+    "categories": [
+      "communications"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },

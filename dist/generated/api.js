@@ -3418,6 +3418,51 @@ export const api = {
             "api_key": "Copper Developer API key"
         }
     },
+    "crisp": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.crisp.chat/references/rest-api/v1/#get-a-website",
+            "base_url": "https://api.crisp.chat/v1",
+            "headers": {
+                "X-Crisp-Tier": "plugin"
+            },
+            "accepts": [
+                {
+                    "credential": "plugin_token",
+                    "send": {
+                        "basic": {
+                            "username": "{identifier}",
+                            "password": "{key}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /website/{website_id}",
+                "expect": {
+                    "error": false
+                },
+                "account": "{data.website_id}"
+            },
+            "actions": [
+                {
+                    "name": "get_website",
+                    "request": "GET /website/{website_id}",
+                    "summary": "Read the configured website's ID, name, domain, custom logo URL, and verification and institutional flags."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "website_id",
+                "label": "Website ID",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "placeholder": "c388506d-84c9-4c84-a150-e6cb474e1315",
+                "help": "Enter the website identifier for an installation of your Crisp plugin."
+            }
+        ],
+        "credentialLabels": {}
+    },
     "cursor": {
         "api": {
             "type": "actions",
@@ -3911,6 +3956,69 @@ export const api = {
         ],
         "credentialLabels": {}
     },
+    "drata": {
+        "api": {
+            "type": "actions",
+            "url": "https://developers.drata.com/openapi/reference/v2/tag/Workspaces/",
+            "base_url": "https://{region.api}/public/v2",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /workspaces?size=1",
+                "response_fields": [
+                    "data"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_workspaces",
+                    "request": "GET /workspaces?size=20",
+                    "summary": "Read up to twenty accessible Drata workspaces and their metadata."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "Drata region",
+                "help": "Use the region that hosts the Drata account.",
+                "default": "us",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "North America",
+                        "hosts": {
+                            "api": "public-api.drata.com"
+                        }
+                    },
+                    {
+                        "value": "eu",
+                        "label": "Europe",
+                        "hosts": {
+                            "api": "public-api.eu.drata.com"
+                        }
+                    },
+                    {
+                        "value": "apac",
+                        "label": "Asia-Pacific",
+                        "hosts": {
+                            "api": "public-api.apac.drata.com"
+                        }
+                    }
+                ]
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Drata API key"
+        }
+    },
     "drip": {
         "api": {
             "type": "actions",
@@ -4032,6 +4140,52 @@ export const api = {
         },
         "credentialLabels": {
             "api_key": "Dub workspace API key with Domains read access"
+        }
+    },
+    "dynatrace": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/get-all-metrics",
+            "base_url": "https://{endpoint}/api/v2",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Api-Token {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /metrics?pageSize=1",
+                "response_fields": [
+                    "metrics"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_metric_descriptors",
+                    "request": "GET /metrics?pageSize=20&fields=unit,aggregationTypes",
+                    "summary": "Read up to twenty metric descriptors with units and supported aggregations."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "endpoint",
+                "label": "Dynatrace SaaS Classic hostname",
+                "host": {
+                    "suffixes": [
+                        "live.dynatrace.com"
+                    ]
+                },
+                "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.live\\.dynatrace\\.com$",
+                "placeholder": "fixture.live.dynatrace.com",
+                "help": "Enter your environment hostname under live.dynatrace.com."
+            }
+        ],
+        "credentialLabels": {
+            "access_token": "Dynatrace Classic access token"
         }
     },
     "easypost": {
@@ -6574,6 +6728,62 @@ export const api = {
         },
         "credentialLabels": {
             "api_key": "Private API key"
+        }
+    },
+    "knock": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.knock.app/mapi-reference/workflows/list",
+            "base_url": "https://{region.api}/v1",
+            "accepts": [
+                {
+                    "credential": "service_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /workflows?limit=1",
+                "response_fields": [
+                    "entries"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_workflows",
+                    "request": "GET /workflows?limit=20",
+                    "summary": "Read up to twenty workflow definitions in the account's default environment, including steps, templates, triggers and conditions when present."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "Knock region",
+                "default": "us",
+                "help": "Choose the region where the Knock account resides.",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "US",
+                        "hosts": {
+                            "api": "control.knock.app"
+                        }
+                    },
+                    {
+                        "value": "eu",
+                        "label": "EU",
+                        "hosts": {
+                            "api": "control.eu.knock.app"
+                        }
+                    }
+                ]
+            }
+        ],
+        "credentialLabels": {
+            "service_token": "Knock management service token"
         }
     },
     "launchdarkly": {
