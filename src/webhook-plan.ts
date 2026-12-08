@@ -41,6 +41,14 @@ function executableVerifier(spec: EventVerifier): ExecutableVerifier {
     throw new Error("HMAC needs a signature header and format")
   }
   if (encoding !== "hex" && encoding !== "base64") throw new Error("Unsupported HMAC signature encoding")
+  const additionalHeaders = spec.more_headers
+  if (additionalHeaders !== undefined &&
+    (!Array.isArray(additionalHeaders) || additionalHeaders.length === 0 || additionalHeaders.length > 99 ||
+      additionalHeaders.some(name => typeof name !== "string" || !/^[a-z0-9_-]+$/iu.test(name)) ||
+      new Set([header, ...additionalHeaders].map(name => name.toLowerCase())).size !== additionalHeaders.length + 1 ||
+      header_format !== "{signature}" || spec.header_separator !== undefined || spec.timestamp !== undefined)) {
+    throw new Error("Alternate HMAC headers must be distinct names containing only a signature")
+  }
   const signed = inputs(signed_content)
   if (typeof signed_content !== "string" || (signed_content !== sortedFormSignedContent &&
     (signed.filter(value => value === "body").length !== 1 || !signed_content.endsWith("{body}")))) {

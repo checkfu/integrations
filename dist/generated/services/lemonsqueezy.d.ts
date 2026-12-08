@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "lemonsqueezy";
     readonly name: "Lemon Squeezy";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "lemonsqueezy.com";
         readonly categories: readonly ["payments"];
@@ -74,7 +79,7 @@ declare const _default: {
                     readonly header_format: "{signature}";
                     readonly signed_content: "{body}";
                 };
-                readonly event_type: "{header.X-Event-Name}";
+                readonly event_type: "{body.meta.event_name}";
                 readonly subscribe: {
                     readonly credential: "api_key";
                     readonly request: "POST /v1/webhooks";
@@ -201,7 +206,7 @@ declare const _default: {
                 readonly from: readonly ["https://docs.lemonsqueezy.com/api/getting-started/requests", "https://docs.lemonsqueezy.com/api/users/retrieve-user", "https://docs.lemonsqueezy.com/api/stores/list-all-stores", "https://docs.lemonsqueezy.com/api/orders/list-all-orders", "https://docs.lemonsqueezy.com/api/subscriptions/list-all-subscriptions", "https://docs.lemonsqueezy.com/api/webhooks/list-all-webhooks", "https://docs.lemonsqueezy.com/api/webhooks/create-webhook", "https://docs.lemonsqueezy.com/api/webhooks/delete-webhook"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-07";
                 readonly from: readonly ["https://docs.lemonsqueezy.com/help/webhooks", "https://docs.lemonsqueezy.com/help/webhooks/signing-requests", "https://docs.lemonsqueezy.com/help/webhooks/webhook-requests", "https://docs.lemonsqueezy.com/help/webhooks/event-types", "https://docs.lemonsqueezy.com/api/webhooks/create-webhook", "https://docs.lemonsqueezy.com/api/webhooks/delete-webhook"];
             };
         };

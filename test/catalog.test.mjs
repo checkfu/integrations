@@ -73,8 +73,8 @@ test("a service belongs to each matching index with one entry per capability", (
 test("discoverable entries do not implicitly become runtime adapters", () => {
   assert.deepEqual(Object.keys(providers).sort(), catalogByKind.provider.map(({ id }) => id).sort())
   assert.ok(catalogByKind.connector.some(entry => entry.id === "linear" && connectors.linear !== undefined))
-  assert.ok(catalogByKind.trigger.some(entry => entry.id === "docusign"))
-  assert.equal(Object.hasOwn(webhooks, "docusign"), false)
+  assert.ok(catalogByKind.trigger.some(entry => entry.id === "airtable"))
+  assert.equal(Object.hasOwn(webhooks, "airtable"), false)
   assert.deepEqual(Object.keys(channels), ["discord", "slack", "telegram"])
   assert.ok(catalogByKind.provider.some(entry => entry.id === "google-gemini"))
   assert.ok(catalogByKind.channel.some(entry => entry.id === "slack"))

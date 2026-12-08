@@ -2,6 +2,11 @@ export default {
     "format": 1,
     "id": "docusign",
     "name": "Docusign eSignature",
+    "surfaces": {
+        "webhook": {
+            "setup": "import"
+        }
+    },
     "reference": {
         "domain": "docusign.com",
         "categories": [
@@ -458,10 +463,11 @@ export default {
                 ]
             },
             "events": {
-                "read": "2026-11-29",
+                "read": "2026-12-07",
                 "from": [
                     "https://developers.docusign.com/platform/webhooks/connect/hmac/",
                     "https://developers.docusign.com/platform/webhooks/connect/validate/",
+                    "https://github.com/docusign/code-examples-node/blob/master/lib/connect/examples/validateWebhookMessage.js",
                     "https://developers.docusign.com/platform/webhooks/connect/setting-up-hmac/",
                     "https://developers.docusign.com/platform/webhooks/connect/json-sim-event-model",
                     "https://developers.docusign.com/platform/webhooks/connect/event-triggers"

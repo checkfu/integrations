@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { createHmac } from "node:crypto"
 import { readdirSync, readFileSync } from "node:fs"
 import { test } from "node:test"
 import { parse } from "yaml"
@@ -17,6 +18,54 @@ test("the first published form-encoded webhook example is present", () => {
 
 test("Checkr's published compact JSON signature is covered", () => {
   assert.ok(examples.some(example => example.source === "checkr"))
+})
+
+// https://docs.lemonsqueezy.com/help/webhooks/webhook-requests
+// https://docs.lemonsqueezy.com/help/webhooks/signing-requests
+test("Lemon Squeezy reads the event from the signed resource envelope", async () => {
+  const secret = "fixture-lemon-squeezy"
+  const body = Buffer.from('{"meta":{"event_name":"order_created"},"data":{"type":"orders","id":"1"}}')
+  const signature = createHmac("sha256", secret).update(body).digest("hex")
+  const headers = new Headers({
+    "X-Signature": signature,
+    "X-Event-Name": "order_refunded",
+  })
+  const result = await verifyWebhook("lemonsqueezy", { body, headers }, secret)
+  assert.equal(result.ok, true)
+  assert.equal(result.event, "order_created")
+  assert.equal(result.id, null)
+  assert.equal(result.account, null)
+  const changed = Buffer.from(body.toString().replace("order_created", "order_refunded"))
+  assert.deepEqual(await verifyWebhook("lemonsqueezy", { body: changed, headers }, secret), {
+    ok: false, reason: "signature",
+  })
+})
+
+// https://developers.docusign.com/platform/webhooks/connect/json-sim-event-model
+// https://github.com/docusign/code-examples-node/blob/master/lib/connect/examples/validateWebhookMessage.js
+test("Docusign verifies the JSON SIM bytes against any configured signature slot", async () => {
+  const secret = "fixture-docusign-connect-key"
+  const body = Buffer.from('{"event":"envelope-sent","configurationId":10242474,"retryCount":0}\n')
+  const hmac = createHmac("sha256", secret)
+  hmac.write(body)
+  hmac.end()
+  const signature = hmac.read().toString("base64")
+  const headers = new Headers({
+    "X-DocuSign-Signature-1": Buffer.alloc(32, 1).toString("base64"),
+    "X-DocuSign-Signature-100": signature,
+  })
+  const result = await verifyWebhook("docusign", { body, headers }, secret)
+  assert.equal(result.ok, true)
+  assert.equal(result.event, "envelope-sent")
+  assert.equal(result.id, null)
+  assert.deepEqual(await verifyWebhook("docusign", { body: body.subarray(0, -1), headers }, secret), {
+    ok: false, reason: "signature",
+  })
+  headers.delete("X-DocuSign-Signature-100")
+  headers.set("X-DocuSign-Signature-101", signature)
+  assert.deepEqual(await verifyWebhook("docusign", { body, headers }, secret), {
+    ok: false, reason: "signature",
+  })
 })
 
 for (const { source, at, name, secret, headers: sampleHeaders, body: sampleBody, expected } of examples) {
