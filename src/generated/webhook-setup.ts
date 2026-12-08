@@ -166,6 +166,14 @@ export const webhook_setup = {
       "waitlistEntry.updated"
     ]
   },
+  "clickfunnels": {
+    "name": "ClickFunnels",
+    "requiresAccount": true,
+    "events": [
+      "survey_workflow_run.completed"
+    ],
+    "requires": "A ClickFunnels workspace with an active subscription and permission to configure a V2 outgoing webhook."
+  },
   "exa": {
     "name": "Exa",
     "requiresAccount": false,

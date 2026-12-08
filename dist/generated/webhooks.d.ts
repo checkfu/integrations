@@ -185,6 +185,32 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In the Clerk Dashboard, open the Webhooks page and choose Add Endpoint.", "Enter this as the endpoint URL: {events_url}", "Under the subscribed events, select the event types to send, then choose Create.", "Copy the Signing Secret from the endpoint's settings page into the box below."];
     };
+    readonly clickfunnels: {
+        readonly name: "ClickFunnels";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "X-Webhook-ClickFunnels-Signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{timestamp}.{body}";
+            readonly timestamp: {
+                readonly value: "{header.X-Webhook-ClickFunnels-Timestamp}";
+                readonly unit: "s";
+                readonly tolerance_seconds: 600;
+            };
+        }];
+        readonly fields: {
+            readonly event: "{body.event_type}";
+            readonly id: "{body.event_id}";
+            readonly account: "{body.workspace_id}";
+        };
+        readonly fieldFormats: {
+            readonly id: "opaque_id";
+            readonly account: "positive_integer";
+        };
+        readonly instructions: readonly ["Create a V2 outgoing webhook for the workspace and set its callback to {events_url}.", "Select the event types and copy the signing secret from the endpoint settings or creation receipt.", "Enter the workspace ID that appears in the event envelope."];
+    };
     readonly "customer-io": {
         readonly name: "Customer.io";
         readonly setup: "import";

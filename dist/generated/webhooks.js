@@ -248,6 +248,38 @@ export const webhooks = {
             "Copy the Signing Secret from the endpoint's settings page into the box below."
         ]
     },
+    "clickfunnels": {
+        "name": "ClickFunnels",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "hex",
+                "header": "X-Webhook-ClickFunnels-Signature",
+                "header_format": "{signature}",
+                "signed_content": "{timestamp}.{body}",
+                "timestamp": {
+                    "value": "{header.X-Webhook-ClickFunnels-Timestamp}",
+                    "unit": "s",
+                    "tolerance_seconds": 600
+                }
+            }
+        ],
+        "fields": {
+            "event": "{body.event_type}",
+            "id": "{body.event_id}",
+            "account": "{body.workspace_id}"
+        },
+        "fieldFormats": {
+            "id": "opaque_id",
+            "account": "positive_integer"
+        },
+        "instructions": [
+            "Create a V2 outgoing webhook for the workspace and set its callback to {events_url}.",
+            "Select the event types and copy the signing secret from the endpoint settings or creation receipt.",
+            "Enter the workspace ID that appears in the event envelope."
+        ]
+    },
     "customer-io": {
         "name": "Customer.io",
         "setup": "import",

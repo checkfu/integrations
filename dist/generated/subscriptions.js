@@ -163,6 +163,69 @@ export const subscriptions = {
             "value": "{token}"
         }
     },
+    "clickfunnels": {
+        "base": "https://{subdomain}.myclickfunnels.com",
+        "settings": [
+            {
+                "id": "subdomain",
+                "label": "ClickFunnels team or workspace subdomain",
+                "help": "Enter the subdomain of the team or workspace you use to access the API.",
+                "placeholder": "myteam",
+                "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+            },
+            {
+                "id": "workspace_id",
+                "label": "Workspace ID",
+                "help": "Enter the numeric ID for the workspace the token can read.",
+                "placeholder": "12345",
+                "pattern": "^[1-9][0-9]{0,15}$"
+            }
+        ],
+        "types": [
+            {
+                "type": "survey_workflow_run.completed"
+            }
+        ],
+        "subscribe": {
+            "credential": "token",
+            "request": "POST /api/v2/workspaces/{workspace_id}/webhooks/outgoing/endpoints",
+            "account_input": "workspace_id",
+            "require_events": true,
+            "inputs": [
+                {
+                    "id": "workspace_id",
+                    "label": "Workspace ID",
+                    "pattern": "^[1-9][0-9]{0,15}$"
+                },
+                {
+                    "id": "name",
+                    "label": "Webhook name"
+                }
+            ],
+            "body": {
+                "webhooks_outgoing_endpoint": {
+                    "url": "{events_url}",
+                    "name": "{name}",
+                    "event_type_ids": "{types}"
+                }
+            },
+            "secret": {
+                "from_response": "{webhook_secret}"
+            },
+            "expect": {
+                "api_version": 2
+            },
+            "id": "{id}",
+            "unsubscribe": "DELETE /api/v2/webhooks/outgoing/endpoints/{subscription_id}"
+        },
+        "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+        },
+        "headers": {
+            "user-agent": "integrations-client"
+        }
+    },
     "copper": {
         "base": "https://api.copper.com/developer_api/v1",
         "settings": [

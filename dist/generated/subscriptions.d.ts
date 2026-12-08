@@ -135,6 +135,61 @@ export declare const subscriptions: {
             readonly value: "{token}";
         };
     };
+    readonly clickfunnels: {
+        readonly base: "https://{subdomain}.myclickfunnels.com";
+        readonly settings: readonly [{
+            readonly id: "subdomain";
+            readonly label: "ClickFunnels team or workspace subdomain";
+            readonly help: "Enter the subdomain of the team or workspace you use to access the API.";
+            readonly placeholder: "myteam";
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$";
+        }, {
+            readonly id: "workspace_id";
+            readonly label: "Workspace ID";
+            readonly help: "Enter the numeric ID for the workspace the token can read.";
+            readonly placeholder: "12345";
+            readonly pattern: "^[1-9][0-9]{0,15}$";
+        }];
+        readonly types: readonly [{
+            readonly type: "survey_workflow_run.completed";
+        }];
+        readonly subscribe: {
+            readonly credential: "token";
+            readonly request: "POST /api/v2/workspaces/{workspace_id}/webhooks/outgoing/endpoints";
+            readonly account_input: "workspace_id";
+            readonly require_events: true;
+            readonly inputs: readonly [{
+                readonly id: "workspace_id";
+                readonly label: "Workspace ID";
+                readonly pattern: "^[1-9][0-9]{0,15}$";
+            }, {
+                readonly id: "name";
+                readonly label: "Webhook name";
+            }];
+            readonly body: {
+                readonly webhooks_outgoing_endpoint: {
+                    readonly url: "{events_url}";
+                    readonly name: "{name}";
+                    readonly event_type_ids: "{types}";
+                };
+            };
+            readonly secret: {
+                readonly from_response: "{webhook_secret}";
+            };
+            readonly expect: {
+                readonly api_version: 2;
+            };
+            readonly id: "{id}";
+            readonly unsubscribe: "DELETE /api/v2/webhooks/outgoing/endpoints/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
+        readonly headers: {
+            readonly "user-agent": "integrations-client";
+        };
+    };
     readonly copper: {
         readonly base: "https://api.copper.com/developer_api/v1";
         readonly settings: readonly [{

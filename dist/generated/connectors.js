@@ -38,6 +38,7 @@ import connector_cloudflare from "./connectors/cloudflare.js";
 import connector_coda from "./connectors/coda.js";
 import connector_confluence from "./connectors/confluence.js";
 import connector_contentful from "./connectors/contentful.js";
+import connector_crunchbase from "./connectors/crunchbase.js";
 import connector_customer_io from "./connectors/customer-io.js";
 import connector_datadog from "./connectors/datadog.js";
 import connector_deepl from "./connectors/deepl.js";
@@ -172,6 +173,7 @@ export const connectors = {
     "coda": connector_coda,
     "confluence": connector_confluence,
     "contentful": connector_contentful,
+    "crunchbase": connector_crunchbase,
     "customer-io": connector_customer_io,
     "datadog": connector_datadog,
     "deepl": connector_deepl,
