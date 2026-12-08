@@ -997,3 +997,36 @@ test("scoped metadata reads only address the configured resource or the held key
     { ok: true, account: null })
   assert.deepEqual(await api.readCheck("hightouch", Response.json({ id: 42 })), { ok: false, account: null })
 })
+
+test("bounded employee and host checks use only the declared resource and regional credentials", async () => {
+  const employee = { employee_id: "00000000-0000-4000-8000-000000000000" }
+  const employeeRead = api.checkRequest("culture-amp", "access_token", employee)
+  assert.equal(employeeRead.url, "https://api.cultureamp.com/v1/employees/" + employee.employee_id)
+  assert.equal(api.actionRequest("culture-amp", "get_employee", {}, employee).url, employeeRead.url)
+  assert.throws(() => api.checkRequest("culture-amp", "access_token", { employee_id: "../employees" }), /employee_id/u)
+  assert.deepEqual(await api.readCheck("culture-amp", Response.json({ data: { id: employee.employee_id } })),
+    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("culture-amp", Response.json({ data: {} })), { ok: false, account: null })
+
+  for (const host of ["api.crowdstrike.com", "api.us-2.crowdstrike.com", "api.eu-1.crowdstrike.com"]) {
+    const settings = { host }
+    assert.equal(api.checkRequest("crowdstrike", "client", settings).url, "https://" + host + "/devices/queries/devices/v1?limit=1")
+    assert.equal(api.actionRequest("crowdstrike", "list_host_ids", {}, settings).url,
+      "https://" + host + "/devices/queries/devices/v1?limit=20")
+  }
+  const headers = api.credentialHeaders("crowdstrike", "client", { access_token: "fixture-token" })
+  assert.equal(headers.get("Authorization"), "Bearer fixture-token")
+  assert.throws(() => api.checkRequest("crowdstrike", "client", { host: "api.attacker.crowdstrike.com" }), /host/u)
+  assert.throws(() => api.actionRequest("crowdstrike", "list_host_ids", { limit: 0 }, { host: "api.crowdstrike.com" }),
+    /Unexpected API action input/u)
+
+  const repository = { namespace: "library", repository: "alpine" }
+  assert.equal(api.actionRequest("docker-hub", "get_repository", {}, repository).url,
+    "https://hub.docker.com/v2/namespaces/library/repositories/alpine")
+  assert.equal(api.actionRequest("docker-hub", "get_repository", {}, { ...repository, repository: "a".repeat(255) }).url,
+    "https://hub.docker.com/v2/namespaces/library/repositories/" + "a".repeat(255))
+  for (const name of ["..", "a", "a.b", "a".repeat(256)]) {
+    assert.throws(() => api.actionRequest("docker-hub", "get_repository", {}, { ...repository, repository: name }),
+      /repository/u)
+  }
+})

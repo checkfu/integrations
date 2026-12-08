@@ -337,6 +337,17 @@ export declare const mcp_setup: {
             readonly permissions: "What the signed-in person can see and do in Calendly scheduling through the MCP tools, limited to the scopes mcp:scheduling:read and mcp:scheduling:write. This sign-in works on the MCP server only, not on the API.";
         }];
     };
+    readonly canny: {
+        readonly name: "Canny";
+        readonly url: "https://api.canny.io/api/mcp/v1";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in with Canny";
+            readonly permissions: "Tools follow the signed-in user's Canny role. Canny requires a workspace owner to connect the first client.";
+            readonly clientSetup: readonly ["Add the Canny MCP URL and complete OAuth in the browser with the intended workspace.", "MCP is included on current Free, Pro, and Business plans. Legacy plans require an add-on."];
+        }];
+    };
     readonly canva: {
         readonly name: "Canva";
         readonly url: "https://api.canva.com/connect/v1/mcp";

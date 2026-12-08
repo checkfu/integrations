@@ -1414,6 +1414,26 @@ export const catalog = [
         ]
     },
     {
+        "id": "canny",
+        "name": "Canny",
+        "domain": "canny.io",
+        "categories": [
+            "customer-support"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            },
+            {
+                "kind": "trigger",
+                "surface": "webhook",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "canva",
         "name": "Canva",
         "domain": "canva.com",
@@ -1932,6 +1952,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "crowdstrike",
+        "name": "CrowdStrike",
+        "domain": "crowdstrike.com",
+        "categories": [
+            "infrastructure"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "crunchbase",
         "name": "Crunchbase",
         "domain": "crunchbase.com",
@@ -1948,6 +1983,21 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "culture-amp",
+        "name": "Culture Amp",
+        "domain": "cultureamp.com",
+        "categories": [
+            "hr"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
                 "supported": true
             }
         ]
@@ -2212,6 +2262,21 @@ export const catalog = [
             {
                 "kind": "trigger",
                 "surface": "webhook",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "docker-hub",
+        "name": "Docker Hub",
+        "domain": "docker.com",
+        "categories": [
+            "infrastructure"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
                 "supported": true
             }
         ]

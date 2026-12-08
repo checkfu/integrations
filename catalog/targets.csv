@@ -279,7 +279,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 278,Bright Data,3: chosen by judgement,1,bright-data
 279,Bugsnag,3: chosen by judgement,0,bugsnag
 280,Buildkite,3: chosen by judgement,0,buildkite
-281,Canny,3: chosen by judgement,1,
+281,Canny,3: chosen by judgement,1,canny
 282,Canva,3: chosen by judgement,1,canva
 283,Chatwoot,3: chosen by judgement,1,chatwoot
 284,Checkly,3: chosen by judgement,0,checkly
@@ -298,16 +298,16 @@ rank,service,group,directories_listing_it,catalog_id_today
 297,Coinbase,3: chosen by judgement,0,
 298,Constant Contact,3: chosen by judgement,1,constant-contact
 299,Crisp,3: chosen by judgement,1,crisp
-300,CrowdStrike,3: chosen by judgement,1,
+300,CrowdStrike,3: chosen by judgement,1,crowdstrike
 301,Crunchbase,3: chosen by judgement,1,crunchbase
-302,Culture Amp,3: chosen by judgement,0,
+302,Culture Amp,3: chosen by judgement,0,culture-amp
 303,Dato CMS,3: chosen by judgement,1,datocms
 304,dbt Cloud,3: chosen by judgement,0,dbt-cloud
 305,Deel,3: chosen by judgement,0,deel
 306,Deepgram,3: chosen by judgement,1,deepgram
 307,Dialpad,3: chosen by judgement,0,dialpad
 308,DigitalOcean,3: chosen by judgement,1,digitalocean
-309,Docker Hub,3: chosen by judgement,0,
+309,Docker Hub,3: chosen by judgement,0,docker-hub
 310,Drata,3: chosen by judgement,0,drata
 311,Drift,3: chosen by judgement,1,
 312,Drip,3: chosen by judgement,1,drip

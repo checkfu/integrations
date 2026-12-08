@@ -426,6 +426,22 @@ export const mcp_setup = {
             }
         ]
     },
+    "canny": {
+        "name": "Canny",
+        "url": "https://api.canny.io/api/mcp/v1",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in with Canny",
+                "permissions": "Tools follow the signed-in user's Canny role. Canny requires a workspace owner to connect the first client.",
+                "clientSetup": [
+                    "Add the Canny MCP URL and complete OAuth in the browser with the intended workspace.",
+                    "MCP is included on current Free, Pro, and Business plans. Legacy plans require an add-on."
+                ]
+            }
+        ]
+    },
     "canva": {
         "name": "Canva",
         "url": "https://api.canva.com/connect/v1/mcp",

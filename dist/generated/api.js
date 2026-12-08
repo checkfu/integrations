@@ -3512,6 +3512,49 @@ export const api = {
         ],
         "credentialLabels": {}
     },
+    "crowdstrike": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{host}",
+            "accepts": [
+                {
+                    "credential": "client",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {access_token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /devices/queries/devices/v1?limit=1",
+                "response_fields": [
+                    "resources"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_host_ids",
+                    "request": "GET /devices/queries/devices/v1?limit=20",
+                    "summary": "Read one bounded page of device identifiers permitted by the Falcon client."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "host",
+                "label": "Falcon API cloud host",
+                "placeholder": "api.crowdstrike.com",
+                "pattern": "^api\\.(?:(?:us-2|eu-1)\\.)?crowdstrike\\.com$",
+                "host": {
+                    "suffixes": [
+                        "crowdstrike.com"
+                    ]
+                },
+                "help": "Enter api.crowdstrike.com, api.us-2.crowdstrike.com, or api.eu-1.crowdstrike.com for the tenant's commercial cloud."
+            }
+        ],
+        "credentialLabels": {}
+    },
     "crunchbase": {
         "api": {
             "type": "actions",
@@ -3551,6 +3594,53 @@ export const api = {
         },
         "credentialLabels": {
             "api_key": "Crunchbase REST API key"
+        }
+    },
+    "culture-amp": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.cultureamp.com/v1",
+            "accepts": [
+                {
+                    "credential": "client",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {access_token}"
+                    }
+                },
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /employees/{employee_id}",
+                "response_fields": [
+                    "data.id"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_employee",
+                    "request": "GET /employees/{employee_id}",
+                    "summary": "Read the selected employee's profile. It can include their organization employee identifier, email, name, birth date, employment dates, and related resource links."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "employee_id",
+                "label": "Culture Amp employee UUID",
+                "placeholder": "00000000-0000-4000-8000-000000000000",
+                "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$",
+                "help": "Choose the exact employee record whose basic profile this credential is intended to access."
+            }
+        ],
+        "credentialLabels": {
+            "access_token": "Short-lived Culture Amp access token"
         }
     },
     "cursor": {
@@ -4059,6 +4149,47 @@ export const api = {
             }
         ],
         "credentialLabels": {}
+    },
+    "docker-hub": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://hub.docker.com",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "actions": [
+                {
+                    "name": "get_repository",
+                    "request": "GET /v2/namespaces/{namespace}/repositories/{repository}",
+                    "summary": "Read the selected repository's metadata. Private repositories require explicit access."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "namespace",
+                "label": "Docker Hub namespace",
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$",
+                "placeholder": "library",
+                "help": "Use the exact account or organization namespace that owns the selected repository."
+            },
+            {
+                "id": "repository",
+                "label": "Docker Hub repository",
+                "pattern": "^[a-z0-9_-]{2,255}$",
+                "placeholder": "alpine",
+                "help": "Use the exact repository name inside the namespace."
+            }
+        ],
+        "credentialLabels": {
+            "access_token": "Short-lived Docker Hub bearer token"
+        }
     },
     "docusign": {
         "api": {

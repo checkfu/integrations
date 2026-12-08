@@ -216,6 +216,27 @@ export const webhooks = {
       "Copy the signing key (the one you sent, or the one shown when the OAuth app was created) into the box below."
     ]
   },
+  "canny": {
+    "name": "Canny",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "standard_webhooks",
+        "tolerance_seconds": 300
+      }
+    ],
+    "fields": {
+      "event": "{body.type}",
+      "id": "{header.webhook-id}"
+    },
+    "fieldFormats": {
+      "id": "opaque_id"
+    },
+    "instructions": [
+      "In Canny, open Settings, then API. Add this webhook URL: {events_url}",
+      "Copy the signing secret displayed on that page."
+    ]
+  },
   "checkr": {
     "name": "Checkr",
     "setup": "import",

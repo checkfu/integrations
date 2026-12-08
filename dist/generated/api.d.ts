@@ -2892,6 +2892,39 @@ export declare const api: {
         }];
         readonly credentialLabels: {};
     };
+    readonly crowdstrike: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "client";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {access_token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /devices/queries/devices/v1?limit=1";
+                readonly response_fields: readonly ["resources"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_host_ids";
+                readonly request: "GET /devices/queries/devices/v1?limit=20";
+                readonly summary: "Read one bounded page of device identifiers permitted by the Falcon client.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Falcon API cloud host";
+            readonly placeholder: "api.crowdstrike.com";
+            readonly pattern: "^api\\.(?:(?:us-2|eu-1)\\.)?crowdstrike\\.com$";
+            readonly host: {
+                readonly suffixes: readonly ["crowdstrike.com"];
+            };
+            readonly help: "Enter api.crowdstrike.com, api.us-2.crowdstrike.com, or api.eu-1.crowdstrike.com for the tenant's commercial cloud.";
+        }];
+        readonly credentialLabels: {};
+    };
     readonly crunchbase: {
         readonly api: {
             readonly type: "actions";
@@ -2927,6 +2960,44 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly api_key: "Crunchbase REST API key";
+        };
+    };
+    readonly "culture-amp": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.cultureamp.com/v1";
+            readonly accepts: readonly [{
+                readonly credential: "client";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {access_token}";
+                };
+            }, {
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /employees/{employee_id}";
+                readonly response_fields: readonly ["data.id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_employee";
+                readonly request: "GET /employees/{employee_id}";
+                readonly summary: "Read the selected employee's profile. It can include their organization employee identifier, email, name, birth date, employment dates, and related resource links.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "employee_id";
+            readonly label: "Culture Amp employee UUID";
+            readonly placeholder: "00000000-0000-4000-8000-000000000000";
+            readonly pattern: "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$";
+            readonly help: "Choose the exact employee record whose basic profile this credential is intended to access.";
+        }];
+        readonly credentialLabels: {
+            readonly access_token: "Short-lived Culture Amp access token";
         };
     };
     readonly cursor: {
@@ -3346,6 +3417,40 @@ export declare const api: {
             };
         }];
         readonly credentialLabels: {};
+    };
+    readonly "docker-hub": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://hub.docker.com";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly actions: readonly [{
+                readonly name: "get_repository";
+                readonly request: "GET /v2/namespaces/{namespace}/repositories/{repository}";
+                readonly summary: "Read the selected repository's metadata. Private repositories require explicit access.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "namespace";
+            readonly label: "Docker Hub namespace";
+            readonly pattern: "^[a-z0-9][a-z0-9_-]{0,127}$";
+            readonly placeholder: "library";
+            readonly help: "Use the exact account or organization namespace that owns the selected repository.";
+        }, {
+            readonly id: "repository";
+            readonly label: "Docker Hub repository";
+            readonly pattern: "^[a-z0-9_-]{2,255}$";
+            readonly placeholder: "alpine";
+            readonly help: "Use the exact repository name inside the namespace.";
+        }];
+        readonly credentialLabels: {
+            readonly access_token: "Short-lived Docker Hub bearer token";
+        };
     };
     readonly docusign: {
         readonly api: {
