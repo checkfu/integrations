@@ -72,6 +72,7 @@ import connector_grafana from "./connectors/grafana.js"
 import connector_gravity_forms from "./connectors/gravity-forms.js"
 import connector_helpscout from "./connectors/helpscout.js"
 import connector_highlevel from "./connectors/highlevel.js"
+import connector_honeycomb from "./connectors/honeycomb.js"
 import connector_hubspot from "./connectors/hubspot.js"
 import connector_hugging_face from "./connectors/hugging-face.js"
 import connector_hunter from "./connectors/hunter.js"
@@ -208,6 +209,7 @@ export const connectors = {
   "gravity-forms": connector_gravity_forms,
   "helpscout": connector_helpscout,
   "highlevel": connector_highlevel,
+  "honeycomb": connector_honeycomb,
   "hubspot": connector_hubspot,
   "hugging-face": connector_hugging_face,
   "hunter": connector_hunter,

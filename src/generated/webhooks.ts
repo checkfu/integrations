@@ -731,6 +731,32 @@ export const webhooks = {
       "Copy the endpoint's signing secret when Granola displays it."
     ]
   },
+  "heroku": {
+    "name": "Heroku",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "base64",
+        "header": "Heroku-Webhook-Hmac-SHA256",
+        "header_format": "{signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {
+      "event": "{body.resource}.{body.action}",
+      "id": "{body.id}"
+    },
+    "fieldFormats": {
+      "id": "uuid"
+    },
+    "instructions": [
+      "Subscribe the app to the api:app entity using this HTTPS callback URL: {events_url}",
+      "Set or save the signing secret when creating the subscription.",
+      "Select app.update on the receiver. The api:app subscription also sends other app actions.",
+      "Use the sync notification level if Heroku should retry failed deliveries."
+    ]
+  },
   "hugging-face": {
     "name": "Hugging Face",
     "setup": "import",

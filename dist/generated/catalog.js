@@ -2683,6 +2683,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "freshbooks",
+        "name": "FreshBooks",
+        "domain": "freshbooks.com",
+        "categories": [
+            "accounting"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "freshdesk",
         "name": "Freshdesk",
         "domain": "freshdesk.com",
@@ -3494,12 +3509,56 @@ export const catalog = [
         ]
     },
     {
+        "id": "heroku",
+        "name": "Heroku",
+        "domain": "heroku.com",
+        "categories": [
+            "hosting",
+            "infrastructure"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "trigger",
+                "surface": "webhook",
+                "supported": true,
+                "manualSetup": true
+            }
+        ]
+    },
+    {
         "id": "highlevel",
         "name": "HighLevel",
         "domain": "gohighlevel.com",
         "categories": [
             "crm",
             "marketing"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "honeycomb",
+        "name": "Honeycomb",
+        "domain": "honeycomb.io",
+        "categories": [
+            "monitoring",
+            "analytics"
         ],
         "apiTools": true,
         "capabilities": [

@@ -250,6 +250,14 @@ export const webhook_setup = {
     ],
     "requires": "A Business or Enterprise workspace and the intended webhook note scope."
   },
+  "heroku": {
+    "name": "Heroku",
+    "requiresAccount": false,
+    "events": [
+      "app.update"
+    ],
+    "requires": "Permission to manage the intended app's webhook subscriptions."
+  },
   "incidentio": {
     "name": "incident.io",
     "requiresAccount": false,
