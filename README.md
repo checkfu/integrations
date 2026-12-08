@@ -2,6 +2,81 @@
 
 A standalone catalog and protocol library for model providers, MCP connectors, incoming webhooks, and channels. Hosts such as [Checkfu](https://github.com/checkfu/checkfu) use it to discover capabilities and verify protocol messages.
 
+## Quick start
+
+```sh
+npm install @checkfu/integrations
+```
+
+Run these examples with Node.js 22 or Bun. They use sample values and prepare
+requests for your application to send.
+
+<!-- quick-start:start -->
+### Prepare a model request
+
+```js
+import { providerRequest } from "@checkfu/integrations/providers"
+
+const { baseURL, headers } = providerRequest("openrouter", "openai-completions", "example-key")
+headers.set("content-type", "application/json")
+const request = new Request(`${baseURL.replace(/\/$/u, "")}/chat/completions`, {
+  method: "POST", headers,
+  body: JSON.stringify({ model: "your-model-id", messages: [{ role: "user", content: "Hello" }] }),
+})
+console.log(request.method, new URL(request.url).pathname)
+```
+
+### Configure an MCP client
+
+```js
+import { credentialHeaders, mcpUrl } from "@checkfu/integrations/connectors"
+
+const connection = {
+  url: mcpUrl("linear"),
+  headers: credentialHeaders("linear", "api_key", { token: "example-token" }),
+}
+console.log(new URL(connection.url).hostname)
+```
+
+### Verify a webhook
+
+```js
+import { generateWebhookSecret, signStandardWebhook, verifyStandardWebhook } from "@checkfu/integrations/webhooks"
+
+const id = "example-delivery"
+const timestampSeconds = Math.floor(Date.now() / 1000)
+const payload = new TextEncoder().encode('{"type":"created"}')
+const secrets = generateWebhookSecret()
+const signature = await signStandardWebhook({ id, timestampSeconds, payload, secrets })
+const headers = new Headers({ "webhook-id": id, "webhook-timestamp": String(timestampSeconds), "webhook-signature": signature })
+const result = await verifyStandardWebhook({ headers, body: payload }, secrets)
+if (!result.ok) throw new Error(result.reason)
+console.log(result.id)
+```
+
+### Reply to a channel message
+
+```js
+import { discordReplyRequest } from "@checkfu/integrations/channels"
+
+const request = discordReplyRequest("123", "example-interaction-token", "Done.")
+console.log(request.method, (await request.json()).content)
+```
+
+### Define a private webhook
+
+```js
+import { fromForm } from "@checkfu/integrations/validate"
+
+const source = fromForm("hmac_header", {
+  id: "order-events", name: "Order events", domain: "orders.example.com",
+  algorithm: "hmac_sha256", encoding: "hex", signature_header: "X-Webhook-Signature",
+  event_path: "type", id_path: "id",
+})
+console.log(source.id)
+```
+<!-- quick-start:end -->
+
 ## Coverage
 
 A capability is listed when the catalog describes it. Supported capabilities have a working adapter and evidence for the vendor protocol.
@@ -142,6 +217,8 @@ Use `checkRequest` and `readCheck` to test the credentials a vendor API accepts.
 the document address and vendor facts a host needs for importing tools.
 `apiSetup` describes settings and checked single-secret credentials.
 `actionDocument` offers a small OpenAPI document for compatible read actions.
+Pass `{ action: name }` as its third argument to project one named action,
+including a documented JSON write.
 
 ## Poll for changes
 

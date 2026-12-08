@@ -5,6 +5,11 @@ fields, and functions under **Breaking**, along with migration instructions.
 
 ## Unreleased
 
+- Hosts can build a bounded OpenAPI document for one named catalog action.
+  JSON writes require explicit selection.
+- The release archive check runs the README quick start in Node and Bun and
+  checks package metadata and TypeScript entry points.
+
 ## 0.0.7
 
 ### Added

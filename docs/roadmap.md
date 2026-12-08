@@ -664,9 +664,9 @@ And no vendor header name, vendor address or signature algorithm anywhere in `ap
 The bar is A2. Besides reaching it, do these once. None is a pull request of its own.
 
 1. Publish the next patch release and record any breaking behavior in the changelog.
-2. The README opens with five examples of about ten lines: call a provider, connect an MCP server, verify a webhook, answer a channel message, define a custom webhook source. `test/installed-exports.mjs` runs all five against the packed tarball.
+2. The README opens with five short examples covering a provider request, an MCP connection, webhook verification, a channel reply, and a custom webhook source. `scripts/verify-installed.mjs` extracts and runs them from the packed tarball in Node and Bun.
 3. `package.json` has `keywords` and `homepage`, and a `description` that does not start with Checkfu.
-4. `publint` and `@arethetypeswrong/cli` pass on the tarball (E3).
+4. CI runs `publint` and `@arethetypeswrong/cli` against the same tarball it uploads (E3).
 5. Checkfu's `main` is pinned to the commit the announced version was built from, and `bun run verify api` and `bun run verify ui` pass there. Tell the owner harnesses should move to the announced version so Checkfu installs one copy.
 6. One real delivery from one real vendor has been verified by hand for each scheme and noted in the changelog. GitHub is the cheapest first one: a repository webhook pointed at a local listener through a tunnel.
 
