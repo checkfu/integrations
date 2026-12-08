@@ -76,6 +76,30 @@ test("Linq checks and reads a bounded chat page through its partner API", async 
     "https://api.linqapp.com/api/partner/v3/chats?limit=20")
 })
 
+test("regional catalog checks keep API and MCP credentials on their documented hosts", async () => {
+  assert.equal(mcp.mcpUrl("fullstory", { region: "us" }), "https://api.fullstory.com/mcp/fullstory")
+  assert.equal(mcp.mcpUrl("fullstory", { region: "eu" }), "https://api.eu1.fullstory.com/mcp/fullstory")
+  assert.equal(mcp.credentialHeaders("fullstory", "api_key", { token: "fixture" }).get("Authorization"), "Bearer fixture")
+  const fullstory = api.checkRequest("fullstory", "api_key", { region: "eu" })
+  assert.equal(fullstory.url, "https://api.fullstory.com/me")
+  assert.deepEqual(await api.readCheck("fullstory", Response.json({ role: "USER" })), { ok: true, account: null })
+  assert.throws(() => mcp.mcpUrl("fullstory", { region: "arbitrary.example" }), /region/u)
+
+  const fillout = api.checkRequest("fillout", "api_key", { region: "eu", form_id: "fixture-form" })
+  assert.equal(fillout.url, "https://eu-api.fillout.com/v1/api/forms/fixture-form")
+  assert.equal(fillout.redirect, "manual")
+  assert.deepEqual(await api.readCheck("fillout", Response.json({ id: "fixture-form", name: "Fixture", questions: [] })),
+    { ok: true, account: null })
+  assert.throws(() => api.checkRequest("fillout", "api_key", { region: "eu", form_id: "../fixture" }), /form_id/u)
+
+  const gocardless = api.checkRequest("gocardless", "token", { environment: "sandbox", event_id: "EV123" })
+  assert.equal(gocardless.url, "https://api-sandbox.gocardless.com/events/EV123")
+  assert.equal(gocardless.headers.get("GoCardless-Version"), "2015-07-06")
+  assert.equal(gocardless.headers.has("Authorization"), false)
+  assert.deepEqual(await api.readCheck("gocardless", Response.json({ events: { id: "EV123" } })), { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("gocardless", Response.json({ id: "EV123" })), { ok: false, account: null })
+})
+
 test("API requests refuse ambiguous paths and preserve the base path", () => {
   for (const path of ["https://other.test/example", "//other.test/example", "/../outside", "/a/%2E%2E/b",
     "/a/%2f%2fother.test", "/a\\b", "/example?token=abc", "/example#target"]) {

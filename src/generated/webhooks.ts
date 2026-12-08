@@ -846,6 +846,35 @@ export const webhooks = {
       "Add the webhook."
     ]
   },
+  "gocardless": {
+    "name": "GoCardless",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "hex",
+        "header": "Webhook-Signature",
+        "header_format": "{signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {
+      "event": "{event.resource_type}.{event.action}",
+      "id": "{event.id}",
+      "account": "{event.links.organisation}"
+    },
+    "batch": {
+      "outer": "events"
+    },
+    "fieldFormats": {
+      "id": "opaque_id",
+      "account": "opaque_id"
+    },
+    "instructions": [
+      "In Developers, open Webhooks and add the HTTPS endpoint: {events_url}",
+      "Open the endpoint and copy the endpoint secret."
+    ]
+  },
   "goto-webinar": {
     "name": "GoTo Webinar",
     "setup": "import",
