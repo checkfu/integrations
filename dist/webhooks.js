@@ -292,6 +292,7 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
             ? bodyValue(item, name.slice("event.".length))
             : readValue(name, request.headers, payload)));
     };
+    const readEvent = (item) => read("event", item) ?? read("eventFallback", item);
     if (definition.batch !== undefined) {
         const items = batchItems(definition.batch, payload);
         if (items === null)
@@ -304,7 +305,7 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
                 payload: item,
                 id: formatField(read("id", item), definition.fieldFormats?.id),
                 account: formatField(read("account", item), definition.fieldFormats?.account),
-                event: read("event", item) ?? eventFromKeys(item, definition.signedEventKeys),
+                event: readEvent(item) ?? eventFromKeys(item, definition.signedEventKeys),
             })),
         };
     }
@@ -314,7 +315,7 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
         ok: true, proof: "signature", payload,
         id: formatField(read("id"), definition.fieldFormats?.id),
         account: formatField(read("account"), definition.fieldFormats?.account),
-        event: read("event"),
+        event: readEvent(),
         claimed: { event: read("claimedEvent"), id: read("claimedId") },
     };
     if (typeof source !== "string" || !Object.hasOwn(webhookExceptions, source))

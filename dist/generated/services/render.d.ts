@@ -2,6 +2,12 @@ declare const _default: {
     readonly format: 1;
     readonly id: "render";
     readonly name: "Render";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+            readonly secretPrefixes: readonly ["whsec_"];
+        };
+    };
     readonly reference: {
         readonly domain: "render.com";
         readonly categories: readonly ["hosting"];
@@ -33,6 +39,7 @@ declare const _default: {
                 };
             };
             readonly events: {
+                readonly deliveries_repeat: true;
                 readonly accepts: readonly [{
                     readonly credential: "signing_secret";
                 }];
@@ -41,6 +48,7 @@ declare const _default: {
                 readonly subscribe: {
                     readonly credential: "api_key";
                     readonly request: "POST /v1/webhooks";
+                    readonly require_events: true;
                     readonly inputs: readonly [{
                         readonly id: "ownerId";
                         readonly label: "Workspace ID";
@@ -59,15 +67,53 @@ declare const _default: {
                     readonly secret: {
                         readonly from_response: "{secret}";
                     };
+                    readonly expect: {
+                        readonly enabled: true;
+                    };
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /v1/webhooks/{subscription_id}";
+                    readonly response_example: {
+                        readonly source: "https://api-docs.render.com/reference/create-webhook.md";
+                        readonly body: {
+                            readonly id: "whk-00000000000000000001";
+                            readonly name: "Fixture webhook";
+                            readonly url: "https://example.test/callback";
+                            readonly secret: "whsec_CwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCws=";
+                            readonly enabled: true;
+                            readonly eventFilter: readonly ["deploy_ended"];
+                        };
+                    };
                 };
                 readonly verify: {
                     readonly type: "standard_webhooks";
                     readonly tolerance_seconds: 300;
                 };
                 readonly event_type: "{body.type}";
-                readonly event_id: "{header.webhook-id}";
+                readonly event_id: "{body.data.id}";
+                readonly event_account: "{body.data.serviceId}";
+                readonly require_equal: readonly [readonly ["{header.webhook-id}", "{body.data.id}"]];
+                readonly field_formats: {
+                    readonly id: "opaque_id";
+                    readonly account: "opaque_id";
+                };
+                readonly examples: readonly [{
+                    readonly name: "Deploy completion fields signed using Render's documented Standard Webhooks format";
+                    readonly source: "https://render.com/docs/webhooks";
+                    readonly at: "2026-12-07T00:00:05.000Z";
+                    readonly secret: "whsec_CwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCws=";
+                    readonly headers: {
+                        readonly "webhook-id": "evt-00000000000000000001";
+                        readonly "webhook-timestamp": "1796601605";
+                        readonly "webhook-signature": "v1,4dwWPhFBkefgAh7cJhcKzcDQdreGzko6LvsEuNr6vy4=";
+                    };
+                    readonly body: "{\"type\":\"deploy_ended\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"data\":{\"id\":\"evt-00000000000000000001\",\"serviceId\":\"srv-00000000000000000001\",\"serviceName\":\"Fixture service\",\"status\":\"succeeded\"}}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "deploy_ended";
+                        readonly id: "evt-00000000000000000001";
+                        readonly account: "srv-00000000000000000001";
+                    };
+                }];
                 readonly occurred_at: {
                     readonly value: "{body.timestamp}";
                     readonly unit: "iso";
@@ -299,10 +345,15 @@ declare const _default: {
                 readonly from: readonly ["https://render.com/docs/api", "https://api-docs.render.com/openapi/render-public-api-1.json", "https://api-docs.render.com/reference/list-owners.md"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-07";
                 readonly from: readonly ["https://render.com/docs/webhooks", "https://api-docs.render.com/reference/create-webhook.md", "https://api-docs.render.com/reference/delete-webhook.md"];
             };
         };
+        readonly gaps: readonly [{
+            readonly surface: "events";
+            readonly needs: "events.render_live_delivery_and_subscription";
+            readonly detail: "A workspace admin must qualify live registration, delivery and removal. The signed event identifies a service and does not identify the workspace selected when creating the subscription.";
+        }];
     };
 };
 export default _default;

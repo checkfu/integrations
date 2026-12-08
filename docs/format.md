@@ -70,6 +70,8 @@ are available as typed JavaScript objects through the per-definition exports.
   `expected.events` array of event names, IDs, and accounts. These fields contain
   public test data. A signed batch can use `type_from_key` with `in: event` to
   select a delivery type when exactly one declared key is present on that event.
+  An optional `event_type_fallback` is used only when the primary `event_type`
+  resolves to no value. Both templates must be authenticated by every verifier.
   The verifier reads the format from the signed bytes so an unsigned
   Content-Type cannot change how metadata is extracted. `field_formats` can constrain an `id` or `account` to
   a canonical `uuid` or an `opaque_id` of 1–256 ASCII letters, digits,

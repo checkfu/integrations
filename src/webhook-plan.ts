@@ -269,7 +269,7 @@ export function webhookPlan(
     const events = reference.surfaces.events
     if (events === undefined) throw new Error("Expected an events definition")
     const {
-      verify: primary, more_verify = [], event_type, event_id, event_account, field_formats, body_formats,
+      verify: primary, more_verify = [], event_type, event_type_fallback, event_id, event_account, field_formats, body_formats,
       batch: selector, handshake, require_equal, setup, type_from_key,
     } = events
     const sharedToken = primary.type === "token" ? sharedTokenPlan(primary) : undefined
@@ -289,7 +289,7 @@ export function webhookPlan(
         more_verify.length > 0 || handshake !== undefined) {
         throw new Error("Sorted form proof requires one HMAC verifier without a handshake")
       }
-      if ([event_type, event_id, event_account, events.occurred_at, type_from_key].some(value => value !== undefined)) {
+      if ([event_type, event_type_fallback, event_id, event_account, events.occurred_at, type_from_key].some(value => value !== undefined)) {
         throw new Error("Sorted form proof cannot route webhook metadata")
       }
     }
@@ -301,7 +301,9 @@ export function webhookPlan(
     if (batch !== undefined && (tokenProof || coverage.some(proof => !proof.has("body")) || body_formats?.includes("form"))) {
       throw new Error("A webhook batch requires a signature over the raw JSON body")
     }
-    for (const [field, value] of [["event", event_type], ["id", event_id], ["account", event_account]] as const) {
+    for (const [field, value] of [
+      ["event", event_type], ["eventFallback", event_type_fallback], ["id", event_id], ["account", event_account],
+    ] as const) {
       if (value === undefined) continue
       const tokens = inputs(value)
       if (tokens.length === 0 || tokens.some(token => !/^(body|header)\.[a-z0-9_.-]+$/u.test(token) &&
@@ -320,9 +322,13 @@ export function webhookPlan(
         }
         fields[field] = value
       } else {
+        if (field === "eventFallback") throw new Error("Webhook event fallback must be signed by every verifier")
         if (field === "event") fields.claimedEvent = value
         if (field === "id") fields.claimedId = value
       }
+    }
+    if (fields.eventFallback !== undefined && fields.event === undefined) {
+      throw new Error("Webhook event fallback requires a signed primary event field")
     }
     requireSubscriptionInputBindings(reference, fields.account)
     const claimedEventKeys = sharedToken === undefined ? undefined : type_from_key?.keys

@@ -31,7 +31,7 @@ export interface WebhookAdapter {
 }
 
 export type WebhookFieldFormat = "uuid" | "opaque_id"
-type WebhookFields = Readonly<Partial<Record<"event" | "id" | "account" | "claimedEvent" | "claimedId", string>>>
+type WebhookFields = Readonly<Partial<Record<"event" | "eventFallback" | "id" | "account" | "claimedEvent" | "claimedId", string>>>
 
 type HandshakeResponse = { readonly status: number; readonly headers: Readonly<Record<string, string>> }
 type HandshakePlan =
@@ -416,6 +416,7 @@ export async function verifyWebhook(
       ? bodyValue(item, name.slice("event.".length))
       : readValue(name, request.headers, payload)))
   }
+  const readEvent = (item?: VerifiedWebhookEvent["payload"]) => read("event", item) ?? read("eventFallback", item)
   if (definition.batch !== undefined) {
     const items = batchItems(definition.batch, payload)
     if (items === null) return { ok: false, reason: "malformed" }
@@ -427,7 +428,7 @@ export async function verifyWebhook(
         payload: item,
         id: formatField(read("id", item), definition.fieldFormats?.id),
         account: formatField(read("account", item), definition.fieldFormats?.account),
-        event: read("event", item) ?? eventFromKeys(item, definition.signedEventKeys),
+        event: readEvent(item) ?? eventFromKeys(item, definition.signedEventKeys),
       })),
     }
   }
@@ -436,7 +437,7 @@ export async function verifyWebhook(
     ok: true, proof: "signature", payload,
     id: formatField(read("id"), definition.fieldFormats?.id),
     account: formatField(read("account"), definition.fieldFormats?.account),
-    event: read("event"),
+    event: readEvent(),
     claimed: { event: read("claimedEvent"), id: read("claimedId") },
   }
   if (typeof source !== "string" || !Object.hasOwn(webhookExceptions, source)) return result

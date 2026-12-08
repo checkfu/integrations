@@ -603,6 +603,232 @@ export const subscriptions = {
             "value": "Bearer {token}"
         }
     },
+    "render": {
+        "base": "https://api.render.com",
+        "types": [
+            {
+                "type": "branch_deleted"
+            },
+            {
+                "type": "build_started"
+            },
+            {
+                "type": "build_ended"
+            },
+            {
+                "type": "commit_ignored"
+            },
+            {
+                "type": "deploy_started"
+            },
+            {
+                "type": "deploy_ended"
+            },
+            {
+                "type": "image_pull_failed"
+            },
+            {
+                "type": "job_run_ended"
+            },
+            {
+                "type": "pipeline_minutes_exhausted"
+            },
+            {
+                "type": "pre_deploy_started"
+            },
+            {
+                "type": "pre_deploy_ended"
+            },
+            {
+                "type": "maintenance_started"
+            },
+            {
+                "type": "maintenance_ended"
+            },
+            {
+                "type": "maintenance_mode_enabled"
+            },
+            {
+                "type": "maintenance_mode_uri_updated"
+            },
+            {
+                "type": "server_available"
+            },
+            {
+                "type": "server_failed"
+            },
+            {
+                "type": "server_hardware_failure"
+            },
+            {
+                "type": "server_restarted"
+            },
+            {
+                "type": "service_suspended"
+            },
+            {
+                "type": "service_resumed"
+            },
+            {
+                "type": "zero_downtime_redeploy_started"
+            },
+            {
+                "type": "zero_downtime_redeploy_ended"
+            },
+            {
+                "type": "instance_count_changed"
+            },
+            {
+                "type": "autoscaling_started"
+            },
+            {
+                "type": "autoscaling_ended"
+            },
+            {
+                "type": "autoscaling_config_changed"
+            },
+            {
+                "type": "plan_changed"
+            },
+            {
+                "type": "cron_job_run_started"
+            },
+            {
+                "type": "cron_job_run_ended"
+            },
+            {
+                "type": "postgres_created"
+            },
+            {
+                "type": "postgres_available"
+            },
+            {
+                "type": "postgres_unavailable"
+            },
+            {
+                "type": "postgres_restarted"
+            },
+            {
+                "type": "postgres_backup_started"
+            },
+            {
+                "type": "postgres_backup_completed"
+            },
+            {
+                "type": "postgres_backup_failed"
+            },
+            {
+                "type": "postgres_pitr_checkpoint_started"
+            },
+            {
+                "type": "postgres_pitr_checkpoint_completed"
+            },
+            {
+                "type": "postgres_pitr_checkpoint_failed"
+            },
+            {
+                "type": "postgres_wal_archive_failed"
+            },
+            {
+                "type": "postgres_restore_failed"
+            },
+            {
+                "type": "postgres_restore_succeeded"
+            },
+            {
+                "type": "postgres_upgrade_started"
+            },
+            {
+                "type": "postgres_upgrade_succeeded"
+            },
+            {
+                "type": "postgres_upgrade_failed"
+            },
+            {
+                "type": "postgres_cluster_leader_changed"
+            },
+            {
+                "type": "postgres_ha_status_changed"
+            },
+            {
+                "type": "postgres_connection_pool_changed"
+            },
+            {
+                "type": "postgres_connection_pool_enabled_changed"
+            },
+            {
+                "type": "postgres_credentials_created"
+            },
+            {
+                "type": "postgres_credentials_deleted"
+            },
+            {
+                "type": "postgres_disk_size_changed"
+            },
+            {
+                "type": "postgres_disk_autoscaling_enabled_changed"
+            },
+            {
+                "type": "postgres_read_replicas_changed"
+            },
+            {
+                "type": "postgres_read_replica_stale"
+            },
+            {
+                "type": "key_value_available"
+            },
+            {
+                "type": "key_value_config_restart"
+            },
+            {
+                "type": "key_value_unhealthy"
+            },
+            {
+                "type": "disk_created"
+            },
+            {
+                "type": "disk_updated"
+            },
+            {
+                "type": "disk_deleted"
+            }
+        ],
+        "subscribe": {
+            "credential": "api_key",
+            "request": "POST /v1/webhooks",
+            "require_events": true,
+            "inputs": [
+                {
+                    "id": "ownerId",
+                    "label": "Workspace ID"
+                },
+                {
+                    "id": "name",
+                    "label": "Webhook name",
+                    "help": "The name the webhook is shown under in Render."
+                }
+            ],
+            "body": {
+                "ownerId": "{ownerId}",
+                "url": "{events_url}",
+                "name": "{name}",
+                "enabled": true,
+                "eventFilter": "{types}"
+            },
+            "secret": {
+                "from_response": "{secret}"
+            },
+            "expect": {
+                "enabled": true
+            },
+            "id": "{id}",
+            "unsubscribe": "DELETE /v1/webhooks/{subscription_id}"
+        },
+        "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+        }
+    },
     "resend": {
         "base": "https://api.resend.com",
         "types": [

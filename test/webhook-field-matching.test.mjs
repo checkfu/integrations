@@ -62,3 +62,19 @@ test("an unsigned header and a partial verifier cannot authorize an equality con
     assert.deepEqual(await verify(payload, definition(events)), { ok: false, reason: "unknown_source" })
   }
 })
+
+test("a signed event falls back only to another signed field", async () => {
+  const withFallback = definition({ event_type_fallback: "{body.action}" })
+  const alternative = { ...payload, type: undefined, action: "membership_created" }
+  const selected = await verify(alternative, withFallback)
+  assert.equal(selected.ok, true)
+  assert.equal(selected.event, "membership_created")
+  assert.equal((await verify({ ...alternative, type: "push" }, withFallback)).event, "push")
+  assert.equal((await verify({ ...alternative, action: undefined }, withFallback)).event, null)
+
+  const refused = { ok: false, reason: "unknown_source" }
+  assert.deepEqual(await verify(alternative, definition({ event_type_fallback: "{header.x-project}" })), refused)
+  assert.deepEqual(await verify(alternative, definition({
+    event_type: "{header.x-project}", event_type_fallback: "{body.action}",
+  })), refused)
+})

@@ -5,6 +5,14 @@ export default {
   "format": 1,
   "id": "render",
   "name": "Render",
+  "surfaces": {
+    "webhook": {
+      "setup": "import",
+      "secretPrefixes": [
+        "whsec_"
+      ]
+    }
+  },
   "reference": {
     "domain": "render.com",
     "categories": [
@@ -42,6 +50,7 @@ export default {
         }
       },
       "events": {
+        "deliveries_repeat": true,
         "accepts": [
           {
             "credential": "signing_secret"
@@ -57,6 +66,7 @@ export default {
         "subscribe": {
           "credential": "api_key",
           "request": "POST /v1/webhooks",
+          "require_events": true,
           "inputs": [
             {
               "id": "ownerId",
@@ -78,15 +88,62 @@ export default {
           "secret": {
             "from_response": "{secret}"
           },
+          "expect": {
+            "enabled": true
+          },
           "id": "{id}",
-          "unsubscribe": "DELETE /v1/webhooks/{subscription_id}"
+          "unsubscribe": "DELETE /v1/webhooks/{subscription_id}",
+          "response_example": {
+            "source": "https://api-docs.render.com/reference/create-webhook.md",
+            "body": {
+              "id": "whk-00000000000000000001",
+              "name": "Fixture webhook",
+              "url": "https://example.test/callback",
+              "secret": "whsec_CwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCws=",
+              "enabled": true,
+              "eventFilter": [
+                "deploy_ended"
+              ]
+            }
+          }
         },
         "verify": {
           "type": "standard_webhooks",
           "tolerance_seconds": 300
         },
         "event_type": "{body.type}",
-        "event_id": "{header.webhook-id}",
+        "event_id": "{body.data.id}",
+        "event_account": "{body.data.serviceId}",
+        "require_equal": [
+          [
+            "{header.webhook-id}",
+            "{body.data.id}"
+          ]
+        ],
+        "field_formats": {
+          "id": "opaque_id",
+          "account": "opaque_id"
+        },
+        "examples": [
+          {
+            "name": "Deploy completion fields signed using Render's documented Standard Webhooks format",
+            "source": "https://render.com/docs/webhooks",
+            "at": "2026-12-07T00:00:05.000Z",
+            "secret": "whsec_CwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCws=",
+            "headers": {
+              "webhook-id": "evt-00000000000000000001",
+              "webhook-timestamp": "1796601605",
+              "webhook-signature": "v1,4dwWPhFBkefgAh7cJhcKzcDQdreGzko6LvsEuNr6vy4="
+            },
+            "body": "{\"type\":\"deploy_ended\",\"timestamp\":\"2026-12-07T00:00:00.000Z\",\"data\":{\"id\":\"evt-00000000000000000001\",\"serviceId\":\"srv-00000000000000000001\",\"serviceName\":\"Fixture service\",\"status\":\"succeeded\"}}",
+            "expected": {
+              "proof": "signature",
+              "event": "deploy_ended",
+              "id": "evt-00000000000000000001",
+              "account": "srv-00000000000000000001"
+            }
+          }
+        ],
         "occurred_at": {
           "value": "{body.timestamp}",
           "unit": "iso"
@@ -396,13 +453,20 @@ export default {
         ]
       },
       "events": {
-        "read": "2026-11-29",
+        "read": "2026-12-07",
         "from": [
           "https://render.com/docs/webhooks",
           "https://api-docs.render.com/reference/create-webhook.md",
           "https://api-docs.render.com/reference/delete-webhook.md"
         ]
       }
-    }
+    },
+    "gaps": [
+      {
+        "surface": "events",
+        "needs": "events.render_live_delivery_and_subscription",
+        "detail": "A workspace admin must qualify live registration, delivery and removal. The signed event identifies a service and does not identify the workspace selected when creating the subscription."
+      }
+    ]
   }
 } as const satisfies ServiceDefinition

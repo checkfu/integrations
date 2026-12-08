@@ -318,3 +318,12 @@ same channel filter as other catalogs. The Page credential verifies the Page
 and the opted-in recipient with separate reads. Profile checks request only
 the recipient identifier and require Meta's Advanced Access feature.
 An owner Page is still needed to register and exercise the live callback.
+
+## 2026-12-07 · Signed event names and delivery receipts
+
+Some sources use different signed fields for different events. The optional
+fallback must be covered by every verifier, and a present primary field takes
+precedence. GitLab's informational event header and legacy plain-text token
+do not affect the signed adapter. Render uses the same signed event ID in the
+header and its body, and its create response returns a signing secret.
+Owner accounts are still needed to verify live creation and delivery.

@@ -1,6 +1,10 @@
 format: 1
 id: gitlab
 name: GitLab
+surfaces:
+  webhook:
+    setup: import
+    secretPrefixes: [whsec_]
 reference:
   domain: gitlab.com
   categories:
@@ -199,79 +203,102 @@ reference:
               - id: 12
                 updated_at: "2013-10-02T09:24:18Z"
     events:
+      by_hand: true
+      deliveries_repeat: true
       accepts:
         - credential: webhook_signing_token
-        - credential: webhook_secret_token
-      requires: For a project webhook, the Maintainer or Owner role for the project. For a group webhook,
-        the Owner role for the group; GitLab offers group webhooks on the Premium and Ultimate
-        tiers. GitLab.com allows 100 webhooks for each project and 50 for each group.
+      requires: GitLab 19.1 or GitLab 19.0 with webhook signing enabled. A project webhook requires its Maintainer or Owner. A group webhook requires a group Owner on Premium or Ultimate.
       setup:
-        - In GitLab, in the top bar, select Search or go to and find your project or group.
-        - In the left sidebar, select Settings, then Webhooks, and select Add new webhook.
-        - "In URL, enter: {events_url}"
-        - "Configure request authentication. GitLab says to use a signing token for stronger
-          security: select Generate signing token (recommended). Copy the token now, because GitLab
-          displays it only once, and paste it into the signing token box below."
-        - Or, not recommended, enter a token in the Secret token field and paste the same token into
-          the secret token box below. GitLab sends it as plain text in the X-Gitlab-Token HTTP
-          header. Both tokens may be configured on one webhook.
-        - In the Trigger section, select the events that should trigger the webhook.
-        - Select Add webhook.
+        - In the project or group, select Settings, Webhooks, and Add new webhook.
+        - "In URL, paste: {events_url}"
+        - Generate a signing token, then copy it into the receiver’s signing secret field.
+        - Select the triggers that should send events and keep the standard JSON payload.
+        - Add the webhook.
       verify:
-        name: signing_token
         type: standard_webhooks
-        tolerance_seconds: host
-      more_verify:
-        - name: secret_token
-          credential: webhook_secret_token
-          type: token
-          header: X-Gitlab-Token
-      event_type: "{header.X-Gitlab-Event}"
+        tolerance_seconds: 300
+      event_type: "{body.object_kind}"
+      event_type_fallback: "{body.event_name}"
       event_id: "{header.webhook-id}"
+      field_formats: { id: opaque_id }
+      examples:
+        - name: Push payload signed with the documented GitLab signing protocol
+          source: https://docs.gitlab.com/user/project/integrations/webhook_events/#push-events
+          at: "2026-12-07T09:00:00.000Z"
+          secret: whsec_DQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0=
+          headers:
+            webhook-id: 87751071-41c6-4bc0-b0e8-4ecbc37bd97b
+            webhook-timestamp: "1796634000"
+            webhook-signature: v1,yEzv3tqSNN22lUHZaRHykSm+92/Du4cN2p3kxTTirkQ=
+            X-Gitlab-Event: Push Hook
+          body: '{"object_kind":"push","event_name":"push","project_id":27,"ref":"refs/heads/main","project":{"id":27,"path_with_namespace":"fixture/repo"}}'
+          expected: { proof: signature, event: push, id: 87751071-41c6-4bc0-b0e8-4ecbc37bd97b, account: null }
+        - name: Group member payload identifies the event without the informational header
+          source: https://docs.gitlab.com/user/project/integrations/webhook_events/#group-member-events
+          at: "2026-12-07T09:00:00.000Z"
+          secret: whsec_DQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0=
+          headers:
+            webhook-id: 9a90e3b8-a200-4519-a5d5-659285825518
+            webhook-timestamp: "1796634000"
+            webhook-signature: v1,Azc54Zwt7QT1kPaTkBDm1OPxnDlvncoExmXOjMkxaFk=
+            X-Gitlab-Event: Member Hook
+          body: '{"event_name":"user_add_to_group","group_id":17,"group_path":"fixture-group","group_access":"Guest"}'
+          expected: { proof: signature, event: user_add_to_group, id: 9a90e3b8-a200-4519-a5d5-659285825518, account: null }
       types:
-        - type: Push Hook
+        - type: push
           summary: A push is made to the repository.
-        - type: Tag Push Hook
+        - type: tag_push
           summary: Tags are created or deleted in the repository.
-        - type: Issue Hook
+        - type: issue
           summary: A new work item is created or an existing one is edited, closed, or reopened.
-        - type: Note Hook
+        - type: note
           summary: A new comment is made or edited on commits, merge requests, issues, and code snippets.
-        - type: Merge Request Hook
+        - type: merge_request
           summary: A merge request is created, edited, merged, or closed, or a commit is added in the source
             branch.
-        - type: Wiki Page Hook
+        - type: wiki_page
           summary: A wiki page is created, edited, or deleted.
-        - type: Pipeline Hook
+        - type: pipeline
           summary: A pipeline status changes.
-        - type: Job Hook
+        - type: build
           summary: A job status changes.
-        - type: Deployment Hook
+        - type: deployment
           summary: A deployment starts, finishes, fails, is canceled, is awaiting approval, or is awaiting
             manual action. On Premium and Ultimate, also when a deployment is approved or rejected.
-        - type: Member Hook
-          summary: A user is added or removed from a group, or a user's access level or access expiration date
-            changes. Group webhooks only.
-        - type: Project Hook
-          summary: A project is created or deleted in a group. Group webhooks only.
-        - type: Subgroup Hook
-          summary: A subgroup is created or removed from a group. Group webhooks only.
-        - type: Feature Flag Hook
+        - type: user_add_to_group
+          summary: A user is added to a group.
+        - type: user_remove_from_group
+          summary: A user is removed from a group.
+        - type: user_update_for_group
+          summary: A user's group access or expiration changes.
+        - type: user_access_request_to_group
+          summary: A user requests access to a group.
+        - type: user_access_request_denied_for_group
+          summary: A group denies a user's access request.
+        - type: project_create
+          summary: A project is created in a group.
+        - type: project_destroy
+          summary: A project is deleted from a group.
+        - type: subgroup_create
+          summary: A subgroup is created.
+        - type: subgroup_destroy
+          summary: A subgroup is removed.
+        - type: feature_flag
           summary: A feature flag is turned on or off.
-        - type: Release Hook
+        - type: release
           summary: A release is created, edited, or deleted.
-        - type: Milestone Hook
+        - type: milestone
           summary: A milestone is created, closed, reopened, or deleted.
-        - type: Emoji Hook
+        - type: emoji
           summary: An emoji reaction is added or removed.
-        - type: Resource Access Token Hook
+        - type: access_token
           summary: A project or group access token will expire in 7, 30, or 60 days.
-        - type: Resource Deploy Token Hook
+        - type: deploy_token
           summary: Deploy token expiry events trigger before a deploy token expires. GitLab's page lists it
             behind a feature flag that is disabled by default.
-        - type: Vulnerability Hook
+        - type: vulnerability
           summary: A vulnerability is created or updated.
-        - type: Duo Flow Callback
+        - type: duo_workflow
           summary: A GitLab Duo flow that references the webhook starts, finishes, or fails. An experiment
             behind a feature flag that is disabled by default, and not selected in the webhook's
             Trigger section.
@@ -359,22 +386,6 @@ reference:
           placeholder: whsec_...
           help: Generated on the webhook's own form in GitLab with Generate signing token. GitLab displays it
             only once and never returns it through the API, so copy it before you leave the page.
-            GitLab recommends the signing token over the secret token for stronger security. Leave
-            this unconnected and only a webhook with a secret token is accepted.
-    webhook_secret_token:
-      type: secret
-      label: Webhook secret token
-      permissions: Proves a webhook delivery came from GitLab by matching the plain-text value GitLab
-        sends in the X-Gitlab-Token header. GitLab says it "provides weaker security guarantees than
-        a signing token" and does not recommend it for new webhooks. It does not show the body was
-        unchanged. Grants no access to GitLab.
-      fields:
-        - id: token
-          label: Secret token
-          secret: true
-          help: The token you entered in the Secret token field of the webhook's form in GitLab. GitLab sends
-            it as plain text in the X-Gitlab-Token HTTP header. Leave this unconnected and a webhook
-            with only a secret token is not accepted.
   sources:
     brand:
       read: 2026-11-29
@@ -423,8 +434,16 @@ reference:
       from:
         - https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/oauth2.md
     events:
-      read: 2026-11-29
+      read: 2026-12-07
       from:
         - https://docs.gitlab.com/user/project/integrations/webhooks/
-        - https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/user/project/integrations/webhook_events.md
-        - https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/project_webhooks.md
+        - https://docs.gitlab.com/user/project/integrations/webhook_events/
+        - https://docs.gitlab.com/api/project_webhooks/
+      quote: "GitLab webhook delivery follows the Standard Webhooks specification."
+  gaps:
+    - surface: events
+      needs: events.gitlab_live_signed_delivery
+      detail: Live project and group delivery needs a signing-enabled GitLab installation and an authorized owner. Only deliveries with the Standard Webhooks signature qualify.
+    - surface: events
+      needs: events.gitlab_subscription_activation
+      detail: The create API accepts a caller-defined signing token. Managed registration also needs an explicit project or group scope.

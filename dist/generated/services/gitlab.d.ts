@@ -2,6 +2,12 @@ declare const _default: {
     readonly format: 1;
     readonly id: "gitlab";
     readonly name: "GitLab";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+            readonly secretPrefixes: readonly ["whsec_"];
+        };
+    };
     readonly reference: {
         readonly domain: "gitlab.com";
         readonly categories: readonly ["code-hosting"];
@@ -339,85 +345,137 @@ declare const _default: {
                 }];
             }];
             readonly events: {
+                readonly by_hand: true;
+                readonly deliveries_repeat: true;
                 readonly accepts: readonly [{
                     readonly credential: "webhook_signing_token";
-                }, {
-                    readonly credential: "webhook_secret_token";
                 }];
-                readonly requires: "For a project webhook, the Maintainer or Owner role for the project. For a group webhook, the Owner role for the group; GitLab offers group webhooks on the Premium and Ultimate tiers. GitLab.com allows 100 webhooks for each project and 50 for each group.";
-                readonly setup: readonly ["In GitLab, in the top bar, select Search or go to and find your project or group.", "In the left sidebar, select Settings, then Webhooks, and select Add new webhook.", "In URL, enter: {events_url}", "Configure request authentication. GitLab says to use a signing token for stronger security: select Generate signing token (recommended). Copy the token now, because GitLab displays it only once, and paste it into the signing token box below.", "Or, not recommended, enter a token in the Secret token field and paste the same token into the secret token box below. GitLab sends it as plain text in the X-Gitlab-Token HTTP header. Both tokens may be configured on one webhook.", "In the Trigger section, select the events that should trigger the webhook.", "Select Add webhook."];
+                readonly requires: "GitLab 19.1 or GitLab 19.0 with webhook signing enabled. A project webhook requires its Maintainer or Owner. A group webhook requires a group Owner on Premium or Ultimate.";
+                readonly setup: readonly ["In the project or group, select Settings, Webhooks, and Add new webhook.", "In URL, paste: {events_url}", "Generate a signing token, then copy it into the receiver’s signing secret field.", "Select the triggers that should send events and keep the standard JSON payload.", "Add the webhook."];
                 readonly verify: {
-                    readonly name: "signing_token";
                     readonly type: "standard_webhooks";
-                    readonly tolerance_seconds: "host";
+                    readonly tolerance_seconds: 300;
                 };
-                readonly more_verify: readonly [{
-                    readonly name: "secret_token";
-                    readonly credential: "webhook_secret_token";
-                    readonly type: "token";
-                    readonly header: "X-Gitlab-Token";
-                }];
-                readonly event_type: "{header.X-Gitlab-Event}";
+                readonly event_type: "{body.object_kind}";
+                readonly event_type_fallback: "{body.event_name}";
                 readonly event_id: "{header.webhook-id}";
+                readonly field_formats: {
+                    readonly id: "opaque_id";
+                };
+                readonly examples: readonly [{
+                    readonly name: "Push payload signed with the documented GitLab signing protocol";
+                    readonly source: "https://docs.gitlab.com/user/project/integrations/webhook_events/#push-events";
+                    readonly at: "2026-12-07T09:00:00.000Z";
+                    readonly secret: "whsec_DQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0=";
+                    readonly headers: {
+                        readonly "webhook-id": "87751071-41c6-4bc0-b0e8-4ecbc37bd97b";
+                        readonly "webhook-timestamp": "1796634000";
+                        readonly "webhook-signature": "v1,yEzv3tqSNN22lUHZaRHykSm+92/Du4cN2p3kxTTirkQ=";
+                        readonly "X-Gitlab-Event": "Push Hook";
+                    };
+                    readonly body: "{\"object_kind\":\"push\",\"event_name\":\"push\",\"project_id\":27,\"ref\":\"refs/heads/main\",\"project\":{\"id\":27,\"path_with_namespace\":\"fixture/repo\"}}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "push";
+                        readonly id: "87751071-41c6-4bc0-b0e8-4ecbc37bd97b";
+                        readonly account: null;
+                    };
+                }, {
+                    readonly name: "Group member payload identifies the event without the informational header";
+                    readonly source: "https://docs.gitlab.com/user/project/integrations/webhook_events/#group-member-events";
+                    readonly at: "2026-12-07T09:00:00.000Z";
+                    readonly secret: "whsec_DQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0=";
+                    readonly headers: {
+                        readonly "webhook-id": "9a90e3b8-a200-4519-a5d5-659285825518";
+                        readonly "webhook-timestamp": "1796634000";
+                        readonly "webhook-signature": "v1,Azc54Zwt7QT1kPaTkBDm1OPxnDlvncoExmXOjMkxaFk=";
+                        readonly "X-Gitlab-Event": "Member Hook";
+                    };
+                    readonly body: "{\"event_name\":\"user_add_to_group\",\"group_id\":17,\"group_path\":\"fixture-group\",\"group_access\":\"Guest\"}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "user_add_to_group";
+                        readonly id: "9a90e3b8-a200-4519-a5d5-659285825518";
+                        readonly account: null;
+                    };
+                }];
                 readonly types: readonly [{
-                    readonly type: "Push Hook";
+                    readonly type: "push";
                     readonly summary: "A push is made to the repository.";
                 }, {
-                    readonly type: "Tag Push Hook";
+                    readonly type: "tag_push";
                     readonly summary: "Tags are created or deleted in the repository.";
                 }, {
-                    readonly type: "Issue Hook";
+                    readonly type: "issue";
                     readonly summary: "A new work item is created or an existing one is edited, closed, or reopened.";
                 }, {
-                    readonly type: "Note Hook";
+                    readonly type: "note";
                     readonly summary: "A new comment is made or edited on commits, merge requests, issues, and code snippets.";
                 }, {
-                    readonly type: "Merge Request Hook";
+                    readonly type: "merge_request";
                     readonly summary: "A merge request is created, edited, merged, or closed, or a commit is added in the source branch.";
                 }, {
-                    readonly type: "Wiki Page Hook";
+                    readonly type: "wiki_page";
                     readonly summary: "A wiki page is created, edited, or deleted.";
                 }, {
-                    readonly type: "Pipeline Hook";
+                    readonly type: "pipeline";
                     readonly summary: "A pipeline status changes.";
                 }, {
-                    readonly type: "Job Hook";
+                    readonly type: "build";
                     readonly summary: "A job status changes.";
                 }, {
-                    readonly type: "Deployment Hook";
+                    readonly type: "deployment";
                     readonly summary: "A deployment starts, finishes, fails, is canceled, is awaiting approval, or is awaiting manual action. On Premium and Ultimate, also when a deployment is approved or rejected.";
                 }, {
-                    readonly type: "Member Hook";
-                    readonly summary: "A user is added or removed from a group, or a user's access level or access expiration date changes. Group webhooks only.";
+                    readonly type: "user_add_to_group";
+                    readonly summary: "A user is added to a group.";
                 }, {
-                    readonly type: "Project Hook";
-                    readonly summary: "A project is created or deleted in a group. Group webhooks only.";
+                    readonly type: "user_remove_from_group";
+                    readonly summary: "A user is removed from a group.";
                 }, {
-                    readonly type: "Subgroup Hook";
-                    readonly summary: "A subgroup is created or removed from a group. Group webhooks only.";
+                    readonly type: "user_update_for_group";
+                    readonly summary: "A user's group access or expiration changes.";
                 }, {
-                    readonly type: "Feature Flag Hook";
+                    readonly type: "user_access_request_to_group";
+                    readonly summary: "A user requests access to a group.";
+                }, {
+                    readonly type: "user_access_request_denied_for_group";
+                    readonly summary: "A group denies a user's access request.";
+                }, {
+                    readonly type: "project_create";
+                    readonly summary: "A project is created in a group.";
+                }, {
+                    readonly type: "project_destroy";
+                    readonly summary: "A project is deleted from a group.";
+                }, {
+                    readonly type: "subgroup_create";
+                    readonly summary: "A subgroup is created.";
+                }, {
+                    readonly type: "subgroup_destroy";
+                    readonly summary: "A subgroup is removed.";
+                }, {
+                    readonly type: "feature_flag";
                     readonly summary: "A feature flag is turned on or off.";
                 }, {
-                    readonly type: "Release Hook";
+                    readonly type: "release";
                     readonly summary: "A release is created, edited, or deleted.";
                 }, {
-                    readonly type: "Milestone Hook";
+                    readonly type: "milestone";
                     readonly summary: "A milestone is created, closed, reopened, or deleted.";
                 }, {
-                    readonly type: "Emoji Hook";
+                    readonly type: "emoji";
                     readonly summary: "An emoji reaction is added or removed.";
                 }, {
-                    readonly type: "Resource Access Token Hook";
+                    readonly type: "access_token";
                     readonly summary: "A project or group access token will expire in 7, 30, or 60 days.";
                 }, {
-                    readonly type: "Resource Deploy Token Hook";
+                    readonly type: "deploy_token";
                     readonly summary: "Deploy token expiry events trigger before a deploy token expires. GitLab's page lists it behind a feature flag that is disabled by default.";
                 }, {
-                    readonly type: "Vulnerability Hook";
+                    readonly type: "vulnerability";
                     readonly summary: "A vulnerability is created or updated.";
                 }, {
-                    readonly type: "Duo Flow Callback";
+                    readonly type: "duo_workflow";
                     readonly summary: "A GitLab Duo flow that references the webhook starts, finishes, or fails. An experiment behind a feature flag that is disabled by default, and not selected in the webhook's Trigger section.";
                 }];
             };
@@ -487,18 +545,7 @@ declare const _default: {
                     readonly label: "Signing token";
                     readonly secret: true;
                     readonly placeholder: "whsec_...";
-                    readonly help: "Generated on the webhook's own form in GitLab with Generate signing token. GitLab displays it only once and never returns it through the API, so copy it before you leave the page. GitLab recommends the signing token over the secret token for stronger security. Leave this unconnected and only a webhook with a secret token is accepted.";
-                }];
-            };
-            readonly webhook_secret_token: {
-                readonly type: "secret";
-                readonly label: "Webhook secret token";
-                readonly permissions: "Proves a webhook delivery came from GitLab by matching the plain-text value GitLab sends in the X-Gitlab-Token header. GitLab says it \"provides weaker security guarantees than a signing token\" and does not recommend it for new webhooks. It does not show the body was unchanged. Grants no access to GitLab.";
-                readonly fields: readonly [{
-                    readonly id: "token";
-                    readonly label: "Secret token";
-                    readonly secret: true;
-                    readonly help: "The token you entered in the Secret token field of the webhook's form in GitLab. GitLab sends it as plain text in the X-Gitlab-Token HTTP header. Leave this unconnected and a webhook with only a secret token is not accepted.";
+                    readonly help: "Generated on the webhook's own form in GitLab with Generate signing token. GitLab displays it only once and never returns it through the API, so copy it before you leave the page.";
                 }];
             };
         };
@@ -533,10 +580,20 @@ declare const _default: {
                 readonly from: readonly ["https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/oauth2.md"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://docs.gitlab.com/user/project/integrations/webhooks/", "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/user/project/integrations/webhook_events.md", "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/project_webhooks.md"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://docs.gitlab.com/user/project/integrations/webhooks/", "https://docs.gitlab.com/user/project/integrations/webhook_events/", "https://docs.gitlab.com/api/project_webhooks/"];
+                readonly quote: "GitLab webhook delivery follows the Standard Webhooks specification.";
             };
         };
+        readonly gaps: readonly [{
+            readonly surface: "events";
+            readonly needs: "events.gitlab_live_signed_delivery";
+            readonly detail: "Live project and group delivery needs a signing-enabled GitLab installation and an authorized owner. Only deliveries with the Standard Webhooks signature qualify.";
+        }, {
+            readonly surface: "events";
+            readonly needs: "events.gitlab_subscription_activation";
+            readonly detail: "The create API accepts a caller-defined signing token. Managed registration also needs an explicit project or group scope.";
+        }];
     };
 };
 export default _default;
