@@ -388,6 +388,20 @@ export const mcp_setup = {
             }
         ]
     },
+    "buildkite": {
+        "name": "Buildkite",
+        "url": "https://mcp.buildkite.com/direct",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "header",
+                "label": "Buildkite scoped API access token",
+                "permissions": "Select the intended organization and only read_user and read_pipelines for the catalog check and pipeline read. The remote MCP endpoint forwards the token with its full configured scopes.",
+                "header": "Authorization",
+                "format": "bearer"
+            }
+        ]
+    },
     "calcom": {
         "name": "Cal.com",
         "url": "https://mcp.cal.com/mcp",
@@ -412,6 +426,22 @@ export const mcp_setup = {
             }
         ]
     },
+    "canva": {
+        "name": "Canva",
+        "url": "https://api.canva.com/connect/v1/mcp",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Canva MCP app",
+                "permissions": "Canva MCP authenticates each user. Its tools can act on designs or assets according to that user's rights, the authorized scopes and their Canva plan.",
+                "clientSetup": [
+                    "In the Canva Developer Portal, create an app with Canva MCP enabled.",
+                    "Add {redirect_url} to the app's Redirect URLs and copy its client ID and client secret."
+                ]
+            }
+        ]
+    },
     "checkr": {
         "name": "Checkr",
         "url": "https://mcp.checkr.com/customer/",
@@ -421,6 +451,20 @@ export const mcp_setup = {
                 "kind": "oauth",
                 "label": "Sign in with Checkr",
                 "permissions": "What the signed-in person can see through the Customer MCP server: report and candidate details with full SSN, date of birth, address and record-level detail redacted."
+            }
+        ]
+    },
+    "chroma": {
+        "name": "Chroma",
+        "url": "https://mcp.trychroma.com/package-search/v1",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "header",
+                "label": "Chroma Package Search API key",
+                "permissions": "Use the key issued specifically for Package Search. Its tools search and retrieve code from supported public packages.",
+                "header": "Authorization",
+                "format": "bearer"
             }
         ]
     },

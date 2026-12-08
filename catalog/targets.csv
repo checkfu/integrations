@@ -271,21 +271,21 @@ rank,service,group,directories_listing_it,catalog_id_today
 270,BigCommerce,3: chosen by judgement,1,bigcommerce
 271,BILL,3: chosen by judgement,0,bill
 272,Bitwarden,3: chosen by judgement,1,bitwarden
-273,Bluesky,3: chosen by judgement,1,
+273,Bluesky,3: chosen by judgement,1,bluesky
 274,Braintree,3: chosen by judgement,1,
-275,Brave Search,3: chosen by judgement,1,
-276,Braze,3: chosen by judgement,0,
+275,Brave Search,3: chosen by judgement,1,brave-search
+276,Braze,3: chosen by judgement,0,braze
 277,Brex,3: chosen by judgement,1,brex
-278,Bright Data,3: chosen by judgement,1,
-279,Bugsnag,3: chosen by judgement,0,
-280,Buildkite,3: chosen by judgement,0,
+278,Bright Data,3: chosen by judgement,1,bright-data
+279,Bugsnag,3: chosen by judgement,0,bugsnag
+280,Buildkite,3: chosen by judgement,0,buildkite
 281,Canny,3: chosen by judgement,1,
-282,Canva,3: chosen by judgement,1,
-283,Chatwoot,3: chosen by judgement,1,
-284,Checkly,3: chosen by judgement,0,
+282,Canva,3: chosen by judgement,1,canva
+283,Chatwoot,3: chosen by judgement,1,chatwoot
+284,Checkly,3: chosen by judgement,0,checkly
 285,Checkout.com,3: chosen by judgement,1,
 286,Checkr,3: chosen by judgement,1,checkr
-287,Chroma,3: chosen by judgement,1,
+287,Chroma,3: chosen by judgement,1,chroma
 288,Circle,3: chosen by judgement,1,
 289,CircleCI,3: chosen by judgement,1,circleci
 290,Clearbit,3: chosen by judgement,1,

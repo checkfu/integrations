@@ -1087,6 +1087,21 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "bluesky",
+    "name": "Bluesky",
+    "domain": "bsky.app",
+    "categories": [
+      "social"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "box",
     "name": "Box",
     "domain": "box.com",
@@ -1139,6 +1154,36 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "brave-search",
+    "name": "Brave Search",
+    "domain": "search.brave.com",
+    "categories": [
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "braze",
+    "name": "Braze",
+    "domain": "braze.com",
+    "categories": [
+      "marketing"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "brevo",
     "name": "Brevo",
     "domain": "brevo.com",
@@ -1176,6 +1221,22 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "bright-data",
+    "name": "Bright Data",
+    "domain": "brightdata.com",
+    "categories": [
+      "infrastructure"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },
@@ -1228,6 +1289,42 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": false
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "bugsnag",
+    "name": "BugSnag",
+    "domain": "bugsnag.com",
+    "categories": [
+      "monitoring"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "buildkite",
+    "name": "Buildkite",
+    "domain": "buildkite.com",
+    "categories": [
+      "ci-cd"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       },
       {
         "kind": "connector",
@@ -1304,6 +1401,27 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "canva",
+    "name": "Canva",
+    "domain": "canva.com",
+    "categories": [
+      "design"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "chargebee",
     "name": "Chargebee",
     "domain": "chargebee.com",
@@ -1319,6 +1437,36 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "trigger",
         "surface": "poll",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "chatwoot",
+    "name": "Chatwoot",
+    "domain": "chatwoot.com",
+    "categories": [
+      "customer-support"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "checkly",
+    "name": "Checkly",
+    "domain": "checklyhq.com",
+    "categories": [
+      "monitoring"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
         "supported": true
       }
     ]
@@ -1341,6 +1489,26 @@ export const catalog: readonly CatalogEntry[] = [
         "surface": "webhook",
         "supported": true,
         "manualSetup": true
+      }
+    ]
+  },
+  {
+    "id": "chroma",
+    "name": "Chroma",
+    "domain": "trychroma.com",
+    "categories": [
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
       }
     ]
   },

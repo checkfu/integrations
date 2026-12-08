@@ -665,6 +665,32 @@ export declare const connectors: {
             };
         };
     };
+    readonly buildkite: {
+        readonly name: "Buildkite";
+        readonly mcp: {
+            readonly url: "https://mcp.buildkite.com/direct";
+            readonly accepts: readonly [{
+                readonly credential: "rest_read_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+        };
+        readonly credentials: {
+            readonly rest_read_token: {
+                readonly type: "secret";
+                readonly label: "Buildkite scoped API access token";
+                readonly permissions: "Select the intended organization and only read_user and read_pipelines for the catalog check and pipeline read. The remote MCP endpoint forwards the token with its full configured scopes.";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "Buildkite API access token";
+                    readonly secret: true;
+                    readonly help: "In Personal Settings, open API Access Tokens, create a token, select the intended organization and choose Read User and Read Pipelines.";
+                }];
+            };
+        };
+    };
     readonly calcom: {
         readonly name: "Cal.com";
         readonly mcp: {
@@ -703,6 +729,28 @@ export declare const connectors: {
             };
         };
     };
+    readonly canva: {
+        readonly name: "Canva";
+        readonly mcp: {
+            readonly url: "https://api.canva.com/connect/v1/mcp";
+            readonly registration: "preregistered";
+            readonly accepts: readonly [{
+                readonly credential: "assistant_app";
+            }];
+        };
+        readonly credentials: {
+            readonly assistant_app: {
+                readonly type: "oauth_discovered";
+                readonly label: "Canva MCP app";
+                readonly discover: "https://api.canva.com/connect/v1/mcp";
+                readonly registration: "preregistered";
+                readonly permissions: "Canva MCP authenticates each user. Its tools can act on designs or assets according to that user's rights, the authorized scopes and their Canva plan.";
+                readonly client: {
+                    readonly setup: readonly ["In the Canva Developer Portal, create an app with Canva MCP enabled.", "Add {redirect_url} to the app's Redirect URLs and copy its client ID and client secret."];
+                };
+            };
+        };
+    };
     readonly checkr: {
         readonly name: "Checkr";
         readonly mcp: {
@@ -720,6 +768,39 @@ export declare const connectors: {
                 readonly discover: "https://mcp.checkr.com/customer/";
             };
         };
+    };
+    readonly chroma: {
+        readonly name: "Chroma";
+        readonly mcp: {
+            readonly url: "https://mcp.trychroma.com/package-search/v1";
+            readonly accepts: readonly [{
+                readonly credential: "package_search_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+        };
+        readonly credentials: {
+            readonly package_search_key: {
+                readonly type: "secret";
+                readonly label: "Chroma Package Search API key";
+                readonly permissions: "Use the key issued specifically for Package Search. Its tools search and retrieve code from supported public packages.";
+                readonly fields: readonly [{
+                    readonly id: "token";
+                    readonly label: "Package Search API key";
+                    readonly secret: true;
+                    readonly help: "Sign in from Chroma's Package Search page, choose Get API Key, then use the key shown under Other.";
+                }];
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "tenant";
+            readonly label: "Chroma Cloud tenant UUID";
+            readonly placeholder: "00000000-0000-4000-8000-000000000000";
+            readonly pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$";
+            readonly help: "Copy the tenant UUID from Chroma Cloud.";
+        }];
     };
     readonly circleci: {
         readonly name: "CircleCI";

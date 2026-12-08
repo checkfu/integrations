@@ -24,9 +24,12 @@ import connector_brandfetch from "./connectors/brandfetch.js"
 import connector_brevo from "./connectors/brevo.js"
 import connector_browserless from "./connectors/browserless.js"
 import connector_buffer from "./connectors/buffer.js"
+import connector_buildkite from "./connectors/buildkite.js"
 import connector_calcom from "./connectors/calcom.js"
 import connector_calendly from "./connectors/calendly.js"
+import connector_canva from "./connectors/canva.js"
 import connector_checkr from "./connectors/checkr.js"
+import connector_chroma from "./connectors/chroma.js"
 import connector_circleci from "./connectors/circleci.js"
 import connector_clerk from "./connectors/clerk.js"
 import connector_clickup from "./connectors/clickup.js"
@@ -156,9 +159,12 @@ export const connectors = {
   "brevo": connector_brevo,
   "browserless": connector_browserless,
   "buffer": connector_buffer,
+  "buildkite": connector_buildkite,
   "calcom": connector_calcom,
   "calendly": connector_calendly,
+  "canva": connector_canva,
   "checkr": connector_checkr,
+  "chroma": connector_chroma,
   "circleci": connector_circleci,
   "clerk": connector_clerk,
   "clickup": connector_clickup,
