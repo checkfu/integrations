@@ -244,3 +244,13 @@ Delimiter-free name/value concatenation lets distinct forms carry the same
 signature. The proof exposes only successful verification of the canonical
 string. The payload, routing fields, and replay identity stay unset.
 Owner delivery, Checkfu routing, and messaging receipt handling remain open.
+
+## 2026-12-07 · Signed webhook batches
+
+`verifyWebhook` returns ordered `events` for a full-body signed JSON batch.
+An empty array is an authenticated delivery with no routable events. Each
+item carries its own metadata and payload. The original envelope stays in
+`payload`, and its delivery-level event and ID are empty. This lets a host
+deduplicate by signed item ID without inventing a batch-level identity.
+Checkfu fan-out is a separate gate for enabling the curated sources.
+[Published empty delivery](https://developers.line.biz/en/docs/messaging-api/verify-webhook-signature/#signature-verification-procedure)

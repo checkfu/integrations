@@ -6,7 +6,7 @@ import { hmacKeyBytes, isHmacType, sortedFormSignedContent, verifyHmac } from ".
 import { verifyEd25519 } from "./webhook-ed25519.js";
 import { verifySharedToken } from "./webhook-token.js";
 import { verifyJwt } from "./webhook-jwt.js";
-import { isOpaqueId, isRecord, nonempty, normalizedUuid, parsePayload, readValue, renderValue } from "./webhook-values.js";
+import { bodyValue, isOpaqueId, isRecord, nonempty, normalizedUuid, parsePayload, readValue, renderValue } from "./webhook-values.js";
 export { webhookExceptions } from "./webhook-exceptions.js";
 export { webhooks };
 const unclaimed = Object.freeze({ event: null, id: null });
@@ -192,6 +192,22 @@ function claimedValue(definition, field, headers, payload) {
         return typeof value === "number" && Number.isSafeInteger(value) ? String(value) : nonempty(value);
     });
 }
+function batchItems({ outer, inner }, payload) {
+    const entries = outer === "" ? payload : bodyValue(payload, outer);
+    if (!Array.isArray(entries) || !entries.every(isRecord))
+        return null;
+    if (inner === undefined)
+        return entries;
+    const items = [];
+    for (const entry of entries) {
+        const children = bodyValue(entry, inner);
+        if (!Array.isArray(children) || !children.every(isRecord))
+            return null;
+        for (const child of children)
+            items.push(child);
+    }
+    return items;
+}
 /** Verify a delivery proof. Only fields covered by the proof are returned as trusted metadata. */
 export async function verifyWebhook(source, request, secrets, { nowMs = Date.now(), jwt, ...timing } = {}) {
     if (source === "webhook")
@@ -245,12 +261,30 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
         return { ok: true, proof: "signature", payload: null, id: null, event: null, account: null, claimed: unclaimed };
     }
     const payload = parsePayload(request.body, definition.bodyFormats?.includes("form"));
+    const read = (field, item) => {
+        const template = definition.fields[field];
+        return template === undefined ? null : renderValue(template, name => nonempty(name.startsWith("event.")
+            ? bodyValue(item, name.slice("event.".length))
+            : readValue(name, request.headers, payload)));
+    };
+    if (definition.batch !== undefined) {
+        const items = batchItems(definition.batch, payload);
+        if (items === null)
+            return { ok: false, reason: "malformed" };
+        return {
+            ok: true, proof: "signature", payload, event: null, id: null,
+            account: formatField(read("account"), definition.fieldFormats?.account),
+            claimed: { event: read("claimedEvent"), id: read("claimedId") },
+            events: items.map(item => ({
+                payload: item,
+                id: formatField(read("id", item), definition.fieldFormats?.id),
+                account: formatField(read("account", item), definition.fieldFormats?.account),
+                event: read("event", item),
+            })),
+        };
+    }
     if (!isRecord(payload))
         return { ok: false, reason: "malformed" };
-    const read = (field) => {
-        const template = definition.fields[field];
-        return template === undefined ? null : renderValue(template, name => nonempty(readValue(name, request.headers, payload)));
-    };
     const result = {
         ok: true, proof: "signature", payload,
         id: formatField(read("id"), definition.fieldFormats?.id),

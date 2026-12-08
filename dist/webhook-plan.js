@@ -16,6 +16,17 @@ function signedInputs(spec) {
 function isCovered(value, proof) {
     return proof.has(value) || (value.startsWith("body.") && proof.has("body"));
 }
+function batchPlan(selector) {
+    if (selector === undefined)
+        return undefined;
+    const match = typeof selector === "string" && selector.length <= 256
+        ? /^body(?:\.([a-z0-9_-]+(?:\.[a-z0-9_-]+)*)(?:\.\*\.([a-z0-9_-]+(?:\.[a-z0-9_-]+)*))?)?$/iu.exec(selector)
+        : null;
+    if (match === null)
+        throw new Error("Webhook batch needs a JSON body array path with at most one wildcard");
+    const [, outer = "", inner] = match;
+    return inner === undefined ? { outer } : { outer, inner };
+}
 function executableVerifier(spec) {
     const { type, encoding, header, header_format, signed_content } = spec;
     if (type === "standard_webhooks")
@@ -197,7 +208,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         const events = reference.surfaces.events;
         if (events === undefined)
             throw new Error("Expected an events definition");
-        const { verify: primary, more_verify = [], event_type, event_id, event_account, field_formats, body_formats, handshake, setup, type_from_key, } = events;
+        const { verify: primary, more_verify = [], event_type, event_id, event_account, field_formats, body_formats, batch: selector, handshake, setup, type_from_key, } = events;
         const sharedToken = primary.type === "token" ? sharedTokenPlan(primary) : undefined;
         const jwt = primary.type === "jwt" ? jwtPlan(primary) : undefined;
         const tokenProof = sharedToken !== undefined || jwt !== undefined;
@@ -221,18 +232,26 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         const verify = tokenProof ? [] : definitions.map(executableVerifier);
         const fields = {};
         const coverage = verify.map(signedInputs);
+        const batch = batchPlan(selector);
+        if (batch !== undefined && (tokenProof || coverage.some(proof => !proof.has("body")) || body_formats?.includes("form"))) {
+            throw new Error("A webhook batch requires a signature over the raw JSON body");
+        }
         for (const [field, value] of [["event", event_type], ["id", event_id], ["account", event_account]]) {
             if (value === undefined)
                 continue;
             const tokens = inputs(value);
-            if (tokens.length === 0 || tokens.some(token => !/^(body|header)\.[a-z0-9_.-]+$/u.test(token))) {
+            if (tokens.length === 0 || tokens.some(token => !/^(body|header)\.[a-z0-9_.-]+$/u.test(token) &&
+                !(batch !== undefined && /^event\.[a-z0-9_.-]+$/u.test(token)))) {
                 throw new Error(`Invalid ${field} extraction template`);
             }
             const tokenHeader = jwt?.header ?? sharedToken?.header;
             if (tokenProof && tokens.some(token => token === `header.${tokenHeader?.toLowerCase()}` || token === `body.${sharedToken?.bodyField}`)) {
                 throw new Error("Webhook metadata must exclude the token");
             }
-            if (!tokenProof && coverage.every(proof => tokens.every(token => isCovered(token, proof)))) {
+            if (!tokenProof && coverage.every(proof => tokens.every(token => token.startsWith("event.") ? proof.has("body") : isCovered(token, proof)))) {
+                if (batch !== undefined && field === "id" && !tokens.some(token => token.startsWith("event."))) {
+                    throw new Error("A signed batch delivery ID must come from the event item");
+                }
                 fields[field] = value;
             }
             else {
@@ -278,6 +297,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         const challenge = handshakePlan(handshake);
         return {
             name, ...adapter, verify, fields,
+            ...(batch === undefined ? {} : { batch }),
             ...(field_formats === undefined ? {} : { fieldFormats: field_formats }),
             ...(body_formats === undefined ? {} : { bodyFormats: body_formats }),
             ...(challenge === undefined ? {} : { handshake: challenge }),

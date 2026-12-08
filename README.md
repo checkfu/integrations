@@ -175,6 +175,13 @@ if (result.ok && result.event === "issues.opened") {
 
 For GitHub, trusted event names are inferred from issue and pull-request payloads. Other event names come from the claimed header. Use the trusted fields to route and deduplicate deliveries. For Standard Webhooks, `verifyStandardWebhook` returns the signed ID. Use `generateWebhookSecret` to provision a key and `signStandardWebhook` to sign a delivery with the current and previous keys. In fixtures, `signedRequest` from `@checkfu/integrations/testing` builds the raw bytes and headers for a supported webhook. The [Discord channel](catalog/services/discord.yaml) uses signed interactions, and its reply builder returns a request with manual redirect handling. The host sends the reply.
 
+A definition whose signature covers the raw JSON body can select a batch with
+`batch: body`, `batch: body.events`, or a nested array path such as
+`batch: body.entries.*.events`. `verifyWebhook` authenticates the delivery once
+and returns an ordered `events` array, which can be empty. An event's metadata
+can reference its item with `{event.id}` or its envelope with `{body.account}`.
+The host routes and deduplicates each item using that item's signed metadata.
+
 Use `manualWebhookSetup` from `@checkfu/integrations/webhook-setup` when an
 operator supplies the signing secret and selects a signed event. It returns
 the documented event names, whether a signed account is required, and any

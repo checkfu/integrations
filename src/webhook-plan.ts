@@ -27,6 +27,16 @@ function isCovered(value: string, proof: ReadonlySet<string>): boolean {
   return proof.has(value) || (value.startsWith("body.") && proof.has("body"))
 }
 
+function batchPlan(selector: EventsSurface["batch"]): WebhookDefinition["batch"] {
+  if (selector === undefined) return undefined
+  const match = typeof selector === "string" && selector.length <= 256
+    ? /^body(?:\.([a-z0-9_-]+(?:\.[a-z0-9_-]+)*)(?:\.\*\.([a-z0-9_-]+(?:\.[a-z0-9_-]+)*))?)?$/iu.exec(selector)
+    : null
+  if (match === null) throw new Error("Webhook batch needs a JSON body array path with at most one wildcard")
+  const [, outer = "", inner] = match
+  return inner === undefined ? { outer } : { outer, inner }
+}
+
 function executableVerifier(spec: EventVerifier): ExecutableVerifier {
   const { type, encoding, header, header_format, signed_content } = spec
   if (type === "standard_webhooks") return { ...spec, type }
@@ -206,7 +216,7 @@ export function webhookPlan(
     if (events === undefined) throw new Error("Expected an events definition")
     const {
       verify: primary, more_verify = [], event_type, event_id, event_account, field_formats, body_formats,
-      handshake, setup, type_from_key,
+      batch: selector, handshake, setup, type_from_key,
     } = events
     const sharedToken = primary.type === "token" ? sharedTokenPlan(primary) : undefined
     const jwt = primary.type === "jwt" ? jwtPlan(primary) : undefined
@@ -232,10 +242,15 @@ export function webhookPlan(
     const verify = tokenProof ? [] : definitions.map(executableVerifier)
     const fields: WebhookFields = {}
     const coverage = verify.map(signedInputs)
+    const batch = batchPlan(selector)
+    if (batch !== undefined && (tokenProof || coverage.some(proof => !proof.has("body")) || body_formats?.includes("form"))) {
+      throw new Error("A webhook batch requires a signature over the raw JSON body")
+    }
     for (const [field, value] of [["event", event_type], ["id", event_id], ["account", event_account]] as const) {
       if (value === undefined) continue
       const tokens = inputs(value)
-      if (tokens.length === 0 || tokens.some(token => !/^(body|header)\.[a-z0-9_.-]+$/u.test(token))) {
+      if (tokens.length === 0 || tokens.some(token => !/^(body|header)\.[a-z0-9_.-]+$/u.test(token) &&
+        !(batch !== undefined && /^event\.[a-z0-9_.-]+$/u.test(token)))) {
         throw new Error(`Invalid ${field} extraction template`)
       }
       const tokenHeader = jwt?.header ?? sharedToken?.header
@@ -243,7 +258,11 @@ export function webhookPlan(
         token === `header.${tokenHeader?.toLowerCase()}` || token === `body.${sharedToken?.bodyField}`)) {
         throw new Error("Webhook metadata must exclude the token")
       }
-      if (!tokenProof && coverage.every(proof => tokens.every(token => isCovered(token, proof)))) {
+      if (!tokenProof && coverage.every(proof => tokens.every(token =>
+        token.startsWith("event.") ? proof.has("body") : isCovered(token, proof)))) {
+        if (batch !== undefined && field === "id" && !tokens.some(token => token.startsWith("event."))) {
+          throw new Error("A signed batch delivery ID must come from the event item")
+        }
         fields[field] = value
       } else {
         if (field === "event") fields.claimedEvent = value
@@ -285,6 +304,7 @@ export function webhookPlan(
     const challenge = handshakePlan(handshake)
     return {
       name, ...adapter, verify, fields,
+      ...(batch === undefined ? {} : { batch }),
       ...(field_formats === undefined ? {} : { fieldFormats: field_formats }),
       ...(body_formats === undefined ? {} : { bodyFormats: body_formats }),
       ...(challenge === undefined ? {} : { handshake: challenge }),
