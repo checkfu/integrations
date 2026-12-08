@@ -5,6 +5,7 @@ export { channels };
 type ChannelAdapter = {
     readonly protocol: "catalog";
     readonly maxReplyCharacters: number;
+    readonly replyCharacterUnit?: "utf16";
 } | {
     readonly protocol: "discord-interactions";
     readonly apiBaseUrl: string;

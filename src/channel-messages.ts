@@ -4,7 +4,7 @@ import type { ChannelAdmission, ChannelInstallation } from "./channel-admission.
 import { channelFiles } from "./channel-files.js"
 import type { ChannelFile } from "./channel-files.js"
 import type { ChannelDefinition } from "./channels.js"
-import type { ChannelPrivateConversationCheck, ChannelRequest, JsonObject, ServiceDefinition } from "./definition.js"
+import type { ChannelPrivateConversationCheck, ChannelRequest, ChannelSurface, JsonObject, JsonValue, ServiceDefinition } from "./definition.js"
 import { channels } from "./generated/channels.js"
 import { readJson } from "./json-response.js"
 import { bodyValue, isRecord, nonempty, readValue, renderValue } from "./webhook-values.js"
@@ -42,11 +42,11 @@ function definition(source: CatalogChannelSource) {
     const rules = source.reference.surfaces.channel
     if (channel?.protocol !== "catalog" || rules === undefined ||
         !Number.isSafeInteger(channel.maxReplyCharacters) || channel.maxReplyCharacters < 1) return null
-    return { rules, maxReplyCharacters: channel.maxReplyCharacters }
+    return { rules, maxReplyCharacters: channel.maxReplyCharacters, replyCharacterUnit: channel.replyCharacterUnit }
   }
   const entry: ChannelDefinition | undefined = Object.hasOwn(channels, source) ? channels[source as keyof typeof channels] : undefined
   return entry?.channel.protocol === "catalog" && entry.surface !== undefined
-    ? { rules: entry.surface, maxReplyCharacters: entry.channel.maxReplyCharacters } : null
+    ? { rules: entry.surface, maxReplyCharacters: entry.channel.maxReplyCharacters, replyCharacterUnit: entry.channel.replyCharacterUnit } : null
 }
 
 function textValue(value: unknown): string | null {
@@ -58,21 +58,20 @@ function conditionsMatch(conditions: JsonObject | undefined, render: (template: 
     ["string", "number", "boolean"].includes(typeof value) && render(key) === String(value))
 }
 
-/** Authenticate the delivery before interpreting the configured message. */
-export async function receiveChannel(
-  source: CatalogChannelSource, request: WebhookRequest, secrets: WebhookSecrets, options: SignedWebhookOptions = {},
-): Promise<ChannelDelivery | null> {
-  const channel = definition(source)
-  if (channel === null) return null
-  const verified = await verifyWebhook(source, request, secrets, options)
-  if (!verified.ok || verified.proof === "jwt") return null
-  const event = verified.proof === "signature" ? verified.event : verified.claimed.event
-  const readBody = (name: string) => name.startsWith("body.") ? bodyValue(verified.payload, name.slice(5)) : undefined
+function interpretMessage(
+  rules: ChannelSurface,
+  proof: ChannelDelivery["proof"],
+  event: string | null,
+  payload: unknown,
+  deliveryId: string | null,
+  signedAccount: string | null = null,
+): ChannelDelivery {
+  const readBody = (name: string) => name.startsWith("body.") ? bodyValue(payload, name.slice(5)) : undefined
   const render = (template: string) => renderValue(template, name => textValue(readBody(name)))
-  const account = channel.rules.route !== undefined && verified.proof === "signature" ? render(channel.rules.route) : null
-  const delivery = { proof: verified.proof, ...(account === null ? {} : { account }) }
-  if (channel.rules.route !== undefined && account === null) return { ...delivery, messages: [] }
-  const rule = channel.rules.messages.find(rule => rule.event === event && conditionsMatch(rule.when, render) &&
+  const account = proof === "signature" ? (rules.route === undefined ? signedAccount : render(rules.route)) : null
+  const delivery = { proof, ...(account === null ? {} : { account }) }
+  if (rules.route !== undefined && account === null) return { ...delivery, messages: [] }
+  const rule = rules.messages.find(rule => rule.event === event && conditionsMatch(rule.when, render) &&
     !rule.skip_if?.some(template => render(template) !== null))
   if (rule === undefined) return { ...delivery, messages: [] }
   const space = render(rule.space)
@@ -81,19 +80,43 @@ export async function receiveChannel(
   const text = render(rule.text)
   const thread = rule.thread?.map(render).find(part => part !== null) ?? null
   if (space === null || sender === null || id === null) return { ...delivery, messages: [] }
-  const files = verified.proof === "signature" && rule.files !== undefined ? channelFiles(rule.files, verified.payload) : []
+  const files = proof === "signature" && rule.files !== undefined ? channelFiles(rule.files, payload) : []
   if (text === null && files.length === 0) return { ...delivery, messages: [] }
   const messages = [{ kind: rule.kind, space, thread, id, sender, text: text ?? "",
     ...(files.length === 0 ? {} : { files }) }]
-  const admission = verified.proof === "signature" && rule.kind === "direct" && rule.admission !== undefined
-    ? channelAdmission(rule.admission, verified.payload, verified.id, {
-        account: channel.rules.route === undefined ? null :
-          renderValue(channel.rules.route, name => channelCoordinate(readBody(name))),
+  const admission = proof === "signature" && rule.kind === "direct" && rule.admission !== undefined
+    ? channelAdmission(rule.admission, payload, deliveryId, {
+        account: rules.route === undefined ? channelCoordinate(signedAccount) :
+          renderValue(rules.route, name => channelCoordinate(readBody(name))),
         space,
         sender,
       })
     : null
   return { ...delivery, messages, ...(admission === null ? {} : { admission }) }
+}
+
+/** Authenticate once and interpret each delivery with its own message and account metadata. */
+export async function receiveChannelDeliveries(
+  source: CatalogChannelSource, request: WebhookRequest, secrets: WebhookSecrets, options: SignedWebhookOptions = {},
+): Promise<readonly ChannelDelivery[] | null> {
+  const channel = definition(source)
+  if (channel === null) return null
+  const verified = await verifyWebhook(source, request, secrets, options)
+  if (!verified.ok || verified.proof === "jwt") return null
+  if (verified.proof === "signature" && verified.events !== undefined) {
+    return verified.events.map(({ event, payload, id, account }) =>
+      interpretMessage(channel.rules, "signature", event, payload, id, account))
+  }
+  const event = verified.proof === "signature" ? verified.event : verified.claimed.event
+  return [interpretMessage(channel.rules, verified.proof, event, verified.payload, verified.id)]
+}
+
+/** Authenticate and interpret a single channel delivery. */
+export async function receiveChannel(
+  source: CatalogChannelSource, request: WebhookRequest, secrets: WebhookSecrets, options: SignedWebhookOptions = {},
+): Promise<ChannelDelivery | null> {
+  const deliveries = await receiveChannelDeliveries(source, request, secrets, options)
+  return deliveries?.length === 1 ? deliveries[0] ?? null : null
 }
 
 /** Prepare the configured credential check for the channel's reply credential. */
@@ -125,9 +148,9 @@ export function channelPrivateConversationChecks(source: CatalogChannelSource, s
   return {
     credential,
     identity: checkRequest(source, credential),
-    conversation: apiRequest(source, {
-      method: "GET", path: conversation.path, query: { [conversation.parameter]: space },
-    }),
+    conversation: apiRequest(source, conversation.append_address === true
+      ? { method: "GET", path: `${conversation.path}/${encodeURIComponent(space)}` }
+      : { method: "GET", path: conversation.path, query: { [conversation.parameter]: space } }),
   }
 }
 
@@ -163,7 +186,9 @@ export async function readChannelFile(response: Response): Promise<ReadableStrea
 /** Split a reply at the channel's length limit, preferring paragraph and line breaks. */
 export function splitText(source: CatalogChannelSource, text: string): readonly string[] {
   const discord = source === "discord"
-  const limit = discord ? channels.discord.channel.maxReplyCharacters : definition(source)?.maxReplyCharacters
+  const channel = discord ? null : definition(source)
+  const limit = discord ? channels.discord.channel.maxReplyCharacters : channel?.maxReplyCharacters
+  const utf16 = discord || channel?.replyCharacterUnit === "utf16"
   if (limit === undefined) throw new Error("Unknown catalog channel.")
 
   const chunks: string[] = []
@@ -173,7 +198,7 @@ export function splitText(source: CatalogChannelSource, text: string): readonly 
     let characters = 0
     while (end < text.length && characters < limit) {
       const width = (text.codePointAt(end) ?? 0) > 0xffff ? 2 : 1
-      const units = discord ? width : 1
+      const units = utf16 ? width : 1
       if (characters + units > limit) break
       end += width
       characters += units
@@ -182,6 +207,7 @@ export function splitText(source: CatalogChannelSource, text: string): readonly 
       chunks.push(text.slice(start))
       break
     }
+    if (end === start) throw new Error("A character exceeds the channel reply limit.")
     if (end - start > 1 && text[end - 1] === "\r" && text[end] === "\n") end--
     const chunk = text.slice(start, end)
     const unix = chunk.lastIndexOf("\n\n")
@@ -199,6 +225,16 @@ function validAddress({ space, thread }: ChannelAddress) {
   return space !== "" && space.length <= 256 && (thread?.length ?? 0) <= 256
 }
 
+function renderChannelBody(value: JsonValue, read: (name: string) => string | null): JsonValue {
+  if (typeof value === "string") return renderValue(value, read)
+  if (Array.isArray(value)) return value.map(item => renderChannelBody(item, read))
+  if (value === null || typeof value !== "object") return value
+  return Object.fromEntries(Object.entries(value).flatMap(([key, field]) => {
+    const rendered = renderChannelBody(field, read)
+    return rendered === null ? [] : [[key, rendered]]
+  }))
+}
+
 function prepareChannelRequest(
   source: CatalogChannelSource, rule: ChannelRequest, address: ChannelAddress, text: string | null,
 ) {
@@ -207,12 +243,7 @@ function prepareChannelRequest(
   const values: Readonly<Record<string, string | null>> = {
     "address.space": address.space, "address.thread": address.thread, text,
   }
-  const body = Object.fromEntries(Object.entries(rule.body).flatMap(([key, template]) => {
-    const value = typeof template === "string"
-      ? renderValue(template, name => Object.hasOwn(values, name) ? values[name] ?? null : null)
-      : template
-    return value === null ? [] : [[key, value]]
-  }))
+  const body = renderChannelBody(rule.body, name => Object.hasOwn(values, name) ? values[name] ?? null : null)
   return { credential: rule.credential, request: apiRequest(source, { method, path, body }) }
 }
 
@@ -220,8 +251,9 @@ function prepareChannelRequest(
 export function channelReplyRequest(source: CatalogChannelSource, address: ChannelAddress, text: string) {
   const channel = definition(source)
   if (channel === null) throw new Error("Unknown catalog channel.")
-  if (!validAddress(address) || text === "" || text.length > channel.maxReplyCharacters * 2 ||
-    [...text].length > channel.maxReplyCharacters) throw new Error("Invalid channel reply.")
+  const utf16 = channel.replyCharacterUnit === "utf16"
+  if (!validAddress(address) || text === "" || text.length > channel.maxReplyCharacters * (utf16 ? 1 : 2) ||
+    (!utf16 && [...text].length > channel.maxReplyCharacters)) throw new Error("Invalid channel reply.")
   return prepareChannelRequest(source, channel.rules.reply, address, text)
 }
 

@@ -6,6 +6,11 @@ declare const _default: {
         readonly webhook: {
             readonly setup: "import";
         };
+        readonly channel: {
+            readonly protocol: "catalog";
+            readonly maxReplyCharacters: 5000;
+            readonly replyCharacterUnit: "utf16";
+        };
     };
     readonly reference: {
         readonly domain: "line.biz";
@@ -90,6 +95,19 @@ declare const _default: {
                 }];
             };
             readonly channel: {
+                readonly private_conversation_check: {
+                    readonly proof: "signature";
+                    readonly identity: {
+                        readonly id: "userId";
+                        readonly when: {};
+                    };
+                    readonly conversation: {
+                        readonly path: "/v2/bot/profile";
+                        readonly append_address: true;
+                        readonly id: "userId";
+                        readonly when: {};
+                    };
+                };
                 readonly messages: readonly [{
                     readonly event: "message";
                     readonly kind: "direct";

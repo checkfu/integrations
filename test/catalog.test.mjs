@@ -37,6 +37,8 @@ const idsIn = folder => readdirSync(new URL(`../catalog/${folder}/`, import.meta
   .map(file => file.slice(0, -5))
   .sort()
 
+const serviceDefinition = id => parse(readFileSync(new URL(`../catalog/services/${id}.yaml`, import.meta.url), "utf8"))
+
 test("the directory covers every YAML entry and indexes each capability", () => {
   assert.deepEqual(catalog.map(entry => entry.id).sort(), [
     ...idsIn("providers"), ...idsIn("services"), "webhook",
@@ -75,7 +77,10 @@ test("discoverable entries do not implicitly become runtime adapters", () => {
   assert.ok(catalogByKind.connector.some(entry => entry.id === "linear" && connectors.linear !== undefined))
   assert.ok(catalogByKind.trigger.some(entry => entry.id === "airtable"))
   assert.equal(Object.hasOwn(webhooks, "airtable"), false)
-  assert.deepEqual(Object.keys(channels), ["discord", "slack", "telegram"])
+  const declaredChannels = idsIn("services").filter(id => serviceDefinition(id).surfaces?.channel !== undefined)
+  assert.deepEqual(Object.keys(channels), declaredChannels)
+  assert.deepEqual(catalogByKind.channel.filter(entry => entry.capabilities.some(capability =>
+    capability.kind === "channel" && capability.supported)).map(entry => entry.id).sort(), declaredChannels)
   assert.ok(catalogByKind.provider.some(entry => entry.id === "google-gemini"))
   assert.ok(catalogByKind.channel.some(entry => entry.id === "slack"))
 })
@@ -86,7 +91,7 @@ test("every native webhook identifies its vendor verification evidence", () => {
       capability.surface === "webhook" && capability.supported))
     .map(entry => entry.id)
   const verified = Object.keys(webhooks).filter(id => {
-    const definition = parse(readFileSync(new URL(`../catalog/services/${id}.yaml`, import.meta.url), "utf8"))
+    const definition = serviceDefinition(id)
     const evidence = webhookEvidence(id, definition)
     if (evidence === "sdk" || evidence === "example") return true
     assert.ok(vendorGaps[id]?.documentation, id)

@@ -267,3 +267,12 @@ matching header alone cannot authenticate a payload field. Photon Beta uses
 this rule for delivery IDs and project coordinates. Linq and Photon both use
 the existing Standard Webhooks verification. App-account delivery and channel
 reply receipts remain pending. [Photon rules](https://photon.codes/docs/beta/apps/webhooks)
+
+## 2026-12-07 · Signed private conversation batches
+
+Channels interpret each authenticated webhook item independently. The
+package preserves its signed account and uses its payload for message and
+attachment fields. LINE exercises a fixed profile address, nested reply
+JSON, and UTF-16 text limits. Host admission checks the signed account and
+the private conversation against the credential-bound coordinates.
+[LINE Messaging API](https://developers.line.biz/en/reference/messaging-api/) · [Character counting](https://developers.line.biz/en/docs/messaging-api/text-character-count/)

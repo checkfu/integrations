@@ -23,7 +23,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Credential checks | 251 | 251 | Request and response fixtures |
 | API actions | 243 | 243 | Request builders |
 | Linked OpenAPI documents | 68 | 68 | Import metadata |
-| Channels | 8 | 3 | Vendor SDK and message examples |
+| Channels | 8 | 4 | Vendor SDK and message examples |
 | Guided custom surfaces | 4 | 4 | Package forms for MCP, polls, channels, and webhooks |
 
 SDK checks cover agentmail, beehiiv, bigcommerce, brandfetch, clerk, github, linear, paddle, polar, resend, shopify, stripe.

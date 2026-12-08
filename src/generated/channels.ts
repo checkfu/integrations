@@ -11,6 +11,84 @@ export const channels = {
       "maxReplyCharacters": 2000
     }
   },
+  "line": {
+    "name": "LINE",
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 5000,
+      "replyCharacterUnit": "utf16"
+    },
+    "surface": {
+      "private_conversation_check": {
+        "proof": "signature",
+        "identity": {
+          "id": "userId",
+          "when": {}
+        },
+        "conversation": {
+          "path": "/v2/bot/profile",
+          "append_address": true,
+          "id": "userId",
+          "when": {}
+        }
+      },
+      "messages": [
+        {
+          "event": "message",
+          "kind": "direct",
+          "when": {
+            "{body.source.type}": "user",
+            "{body.message.type}": "text",
+            "{body.mode}": "active"
+          },
+          "space": "{body.source.userId}",
+          "id": "{body.message.id}",
+          "sender": "{body.source.userId}",
+          "text": "{body.message.text}"
+        },
+        {
+          "event": "message",
+          "kind": "shared",
+          "when": {
+            "{body.source.type}": "group",
+            "{body.message.type}": "text",
+            "{body.mode}": "active"
+          },
+          "space": "{body.source.groupId}",
+          "id": "{body.message.id}",
+          "sender": "{body.source.userId}",
+          "text": "{body.message.text}"
+        },
+        {
+          "event": "message",
+          "kind": "shared",
+          "when": {
+            "{body.source.type}": "room",
+            "{body.message.type}": "text",
+            "{body.mode}": "active"
+          },
+          "space": "{body.source.roomId}",
+          "id": "{body.message.id}",
+          "sender": "{body.source.userId}",
+          "text": "{body.message.text}"
+        }
+      ],
+      "reply": {
+        "credential": "channel_access_token",
+        "request": "POST /v2/bot/message/push",
+        "body": {
+          "to": "{address.space}",
+          "messages": [
+            {
+              "type": "text",
+              "text": "{text}"
+            }
+          ]
+        },
+        "error": "{body.message}"
+      }
+    }
+  },
   "slack": {
     "name": "Slack",
     "channel": {

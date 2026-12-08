@@ -216,8 +216,13 @@ are available as typed JavaScript objects through the per-definition exports.
 - The `channel` surface describes how to interpret `messages` and build a
   `reply`. The `base` and `route` describe message destination and account.
 - A message maps its `event`, `kind`, `space`, `sender`, `id`, `text`,
-  and `thread`. `each` handles batches. `when`, `skip_if`, and `respond`
-  are routing conditions and acknowledgements.
+  and `thread`. The reference field `each` records a nested message collection.
+  `when`, `skip_if`, and `respond` are routing conditions and acknowledgements.
+  When `events.batch` selects signed items, `body` in a
+  message template refers to the item and its signed event account is the
+  default channel account. `receiveChannelDeliveries` returns one result
+  per authenticated item in delivery order, including an empty result for
+  an empty batch. `receiveChannel` accepts a single result.
 - A signed direct message can map `admission` for a host that binds the
   conversation to an installation. It requires the signed webhook delivery ID
   and reads the `application`, current `message` coordinate, and optional
@@ -245,6 +250,10 @@ are available as typed JavaScript objects through the per-definition exports.
   text-only shape.
 - A reply describes the `credential`, `request`, and `body`. It can record
   matching response `expect` fields and templates for `id` and `error`.
+  The interpreter resolves templates in nested JSON objects and arrays.
+  Set `replyCharacterUnit: utf16` on the channel adapter to count UTF-16
+  code units toward `maxReplyCharacters`. Catalog channels count Unicode
+  code points by default.
   The optional `typing` request uses the same shape with the destination
   address and no text. The host chooses when to send it and attaches the
   declared credential. A channel without that operation returns null.
@@ -256,9 +265,12 @@ are available as typed JavaScript objects through the per-definition exports.
 - A `private_conversation_check` prepares two reads using the reply credential.
   The `identity` check uses the declared API credential check. The `conversation`
   check sends the configured address as one query `parameter` on a fixed API
-  `path`. Each response must match its scalar `when` conditions before the
-  interpreter extracts its `id`. The host compares the returned identities
-  with its stored binding. Delivery metadata keeps its original proof level.
+  `path`, or appends it as one path segment when `append_address` is true.
+  Each response must match its scalar `when` conditions before the interpreter
+  extracts its `id`. An empty mapping is appropriate when the endpoint itself
+  selects the resource type. The host compares both returned identities with
+  its stored binding. `proof: signature` requires a signed delivery whose
+  account matches the stored identity. The default is `shared_token`.
 - The `catalog` channel adapter exposes authenticated message parsing in
   `/channel-messages`. It reads message fields from the body and reports the
   delivery proof separately. Shared-token message fields remain unsigned claims.
