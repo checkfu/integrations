@@ -514,6 +514,97 @@ test("action documents preserve JSON negotiation without dropping vendor-specifi
   assert.equal(catalog.find(entry => entry.id === "postmark")?.apiTools, undefined)
 })
 
+test("a named write projects one documented JSON operation and prepares the same request", async () => {
+  const issuePath = "/repos/{owner}/{repo}/issues"
+  const issue = api.actionDocument("github", {}, { action: "create_issue" })
+  assert.deepEqual(Object.keys(issue.paths), [issuePath])
+  const create = issue.paths[issuePath].post
+  assert.equal(create.operationId, "create_issue")
+  assert.deepEqual(create.parameters.map(({ name, in: placement, required }) => [name, placement, required]),
+    [["owner", "path", true], ["repo", "path", true]])
+  const issueBody = create.requestBody.content["application/json"].schema
+  assert.equal(create.requestBody.required, true)
+  assert.equal(issueBody.additionalProperties, false)
+  assert.deepEqual(Object.keys(issueBody.properties), ["title", "body"])
+  assert.deepEqual(issueBody.required, ["title"])
+  assert.deepEqual(create.responses["201"].content, { "application/vnd.github+json": {} })
+
+  const issueRequest = api.actionRequest("github", "create_issue", {
+    owner: "octocat", repo: "Hello-World", title: "Example issue",
+  })
+  assert.equal(issueRequest.url, "https://api.github.com/repos/octocat/Hello-World/issues")
+  assert.equal(issueRequest.method, "POST")
+  assert.equal(issueRequest.headers.get("accept"), "application/vnd.github+json")
+  assert.equal(issueRequest.headers.get("content-type"), "application/json")
+  assert.equal(issueRequest.headers.has("authorization"), false)
+  assert.deepEqual(await issueRequest.json(), { title: "Example issue" })
+
+  const slack = api.actionDocument("slack", {}, { action: "send_message" })
+  assert.deepEqual(Object.keys(slack.paths), ["/api/chat.postMessage"])
+  const send = slack.paths["/api/chat.postMessage"].post
+  assert.deepEqual(send.requestBody.content["application/json"].schema.required, ["channel", "text"])
+  assert.deepEqual(send.responses["200"].content, { "application/json": {} })
+  const slackRequest = api.actionRequest("slack", "send_message", { channel: "C12345", text: "Example" })
+  assert.equal(slackRequest.url, "https://slack.com/api/chat.postMessage")
+  assert.equal(slackRequest.method, "POST")
+  assert.equal(slackRequest.headers.get("content-type"), "application/json")
+  assert.equal(slackRequest.redirect, "manual")
+  assert.deepEqual(await slackRequest.json(), { channel: "C12345", text: "Example" })
+  assert.match(api.apiRequest("slack", {
+    method: "POST", path: "/api/chat.postMessage", body: { channel: "C12345", text: "Example" },
+  }).headers.get("content-type"), /^application\/x-www-form-urlencoded/u)
+
+  assert.equal(api.actionDocument("github"), null)
+  assert.equal(api.actionDocument("slack"), null)
+  assert.equal(api.actionDocument("slack", {}, { action: "missing" }), null)
+})
+
+test("explicit action selection preserves path, query and body placement and rejects unrepresentable writes", () => {
+  const source = {
+    format: 1, id: "fixture", name: "Fixture",
+    reference: {
+      domain: "example.test", categories: [], sources: {}, credentials: {},
+      surfaces: { api: {
+        type: "actions", base_url: "https://api.example.test/v1",
+        actions: [
+          { name: "read", request: "GET /things", summary: "List things." },
+          {
+            name: "write", request: "POST /things/{id}", summary: "Create a record.",
+            request_media_type: "application/json", response_media_type: "application/json",
+            input: {
+              verbose: { type: "boolean", in: "query" },
+              text: { type: "string", in: "body", required: true },
+            },
+          },
+        ],
+      } },
+    },
+  }
+  const selected = { action: "write" }
+  const operation = api.actionDocument(source, {}, selected).paths["/things/{id}"].post
+  assert.deepEqual(operation.parameters.map(({ name, in: placement }) => [name, placement]),
+    [["verbose", "query"], ["id", "path"]])
+  assert.deepEqual(Object.keys(operation.requestBody.content["application/json"].schema.properties), ["text"])
+  assert.deepEqual(Object.keys(api.actionDocument(source, {}, { action: "read" }).paths), ["/things"])
+  for (const change of [
+    api => { api.actions[1].request = "POST /things/{id}?fixed=1" },
+    api => { api.actions[1].request = "POST /things/{id} extra" },
+    api => { api.actions[1].request = "PATCH /things/{id}" },
+    api => { delete api.actions[1].request_media_type },
+    api => { api.actions[1].input.text.in = "header" },
+    api => { api.actions[1].input.id = { type: "boolean" } },
+    api => { api.actions[1].success_status = 500 },
+    api => { api.actions.push({ ...api.actions[1] }) },
+    api => { api.headers = { "X-Api-Version": "1" } },
+    api => { api.headers = { Accept: "text/csv" } },
+    api => { api.refused = [{ method: "POST", path: "/things/fixture" }] },
+  ]) {
+    const unavailable = structuredClone(source)
+    change(unavailable.reference.surfaces.api)
+    assert.equal(api.actionDocument(unavailable, {}, selected), null)
+  }
+})
+
 test("Hacker News prepares an anonymous read of one public Firebase item", () => {
   const request = api.actionRequest("hacker-news", "get_item", { item_id: 8863 })
   assert.equal(request.url, "https://hacker-news.firebaseio.com/v0/item/8863.json")

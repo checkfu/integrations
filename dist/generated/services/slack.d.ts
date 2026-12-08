@@ -57,6 +57,25 @@ declare const _default: {
                     };
                     readonly account: "{user} in {team}";
                 };
+                readonly actions: readonly [{
+                    readonly name: "send_message";
+                    readonly request: "POST /api/chat.postMessage";
+                    readonly summary: "Send a text message to a conversation.";
+                    readonly request_media_type: "application/json";
+                    readonly response_media_type: "application/json";
+                    readonly input: {
+                        readonly channel: {
+                            readonly type: "string";
+                            readonly description: "Conversation ID.";
+                            readonly required: true;
+                        };
+                        readonly text: {
+                            readonly type: "string";
+                            readonly description: "Message text.";
+                            readonly required: true;
+                        };
+                    };
+                }];
             };
             readonly events: {
                 readonly accepts: readonly [{
@@ -551,8 +570,8 @@ declare const _default: {
                 readonly from: readonly ["https://docs.slack.dev/authentication/tokens", "https://docs.slack.dev/authentication/using-token-rotation", "https://docs.slack.dev/app-management/quickstart-app-settings"];
             };
             readonly api: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json", "https://slack.com/api/METHOD", "https://docs.slack.dev/apis/web-api", "https://docs.slack.dev/reference/methods/auth.test", "https://docs.slack.dev/apis/web-api/rate-limits", "https://docs.slack.dev/app-management/quickstart-app-settings"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json", "https://slack.com/api/METHOD", "https://docs.slack.dev/apis/web-api", "https://docs.slack.dev/reference/methods/auth.test", "https://docs.slack.dev/reference/methods/chat.postMessage/", "https://docs.slack.dev/apis/web-api/rate-limits", "https://docs.slack.dev/app-management/quickstart-app-settings"];
             };
             readonly channel: {
                 readonly read: "2026-12-07";

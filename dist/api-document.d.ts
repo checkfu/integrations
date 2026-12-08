@@ -11,4 +11,4 @@ export declare function actionInputs(action: ApiAction, settings: readonly Setti
         readonly in?: string;
     };
 };
-export declare function apiActionDocument(name: string, api: ApiSurface, settings: readonly SettingField[] | undefined, values: Values): JsonObject | null;
+export declare function apiActionDocument(name: string, api: ApiSurface, settings: readonly SettingField[] | undefined, values: Values, selected?: string): JsonObject | null;

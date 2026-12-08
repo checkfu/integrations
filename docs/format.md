@@ -54,6 +54,13 @@ are available as typed JavaScript objects through the per-definition exports.
   `response_media_type` as `application/json` when the vendor documents a JSON
   response variant. This qualifies an otherwise expressible GET whose only
   static header is `Accept: application/json`.
+  `actionDocument(source, settings, { action: name })` selects one action.
+  It can represent a POST with explicit JSON request and response media types,
+  declared scalar inputs, and a `success_status` of 200 (the default) or 201.
+  Path placeholders, fields with `in: query`, and body fields remain separate.
+  A named action can describe an `application/*+json` response type. An explicit
+  `request_media_type` of `application/json` also applies to `actionRequest`, including
+  when the service's general API request format is form encoding.
 - The `mcp` surface describes the server `url`, accepted credentials, and observed OAuth `registration` method.
 - The `cli` surface lists named command entries with `command`, `credential`,
   `env`, `hosts`, and `install` instructions containing `manager`,

@@ -36,8 +36,10 @@ export interface ApiActionTool {
 }
 export declare function actions(source: ApiInput): readonly ApiActionTool[];
 export declare function actionRequest(source: ApiInput, name: string, input: Readonly<Record<string, JsonValue>>, settings?: Values): Request;
-/** Represent the read actions that preserve their request semantics in OpenAPI. */
-export declare function actionDocument(source: ApiInput, settings?: Values): JsonObject | null;
+/** Project compatible reads by default, or one explicitly selected action. */
+export declare function actionDocument(source: ApiInput, settings?: Values, selection?: {
+    readonly action: string;
+}): JsonObject | null;
 export declare function openApi(source: ApiInput, settings?: Values): {
     documentUrl: string;
     moreDocuments: string[];
