@@ -2811,6 +2811,45 @@ export declare const api: {
             readonly api_key: "Copper Developer API key";
         };
     };
+    readonly crisp: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.crisp.chat/references/rest-api/v1/#get-a-website";
+            readonly base_url: "https://api.crisp.chat/v1";
+            readonly headers: {
+                readonly "X-Crisp-Tier": "plugin";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "plugin_token";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{identifier}";
+                        readonly password: "{key}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /website/{website_id}";
+                readonly expect: {
+                    readonly error: false;
+                };
+                readonly account: "{data.website_id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_website";
+                readonly request: "GET /website/{website_id}";
+                readonly summary: "Read the configured website's ID, name, domain, custom logo URL, and verification and institutional flags.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "website_id";
+            readonly label: "Website ID";
+            readonly pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
+            readonly placeholder: "c388506d-84c9-4c84-a150-e6cb474e1315";
+            readonly help: "Enter the website identifier for an installation of your Crisp plugin.";
+        }];
+        readonly credentialLabels: {};
+    };
     readonly cursor: {
         readonly api: {
             readonly type: "actions";
@@ -3220,6 +3259,57 @@ export declare const api: {
         }];
         readonly credentialLabels: {};
     };
+    readonly drata: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.drata.com/openapi/reference/v2/tag/Workspaces/";
+            readonly base_url: "https://{region.api}/public/v2";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /workspaces?size=1";
+                readonly response_fields: readonly ["data"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_workspaces";
+                readonly request: "GET /workspaces?size=20";
+                readonly summary: "Read up to twenty accessible Drata workspaces and their metadata.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Drata region";
+            readonly help: "Use the region that hosts the Drata account.";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "North America";
+                readonly hosts: {
+                    readonly api: "public-api.drata.com";
+                };
+            }, {
+                readonly value: "eu";
+                readonly label: "Europe";
+                readonly hosts: {
+                    readonly api: "public-api.eu.drata.com";
+                };
+            }, {
+                readonly value: "apac";
+                readonly label: "Asia-Pacific";
+                readonly hosts: {
+                    readonly api: "public-api.apac.drata.com";
+                };
+            }];
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Drata API key";
+        };
+    };
     readonly drip: {
         readonly api: {
             readonly type: "actions";
@@ -3320,6 +3410,42 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly api_key: "Dub workspace API key with Domains read access";
+        };
+    };
+    readonly dynatrace: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/get-all-metrics";
+            readonly base_url: "https://{endpoint}/api/v2";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Api-Token {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /metrics?pageSize=1";
+                readonly response_fields: readonly ["metrics"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_metric_descriptors";
+                readonly request: "GET /metrics?pageSize=20&fields=unit,aggregationTypes";
+                readonly summary: "Read up to twenty metric descriptors with units and supported aggregations.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "endpoint";
+            readonly label: "Dynatrace SaaS Classic hostname";
+            readonly host: {
+                readonly suffixes: readonly ["live.dynatrace.com"];
+            };
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.live\\.dynatrace\\.com$";
+            readonly placeholder: "fixture.live.dynatrace.com";
+            readonly help: "Enter your environment hostname under live.dynatrace.com.";
+        }];
+        readonly credentialLabels: {
+            readonly access_token: "Dynatrace Classic access token";
         };
     };
     readonly easypost: {
@@ -5397,6 +5523,51 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly api_key: "Private API key";
+        };
+    };
+    readonly knock: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.knock.app/mapi-reference/workflows/list";
+            readonly base_url: "https://{region.api}/v1";
+            readonly accepts: readonly [{
+                readonly credential: "service_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /workflows?limit=1";
+                readonly response_fields: readonly ["entries"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_workflows";
+                readonly request: "GET /workflows?limit=20";
+                readonly summary: "Read up to twenty workflow definitions in the account's default environment, including steps, templates, triggers and conditions when present.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Knock region";
+            readonly default: "us";
+            readonly help: "Choose the region where the Knock account resides.";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "US";
+                readonly hosts: {
+                    readonly api: "control.knock.app";
+                };
+            }, {
+                readonly value: "eu";
+                readonly label: "EU";
+                readonly hosts: {
+                    readonly api: "control.eu.knock.app";
+                };
+            }];
+        }];
+        readonly credentialLabels: {
+            readonly service_token: "Knock management service token";
         };
     };
     readonly launchdarkly: {

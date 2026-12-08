@@ -297,7 +297,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 296,Cloudinary,3: chosen by judgement,1,cloudinary
 297,Coinbase,3: chosen by judgement,0,
 298,Constant Contact,3: chosen by judgement,1,constant-contact
-299,Crisp,3: chosen by judgement,1,
+299,Crisp,3: chosen by judgement,1,crisp
 300,CrowdStrike,3: chosen by judgement,1,
 301,Crunchbase,3: chosen by judgement,1,
 302,Culture Amp,3: chosen by judgement,0,
@@ -308,11 +308,11 @@ rank,service,group,directories_listing_it,catalog_id_today
 307,Dialpad,3: chosen by judgement,0,dialpad
 308,DigitalOcean,3: chosen by judgement,1,digitalocean
 309,Docker Hub,3: chosen by judgement,0,
-310,Drata,3: chosen by judgement,0,
+310,Drata,3: chosen by judgement,0,drata
 311,Drift,3: chosen by judgement,1,
 312,Drip,3: chosen by judgement,1,drip
 313,Drupal,3: chosen by judgement,1,
-314,Dynatrace,3: chosen by judgement,1,
+314,Dynatrace,3: chosen by judgement,1,dynatrace
 315,EasyPost,3: chosen by judgement,0,easypost
 316,eBay,3: chosen by judgement,0,
 317,Etsy,3: chosen by judgement,0,
@@ -355,7 +355,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 354,Keap,3: chosen by judgement,1,
 355,Klarna,3: chosen by judgement,0,
 356,Klaviyo,3: chosen by judgement,1,klaviyo
-357,Knock,3: chosen by judgement,1,
+357,Knock,3: chosen by judgement,1,knock
 358,Kustomer,3: chosen by judgement,1,
 359,LangSmith,3: chosen by judgement,1,
 360,Lattice,3: chosen by judgement,0,
