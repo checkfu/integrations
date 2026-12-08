@@ -284,8 +284,11 @@ function requireSubscriptionInputBindings(reference, account) {
 }
 export function webhookPlan(id, { name, reference, surfaces }) {
     const adapter = surfaces?.webhook;
+    const resourceConversation = reference.surfaces.channel?.signed_conversation?.request !== undefined;
     try {
         if (adapter === undefined) {
+            if (resourceConversation)
+                throw new Error("A resource conversation requires a signature over the raw JSON body");
             requireSubscriptionInputBindings(reference);
             return null;
         }
@@ -323,6 +326,9 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         const coverage = verify.map(signedInputs);
         const batch = batchPlan(selector);
         const equalFields = equalityPlan(require_equal, coverage);
+        if (resourceConversation && (tokenProof || coverage.some(proof => !proof.has("body")) || body_formats?.includes("form"))) {
+            throw new Error("A resource conversation requires a signature over the raw JSON body");
+        }
         if (batch !== undefined && (tokenProof || coverage.some(proof => !proof.has("body")) || body_formats?.includes("form"))) {
             throw new Error("A webhook batch requires a signature over the raw JSON body");
         }

@@ -148,6 +148,14 @@ export const channels = {
         },
         "surface": {
             "route": "{body.partner_id}",
+            "signed_conversation": {
+                "request": "GET /chats/{address.space}",
+                "response_id": "id",
+                "response_when": {
+                    "is_group": false
+                },
+                "retry_seconds": 1800
+            },
             "messages": [
                 {
                     "event": "message.received",

@@ -41,13 +41,13 @@ export declare function channelPrivateConversationChecks(source: CatalogChannelS
     conversation: Request;
 } | null;
 /** Plan the account check for a private recipient proven by a later signed delivery. */
-export declare function channelSignedConversationCheck(source: CatalogChannelSource, identity: string): {
+export declare function channelSignedConversationCheck(source: CatalogChannelSource, identity: string, space?: string): {
     credential: string;
     identity: Request;
 } | null;
 /** Read the vendor-issued identity bound to the credential. */
 export declare function readChannelPrivateIdentity(source: CatalogChannelSource, response: Response): Promise<string | null>;
-/** Read the account from a successful signed-conversation credential check. */
+/** Read the identity from a successful credential check. The host compares it to the binding. */
 export declare function readChannelSignedConversationIdentity(source: CatalogChannelSource, response: Response): Promise<string | null>;
 /** Read the address from a successful private conversation check. */
 export declare function readChannelPrivateConversation(source: CatalogChannelSource, response: Response): Promise<string | null>;

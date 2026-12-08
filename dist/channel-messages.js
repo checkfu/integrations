@@ -142,15 +142,21 @@ export function channelPrivateConversationChecks(source, space) {
     };
 }
 /** Plan the account check for a private recipient proven by a later signed delivery. */
-export function channelSignedConversationCheck(source, identity) {
+export function channelSignedConversationCheck(source, identity, space) {
     const rules = definition(source)?.rules;
     const check = rules?.signed_conversation;
-    if (rules === undefined || check === undefined || channelCoordinate(identity) === null ||
-        !channelRouteMatches(identity, rules.route_format)) {
+    if (rules === undefined || check === undefined || channelCoordinate(identity) === null)
         return null;
-    }
     const { credential } = rules.reply;
     try {
+        if (check.request !== undefined) {
+            if (space !== identity)
+                return null;
+            const path = check.request.slice("GET ".length).replace("{address.space}", identity);
+            return { credential, identity: apiRequest(source, { method: "GET", path }) };
+        }
+        if (!channelRouteMatches(identity, rules.route_format))
+            return null;
         const request = checkRequest(source, credential, { [check.identity_setting]: identity });
         return request.method === "GET" ? { credential, identity: request } : null;
     }
@@ -172,12 +178,15 @@ async function readPrivateCoordinate(check, response) {
 export function readChannelPrivateIdentity(source, response) {
     return readPrivateCoordinate(definition(source)?.rules.private_conversation_check?.identity, response);
 }
-/** Read the account from a successful signed-conversation credential check. */
+/** Read the identity from a successful credential check. The host compares it to the binding. */
 export function readChannelSignedConversationIdentity(source, response) {
     const rules = definition(source)?.rules;
     const check = rules?.signed_conversation;
-    const receipt = check === undefined ? undefined : { id: check.response_id, when: {} };
-    return readPrivateCoordinate(receipt, response).then(identity => channelRouteMatches(identity, rules?.route_format) ? identity : null);
+    const receipt = check === undefined ? undefined : { id: check.response_id, when: check.response_when ?? {} };
+    const identity = readPrivateCoordinate(receipt, response);
+    if (check?.request !== undefined)
+        return identity;
+    return identity.then(value => channelRouteMatches(value, rules?.route_format) ? value : null);
 }
 /** Read the address from a successful private conversation check. */
 export function readChannelPrivateConversation(source, response) {
