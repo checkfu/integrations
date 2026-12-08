@@ -143,6 +143,78 @@ export const channels = {
       }
     }
   },
+  "linq": {
+    "name": "Linq",
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 10000
+    },
+    "surface": {
+      "route": "{body.partner_id}",
+      "messages": [
+        {
+          "event": "message.received",
+          "when": {
+            "{body.webhook_version}": "2026-02-03",
+            "{body.data.direction}": "inbound",
+            "{body.data.chat.is_group}": false
+          },
+          "skip_if": [
+            "{body.data.sender_handle.is_me}"
+          ],
+          "kind": "direct",
+          "space": "{body.data.chat.id}",
+          "sender": "{body.data.sender_handle.id}",
+          "id": "{body.data.id}",
+          "text": {
+            "items": "body.data.parts",
+            "value": "value",
+            "when": {
+              "type": "text"
+            }
+          }
+        },
+        {
+          "event": "message.received",
+          "when": {
+            "{body.webhook_version}": "2026-02-03",
+            "{body.data.direction}": "inbound",
+            "{body.data.chat.is_group}": true
+          },
+          "skip_if": [
+            "{body.data.sender_handle.is_me}"
+          ],
+          "kind": "shared",
+          "space": "{body.data.chat.id}",
+          "sender": "{body.data.sender_handle.id}",
+          "id": "{body.data.id}",
+          "text": {
+            "items": "body.data.parts",
+            "value": "value",
+            "when": {
+              "type": "text"
+            }
+          }
+        }
+      ],
+      "reply": {
+        "credential": "api_key",
+        "request": "POST /chats/{address.space}/messages",
+        "body": {
+          "message": {
+            "parts": [
+              {
+                "type": "text",
+                "value": "{text}"
+              }
+            ]
+          }
+        },
+        "id": "{body.message.id}",
+        "error": "{body.error.message}"
+      }
+    }
+  },
   "slack": {
     "name": "Slack",
     "channel": {

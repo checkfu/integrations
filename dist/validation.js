@@ -314,6 +314,15 @@ function validateSurface(name, surface, path, hasBatch = false) {
                 throw new Error(`${at}.each: rules for one event must use the same item path`);
             }
             itemPaths.set(rule.event, rule.each);
+            if (typeof rule.text !== "string") {
+                const text = rule.text;
+                if (!isMapping(text) || typeof text.items !== "string" ||
+                    (!messageField(`{${text.items}}`, "body") && (rule.each === undefined || !messageField(`{${text.items}}`, "item")))) {
+                    throw new Error(`${at}.text.items: expected a JSON item path in the body or selected message`);
+                }
+                requireJsonField(text.value, `${at}.text.value`);
+                validateJsonConditions(text.when, `${at}.text.when`);
+            }
             if (rule.files !== undefined)
                 validateChannelFiles(rule.files, `${at}.files`);
             if (rule.admission !== undefined)

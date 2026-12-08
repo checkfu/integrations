@@ -4352,6 +4352,11 @@ export const catalog: readonly CatalogEntry[] = [
         "surface": "webhook",
         "supported": true,
         "manualSetup": true
+      },
+      {
+        "kind": "channel",
+        "surface": "channel",
+        "supported": true
       }
     ]
   },

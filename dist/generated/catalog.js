@@ -4349,6 +4349,11 @@ export const catalog = [
                 "surface": "webhook",
                 "supported": true,
                 "manualSetup": true
+            },
+            {
+                "kind": "channel",
+                "surface": "channel",
+                "supported": true
             }
         ]
     },

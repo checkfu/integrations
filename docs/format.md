@@ -266,15 +266,20 @@ are available as typed JavaScript objects through the per-definition exports.
   `reply`. The `base` and `route` describe message destination and account.
 - A message maps its `event`, `kind`, `space`, `sender`, `id`, `text`,
   and `thread`. `when`, `skip_if`, and `respond` are routing conditions and
-  acknowledgements. When `events.batch` selects signed items, `body` in a
-  template refers to the selected event. Its signed event account is the
-  default channel account. A text rule can use `each` to name an array under
+  acknowledgements. Boolean `when` conditions compare the actual JSON
+  boolean. The signed event account is the default channel account.
+  When `events.batch` selects signed items, `body` refers to the selected
+  event. A text rule can use `each` to name an array under
   `body` and `item` to read one record in it. Rules for the same event share
   that path. `receiveChannelDeliveries` returns matching nested messages in
   delivery order under their enclosing account. An empty batch returns an
-  empty list. `receiveChannel` accepts a single result.
-- A reply request can use `{address.route}` for a whole path segment under
-  the catalog API base. The caller supplies the bound account as `route`.
+  empty list. `receiveChannel` accepts a single result. A `text` mapping can
+  name an `items` array in the body or selected message, a relative `value`
+  field in each item, and optional `when` conditions on item fields. Matching
+  strings join in array order to form one message.
+- A reply request can use `{address.route}` or `{address.space}` as a whole
+  path segment under the catalog API base. The caller supplies the bound
+  account as `route` and the verified conversation as `space`.
   Setting `route_format` to `digits` restricts the signed route and reply
   segment to decimal digits. The planner leaves credentials for the host to attach. The response ID
   template can read an array element by index, for example

@@ -21,8 +21,14 @@ function definition(source) {
 function textValue(value) {
     return typeof value === "number" && Number.isSafeInteger(value) ? String(value) : nonempty(value);
 }
-function conditionsMatch(conditions, render) {
-    return conditions === undefined || Object.entries(conditions).every(([key, value]) => ["string", "number", "boolean"].includes(typeof value) && render(key) === String(value));
+function conditionsMatch(conditions, render, read) {
+    return conditions === undefined || Object.entries(conditions).every(([key, value]) => {
+        if (typeof value === "boolean") {
+            const field = /^\{([^{}]+)\}$/u.exec(key)?.[1];
+            return field !== undefined && read(field) === value;
+        }
+        return (typeof value === "string" || typeof value === "number") && render(key) === String(value);
+    });
 }
 function interpretMessage(rules, proof, event, payload, deliveryId, signedAccount = null, nested) {
     const readBody = (name) => name.startsWith("body.") ? bodyValue(payload, name.slice(5)) : undefined;
@@ -40,14 +46,19 @@ function interpretMessage(rules, proof, event, payload, deliveryId, signedAccoun
     if (rules.route !== undefined && account === null)
         return { ...delivery, messages: [] };
     const rule = rules.messages.find(rule => rule.event === event && rule.each === nested?.selector &&
-        conditionsMatch(rule.when, render) &&
+        conditionsMatch(rule.when, render, read) &&
         !rule.skip_if?.some(template => renderValue(template, readFlag) !== null));
     if (rule === undefined)
         return { ...delivery, messages: [] };
     const space = render(rule.space);
     const sender = render(rule.sender);
     const id = render(rule.id);
-    const text = render(rule.text);
+    const textRule = rule.text;
+    const items = typeof textRule === "string" ? undefined : read(textRule.items);
+    const text = typeof textRule === "string" ? render(textRule) : Array.isArray(items)
+        ? nonempty(items.filter(item => isRecord(item) && matchesJsonFields(item, textRule.when, false))
+            .map(item => nonempty(bodyValue(item, textRule.value)) ?? "").join(""))
+        : null;
     const thread = rule.thread?.map(render).find(part => part !== null) ?? null;
     if (space === null || sender === null || id === null)
         return { ...delivery, messages: [] };
@@ -88,7 +99,7 @@ export async function receiveChannelDeliveries(source, request, secrets, options
         });
     }
     const event = verified.proof === "signature" ? verified.event : verified.claimed.event;
-    return [interpretMessage(channel.rules, verified.proof, event, verified.payload, verified.id)];
+    return [interpretMessage(channel.rules, verified.proof, event, verified.payload, verified.id, verified.account)];
 }
 /** Authenticate and interpret a single channel delivery. */
 export async function receiveChannel(source, request, secrets, options = {}) {
@@ -250,8 +261,15 @@ function prepareChannelRequest(source, rule, address, text, routeFormat) {
     const route = routed ? channelCoordinate(address.route) : null;
     if (routed && (route === null || !channelRouteMatches(route, routeFormat)))
         throw new Error("Invalid channel route.");
-    const addressedPath = route === null ? path :
-        segments.map(segment => segment === "{address.route}" ? route : segment).join("/");
+    const addressedPath = segments.map(segment => {
+        if (segment === "{address.space}") {
+            const space = channelCoordinate(address.space);
+            if (space === null)
+                throw new Error("Invalid channel space.");
+            return space;
+        }
+        return segment === "{address.route}" && route !== null ? route : segment;
+    }).join("/");
     return { credential: rule.credential, request: apiRequest(source, { method, path: addressedPath, body }) };
 }
 /** Prepare a reply and report the credential that the host must attach when sending it. */

@@ -339,7 +339,11 @@ export interface ChannelSurface {
         readonly sender: string;
         readonly skip_if?: readonly string[];
         readonly space: string;
-        readonly text: string;
+        readonly text: string | {
+            readonly items: string;
+            readonly value: string;
+            readonly when?: JsonObject;
+        };
         readonly thread?: readonly string[];
         readonly when?: JsonObject;
     }[];
