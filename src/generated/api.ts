@@ -5122,7 +5122,36 @@ export const api = {
       "check": {
         "request": "GET /user",
         "account": "{login}"
-      }
+      },
+      "actions": [
+        {
+          "name": "create_issue",
+          "request": "POST /repos/{owner}/{repo}/issues",
+          "summary": "Create an issue in a repository.",
+          "request_media_type": "application/json",
+          "response_media_type": "application/vnd.github+json",
+          "success_status": 201,
+          "input": {
+            "owner": {
+              "type": "string",
+              "description": "Repository owner."
+            },
+            "repo": {
+              "type": "string",
+              "description": "Repository name."
+            },
+            "title": {
+              "type": "string",
+              "description": "Issue title.",
+              "required": true
+            },
+            "body": {
+              "type": "string",
+              "description": "Issue body in Markdown."
+            }
+          }
+        }
+      ]
     },
     "credentialLabels": {
       "token": "Personal access token"
@@ -10235,7 +10264,28 @@ export const api = {
           "ok": true
         },
         "account": "{user} in {team}"
-      }
+      },
+      "actions": [
+        {
+          "name": "send_message",
+          "request": "POST /api/chat.postMessage",
+          "summary": "Send a text message to a conversation.",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "input": {
+            "channel": {
+              "type": "string",
+              "description": "Conversation ID.",
+              "required": true
+            },
+            "text": {
+              "type": "string",
+              "description": "Message text.",
+              "required": true
+            }
+          }
+        }
+      ]
     },
     "credentialLabels": {
       "token": "Bot or user token",

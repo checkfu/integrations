@@ -93,7 +93,28 @@ export default {
             "ok": true
           },
           "account": "{user} in {team}"
-        }
+        },
+        "actions": [
+          {
+            "name": "send_message",
+            "request": "POST /api/chat.postMessage",
+            "summary": "Send a text message to a conversation.",
+            "request_media_type": "application/json",
+            "response_media_type": "application/json",
+            "input": {
+              "channel": {
+                "type": "string",
+                "description": "Conversation ID.",
+                "required": true
+              },
+              "text": {
+                "type": "string",
+                "description": "Message text.",
+                "required": true
+              }
+            }
+          }
+        ]
       },
       "events": {
         "accepts": [
@@ -774,12 +795,13 @@ export default {
         ]
       },
       "api": {
-        "read": "2026-11-29",
+        "read": "2026-12-07",
         "from": [
           "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json",
           "https://slack.com/api/METHOD",
           "https://docs.slack.dev/apis/web-api",
           "https://docs.slack.dev/reference/methods/auth.test",
+          "https://docs.slack.dev/reference/methods/chat.postMessage/",
           "https://docs.slack.dev/apis/web-api/rate-limits",
           "https://docs.slack.dev/app-management/quickstart-app-settings"
         ]

@@ -55,7 +55,36 @@ export default {
         "check": {
           "request": "GET /user",
           "account": "{login}"
-        }
+        },
+        "actions": [
+          {
+            "name": "create_issue",
+            "request": "POST /repos/{owner}/{repo}/issues",
+            "summary": "Create an issue in a repository.",
+            "request_media_type": "application/json",
+            "response_media_type": "application/vnd.github+json",
+            "success_status": 201,
+            "input": {
+              "owner": {
+                "type": "string",
+                "description": "Repository owner."
+              },
+              "repo": {
+                "type": "string",
+                "description": "Repository name."
+              },
+              "title": {
+                "type": "string",
+                "description": "Issue title.",
+                "required": true
+              },
+              "body": {
+                "type": "string",
+                "description": "Issue body in Markdown."
+              }
+            }
+          }
+        ]
       },
       "poll": [
         {
@@ -658,10 +687,11 @@ export default {
         ]
       },
       "api": {
-        "read": "2026-11-29",
+        "read": "2026-12-07",
         "from": [
           "https://docs.github.com/en/rest/users/users?apiVersion=2022-11-28",
           "https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api",
+          "https://docs.github.com/en/rest/issues/issues#create-an-issue",
           "https://raw.githubusercontent.com/github/rest-api-description/main/README.md"
         ]
       },

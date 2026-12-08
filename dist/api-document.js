@@ -22,19 +22,33 @@ export function actionInputs(action, settings) {
     }
     return declared;
 }
-export function apiActionDocument(name, api, settings, values) {
+function jsonMediaType(value) {
+    return value === "application/json" || /^application\/[a-z0-9][a-z0-9._-]*\+json$/u.test(value ?? "");
+}
+export function apiActionDocument(name, api, settings, values, selected) {
     const headers = Object.entries(api.headers ?? {});
-    if (api.base_url === undefined ||
-        headers.some(([name, value]) => name.toLowerCase() !== "accept" || value.trim().toLowerCase() !== "application/json") ||
-        api.refused?.some(rule => rule.method === "GET" && typeof rule.path === "string"))
+    if (api.base_url === undefined)
+        return null;
+    if (selected === undefined && (headers.some(([name, value]) => name.toLowerCase() !== "accept" || value.trim().toLowerCase() !== "application/json") ||
+        api.refused?.some(rule => rule.method === "GET" && typeof rule.path === "string")))
+        return null;
+    const actions = (api.actions ?? []).filter(action => selected === undefined || action.name === selected);
+    if (selected !== undefined && actions.length !== 1)
         return null;
     const paths = {};
-    for (const action of api.actions ?? []) {
-        const jsonResponse = action.response_media_type === "application/json";
-        if (headers.length > 0 && !jsonResponse)
+    for (const action of actions) {
+        const responseType = action.response_media_type;
+        const mediaType = (selected === undefined ? responseType === "application/json" : jsonMediaType(responseType))
+            ? responseType : undefined;
+        if (headers.some(([name, value]) => name.toLowerCase() !== "accept" || value.trim().toLowerCase() !== mediaType)) {
             continue;
-        const [method, path] = action.request.split(" ");
-        if (method !== "GET" || path === undefined || !safePath(path.replaceAll(fields, "example")))
+        }
+        const [method, path, extra] = action.request.split(" ");
+        const post = selected !== undefined && method === "POST" && action.request_media_type === "application/json";
+        if ((method !== "GET" && !post) || path === undefined || !safePath(path.replaceAll(fields, "example")))
+            continue;
+        if (selected !== undefined && (extra !== undefined ||
+            api.refused?.some(rule => rule.method === method && typeof rule.path === "string")))
             continue;
         const pathInputs = new Set(Array.from(path.matchAll(fields), ([, field]) => field));
         if (settings?.some(field => pathInputs.has(field.id)))
@@ -42,20 +56,43 @@ export function apiActionDocument(name, api, settings, values) {
         const input = Object.entries(actionInputs(action, settings));
         if (input.some(([, field]) => !["string", "boolean", "integer", "number"].includes(field.type)))
             continue;
+        if (selected !== undefined && input.some(([name, field]) => pathInputs.has(name)
+            ? !["string", "integer", "number"].includes(field.type) || (field.in !== undefined && field.in !== "path")
+            : field.in !== undefined && field.in !== "query" && !(post && field.in === "body")))
+            continue;
+        const body = post ? input.filter(([name, field]) => !pathInputs.has(name) && field.in !== "query") : [];
+        if (post && (body.length === 0 || mediaType === undefined ||
+            (action.success_status !== undefined && action.success_status !== 200 && action.success_status !== 201)))
+            continue;
         if (Object.hasOwn(paths, path))
             return null;
-        const parameters = input.map(([name, { type, description, enum: choices, required }]) => ({
+        const parameters = (post ? input.filter(([name, field]) => pathInputs.has(name) || field.in === "query") : input)
+            .map(([name, { type, description, enum: choices, required }]) => ({
             name,
             in: pathInputs.has(name) ? "path" : "query",
             required: required === true,
             ...(description === undefined ? {} : { description }),
             schema: { type, ...(choices === undefined ? {} : { enum: choices }) },
         }));
-        paths[path] = { get: {
+        const required = body.filter(([, field]) => field.required).map(([name]) => name);
+        const requestBody = post ? {
+            required: required.length > 0,
+            content: { "application/json": { schema: {
+                        type: "object",
+                        additionalProperties: false,
+                        properties: Object.fromEntries(body.map(([name, { type, description, enum: choices }]) => [
+                            name,
+                            { type, ...(description === undefined ? {} : { description }), ...(choices === undefined ? {} : { enum: choices }) },
+                        ])),
+                        required,
+                    } } },
+        } : undefined;
+        paths[path] = { [post ? "post" : "get"]: {
                 operationId: action.name, summary: action.summary, parameters,
-                responses: { "200": {
+                ...(requestBody === undefined ? {} : { requestBody }),
+                responses: { [post ? (action.success_status ?? 200) : 200]: {
                         description: "Successful response",
-                        ...(jsonResponse ? { content: { "application/json": {} } } : {}),
+                        ...(mediaType === undefined ? {} : { content: { [mediaType]: {} } }),
                     } },
             } };
     }

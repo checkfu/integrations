@@ -4235,6 +4235,33 @@ export declare const api: {
                 readonly request: "GET /user";
                 readonly account: "{login}";
             };
+            readonly actions: readonly [{
+                readonly name: "create_issue";
+                readonly request: "POST /repos/{owner}/{repo}/issues";
+                readonly summary: "Create an issue in a repository.";
+                readonly request_media_type: "application/json";
+                readonly response_media_type: "application/vnd.github+json";
+                readonly success_status: 201;
+                readonly input: {
+                    readonly owner: {
+                        readonly type: "string";
+                        readonly description: "Repository owner.";
+                    };
+                    readonly repo: {
+                        readonly type: "string";
+                        readonly description: "Repository name.";
+                    };
+                    readonly title: {
+                        readonly type: "string";
+                        readonly description: "Issue title.";
+                        readonly required: true;
+                    };
+                    readonly body: {
+                        readonly type: "string";
+                        readonly description: "Issue body in Markdown.";
+                    };
+                };
+            }];
         };
         readonly credentialLabels: {
             readonly token: "Personal access token";
@@ -8408,6 +8435,25 @@ export declare const api: {
                 };
                 readonly account: "{user} in {team}";
             };
+            readonly actions: readonly [{
+                readonly name: "send_message";
+                readonly request: "POST /api/chat.postMessage";
+                readonly summary: "Send a text message to a conversation.";
+                readonly request_media_type: "application/json";
+                readonly response_media_type: "application/json";
+                readonly input: {
+                    readonly channel: {
+                        readonly type: "string";
+                        readonly description: "Conversation ID.";
+                        readonly required: true;
+                    };
+                    readonly text: {
+                        readonly type: "string";
+                        readonly description: "Message text.";
+                        readonly required: true;
+                    };
+                };
+            }];
         };
         readonly credentialLabels: {
             readonly token: "Bot or user token";

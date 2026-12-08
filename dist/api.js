@@ -62,7 +62,9 @@ function requestBody(value, form, headers) {
 }
 const comparableRoute = (path) => decodeURIComponent(path).replace(/\/$/u, "") || "/";
 export function apiRequest(source, options, settings = {}) {
-    const definition = apiOf(source);
+    return buildApiRequest(apiOf(source), options, settings);
+}
+function buildApiRequest(definition, options, settings, mediaType) {
     const { api } = definition;
     const method = options.method.toUpperCase();
     if (api.base_url === undefined)
@@ -82,9 +84,13 @@ export function apiRequest(source, options, settings = {}) {
             url.searchParams.append(name, String(value));
     }
     const headers = headersForSettings(api.headers, definition.settings, settings);
+    if (options.body !== undefined && mediaType === "application/json")
+        headers.set("content-type", mediaType);
     return new Request(url, {
         method, headers, redirect: "manual",
-        ...(options.body === undefined ? {} : { body: requestBody(options.body, api.body === "form", headers) }),
+        ...(options.body === undefined ? {} : {
+            body: requestBody(options.body, mediaType === undefined && api.body === "form", headers),
+        }),
     });
 }
 export function credentialSend(source, credential) {
@@ -268,15 +274,15 @@ export function actionRequest(source, name, input, settings = {}) {
     const combined = { ...prepared.query };
     for (const key of new Set(query.keys()))
         combined[key] = query.getAll(key);
-    return apiRequest(source, {
+    return buildApiRequest(definition, {
         method, path: prepared.path, query: combined,
         ...(Object.keys(body).length === 0 ? {} : { body }),
-    }, settings);
+    }, settings, action.request_media_type);
 }
-/** Represent the read actions that preserve their request semantics in OpenAPI. */
-export function actionDocument(source, settings = {}) {
+/** Project compatible reads by default, or one explicitly selected action. */
+export function actionDocument(source, settings = {}, selection) {
     const definition = lookupApi(source);
-    return definition === undefined ? null : apiActionDocument(typeof source === "string" ? source : source.name, definition.api, definition.settings, settings);
+    return definition === undefined ? null : apiActionDocument(typeof source === "string" ? source : source.name, definition.api, definition.settings, settings, selection?.action);
 }
 export function openApi(source, settings = {}) {
     const definition = apiOf(source);

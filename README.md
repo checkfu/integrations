@@ -21,7 +21,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Polling services | 10 | 10 | Distinct services with a recipe |
 | Services with an API base | 268 | 268 |  |
 | Credential checks | 259 | 259 | Request and response fixtures |
-| API actions | 252 | 252 | Request builders |
+| API actions | 254 | 254 | Request builders |
 | Linked OpenAPI documents | 68 | 68 | Import metadata |
 | Channels | 8 | 5 | Vendor SDK and message examples |
 | Guided custom surfaces | 4 | 4 | Package forms for MCP, polls, channels, and webhooks |

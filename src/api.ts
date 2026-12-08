@@ -1,7 +1,7 @@
 import { actionInputs, apiActionDocument, fields, safePath } from "./api-document.js"
 import { readJson } from "./json-response.js"
 import { api as apiCatalog } from "./generated/api.js"
-import type { ApiSurface, CredentialSend, JsonObject, JsonValue, ServiceDefinition, SettingField } from "./definition.js"
+import type { ApiAction, ApiSurface, CredentialSend, JsonObject, JsonValue, ServiceDefinition, SettingField } from "./definition.js"
 import { checkedSetting, headersForCredential, headersForSettings, integrationUrl } from "./templates.js"
 import type { Values } from "./templates.js"
 
@@ -81,7 +81,15 @@ function requestBody(value: JsonValue, form: boolean, headers: Headers): string 
 const comparableRoute = (path: string): string => decodeURIComponent(path).replace(/\/$/u, "") || "/"
 
 export function apiRequest(source: ApiInput, options: ApiRequestOptions, settings: Values = {}): Request {
-  const definition = apiOf(source)
+  return buildApiRequest(apiOf(source), options, settings)
+}
+
+function buildApiRequest(
+  definition: ApiDefinition,
+  options: ApiRequestOptions,
+  settings: Values,
+  mediaType?: ApiAction["request_media_type"],
+): Request {
   const { api } = definition
   const method = options.method.toUpperCase()
   if (api.base_url === undefined) throw new Error("This API does not describe a base address.")
@@ -97,9 +105,12 @@ export function apiRequest(source: ApiInput, options: ApiRequestOptions, setting
     for (const value of Array.isArray(input) ? input : [input]) url.searchParams.append(name, String(value))
   }
   const headers = headersForSettings(api.headers, definition.settings, settings)
+  if (options.body !== undefined && mediaType === "application/json") headers.set("content-type", mediaType)
   return new Request(url, {
     method, headers, redirect: "manual",
-    ...(options.body === undefined ? {} : { body: requestBody(options.body, api.body === "form", headers) }),
+    ...(options.body === undefined ? {} : {
+      body: requestBody(options.body, mediaType === undefined && api.body === "form", headers),
+    }),
   })
 }
 
@@ -283,17 +294,21 @@ export function actionRequest(source: ApiInput, name: string, input: Readonly<Re
   const prepared = checkParts(action.request, pathArgs, definition.settings)
   const combined = { ...prepared.query }
   for (const key of new Set(query.keys())) combined[key] = query.getAll(key)
-  return apiRequest(source, {
+  return buildApiRequest(definition, {
     method, path: prepared.path, query: combined,
     ...(Object.keys(body).length === 0 ? {} : { body }),
-  }, settings)
+  }, settings, action.request_media_type)
 }
 
-/** Represent the read actions that preserve their request semantics in OpenAPI. */
-export function actionDocument(source: ApiInput, settings: Values = {}): JsonObject | null {
+/** Project compatible reads by default, or one explicitly selected action. */
+export function actionDocument(
+  source: ApiInput,
+  settings: Values = {},
+  selection?: { readonly action: string },
+): JsonObject | null {
   const definition = lookupApi(source)
   return definition === undefined ? null : apiActionDocument(
-    typeof source === "string" ? source : source.name, definition.api, definition.settings, settings,
+    typeof source === "string" ? source : source.name, definition.api, definition.settings, settings, selection?.action,
   )
 }
 

@@ -327,3 +327,11 @@ precedence. GitLab's informational event header and legacy plain-text token
 do not affect the signed adapter. Render uses the same signed event ID in the
 header and its body, and its create response returns a signing secret.
 Owner accounts are still needed to verify live creation and delivery.
+
+## 2026-12-07 · OpenAPI documents for individual actions
+
+A host can request one named action when a full vendor specification exceeds
+its import limits. A JSON POST requires explicit selection and uses the YAML
+input, media, and status declarations. The default projection stays read-only.
+GitHub issue creation and Slack message sending exercise the same projection.
+Credential and write authorization remain with the host.

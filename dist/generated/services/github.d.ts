@@ -45,6 +45,33 @@ declare const _default: {
                     readonly request: "GET /user";
                     readonly account: "{login}";
                 };
+                readonly actions: readonly [{
+                    readonly name: "create_issue";
+                    readonly request: "POST /repos/{owner}/{repo}/issues";
+                    readonly summary: "Create an issue in a repository.";
+                    readonly request_media_type: "application/json";
+                    readonly response_media_type: "application/vnd.github+json";
+                    readonly success_status: 201;
+                    readonly input: {
+                        readonly owner: {
+                            readonly type: "string";
+                            readonly description: "Repository owner.";
+                        };
+                        readonly repo: {
+                            readonly type: "string";
+                            readonly description: "Repository name.";
+                        };
+                        readonly title: {
+                            readonly type: "string";
+                            readonly description: "Issue title.";
+                            readonly required: true;
+                        };
+                        readonly body: {
+                            readonly type: "string";
+                            readonly description: "Issue body in Markdown.";
+                        };
+                    };
+                }];
             };
             readonly poll: readonly [{
                 readonly id: "updated_issues";
@@ -513,8 +540,8 @@ declare const _default: {
                 readonly from: readonly ["https://raw.githubusercontent.com/github/github-mcp-server/main/README.md"];
             };
             readonly api: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://docs.github.com/en/rest/users/users?apiVersion=2022-11-28", "https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api", "https://raw.githubusercontent.com/github/rest-api-description/main/README.md"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://docs.github.com/en/rest/users/users?apiVersion=2022-11-28", "https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api", "https://docs.github.com/en/rest/issues/issues#create-an-issue", "https://raw.githubusercontent.com/github/rest-api-description/main/README.md"];
             };
             readonly app: {
                 readonly read: "2026-11-29";
