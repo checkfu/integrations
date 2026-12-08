@@ -2,11 +2,30 @@ import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 import { catalog } from "@checkfu/integrations/catalog"
-import { connectors } from "@checkfu/integrations/connectors"
+import { connectors, mcpUrl } from "@checkfu/integrations/connectors"
 import { mcpSetup } from "@checkfu/integrations/mcp-setup"
 import { classifyMcp, makeProbeRequest, mcpProbeAddress } from "./mcp-probe.mjs"
 
 const maxConcurrent = 12
+
+function curatedMcpVariants(setup) {
+  const match = /^https:\/\/\{([A-Za-z][A-Za-z0-9_-]*)\.mcp\}(?:\/[^{}]*)?$/u.exec(setup.url)
+  if (match === null) return []
+  const setting = setup.settings.find(({ id }) => id === match[1])
+  if (setting?.choices === undefined) return []
+  const choices = setting.choices.filter(({ hosts, surfaces }) => typeof hosts?.mcp === "string" &&
+    (surfaces === undefined || surfaces.includes("mcp")))
+  const connector = { name: setup.name, mcp: { url: setup.url }, credentials: {}, settings: setup.settings }
+  return choices.map(({ value }) => {
+    const variant = { setting: setting.id, value }
+    try {
+      const url = mcpProbeAddress(mcpUrl(connector, { [setting.id]: value }))?.href ?? null
+      return { variant, url }
+    } catch {
+      return { variant, url: null }
+    }
+  })
+}
 
 export function curatedMcpInputs(entries = catalog, setupFor = mcpSetup, definitions = connectors) {
   return entries.flatMap(({ id, capabilities }) => {
@@ -22,7 +41,11 @@ export function curatedMcpInputs(entries = catalog, setupFor = mcpSetup, definit
     const declaredRegistration = definitions[id]?.mcp?.registration ?? null
     const skipReason = !capability.supported ? "unsupported" : setup === undefined ? "missing_setup"
       : template ? "address_template" : url === null ? "address_refused" : null
-    return [{ id, url, declaredAuthentication, declaredRegistration, skipReason }]
+    const row = { id, url, declaredAuthentication, declaredRegistration, skipReason }
+    const variants = skipReason === "address_template" ? curatedMcpVariants(setup) : []
+    return variants.length === 0 ? [row] : variants.map(variant => ({
+      ...row, ...variant, skipReason: variant.url === null ? "address_refused" : null,
+    }))
   }).sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0)
 }
 
@@ -60,7 +83,8 @@ export async function reportCuratedMcp(inputs, send, { now = new Date() } = {}) 
       observations.set(url, await observe(url, send))
     }
   }))
-  const summary = { curated: inputs.length, uniqueTargets: targets.length, observed: 0, inconclusive: 0, unprobed: 0, mismatches: 0 }
+  const curated = new Set(inputs.map(({ id }) => id)).size
+  const summary = { curated, uniqueTargets: targets.length, observed: 0, inconclusive: 0, unprobed: 0, mismatches: 0 }
   const entries = inputs.map(({ skipReason, ...input }) => {
     const observed = skipReason === null ? observations.get(input.url)
       : { status: "unprobed", reason: skipReason, observedRegistration: null, initialHttpStatus: null }
@@ -88,13 +112,15 @@ function summaryResult({ status, reason, initialHttpStatus, declarationDiffers }
 }
 
 export function formatCuratedMcpSummary({ checkedAt, summary, entries }) {
-  const results = entries.map(entry =>
-    `| ${entry.id} | ${entry.declaredAuthentication.join(", ") || "—"} | ${entry.declaredRegistration ?? "—"} | ${entry.observedRegistration ?? "—"} | ${summaryResult(entry)} |`)
+  const results = entries.map(entry => {
+    const connector = entry.variant === undefined ? entry.id : `${entry.id} (${entry.variant.setting}=${entry.variant.value})`
+    return `| ${connector} | ${entry.declaredAuthentication.join(", ") || "—"} | ${entry.declaredRegistration ?? "—"} | ${entry.observedRegistration ?? "—"} | ${summaryResult(entry)} |`
+  })
   return [
     "## Curated MCP discovery",
     "",
-    `Checked at ${checkedAt} with ${summary.uniqueTargets} distinct fixed addresses for ${summary.curated} curated entries.`,
-    `${summary.observed} observed, ${summary.inconclusive} inconclusive, ${summary.unprobed} unprobed, and ${summary.mismatches} differing registration declarations.`,
+    `Checked at ${checkedAt} with ${summary.uniqueTargets} distinct public addresses for ${summary.curated} curated entries.`,
+    `The report has ${summary.observed} observed, ${summary.inconclusive} inconclusive, ${summary.unprobed} unprobed results, and ${summary.mismatches} differing registration declarations.`,
     "",
     "This report uses anonymous Streamable HTTP initialization and public metadata. `none` records a public handshake and absent conventional OAuth resource metadata. Client registration, authorization, and tool access require separate verification.",
     "",

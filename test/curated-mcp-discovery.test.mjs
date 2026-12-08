@@ -5,7 +5,7 @@ import { join } from "node:path"
 import { setTimeout as pause } from "node:timers/promises"
 import { test } from "node:test"
 import { catalog } from "@checkfu/integrations/catalog"
-import { connectors } from "@checkfu/integrations/connectors"
+import { connectors, mcpUrl } from "@checkfu/integrations/connectors"
 import { mcpSetup } from "@checkfu/integrations/mcp-setup"
 import { curatedMcpInputs, formatCuratedMcpSummary, reportCuratedMcp, writeCuratedMcpReport } from "../scripts/curated-mcp-discovery.mjs"
 import { classifyMcp } from "../scripts/mcp-probe.mjs"
@@ -20,11 +20,14 @@ const initialized = { jsonrpc: "2.0", id: 1, result: { protocolVersion: "2025-11
 test("the installed curated catalog supplies addresses, auth methods, and registration declarations", () => {
   const inputs = curatedMcpInputs()
   const expected = catalog.filter(({ capabilities }) => capabilities.some(item => item.surface === "mcp"))
-  assert.deepEqual(inputs.map(({ id }) => id), expected.map(({ id }) => id).sort())
+  assert.deepEqual([...new Set(inputs.map(({ id }) => id))], expected.map(({ id }) => id).sort())
   assert.ok(inputs.length > 0)
   for (const row of inputs) {
     assert.equal(row.declaredRegistration, connectors[row.id].mcp.registration ?? null)
-    if (/[{}]/u.test(mcpSetup(row.id).url)) {
+    if (row.variant !== undefined) {
+      assert.equal(row.url, mcpUrl(row.id, { [row.variant.setting]: row.variant.value }))
+      assert.equal(row.skipReason, null)
+    } else if (/[{}]/u.test(mcpSetup(row.id).url)) {
       assert.equal(row.skipReason, "address_template")
       assert.equal(row.url, mcpSetup(row.id).url)
     } else {
@@ -65,6 +68,42 @@ test("input selection rejects unsafe addresses and leaves defaulted templates un
   assert.equal(JSON.stringify(report).includes("private:password"), false)
   assert.equal(JSON.stringify(report).includes("key=not-probed"), false)
   await assert.rejects(reportCuratedMcp([], () => assert.fail("unexpected request")), /No curated MCP connectors found/u)
+})
+
+test("the report probes every declared MCP host choice and never fills private tenant fields", async () => {
+  const choices = [
+    { value: "us", hosts: { mcp: "mcp.vendor.com" } },
+    { value: "eu", hosts: { mcp: "mcp.eu.vendor.com" } },
+    { value: "alias", hosts: { mcp: "mcp.vendor.com" } },
+    { value: "private", hosts: { mcp: "127.0.0.1" } },
+    { value: "api-only", hosts: { api: "api.vendor.com" } },
+    { value: "unavailable", hosts: { mcp: "mcp.other-vendor.com" }, surfaces: ["api"] },
+  ]
+  const settings = [{ id: "region", choices }]
+  const template = "https://{region.mcp}/mcp"
+  const installed = {
+    regional: setup(template, [], settings),
+    tenant: setup("https://{region.mcp}/{tenant}/mcp", [], [...settings, { id: "tenant", default: "private" }]),
+  }
+  const inputs = curatedMcpInputs([entry("regional"), entry("tenant")], id => installed[id], {})
+  assert.deepEqual(inputs.map(({ id, url, variant, skipReason }) => [id, url, variant?.value, skipReason]), [
+    ["regional", "https://mcp.vendor.com/mcp", "us", null],
+    ["regional", "https://mcp.eu.vendor.com/mcp", "eu", null],
+    ["regional", "https://mcp.vendor.com/mcp", "alias", null],
+    ["regional", null, "private", "address_refused"],
+    ["tenant", installed.tenant.url, undefined, "address_template"],
+  ])
+  const calls = []
+  const report = await reportCuratedMcp(inputs, (url, request) => {
+    assert.equal(new Headers(request.headers).has("authorization"), false)
+    calls.push(url)
+    return response(429)
+  })
+  assert.deepEqual(calls.sort(), ["https://mcp.eu.vendor.com/mcp", "https://mcp.vendor.com/mcp"])
+  assert.deepEqual(report.summary, {
+    curated: 2, uniqueTargets: 2, observed: 0, inconclusive: 3, unprobed: 2, mismatches: 0,
+  })
+  assert.match(formatCuratedMcpSummary(report), /regional \(region=eu\)/u)
 })
 
 test("the report observes public registration without credentials or tool calls and deduplicates addresses", async t => {
