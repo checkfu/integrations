@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "intercom";
     readonly name: "Intercom";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "intercom.com";
         readonly categories: readonly ["customer-support"];
@@ -65,6 +70,22 @@ declare const _default: {
                 readonly event_type: "{body.topic}";
                 readonly event_id: "{body.id}";
                 readonly ignore_types: readonly ["ping"];
+                readonly examples: readonly [{
+                    readonly name: "Notification signed with an app client secret";
+                    readonly source: "https://developers.intercom.com/docs/references/preview/webhooks/webhook-models";
+                    readonly at: "2026-12-08T03:00:00Z";
+                    readonly secret: "fixture-intercom-signing-secret";
+                    readonly headers: {
+                        readonly "X-Hub-Signature": "sha1=652cfb5062c21ce8ca99128bb12edc19e62b2612";
+                    };
+                    readonly body: "{\"type\":\"notification_event\",\"topic\":\"company.created\",\"id\":\"fixture-intercom-notification\",\"app_id\":\"workspacefixture\",\"created_at\":1796698800,\"delivery_attempts\":1,\"first_sent_at\":1796698800,\"data\":{\"item\":{\"type\":\"company\",\"id\":\"fixture-company\",\"name\":\"Example Company\"}}}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "company.created";
+                        readonly id: "fixture-intercom-notification";
+                        readonly account: null;
+                    };
+                }];
                 readonly types: readonly [{
                     readonly type: "admin.added_to_workspace";
                     readonly summary: "An Admin being added to workspace";
@@ -507,10 +528,16 @@ declare const _default: {
                 readonly from: readonly ["https://developers.intercom.com/docs/build-an-integration/learn-more/authentication/setting-up-oauth"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://developers.intercom.com/docs/references/webhooks/webhook-models", "https://developers.intercom.com/docs/webhooks/setting-up-webhooks", "https://developers.intercom.com/docs/webhooks", "https://developers.intercom.com/docs/webhooks/webhook-notifications.md"];
+                readonly read: "2026-12-08";
+                readonly quote: "The `X-Hub-Signature` header value starts with the string";
+                readonly from: readonly ["https://developers.intercom.com/docs/references/preview/webhooks/webhook-models", "https://developers.intercom.com/docs/webhooks/setting-up-webhooks", "https://developers.intercom.com/docs/webhooks", "https://developers.intercom.com/docs/webhooks/webhook-notifications.md"];
             };
         };
+        readonly gaps: readonly [{
+            readonly surface: "events";
+            readonly needs: "events.intercom_scoped_delivery";
+            readonly detail: "Verify a private app with its real HEAD setup probe and a signed event, and confirm workspace admission for an app installed in more than one workspace.";
+        }];
     };
 };
 export default _default;

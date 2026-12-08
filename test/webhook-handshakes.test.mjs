@@ -100,3 +100,49 @@ test("query challenges require a separate token and echo only the declared chall
   exposingToken.reference.surfaces.events.handshake.respond.body = "{query.activation.token}"
   assert.throws(() => defineService(exposingToken), /query challenge/u)
 })
+
+test("a HEAD reachability probe only returns an empty acknowledgement", async () => {
+  const { defineService } = await import("@checkfu/integrations/validate")
+  const { manualWebhookSetup } = await import("@checkfu/integrations/webhook-setup")
+  const { verifyWebhook } = await import("@checkfu/integrations/webhooks")
+  const source = {
+    format: 1, id: "private-source", name: "Private fixture",
+    surfaces: { webhook: { setup: "import" } },
+    reference: {
+      domain: "sender.example", categories: [], sources: {}, credentials: {},
+      surfaces: { events: {
+        verify: {
+          type: "hmac_sha256", encoding: "hex", header: "X-Signature",
+          header_format: "sha256={signature}", signed_content: "{body}",
+        },
+        event_type: "{body.type}",
+        event_id: "{body.id}",
+        types: [{ type: "message.created" }],
+        handshake: { when: { method: "HEAD" }, respond: { status: 200 } },
+      } },
+    },
+  }
+  const definition = defineService(source)
+  const request = { method: "HEAD", body: new Uint8Array(), headers: new Headers() }
+  assert.deepEqual(await webhookHandshake(definition, request), {
+    respond: { status: 200, headers: {}, body: "" },
+  })
+  assert.equal(await webhookHandshake(definition, { ...request, method: "GET" }), null)
+  assert.equal(await webhookHandshake(definition, { ...request, method: "POST" }), null)
+  assert.equal(await webhookHandshake(definition, { ...request, body: body({}) }), null)
+  assert.equal((await verifyWebhook(definition, request, "fixture-signing-secret")).ok, false)
+  assert.equal(manualWebhookSetup(definition), null)
+
+  for (const amendment of [
+    { capture: { value: "{header.secret}" } },
+    { verify: true },
+    { when: { method: "HEAD", query: "response" } },
+    { respond: { status: 200, body: "{header.secret}" } },
+    { respond: { status: 200, headers: { "Set-Cookie": "fixture" } } },
+    { respond: { status: 302 } },
+  ]) {
+    const invalid = structuredClone(source)
+    Object.assign(invalid.reference.surfaces.events.handshake, amendment)
+    assert.throws(() => defineService(invalid), /HEAD webhook probe/u)
+  }
+})

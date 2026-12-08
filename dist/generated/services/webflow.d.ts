@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "webflow";
     readonly name: "Webflow";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "webflow.com";
         readonly categories: readonly ["website-builder"];
@@ -60,6 +65,23 @@ declare const _default: {
                     };
                 };
                 readonly event_type: "{body.triggerType}";
+                readonly examples: readonly [{
+                    readonly name: "API form submission with the documented millisecond signature";
+                    readonly source: "https://developers.webflow.com/data/docs/working-with-webhooks";
+                    readonly at: "2026-12-08T03:00:00Z";
+                    readonly secret: "fixture-webflow-signing-secret";
+                    readonly headers: {
+                        readonly "x-webflow-timestamp": "1796698800000";
+                        readonly "x-webflow-signature": "4581b90a1baaffe6899c91ac16879d74ca11bc1084f93cd03122abfd241f57e7";
+                    };
+                    readonly body: "{\"triggerType\":\"form_submission\",\"payload\":{\"name\":\"Support Form\",\"siteId\":\"fixture-site\",\"data\":{\"Contact\":\"example@example.com\"},\"submittedAt\":\"2026-12-08T03:00:00Z\",\"id\":\"fixture-submission\",\"formId\":\"fixture-form\"}}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "form_submission";
+                        readonly id: null;
+                        readonly account: null;
+                    };
+                }];
                 readonly types: readonly [{
                     readonly type: "form_submission";
                     readonly summary: "Details about a form submission.";
@@ -140,7 +162,7 @@ declare const _default: {
             readonly webhook_secret: {
                 readonly type: "secret";
                 readonly label: "Webhook signing secret";
-                readonly permissions: "Proves an event came from Webflow. Grants no access to Webflow.";
+                readonly permissions: "Verifies deliveries. A per-webhook signing key grants no API access. An OAuth client secret also authenticates the app in its OAuth flow.";
                 readonly fields: readonly [{
                     readonly id: "secret";
                     readonly label: "Signing secret";
@@ -167,10 +189,16 @@ declare const _default: {
                 readonly from: readonly ["https://developers.webflow.com/data/v2.0.0/reference/oauth-app.md"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-08";
+                readonly quote: "timestamp + \":\" + JSON.stringify(request_body)";
                 readonly from: readonly ["https://developers.webflow.com/data/docs/working-with-webhooks", "https://developers.webflow.com/data/v2.0.0/reference/webhooks/create.md", "https://developers.webflow.com/data/v2.0.0/reference/webhooks/delete.md", "https://developers.webflow.com/data/reference/all-events", "https://developers.webflow.com/data/reference/webhooks/events/form-submission"];
             };
         };
+        readonly gaps: readonly [{
+            readonly surface: "events";
+            readonly needs: "events.webflow_scoped_delivery";
+            readonly detail: "Verify live site-token and OAuth app registration, including retry timestamps and the sender's JSON byte formatting. The documented fixture covers compact JSON. Confirm a signed site and delivery identity before enabling account-scoped setup.";
+        }];
     };
 };
 export default _default;

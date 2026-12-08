@@ -5,6 +5,11 @@ export default {
   "format": 1,
   "id": "pagerduty",
   "name": "PagerDuty",
+  "surfaces": {
+    "webhook": {
+      "setup": "import"
+    }
+  },
   "reference": {
     "domain": "pagerduty.com",
     "categories": [
@@ -110,9 +115,10 @@ export default {
             "credential": "webhook_secret"
           }
         ],
+        "requires": "An account owner or admin can configure an account-level subscription. Managers can configure subscriptions for their permitted services or teams.",
         "setup": [
           "Create a webhook subscription with PagerDuty's Webhook Subscriptions API (POST /webhook_subscriptions). Give it the event types to send, a filter, and this as the destination URL: {events_url}",
-          "Copy the secret from the creation response into the box below. PagerDuty returns it only there."
+          "Copy the unique signing secret into the box below. PagerDuty shows it in the creation response or the dashboard confirmation."
         ],
         "verify": {
           "type": "hmac_sha256",
@@ -128,6 +134,24 @@ export default {
         },
         "event_type": "{body.event.event_type}",
         "event_id": "{body.event.id}",
+        "examples": [
+          {
+            "name": "V3 incident update with two rotation candidates",
+            "source": "https://docs.pagerduty.com/developer/verifying-webhook-signatures",
+            "at": "2026-12-08T03:00:00Z",
+            "secret": "fixture-pagerduty-signing-secret",
+            "headers": {
+              "X-PagerDuty-Signature": "v1=8ee515187e8ae34aaed32c3c363d1e9706e84d5f735d4548d92057df4e649de3,v1=534177e16e72fec3730a08457da99ab1b12c77d34fe53844cb5af6e78cb91e76"
+            },
+            "body": "{\"event\":{\"id\":\"fixture-pagerduty-event\",\"event_type\":\"incident.priority_updated\",\"resource_type\":\"incident\",\"occurred_at\":\"2026-12-08T03:00:00Z\",\"agent\":null,\"client\":null,\"data\":{\"id\":\"PTEST01\",\"type\":\"incident\",\"status\":\"triggered\"}}}",
+            "expected": {
+              "proof": "signature",
+              "event": "incident.priority_updated",
+              "id": "fixture-pagerduty-event",
+              "account": null
+            }
+          }
+        ],
         "subscribe": {
           "credential": "api_key",
           "request": "POST /webhook_subscriptions",
@@ -402,15 +426,22 @@ export default {
         ]
       },
       "events": {
-        "read": "2026-11-29",
+        "read": "2026-12-08",
+        "quote": "requires the unaltered raw body of the request",
         "from": [
           "https://docs.pagerduty.com/developer/verifying-webhook-signatures",
           "https://docs.pagerduty.com/developer/webhooks-overview",
+          "https://docs.pagerduty.com/integrations/webhooks",
           "https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json"
         ]
       }
     },
     "gaps": [
+      {
+        "surface": "events",
+        "needs": "events.pagerduty_scoped_delivery",
+        "detail": "Verify a live create response with its one-time subscription secret, then check delivery, rotation, and deletion with an authorized account."
+      },
       {
         "surface": "poll",
         "needs": "poll.pagerduty_owner_replay",

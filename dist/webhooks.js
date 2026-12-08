@@ -61,6 +61,11 @@ export async function webhookHandshake(source, request, secrets = [], options = 
     const plan = getWebhook(source)?.handshake;
     if (plan === undefined)
         return null;
+    if (plan.kind === "head") {
+        return request.method === "HEAD" && request.body.byteLength === 0
+            ? { respond: { status: 200, headers: {}, body: "" } }
+            : null;
+    }
     if (plan.kind === "query") {
         const { query } = request;
         if (request.method !== "GET" || query === undefined || request.body.byteLength !== 0)

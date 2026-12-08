@@ -35,6 +35,7 @@ type WebhookFields = Readonly<Partial<Record<"event" | "eventFallback" | "id" | 
 
 type HandshakeResponse = { readonly status: number; readonly headers: Readonly<Record<string, string>> }
 type HandshakePlan =
+  | { readonly kind: "head" }
   | { readonly kind: "capture"; readonly field: string }
   | {
       readonly kind: "response"
@@ -171,6 +172,11 @@ export async function webhookHandshake(
 ): Promise<{ readonly secret: string } | { readonly respond: HandshakeResponse & { readonly body: string } } | null> {
   const plan = getWebhook(source)?.handshake
   if (plan === undefined) return null
+  if (plan.kind === "head") {
+    return request.method === "HEAD" && request.body.byteLength === 0
+      ? { respond: { status: 200, headers: {}, body: "" } }
+      : null
+  }
   if (plan.kind === "query") {
     const { query } = request
     if (request.method !== "GET" || query === undefined || request.body.byteLength !== 0) return null

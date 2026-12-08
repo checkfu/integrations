@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "mux";
     readonly name: "Mux";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "mux.com";
         readonly categories: readonly ["video"];
@@ -89,6 +94,23 @@ declare const _default: {
                     readonly value: "{body.created_at}";
                     readonly unit: "iso";
                 };
+                readonly event_account: "{body.environment.id}";
+                readonly examples: readonly [{
+                    readonly name: "Asset ready event signed by the documented timestamp format";
+                    readonly source: "https://www.mux.com/docs/core/verify-webhook-signatures";
+                    readonly at: "2026-12-08T03:00:00Z";
+                    readonly secret: "fixture-mux-signing-secret";
+                    readonly headers: {
+                        readonly "Mux-Signature": "t=1796698800,v1=282f499b32c01f689d526e36c7c3d394763b2cb298f46ca2dc17286dd30b89ca";
+                    };
+                    readonly body: "{\"type\":\"video.asset.ready\",\"id\":\"fixture-mux-event\",\"created_at\":\"2026-12-08T03:00:00Z\",\"object\":{\"type\":\"asset\",\"id\":\"assetFixture\"},\"environment\":{\"name\":\"Fixture environment\",\"id\":\"environmentFixture\"},\"data\":{\"id\":\"assetFixture\",\"status\":\"ready\"}}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "video.asset.ready";
+                        readonly id: "fixture-mux-event";
+                        readonly account: "environmentFixture";
+                    };
+                }];
                 readonly subscribe: {
                     readonly credential: "access_token";
                     readonly request: "POST /system/v1/webhooks";
@@ -151,10 +173,16 @@ declare const _default: {
                 readonly from: readonly ["https://www.mux.com/docs/core/make-api-requests", "https://www.mux.com/docs/api-reference/system.txt", "https://www.mux.com/docs/api-reference/system/webhooks/create-webhook", "https://www.mux.com/docs/api-reference/system/utilities/get-whoami"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-08";
+                readonly quote: "Mux generates signatures using HMAC with SHA-256.";
                 readonly from: readonly ["https://www.mux.com/docs/core/verify-webhook-signatures", "https://www.mux.com/docs/core/listen-for-webhooks.md", "https://www.mux.com/docs/core/manage-webhooks", "https://www.mux.com/docs/webhook-reference"];
             };
         };
+        readonly gaps: readonly [{
+            readonly surface: "events";
+            readonly needs: "events.mux_scoped_delivery";
+            readonly detail: "Verify live delivery and retry with an owner environment. Managed setup also needs to match the signed environment with the environment authorized by the registration token.";
+        }];
     };
 };
 export default _default;

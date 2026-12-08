@@ -189,6 +189,30 @@ export const webhooks = {
             "Branch on the signed test field and skip business actions when it is true."
         ]
     },
+    "calendly": {
+        "name": "Calendly",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "hex",
+                "header": "Calendly-Webhook-Signature",
+                "header_format": "t={timestamp},v1={signature}",
+                "signed_content": "{timestamp}.{body}",
+                "timestamp": {
+                    "unit": "s",
+                    "tolerance_seconds": 180
+                }
+            }
+        ],
+        "fields": {
+            "event": "{body.event}"
+        },
+        "instructions": [
+            "Create the webhook with a POST to /webhook_subscriptions holding url ({events_url}), events, organization, scope (organization, user or group) and, for a personal access token, a signing_key you choose.",
+            "Copy the signing key (the one you sent, or the one shown when the OAuth app was created) into the box below."
+        ]
+    },
     "checkr": {
         "name": "Checkr",
         "setup": "import",
@@ -898,6 +922,33 @@ export const webhooks = {
             "Copy the endpoint's Signing secret into the box below."
         ]
     },
+    "intercom": {
+        "name": "Intercom",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha1",
+                "encoding": "hex",
+                "header": "X-Hub-Signature",
+                "header_format": "sha1={signature}",
+                "signed_content": "{body}"
+            }
+        ],
+        "fields": {
+            "event": "{body.topic}",
+            "id": "{body.id}"
+        },
+        "handshake": {
+            "kind": "head"
+        },
+        "instructions": [
+            "Open your app in the Developer Hub (app.intercom.com/a/apps/_/developer-hub) and, under the Configure menu, select Webhooks.",
+            "Enter this as the endpoint URL: {events_url}",
+            "Choose the topics to receive from the Webhook topics dropdown. If a topic shows a permissions error, select the permission it names on the app's Authentication page.",
+            "Click Save. Notifications then arrive from every workspace where the app is installed.",
+            "On the app's Basic Information page, copy the client secret into the box below."
+        ]
+    },
     "lemonsqueezy": {
         "name": "Lemon Squeezy",
         "setup": "import",
@@ -1044,6 +1095,33 @@ export const webhooks = {
             "Copy the endpoint's Signing Secret and its webhook ID. Use the webhook ID when submitting jobs that should deliver to this endpoint."
         ]
     },
+    "mux": {
+        "name": "Mux",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "hex",
+                "header": "Mux-Signature",
+                "header_format": "t={timestamp},v1={signature}",
+                "signed_content": "{timestamp}.{body}",
+                "timestamp": {
+                    "unit": "s",
+                    "tolerance_seconds": "host"
+                }
+            }
+        ],
+        "fields": {
+            "event": "{body.type}",
+            "id": "{body.id}",
+            "account": "{body.environment.id}"
+        },
+        "instructions": [
+            "In the Mux Dashboard, open Settings, Webhooks (dashboard.mux.com/settings/webhooks), in the environment whose events you want.",
+            "Enter this as the webhook URL: {events_url}",
+            "Copy the webhook's signing secret into the box below."
+        ]
+    },
     "notion": {
         "name": "Notion",
         "protocol": "notion-hmac",
@@ -1113,6 +1191,28 @@ export const webhooks = {
             "Choose the events you want to receive; only the events you check are sent.",
             "Click Save destination.",
             "Paddle's page documents the destination's secret key only in the API response that creates it (endpoint_secret_key, beginning pdl_ntfset_). Copy it into the box below."
+        ]
+    },
+    "pagerduty": {
+        "name": "PagerDuty",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "hex",
+                "header": "X-PagerDuty-Signature",
+                "header_format": "v1={signature}",
+                "header_separator": ",",
+                "signed_content": "{body}"
+            }
+        ],
+        "fields": {
+            "event": "{body.event.event_type}",
+            "id": "{body.event.id}"
+        },
+        "instructions": [
+            "Create a webhook subscription with PagerDuty's Webhook Subscriptions API (POST /webhook_subscriptions). Give it the event types to send, a filter, and this as the destination URL: {events_url}",
+            "Copy the unique signing secret into the box below. PagerDuty shows it in the creation response or the dashboard confirmation."
         ]
     },
     "photon": {
@@ -1635,6 +1735,33 @@ export const webhooks = {
             "Choose the target projects. Project events are available only when All Team Projects is selected.",
             "Enter this as the endpoint URL: {events_url}",
             "Click Create Webhook. The Webhook Created dialog shows a secret key that is not shown again. Copy it into the box below, then click Done."
+        ]
+    },
+    "webflow": {
+        "name": "Webflow",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "hex",
+                "header": "x-webflow-signature",
+                "header_format": "{signature}",
+                "signed_content": "{timestamp}:{body}",
+                "timestamp": {
+                    "value": "{header.x-webflow-timestamp}",
+                    "unit": "ms",
+                    "tolerance_seconds": 300
+                }
+            }
+        ],
+        "fields": {
+            "event": "{body.triggerType}"
+        },
+        "instructions": [
+            "Create the webhook with POST https://api.webflow.com/v2/sites/SITE_ID/webhooks, with a body holding triggerType and url.",
+            "url: {events_url}",
+            "Do not create it in the Webflow dashboard; those webhooks do not carry the signature headers.",
+            "Enter the signing secret that applies (the app's client secret, or the webhook's own secret) and save."
         ]
     },
     "whatsapp": {

@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "calendly";
     readonly name: "Calendly";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "calendly.com";
         readonly categories: readonly ["scheduling"];
@@ -54,6 +59,22 @@ declare const _default: {
                     readonly value: "{body.created_at}";
                     readonly unit: "iso";
                 };
+                readonly examples: readonly [{
+                    readonly name: "Invitee notification signed with a per-subscription key";
+                    readonly source: "https://developer.calendly.com/docs/webhooks/overview.md";
+                    readonly at: "2026-12-08T03:00:00Z";
+                    readonly secret: "fixture-calendly-signing-secret";
+                    readonly headers: {
+                        readonly "Calendly-Webhook-Signature": "t=1796698800,v1=b9633968a5932a31ce9c6baef583f41d6c6cd101ba566b63e042ee9649529ee7";
+                    };
+                    readonly body: "{\"event\":\"invitee.created\",\"created_at\":\"2026-12-08T03:00:00Z\",\"created_by\":\"https://api.calendly.com/users/00000000-0000-4000-8000-000000000001\",\"payload\":{\"uri\":\"https://api.calendly.com/scheduled_events/00000000-0000-4000-8000-000000000002/invitees/00000000-0000-4000-8000-000000000003\",\"name\":\"Café Example\",\"status\":\"active\"}}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "invitee.created";
+                        readonly id: null;
+                        readonly account: null;
+                    };
+                }];
                 readonly types: readonly [{
                     readonly type: "invitee.created";
                     readonly summary: "An invitee schedules an event.";
@@ -160,10 +181,16 @@ declare const _default: {
                 readonly from: readonly ["https://developer.calendly.com/openapi/calendly-api.yaml", "https://developer.calendly.com/api-docs/calendly-api/users/get-current-user.md"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://developer.calendly.com/api-docs/overview/webhooks/webhook-signatures.md", "https://developer.calendly.com/api-docs/calendly-api/webhooks/create-webhook-subscription.md", "https://developer.calendly.com/api-docs/calendly-api/webhooks/delete-webhook-subscription.md", "https://developer.calendly.com/api-docs/calendly-api/webhooks/get-sample-webhook-data.md"];
+                readonly read: "2026-12-08";
+                readonly quote: "Hash the raw bytes, exactly as received";
+                readonly from: readonly ["https://developer.calendly.com/docs/webhooks/overview.md", "https://developer.calendly.com/api-docs/calendly-api/webhooks/create-webhook-subscription.md", "https://developer.calendly.com/api-docs/calendly-api/webhooks/delete-webhook-subscription.md", "https://developer.calendly.com/api-docs/calendly-api/webhooks/get-sample-webhook-data.md"];
             };
         };
+        readonly gaps: readonly [{
+            readonly surface: "events";
+            readonly needs: "events.calendly_scoped_delivery";
+            readonly detail: "Verify signed delivery and registration with an eligible account. The creator URI identifies the subscription creator. The payload identity differs by event family.";
+        }];
     };
 };
 export default _default;

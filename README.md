@@ -89,7 +89,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Model providers | 12 | 12 |  |
 | Curated MCP servers | 136 | 136 |  |
 | Indexed MCP servers | 1494 | 1474 | Credential-free probes |
-| Vendor webhook sources | 116 | 55 | Vendor SDK and documentation-based checks |
+| Vendor webhook sources | 116 | 60 | Vendor SDK and documentation-based checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 43 | 16 | Request and response fixtures |
 | Polling recipes | 18 | 18 | Vendor response fixtures |
@@ -102,7 +102,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Guided custom surfaces | 4 | 4 | Package forms for MCP, polls, channels, and webhooks |
 
 SDK checks cover agentmail, beehiiv, bigcommerce, brandfetch, clerk, github, linear, paddle, polar, resend, shopify, stripe.
-Documentation-based checks cover bitbucket, box, checkr, circleci, clickfunnels, customer-io, discourse, docusign, elevenlabs, exa, facebook-messenger, fathom, firecrawl, ghost, gitlab, goto-webinar, grafana, granola, heroku, heygen, hibob, hugging-face, incidentio, lemonsqueezy, line, linq, loops, mindee, photon, quickbooks, razorpay, render, slack, smartlead, square, tally, telegram, toggl-track, twilio, typeform, vercel, whatsapp, zendesk.
+Documentation-based checks cover bitbucket, box, calendly, checkr, circleci, clickfunnels, customer-io, discourse, docusign, elevenlabs, exa, facebook-messenger, fathom, firecrawl, ghost, gitlab, goto-webinar, grafana, granola, heroku, heygen, hibob, hugging-face, incidentio, intercom, lemonsqueezy, line, linq, loops, mindee, mux, pagerduty, photon, quickbooks, razorpay, render, slack, smartlead, square, tally, telegram, toggl-track, twilio, typeform, vercel, webflow, whatsapp, zendesk.
 Sources awaiting vendor evidence include notion.
 <!-- catalog-coverage:end -->
 

@@ -2,6 +2,11 @@ export default {
     "format": 1,
     "id": "webflow",
     "name": "Webflow",
+    "surfaces": {
+        "webhook": {
+            "setup": "import"
+        }
+    },
     "reference": {
         "domain": "webflow.com",
         "categories": [
@@ -76,6 +81,25 @@ export default {
                     }
                 },
                 "event_type": "{body.triggerType}",
+                "examples": [
+                    {
+                        "name": "API form submission with the documented millisecond signature",
+                        "source": "https://developers.webflow.com/data/docs/working-with-webhooks",
+                        "at": "2026-12-08T03:00:00Z",
+                        "secret": "fixture-webflow-signing-secret",
+                        "headers": {
+                            "x-webflow-timestamp": "1796698800000",
+                            "x-webflow-signature": "4581b90a1baaffe6899c91ac16879d74ca11bc1084f93cd03122abfd241f57e7"
+                        },
+                        "body": "{\"triggerType\":\"form_submission\",\"payload\":{\"name\":\"Support Form\",\"siteId\":\"fixture-site\",\"data\":{\"Contact\":\"example@example.com\"},\"submittedAt\":\"2026-12-08T03:00:00Z\",\"id\":\"fixture-submission\",\"formId\":\"fixture-form\"}}",
+                        "expected": {
+                            "proof": "signature",
+                            "event": "form_submission",
+                            "id": null,
+                            "account": null
+                        }
+                    }
+                ],
                 "types": [
                     {
                         "type": "form_submission",
@@ -183,7 +207,7 @@ export default {
             "webhook_secret": {
                 "type": "secret",
                 "label": "Webhook signing secret",
-                "permissions": "Proves an event came from Webflow. Grants no access to Webflow.",
+                "permissions": "Verifies deliveries. A per-webhook signing key grants no API access. An OAuth client secret also authenticates the app in its OAuth flow.",
                 "fields": [
                     {
                         "id": "secret",
@@ -227,7 +251,8 @@ export default {
                 ]
             },
             "events": {
-                "read": "2026-11-29",
+                "read": "2026-12-08",
+                "quote": "timestamp + \":\" + JSON.stringify(request_body)",
                 "from": [
                     "https://developers.webflow.com/data/docs/working-with-webhooks",
                     "https://developers.webflow.com/data/v2.0.0/reference/webhooks/create.md",
@@ -236,6 +261,13 @@ export default {
                     "https://developers.webflow.com/data/reference/webhooks/events/form-submission"
                 ]
             }
-        }
+        },
+        "gaps": [
+            {
+                "surface": "events",
+                "needs": "events.webflow_scoped_delivery",
+                "detail": "Verify live site-token and OAuth app registration, including retry timestamps and the sender's JSON byte formatting. The documented fixture covers compact JSON. Confirm a signed site and delivery identity before enabling account-scoped setup."
+            }
+        ]
     }
 };

@@ -162,6 +162,13 @@ function handshakePlan(spec) {
     const { when, capture, respond, verify } = spec;
     if (when.method === "GET")
         return queryChallenge(spec);
+    if (when.method === "HEAD") {
+        if (Object.keys(when).length !== 1 || capture !== undefined || verify !== undefined ||
+            respond?.status !== 200 || Object.keys(respond).length !== 1) {
+            throw new Error("Expected a HEAD webhook probe with an empty 200 response");
+        }
+        return { kind: "head" };
+    }
     const field = when.body_field;
     const conditions = when.values ?? {};
     if (when.method !== "POST" || typeof field !== "string" || !/^[a-z][a-z0-9_]*$/u.test(field) ||
