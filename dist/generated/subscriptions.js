@@ -476,6 +476,53 @@ export const subscriptions = {
             "value": "Bearer {token}"
         }
     },
+    "granola": {
+        "base": "https://public-api.granola.ai/v1",
+        "types": [
+            {
+                "type": "note.generated"
+            },
+            {
+                "type": "note.edited"
+            },
+            {
+                "type": "note.access_granted"
+            }
+        ],
+        "subscribe": {
+            "credential": "api_key",
+            "request": "POST /webhook-endpoints",
+            "require_events": true,
+            "inputs": [
+                {
+                    "id": "scope",
+                    "label": "Granola note scope",
+                    "pattern": "^(?:personal|public|workspace)$",
+                    "help": "Enter personal or public for a personal API key, or workspace for a workspace key."
+                }
+            ],
+            "body": {
+                "url": "{events_url}",
+                "scopes": [
+                    "{scope}"
+                ],
+                "events": "{types}"
+            },
+            "secret": {
+                "from_response": "{signing_secret}"
+            },
+            "id": "{id}",
+            "expect": {
+                "object": "webhook_endpoint",
+                "enabled": true
+            },
+            "unsubscribe": "DELETE /webhook-endpoints/{subscription_id}"
+        },
+        "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+        }
+    },
     "linq": {
         "base": "https://api.linqapp.com/api/partner/v3",
         "types": [

@@ -293,3 +293,11 @@ digits of a JSON number from being interpreted as part of the timestamp.
 Ghost and Firecrawl fixtures came from pinned first-party senders with fake
 credentials and intercepted transport. Ghost still needs a stable delivery ID
 before Checkfu can offer managed routing.
+
+## 2026-12-07 · Standard Webhooks source fixtures and note registration
+
+The documented Granola, incident.io and Fathom payloads use the shared
+Standard Webhooks verifier. Granola verifies that its signed header and body
+IDs match, and the registration request selects one explicit note scope.
+Fathom supplies a stable delivery ID and no signed event type. Its fixture
+qualifies verification. Live registration and delivery still need owner access.

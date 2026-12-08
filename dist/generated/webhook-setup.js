@@ -196,6 +196,56 @@ export const webhook_setup = {
         ],
         "requires": "An HTTPS receiver and the account webhook secret. The upstream job must be configured to send events to the receiver."
     },
+    "granola": {
+        "name": "Granola",
+        "requiresAccount": false,
+        "events": [
+            "note.generated",
+            "note.edited",
+            "note.access_granted"
+        ],
+        "requires": "A Business or Enterprise workspace and the intended webhook note scope."
+    },
+    "incidentio": {
+        "name": "incident.io",
+        "requiresAccount": false,
+        "events": [
+            "public_incident.incident_created_v2",
+            "public_incident.incident_updated_v2",
+            "public_incident.incident_status_updated_v2",
+            "public_incident.follow_up_created_v1",
+            "public_incident.follow_up_updated_v1",
+            "public_incident.follow_up_created_v2",
+            "public_incident.follow_up_updated_v2",
+            "public_incident.action_created_v1",
+            "public_incident.action_updated_v1",
+            "public_incident.postmortem_document_status_updated_v1",
+            "private_incident.incident_created_v2",
+            "private_incident.incident_updated_v2",
+            "private_incident.follow_up_created_v1",
+            "private_incident.follow_up_updated_v1",
+            "private_incident.follow_up_created_v2",
+            "private_incident.follow_up_updated_v2",
+            "private_incident.action_created_v1",
+            "private_incident.action_updated_v1",
+            "private_incident.membership_granted_v1",
+            "private_incident.membership_revoked_v1",
+            "private_incident.postmortem_document_status_updated_v1",
+            "public_alert.alert_created_v1",
+            "public_alert.alert_resolved_v1",
+            "private_alert.alert_created_v1",
+            "private_alert.alert_resolved_v1",
+            "public_escalation.escalation_created_v1",
+            "public_escalation.escalation_status_updated_v1",
+            "private_escalation.escalation_created_v1",
+            "private_escalation.escalation_status_updated_v1",
+            "schedule.created_v1",
+            "schedule.updated_v1",
+            "schedule.deleted_v1",
+            "schedule.shift_change_v1",
+            "status_page_incident.update_shared_v1"
+        ]
+    },
     "line": {
         "name": "LINE",
         "requiresAccount": true,

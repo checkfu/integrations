@@ -2,6 +2,12 @@ declare const _default: {
     readonly format: 1;
     readonly id: "incidentio";
     readonly name: "incident.io";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+            readonly secretPrefixes: readonly ["whsec_"];
+        };
+    };
     readonly reference: {
         readonly domain: "incident.io";
         readonly categories: readonly ["incident-management"];
@@ -47,6 +53,25 @@ declare const _default: {
                 };
                 readonly event_type: "{body.event_type}";
                 readonly event_id: "{header.webhook-id}";
+                readonly deliveries_repeat: true;
+                readonly examples: readonly [{
+                    readonly name: "Private incident example signed with the documented Svix transport";
+                    readonly source: "https://docs.incident.io/openapi/webhooks.json";
+                    readonly at: "2026-01-27T15:30:00.000Z";
+                    readonly secret: "whsec_BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=";
+                    readonly headers: {
+                        readonly "webhook-id": "msg_incident_fixture";
+                        readonly "webhook-timestamp": "1769527800";
+                        readonly "webhook-signature": "v1,a0nbc/xD0t32P6wa1376pBw3+6ttJ2edbTPDXco2JRE=";
+                    };
+                    readonly body: "{\"event_type\":\"private_incident.incident_created_v2\",\"private_incident.incident_created_v2\":{\"id\":\"abc123\"}}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "private_incident.incident_created_v2";
+                        readonly id: "msg_incident_fixture";
+                        readonly account: null;
+                    };
+                }];
                 readonly types: readonly [{
                     readonly type: "public_incident.incident_created_v2";
                     readonly summary: "A public incident is created.";
@@ -201,10 +226,15 @@ declare const _default: {
                 readonly from: readonly ["https://docs.incident.io/api-reference/introduction.md", "https://docs.incident.io/openapi/tags/utilities-v1.json"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-07";
                 readonly from: readonly ["https://docs.incident.io/integrations/webhooks", "https://docs.incident.io/api-reference/webhooks", "https://docs.svix.com/receiving/verifying-payloads/how-manual", "https://docs.incident.io/openapi/webhooks.json"];
             };
         };
+        readonly gaps: readonly [{
+            readonly surface: "events";
+            readonly needs: "events.incidentio_owner_signed_delivery";
+            readonly detail: "The vendor's private incident example is signed offline through the documented Svix transport. Live delivery and an authenticated webhook registration and removal lifecycle remain unverified.";
+        }];
     };
 };
 export default _default;

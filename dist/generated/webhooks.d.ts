@@ -278,6 +278,22 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["Create a Websets webhook with the desired event and the final HTTPS endpoint: {events_url}", "Save the returned signing secret. Exa treats redirected deliveries as failures."];
     };
+    readonly fathom: {
+        readonly name: "Fathom";
+        readonly setup: "import";
+        readonly secretPrefixes: readonly ["whsec_"];
+        readonly verify: readonly [{
+            readonly type: "standard_webhooks";
+            readonly tolerance_seconds: 300;
+        }];
+        readonly fields: {
+            readonly id: "{header.webhook-id}";
+        };
+        readonly fieldFormats: {
+            readonly id: "opaque_id";
+        };
+        readonly instructions: readonly ["Set the webhook URL in Fathom User Settings to {events_url}.", "Choose which recordings trigger deliveries and which meeting data they include. Include only the fields needed by this workflow.", "Copy the signing secret including its whsec_ prefix."];
+    };
     readonly firecrawl: {
         readonly name: "Firecrawl";
         readonly setup: "import";
@@ -353,6 +369,24 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In Alerting > Contact points add a Webhook contact point with this HTTPS URL: {events_url}", "Open HMAC Signature. Enter the shared secret. Use X-Grafana-Alerting-Signature for the signature header and set X-Grafana-Alerting-Timestamp as the timestamp header.", "Keep the standard notification payload for firing and resolved events. Send the contact point test and review its receipt."];
     };
+    readonly granola: {
+        readonly name: "Granola";
+        readonly setup: "import";
+        readonly secretPrefixes: readonly ["whsec_"];
+        readonly verify: readonly [{
+            readonly type: "standard_webhooks";
+            readonly tolerance_seconds: 300;
+        }];
+        readonly fields: {
+            readonly event: "{body.event_type}";
+            readonly id: "{body.event_id}";
+        };
+        readonly equalFields: readonly [readonly ["header.webhook-id", "body.event_id"]];
+        readonly fieldFormats: {
+            readonly id: "opaque_id";
+        };
+        readonly instructions: readonly ["In Granola, open Settings, then Connectors and Webhooks. Choose the notes and events to receive.", "Paste the receiver URL: {events_url}", "Copy the endpoint's signing secret when Granola displays it."];
+    };
     readonly "hugging-face": {
         readonly name: "Hugging Face";
         readonly setup: "import";
@@ -366,6 +400,20 @@ export declare const webhooks: {
             readonly header: "X-Webhook-Secret";
             readonly maxLength: 512;
         };
+    };
+    readonly incidentio: {
+        readonly name: "incident.io";
+        readonly setup: "import";
+        readonly secretPrefixes: readonly ["whsec_"];
+        readonly verify: readonly [{
+            readonly type: "standard_webhooks";
+            readonly tolerance_seconds: "host";
+        }];
+        readonly fields: {
+            readonly event: "{body.event_type}";
+            readonly id: "{header.webhook-id}";
+        };
+        readonly instructions: readonly ["In incident.io, open Settings, then Webhooks, and create a webhook endpoint.", "URL: {events_url}", "Copy the endpoint's Signing secret into the box below."];
     };
     readonly lemonsqueezy: {
         readonly name: "Lemon Squeezy";
