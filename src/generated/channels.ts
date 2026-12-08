@@ -359,5 +359,49 @@ export const channels = {
         }
       }
     }
+  },
+  "whatsapp": {
+    "name": "WhatsApp",
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 4096
+    },
+    "surface": {
+      "route": "{body.value.metadata.phone_number_id}",
+      "route_format": "digits",
+      "messages": [
+        {
+          "event": "messages",
+          "kind": "direct",
+          "each": "body.value.messages",
+          "when": {
+            "{body.value.messaging_product}": "whatsapp",
+            "{item.type}": "text"
+          },
+          "skip_if": [
+            "{item.group_id}"
+          ],
+          "space": "{item.from_user_id}",
+          "id": "{item.id}",
+          "sender": "{item.from_user_id}",
+          "text": "{item.text.body}"
+        }
+      ],
+      "reply": {
+        "credential": "access_token",
+        "request": "POST /v27.0/{address.route}/messages",
+        "body": {
+          "messaging_product": "whatsapp",
+          "recipient_type": "individual",
+          "recipient": "{address.space}",
+          "type": "text",
+          "text": {
+            "body": "{text}"
+          }
+        },
+        "id": "{body.messages.0.id}",
+        "error": "{body.error.message}"
+      }
+    }
   }
 } as const satisfies Readonly<Record<string, ChannelDefinition>>

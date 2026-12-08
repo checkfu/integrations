@@ -339,6 +339,7 @@ export interface ChannelSurface {
     }[];
     readonly reply: ChannelRequest;
     readonly route?: string;
+    readonly route_format?: "digits";
     readonly typing?: ChannelRequest;
 }
 export interface CliSurface {

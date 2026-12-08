@@ -89,7 +89,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Model providers | 12 | 12 |  |
 | Curated MCP servers | 136 | 136 |  |
 | Indexed MCP servers | 1494 | 1474 | Credential-free probes |
-| Vendor webhook sources | 113 | 49 | Vendor SDK and published example checks |
+| Vendor webhook sources | 113 | 50 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 43 | 16 | Request and response fixtures |
 | Polling recipes | 18 | 18 | Vendor response fixtures |
@@ -98,11 +98,11 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Credential checks | 270 | 270 | Request and response fixtures |
 | API actions | 265 | 265 | Request builders |
 | Linked OpenAPI documents | 68 | 68 | Import metadata |
-| Channels | 8 | 5 | Vendor SDK and message examples |
+| Channels | 8 | 6 | Vendor SDK and message examples |
 | Guided custom surfaces | 4 | 4 | Package forms for MCP, polls, channels, and webhooks |
 
 SDK checks cover agentmail, beehiiv, bigcommerce, brandfetch, clerk, github, linear, paddle, polar, resend, shopify, stripe.
-Published vendor examples cover bitbucket, checkr, circleci, clickfunnels, customer-io, discourse, docusign, elevenlabs, exa, facebook-messenger, fathom, firecrawl, ghost, gitlab, grafana, granola, heroku, hugging-face, incidentio, lemonsqueezy, line, linq, loops, mindee, photon, quickbooks, razorpay, render, slack, smartlead, square, tally, telegram, toggl-track, twilio, typeform, vercel.
+Published vendor examples cover bitbucket, checkr, circleci, clickfunnels, customer-io, discourse, docusign, elevenlabs, exa, facebook-messenger, fathom, firecrawl, ghost, gitlab, grafana, granola, heroku, hugging-face, incidentio, lemonsqueezy, line, linq, loops, mindee, photon, quickbooks, razorpay, render, slack, smartlead, square, tally, telegram, toggl-track, twilio, typeform, vercel, whatsapp.
 Sources awaiting vendor evidence include notion.
 <!-- catalog-coverage:end -->
 

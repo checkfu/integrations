@@ -1535,5 +1535,46 @@ export const webhooks = {
       "Enter this as the endpoint URL: {events_url}",
       "Click Create Webhook. The Webhook Created dialog shows a secret key that is not shown again. Copy it into the box below, then click Done."
     ]
+  },
+  "whatsapp": {
+    "name": "WhatsApp",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "hex",
+        "header": "X-Hub-Signature-256",
+        "header_format": "sha256={signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {
+      "event": "{event.field}",
+      "account": "{event.value.metadata.phone_number_id}"
+    },
+    "batch": {
+      "outer": "entry",
+      "inner": "changes"
+    },
+    "handshake": {
+      "kind": "query",
+      "field": "hub.challenge",
+      "token": "hub.verify_token",
+      "values": {
+        "hub.mode": "subscribe"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "text/plain"
+        }
+      }
+    },
+    "instructions": [
+      "Copy the App Secret of your Meta app from the Meta App Dashboard into the box below and connect.",
+      "In the App Dashboard, open WhatsApp, Configuration, and enter this address as the Callback URL: {events_url}",
+      "Enter the same verification token configured on the receiver, then choose Verify and save. The verification token is separate from the App Secret.",
+      "Under Webhook fields, subscribe to messages, which carries incoming messages and the statuses of outgoing ones."
+    ]
   }
 } as const satisfies Readonly<Record<string, WebhookDefinition>>

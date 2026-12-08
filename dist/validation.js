@@ -271,7 +271,7 @@ function validateChannelAdmission(admission, path) {
     validateInstallation(admission.installation, `${path}.installation`);
     requireJsonField(admission.installation.items, `${path}.installation.items`);
 }
-function validateSurface(name, surface, path) {
+function validateSurface(name, surface, path, hasBatch = false) {
     validateAccepts(surface.accepts, `${path}.accepts`);
     if (name === "mcp")
         requireHttps(surface.url, `${path}.url`);
@@ -290,11 +290,25 @@ function validateSurface(name, surface, path) {
         (typeof surface.base !== "string" || !/^\{body\.[A-Za-z][A-Za-z0-9_.-]*\}$/u.test(surface.base))) {
         requireHttps(surface.base, `${path}.base`);
     }
+    if (name === "channel" && surface.route_format !== undefined &&
+        (surface.route_format !== "digits" || !nonempty(surface.route))) {
+        throw new Error(`${path}.route_format: expected a format for a channel route`);
+    }
     if (name === "channel" && Array.isArray(surface.messages)) {
+        const itemPaths = new Map();
         for (const [index, rule] of surface.messages.entries()) {
             if (!isMapping(rule))
                 continue;
             const at = `${path}.messages.${index}`;
+            if (rule.each !== undefined && (!hasBatch || typeof rule.each !== "string" ||
+                !rule.each.startsWith("body.") || !jsonField(rule.each.slice(5)) ||
+                rule.files !== undefined || rule.admission !== undefined)) {
+                throw new Error(`${at}.each: expected a signed webhook batch and a text item path`);
+            }
+            if (itemPaths.has(rule.event) && itemPaths.get(rule.event) !== rule.each) {
+                throw new Error(`${at}.each: rules for one event must use the same item path`);
+            }
+            itemPaths.set(rule.event, rule.each);
             if (rule.files !== undefined)
                 validateChannelFiles(rule.files, `${at}.files`);
             if (rule.admission !== undefined)
@@ -658,7 +672,7 @@ export function validateReference(reference, folder, { requireSources = true } =
             }
         }
         if (name !== "cli" && name !== "poll" && isMapping(surface)) {
-            validateSurface(name, surface, `reference.surfaces.${name}`);
+            validateSurface(name, surface, `reference.surfaces.${name}`, isMapping(reference.surfaces.events) && reference.surfaces.events.batch !== undefined);
         }
     }
     validateCredentialReferences(reference.surfaces, reference.credentials, "reference.surfaces");

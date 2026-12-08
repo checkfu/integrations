@@ -24,18 +24,23 @@ function textValue(value) {
 function conditionsMatch(conditions, render) {
     return conditions === undefined || Object.entries(conditions).every(([key, value]) => ["string", "number", "boolean"].includes(typeof value) && render(key) === String(value));
 }
-function interpretMessage(rules, proof, event, payload, deliveryId, signedAccount = null) {
+function interpretMessage(rules, proof, event, payload, deliveryId, signedAccount = null, nested) {
     const readBody = (name) => name.startsWith("body.") ? bodyValue(payload, name.slice(5)) : undefined;
-    const render = (template) => renderValue(template, name => textValue(readBody(name)));
+    const read = (name) => name.startsWith("item.") ? bodyValue(nested?.item, name.slice(5)) : readBody(name);
+    const render = (template) => renderValue(template, name => textValue(read(name)));
     const readFlag = (name) => {
-        const value = readBody(name);
+        const value = read(name);
         return value === true ? "true" : textValue(value);
     };
-    const account = proof === "signature" ? (rules.route === undefined ? signedAccount : render(rules.route)) : null;
+    const account = proof === "signature" ? (rules.route === undefined ? signedAccount :
+        renderValue(rules.route, name => textValue(readBody(name)))) : null;
+    if (rules.route_format !== undefined && !channelRouteMatches(account, rules.route_format))
+        return { proof, messages: [] };
     const delivery = { proof, ...(account === null ? {} : { account }) };
     if (rules.route !== undefined && account === null)
         return { ...delivery, messages: [] };
-    const rule = rules.messages.find(rule => rule.event === event && conditionsMatch(rule.when, render) &&
+    const rule = rules.messages.find(rule => rule.event === event && rule.each === nested?.selector &&
+        conditionsMatch(rule.when, render) &&
         !rule.skip_if?.some(template => renderValue(template, readFlag) !== null));
     if (rule === undefined)
         return { ...delivery, messages: [] };
@@ -46,12 +51,12 @@ function interpretMessage(rules, proof, event, payload, deliveryId, signedAccoun
     const thread = rule.thread?.map(render).find(part => part !== null) ?? null;
     if (space === null || sender === null || id === null)
         return { ...delivery, messages: [] };
-    const files = proof === "signature" && rule.files !== undefined ? channelFiles(rule.files, payload) : [];
+    const files = proof === "signature" && nested === undefined && rule.files !== undefined ? channelFiles(rule.files, payload) : [];
     if (text === null && files.length === 0)
         return { ...delivery, messages: [] };
     const messages = [{ kind: rule.kind, space, thread, id, sender, text: text ?? "",
             ...(files.length === 0 ? {} : { files }) }];
-    const admission = proof === "signature" && rule.kind === "direct" && rule.admission !== undefined
+    const admission = proof === "signature" && nested === undefined && rule.kind === "direct" && rule.admission !== undefined
         ? channelAdmission(rule.admission, payload, deliveryId, {
             account: rules.route === undefined ? channelCoordinate(signedAccount) :
                 renderValue(rules.route, name => channelCoordinate(readBody(name))),
@@ -70,7 +75,17 @@ export async function receiveChannelDeliveries(source, request, secrets, options
     if (!verified.ok || verified.proof === "jwt")
         return null;
     if (verified.proof === "signature" && verified.events !== undefined) {
-        return verified.events.map(({ event, payload, id, account }) => interpretMessage(channel.rules, "signature", event, payload, id, account));
+        return verified.events.flatMap(({ event, payload, id, account }) => {
+            const selector = channel.rules.messages.find(rule => rule.event === event && rule.each !== undefined)?.each;
+            if (selector === undefined)
+                return [interpretMessage(channel.rules, "signature", event, payload, id, account)];
+            const items = selector.startsWith("body.") ? bodyValue(payload, selector.slice(5)) : undefined;
+            if (!Array.isArray(items))
+                return [];
+            return items.filter(isRecord)
+                .map(item => interpretMessage(channel.rules, "signature", event, payload, id, account, { selector, item }))
+                .filter(delivery => delivery.messages.length !== 0);
+        });
     }
     const event = verified.proof === "signature" ? verified.event : verified.claimed.event;
     return [interpretMessage(channel.rules, verified.proof, event, verified.payload, verified.id)];
@@ -180,6 +195,9 @@ export function splitText(source, text) {
     }
     return chunks;
 }
+function channelRouteMatches(route, format) {
+    return format === undefined || (route !== null && /^[0-9]{1,256}$/u.test(route));
+}
 function validAddress({ space, thread }) {
     return space !== "" && space.length <= 256 && (thread?.length ?? 0) <= 256;
 }
@@ -195,7 +213,7 @@ function renderChannelBody(value, read) {
         return rendered === null ? [] : [[key, rendered]];
     }));
 }
-function prepareChannelRequest(source, rule, address, text) {
+function prepareChannelRequest(source, rule, address, text, routeFormat) {
     const [method, path] = rule.request.split(" ");
     if (method === undefined || path === undefined)
         throw new Error("Invalid channel request definition.");
@@ -203,7 +221,14 @@ function prepareChannelRequest(source, rule, address, text) {
         "address.space": address.space, "address.thread": address.thread, text,
     };
     const body = renderChannelBody(rule.body, name => Object.hasOwn(values, name) ? values[name] ?? null : null);
-    return { credential: rule.credential, request: apiRequest(source, { method, path, body }) };
+    const segments = path.split("/");
+    const routed = segments.includes("{address.route}");
+    const route = routed ? channelCoordinate(address.route) : null;
+    if (routed && (route === null || !channelRouteMatches(route, routeFormat)))
+        throw new Error("Invalid channel route.");
+    const addressedPath = route === null ? path :
+        segments.map(segment => segment === "{address.route}" ? route : segment).join("/");
+    return { credential: rule.credential, request: apiRequest(source, { method, path: addressedPath, body }) };
 }
 /** Prepare a reply and report the credential that the host must attach when sending it. */
 export function channelReplyRequest(source, address, text) {
@@ -214,16 +239,32 @@ export function channelReplyRequest(source, address, text) {
     if (!validAddress(address) || text === "" || text.length > channel.maxReplyCharacters * (utf16 ? 1 : 2) ||
         (!utf16 && [...text].length > channel.maxReplyCharacters))
         throw new Error("Invalid channel reply.");
-    return prepareChannelRequest(source, channel.rules.reply, address, text);
+    return prepareChannelRequest(source, channel.rules.reply, address, text, channel.rules.route_format);
 }
 /** Prepare a typing indication for the authorized conversation when the channel defines one. */
 export function channelTypingRequest(source, address) {
-    const rule = definition(source)?.rules.typing;
-    if (rule === undefined)
+    const rules = definition(source)?.rules;
+    if (rules?.typing === undefined)
         return null;
     if (!validAddress(address))
         throw new Error("Invalid channel typing address.");
-    return prepareChannelRequest(source, rule, address, null);
+    return prepareChannelRequest(source, rules.typing, address, null, rules.route_format);
+}
+function receiptField(payload, path) {
+    let value = payload;
+    for (const field of path.split(".")) {
+        if (Array.isArray(value)) {
+            if (!/^(?:0|[1-9][0-9]*)$/u.test(field) || !Object.hasOwn(value, field))
+                return undefined;
+            value = value[Number(field)];
+        }
+        else {
+            if (!isRecord(value) || !Object.hasOwn(value, field))
+                return undefined;
+            value = value[field];
+        }
+    }
+    return value;
 }
 async function readChannelReceipt(rule, response) {
     if (rule === undefined || !response.ok || response.redirected) {
@@ -235,7 +276,8 @@ async function readChannelReceipt(rule, response) {
         return { ok: false, id: null };
     }
     const id = rule.id === undefined ? null :
-        renderValue(rule.id, name => textValue(readValue(name, response.headers, payload)));
+        renderValue(rule.id, name => textValue(name.startsWith("body.") ? receiptField(payload, name.slice(5)) :
+            readValue(name, response.headers, payload)));
     return { ok: rule.id === undefined || id !== null, id };
 }
 export async function readChannelReply(source, response) {

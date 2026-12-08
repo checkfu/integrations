@@ -2,6 +2,15 @@ export default {
     "format": 1,
     "id": "whatsapp",
     "name": "WhatsApp",
+    "surfaces": {
+        "webhook": {
+            "setup": "import"
+        },
+        "channel": {
+            "protocol": "catalog",
+            "maxReplyCharacters": 4096
+        }
+    },
     "reference": {
         "domain": "whatsapp.com",
         "categories": [
@@ -72,6 +81,32 @@ export default {
                 },
                 "batch": "body.entry.*.changes",
                 "event_type": "{event.field}",
+                "event_account": "{event.value.metadata.phone_number_id}",
+                "examples": [
+                    {
+                        "name": "Synthetic text payload signed with the documented WhatsApp app-secret formula",
+                        "source": "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint#validation",
+                        "secret": "fixture-whatsapp-app-key",
+                        "at": "2026-12-07T00:00:00Z",
+                        "headers": {
+                            "X-Hub-Signature-256": "sha256=08d9975081ebcf7095b07dad6f5548cb176bc12045597451d9493f66c2feb2b7"
+                        },
+                        "body": "{\"object\":\"whatsapp_business_account\",\"entry\":[{\"id\":\"100000000000000\",\"changes\":[{\"field\":\"messages\",\"value\":{\"messaging_product\":\"whatsapp\",\"metadata\":{\"phone_number_id\":\"106540352242922\"},\"messages\":[{\"from_user_id\":\"US.13491208655302741918\",\"id\":\"wamid.fixture-text\",\"timestamp\":\"1796688000\",\"type\":\"text\",\"text\":{\"body\":\"Is the sample in stock?\"}}]}}]}]}",
+                        "expected": {
+                            "proof": "signature",
+                            "event": null,
+                            "id": null,
+                            "account": null,
+                            "events": [
+                                {
+                                    "event": "messages",
+                                    "id": null,
+                                    "account": "106540352242922"
+                                }
+                            ]
+                        }
+                    }
+                ],
                 "types": [
                     {
                         "type": "account_alerts",
@@ -157,11 +192,19 @@ export default {
             },
             "channel": {
                 "route": "{body.value.metadata.phone_number_id}",
+                "route_format": "digits",
                 "messages": [
                     {
                         "event": "messages",
                         "kind": "direct",
                         "each": "body.value.messages",
+                        "when": {
+                            "{body.value.messaging_product}": "whatsapp",
+                            "{item.type}": "text"
+                        },
+                        "skip_if": [
+                            "{item.group_id}"
+                        ],
                         "space": "{item.from_user_id}",
                         "id": "{item.id}",
                         "sender": "{item.from_user_id}",
@@ -263,14 +306,27 @@ export default {
                 ]
             },
             "channel": {
-                "read": "2026-11-29",
+                "read": "2026-12-07",
                 "from": [
                     "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages",
                     "https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/text-messages",
                     "https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages",
-                    "https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids"
+                    "https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids",
+                    "https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/groups-messaging"
                 ]
             }
-        }
+        },
+        "gaps": [
+            {
+                "surface": "channel",
+                "needs": "channel.whatsapp_conversation_admission",
+                "detail": "A live account and receipt check are pending. The package maps signed text and prepares replies. Host admission needs a scoped sender binding and a vendor-compatible private recipient check."
+            },
+            {
+                "surface": "channel",
+                "needs": "channel.whatsapp_media",
+                "detail": "Signed media identifiers need a separately scoped retrieval and content check."
+            }
+        ]
     }
 };
