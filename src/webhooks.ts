@@ -1,4 +1,4 @@
-import type { EventVerifier, ServiceDefinition } from "./definition.js"
+import type { EventsSurface, EventVerifier, ServiceDefinition } from "./definition.js"
 import { webhooks } from "./generated/webhooks.js"
 import { decodeStandardSigningSecret, encodeBase64, signHmacSha256, signedBytes, standardSignatureLimit, verifyStandardDelivery } from "./signatures.js"
 import { webhookPlan } from "./webhook-plan.js"
@@ -55,6 +55,7 @@ export interface WebhookDefinition extends WebhookAdapter {
   readonly name: string
   readonly verify: readonly (HmacVerifier | Ed25519Verifier | (EventVerifier & { readonly type: "standard_webhooks" }))[]
   readonly fields: WebhookFields
+  readonly eventShapes?: EventsSurface["event_shapes"]
   readonly batch?: { readonly outer: string; readonly inner?: string }
   readonly equalFields?: readonly (readonly [string, string])[]
   readonly bodyFormats?: readonly ("json" | "form")[]
@@ -457,11 +458,20 @@ export async function verifyWebhook(
     }
   }
   if (!isRecord(payload)) return { ok: false, reason: "malformed" }
+  const shape = definition.eventShapes?.find(rule =>
+    rule.objects.every(field => Object.hasOwn(payload, field) && isRecord(payload[field])) &&
+    !rule.absent?.some(field => Object.hasOwn(payload, field)) &&
+    Object.entries(rule.when ?? {}).every(([field, choices]) => {
+      const value = Object.hasOwn(payload, field) ? payload[field] : undefined
+      return typeof value === "string" && choices.includes(value)
+    }))
+  const event = shape === undefined ? readEvent() :
+    renderValue(shape.value, name => nonempty(readValue(name, request.headers, payload)))
   const result: VerifiedWebhook = {
     ok: true, proof: "signature", payload,
     id: read("id"),
     account: read("account"),
-    event: readEvent(),
+    event,
     claimed: { event: read("claimedEvent"), id: read("claimedId") },
   }
   if (typeof source !== "string" || !Object.hasOwn(webhookExceptions, source)) return result

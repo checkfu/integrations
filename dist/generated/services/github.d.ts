@@ -215,7 +215,33 @@ declare const _default: {
                     readonly signed_content: "{body}";
                 };
                 readonly event_type: "{header.X-GitHub-Event}";
+                readonly event_shapes: readonly [{
+                    readonly value: "issue_comment.{body.action}";
+                    readonly objects: readonly ["issue", "comment"];
+                    readonly absent: readonly ["pull_request", "review", "thread"];
+                    readonly when: {
+                        readonly action: readonly ["created", "deleted", "edited", "pinned", "unpinned"];
+                    };
+                }, {
+                    readonly value: "pull_request.{body.action}";
+                    readonly objects: readonly ["pull_request"];
+                    readonly absent: readonly ["comment", "review", "thread"];
+                    readonly when: {
+                        readonly action: readonly ["assigned", "auto_merge_disabled", "auto_merge_enabled", "closed", "converted_to_draft", "demilestoned", "dequeued", "edited", "enqueued", "labeled", "locked", "milestoned", "opened", "ready_for_review", "reopened", "review_request_removed", "review_requested", "stacked", "synchronize", "unassigned", "unlabeled", "unlocked"];
+                    };
+                }, {
+                    readonly value: "issues.{body.action}";
+                    readonly objects: readonly ["issue"];
+                    readonly absent: readonly ["comment", "pull_request"];
+                    readonly when: {
+                        readonly action: readonly ["assigned", "closed", "deleted", "demilestoned", "edited", "field_added", "field_removed", "labeled", "locked", "milestoned", "opened", "pinned", "reopened", "status_changed", "transferred", "typed", "unassigned", "unlabeled", "unlocked", "unpinned", "untyped"];
+                    };
+                }];
                 readonly event_id: "{header.X-GitHub-Delivery}";
+                readonly event_account: "{body.repository.id}";
+                readonly field_formats: {
+                    readonly account: "positive_integer";
+                };
                 readonly ignore_types: readonly ["ping"];
                 readonly subscribe: {
                     readonly credential: "token";
@@ -548,8 +574,8 @@ declare const _default: {
                 readonly from: readonly ["https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app", "https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/refreshing-user-access-tokens"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries", "https://docs.github.com/en/webhooks/webhook-events-and-payloads", "https://docs.github.com/en/rest/repos/webhooks?apiVersion=2022-11-28"];
+                readonly read: "2026-12-08";
+                readonly from: readonly ["https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries", "https://docs.github.com/en/webhooks/webhook-events-and-payloads", "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json", "https://docs.github.com/en/rest/repos/webhooks?apiVersion=2022-11-28"];
             };
             readonly poll: {
                 readonly read: "2026-12-07";

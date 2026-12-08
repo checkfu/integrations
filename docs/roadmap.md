@@ -570,7 +570,7 @@ Tick each off as it merges, and note the release it shipped in.
 | 2 | Check every verifier against the vendor's own SDK | integrations | small | ✓ |
 | 3 | Guard the boundary with tests | integrations | small | ✓ |
 | 4 | Remove the links nobody else can open | integrations | medium | ✓ |
-| 5 | One verify function, one answer, every event | integrations, then checkfu | medium | Integrations #41, Checkfu #1725 merged |
+| 5 | One verify function, one answer, every event | integrations, then checkfu | medium | Integrations #41 and Checkfu #1725 merged. GitHub signed issue, pull request, and issue comment shapes use catalog rules. Linear reads its signed event and organization from the catalog. Existing delivery IDs stay compatible. |
 | 6 | Sign Standard Webhooks; a test kit | integrations, then checkfu | small | Integrations #42, Checkfu #1731 merged |
 | 7 | Say what is supported | integrations, then checkfu | tiny | Integrations #43, Checkfu pending |
 | 8 | Export every definition, typed | integrations, then checkfu | medium | Integrations #44, Checkfu pending |
@@ -776,8 +776,8 @@ The bar is A2. Besides reaching it, do these once. None is a pull request of its
 **Steps, integrations**
 1. Add `verifyWebhook` and `verifyStandardWebhook` with the result type in D2. Include `proof` from the start, always `"signature"` for these eight, so PR 11 does not change the shape. `secrets` is a string or an array; any one may match.
 2. Principle 4, per source.
-   - **GitHub.** The body does not carry the event name, so `event` is inferred, and the inference must never be wrong: `issues.<action>` when the body has `issue` and no `comment`; `pull_request.<action>` when it has `pull_request` and none of `review`, `comment` or `thread`; null otherwise. `claimed.event` is the `X-GitHub-Event` header joined with the body's `action`. `id` stays the signature. `claimed.id` is `X-GitHub-Delivery`.
-   - **The test that keeps GitHub honest.** Add `@octokit/webhooks-examples` as a `devDependency` and one test over all of its payloads: `event` is either null or exactly the real event name and action. Without the exclusions that test fails for ten shapes (A7, item 2); with them it passes for all 58 events (*ran*). That package stopped at 7.6.1, so it proves nothing about events GitHub added later: say in the README that for GitHub, `event` covers issues and pull requests and everything else is in `claimed`.
+   - **GitHub.** The body does not carry the event name. The catalog infers issue, pull request, and issue comment events from their signed object fields and documented actions. Other families leave `event` unset. `claimed.event` is the `X-GitHub-Event` header joined with the body's `action`. `id` stays the signature. `claimed.id` is `X-GitHub-Delivery`.
+   - **GitHub evidence.** Each payload in `@octokit/webhooks-examples` either gets its real event name and action or leaves `event` unset. The SDK examples ended at 7.6.1. The current REST schema also documents relationship deliveries whose `issue` object overlaps with the older issue rule. Signed fixtures cover both same-repository and cross-repository relationships.
    - **Linear.** `event` is the body's `type` and `action`; `claimed.id` is `Linear-Delivery`.
    - **The other six** already read only signed bytes; their `claimed` values are null.
 3. `account` is null where the provider signs none. Delete `WEBHOOK_ENDPOINT_ACCOUNT`.
@@ -930,7 +930,7 @@ The bar is A2. Besides reaching it, do these once. None is a pull request of its
    - `token`: constant-time comparison of a header or body field with the secret. The result has `proof: "shared_token"`.
    - `jwt`: the function takes the keys. `webhookKeysUrl(source)` returns where the host fetches them and how long it may cache them; a missing or stale key set returns `reason: "keys"`. The library never fetches (principle 3). Check issuer, audience, expiry with the definition's skew, and the claims the definition lists.
 2. Enforce principle 4 in the generator. A template may feed `event`, `id` or `account` only if it reads the body or a header that appears in `signed_content`. Any other header reference goes to `claimed`. The build prints the list. Today about 15 event names and 23 delivery ids are read from a header (*counted*, B4).
-3. `src/webhook-exceptions.ts`: the sources whose trusted fields need code. Today that is GitHub (event from body shape, id from the signature; see PR 5) and Linear (id from a digest of the body). The list is exported and shown in the README.
+3. `src/webhook-exceptions.ts`: sources whose trusted fields still need code. GitHub uses the signature as the delivery ID and preserves the sender's combined event claim. Linear uses a digest of the body for its delivery ID. Both classify signed event data through the catalog. The list is exported and shown in the README.
 4. Add `examples` to the definition format: one or more captured deliveries, each with headers, body, the secret that signs it, the time it was sent, the address of the vendor page it was copied from, and the expected result. One generic test runs every example in the catalog, and three tampered copies of each that must be refused (A9, item 4). This is how principle 5 scales past the sources that have an SDK: the vendor check becomes data. A source with a vendor SDK keeps its row in PR 2's suite as well.
 5. The 8 existing sources move onto the schemes. PR 2's suite and every existing test pass unchanged.
 6. Then one small pull request per new source, or a few at a time when they share a shape. Each adds an example, and an SDK row where an SDK exists. Suggested order, by how good the available check is and what the channels need:

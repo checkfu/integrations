@@ -335,11 +335,19 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
     }
     if (!isRecord(payload))
         return { ok: false, reason: "malformed" };
+    const shape = definition.eventShapes?.find(rule => rule.objects.every(field => Object.hasOwn(payload, field) && isRecord(payload[field])) &&
+        !rule.absent?.some(field => Object.hasOwn(payload, field)) &&
+        Object.entries(rule.when ?? {}).every(([field, choices]) => {
+            const value = Object.hasOwn(payload, field) ? payload[field] : undefined;
+            return typeof value === "string" && choices.includes(value);
+        }));
+    const event = shape === undefined ? readEvent() :
+        renderValue(shape.value, name => nonempty(readValue(name, request.headers, payload)));
     const result = {
         ok: true, proof: "signature", payload,
         id: read("id"),
         account: read("account"),
-        event: readEvent(),
+        event,
         claimed: { event: read("claimedEvent"), id: read("claimedId") },
     };
     if (typeof source !== "string" || !Object.hasOwn(webhookExceptions, source))
