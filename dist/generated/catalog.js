@@ -1974,7 +1974,7 @@ export const catalog = [
             {
                 "kind": "trigger",
                 "surface": "webhook",
-                "supported": false
+                "supported": true
             }
         ]
     },
@@ -3524,7 +3524,7 @@ export const catalog = [
             {
                 "kind": "trigger",
                 "surface": "webhook",
-                "supported": false
+                "supported": true
             }
         ]
     },

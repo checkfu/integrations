@@ -2,6 +2,11 @@ export default {
     "format": 1,
     "id": "lemonsqueezy",
     "name": "Lemon Squeezy",
+    "surfaces": {
+        "webhook": {
+            "setup": "import"
+        }
+    },
     "reference": {
         "domain": "lemonsqueezy.com",
         "categories": [
@@ -92,7 +97,7 @@ export default {
                     "header_format": "{signature}",
                     "signed_content": "{body}"
                 },
-                "event_type": "{header.X-Event-Name}",
+                "event_type": "{body.meta.event_name}",
                 "subscribe": {
                     "credential": "api_key",
                     "request": "POST /v1/webhooks",
@@ -262,7 +267,7 @@ export default {
                 ]
             },
             "events": {
-                "read": "2026-11-29",
+                "read": "2026-12-07",
                 "from": [
                     "https://docs.lemonsqueezy.com/help/webhooks",
                     "https://docs.lemonsqueezy.com/help/webhooks/signing-requests",

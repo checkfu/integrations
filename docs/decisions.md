@@ -3,6 +3,15 @@
 Give each decision a dated heading. In three to six lines, record the decision,
 the evidence behind it, and the alternative considered.
 
+## 2026-12-07 · Raw-body HMAC evidence for Docusign and Lemon Squeezy
+
+Docusign Connect sends one numbered signature header per configured key.
+Lemon Squeezy embeds the event name in its signed JSON resource envelope.
+Both document resource IDs, so the plans leave delivery IDs unset and stay
+out of guided replay-safe setup. Live receipt checks remain pending.
+[Docusign example](https://developers.docusign.com/platform/webhooks/connect/validate)
+· [Lemon Squeezy example](https://docs.lemonsqueezy.com/help/webhooks/signing-requests)
+
 ## 2026-12-07 · Slack channel admission
 
 The optional admission record combines signed routing facts from one local

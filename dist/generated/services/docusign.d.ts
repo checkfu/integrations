@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "docusign";
     readonly name: "Docusign eSignature";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "docusign.com";
         readonly categories: readonly ["e-signature"];
@@ -258,8 +263,8 @@ declare const _default: {
                 readonly from: readonly ["https://raw.githubusercontent.com/docusign/OpenAPI-Specifications/master/esignature.rest.swagger-v2.1.json", "https://developers.docusign.com/platform/auth/confidential-authcode-get-token"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://developers.docusign.com/platform/webhooks/connect/hmac/", "https://developers.docusign.com/platform/webhooks/connect/validate/", "https://developers.docusign.com/platform/webhooks/connect/setting-up-hmac/", "https://developers.docusign.com/platform/webhooks/connect/json-sim-event-model", "https://developers.docusign.com/platform/webhooks/connect/event-triggers"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://developers.docusign.com/platform/webhooks/connect/hmac/", "https://developers.docusign.com/platform/webhooks/connect/validate/", "https://github.com/docusign/code-examples-node/blob/master/lib/connect/examples/validateWebhookMessage.js", "https://developers.docusign.com/platform/webhooks/connect/setting-up-hmac/", "https://developers.docusign.com/platform/webhooks/connect/json-sim-event-model", "https://developers.docusign.com/platform/webhooks/connect/event-triggers"];
             };
         };
     };

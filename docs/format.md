@@ -80,7 +80,10 @@ are available as typed JavaScript objects through the per-definition exports.
   header and the `{header.id}.{header.timestamp}.{body}` layout.
   `header`, `header_format`, `header_separator`,
   `header_sets`, `more_headers`, and `body_field` describe signature placement
-  and layout. HMAC can sign the registered receiver URL followed by the raw
+  and layout. With `header_format: "{signature}"` and no timestamp or separator,
+  HMAC accepts up to 99 distinct `more_headers` beyond the primary header.
+  Any declared header can authenticate the same signed input.
+  HMAC can sign the registered receiver URL followed by the raw
   body using `{url}{body}`. The host supplies the exact configured URL in
   the verification options. The `{url}{form_sorted}` layout signs the exact
   configured HTTPS URL followed by sorted, decoded name/value pairs without

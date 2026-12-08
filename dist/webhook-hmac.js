@@ -105,14 +105,16 @@ export async function verifyHmac(spec, request, secret, { nowMs, receiverUrl, ti
     const key = hmacKeyBytes(spec, secret);
     if (key === null || key.byteLength === 0)
         return "secret";
-    const header = request.headers.get(spec.header);
-    if (header === null || header.length > signatureLimit)
+    const headers = [spec.header, ...(spec.more_headers ?? [])]
+        .map(name => request.headers.get(name))
+        .filter((value) => value !== null && value.length <= signatureLimit);
+    if (headers.length === 0)
         return "signature";
     const { fragments, separator } = headerFields(spec);
     const signatureFormat = fragments.find(fragment => fragment.includes("{signature}"));
     if (signatureFormat === undefined)
         return "signature";
-    const values = separator === undefined ? [header] : header.split(separator).map(value => value.trim());
+    const values = separator === undefined ? headers : headers.flatMap(header => header.split(separator).map(value => value.trim()));
     const timestampRule = spec.timestamp;
     const declaredTolerance = timestampRule?.tolerance_seconds;
     const tolerance = declaredTolerance === "host" ? timestampToleranceSeconds : declaredTolerance;
