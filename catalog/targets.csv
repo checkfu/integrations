@@ -348,17 +348,17 @@ rank,service,group,directories_listing_it,catalog_id_today
 347,Hotjar,3: chosen by judgement,0,hotjar
 348,incident.io,3: chosen by judgement,1,incidentio
 349,Iterable,3: chosen by judgement,1,
-350,Jamf,3: chosen by judgement,0,
+350,Jamf,3: chosen by judgement,0,jamf
 351,Jenkins,3: chosen by judgement,1,jenkins
-352,JumpCloud,3: chosen by judgement,1,
+352,JumpCloud,3: chosen by judgement,1,jumpcloud
 353,Kajabi,3: chosen by judgement,0,
 354,Keap,3: chosen by judgement,1,
 355,Klarna,3: chosen by judgement,0,
 356,Klaviyo,3: chosen by judgement,1,klaviyo
 357,Knock,3: chosen by judgement,1,knock
 358,Kustomer,3: chosen by judgement,1,
-359,LangSmith,3: chosen by judgement,1,
-360,Lattice,3: chosen by judgement,0,
+359,LangSmith,3: chosen by judgement,1,langsmith
+360,Lattice,3: chosen by judgement,0,lattice
 361,LaunchDarkly,3: chosen by judgement,1,launchdarkly
 362,Lemon Squeezy,3: chosen by judgement,1,lemonsqueezy
 363,Lever,3: chosen by judgement,1,

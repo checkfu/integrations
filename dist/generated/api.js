@@ -7767,6 +7767,60 @@ export const api = {
             "api_token": "Invoice Ninja company API token"
         }
     },
+    "jamf": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{tenant}.jamfcloud.com/api/v1",
+            "accepts": [
+                {
+                    "credential": "client",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {access_token}"
+                    }
+                },
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /buildings/{building_id}",
+                "response_fields": [
+                    "name"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_building",
+                    "request": "GET /buildings/{building_id}",
+                    "summary": "Read the name and address fields of the selected Jamf Pro building."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "tenant",
+                "label": "Jamf Pro Cloud tenant",
+                "placeholder": "my-company",
+                "pattern": "^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$",
+                "help": "Use the tenant name from your Jamf Pro Cloud hostname, without the .jamfcloud.com suffix."
+            },
+            {
+                "id": "building_id",
+                "label": "Jamf Pro building ID",
+                "placeholder": "42",
+                "pattern": "^[1-9][0-9]*$",
+                "help": "Use the ID of one existing Building record on this tenant."
+            }
+        ],
+        "credentialLabels": {
+            "access_token": "Short-lived Jamf Pro API access token"
+        }
+    },
     "jenkins": {
         "api": {
             "type": "actions",
@@ -7927,6 +7981,83 @@ export const api = {
         ],
         "credentialLabels": {}
     },
+    "jumpcloud": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{region.api}/api/v2",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "X-Api-Key",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /usergroups/{group_id}",
+                "response_fields": [
+                    "id"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_user_group",
+                    "request": "GET /usergroups/{group_id}",
+                    "summary": "Read one user group's name, attributes, membership settings, and owning organization."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "JumpCloud data region",
+                "default": "us",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "US",
+                        "hosts": {
+                            "api": "console.jumpcloud.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "eu",
+                        "label": "EU",
+                        "hosts": {
+                            "api": "console.eu.jumpcloud.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "in",
+                        "label": "India",
+                        "hosts": {
+                            "api": "console.in.jumpcloud.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "group_id",
+                "label": "JumpCloud user group ID",
+                "placeholder": "507f1f77bcf86cd799439011",
+                "pattern": "^[A-Fa-f0-9]{24}$",
+                "help": "Use the ObjectId shown for one existing JumpCloud user group in this organization."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "JumpCloud API key"
+        }
+    },
     "kit": {
         "api": {
             "type": "actions",
@@ -8040,6 +8171,125 @@ export const api = {
         ],
         "credentialLabels": {
             "service_token": "Knock management service token"
+        }
+    },
+    "langsmith": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{region.api}/api/v2",
+            "headers": {
+                "X-Tenant-Id": "{workspace_id}"
+            },
+            "accepts": [
+                {
+                    "credential": "workspace_key",
+                    "send": {
+                        "header": "X-API-Key",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /sessions/{project_id}?include_stats=false",
+                "response_fields": [
+                    "id",
+                    "tenant_id",
+                    "type"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_tracing_project",
+                    "request": "GET /sessions/{project_id}?include_stats=false",
+                    "summary": "Read the selected project or experiment's workspace identifiers, description, and metadata. The request sets include_stats=false."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "LangSmith data region",
+                "default": "us",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "US",
+                        "hosts": {
+                            "api": "api.smith.langchain.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "eu",
+                        "label": "EU",
+                        "hosts": {
+                            "api": "eu.api.smith.langchain.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "project_id",
+                "label": "LangSmith project or experiment ID",
+                "placeholder": "00000000-0000-4000-8000-000000000000",
+                "pattern": "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$",
+                "help": "Use a tracing project or experiment UUID in the region and workspace that issued the API key."
+            },
+            {
+                "id": "workspace_id",
+                "label": "LangSmith workspace UUID",
+                "placeholder": "00000000-0000-4000-8000-000000000001",
+                "pattern": "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$",
+                "help": "Copy the ID of the workspace that owns the selected project or experiment."
+            }
+        ],
+        "credentialLabels": {
+            "workspace_key": "LangSmith workspace API key"
+        }
+    },
+    "lattice": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.latticehq.com/v1",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /department/{department_id}",
+                "response_fields": [
+                    "id",
+                    "name"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_department",
+                    "request": "GET /department/{department_id}",
+                    "summary": "Read one department's ID, name, description, URL, and recorded creation time."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "department_id",
+                "label": "Lattice department ID",
+                "placeholder": "fixture-department",
+                "help": "Use the API ID of one department in the organization whose administrator created the credential."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Lattice API key"
         }
     },
     "launchdarkly": {
