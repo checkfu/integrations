@@ -3446,7 +3446,8 @@ export const catalog = [
             {
                 "kind": "trigger",
                 "surface": "webhook",
-                "supported": true
+                "supported": true,
+                "manualSetupWithHostTimestamp": true
             }
         ]
     },

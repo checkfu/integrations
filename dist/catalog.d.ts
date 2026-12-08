@@ -13,6 +13,7 @@ export type CatalogCapability = {
     readonly kind: "trigger";
     readonly surface: "webhook";
     readonly manualSetup?: true;
+    readonly manualSetupWithHostTimestamp?: true;
 } | {
     readonly kind: "trigger";
     readonly surface: "poll";

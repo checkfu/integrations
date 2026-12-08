@@ -237,6 +237,15 @@ export const webhook_setup = {
         ],
         "requires": "GitLab 19.1 or GitLab 19.0 with webhook signing enabled. A project webhook requires its Maintainer or Owner. A group webhook requires a group Owner on Premium or Ultimate."
     },
+    "goto-webinar": {
+        "name": "GoTo Webinar",
+        "requiresAccount": true,
+        "requiresTimestampTolerance": true,
+        "events": [
+            "registrant.joined"
+        ],
+        "requires": "A GoTo Developer app with the Webinar product and a GoTo Webinar organizer account."
+    },
     "granola": {
         "name": "Granola",
         "requiresAccount": false,

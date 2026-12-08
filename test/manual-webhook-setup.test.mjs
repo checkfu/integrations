@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { catalogByKind } from "@checkfu/integrations/catalog"
+import goToWebinar from "@checkfu/integrations/services/goto-webinar"
 import typeform from "@checkfu/integrations/services/typeform"
 import { manualWebhookSetup } from "@checkfu/integrations/webhook-setup"
 
@@ -31,6 +32,36 @@ test("a custom setup excludes unsigned events and verifiers that need extra host
   }
 })
 
+test("a timestamp-signed setup requires an explicit receiver policy", () => {
+  const setup = {
+    name: "GoTo Webinar",
+    events: ["registrant.joined"],
+    requiresAccount: true,
+    requiresTimestampTolerance: true,
+    requires: goToWebinar.reference.surfaces.events.requires,
+  }
+  for (const source of ["goto-webinar", goToWebinar]) {
+    for (const timestampToleranceSeconds of [undefined, -1, 0.5, Infinity]) {
+      assert.equal(manualWebhookSetup(source, { timestampToleranceSeconds }), null)
+    }
+    assert.deepEqual(manualWebhookSetup(source, { timestampToleranceSeconds: 300 }), setup)
+  }
+})
+
+test("an alternate proof cannot bypass required receiver freshness", () => {
+  const verify = goToWebinar.reference.surfaces.events.verify
+  for (const fallback of [
+    { type: "hmac_sha256", encoding: "hex", header: "x-old-signature",
+      header_format: "{signature}", signed_content: "{body}" },
+    { ...verify, header: "x-old-signature", timestamp: { ...verify.timestamp, tolerance_seconds: 300 } },
+    { type: "standard_webhooks" },
+  ]) {
+    const source = structuredClone(goToWebinar)
+    source.reference.surfaces.events.more_verify = [fallback]
+    assert.equal(manualWebhookSetup(source, { timestampToleranceSeconds: 60 }), null)
+  }
+})
+
 test("the catalog advertises a manual setup only when the public projection offers it", () => {
   const advertised = catalogByKind.trigger.filter(({ capabilities }) =>
     capabilities.some(capability => capability.surface === "webhook" && capability.manualSetup))
@@ -38,5 +69,7 @@ test("the catalog advertises a manual setup only when the public projection offe
   for (const { id, capabilities } of catalogByKind.trigger) {
     const trigger = capabilities.find(({ surface }) => surface === "webhook")
     assert.equal(trigger?.manualSetup === true, manualWebhookSetup(id) !== null, id)
+    const timed = manualWebhookSetup(id, { timestampToleranceSeconds: 300 })
+    assert.equal(trigger?.manualSetupWithHostTimestamp === true, timed?.requiresTimestampTolerance === true, id)
   }
 })
