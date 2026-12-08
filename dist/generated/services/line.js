@@ -5,6 +5,11 @@ export default {
     "surfaces": {
         "webhook": {
             "setup": "import"
+        },
+        "channel": {
+            "protocol": "catalog",
+            "maxReplyCharacters": 5000,
+            "replyCharacterUnit": "utf16"
         }
     },
     "reference": {
@@ -106,6 +111,19 @@ export default {
                 ]
             },
             "channel": {
+                "private_conversation_check": {
+                    "proof": "signature",
+                    "identity": {
+                        "id": "userId",
+                        "when": {}
+                    },
+                    "conversation": {
+                        "path": "/v2/bot/profile",
+                        "append_address": true,
+                        "id": "userId",
+                        "when": {}
+                    }
+                },
                 "messages": [
                     {
                         "event": "message",

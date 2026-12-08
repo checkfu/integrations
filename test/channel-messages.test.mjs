@@ -1,7 +1,9 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { signedRequest } from "@checkfu/integrations/testing"
-import { receiveChannel, channelReplyRequest, readChannelReply, splitText, channelTypingRequest, readChannelTyping } from "@checkfu/integrations/channel-messages"
+import line from "@checkfu/integrations/services/line"
+import * as channelMessages from "@checkfu/integrations/channel-messages"
+const { receiveChannel, channelReplyRequest, readChannelReply, splitText, channelTypingRequest, readChannelTyping } = channelMessages
 
 // Message fields from Telegram's webhook examples. The transport token is a fixture.
 // https://core.telegram.org/bots/webhooks#testing-your-bot-with-updates
@@ -19,6 +21,73 @@ const direct = {
 const transport = (payload, token) => ({
   body: Buffer.from(JSON.stringify(payload)),
   headers: new Headers({ "X-Telegram-Bot-Api-Secret-Token": token }),
+})
+
+test("signed channel batches map each message under its own authenticated account", async () => {
+  const { receiveChannelDeliveries } = channelMessages
+  const source = structuredClone(line)
+  source.surfaces.channel = { protocol: "catalog", maxReplyCharacters: 5000 }
+  source.reference.surfaces.events.event_account = "{event.account}"
+  const item = (account, id, userId) => ({
+    type: "message", mode: "active", webhookEventId: id, account,
+    source: { type: "user", userId }, message: { type: "text", id, text: id },
+  })
+  const envelope = { events: [item("bot_one", "message_one", "user_one"),
+    { type: "follow", webhookEventId: "ignored" }, item("bot_two", "message_two", "user_two")] }
+  const signed = () => signedRequest("line", JSON.stringify(envelope), secret)
+  const request = await signed()
+  assert.deepEqual(await receiveChannelDeliveries(source, request, secret), [
+    { proof: "signature", account: "bot_one", messages: [
+      { kind: "direct", space: "user_one", thread: null, id: "message_one", sender: "user_one", text: "message_one" },
+    ] },
+    { proof: "signature", messages: [] },
+    { proof: "signature", account: "bot_two", messages: [
+      { kind: "direct", space: "user_two", thread: null, id: "message_two", sender: "user_two", text: "message_two" },
+    ] },
+  ])
+  assert.equal(await receiveChannel(source, request, secret), null)
+  assert.equal(await receiveChannelDeliveries(source, request, "wrong_signing_key"), null)
+})
+
+test("private conversation checks can read an address from a fixed API path", async () => {
+  const source = structuredClone(line)
+  source.surfaces.channel = { protocol: "catalog", maxReplyCharacters: 5000 }
+  source.reference.surfaces.channel.private_conversation_check = {
+    proof: "signature",
+    identity: { id: "userId", when: {} },
+    conversation: { path: "/v2/bot/profile", append_address: true, id: "userId", when: {} },
+  }
+  const { credential, identity, conversation } = channelMessages.channelPrivateConversationChecks(source, "Ufixture")
+  assert.equal(credential, "channel_access_token")
+  assert.equal(identity.url, "https://api.line.me/v2/bot/info")
+  assert.equal(conversation.url, "https://api.line.me/v2/bot/profile/Ufixture")
+  assert.equal(conversation.headers.has("authorization"), false)
+  assert.equal(channelMessages.channelPrivateConversationChecks(source, "other/address"), null)
+  assert.equal(await channelMessages.readChannelPrivateConversation(source, Response.json({ userId: "Ufixture" })), "Ufixture")
+})
+
+test("LINE uses the signed bot account and prepares direct text replies", async () => {
+  const [receipt] = line.reference.surfaces.events.examples
+  assert.deepEqual(await channelMessages.receiveChannelDeliveries("line", {
+    body: Buffer.from(receipt.body), headers: new Headers(receipt.headers),
+  }, receipt.secret), [])
+  const item = { type: "message", mode: "active", webhookEventId: "01HATT9P832TB1DEF1X5C3EVY7",
+    source: { type: "user", userId: "U680c2d9b7a7b4796a40c333d325bd9c3" },
+    message: { type: "text", id: "468789577898262530", text: "Hello" } }
+  const payload = { destination: receipt.expected.account, events: [item, { ...item, mode: "standby" }] }
+  const deliveries = await channelMessages.receiveChannelDeliveries("line", await signedRequest("line", JSON.stringify(payload), secret), secret)
+  assert.equal(deliveries[0].account, receipt.expected.account)
+  const [address] = deliveries[0].messages
+  assert.equal(address.space, item.source.userId)
+  assert.equal(address.text, item.message.text)
+  assert.deepEqual(deliveries[1].messages, [])
+  const { credential, request } = channelReplyRequest("line", address, "Reply")
+  assert.equal(credential, "channel_access_token")
+  assert.equal(request.url, "https://api.line.me/v2/bot/message/push")
+  assert.equal(request.headers.has("authorization"), false)
+  assert.deepEqual(await request.json(), { to: item.source.userId, messages: [{ type: "text", text: "Reply" }] })
+  assert.deepEqual(splitText("line", "🍎".repeat(2501)).map(chunk => chunk.length), [5000, 2])
+  assert.throws(() => channelReplyRequest("line", address, "🍎".repeat(2501)), /Invalid channel reply/u)
 })
 
 test("Telegram verifies the receiver token and preserves the text conversation address", async () => {

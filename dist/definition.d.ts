@@ -276,16 +276,22 @@ export interface ChannelInstallationFields {
     readonly when_present?: JsonObject;
 }
 export interface ChannelPrivateConversationCheck {
+    readonly proof?: "shared_token" | "signature";
     readonly identity: {
         readonly id: string;
         readonly when: JsonObject;
     };
     readonly conversation: {
         readonly path: string;
-        readonly parameter: string;
         readonly id: string;
         readonly when: JsonObject;
-    };
+    } & ({
+        readonly parameter: string;
+        readonly append_address?: never;
+    } | {
+        readonly append_address: true;
+        readonly parameter?: never;
+    });
 }
 export interface ChannelAdmissionRule {
     readonly application: string;

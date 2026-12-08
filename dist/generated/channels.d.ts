@@ -8,6 +8,78 @@ export declare const channels: {
             readonly maxReplyCharacters: 2000;
         };
     };
+    readonly line: {
+        readonly name: "LINE";
+        readonly channel: {
+            readonly protocol: "catalog";
+            readonly maxReplyCharacters: 5000;
+            readonly replyCharacterUnit: "utf16";
+        };
+        readonly surface: {
+            readonly private_conversation_check: {
+                readonly proof: "signature";
+                readonly identity: {
+                    readonly id: "userId";
+                    readonly when: {};
+                };
+                readonly conversation: {
+                    readonly path: "/v2/bot/profile";
+                    readonly append_address: true;
+                    readonly id: "userId";
+                    readonly when: {};
+                };
+            };
+            readonly messages: readonly [{
+                readonly event: "message";
+                readonly kind: "direct";
+                readonly when: {
+                    readonly "{body.source.type}": "user";
+                    readonly "{body.message.type}": "text";
+                    readonly "{body.mode}": "active";
+                };
+                readonly space: "{body.source.userId}";
+                readonly id: "{body.message.id}";
+                readonly sender: "{body.source.userId}";
+                readonly text: "{body.message.text}";
+            }, {
+                readonly event: "message";
+                readonly kind: "shared";
+                readonly when: {
+                    readonly "{body.source.type}": "group";
+                    readonly "{body.message.type}": "text";
+                    readonly "{body.mode}": "active";
+                };
+                readonly space: "{body.source.groupId}";
+                readonly id: "{body.message.id}";
+                readonly sender: "{body.source.userId}";
+                readonly text: "{body.message.text}";
+            }, {
+                readonly event: "message";
+                readonly kind: "shared";
+                readonly when: {
+                    readonly "{body.source.type}": "room";
+                    readonly "{body.message.type}": "text";
+                    readonly "{body.mode}": "active";
+                };
+                readonly space: "{body.source.roomId}";
+                readonly id: "{body.message.id}";
+                readonly sender: "{body.source.userId}";
+                readonly text: "{body.message.text}";
+            }];
+            readonly reply: {
+                readonly credential: "channel_access_token";
+                readonly request: "POST /v2/bot/message/push";
+                readonly body: {
+                    readonly to: "{address.space}";
+                    readonly messages: readonly [{
+                        readonly type: "text";
+                        readonly text: "{text}";
+                    }];
+                };
+                readonly error: "{body.message}";
+            };
+        };
+    };
     readonly slack: {
         readonly name: "Slack";
         readonly channel: {

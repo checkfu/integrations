@@ -22,7 +22,9 @@ export interface ChannelDelivery {
     readonly admission?: ChannelAdmission;
 }
 export type CatalogChannelSource = string | ServiceDefinition;
-/** Authenticate the delivery before interpreting the configured message. */
+/** Authenticate once and interpret each delivery with its own message and account metadata. */
+export declare function receiveChannelDeliveries(source: CatalogChannelSource, request: WebhookRequest, secrets: WebhookSecrets, options?: SignedWebhookOptions): Promise<readonly ChannelDelivery[] | null>;
+/** Authenticate and interpret a single channel delivery. */
 export declare function receiveChannel(source: CatalogChannelSource, request: WebhookRequest, secrets: WebhookSecrets, options?: SignedWebhookOptions): Promise<ChannelDelivery | null>;
 /** Prepare the configured credential check for the channel's reply credential. */
 export declare function channelCredentialCheckRequest(source: CatalogChannelSource): {

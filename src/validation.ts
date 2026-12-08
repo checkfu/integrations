@@ -310,14 +310,20 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
       throw new Error(`${at}: expected identity and private conversation checks`)
     }
     const { conversation, identity } = check
+    if (check.proof !== undefined && check.proof !== "shared_token" && check.proof !== "signature") {
+      throw new Error(`${at}.proof: expected shared_token or signature`)
+    }
+    const location = conversation.append_address === true
+      ? conversation.parameter === undefined
+      : conversation.append_address === undefined && typeof conversation.parameter === "string" && settingId.test(conversation.parameter)
     if (typeof conversation.path !== "string" || !/^(?:\/[A-Za-z0-9_-]+)+$/u.test(conversation.path) ||
-        typeof conversation.parameter !== "string" || !settingId.test(conversation.parameter)) {
-      throw new Error(`${at}.conversation: expected a fixed API path and query parameter`)
+        !location) {
+      throw new Error(`${at}.conversation: expected a fixed API path and one address location`)
     }
     for (const [name, rule] of Object.entries({ conversation, identity })) {
       requireJsonField(rule.id, `${at}.${name}.id`)
-      if (!isMapping(rule.when) || Object.keys(rule.when).length === 0) {
-        throw new Error(`${at}.${name}.when: expected an explicit response condition`)
+      if (!isMapping(rule.when)) {
+        throw new Error(`${at}.${name}.when: expected a response condition mapping`)
       }
       validateJsonConditions(rule.when, `${at}.${name}.when`)
     }
