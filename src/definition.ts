@@ -304,6 +304,12 @@ export interface ChannelSurface {
   readonly base?: string
   readonly credential_check?: ChannelInstallationFields & { readonly required: readonly string[] }
   readonly private_conversation_check?: ChannelPrivateConversationCheck
+  readonly signed_conversation?: {
+    readonly identity_setting: string
+    readonly response_id: string
+    readonly reply_recipient: string
+    readonly retry_seconds: number
+  }
   readonly messages: readonly {
     readonly admission?: ChannelAdmissionRule
     readonly each?: string

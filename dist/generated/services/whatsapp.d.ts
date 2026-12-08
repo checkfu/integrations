@@ -155,6 +155,12 @@ declare const _default: {
             readonly channel: {
                 readonly route: "{body.value.metadata.phone_number_id}";
                 readonly route_format: "digits";
+                readonly signed_conversation: {
+                    readonly identity_setting: "phone_number_id";
+                    readonly response_id: "id";
+                    readonly reply_recipient: "recipient";
+                    readonly retry_seconds: 604800;
+                };
                 readonly messages: readonly [{
                     readonly event: "messages";
                     readonly kind: "direct";
@@ -240,7 +246,7 @@ declare const _default: {
             };
             readonly channel: {
                 readonly read: "2026-12-07";
-                readonly from: readonly ["https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages", "https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/text-messages", "https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages", "https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids", "https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/groups-messaging"];
+                readonly from: readonly ["https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages", "https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/text-messages", "https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages", "https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids", "https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/groups-messaging", "https://developers.facebook.com/documentation/business-messaging/whatsapp/reference/whatsapp-business-phone-number/whatsapp-business-account-phone-number-api#get-version-phone-number-id", "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint#batching"];
             };
         };
         readonly gaps: readonly [{
