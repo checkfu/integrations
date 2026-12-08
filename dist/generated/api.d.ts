@@ -7301,6 +7301,34 @@ export declare const api: {
             readonly api_key: "Loops API key";
         };
     };
+    readonly lucid: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.lucid.co/v1";
+            readonly headers: {
+                readonly "Lucid-Api-Version": "1";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /accounts/me";
+                readonly response_fields: readonly ["id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_current_account";
+                readonly request: "GET /accounts/me";
+                readonly summary: "Read the authenticated Lucid account's ID, name, and enabled account features.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Lucid API key";
+        };
+    };
     readonly magento: {
         readonly api: {
             readonly type: "actions";
@@ -7684,6 +7712,43 @@ export declare const api: {
             readonly access_token: "Mautic OAuth access token";
         };
     };
+    readonly meilisearch: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly actions: readonly [{
+                readonly name: "get_index_stats";
+                readonly request: "GET /indexes/{index_uid}/stats";
+                readonly summary: "Read the selected index's document count, indexing status, and field distribution.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Meilisearch hostname";
+            readonly placeholder: "search.example.com";
+            readonly host: {
+                readonly owner_named: true;
+            };
+            readonly pattern: "^(?:[A-Za-z0-9-]+\\.)+[A-Za-z][A-Za-z0-9-]*$";
+            readonly help: "Enter the HTTPS hostname of the intended deployment, without a path or port. Require API key authentication on the deployment.";
+        }, {
+            readonly id: "index_uid";
+            readonly label: "Meilisearch index UID";
+            readonly placeholder: "fixture_index";
+            readonly pattern: "^[A-Za-z0-9_-]+$";
+            readonly help: "Enter the UID of the one index this credential can read.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Meilisearch index stats key";
+        };
+    };
     readonly metabase: {
         readonly api: {
             readonly type: "actions";
@@ -8044,6 +8109,35 @@ export declare const api: {
         readonly credentialLabels: {
             readonly access_token: "Access token";
         };
+    };
+    readonly mollie: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.mollie.com/v2";
+            readonly accepts: readonly [{
+                readonly credential: "sign_in";
+            }];
+            readonly check: {
+                readonly request: "GET /profiles/{profile_id}";
+                readonly expect: {
+                    readonly resource: "profile";
+                };
+                readonly response_fields: readonly ["id", "name"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_profile";
+                readonly request: "GET /profiles/{profile_id}";
+                readonly summary: "Read the selected website profile, including its ID, name, and business contact details.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "profile_id";
+            readonly label: "Mollie website profile ID";
+            readonly placeholder: "pfl_fixture";
+            readonly pattern: "^pfl_[A-Za-z0-9]{1,28}$";
+            readonly help: "Enter a live profile ID beginning with pfl_ followed by letters and digits. The profile must belong to the connected merchant account.";
+        }];
+        readonly credentialLabels: {};
     };
     readonly monday: {
         readonly api: {
