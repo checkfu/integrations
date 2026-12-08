@@ -59,6 +59,26 @@ test("subscription header selection rejects credentials, undeclared inputs, and 
   }
 })
 
+test("a source can keep verified delivery events outside managed registration", async () => {
+  const draft = structuredClone(github)
+  const events = draft.reference.surfaces.events
+  events.subscribe.event_types = ["issue_comment"]
+  events.types.find(event => event.type === "issue_comment").subscribe_as = "comment_alias"
+  const source = defineService(draft)
+  assert.deepEqual(subscriptions.subscriptionSetup(source).events, ["issue_comment"])
+  assert.equal(subscriptions.subscriptionEvent(source, "issue_comment.created"), "issue_comment")
+  assert.equal(subscriptions.subscriptionEvent(source, "pull_request.opened"), null)
+  const options = { url: endpoint, inputs, secret: "fixture-secret" }
+  const request = subscribeRequest(source, { ...options, events: ["issue_comment"] }).request
+  assert.deepEqual((await request.json()).events, ["comment_alias"])
+  assert.throws(() => subscribeRequest(source, { ...options, events: ["pull_request"] }), /Unknown subscription event/u)
+
+  for (const unsupported of [[], ["issue_comment", "issue_comment"], ["unknown"], "issue_comment"]) {
+    events.subscribe.event_types = unsupported
+    assert.throws(() => defineService(draft), /subscribe\.event_types/u)
+  }
+})
+
 test("subscription API header names must be valid HTTP field names", () => {
   const source = structuredClone(github)
   const { api, events } = source.reference.surfaces
@@ -246,6 +266,52 @@ test("URL template arguments cannot change the destination or resource path", as
   await assert.rejects(readSubscription("resend", Response.json({error:"sensitive"}, {status:401}), {nowMs}), /subscription response/u)
 })
 
+
+test("registration receipts require the documented active or typed resource", async () => {
+  const examples = {
+    mux: {
+      inputs: {},
+      events: [],
+      path: "/system/v1/webhooks",
+      receiptId: "fixture-mux-hook",
+      badReceipt: { data: { id: "fixture-mux-hook", enabled: false, signing_secret: "fixture-secret" } },
+    },
+    paddle: {
+      inputs: {},
+      events: ["transaction.completed"],
+      path: "/notification-settings",
+      receiptId: "ntfset_0123456789abcdefghijklmnop",
+      badReceipt: { data: { id: "ntfset_0123456789abcdefghijklmnop", active: false, type: "url", endpoint_secret_key: "pdl_ntfset_fixture-signing-secret" } },
+    },
+  }
+  const { default: box } = await import("@checkfu/integrations/services/box")
+  const folder = { target_id: "73835521473", target_type: "folder" }
+  const boxRequest = subscribeRequest(box, { url: endpoint, inputs: folder, events: ["FILE.UPLOADED"] })
+  assert.equal(boxRequest.secret, "held")
+  assert.deepEqual((await boxRequest.request.json()).target, { type: "folder", id: folder.target_id })
+  assert.throws(() => subscribeRequest(box, {
+    url: endpoint, inputs: { ...folder, target_id: "0" }, events: ["FILE.UPLOADED"],
+  }), /target_id/u)
+  await assert.rejects(readSubscription(box, Response.json({ id: "53", type: "file" })), /subscription response/u)
+  assert.equal((await readSubscription(box, Response.json({ id: "53", type: "webhook" }))).id, "53")
+  await assert.rejects(readSubscription("paddle", Response.json({
+    data: { id: "ntfset_0123456789abcdefghijklmnop", active: true, type: "email", endpoint_secret_key: "pdl_ntfset_fixture-signing-secret" },
+  })), /subscription response/u)
+  for (const [id, { inputs, events, path, receiptId, badReceipt }] of Object.entries(examples)) {
+    const { default: source } = await import(`@checkfu/integrations/services/${id}`)
+    await assert.rejects(readSubscription(source, Response.json(badReceipt)), /subscription response/u, id)
+    const create = subscribeRequest(id, { url: endpoint, inputs, events }).request
+    assert.equal(create.method, "POST", id)
+    assert.equal(new URL(create.url).pathname, path, id)
+    assert.equal(create.headers.has("Authorization"), false, id)
+    const example = source.reference.surfaces.events.subscribe.response_example
+    const receipt = await readSubscription(id, Response.json(example.body))
+    assert.equal(receipt.id, receiptId, id)
+    const remove = unsubscribeRequest(id, { id: receipt.id, inputs })
+    assert.equal(remove.method, "DELETE", id)
+    assert.equal(remove.url, `${create.url}/${receiptId}`, id)
+  }
+})
 
 test("catalog registration fixtures parse with no API credential or transport", async () => {
   for (const [id, { subscribe }] of Object.entries(catalogRecipes)) {

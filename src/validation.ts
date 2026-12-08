@@ -2,6 +2,26 @@ export function isMapping(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value)
 }
 
+export function subscriptionEventSelection(
+  surface: { readonly subscribe?: unknown; readonly types?: unknown; readonly type_from_key?: unknown },
+  path: string,
+): ReadonlySet<string> | undefined {
+  const selected = isMapping(surface.subscribe) ? surface.subscribe.event_types : undefined
+  if (selected === undefined) return undefined
+  const expected = `${path}.subscribe.event_types: expected a nonempty list of distinct delivery event names`
+  if (!Array.isArray(selected) || selected.length === 0) throw new Error(expected)
+  const keyTypes = isMapping(surface.type_from_key) ? surface.type_from_key.keys : undefined
+  const available = new Set(Array.isArray(surface.types)
+    ? surface.types.flatMap(event => isMapping(event) ? [event.type] : [])
+    : Array.isArray(keyTypes) ? keyTypes : [])
+  const events = new Set<string>()
+  for (const event of selected) {
+    if (typeof event !== "string" || !available.has(event) || events.has(event)) throw new Error(expected)
+    events.add(event)
+  }
+  return events
+}
+
 export const referenceSurfaces = ["api", "mcp", "cli", "events", "channel", "poll"]
 
 const serviceCategories = new Set([
@@ -416,6 +436,7 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
   }
   if (name === "events") {
     validateVerifier(surface.verify, `${path}.verify`)
+    subscriptionEventSelection(surface, path)
     const requireEvents = isMapping(surface.subscribe) ? surface.subscribe.require_events : undefined
     if (requireEvents !== undefined && typeof requireEvents !== "boolean") {
       throw new Error(`${path}.subscribe.require_events: expected a boolean`)

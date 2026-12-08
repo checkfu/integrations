@@ -286,6 +286,7 @@ export default {
                         {
                             "id": "target_id",
                             "label": "File or folder ID",
+                            "pattern": "^[1-9][0-9]*$",
                             "help": "The ID of the file or folder to watch; Box does not allow a webhook on the root folder (ID 0). Webhooks on a folder also cover its sub-folders."
                         },
                         {
@@ -308,7 +309,10 @@ export default {
                         "held": true
                     },
                     "id": "{id}",
-                    "unsubscribe": "DELETE /2.0/webhooks/{subscription_id}"
+                    "unsubscribe": "DELETE /2.0/webhooks/{subscription_id}",
+                    "expect": {
+                        "type": "webhook"
+                    }
                 }
             }
         },
@@ -438,7 +442,7 @@ export default {
             {
                 "surface": "events",
                 "needs": "events.box_primary_rotation",
-                "detail": "Verify live delivery and primary key rotation on a scoped Box app. Manual setup binds an existing webhook ID. Managed creation needs a safe way to bind the new ID from the registration receipt."
+                "detail": "Verify live delivery and primary key rotation on a scoped Box app. Manual setup binds an existing webhook ID. Managed creation needs a safe way to bind the new ID from the registration receipt. Box restricts triggers by item type, and its API reference and product guides disagree on some Sign event names."
             }
         ]
     }

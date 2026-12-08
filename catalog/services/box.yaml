@@ -163,6 +163,7 @@ reference:
         inputs:
           - id: target_id
             label: File or folder ID
+            pattern: '^[1-9][0-9]*$'
             help: The ID of the file or folder to watch; Box does not allow a webhook on the root folder (ID 0).
               Webhooks on a folder also cover its sub-folders.
           - id: target_type
@@ -180,6 +181,7 @@ reference:
           held: true
         id: "{id}"
         unsubscribe: DELETE /2.0/webhooks/{subscription_id}
+        expect: { type: webhook }
   credentials:
     mcp_app:
       type: oauth
@@ -292,4 +294,6 @@ reference:
         - https://developer.box.com/guides/box-sign/webhooks.md
         - https://developer.box.com/guides/docgen/docgen-getting-started.md
   gaps:
-    - { surface: events, needs: events.box_primary_rotation, detail: Verify live delivery and primary key rotation on a scoped Box app. Manual setup binds an existing webhook ID. Managed creation needs a safe way to bind the new ID from the registration receipt. }
+    - surface: events
+      needs: events.box_primary_rotation
+      detail: Verify live delivery and primary key rotation on a scoped Box app. Manual setup binds an existing webhook ID. Managed creation needs a safe way to bind the new ID from the registration receipt. Box restricts triggers by item type, and its API reference and product guides disagree on some Sign event names.
