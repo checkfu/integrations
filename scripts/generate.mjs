@@ -4,6 +4,7 @@ import { webhookEvidence } from "./webhook-evidence.mjs"
 import { webhookPlan } from "../src/webhook-plan.ts"
 import { configuredManualWebhookSetup } from "../src/webhook-setup-plan.ts"
 import { verifiedIndex } from "./index-records.mjs"
+import { readAuthorizationOptions } from "./oauth-authorization.mjs"
 
 const [flag, days, ...extra] = process.argv.slice(2)
 const check = flag === "--check"
@@ -224,6 +225,18 @@ async function renderIndex(services) {
   ].join("\n"))
 }
 
+async function renderMcpAuthorization(services) {
+  const input = await readFile(new URL("oauth-authorization.yaml", source), "utf8")
+  const options = readAuthorizationOptions(input, services)
+  return emit("mcp-authorization", [
+    "// Generated from catalog/oauth-authorization.yaml by bun run generate.",
+    'import type { McpAuthorization } from "../mcp-authorization.js"',
+    "",
+    `export const mcpAuthorization = ${JSON.stringify(options, null, 2)} as const satisfies readonly McpAuthorization[]`,
+    "",
+  ].join("\n"))
+}
+
 const [providers, services] = await Promise.all(["providers", "services"].map(readFolder))
 if (stale) {
   reportStaleSources([["providers", providers], ["services", services]], Number(days))
@@ -243,6 +256,7 @@ if (stale) {
       "",
     ].join("\n")),
     renderConnectors(services),
+    renderMcpAuthorization(services),
     render(services, "services", "mcp-setup", "McpSetup", definition => configuredMcpSetup(definition) ?? null),
     render(services, "services", "polling", "PollService", ({ reference }) => {
       const { api, poll: polls } = reference.surfaces
