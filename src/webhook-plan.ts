@@ -301,6 +301,9 @@ export function webhookPlan(
     if (batch !== undefined && (tokenProof || coverage.some(proof => !proof.has("body")) || body_formats?.includes("form"))) {
       throw new Error("A webhook batch requires a signature over the raw JSON body")
     }
+    if (batch?.outer === "" && verify.some(spec => spec.timestamp?.value?.startsWith("{body."))) {
+      throw new Error("A root array cannot supply a signed body timestamp")
+    }
     for (const [field, value] of [
       ["event", event_type], ["eventFallback", event_type_fallback], ["id", event_id], ["account", event_account],
     ] as const) {

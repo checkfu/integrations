@@ -74,6 +74,25 @@ test("direct and nested array selectors resolve authenticated items in delivery 
   assert.equal(claimed.events[0].id, null)
 })
 
+test("a signed body timestamp cannot be skipped by sending a root array", async () => {
+  const nowMs = Date.parse("2026-12-07T07:00:00Z")
+  const timing = { nowMs, timestampToleranceSeconds: 60 }
+  const timed = {
+    ...line.reference.surfaces.events.verify,
+    timestamp: { value: "{body.sentAt}", unit: "ms", tolerance_seconds: "host" },
+  }
+  const item = { type: "message", webhookEventId: "event-a", sentAt: nowMs }
+  const root = definition({ batch: "body", event_account: undefined, verify: timed })
+  assert.deepEqual(await verifyWebhook(root, signedRequest([item]), secret, timing),
+    { ok: false, reason: "unknown_source" })
+
+  const wrapped = definition({ verify: timed })
+  const request = signedRequest({ destination, events: [item], sentAt: nowMs })
+  assert.equal((await verifyWebhook(wrapped, request, secret, timing)).ok, true)
+  assert.deepEqual(await verifyWebhook(wrapped, request, secret, { ...timing, nowMs: nowMs + 61_000 }),
+    { ok: false, reason: "timestamp" })
+})
+
 test("batch verification rejects malformed items and plans without a raw-body proof", async () => {
   const invalidPayloads = [
     { destination },

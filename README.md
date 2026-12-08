@@ -262,8 +262,10 @@ The host routes and deduplicates each item using that item's signed metadata.
 Use `manualWebhookSetup` from `@checkfu/integrations/webhook-setup` when an
 operator supplies the signing secret and selects a signed event. It returns
 the documented event names, whether a signed account is required, and any
-vendor prerequisites. It returns `null` when this setup needs another
-verification mode, a challenge, or receiver URL or freshness policy.
+vendor prerequisites. For a source that delegates freshness, call
+`manualWebhookSetup(source, { timestampToleranceSeconds: 300 })` and pass the
+same receiver limit to verification. Setups that need a different verification
+mode, a challenge, or a receiver URL return `null`.
 
 Private Ed25519 webhooks can also use the verifier. Define the hex
 signature header and a separate timestamp header. Verification uses the

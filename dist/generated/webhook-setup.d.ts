@@ -62,6 +62,13 @@ export declare const webhook_setup: {
         readonly events: readonly ["push", "tag_push", "issue", "note", "merge_request", "wiki_page", "pipeline", "build", "deployment", "user_add_to_group", "user_remove_from_group", "user_update_for_group", "user_access_request_to_group", "user_access_request_denied_for_group", "project_create", "project_destroy", "subgroup_create", "subgroup_destroy", "feature_flag", "release", "milestone", "emoji", "access_token", "deploy_token", "vulnerability", "duo_workflow"];
         readonly requires: "GitLab 19.1 or GitLab 19.0 with webhook signing enabled. A project webhook requires its Maintainer or Owner. A group webhook requires a group Owner on Premium or Ultimate.";
     };
+    readonly "goto-webinar": {
+        readonly name: "GoTo Webinar";
+        readonly requiresAccount: true;
+        readonly requiresTimestampTolerance: true;
+        readonly events: readonly ["registrant.joined"];
+        readonly requires: "A GoTo Developer app with the Webinar product and a GoTo Webinar organizer account.";
+    };
     readonly granola: {
         readonly name: "Granola";
         readonly requiresAccount: false;

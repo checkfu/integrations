@@ -147,10 +147,12 @@ function serviceCapabilities(id, definition) {
   if (upstream?.cli) capabilities.push({ kind: "connector", surface: "cli", supported: false })
   if (upstream?.poll) capabilities.push({ kind: "trigger", surface: "poll", supported: true })
   if (surfaces?.webhook || upstream?.events) {
+    const setup = manualWebhook(id, definition)
     capabilities.push({
       kind: "trigger", surface: "webhook",
       supported: supportedWebhook(id, definition),
-      ...(manualWebhook(id, definition) === null ? {} : { manualSetup: true }),
+      ...(setup === null ? {} : setup.requiresTimestampTolerance
+        ? { manualSetupWithHostTimestamp: true } : { manualSetup: true }),
     })
   }
   if (surfaces?.channel || upstream?.channel) capabilities.push({ kind: "channel", surface: "channel", supported: surfaces?.channel !== undefined })

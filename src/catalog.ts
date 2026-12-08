@@ -7,7 +7,12 @@ export type CatalogKind = "provider" | "connector" | "trigger" | "channel"
 export type CatalogCapability = { readonly supported: boolean } & (
   | { readonly kind: "provider"; readonly surface: "inference" }
   | { readonly kind: "connector"; readonly surface: "api" | "mcp" | "cli" }
-  | { readonly kind: "trigger"; readonly surface: "webhook"; readonly manualSetup?: true }
+  | {
+      readonly kind: "trigger"
+      readonly surface: "webhook"
+      readonly manualSetup?: true
+      readonly manualSetupWithHostTimestamp?: true
+    }
   | { readonly kind: "trigger"; readonly surface: "poll" }
   | { readonly kind: "channel"; readonly surface: "channel" }
 )

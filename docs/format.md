@@ -103,6 +103,12 @@ are available as typed JavaScript objects through the per-definition exports.
   `require_equal` can pair two nonempty strings from signed body fields or
   signed headers. Every configured signature must cover both fields. A
   missing or unequal field makes delivery verification fail.
+  When a signature delegates freshness to the receiver, manual setup requires
+  `manualWebhookSetup(source, { timestampToleranceSeconds })`. The receiver
+  passes the same policy to `verifyWebhook`. Every alternate proof must also
+  enforce that receiver’s policy for the setup to be eligible. A root-array
+  batch can use a timestamp in the proof headers. Body timestamps require
+  an object envelope.
 - A verifier chooses a `type` and may give `credential`, `encoding`, and
   `signed_content`. A `signing_id` can name a signed opaque header when the
   logical event ID comes from another field. It requires a distinct signed timestamp
