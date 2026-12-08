@@ -671,6 +671,33 @@ export const webhooks = {
             "Add the webhook."
         ]
     },
+    "goto-webinar": {
+        "name": "GoTo Webinar",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "base64",
+                "header": "X-Webhook-Signature",
+                "header_format": "{signature}",
+                "signed_content": "{header.X-Webhook-Signature-Timestamp}:{body}",
+                "timestamp": {
+                    "value": "{header.X-Webhook-Signature-Timestamp}",
+                    "unit": "ms",
+                    "tolerance_seconds": "host"
+                }
+            }
+        ],
+        "fields": {
+            "event": "{body.eventName}",
+            "id": "{body.eventKey}"
+        },
+        "instructions": [
+            "Create the webhook secret key for the developer app and store the active key as the signing secret.",
+            "Create and activate the app webhook using this callback URL: {events_url}",
+            "Subscribe the organizer to the active webhook for the intended event."
+        ]
+    },
     "grafana": {
         "name": "Grafana",
         "setup": "import",

@@ -939,7 +939,8 @@ The bar is A2. Besides reaching it, do these once. None is a pull request of its
    - Telegram (`token`), then Microsoft Teams (`jwt`);
    - the rest of the 41 simple HMAC sources, in batches;
    - the 18 harder ones, each only when its option is implemented.
-7. Batched deliveries: 13 sources deliver several events in one request (B4, `batch`). Decide the result shape before switching the first one on: either `verifyWebhook` returns `events: [...]`, or a second function splits a verified payload. Record the choice in `docs/decisions.md`. None of the 8 existing sources batches.
+7. When the vendor publishes a signing procedure but withholds its sample key, use a synthetic key and verify the example with the vendor’s published command. Record that provenance in the fixture. If the vendor delegates the freshness window, require the receiver to supply it.
+8. Batched deliveries: 13 sources deliver several events in one request (B4, `batch`). Decide the result shape before switching the first one on: either `verifyWebhook` returns `events: [...]`, or a second function splits a verified payload. Record the choice in `docs/decisions.md`. None of the 8 existing sources batches.
 
 **Done when.** `src/webhooks.ts` contains no vendor header name; adding Slack touched `catalog/services/slack.yaml`, the test files and nothing under `src/`; at least 60 sources are `supported`, each with an example or an SDK row.
 

@@ -428,6 +428,27 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In the project or group, select Settings, Webhooks, and Add new webhook.", "In URL, paste: {events_url}", "Generate a signing token, then copy it into the receiver’s signing secret field.", "Select the triggers that should send events and keep the standard JSON payload.", "Add the webhook."];
     };
+    readonly "goto-webinar": {
+        readonly name: "GoTo Webinar";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "base64";
+            readonly header: "X-Webhook-Signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{header.X-Webhook-Signature-Timestamp}:{body}";
+            readonly timestamp: {
+                readonly value: "{header.X-Webhook-Signature-Timestamp}";
+                readonly unit: "ms";
+                readonly tolerance_seconds: "host";
+            };
+        }];
+        readonly fields: {
+            readonly event: "{body.eventName}";
+            readonly id: "{body.eventKey}";
+        };
+        readonly instructions: readonly ["Create the webhook secret key for the developer app and store the active key as the signing secret.", "Create and activate the app webhook using this callback URL: {events_url}", "Subscribe the organizer to the active webhook for the intended event."];
+    };
     readonly grafana: {
         readonly name: "Grafana";
         readonly setup: "import";

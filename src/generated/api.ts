@@ -6146,6 +6146,48 @@ export const api = {
     },
     "credentialLabels": {}
   },
+  "gorgias": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{host}",
+      "accepts": [
+        {
+          "credential": "access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /api/account",
+        "account": "{domain}"
+      },
+      "actions": [
+        {
+          "name": "get_helpdesk_account",
+          "request": "GET /api/account",
+          "summary": "Read the helpdesk's account status and settings, including business hours."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "Gorgias helpdesk hostname",
+        "host": {
+          "suffixes": [
+            "gorgias.com"
+          ]
+        },
+        "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.gorgias\\.com$",
+        "placeholder": "helpdesk.gorgias.com"
+      }
+    ],
+    "credentialLabels": {
+      "access_token": "Gorgias OAuth access token"
+    }
+  },
   "gotify": {
     "api": {
       "type": "actions",
@@ -6187,6 +6229,52 @@ export const api = {
     ],
     "credentialLabels": {
       "client": "Gotify client token"
+    }
+  },
+  "goto-webinar": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.getgo.com",
+      "accepts": [
+        {
+          "credential": "api_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /G2W/rest/v2/organizers/{organizer}/webinars/{webinar}",
+        "response_fields": [
+          "webinarKey"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_webinar",
+          "request": "GET /G2W/rest/v2/organizers/{organizer}/webinars/{webinar}",
+          "summary": "Read a configured webinar's subject, schedule, organizer contact details and registration URL."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "organizer",
+        "label": "Organizer key",
+        "pattern": "^[1-9][0-9]{0,18}$",
+        "placeholder": "123456789"
+      },
+      {
+        "id": "webinar",
+        "label": "Webinar key",
+        "pattern": "^[1-9][0-9]{0,18}$",
+        "placeholder": "987654321",
+        "help": "Use the webinar key from the API."
+      }
+    ],
+    "credentialLabels": {
+      "api_token": "GoTo OAuth access token"
     }
   },
   "grafana": {
@@ -6426,6 +6514,69 @@ export const api = {
       "api_key": "Grist API key"
     }
   },
+  "gusto": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{deployment.api}",
+      "headers": {
+        "X-Gusto-API-Version": "2026-06-15"
+      },
+      "accepts": [
+        {
+          "credential": "access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v1/token_info",
+        "response_fields": [
+          "scope"
+        ]
+      },
+      "actions": [
+        {
+          "name": "inspect_access_token",
+          "request": "GET /v1/token_info",
+          "summary": "Inspect the token's scopes, associated resource and any resource owner."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "deployment",
+        "label": "Gusto API deployment",
+        "default": "production",
+        "choices": [
+          {
+            "value": "production",
+            "label": "Production",
+            "hosts": {
+              "api": "api.gusto.com"
+            },
+            "surfaces": [
+              "api"
+            ]
+          },
+          {
+            "value": "demo",
+            "label": "Demo",
+            "hosts": {
+              "api": "api.gusto-demo.com"
+            },
+            "surfaces": [
+              "api"
+            ]
+          }
+        ]
+      }
+    ],
+    "credentialLabels": {
+      "access_token": "Gusto Embedded OAuth access token"
+    }
+  },
   "hacker-news": {
     "api": {
       "type": "actions",
@@ -6493,6 +6644,41 @@ export const api = {
       }
     ],
     "credentialLabels": {}
+  },
+  "hcp-terraform": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://app.terraform.io",
+      "headers": {
+        "Content-Type": "application/vnd.api+json"
+      },
+      "accepts": [
+        {
+          "credential": "api_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /api/v2/account/details",
+        "expect": {
+          "data.type": "users"
+        },
+        "account": "{data.relationships.authenticated-resource.data.id}"
+      },
+      "actions": [
+        {
+          "name": "get_account_details",
+          "request": "GET /api/v2/account/details",
+          "summary": "Read the authenticated account record, including its email, permissions and token relationship links."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_token": "HCP Terraform API token"
+    }
   },
   "helpscout": {
     "api": {
