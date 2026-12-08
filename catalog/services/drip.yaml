@@ -34,7 +34,7 @@ reference:
       read: 2026-12-07
       from:
         - https://developer.drip.com/
-      quote: "basic_auth(\"YOUR_API_KEY\", \"\")"
+      quote: 'basic_auth("YOUR_API_KEY", "")'
     api:
       read: 2026-12-07
       from: [https://developer.drip.com/]

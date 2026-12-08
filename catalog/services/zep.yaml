@@ -24,10 +24,10 @@ reference:
       base_url: https://api.getzep.com/api/v4
       accepts:
         - credential: project_key
-          send: { header: Authorization, value: 'Api-Key {token}' }
+          send: { header: Authorization, value: "Api-Key {token}" }
       check:
         request: GET /project
-        account: '{uuid}'
+        account: "{uuid}"
         response_fields: [uuid]
       actions:
         - name: get_project
@@ -63,7 +63,7 @@ reference:
     events:
       read: 2026-12-07
       from: [https://help.getzep.com/webhooks]
-      quote: '{svix-id}.{svix-timestamp}.{raw-body}'
+      quote: "{svix-id}.{svix-timestamp}.{raw-body}"
     delivery_pricing:
       read: 2026-12-07
       from: [https://www.getzep.com/pricing/]

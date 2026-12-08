@@ -59,7 +59,7 @@ reference:
         - https://support.getgrist.com/data-security/
         - https://raw.githubusercontent.com/gristlabs/grist-help/master/api/grist.yml
         - https://raw.githubusercontent.com/gristlabs/grist-core/main/app/server/lib/DocApiUtils.ts
-      quote: 'The Grist API accepts two credential types in the Authorization: Bearer header'
+      quote: "The Grist API accepts two credential types in the Authorization: Bearer header"
     mcp:
       read: 2026-12-07
       from:

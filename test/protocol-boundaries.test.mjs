@@ -20,26 +20,36 @@ const secret = randomBytes(32).toString("base64url")
 const wrongSecret = randomBytes(32).toString("base64url")
 const native = {
   github: {
-    header: "x-hub-signature-256", prefix: "sha256=", account: "2345",
-    events: Object.fromEntries(["issues", "pull_request"].flatMap(entity =>
-      ["opened", "closed"].map(action => [
-        `${entity}.${action}`,
-        { repository: { id: 2345 }, action, [entity === "issues" ? "issue" : entity]: { number: 1 } },
-      ]),
-    )),
+    header: "x-hub-signature-256",
+    prefix: "sha256=",
+    account: "2345",
+    events: Object.fromEntries(
+      ["issues", "pull_request"].flatMap(entity =>
+        ["opened", "closed"].map(action => [
+          `${entity}.${action}`,
+          { repository: { id: 2345 }, action, [entity === "issues" ? "issue" : entity]: { number: 1 } },
+        ]),
+      ),
+    ),
   },
   linear: {
-    header: "linear-signature", prefix: "", account,
-    events: Object.fromEntries(["create", "update"].map(action => [
-      `Issue.${action}`,
-      { type: "Issue", action, organizationId: account, webhookTimestamp: now, data: { id: eventId } },
-    ])),
+    header: "linear-signature",
+    prefix: "",
+    account,
+    events: Object.fromEntries(
+      ["create", "update"].map(action => [
+        `Issue.${action}`,
+        { type: "Issue", action, organizationId: account, webhookTimestamp: now, data: { id: eventId } },
+      ]),
+    ),
   },
   notion: {
-    header: "x-notion-signature", prefix: "sha256=", account,
-    events: Object.fromEntries(["page.created", "page.content_updated"].map(type => [
-      type, { type, id: eventId, workspace_id: account },
-    ])),
+    header: "x-notion-signature",
+    prefix: "sha256=",
+    account,
+    events: Object.fromEntries(
+      ["page.created", "page.content_updated"].map(type => [type, { type, id: eventId, workspace_id: account }]),
+    ),
   },
 }
 
@@ -58,7 +68,9 @@ for (const [source, fixture] of Object.entries(native)) {
       ["array", json([])],
       ["primitive", json(7)],
     ]) {
-      await t.test(name, async () => assert.deepEqual(await nativeReceipt(source, bytes), { ok: false, reason: "malformed" }))
+      await t.test(name, async () =>
+        assert.deepEqual(await nativeReceipt(source, bytes), { ok: false, reason: "malformed" }),
+      )
     }
   })
 
@@ -72,8 +84,7 @@ for (const [source, fixture] of Object.entries(native)) {
       ["empty secret", () => {}, ""],
       ["different secret", () => {}, wrongSecret],
     ]) {
-      await t.test(name, async () =>
-        assert.equal((await nativeReceipt(source, bytes, edit, verifySecret)).ok, false))
+      await t.test(name, async () => assert.equal((await nativeReceipt(source, bytes, edit, verifySecret)).ok, false))
     }
   })
 
@@ -126,9 +137,17 @@ test("Linear checks signed millisecond freshness before routing", async t => {
     })
   }
   for (const webhookTimestamp of [undefined, now - 0.5, String(now), now + 60_001]) {
-    assert.deepEqual(await nativeReceipt("linear", json({
-      ...fixture, type: "Comment", webhookTimestamp,
-    })), { ok: false, reason: "timestamp" })
+    assert.deepEqual(
+      await nativeReceipt(
+        "linear",
+        json({
+          ...fixture,
+          type: "Comment",
+          webhookTimestamp,
+        }),
+      ),
+      { ok: false, reason: "timestamp" },
+    )
   }
 })
 
@@ -139,7 +158,9 @@ function standardHeaders(time, key = webhookKey) {
   const signer = new Webhook(key, { format: "raw" })
   const signingTime = Number.isNaN(Number(time)) ? now : Number(time) * 1000
   return new Headers({
-    "webhook-id": "receipt", "webhook-timestamp": time, "webhook-signature": signer.sign("receipt", new Date(signingTime), body),
+    "webhook-id": "receipt",
+    "webhook-timestamp": time,
+    "webhook-signature": signer.sign("receipt", new Date(signingTime), body),
   })
 }
 
@@ -156,13 +177,19 @@ test("Standard Webhooks and Discord enforce both 300-second edges", async t => {
     await t.test(String(offset), async () => {
       const time = String(now / 1000 + offset)
       const fresh = Math.abs(offset) === 300
-      assert.equal(await verifiedStandardId(body, standardHeaders(time), webhookSecret(webhookKey), now),
-        fresh ? "receipt" : null)
+      assert.equal(
+        await verifiedStandardId(body, standardHeaders(time), webhookSecret(webhookKey), now),
+        fresh ? "receipt" : null,
+      )
       assert.equal(await verifyDiscordInteraction(body, discordHeaders(time), discordKey, now), fresh)
     })
   }
-  assert.deepEqual(await verifyStandardWebhook({ body, headers: standardHeaders("invalid") }, webhookSecret(webhookKey), { nowMs: now }),
-    { ok: false, reason: "timestamp" })
+  assert.deepEqual(
+    await verifyStandardWebhook({ body, headers: standardHeaders("invalid") }, webhookSecret(webhookKey), {
+      nowMs: now,
+    }),
+    { ok: false, reason: "timestamp" },
+  )
   assert.equal(await verifyDiscordInteraction(body, discordHeaders("invalid"), discordKey, now), false)
 })
 
@@ -174,8 +201,10 @@ test("Standard Webhooks validates headers, key length, and versioned signatures"
   }
   for (const keyLength of [23, 24, 64, 65]) {
     const key = randomBytes(keyLength)
-    assert.equal(await verifiedStandardId(body, standardHeaders(timestamp, key), webhookSecret(key), now),
-      keyLength === 24 || keyLength === 64 ? "receipt" : null)
+    assert.equal(
+      await verifiedStandardId(body, standardHeaders(timestamp, key), webhookSecret(key), now),
+      keyLength === 24 || keyLength === 64 ? "receipt" : null,
+    )
   }
   for (const invalidSecret of ["prefix_" + webhookKey.toString("base64"), "whsec_!!!"]) {
     assert.equal(await verifiedStandardId(body, standardHeaders(timestamp), invalidSecret, now), null)
@@ -208,7 +237,10 @@ test("Notion accepts an isolated challenge with a token within the supported len
   const challenge = value => webhookHandshake("notion", { body: json(value), headers: new Headers(), method: "POST" })
   for (const length of [19, 20, 512, 513]) {
     const token = randomBytes(length).toString("base64url").slice(0, length)
-    assert.deepEqual(await challenge({ verification_token: token }), length === 20 || length === 512 ? { secret: token } : null)
+    assert.deepEqual(
+      await challenge({ verification_token: token }),
+      length === 20 || length === 512 ? { secret: token } : null,
+    )
   }
   const token = randomBytes(32).toString("base64url")
   for (const payload of [{ verification_token: token, extra: true }, { verification_token: 42 }]) {

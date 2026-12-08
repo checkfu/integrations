@@ -7,13 +7,13 @@ reference:
   settings:
     - id: cloud_id
       label: Atlassian Cloud ID
-      placeholder: '00000000-0000-0000-0000-000000000001'
-      pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:-[a-z0-9][a-z0-9-]{0,62})?$'
+      placeholder: "00000000-0000-0000-0000-000000000001"
+      pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:-[a-z0-9][a-z0-9-]{0,62})?$"
       help: Use the complete site ID returned by Atlassian's OAuth accessible-resources endpoint for the selected Jira Service Management Cloud site.
     - id: service_desk_id
       label: Jira service desk ID
-      placeholder: '1'
-      pattern: '^[1-9][0-9]{0,18}$'
+      placeholder: "1"
+      pattern: "^[1-9][0-9]{0,18}$"
       help: Enter the numeric ID of the one service desk. Atlassian's project key and prefixed identifier aliases are outside this read.
   credentials:
     cloud_sign_in:
@@ -28,7 +28,7 @@ reference:
         audience: api.atlassian.com
         prompt: consent
       client_auth: client_secret_post
-      scopes: ['read:servicedesk:jira-service-management']
+      scopes: ["read:servicedesk:jira-service-management"]
       client:
         setup:
           - Use the integration's registered Atlassian OAuth 2.0 application with a resource-level grant and Jira Service Management API permission.

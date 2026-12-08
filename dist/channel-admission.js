@@ -9,7 +9,8 @@ export function matchesJsonFields(value, conditions, optional) {
     });
 }
 export function channelInstallation(fields, value) {
-    if (!isRecord(value) || !matchesJsonFields(value, fields.when, false) ||
+    if (!isRecord(value) ||
+        !matchesJsonFields(value, fields.when, false) ||
         !matchesJsonFields(value, fields.when_present, true))
         return null;
     const team = channelCoordinate(bodyValue(value, fields.team));
@@ -23,21 +24,28 @@ export function channelAdmission(rule, payload, id, route) {
     const message = channelCoordinate(bodyValue(payload, rule.message));
     const space = channelCoordinate(route.space);
     const sender = channelCoordinate(route.sender);
-    if (deliveryId === null || appId === null || message === null || space === null || sender === null ||
-        route.account === null || !matchesJsonFields(payload, rule.when, false) ||
+    if (deliveryId === null ||
+        appId === null ||
+        message === null ||
+        space === null ||
+        sender === null ||
+        route.account === null ||
+        !matchesJsonFields(payload, rule.when, false) ||
         !matchesJsonFields(payload, rule.when_present, true))
         return null;
     const parent = bodyValue(payload, rule.parent);
     const thread = parent === undefined ? message : channelCoordinate(parent);
-    if (thread === null || rule.account_fields?.some(path => {
-        const account = bodyValue(payload, path);
-        return account !== undefined && account !== route.account;
-    }))
+    if (thread === null ||
+        rule.account_fields?.some(path => {
+            const account = bodyValue(payload, path);
+            return account !== undefined && account !== route.account;
+        }))
         return null;
     const items = bodyValue(payload, rule.installation.items);
     if (!Array.isArray(items) || items.length !== 1)
         return null;
     const installation = channelInstallation(rule.installation, items[0]);
     return installation === null || installation.team !== route.account || installation.botUser === sender
-        ? null : { deliveryId, appId, installation, reply: { space, thread } };
+        ? null
+        : { deliveryId, appId, installation, reply: { space, thread } };
 }

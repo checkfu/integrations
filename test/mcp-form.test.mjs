@@ -12,7 +12,9 @@ test("the MCP form creates the same connector setup and keeps key custody with t
   assert.equal(forms.mcp.credentials.bearer.secret, true)
   assert.equal(JSON.stringify(bearer).includes(token), false)
   assert.deepEqual(mcpSetup(bearer), {
-    name: "Private tools", url: base.url, settings: [],
+    name: "Private tools",
+    url: base.url,
+    settings: [],
     authentication: [{ kind: "header", header: "Authorization", format: "bearer", label: "Bearer token" }],
   })
   assert.equal(mcpSetupUrl(bearer), base.url)
@@ -30,7 +32,11 @@ test("MCP form choices describe anonymous and discovered OAuth without admitting
     { kind: "host", host: "tools.example.test" },
     { kind: "discovery", address: base.url },
   ])
-  for (const url of ["http://tools.example.test", "https://user@tools.example.test", "https://tools.example.test/rpc?token=x"]) {
+  for (const url of [
+    "http://tools.example.test",
+    "https://user@tools.example.test",
+    "https://tools.example.test/rpc?token=x",
+  ]) {
     assert.throws(() => fromForm("mcp", { ...base, url, auth: "none" }), /^Error: url:/u)
   }
 })

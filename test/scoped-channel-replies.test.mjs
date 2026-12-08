@@ -2,8 +2,11 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { Webhook } from "standardwebhooks"
 import {
-  channelReplyRequest, channelSignedConversationCheck, readChannelReply,
-  readChannelSignedConversationIdentity, receiveChannel,
+  channelReplyRequest,
+  channelSignedConversationCheck,
+  readChannelReply,
+  readChannelSignedConversationIdentity,
+  receiveChannel,
 } from "@checkfu/integrations/channel-messages"
 import linq from "@checkfu/integrations/services/linq"
 import { defineService } from "@checkfu/integrations/validate"
@@ -24,9 +27,15 @@ test("a signed resource-addressed binding checks the exact private conversation 
     assert.equal(channelSignedConversationCheck(catalogSource, space, "another-chat"), null)
     assert.equal(channelSignedConversationCheck(catalogSource, space), null)
     assert.equal(channelSignedConversationCheck(catalogSource, "unsafe/path", "unsafe/path"), null)
-    assert.equal(await readChannelSignedConversationIdentity(catalogSource, Response.json({ id: space, is_group: false })), space)
+    assert.equal(
+      await readChannelSignedConversationIdentity(catalogSource, Response.json({ id: space, is_group: false })),
+      space,
+    )
     for (const variant of [{ is_group: true }, { is_group: "false" }, {}, { is_group: false, id: "" }]) {
-      assert.equal(await readChannelSignedConversationIdentity(catalogSource, Response.json({ id: space, ...variant })), null)
+      assert.equal(
+        await readChannelSignedConversationIdentity(catalogSource, Response.json({ id: space, ...variant })),
+        null,
+      )
     }
     const redirected = Response.json({ id: space, is_group: false })
     Object.defineProperty(redirected, "redirected", { value: true })
@@ -36,22 +45,42 @@ test("a signed resource-addressed binding checks the exact private conversation 
 
 test("a resource-addressed binding requires matching read and reply paths and the original JSON bytes", () => {
   for (const mutate of [
-    channel => { channel.signed_conversation.request = "POST /chats/{address.space}" },
-    channel => { channel.signed_conversation.request = "GET /chats/{address.space}/other" },
-    channel => { channel.signed_conversation.response_when = {} },
-    channel => { channel.reply.request = "POST /other-chats/{address.space}/messages" },
-    channel => { channel.reply.request = "POST /chats/{address.space}-other/messages" },
-    channel => { channel.messages[0].space = "{header.chat}" },
-    channel => { channel.route = "fixture-account-from-definition" },
+    channel => {
+      channel.signed_conversation.request = "POST /chats/{address.space}"
+    },
+    channel => {
+      channel.signed_conversation.request = "GET /chats/{address.space}/other"
+    },
+    channel => {
+      channel.signed_conversation.response_when = {}
+    },
+    channel => {
+      channel.reply.request = "POST /other-chats/{address.space}/messages"
+    },
+    channel => {
+      channel.reply.request = "POST /chats/{address.space}-other/messages"
+    },
+    channel => {
+      channel.messages[0].space = "{header.chat}"
+    },
+    channel => {
+      channel.route = "fixture-account-from-definition"
+    },
   ]) {
     const source = structuredClone(linq)
     mutate(source.reference.surfaces.channel)
     assert.throws(() => defineService(source), /reference\.surfaces\.channel/u)
   }
   const partial = structuredClone(linq)
-  partial.reference.surfaces.events.more_verify = [{
-    type: "hmac_sha256", encoding: "hex", header: "X-Signature", header_format: "{signature}", signed_content: "{body.data.chat.id}",
-  }]
+  partial.reference.surfaces.events.more_verify = [
+    {
+      type: "hmac_sha256",
+      encoding: "hex",
+      header: "X-Signature",
+      header_format: "{signature}",
+      signed_content: "{body.data.chat.id}",
+    },
+  ]
   assert.throws(() => defineService(partial), /exact body bytes/u)
   const token = structuredClone(linq)
   token.reference.surfaces.events.verify = { type: "token", header: "X-Endpoint-Token" }
@@ -75,10 +104,20 @@ test("a signed inbound message keeps its conversation and the reply uses the ven
   }
   assert.equal(auth.sign(event.event_id, new Date(nowMs), fixture.body), fixture.headers["webhook-signature"])
   const delivery = await receiveChannel("linq", request, fixture.secret, { nowMs })
-  assert.deepEqual(delivery, { proof: "signature", account: event.partner_id, messages: [{
-    id: event.data.id, kind: "direct", space: event.data.chat.id, thread: null,
-    sender: event.data.sender_handle.id, text: "Fixture text",
-  }] })
+  assert.deepEqual(delivery, {
+    proof: "signature",
+    account: event.partner_id,
+    messages: [
+      {
+        id: event.data.id,
+        kind: "direct",
+        space: event.data.chat.id,
+        thread: null,
+        sender: event.data.sender_handle.id,
+        text: "Fixture text",
+      },
+    ],
+  })
   const reply = channelReplyRequest("linq", delivery.messages[0], "Hello")
   assert.equal(reply.credential, "api_key")
   assert.equal(reply.request.method, "POST")
@@ -86,12 +125,26 @@ test("a signed inbound message keeps its conversation and the reply uses the ven
   assert.equal(reply.request.headers.has("authorization"), false)
   assert.equal(reply.request.redirect, "manual")
   assert.deepEqual(await reply.request.json(), { message: { parts: [{ type: "text", value: "Hello" }] } })
-  assert.deepEqual(await readChannelReply("linq", Response.json({
-    chat_id: event.data.chat.id, message: { id: "reply-id", delivery_status: "pending" },
-  })), { ok: true, id: "reply-id" })
-  assert.deepEqual(await readChannelReply("linq", Response.json({
-    chat_id: event.data.chat.id, message: { delivery_status: "pending" },
-  })), { ok: false, id: null })
+  assert.deepEqual(
+    await readChannelReply(
+      "linq",
+      Response.json({
+        chat_id: event.data.chat.id,
+        message: { id: "reply-id", delivery_status: "pending" },
+      }),
+    ),
+    { ok: true, id: "reply-id" },
+  )
+  assert.deepEqual(
+    await readChannelReply(
+      "linq",
+      Response.json({
+        chat_id: event.data.chat.id,
+        message: { delivery_status: "pending" },
+      }),
+    ),
+    { ok: false, id: null },
+  )
 
   const part = structuredClone(event)
   part.data.chat.is_group = true

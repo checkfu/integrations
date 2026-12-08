@@ -44,11 +44,11 @@ reference:
             inputs: {}
             settings: { company: mycompany }
             host: mycompany.pipedrive.com
-            start: '2021-01-01T00:00:01Z'
+            start: "2021-01-01T00:00:01Z"
             body:
               success: true
               data:
-                - { id: 1, title: Deal Title, update_time: '2021-01-01T00:00:00Z', status: open }
+                - { id: 1, title: Deal Title, update_time: "2021-01-01T00:00:00Z", status: open }
               additional_data:
                 next_cursor: eyJmaWVsZCI6ImlkIiwiZmllbGRWYWx1ZSI6Nywic29ydERpcmVjdGlvbiI6ImFzYyIsImlkIjo3fQ
   settings:

@@ -227,5 +227,13 @@ reference:
         - https://developers.facebook.com/documentation/business-messaging/whatsapp/reference/whatsapp-business-phone-number/whatsapp-business-account-phone-number-api#get-version-phone-number-id
         - https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint#batching
   gaps:
-    - { surface: channel, needs: channel.whatsapp_conversation_admission, detail: A live account and receipt check are pending. The package maps signed text and prepares replies. Host admission needs a scoped sender binding and a vendor-compatible private recipient check. }
-    - { surface: channel, needs: channel.whatsapp_media, detail: Signed media identifiers need a separately scoped retrieval and content check. }
+    - {
+        surface: channel,
+        needs: channel.whatsapp_conversation_admission,
+        detail: A live account and receipt check are pending. The package maps signed text and prepares replies. Host admission needs a scoped sender binding and a vendor-compatible private recipient check.,
+      }
+    - {
+        surface: channel,
+        needs: channel.whatsapp_media,
+        detail: Signed media identifiers need a separately scoped retrieval and content check.,
+      }

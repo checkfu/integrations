@@ -2,12 +2,16 @@ import { webhookPlan } from "./webhook-plan.js";
 export function configuredManualWebhookSetup(id, service) {
     const plan = webhookPlan(id, service);
     const events = service.reference.surfaces.events;
-    if (plan?.setup !== "import" || plan.handshake !== undefined ||
-        plan.fields.event === undefined || plan.fields.id === undefined ||
-        plan.verify.length === 0 || plan.verify.some(spec => spec.type === "ed25519" || spec.signed_content?.includes("{url}")))
+    if (plan?.setup !== "import" ||
+        plan.handshake !== undefined ||
+        plan.fields.event === undefined ||
+        plan.fields.id === undefined ||
+        plan.verify.length === 0 ||
+        plan.verify.some(spec => spec.type === "ed25519" || spec.signed_content?.includes("{url}")))
         return null;
     const requiresTimestampTolerance = plan.verify.some(spec => spec.type !== "standard_webhooks" && spec.timestamp?.tolerance_seconds === "host");
-    if (requiresTimestampTolerance && plan.verify.some(spec => spec.type === "standard_webhooks" || spec.timestamp?.tolerance_seconds !== "host"))
+    if (requiresTimestampTolerance &&
+        plan.verify.some(spec => spec.type === "standard_webhooks" || spec.timestamp?.tolerance_seconds !== "host"))
         return null;
     const choices = events?.types?.map(({ type }) => type);
     if (choices === undefined || choices.length === 0)

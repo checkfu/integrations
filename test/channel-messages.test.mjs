@@ -3,7 +3,8 @@ import { test } from "node:test"
 import { signedRequest } from "@checkfu/integrations/testing"
 import line from "@checkfu/integrations/services/line"
 import * as channelMessages from "@checkfu/integrations/channel-messages"
-const { receiveChannel, channelReplyRequest, readChannelReply, splitText, channelTypingRequest, readChannelTyping } = channelMessages
+const { receiveChannel, channelReplyRequest, readChannelReply, splitText, channelTypingRequest, readChannelTyping } =
+  channelMessages
 
 // Message fields from Telegram's webhook examples. The transport token is a fixture.
 // https://core.telegram.org/bots/webhooks#testing-your-bot-with-updates
@@ -29,21 +30,38 @@ test("signed channel batches map each message under its own authenticated accoun
   source.surfaces.channel = { protocol: "catalog", maxReplyCharacters: 5000 }
   source.reference.surfaces.events.event_account = "{event.account}"
   const item = (account, id, userId) => ({
-    type: "message", mode: "active", webhookEventId: id, account,
-    source: { type: "user", userId }, message: { type: "text", id, text: id },
+    type: "message",
+    mode: "active",
+    webhookEventId: id,
+    account,
+    source: { type: "user", userId },
+    message: { type: "text", id, text: id },
   })
-  const envelope = { events: [item("bot_one", "message_one", "user_one"),
-    { type: "follow", webhookEventId: "ignored" }, item("bot_two", "message_two", "user_two")] }
+  const envelope = {
+    events: [
+      item("bot_one", "message_one", "user_one"),
+      { type: "follow", webhookEventId: "ignored" },
+      item("bot_two", "message_two", "user_two"),
+    ],
+  }
   const signed = () => signedRequest("line", JSON.stringify(envelope), secret)
   const request = await signed()
   assert.deepEqual(await receiveChannelDeliveries(source, request, secret), [
-    { proof: "signature", account: "bot_one", messages: [
-      { kind: "direct", space: "user_one", thread: null, id: "message_one", sender: "user_one", text: "message_one" },
-    ] },
+    {
+      proof: "signature",
+      account: "bot_one",
+      messages: [
+        { kind: "direct", space: "user_one", thread: null, id: "message_one", sender: "user_one", text: "message_one" },
+      ],
+    },
     { proof: "signature", messages: [] },
-    { proof: "signature", account: "bot_two", messages: [
-      { kind: "direct", space: "user_two", thread: null, id: "message_two", sender: "user_two", text: "message_two" },
-    ] },
+    {
+      proof: "signature",
+      account: "bot_two",
+      messages: [
+        { kind: "direct", space: "user_two", thread: null, id: "message_two", sender: "user_two", text: "message_two" },
+      ],
+    },
   ])
   assert.equal(await receiveChannel(source, request, secret), null)
   assert.equal(await receiveChannelDeliveries(source, request, "wrong_signing_key"), null)
@@ -63,19 +81,38 @@ test("private conversation checks can read an address from a fixed API path", as
   assert.equal(conversation.url, "https://api.line.me/v2/bot/profile/Ufixture")
   assert.equal(conversation.headers.has("authorization"), false)
   assert.equal(channelMessages.channelPrivateConversationChecks(source, "other/address"), null)
-  assert.equal(await channelMessages.readChannelPrivateConversation(source, Response.json({ userId: "Ufixture" })), "Ufixture")
+  assert.equal(
+    await channelMessages.readChannelPrivateConversation(source, Response.json({ userId: "Ufixture" })),
+    "Ufixture",
+  )
 })
 
 test("LINE uses the signed bot account and prepares direct text replies", async () => {
   const [receipt] = line.reference.surfaces.events.examples
-  assert.deepEqual(await channelMessages.receiveChannelDeliveries("line", {
-    body: Buffer.from(receipt.body), headers: new Headers(receipt.headers),
-  }, receipt.secret), [])
-  const item = { type: "message", mode: "active", webhookEventId: "01HATT9P832TB1DEF1X5C3EVY7",
+  assert.deepEqual(
+    await channelMessages.receiveChannelDeliveries(
+      "line",
+      {
+        body: Buffer.from(receipt.body),
+        headers: new Headers(receipt.headers),
+      },
+      receipt.secret,
+    ),
+    [],
+  )
+  const item = {
+    type: "message",
+    mode: "active",
+    webhookEventId: "01HATT9P832TB1DEF1X5C3EVY7",
     source: { type: "user", userId: "U680c2d9b7a7b4796a40c333d325bd9c3" },
-    message: { type: "text", id: "468789577898262530", text: "Hello" } }
+    message: { type: "text", id: "468789577898262530", text: "Hello" },
+  }
   const payload = { destination: receipt.expected.account, events: [item, { ...item, mode: "standby" }] }
-  const deliveries = await channelMessages.receiveChannelDeliveries("line", await signedRequest("line", JSON.stringify(payload), secret), secret)
+  const deliveries = await channelMessages.receiveChannelDeliveries(
+    "line",
+    await signedRequest("line", JSON.stringify(payload), secret),
+    secret,
+  )
   assert.equal(deliveries[0].account, receipt.expected.account)
   const [address] = deliveries[0].messages
   assert.equal(address.space, item.source.userId)
@@ -86,7 +123,10 @@ test("LINE uses the signed bot account and prepares direct text replies", async 
   assert.equal(request.url, "https://api.line.me/v2/bot/message/push")
   assert.equal(request.headers.has("authorization"), false)
   assert.deepEqual(await request.json(), { to: item.source.userId, messages: [{ type: "text", text: "Reply" }] })
-  assert.deepEqual(splitText("line", "🍎".repeat(2501)).map(chunk => chunk.length), [5000, 2])
+  assert.deepEqual(
+    splitText("line", "🍎".repeat(2501)).map(chunk => chunk.length),
+    [5000, 2],
+  )
   assert.throws(() => channelReplyRequest("line", address, "🍎".repeat(2501)), /Invalid channel reply/u)
 })
 
@@ -94,19 +134,33 @@ test("Telegram verifies the receiver token and preserves the text conversation a
   assert.equal(await receiveChannel("telegram", transport(direct, "incorrect"), secret), null)
   assert.deepEqual(await receiveChannel("telegram", transport(direct, secret), secret), {
     proof: "shared_token",
-    messages: [{
-      kind: "direct", space: "1111111", thread: null, id: "1111111:1365", sender: "1111111", text: "/start",
-    }],
+    messages: [
+      {
+        kind: "direct",
+        space: "1111111",
+        thread: null,
+        id: "1111111:1365",
+        sender: "1111111",
+        text: "/start",
+      },
+    ],
   })
-  const topic = { ...direct, message: {
-    ...direct.message, chat: { id: -1001111111, type: "supergroup" }, message_thread_id: 42,
-  } }
+  const topic = {
+    ...direct,
+    message: {
+      ...direct.message,
+      chat: { id: -1001111111, type: "supergroup" },
+      message_thread_id: 42,
+    },
+  }
   const result = await receiveChannel("telegram", transport(topic, secret), secret)
-  assert.deepEqual(result.messages.map(({ kind, space, thread }) => [kind, space, thread]), [
-    ["shared", "-1001111111", "42"],
-  ])
+  assert.deepEqual(
+    result.messages.map(({ kind, space, thread }) => [kind, space, thread]),
+    [["shared", "-1001111111", "42"]],
+  )
   assert.deepEqual(await receiveChannel("telegram", transport({ update_id: 10001, message: {} }, secret), secret), {
-    proof: "shared_token", messages: [],
+    proof: "shared_token",
+    messages: [],
   })
 })
 
@@ -118,17 +172,24 @@ test("Telegram replies prepare the exact bot operation without attaching the Vau
   assert.equal(request.redirect, "manual")
   assert.equal(request.headers.has("authorization"), false)
   assert.deepEqual(Object.fromEntries(new URLSearchParams(await request.text())), {
-    chat_id: "-1001111111", message_thread_id: "42", text: "Hello café",
+    chat_id: "-1001111111",
+    message_thread_id: "42",
+    text: "Hello café",
   })
   const directReply = channelReplyRequest("telegram", { space: "1111111", thread: null }, "Hello")
   assert.equal(new URLSearchParams(await directReply.request.text()).has("message_thread_id"), false)
   assert.deepEqual(await readChannelReply("telegram", Response.json({ ok: true, result: { message_id: 1366 } })), {
-    ok: true, id: "1366",
+    ok: true,
+    id: "1366",
   })
   assert.deepEqual(await readChannelReply("telegram", Response.json({ ok: false, description: "fixture rejection" })), {
-    ok: false, id: null,
+    ok: false,
+    id: null,
   })
-  assert.throws(() => channelReplyRequest("telegram", { space: "1111111", thread: null }, "💬".repeat(4097)), /Invalid channel reply/u)
+  assert.throws(
+    () => channelReplyRequest("telegram", { space: "1111111", thread: null }, "💬".repeat(4097)),
+    /Invalid channel reply/u,
+  )
 })
 
 // Envelope fields from the Events API examples; the signing key is a local fixture.
@@ -160,18 +221,27 @@ test("Slack authenticates direct messages and threads app mentions under their o
   assert.deepEqual(await receive(slack), {
     proof: "signature",
     account: "T123ABC456",
-    messages: [{
-      kind: "direct", space: "D2147483697", thread: null, id: "D2147483697:1355517523.000005",
-      sender: "U2147483697", text: "Hello bot",
-    }],
+    messages: [
+      {
+        kind: "direct",
+        space: "D2147483697",
+        thread: null,
+        id: "D2147483697:1355517523.000005",
+        sender: "U2147483697",
+        text: "Hello bot",
+      },
+    ],
   })
   const mention = { ...slack, event: { ...slack.event, type: "app_mention", channel: "C123ABC456" } }
   const top = await receive(mention)
-  assert.deepEqual(top.messages.map(({ kind, space, thread }) => [kind, space, thread]), [
-    ["shared", "C123ABC456", "1355517523.000005"],
-  ])
-  assert.equal((await receive({ ...mention, event: { ...mention.event, thread_ts: "1355517520.000001" } }))
-    .messages[0].thread, "1355517520.000001")
+  assert.deepEqual(
+    top.messages.map(({ kind, space, thread }) => [kind, space, thread]),
+    [["shared", "C123ABC456", "1355517523.000005"]],
+  )
+  assert.equal(
+    (await receive({ ...mention, event: { ...mention.event, thread_ts: "1355517520.000001" } })).messages[0].thread,
+    "1355517520.000001",
+  )
   for (const delivery of [
     { ...slack, event: { ...slack.event, bot_id: "B123ABC456", subtype: "bot_message" } },
     { ...slack, event: { ...slack.event, subtype: "message_changed" } },
@@ -193,16 +263,22 @@ test("Slack replies use the bot credential and preserve plain text and thread ad
   assert.equal(request.redirect, "manual")
   assert.equal(request.headers.has("authorization"), false)
   assert.deepEqual(Object.fromEntries(new URLSearchParams(await request.text())), {
-    channel: address.space, thread_ts: address.thread, text: "Plain <@U123> & café",
-    mrkdwn: "false", unfurl_links: "false", unfurl_media: "false",
+    channel: address.space,
+    thread_ts: address.thread,
+    text: "Plain <@U123> & café",
+    mrkdwn: "false",
+    unfurl_links: "false",
+    unfurl_media: "false",
   })
   const { request: directReply } = channelReplyRequest("slack", { space: "D2147483697", thread: null }, "Hello")
   assert.equal(new URLSearchParams(await directReply.text()).has("thread_ts"), false)
   assert.deepEqual(await readChannelReply("slack", Response.json({ ok: true, ts: "1503435956.000247" })), {
-    ok: true, id: "1503435956.000247",
+    ok: true,
+    id: "1503435956.000247",
   })
   assert.deepEqual(await readChannelReply("slack", Response.json({ ok: false, error: "channel_not_found" })), {
-    ok: false, id: null,
+    ok: false,
+    id: null,
   })
   assert.throws(() => channelReplyRequest("slack", address, "💬".repeat(4001)), /Invalid channel reply/u)
 })
@@ -237,11 +313,14 @@ test("Telegram prepares its typing indicator within the authorized chat and opti
   assert.equal(typing.request.redirect, "manual")
   assert.equal(typing.request.headers.has("authorization"), false)
   assert.deepEqual(Object.fromEntries(new URLSearchParams(await typing.request.text())), {
-    chat_id: "-1001111111", message_thread_id: "42", action: "typing",
+    chat_id: "-1001111111",
+    message_thread_id: "42",
+    action: "typing",
   })
   const direct = channelTypingRequest("telegram", { space: "1111111", thread: null })
   assert.deepEqual(Object.fromEntries(new URLSearchParams(await direct.request.text())), {
-    chat_id: "1111111", action: "typing",
+    chat_id: "1111111",
+    action: "typing",
   })
   assert.equal(await readChannelTyping("telegram", Response.json({ ok: true, result: true })), true)
   assert.equal(await readChannelTyping("telegram", Response.json({ ok: true, result: false })), false)
@@ -258,22 +337,34 @@ test("a signed page envelope admits text from its own sender and binds the crede
   const page = "13335557779"
   const person = "12446668880"
   const event = {
-    recipient: { id: page }, sender: { id: person }, timestamp: 1796688000000,
+    recipient: { id: page },
+    sender: { id: person },
+    timestamp: 1796688000000,
     message: { mid: "m_fixture_message", text: "Hello" },
   }
-  const body = JSON.stringify({ object: "page", entry: [
-    { id: page, messaging: [
-      event,
-      { ...event, message: { mid: "m_fixture_echo", text: "Internal echo", is_echo: true } },
-      { ...event, delivery: { mids: ["m_fixture_message"] } },
-      { recipient: { id: page }, sender: { id: person }, delivery: { mids: ["m_fixture_message"] } },
-    ] },
-  ] })
+  const body = JSON.stringify({
+    object: "page",
+    entry: [
+      {
+        id: page,
+        messaging: [
+          event,
+          { ...event, message: { mid: "m_fixture_echo", text: "Internal echo", is_echo: true } },
+          { ...event, delivery: { mids: ["m_fixture_message"] } },
+          { recipient: { id: page }, sender: { id: person }, delivery: { mids: ["m_fixture_message"] } },
+        ],
+      },
+    ],
+  })
   const request = await signedRequest(source, body, secret)
   assert.deepEqual(await channelMessages.receiveChannelDeliveries(source, request, secret), [
-    { proof: "signature", account: page, messages: [
-      { kind: "direct", space: person, thread: null, id: "m_fixture_message", sender: person, text: "Hello" },
-    ] },
+    {
+      proof: "signature",
+      account: page,
+      messages: [
+        { kind: "direct", space: person, thread: null, id: "m_fixture_message", sender: person, text: "Hello" },
+      ],
+    },
     { proof: "signature", account: page, messages: [] },
     { proof: "signature", account: page, messages: [] },
     { proof: "signature", account: page, messages: [] },
@@ -288,6 +379,8 @@ test("a signed page envelope admits text from its own sender and binds the crede
   const { request: reply } = channelReplyRequest(source, { space: person, thread: null }, "Reply")
   assert.equal(reply.url, "https://graph.facebook.com/v27.0/me/messages")
   assert.deepEqual(await reply.json(), {
-    recipient: { id: person }, messaging_type: "RESPONSE", message: { text: "Reply" },
+    recipient: { id: person },
+    messaging_type: "RESPONSE",
+    message: { text: "Reply" },
   })
 })

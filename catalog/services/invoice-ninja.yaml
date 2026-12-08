@@ -87,7 +87,7 @@ reference:
     mcp_deployment:
       read: 2026-12-07
       from: [https://raw.githubusercontent.com/invoiceninja/invoiceninja/v5.14.1/MCP.md]
-      quote: 'Header: `X-API-SECRET` when the existing optional `ninja.api_secret` setting requires it.'
+      quote: "Header: `X-API-SECRET` when the existing optional `ninja.api_secret` setting requires it."
     events:
       read: 2026-12-07
       from: [https://raw.githubusercontent.com/invoiceninja/invoiceninja/v5.14.1/app/Jobs/Util/WebhookSingle.php]

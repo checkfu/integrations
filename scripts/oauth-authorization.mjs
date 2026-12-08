@@ -5,8 +5,13 @@ const authorizationParameters = new Map([["access_type", "offline"]])
 
 function httpsAddress(value, label, allowFragment = false) {
   const url = typeof value === "string" ? URL.parse(value) : null
-  if (url?.protocol !== "https:" || url.username !== "" || url.password !== "" ||
-      url.search !== "" || (!allowFragment && url.hash !== "")) {
+  if (
+    url?.protocol !== "https:" ||
+    url.username !== "" ||
+    url.password !== "" ||
+    url.search !== "" ||
+    (!allowFragment && url.hash !== "")
+  ) {
     throw new Error(`Invalid OAuth ${label} address`)
   }
   return url.href
@@ -20,8 +25,13 @@ export function readAuthorizationOptions(content, services) {
   const catalog = new Map(services)
   const seen = new Set()
   return document.options.map(option => {
-    if (!isMapping(option) || !Array.isArray(option.services) || option.services.length === 0 ||
-        !isMapping(option.params) || Object.keys(option.params).length === 0) {
+    if (
+      !isMapping(option) ||
+      !Array.isArray(option.services) ||
+      option.services.length === 0 ||
+      !isMapping(option.params) ||
+      Object.keys(option.params).length === 0
+    ) {
       throw new Error("Expected an OAuth authorization option with services and parameters")
     }
     const issuer = httpsAddress(option.issuer, "issuer")

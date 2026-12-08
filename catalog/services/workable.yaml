@@ -7,7 +7,7 @@ reference:
   settings:
     - id: subdomain
       label: Workable account subdomain
-      pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$'
+      pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
       help: Enter the account label before .workable.com without the scheme, domain, or path.
   credentials:
     spi_token:
@@ -56,7 +56,7 @@ reference:
       from:
         - https://help.workable.com/hc/en-us/articles/115015785428-Generating-revoking-access-tokens-for-Workable-s-API
         - https://help.workable.com/hc/en-us/articles/115012771647-Using-the-Workable-API-to-create-a-careers-page
-      quote: 'Authorization: Bearer <your_api_key>'
+      quote: "Authorization: Bearer <your_api_key>"
     api:
       read: 2026-12-07
       from:

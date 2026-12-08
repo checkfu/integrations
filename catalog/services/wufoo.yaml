@@ -7,7 +7,7 @@ reference:
   settings:
     - id: subdomain
       label: Wufoo account subdomain
-      pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$'
+      pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
       help: Enter your Wufoo account label before .wufoo.com without a scheme or path.
   credentials:
     api_key:

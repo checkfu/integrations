@@ -10,7 +10,7 @@ reference:
   settings:
     - id: store_hash
       label: BigCommerce store hash
-      pattern: '^[A-Za-z0-9]+$'
+      pattern: "^[A-Za-z0-9]+$"
       help: Copy the permanent store ID from the API Path in the store-level API account. Enter only the segment after /stores/.
   credentials:
     store_token:
@@ -42,7 +42,7 @@ reference:
       headers: { Accept: application/json }
       accepts:
         - credential: store_token
-          send: { header: X-Auth-Token, value: '{token}' }
+          send: { header: X-Auth-Token, value: "{token}" }
       check:
         request: GET /settings/store/locale
         response_fields: [data.default_shopper_language, data.store_country]
@@ -83,7 +83,7 @@ reference:
       from:
         - https://docs.bigcommerce.com/developer/api-reference/rest/admin/overview
         - https://docs.bigcommerce.com/developer/docs/overview/api-fundamentals/api-accounts
-      quote: 'X-Auth-Token: {access_token}'
+      quote: "X-Auth-Token: {access_token}"
     api:
       read: 2026-12-07
       from:

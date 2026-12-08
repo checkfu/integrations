@@ -7,8 +7,8 @@ reference:
   settings:
     - id: monitor_id
       label: Better Stack monitor ID
-      placeholder: '12345'
-      pattern: '^[0-9]+$'
+      placeholder: "12345"
+      pattern: "^[0-9]+$"
       help: Use the numeric monitor ID from the selected Incidents team.
   credentials:
     incidents_team_key:
@@ -29,10 +29,10 @@ reference:
       base_url: https://incidents.betterstack.com/api/v4
       accepts:
         - credential: incidents_team_key
-          send: { header: Authorization, value: 'Bearer {token}' }
+          send: { header: Authorization, value: "Bearer {token}" }
       check:
         request: GET /monitors/{monitor_id}/sla?from=now-7d&to=now
-        expect: { 'data.type': monitor_sla }
+        expect: { "data.type": monitor_sla }
         response_fields: [data.attributes.availability]
       actions:
         - name: get_monitor_availability

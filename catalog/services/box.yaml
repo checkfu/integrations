@@ -163,7 +163,7 @@ reference:
         inputs:
           - id: target_id
             label: File or folder ID
-            pattern: '^[1-9][0-9]*$'
+            pattern: "^[1-9][0-9]*$"
             help: The ID of the file or folder to watch; Box does not allow a webhook on the root folder (ID 0).
               Webhooks on a folder also cover its sub-folders.
           - id: target_type

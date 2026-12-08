@@ -66,7 +66,7 @@ reference:
       from:
         - https://serpapi.com/integrations/mcp
         - https://raw.githubusercontent.com/serpapi/serpapi-mcp/main/README.md
-      quote: 'Authorization: Bearer YOUR_API_KEY'
+      quote: "Authorization: Bearer YOUR_API_KEY"
   gaps:
     - surface: api
       needs: api.serpapi_private_account_check

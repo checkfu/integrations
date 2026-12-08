@@ -39,10 +39,10 @@ reference:
         inputs:
           - id: workspace
             label: Workspace slug
-            pattern: '^[A-Za-z0-9][A-Za-z0-9_-]*$'
+            pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$"
           - id: repo_slug
             label: Repository slug
-            pattern: '^[A-Za-z0-9][A-Za-z0-9_.-]*$'
+            pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
         query:
           sort: updated_on
           pagelen: 10
@@ -57,16 +57,16 @@ reference:
           parameter: q
           page_parameter: page
           precision_ms: 1
-          value_template: 'updated_on >= {watermark}'
+          value_template: "updated_on >= {watermark}"
           next: { link_field: next }
         examples:
           - source: https://api.bitbucket.org/2.0/repositories/atlassian/aui/pullrequests?q=updated_on%20%3E%3D%202014-01-01T00%3A00%3A00.000Z&sort=updated_on&pagelen=10&fields=next%2Cvalues.id%2Cvalues.updated_on%2Cvalues.title%2Cvalues.state
             inputs: { workspace: atlassian, repo_slug: aui }
             host: api.bitbucket.org
-            start: '2014-01-03T03:18:10.971Z'
+            start: "2014-01-03T03:18:10.971Z"
             body:
               values:
-                - { id: 552, state: MERGED, updated_on: '2014-01-03T03:18:10.969589+00:00' }
+                - { id: 552, state: MERGED, updated_on: "2014-01-03T03:18:10.969589+00:00" }
               next: https://api.bitbucket.org/2.0/repositories/atlassian/aui/pullrequests?page=2
     events:
       accepts:

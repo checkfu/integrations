@@ -59,7 +59,8 @@ function fillSetting(field, input, member, hostname) {
             throw new Error(`Invalid hostname for setting: ${id}`);
         const host = value.toLowerCase();
         const allowed = field.host?.suffixes;
-        if (field.host?.owner_named !== true && allowed !== undefined &&
+        if (field.host?.owner_named !== true &&
+            allowed !== undefined &&
             !allowed.some(suffix => host === suffix || host.endsWith("." + suffix))) {
             throw new Error(`Hostname outside the allowed suffixes for setting: ${id}`);
         }

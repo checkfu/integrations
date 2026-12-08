@@ -20,10 +20,19 @@ const file = {
   url_private_download: "https://files.slack.com/files-pri/T061EG9R6-F0RDC39U1/download/ghostrap.png",
 }
 const message = {
-  type: "event_callback", team_id: "T123ABC456", api_app_id: "A123ABC456", event_id: "Ev123ABC456",
+  type: "event_callback",
+  team_id: "T123ABC456",
+  api_app_id: "A123ABC456",
+  event_id: "Ev123ABC456",
   event: {
-    type: "message", text: "We got one!", files: [file], user: "U123ABC456",
-    bot_id: null, ts: "1529342088.000086", channel: "D0L4B9P0Q", channel_type: "im",
+    type: "message",
+    text: "We got one!",
+    files: [file],
+    user: "U123ABC456",
+    bot_id: null,
+    ts: "1529342088.000086",
+    channel: "D0L4B9P0Q",
+    channel_type: "im",
   },
 }
 const secret = "local-slack-file-signing-fixture"
@@ -32,8 +41,14 @@ const options = { nowMs: seconds * 1000 }
 
 function signed(payload) {
   const body = Buffer.from(JSON.stringify(payload))
-  const signature = createHmac("sha256", secret).update("v0:" + seconds + ":").update(body).digest("hex")
-  return { body, headers: new Headers({ "X-Slack-Signature": "v0=" + signature, "X-Slack-Request-Timestamp": String(seconds) }) }
+  const signature = createHmac("sha256", secret)
+    .update("v0:" + seconds + ":")
+    .update(body)
+    .digest("hex")
+  return {
+    body,
+    headers: new Headers({ "X-Slack-Signature": "v0=" + signature, "X-Slack-Request-Timestamp": String(seconds) }),
+  }
 }
 
 const receive = (payload, source = "slack") => receiveChannel(source, signed(payload), secret, options)
@@ -43,15 +58,28 @@ test("Slack's signed hosted file DM yields a download without sending or adding 
   const delivery = await receive(message)
   assert.equal(delivery.account, message.team_id)
   assert.equal(delivery.proof, "signature")
-  const [{ files: [attachment], ...fields }] = delivery.messages
+  const [
+    {
+      files: [attachment],
+      ...fields
+    },
+  ] = delivery.messages
   assert.deepEqual(fields, {
-    kind: "direct", id: "D0L4B9P0Q:1529342088.000086", space: "D0L4B9P0Q", thread: null,
-    sender: "U123ABC456", text: "We got one!",
+    kind: "direct",
+    id: "D0L4B9P0Q:1529342088.000086",
+    space: "D0L4B9P0Q",
+    thread: null,
+    sender: "U123ABC456",
+    text: "We got one!",
   })
   const { request, ...metadata } = attachment
   assert.deepEqual(metadata, {
-    id: "F0RDC39U1", name: "ghostrap.png", mediaType: "image/png", size: 196920,
-    credential: "bot_token", scopes: ["files:read"],
+    id: "F0RDC39U1",
+    name: "ghostrap.png",
+    mediaType: "image/png",
+    size: 196920,
+    credential: "bot_token",
+    scopes: ["files:read"],
   })
   assert.equal(request.url, file.url_private_download)
   assert.equal(request.method, "GET")
@@ -82,7 +110,8 @@ test("Slack file metadata stays behind the original signature and ordinary local
     { ...message.event, subtype: "file_share" },
     { ...message.event, subtype: "message_changed" },
     { ...message.event, bot_id: "B123" },
-  ]) assert.deepEqual((await receive({ ...message, event })).messages, [])
+  ])
+    assert.deepEqual((await receive({ ...message, event })).messages, [])
 })
 
 test("Slack declines unsafe destinations and remote or incomplete descriptors without losing valid text", async () => {
@@ -119,11 +148,18 @@ test("Slack declines unsafe destinations and remote or incomplete descriptors wi
     assert.equal(Object.hasOwn(messages[0], "files"), false)
   }
   for (const descriptor of [
-    { ...file, is_external: true }, { ...file, is_external: "false" }, { ...file, is_external: undefined },
-    { ...file, mode: "external" }, { ...file, mode: undefined }, { ...file, filetype: "remote" },
-    { ...file, file_access: "check_file_info" }, { id: file.id, mode: "file_access", file_access: "check_file_info" },
-    { ...file, id: "bad\nfile" }, null,
-  ]) assert.deepEqual((await receive(withFiles([descriptor]))).messages, [])
+    { ...file, is_external: true },
+    { ...file, is_external: "false" },
+    { ...file, is_external: undefined },
+    { ...file, mode: "external" },
+    { ...file, mode: undefined },
+    { ...file, filetype: "remote" },
+    { ...file, file_access: "check_file_info" },
+    { id: file.id, mode: "file_access", file_access: "check_file_info" },
+    { ...file, id: "bad\nfile" },
+    null,
+  ])
+    assert.deepEqual((await receive(withFiles([descriptor]))).messages, [])
 
   const encodedName = "https://files.slack.com/files-pri/F/download/file%20name.png"
   const good = await receive(withFiles([{ ...file, url_private_download: encodedName }]))
@@ -133,13 +169,26 @@ test("Slack declines unsafe destinations and remote or incomplete descriptors wi
 test("File projection limits untrusted collection and metadata sizes", async () => {
   const tooMany = Array.from({ length: 21 }, (_, index) => ({ ...file, id: "F" + index }))
   assert.deepEqual((await receive(withFiles(tooMany))).messages, [])
-  const repeated = await receive(withFiles([file, file, {
-    ...file, id: "F2", name: "a".repeat(256), mimetype: "text/html\r\n", size: -1,
-  }]))
-  assert.deepEqual(repeated.messages[0].files.map(({ id, name, mediaType, size }) => ({ id, name, mediaType, size })), [
-    { id: file.id, name: file.name, mediaType: file.mimetype, size: file.size },
-    { id: "F2", name: null, mediaType: null, size: null },
-  ])
+  const repeated = await receive(
+    withFiles([
+      file,
+      file,
+      {
+        ...file,
+        id: "F2",
+        name: "a".repeat(256),
+        mimetype: "text/html\r\n",
+        size: -1,
+      },
+    ]),
+  )
+  assert.deepEqual(
+    repeated.messages[0].files.map(({ id, name, mediaType, size }) => ({ id, name, mediaType, size })),
+    [
+      { id: file.id, name: file.name, mediaType: file.mimetype, size: file.size },
+      { id: "F2", name: null, mediaType: null, size: null },
+    ],
+  )
 })
 
 test("The file response reader leaves a direct response streaming and cancels rejected bodies", async () => {
@@ -149,7 +198,11 @@ test("The file response reader leaves a direct response streaming and cancels re
   assert.deepEqual([...new Uint8Array(await new Response(bytes).arrayBuffer())], [0, 130, 255])
   for (const status of [206, 302, 403]) {
     let cancelled = false
-    const body = new ReadableStream({ cancel() { cancelled = true } })
+    const body = new ReadableStream({
+      cancel() {
+        cancelled = true
+      },
+    })
     const redirect = new Response(body, { status, headers: { location: "https://other.example.test" } })
     assert.equal(await readChannelFile(redirect), null)
     assert.equal(cancelled, true)
@@ -167,9 +220,17 @@ test("A custom signed channel uses the same file rules with its own paths, host 
   items.scopes = ["documents:read"]
   const source = defineService(custom)
   const payload = {
-    ...message, event: { ...message.event, files: [], documents: [{
-      ...file, location: "https://documents.example.test/private/item.png",
-    }] },
+    ...message,
+    event: {
+      ...message.event,
+      files: [],
+      documents: [
+        {
+          ...file,
+          location: "https://documents.example.test/private/item.png",
+        },
+      ],
+    },
   }
   const delivery = await receive(payload, source)
   const [attachment] = delivery.messages[0].files
@@ -185,15 +246,23 @@ test("A custom signed channel uses the same file rules with its own paths, host 
   delete untrusted.reference.surfaces.events.more_verify
   delete untrusted.reference.surfaces.events.handshake
   delete untrusted.reference.surfaces.channel.route
-  const result = await receiveChannel(defineService(untrusted), {
-    body: signed(payload).body, headers: new Headers({ "X-Receiver-Token": secret }),
-  }, secret, options)
+  const result = await receiveChannel(
+    defineService(untrusted),
+    {
+      body: signed(payload).body,
+      headers: new Headers({ "X-Receiver-Token": secret }),
+    },
+    secret,
+    options,
+  )
   assert.equal(result.proof, "shared_token")
   assert.equal(Object.hasOwn(result.messages[0], "files"), false)
 
   for (const base_url of [
-    "https://documents.example.test", "https://documents.example.test/",
-    "https://{settings.host}/private/", "https://documents.example.test/%2e/private/",
+    "https://documents.example.test",
+    "https://documents.example.test/",
+    "https://{settings.host}/private/",
+    "https://documents.example.test/%2e/private/",
     "https://documents.example.test@other.test/private/",
   ]) {
     const invalid = structuredClone(source)

@@ -22,10 +22,10 @@ reference:
         - credential: api_key
           send:
             header: X-Api-Key
-            value: '{api_key}'
+            value: "{api_key}"
       check:
         request: GET /users/api_profile
-        account: '{team_id}'
+        account: "{team_id}"
         response_fields: [id, team_id]
       actions:
         - name: get_current_user_profile

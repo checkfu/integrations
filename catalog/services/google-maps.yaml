@@ -7,7 +7,7 @@ reference:
   settings:
     - id: place_id
       label: Place ID
-      pattern: '^[A-Za-z0-9_-]{1,256}$'
+      pattern: "^[A-Za-z0-9_-]{1,256}$"
       placeholder: ChIJj61dQgK6j4AR4GeTYWZsKWw
       help: Enter one place ID of up to 256 characters for this setup.
   credentials:
@@ -48,4 +48,8 @@ reference:
         - https://developers.google.com/maps/api-security-best-practices
       quote: X-Goog-Api-Key
   gaps:
-    - { surface: api, needs: api.google_maps_owner_request, detail: Verify the fixed field mask with a restricted Places API (New) project key. }
+    - {
+        surface: api,
+        needs: api.google_maps_owner_request,
+        detail: Verify the fixed field mask with a restricted Places API (New) project key.,
+      }

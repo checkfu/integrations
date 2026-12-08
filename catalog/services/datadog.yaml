@@ -21,13 +21,13 @@ reference:
       setup:
         - "In Datadog, open the Webhooks integration and create a webhook. Give it a name and this
           URL: {events_url}"
-        - "In the webhook's Custom Headers, which must be JSON, add a header holding a long random
-          value you choose: {\"X-Webhook-Token\": \"<your value>\"}. Paste the same value in the box
-          below."
-        - "In the webhook's Payload, which Datadog lets you write yourself, send JSON with at least
-          these fields: {\"event_type\": \"$EVENT_TYPE\", \"id\": \"$ID\", \"title\":
-          \"$EVENT_TITLE\", \"transition\": \"$ALERT_TRANSITION\", \"link\": \"$LINK\"}. Add any
-          other variables you want."
+        - 'In the webhook''s Custom Headers, which must be JSON, add a header holding a long random
+          value you choose: {"X-Webhook-Token": "<your value>"}. Paste the same value in the box
+          below.'
+        - 'In the webhook''s Payload, which Datadog lets you write yourself, send JSON with at least
+          these fields: {"event_type": "$EVENT_TYPE", "id": "$ID", "title":
+          "$EVENT_TITLE", "transition": "$ALERT_TRANSITION", "link": "$LINK"}. Add any
+          other variables you want.'
         - Mention the webhook as @webhook-<name> in a monitor's notification message, or use it from
           another Datadog feature that sends to webhooks.
       by_hand: true

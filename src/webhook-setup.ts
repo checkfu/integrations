@@ -13,13 +13,21 @@ export function manualWebhookSetup(
 ): ManualWebhookSetup | null {
   let setup: ManualWebhookSetup | null
   try {
-    setup = typeof source === "string"
-      ? (Object.hasOwn(webhookSetup, source) ? webhookSetup[source as keyof typeof webhookSetup] : null)
-      : configuredManualWebhookSetup(source.id, source)
+    setup =
+      typeof source === "string"
+        ? Object.hasOwn(webhookSetup, source)
+          ? webhookSetup[source as keyof typeof webhookSetup]
+          : null
+        : configuredManualWebhookSetup(source.id, source)
   } catch {
     return null
   }
-  if (setup?.requiresTimestampTolerance && (timestampToleranceSeconds === undefined ||
-    !Number.isSafeInteger(timestampToleranceSeconds) || timestampToleranceSeconds < 0)) return null
+  if (
+    setup?.requiresTimestampTolerance &&
+    (timestampToleranceSeconds === undefined ||
+      !Number.isSafeInteger(timestampToleranceSeconds) ||
+      timestampToleranceSeconds < 0)
+  )
+    return null
   return setup
 }

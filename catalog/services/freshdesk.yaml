@@ -40,9 +40,9 @@ reference:
             inputs: {}
             settings: { subdomain: acme }
             host: acme.freshdesk.com
-            start: '2015-08-17T12:02:08Z'
+            start: "2015-08-17T12:02:08Z"
             body:
-              - { id: 17, updated_at: '2015-08-17T12:02:07Z' }
+              - { id: 17, updated_at: "2015-08-17T12:02:07Z" }
   settings:
     - id: subdomain
       label: Freshdesk subdomain

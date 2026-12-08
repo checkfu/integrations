@@ -31,7 +31,7 @@ reference:
             value: api-key {key}
       check:
         request: GET /accounts?fields=accountId
-        account: '{accountId}'
+        account: "{accountId}"
       actions:
         - name: list_one_contact_list
           request: GET /campaigns?perPage=1&fields=campaignId,name
@@ -47,7 +47,7 @@ reference:
       from:
         - https://apidocs.getresponse.com/v3/quick-start
         - https://www.getresponse.com/help/where-do-i-find-the-api-key.html
-      quote: 'X-Auth-Token: api-key YOUR_API_KEY'
+      quote: "X-Auth-Token: api-key YOUR_API_KEY"
     api:
       read: 2026-12-07
       from:

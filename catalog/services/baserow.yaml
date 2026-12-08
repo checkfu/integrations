@@ -8,7 +8,7 @@ reference:
     - id: table_id
       label: Baserow table ID
       placeholder: "12345"
-      pattern: '^[1-9][0-9]{0,18}$'
+      pattern: "^[1-9][0-9]{0,18}$"
       help: Enter the table ID shown in the table URL or API documentation.
   credentials:
     api_key:

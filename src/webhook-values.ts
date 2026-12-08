@@ -14,17 +14,20 @@ export function parsePayload(body: Uint8Array, allowForm = false, integers?: Pos
   try {
     const text = decoder.decode(body)
     if (!allowForm || /^\s*[{[]/u.test(text)) {
-      return JSON.parse(text, integers === undefined ? undefined : function (
-        this: object, key: string, value: unknown, context?: { readonly source?: string },
-      ) {
-        const raw = context?.source
-        if (typeof value === "number" && raw !== undefined && isPositiveInt64(raw)) {
-          const fields = integers.get(this) ?? new Map<string, string>()
-          fields.set(key, raw)
-          integers.set(this, fields)
-        }
-        return value
-      })
+      return JSON.parse(
+        text,
+        integers === undefined
+          ? undefined
+          : function (this: object, key: string, value: unknown, context?: { readonly source?: string }) {
+              const raw = context?.source
+              if (typeof value === "number" && raw !== undefined && isPositiveInt64(raw)) {
+                const fields = integers.get(this) ?? new Map<string, string>()
+                fields.set(key, raw)
+                integers.set(this, fields)
+              }
+              return value
+            },
+      )
     }
     if (!/^[a-zA-Z0-9_.-]+=/u.test(text)) return null
     const fields = new URLSearchParams(text)
@@ -51,7 +54,7 @@ export function bodyValue(payload: unknown, path: string): unknown {
 export function positiveInt64Value(integers: PositiveInt64Fields, payload: unknown, path: string): string | null {
   const separator = path.lastIndexOf(".")
   const owner = separator === -1 ? payload : bodyValue(payload, path.slice(0, separator))
-  return isRecord(owner) ? integers.get(owner)?.get(path.slice(separator + 1)) ?? null : null
+  return isRecord(owner) ? (integers.get(owner)?.get(path.slice(separator + 1)) ?? null) : null
 }
 
 export function readValue(input: string, headers: Headers, payload: unknown): unknown {

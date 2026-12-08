@@ -30,7 +30,7 @@ reference:
       check:
         request: GET /api/v2/metadata/
         expect: { name: Action Network }
-        response_fields: ['_links.self.href']
+        response_fields: ["_links.self.href"]
       actions:
         - name: get_group_metadata_links
           request: GET /api/v2/metadata/
@@ -41,7 +41,7 @@ reference:
       from:
         - https://actionnetwork.org/docs/v2/
         - https://help.actionnetwork.org/api/v2/help_center/en-us/articles/203853205.json
-      quote: 'OSDI-API-Token: your_api_key_here'
+      quote: "OSDI-API-Token: your_api_key_here"
     api:
       read: 2026-12-07
       from:

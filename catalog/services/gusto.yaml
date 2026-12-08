@@ -49,5 +49,13 @@ reference:
       from: [https://docs.gusto.com/embedded-payroll/docs/webhooks]
       quote: X-Gusto-Signature
   gaps:
-    - { surface: api, needs: api.gusto_owner_token, detail: Verify demo and production introspection with authorized applications and their own tokens. }
-    - { surface: events, needs: events.gusto_confirmation_and_signature, detail: Registration returns a verification token through a callback and requires an explicit verification operation. Confirm the signature encoding and vendor delivery before enabling it. }
+    - {
+        surface: api,
+        needs: api.gusto_owner_token,
+        detail: Verify demo and production introspection with authorized applications and their own tokens.,
+      }
+    - {
+        surface: events,
+        needs: events.gusto_confirmation_and_signature,
+        detail: Registration returns a verification token through a callback and requires an explicit verification operation. Confirm the signature encoding and vendor delivery before enabling it.,
+      }

@@ -27,7 +27,7 @@ reference:
         Accept: application/json
       accepts:
         - credential: access_token
-          send: { header: Authorization, value: 'Bearer {token}' }
+          send: { header: Authorization, value: "Bearer {token}" }
       actions:
         - name: read_access_points
           request: GET /baseUris

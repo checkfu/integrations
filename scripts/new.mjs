@@ -1,8 +1,7 @@
 import { writeFile } from "node:fs/promises"
 
 const [kind, id, ...extras] = process.argv.slice(2)
-if (kind !== "service" || !/^[a-z][a-z0-9-]*$/u.test(id ?? "") ||
-    id.length > 80 || extras.length > 0) {
+if (kind !== "service" || !/^[a-z][a-z0-9-]*$/u.test(id ?? "") || id.length > 80 || extras.length > 0) {
   console.error("Usage: bun run new service <lowercase-id>")
   process.exitCode = 1
 } else {

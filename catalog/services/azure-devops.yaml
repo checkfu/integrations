@@ -7,7 +7,7 @@ reference:
   settings:
     - id: organization
       label: Azure DevOps organization
-      pattern: '^[A-Za-z0-9][A-Za-z0-9-]{0,47}[A-Za-z0-9]$|^[A-Za-z0-9]$'
+      pattern: "^[A-Za-z0-9][A-Za-z0-9-]{0,47}[A-Za-z0-9]$|^[A-Za-z0-9]$"
       help: Enter the Azure DevOps Services organization name after dev.azure.com in its URL.
   credentials:
     personal_access_token:
@@ -46,9 +46,9 @@ reference:
           - id: project
             label: Project name or ID
             help: The project name or UUID from Azure DevOps. The personal access token also needs Work Items read.
-            pattern: '^[A-Za-z0-9][A-Za-z0-9_. -]{0,63}$'
+            pattern: "^[A-Za-z0-9][A-Za-z0-9_. -]{0,63}$"
         query:
-          api-version: '7.1'
+          api-version: "7.1"
           fields: System.ChangedDate,System.WorkItemType,System.State
           $maxPageSize: 25
         page_size_parameter: $maxPageSize
@@ -67,13 +67,13 @@ reference:
             inputs: { project: Fabrikam-Fiber-Git }
             settings: { organization: fabrikam }
             host: dev.azure.com
-            start: '2015-06-23T18:25:17Z'
+            start: "2015-06-23T18:25:17Z"
             body:
               values:
                 - id: 3
                   rev: 8
                   fields:
-                    System.ChangedDate: '2015-06-23T18:25:16.137Z'
+                    System.ChangedDate: "2015-06-23T18:25:16.137Z"
               nextLink: https://dev.azure.com/fabrikam/Fabrikam-Fiber-Git/_apis/wit/reporting/workItemRevisions?continuationToken=813;350;1&includeIdentityRef=true&api-version=2.0
               isLastBatch: true
   sources:

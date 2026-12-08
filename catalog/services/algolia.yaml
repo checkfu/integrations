@@ -7,7 +7,7 @@ reference:
   settings:
     - id: application_id
       label: Algolia application ID
-      pattern: '^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$'
+      pattern: "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$"
       help: Copy the Application ID from the Algolia dashboard for the application that issued the API key. Enter the ID by itself.
   credentials:
     api_key:
@@ -24,12 +24,12 @@ reference:
       type: actions
       base_url: https://{application_id}.algolia.net
       headers:
-        X-Algolia-Application-ID: '{application_id}'
+        X-Algolia-Application-ID: "{application_id}"
       accepts:
         - credential: api_key
           send:
             header: X-Algolia-API-Key
-            value: '{api_key}'
+            value: "{api_key}"
       check:
         request: GET /1/indexes?page=0&hitsPerPage=1
         response_fields: [items, nbPages]
@@ -50,7 +50,7 @@ reference:
       from:
         - https://www.algolia.com/doc/rest-api/search/list-indices
         - https://raw.githubusercontent.com/algolia/api-clients-automation/main/specs/search/spec.yml
-      quote: 'Required ACL: listIndexes'
+      quote: "Required ACL: listIndexes"
     anonymous_demo:
       read: 2026-12-07
       from: [https://github.com/algolia/instant-search-demo]
@@ -66,7 +66,10 @@ reference:
       quote: Each user signs in separately, and their Algolia permissions determine what they can access.
     usage:
       read: 2026-12-07
-      from: [https://support.algolia.com/hc/en-us/articles/17245378392977-How-does-Algolia-count-search-requests-operations-and-records]
+      from:
+        [
+          https://support.algolia.com/hc/en-us/articles/17245378392977-How-does-Algolia-count-search-requests-operations-and-records,
+        ]
     insights:
       read: 2026-12-07
       from: [https://www.algolia.com/doc/rest-api/insights]

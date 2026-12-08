@@ -35,15 +35,15 @@ reference:
       headers:
         Content-Type: application/json
         X-PW-Application: developer_api
-        X-PW-UserEmail: '{user_email}'
+        X-PW-UserEmail: "{user_email}"
       accepts:
         - credential: api_key
           send:
             header: X-PW-AccessToken
-            value: '{token}'
+            value: "{token}"
       check:
         request: GET /account
-        account: '{id}'
+        account: "{id}"
         response_fields: [name, primary_timezone]
       actions:
         - name: get_current_api_user
@@ -59,7 +59,7 @@ reference:
       verify:
         type: token
         body_field: secret
-      event_type: '{body.type}.{body.event}'
+      event_type: "{body.type}.{body.event}"
       types:
         - type: lead.update
           summary: A lead was updated.
@@ -68,18 +68,18 @@ reference:
         api_headers: [Content-Type, X-PW-Application, X-PW-UserEmail]
         request: POST /webhooks
         body:
-          target: '{events_url}'
+          target: "{events_url}"
           type: lead
           event: update
           secret:
-            secret: '{secret}'
+            secret: "{secret}"
           custom_field_computed_values: false
         secret:
           generate: true
         expect:
           type: lead
           event: update
-        id: '{id}'
+        id: "{id}"
         unsubscribe: DELETE /webhooks/{subscription_id}
         response_example:
           source: https://developer.copper.com/webhooks/create-new-subscription.html

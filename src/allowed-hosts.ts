@@ -16,8 +16,11 @@ function authorityOf(address: string, fields: readonly SettingField[], values: V
   const names = settingNames(authority)
   const authorityFields = fields.filter(({ id }) => names.has(id))
   if (authorityFields.length !== names.size) throw new Error("An outbound address uses an undeclared hostname setting.")
-  if (authorityFields.some(({ id, default: fallback }) =>
-    (Object.hasOwn(values, id) ? values[id] : fallback) === undefined)) {
+  if (
+    authorityFields.some(
+      ({ id, default: fallback }) => (Object.hasOwn(values, id) ? values[id] : fallback) === undefined,
+    )
+  ) {
     return { kind: "setting", authority, fields: authorityFields }
   }
   return { kind: "host", host: integrationUrl("https://" + authority, authorityFields, values).host }
@@ -25,22 +28,27 @@ function authorityOf(address: string, fields: readonly SettingField[], values: V
 
 function credentialAddresses(credential: CredentialDefinition): readonly (string | undefined)[] {
   switch (credential.type) {
-    case "secret": return []
-    case "client_credentials": return [credential.token_url]
-    case "oauth": return [credential.authorization_url, credential.token_url, credential.refresh?.url]
-    case "oauth_discovered": return [credential.discover, credential.token_url]
+    case "secret":
+      return []
+    case "client_credentials":
+      return [credential.token_url]
+    case "oauth":
+      return [credential.authorization_url, credential.token_url, credential.refresh?.url]
+    case "oauth_discovered":
+      return [credential.discover, credential.token_url]
   }
 }
 
-const keyAddress = (spec: EventVerifier | undefined) => spec?.type === "jwt" ? spec.keys : undefined
+const keyAddress = (spec: EventVerifier | undefined) => (spec?.type === "jwt" ? spec.keys : undefined)
 
 /** Read the destination facts before a host admits a private integration. */
 export function allowedHosts(definition: Definition, settings: Values = {}): readonly OutboundHost[] {
   const { reference } = definition
   const credentials = Object.values(reference.credentials)
   const addresses = credentials.flatMap(credentialAddresses)
-  const discoveries = new Set(credentials.flatMap(credential =>
-    credential.type === "oauth_discovered" ? [credential.discover] : []))
+  const discoveries = new Set(
+    credentials.flatMap(credential => (credential.type === "oauth_discovered" ? [credential.discover] : [])),
+  )
   const deliveryFields = new Set<string>()
 
   if ("speaks" in reference) {
@@ -49,7 +57,8 @@ export function allowedHosts(definition: Definition, settings: Values = {}): rea
     const { api, mcp, events, channel } = reference.surfaces
     addresses.push(api?.base_url, mcp?.url, keyAddress(events?.verify))
     for (const verifier of events?.more_verify ?? []) addresses.push(keyAddress(verifier))
-    if (api?.type === "openapi") addresses.push(api.description, api.document_base_url, ...(api.more_descriptions ?? []))
+    if (api?.type === "openapi")
+      addresses.push(api.description, api.document_base_url, ...(api.more_descriptions ?? []))
     if (channel?.base !== undefined) {
       const field = /^\{body\.([A-Za-z][A-Za-z0-9_.-]*)\}$/u.exec(channel.base)?.[1]
       if (field === undefined) addresses.push(channel.base)

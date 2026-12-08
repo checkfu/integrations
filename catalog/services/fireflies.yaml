@@ -32,7 +32,7 @@ reference:
         - https://docs.fireflies.ai/fundamentals/authorization.md
         - https://docs.fireflies.ai/fundamentals/limits.md
         - https://docs.fireflies.ai/fundamentals/super-admin.md
-      quote: 'Authorization: Bearer your_api_key'
+      quote: "Authorization: Bearer your_api_key"
     api:
       read: 2026-12-07
       from:

@@ -11,13 +11,13 @@ const discordSignatureHeader = "x-signature-ed25519";
 export const interactionVerificationHeaders = Object.freeze([discordTimestampHeader, discordSignatureHeader]);
 /** Verifies the exact request bytes. Decode JSON and authorize the source only after this passes. */
 export async function verifyDiscordInteraction(body, headers, publicKey, nowMs = Date.now()) {
-    return typeof await verifyEd25519(body, headers.get(discordTimestampHeader), headers.get(discordSignatureHeader), publicKey, channels.discord.channel.toleranceSeconds, nowMs) !== "string";
+    return (typeof (await verifyEd25519(body, headers.get(discordTimestampHeader), headers.get(discordSignatureHeader), publicKey, channels.discord.channel.toleranceSeconds, nowMs)) !== "string");
 }
 /** Authenticates the delivery and projects only the fields needed to route a guild slash command. */
 export async function receiveDiscordInteraction(request, publicKey, nowMs = Date.now()) {
     const body = new Uint8Array(request.body);
     const headers = new Headers(request.headers);
-    if (!await verifyDiscordInteraction(body, headers, publicKey, nowMs))
+    if (!(await verifyDiscordInteraction(body, headers, publicKey, nowMs)))
         return null;
     const payload = parsePayload(body);
     if (!isRecord(payload))
@@ -25,9 +25,17 @@ export async function receiveDiscordInteraction(request, publicKey, nowMs = Date
     if (payload.type === 1)
         return { kind: "ping" };
     const { id, application_id: applicationId, guild_id: guildId, channel_id: channelId, token, data } = payload;
-    if (payload.type !== 2 || !isDiscordId(id) || !isDiscordId(applicationId) || !isDiscordId(guildId) ||
-        !isDiscordId(channelId) || typeof token !== "string" || !validToken(token) ||
-        !isRecord(data) || data.type !== 1 || typeof data.name !== "string" || data.name === "") {
+    if (payload.type !== 2 ||
+        !isDiscordId(id) ||
+        !isDiscordId(applicationId) ||
+        !isDiscordId(guildId) ||
+        !isDiscordId(channelId) ||
+        typeof token !== "string" ||
+        !validToken(token) ||
+        !isRecord(data) ||
+        data.type !== 1 ||
+        typeof data.name !== "string" ||
+        data.name === "") {
         return { kind: "ignored" };
     }
     const sentAt = Number(headers.get(discordTimestampHeader)) * 1000;

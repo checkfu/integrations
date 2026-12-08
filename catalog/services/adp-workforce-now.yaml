@@ -32,7 +32,7 @@ reference:
       from:
         - https://apps.adp.com/en-us/apps/410612/adp-api-central-for-adp-workforce-now/features
         - https://developers.adp.com/getting-started/getting-started-as-a-client/guides/api-guides/api-central-quick-start-guide
-      quote: 'Organization-level data access (coming soon)'
+      quote: "Organization-level data access (coming soon)"
     events:
       read: 2026-12-07
       from:

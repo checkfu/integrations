@@ -89,5 +89,13 @@ reference:
         - https://mcp.heroku.com/.well-known/oauth-authorization-server
   gaps:
     - { surface: api, needs: api.heroku_owner_read, detail: Confirm the account profile read with a test user's token. }
-    - { surface: events, needs: events.heroku_live_subscription, detail: Verify a genuine app update and managed creation and removal. The app webhook reference uses a distinct versioned Accept header. }
-    - { surface: mcp, needs: mcp.heroku_client_registration, detail: Public metadata advertises dynamic client registration. Confirm registration and consent through a general MCP client before enabling the catalog connection. }
+    - {
+        surface: events,
+        needs: events.heroku_live_subscription,
+        detail: Verify a genuine app update and managed creation and removal. The app webhook reference uses a distinct versioned Accept header.,
+      }
+    - {
+        surface: mcp,
+        needs: mcp.heroku_client_registration,
+        detail: Public metadata advertises dynamic client registration. Confirm registration and consent through a general MCP client before enabling the catalog connection.,
+      }

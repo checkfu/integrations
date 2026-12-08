@@ -14,8 +14,20 @@ function apiHeaderTemplates(
   if (selected === undefined) return undefined
   if (!Array.isArray(selected)) throw new Error("Invalid subscription API headers.")
   const reserved = new Set([
-    "authorization", "proxy-authorization", "cookie", "set-cookie", "api-key", "x-api-key",
-    "host", "content-length", "transfer-encoding", "connection", "keep-alive", "te", "trailer", "upgrade",
+    "authorization",
+    "proxy-authorization",
+    "cookie",
+    "set-cookie",
+    "api-key",
+    "x-api-key",
+    "host",
+    "content-length",
+    "transfer-encoding",
+    "connection",
+    "keep-alive",
+    "te",
+    "trailer",
+    "upgrade",
   ])
   for (const { send } of api.accepts ?? []) {
     if (send === undefined || !("header" in send)) continue
@@ -29,9 +41,14 @@ function apiHeaderTemplates(
     const normalized = name.toLowerCase()
     const available = Object.entries(api.headers ?? {}).filter(([header]) => header.toLowerCase() === normalized)
     const template = available.length === 1 ? available[0]?.[1] : undefined
-    if (!headerName.test(name) || reserved.has(normalized) || templates.has(normalized) || typeof template !== "string" ||
-        (normalized === "content-type" && template.trim().toLowerCase() !== "application/json") ||
-        [...valueNames(template)].some(field => !settingsNames.has(field))) {
+    if (
+      !headerName.test(name) ||
+      reserved.has(normalized) ||
+      templates.has(normalized) ||
+      typeof template !== "string" ||
+      (normalized === "content-type" && template.trim().toLowerCase() !== "application/json") ||
+      [...valueNames(template)].some(field => !settingsNames.has(field))
+    ) {
       throw new Error(`Invalid subscription API header: ${name}`)
     }
     templates.set(normalized, template)
@@ -41,14 +58,18 @@ function apiHeaderTemplates(
 
 export function configuredSubscription(source: ServiceDefinition): SubscriptionDefinition | null {
   const { id, reference } = source
-  const { surfaces: { api, events }, settings } = reference
+  const {
+    surfaces: { api, events },
+    settings,
+  } = reference
   if (events === undefined) return null
   const registration = events.subscribe
   if (registration?.account_input !== undefined || registration?.endpoint_input !== undefined) webhookPlan(id, source)
   if (api?.base_url === undefined || registration === undefined) return null
   const { api_headers, response_example, event_types, ...subscribe } = registration
   const selection = subscriptionEventSelection(events, "reference.surfaces.events")
-  const declaredTypes = events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })) ??
+  const declaredTypes =
+    events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })) ??
     events.type_from_key?.keys.map(type => ({ type }))
   const types = selection === undefined ? declaredTypes : declaredTypes?.filter(({ type }) => selection.has(type))
   const send = api.accepts?.find(option => option.credential === subscribe.credential)?.send

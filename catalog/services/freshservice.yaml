@@ -8,7 +8,7 @@ reference:
     - id: subdomain
       label: Freshservice subdomain
       placeholder: acme
-      pattern: '^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$'
+      pattern: "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$"
       help: Enter the first label of your original Freshservice hostname. For acme.freshservice.com, enter acme.
   credentials:
     api_key:
@@ -82,7 +82,7 @@ reference:
       from:
         - https://api.freshservice.com/v2/
         - https://support.freshservice.com/support/solutions/articles/50000000306-where-do-i-find-my-api-key-
-      quote: '-u api_key:X'
+      quote: "-u api_key:X"
     integration_users:
       read: 2026-12-07
       from: [https://support.freshservice.com/support/solutions/articles/50000014413]
@@ -105,7 +105,10 @@ reference:
       quote: Currently, custom domains are not supported for MCP endpoints.
     mcp_oauth:
       read: 2026-12-07
-      from: [https://support.freshservice.com/support/solutions/articles/50000014409-mcp-integration-frequently-asked-questions-faqs-]
+      from:
+        [
+          https://support.freshservice.com/support/solutions/articles/50000014409-mcp-integration-frequently-asked-questions-faqs-,
+        ]
       quote: OAuth 2.0 with Dynamic Client Registration (DCR)
     mcp_api_key:
       read: 2026-12-07

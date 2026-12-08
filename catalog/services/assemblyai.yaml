@@ -31,7 +31,7 @@ reference:
       accepts:
         - credential: mcp_login
         - credential: api_key
-          send: { header: Authorization, value: 'Bearer {token}' }
+          send: { header: Authorization, value: "Bearer {token}" }
   sources:
     api:
       read: 2026-12-07

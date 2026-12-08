@@ -7,10 +7,15 @@ import { signedRequest } from "@checkfu/integrations/testing"
 import { verifyWebhook, webhooks } from "@checkfu/integrations/webhooks"
 
 const folder = new URL("../catalog/services/", import.meta.url)
-const examples = readdirSync(folder).filter(name => name.endsWith(".yaml")).flatMap(name => {
-  const definition = parse(readFileSync(new URL(name, folder), "utf8"))
-  return (definition.reference.surfaces.events?.examples ?? []).map(example => ({ ...example, source: definition.id }))
-})
+const examples = readdirSync(folder)
+  .filter(name => name.endsWith(".yaml"))
+  .flatMap(name => {
+    const definition = parse(readFileSync(new URL(name, folder), "utf8"))
+    return (definition.reference.surfaces.events?.examples ?? []).map(example => ({
+      ...example,
+      source: definition.id,
+    }))
+  })
 
 test("the first published form-encoded webhook example is present", () => {
   assert.ok(examples.some(example => example.source === "slack"))
@@ -23,10 +28,13 @@ test("Checkr's published compact JSON signature is covered", () => {
 // https://circleci.com/docs/guides/integration/outbound-webhooks/#verify-webhook-signatures
 test("CircleCI signing agrees with the published non-JSON golden vector", async () => {
   const request = await signedRequest("circleci", "foo", "secret")
-  assert.equal(request.headers.get("circleci-signature"),
-    "v1=773ba44693c7553d6ee20f61ea5d2757a9a4f4a44d2841ae4e95b52e4cd62db4")
+  assert.equal(
+    request.headers.get("circleci-signature"),
+    "v1=773ba44693c7553d6ee20f61ea5d2757a9a4f4a44d2841ae4e95b52e4cd62db4",
+  )
   assert.deepEqual(await verifyWebhook("circleci", request, "secret"), {
-    ok: false, reason: "malformed",
+    ok: false,
+    reason: "malformed",
   })
 })
 
@@ -47,7 +55,8 @@ test("Lemon Squeezy reads the event from the signed resource envelope", async ()
   assert.equal(result.account, null)
   const changed = Buffer.from(body.toString().replace("order_created", "order_refunded"))
   assert.deepEqual(await verifyWebhook("lemonsqueezy", { body: changed, headers }, secret), {
-    ok: false, reason: "signature",
+    ok: false,
+    reason: "signature",
   })
 })
 
@@ -69,12 +78,14 @@ test("Docusign verifies the JSON SIM bytes against any configured signature slot
   assert.equal(result.event, "envelope-sent")
   assert.equal(result.id, null)
   assert.deepEqual(await verifyWebhook("docusign", { body: body.subarray(0, -1), headers }, secret), {
-    ok: false, reason: "signature",
+    ok: false,
+    reason: "signature",
   })
   headers.delete("X-DocuSign-Signature-100")
   headers.set("X-DocuSign-Signature-101", signature)
   assert.deepEqual(await verifyWebhook("docusign", { body, headers }, secret), {
-    ok: false, reason: "signature",
+    ok: false,
+    reason: "signature",
   })
 })
 
@@ -93,8 +104,14 @@ for (const { source, at, name, secret, headers: sampleHeaders, body: sampleBody,
     const timing = { nowMs, ...(tolerance === "host" ? { timestampToleranceSeconds: maximum } : {}) }
     const result = await verifyWebhook(source, { headers, body }, secret, timing)
     assert.equal(result.ok, true)
-    assert.deepEqual({ proof: result.proof, ...metadata(result),
-      ...(result.events === undefined ? {} : { events: result.events.map(metadata) }) }, expected)
+    assert.deepEqual(
+      {
+        proof: result.proof,
+        ...metadata(result),
+        ...(result.events === undefined ? {} : { events: result.events.map(metadata) }),
+      },
+      expected,
+    )
 
     const changedHeaders = new Headers(headers)
     changedHeaders.set(signatureHeader, headers.get(signatureHeader) + "tampered")
@@ -106,15 +123,19 @@ for (const { source, at, name, secret, headers: sampleHeaders, body: sampleBody,
       assert.equal((await verifyWebhook(source, request, key, timing)).ok, false)
     }
     if (typeof maximum === "number") {
-      assert.deepEqual(await verifyWebhook(source, { headers, body }, secret, {
-        ...timing, nowMs: nowMs + (maximum + 1) * 1000,
-      }), {
-        ok: false, reason: "timestamp",
-      })
+      assert.deepEqual(
+        await verifyWebhook(source, { headers, body }, secret, {
+          ...timing,
+          nowMs: nowMs + (maximum + 1) * 1000,
+        }),
+        {
+          ok: false,
+          reason: "timestamp",
+        },
+      )
     }
   })
 }
-
 
 test("unsigned content type cannot change the interpretation of a signed body", async () => {
   const secret = "test-slack-signing-secret"
@@ -139,16 +160,22 @@ test("Bitbucket signs the raw body and keeps delivery headers under claims", asy
   const key = "It's a Secret to Everybody"
   const result = await verifyWebhook("bitbucket", { body, headers }, key)
   assert.deepEqual(result, {
-    ok: true, proof: "signature", event: null, id: null, account: null,
+    ok: true,
+    proof: "signature",
+    event: null,
+    id: null,
+    account: null,
     claimed: { event: "repo:push", id: "00000000-0000-4000-8000-000000000001" },
     payload: { hello: "world", webhook: "secret" },
   })
   assert.deepEqual(await verifyWebhook("bitbucket", { body: Buffer.concat([body, Buffer.from("\n")]), headers }, key), {
-    ok: false, reason: "signature",
+    ok: false,
+    reason: "signature",
   })
   headers.set("x-event-key", "repo:updated")
   assert.deepEqual(await verifyWebhook("bitbucket", { body, headers }, key), {
-    ...result, claimed: { ...result.claimed, event: "repo:updated" },
+    ...result,
+    claimed: { ...result.claimed, event: "repo:updated" },
   })
 })
 
@@ -161,12 +188,18 @@ test("Square authenticates the raw body with exactly the configured notification
   const headers = new Headers({ "x-square-hmacsha256-signature": vendorSignature })
   const signed = { headers, body }
   assert.deepEqual(await verifyWebhook("square", signed, secret, { receiverUrl }), {
-    ok: true, proof: "signature", event: null, id: null, account: null,
-    claimed: { event: null, id: null }, payload: { data: { type: "webhooks", id: ">id<" } },
+    ok: true,
+    proof: "signature",
+    event: null,
+    id: null,
+    account: null,
+    claimed: { event: null, id: null },
+    payload: { data: { type: "webhooks", id: ">id<" } },
   })
   for (const address of [undefined, receiverUrl + "/", receiverUrl.replace("webhook.site", "other.example")]) {
     assert.deepEqual(await verifyWebhook("square", signed, secret, { receiverUrl: address }), {
-      ok: false, reason: "signature",
+      ok: false,
+      reason: "signature",
     })
   }
   const tampered = new Headers({ "x-square-hmacsha256-signature": "changed" })
@@ -176,7 +209,8 @@ test("Square authenticates the raw body with exactly the configured notification
     [signed, "different-signature-key"],
   ]) {
     assert.deepEqual(await verifyWebhook("square", request, key, { receiverUrl }), {
-      ok: false, reason: "signature",
+      ok: false,
+      reason: "signature",
     })
   }
   const generated = await signedRequest("square", body, secret, { receiverUrl })
@@ -196,7 +230,8 @@ test("Razorpay reports its authenticated event and leaves a caller-supplied deli
   assert.deepEqual(result.claimed, { event: null, id: "r1" })
   request.headers.set("X-Razorpay-Event-Id", "altered")
   assert.deepEqual(await verifyWebhook("razorpay", request, secret), {
-    ...result, claimed: { event: null, id: "altered" },
+    ...result,
+    claimed: { event: null, id: "altered" },
   })
 })
 
@@ -205,28 +240,41 @@ test("Customer.io retains SDK-compatible proof while requiring a configured fres
   const nowMs = 1614265384000
   const fixture = '{"event_id":"abc","object_type":"email","metric":"delivered"}'
   const request = await signedRequest("customer-io", fixture, secret, { nowMs })
-  assert.equal(request.headers.get("X-CIO-Signature"),
-    "6f55cf23f9b73a2ff07733fe04421f64ce9ec5e409696edda6b2a80311944230")
+  assert.equal(
+    request.headers.get("X-CIO-Signature"),
+    "6f55cf23f9b73a2ff07733fe04421f64ce9ec5e409696edda6b2a80311944230",
+  )
   assert.deepEqual(await verifyWebhook("customer-io", request, secret, { nowMs }), {
-    ok: false, reason: "timestamp",
+    ok: false,
+    reason: "timestamp",
   })
-  assert.deepEqual(await verifyWebhook("customer-io", request, secret, {
-    nowMs: nowMs + 61_000, timestampToleranceSeconds: 60,
-  }), { ok: false, reason: "timestamp" })
+  assert.deepEqual(
+    await verifyWebhook("customer-io", request, secret, {
+      nowMs: nowMs + 61_000,
+      timestampToleranceSeconds: 60,
+    }),
+    { ok: false, reason: "timestamp" },
+  )
 })
 
 test("Discourse signs its body and leaves delivery routing headers as claims", async () => {
   const { at, body, headers, secret } = examples.find(example => example.source === "discourse")
   const input = new TextEncoder().encode(body)
   const signedHeaders = new Headers(headers)
-  const result = await verifyWebhook("discourse", { body: input, headers: signedHeaders }, secret, { nowMs: Date.parse(at) })
+  const result = await verifyWebhook("discourse", { body: input, headers: signedHeaders }, secret, {
+    nowMs: Date.parse(at),
+  })
   assert.equal(result.ok, true)
   assert.deepEqual(result.claimed, { event: "post_created", id: "42" })
   assert.equal(result.event, null)
   assert.equal(result.id, null)
   signedHeaders.set("X-Discourse-Event", "post_destroyed")
   signedHeaders.set("X-Discourse-Event-Id", "43")
-  assert.deepEqual(await verifyWebhook("discourse", { body: input, headers: signedHeaders }, secret, { nowMs: Date.parse(at) }), {
-    ...result, claimed: { event: "post_destroyed", id: "43" },
-  })
+  assert.deepEqual(
+    await verifyWebhook("discourse", { body: input, headers: signedHeaders }, secret, { nowMs: Date.parse(at) }),
+    {
+      ...result,
+      claimed: { event: "post_destroyed", id: "43" },
+    },
+  )
 })

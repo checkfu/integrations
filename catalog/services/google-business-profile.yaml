@@ -19,7 +19,7 @@ reference:
         setup:
           - Request Business Profile API access for your Google Cloud project. Google requires applicants to manage a verified profile active for at least 60 days and have a website for that business.
           - Enable My Business Account Management API in the approved project and create a web OAuth client.
-          - 'Register this callback in the OAuth client redirect URIs: {redirect_url}'
+          - "Register this callback in the OAuth client redirect URIs: {redirect_url}"
   surfaces:
     api:
       type: actions

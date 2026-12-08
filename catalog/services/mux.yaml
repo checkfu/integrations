@@ -168,7 +168,7 @@ reference:
         - https://www.mux.com/docs/api-reference/system/utilities/get-whoami
     events:
       read: 2026-12-08
-      quote: 'Mux generates signatures using HMAC with SHA-256.'
+      quote: "Mux generates signatures using HMAC with SHA-256."
       from:
         - https://www.mux.com/docs/core/verify-webhook-signatures
         - https://www.mux.com/docs/core/listen-for-webhooks.md

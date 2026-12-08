@@ -8,7 +8,7 @@ reference:
     - id: subscription_id
       label: Azure subscription ID
       placeholder: 00000000-0000-0000-0000-000000000000
-      pattern: '^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$'
+      pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$"
       help: Copy the subscription ID for the storage account from its Azure portal overview.
     - id: resource_group
       label: Azure resource group
@@ -16,7 +16,7 @@ reference:
       help: Enter the resource group's name. This setup accepts letters, digits, dots, underscores, hyphens, and parentheses.
     - id: account_name
       label: Storage account name
-      pattern: '^[a-z0-9]{3,24}$'
+      pattern: "^[a-z0-9]{3,24}$"
       help: Enter the name of a storage account with a Blob service in the Azure public cloud.
   credentials:
     arm_access_token:

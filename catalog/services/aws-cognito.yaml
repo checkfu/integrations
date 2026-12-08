@@ -32,7 +32,7 @@ reference:
       base_url: https://{user_pool_host}
       accepts:
         - credential: user_access_token
-          send: { header: Authorization, value: 'Bearer {token}' }
+          send: { header: Authorization, value: "Bearer {token}" }
       check:
         request: GET /oauth2/userInfo
         response_fields: [sub]

@@ -7,7 +7,7 @@ reference:
   settings:
     - id: account_id
       label: Harvest account ID
-      pattern: '^[0-9]+$'
+      pattern: "^[0-9]+$"
       placeholder: "12345"
     - id: user_agent
       label: Application contact

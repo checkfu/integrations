@@ -21,8 +21,7 @@ export function isFreshTimestamp(value, toleranceSeconds, nowMs) {
     if (!/^\d{1,16}$/u.test(value))
         return false;
     const seconds = Number(value);
-    return Number.isSafeInteger(seconds) &&
-        Math.abs(Math.floor(nowMs / 1000) - seconds) <= toleranceSeconds;
+    return Number.isSafeInteger(seconds) && Math.abs(Math.floor(nowMs / 1000) - seconds) <= toleranceSeconds;
 }
 export function decodeBase64(value) {
     try {
@@ -48,9 +47,12 @@ export async function signHmacSha256(key, content) {
     return new Uint8Array(await crypto.subtle.sign("HMAC", signingKey, content));
 }
 /** Verify a Standard Webhooks signature using the transport's decoded key and header values. */
-export async function verifyStandardDelivery(body, { id, timestamp, signatures }, secret, nowMs, toleranceSeconds) {
-    if (id === null || id === "" || id.includes(".") ||
-        signatures === null || signatures.length > standardSignatureLimit) {
+export async function verifyStandardDelivery(body, { id, timestamp, signatures, }, secret, nowMs, toleranceSeconds) {
+    if (id === null ||
+        id === "" ||
+        id.includes(".") ||
+        signatures === null ||
+        signatures.length > standardSignatureLimit) {
         return "signature";
     }
     if (timestamp === null || !isFreshTimestamp(timestamp, toleranceSeconds, nowMs))
@@ -59,7 +61,7 @@ export async function verifyStandardDelivery(body, { id, timestamp, signatures }
     const message = signedBytes(`${id}.${timestamp}.`, body);
     for (const signature of signatures.split(/\s+/u)) {
         const value = signature.startsWith("v1,") ? decodeBase64(signature.slice(3)) : null;
-        if (value?.length === 32 && await crypto.subtle.verify("HMAC", key, value, message))
+        if (value?.length === 32 && (await crypto.subtle.verify("HMAC", key, value, message)))
             return null;
     }
     return "signature";

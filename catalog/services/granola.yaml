@@ -68,11 +68,11 @@ reference:
       examples:
         - name: Granola note example signed with the documented Standard Webhooks library
           source: https://docs.granola.ai/webhooks.md
-          at: '2026-01-27T15:30:00.000Z'
+          at: "2026-01-27T15:30:00.000Z"
           secret: whsec_BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
           headers:
             webhook-id: 8f1c2a4e-6b3d-4e8f-9a2b-1c5d7e9f0a3b
-            webhook-timestamp: '1769527800'
+            webhook-timestamp: "1769527800"
             webhook-signature: v1,lRy/r5CMjI6xvaA1/h6HeGo9nuBX+Gy4FB0TV1BUw2g=
           body: '{"event_id":"8f1c2a4e-6b3d-4e8f-9a2b-1c5d7e9f0a3b","event_type":"note.generated","note_id":"not_1d3tmYTlCICgjy","occurred_at":"2026-01-27T15:30:00Z"}'
           expected: { proof: signature, event: note.generated, id: 8f1c2a4e-6b3d-4e8f-9a2b-1c5d7e9f0a3b, account: null }
@@ -90,7 +90,7 @@ reference:
         inputs:
           - id: scope
             label: Granola note scope
-            pattern: '^(?:personal|public|workspace)$'
+            pattern: "^(?:personal|public|workspace)$"
             help: Enter personal or public for a personal API key, or workspace for a workspace key.
         body:
           url: "{events_url}"

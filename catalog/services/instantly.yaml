@@ -39,7 +39,7 @@ reference:
         - https://developer.instantly.ai/quickstart.md
         - https://developer.instantly.ai/getting-started/authorization.md
         - https://help.instantly.ai/en/articles/10432807-api-v2
-      quote: 'Authorization: Bearer YOUR_API_KEY'
+      quote: "Authorization: Bearer YOUR_API_KEY"
     api:
       read: 2026-12-07
       from:

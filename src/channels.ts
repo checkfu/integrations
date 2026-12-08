@@ -7,16 +7,18 @@ import type { WebhookRequest } from "./webhooks.js"
 
 export { channels }
 
-type ChannelAdapter = {
-  readonly protocol: "catalog"
-  readonly maxReplyCharacters: number
-  readonly replyCharacterUnit?: "utf16"
-} | {
-  readonly protocol: "discord-interactions"
-  readonly apiBaseUrl: string
-  readonly toleranceSeconds: number
-  readonly maxReplyCharacters?: number
-}
+type ChannelAdapter =
+  | {
+      readonly protocol: "catalog"
+      readonly maxReplyCharacters: number
+      readonly replyCharacterUnit?: "utf16"
+    }
+  | {
+      readonly protocol: "discord-interactions"
+      readonly apiBaseUrl: string
+      readonly toleranceSeconds: number
+      readonly maxReplyCharacters?: number
+    }
 
 export interface ChannelDefinition {
   readonly name: string
@@ -43,10 +45,16 @@ export async function verifyDiscordInteraction(
   publicKey: string,
   nowMs = Date.now(),
 ): Promise<boolean> {
-  return typeof await verifyEd25519(
-    body, headers.get(discordTimestampHeader), headers.get(discordSignatureHeader), publicKey,
-    channels.discord.channel.toleranceSeconds, nowMs,
-  ) !== "string"
+  return (
+    typeof (await verifyEd25519(
+      body,
+      headers.get(discordTimestampHeader),
+      headers.get(discordSignatureHeader),
+      publicKey,
+      channels.discord.channel.toleranceSeconds,
+      nowMs,
+    )) !== "string"
+  )
 }
 
 export type DiscordInteraction =
@@ -65,19 +73,31 @@ export type DiscordInteraction =
 
 /** Authenticates the delivery and projects only the fields needed to route a guild slash command. */
 export async function receiveDiscordInteraction(
-  request: WebhookRequest, publicKey: string, nowMs = Date.now(),
+  request: WebhookRequest,
+  publicKey: string,
+  nowMs = Date.now(),
 ): Promise<DiscordInteraction | null> {
   const body = new Uint8Array(request.body)
   const headers = new Headers(request.headers)
-  if (!await verifyDiscordInteraction(body, headers, publicKey, nowMs)) return null
+  if (!(await verifyDiscordInteraction(body, headers, publicKey, nowMs))) return null
 
   const payload = parsePayload(body)
   if (!isRecord(payload)) return { kind: "ignored" }
   if (payload.type === 1) return { kind: "ping" }
   const { id, application_id: applicationId, guild_id: guildId, channel_id: channelId, token, data } = payload
-  if (payload.type !== 2 || !isDiscordId(id) || !isDiscordId(applicationId) || !isDiscordId(guildId) ||
-      !isDiscordId(channelId) || typeof token !== "string" || !validToken(token) ||
-      !isRecord(data) || data.type !== 1 || typeof data.name !== "string" || data.name === "") {
+  if (
+    payload.type !== 2 ||
+    !isDiscordId(id) ||
+    !isDiscordId(applicationId) ||
+    !isDiscordId(guildId) ||
+    !isDiscordId(channelId) ||
+    typeof token !== "string" ||
+    !validToken(token) ||
+    !isRecord(data) ||
+    data.type !== 1 ||
+    typeof data.name !== "string" ||
+    data.name === ""
+  ) {
     return { kind: "ignored" }
   }
   const sentAt = Number(headers.get(discordTimestampHeader)) * 1000
@@ -97,10 +117,13 @@ export function discordReplyRequest(applicationId: string, token: string, reply:
   if (!isDiscordId(applicationId) || !validToken(token)) throw new Error("Invalid Discord reply credentials.")
   const limit = channels.discord.channel.maxReplyCharacters
   const content = reply.length > limit ? reply.slice(0, limit - 1).replace(/[\uD800-\uDBFF]$/u, "") + "…" : reply
-  return new Request(`${channels.discord.channel.apiBaseUrl}/webhooks/${applicationId}/${encodeURIComponent(token)}/messages/@original`, {
-    method: "PATCH",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
-    redirect: "manual",
-  })
+  return new Request(
+    `${channels.discord.channel.apiBaseUrl}/webhooks/${applicationId}/${encodeURIComponent(token)}/messages/@original`,
+    {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
+      redirect: "manual",
+    },
+  )
 }

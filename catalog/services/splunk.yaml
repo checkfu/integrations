@@ -40,7 +40,10 @@ reference:
   sources:
     cloud_address:
       read: 2026-12-07
-      from: [https://help.splunk.com/en/splunk-cloud-platform/leverage-rest-apis/rest-api-tutorials/10.5.2605/rest-api-tutorials/access-requirements-and-limitations-for-the-splunk-cloud-platform-rest-api]
+      from:
+        [
+          https://help.splunk.com/en/splunk-cloud-platform/leverage-rest-apis/rest-api-tutorials/10.5.2605/rest-api-tutorials/access-requirements-and-limitations-for-the-splunk-cloud-platform-rest-api,
+        ]
       quote: Splunk Support opens port 8089 for REST access.
     enterprise_address:
       read: 2026-12-07
@@ -48,7 +51,10 @@ reference:
       quote: this.port          = params.port || 8089;
     credentials:
       read: 2026-12-07
-      from: [https://help.splunk.com/en/splunk-enterprise/administer/manage-users-and-security/10.4/authenticate-into-the-splunk-platform-with-tokens/use-authentication-tokens]
+      from:
+        [
+          https://help.splunk.com/en/splunk-enterprise/administer/manage-users-and-security/10.4/authenticate-into-the-splunk-platform-with-tokens/use-authentication-tokens,
+        ]
       quote: "Authorization: Bearer"
     token_scope:
       read: 2026-12-07
@@ -78,11 +84,17 @@ reference:
         - https://admin.splunk.com/service/info/specs/v2/openapi.json
     platform_mcp:
       read: 2026-12-07
-      from: [https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/set-up-and-connect-to-splunk-mcp-server/connecting-to-the-mcp-server-and-settings]
+      from:
+        [
+          https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/set-up-and-connect-to-splunk-mcp-server/connecting-to-the-mcp-server-and-settings,
+        ]
       quote: These tokens are intended for MCP authentication and cannot be used for direct Splunk API calls.
     platform_mcp_oauth:
       read: 2026-12-07
-      from: [https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/connect-splunk-mcp-server-to-other-products-and-clients/oauth-for-mcp-server]
+      from:
+        [
+          https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/connect-splunk-mcp-server-to-other-products-and-clients/oauth-for-mcp-server,
+        ]
       quote: Codex requires dynamic client registration, which is not supported by the Splunk MCP Server OAuth implementation.
     observability:
       read: 2026-12-07

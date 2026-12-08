@@ -8,7 +8,7 @@ reference:
     - id: courier
       label: One AfterShip courier code
       placeholder: ups-api
-      pattern: '^[a-z0-9-]{1,64}$'
+      pattern: "^[a-z0-9-]{1,64}$"
       help: Choose one carrier identifier. Comma-separated lists are excluded.
   credentials:
     tracking_key:

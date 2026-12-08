@@ -8,8 +8,20 @@ function apiHeaderTemplates(api, selected, settings = []) {
     if (!Array.isArray(selected))
         throw new Error("Invalid subscription API headers.");
     const reserved = new Set([
-        "authorization", "proxy-authorization", "cookie", "set-cookie", "api-key", "x-api-key",
-        "host", "content-length", "transfer-encoding", "connection", "keep-alive", "te", "trailer", "upgrade",
+        "authorization",
+        "proxy-authorization",
+        "cookie",
+        "set-cookie",
+        "api-key",
+        "x-api-key",
+        "host",
+        "content-length",
+        "transfer-encoding",
+        "connection",
+        "keep-alive",
+        "te",
+        "trailer",
+        "upgrade",
     ]);
     for (const { send } of api.accepts ?? []) {
         if (send === undefined || !("header" in send))
@@ -26,7 +38,10 @@ function apiHeaderTemplates(api, selected, settings = []) {
         const normalized = name.toLowerCase();
         const available = Object.entries(api.headers ?? {}).filter(([header]) => header.toLowerCase() === normalized);
         const template = available.length === 1 ? available[0]?.[1] : undefined;
-        if (!headerName.test(name) || reserved.has(normalized) || templates.has(normalized) || typeof template !== "string" ||
+        if (!headerName.test(name) ||
+            reserved.has(normalized) ||
+            templates.has(normalized) ||
+            typeof template !== "string" ||
             (normalized === "content-type" && template.trim().toLowerCase() !== "application/json") ||
             [...valueNames(template)].some(field => !settingsNames.has(field))) {
             throw new Error(`Invalid subscription API header: ${name}`);
@@ -37,7 +52,7 @@ function apiHeaderTemplates(api, selected, settings = []) {
 }
 export function configuredSubscription(source) {
     const { id, reference } = source;
-    const { surfaces: { api, events }, settings } = reference;
+    const { surfaces: { api, events }, settings, } = reference;
     if (events === undefined)
         return null;
     const registration = events.subscribe;

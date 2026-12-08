@@ -13,7 +13,7 @@ reference:
     - id: form_id
       label: Existing form ID
       placeholder: "1"
-      pattern: '^[0-9]+$'
+      pattern: "^[0-9]+$"
   credentials:
     read_key:
       type: secret

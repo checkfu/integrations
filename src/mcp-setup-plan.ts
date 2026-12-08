@@ -6,11 +6,12 @@ interface McpSetupAuthenticationDescription {
   readonly permissions?: string
 }
 
-export type McpSetupAuthentication = McpSetupAuthenticationDescription & (
-  | { readonly kind: "oauth"; readonly clientSetup?: readonly string[] }
-  | { readonly kind: "basic" | "manual" }
-  | { readonly kind: "header"; readonly header: string; readonly format: "raw" | "bearer" }
-)
+export type McpSetupAuthentication = McpSetupAuthenticationDescription &
+  (
+    | { readonly kind: "oauth"; readonly clientSetup?: readonly string[] }
+    | { readonly kind: "basic" | "manual" }
+    | { readonly kind: "header"; readonly header: string; readonly format: "raw" | "bearer" }
+  )
 
 export interface McpSetup {
   readonly name: string
@@ -19,10 +20,7 @@ export interface McpSetup {
   readonly authentication: readonly McpSetupAuthentication[]
 }
 
-function authentication(
-  { send }: CredentialAcceptance,
-  credential: CredentialDefinition,
-): McpSetupAuthentication {
+function authentication({ send }: CredentialAcceptance, credential: CredentialDefinition): McpSetupAuthentication {
   const { label, permissions } = credential
   const description = { label, ...(typeof permissions === "string" ? { permissions } : {}) }
   if (credential.type === "oauth" || credential.type === "oauth_discovered") {
@@ -37,9 +35,14 @@ function authentication(
   if (send === undefined || "path" in send) return { kind: "manual", ...description }
   if ("basic" in send) return { kind: "basic", ...description }
   const template = /^(Bearer )?\{([A-Za-z][A-Za-z0-9_-]*)\}$/u.exec(send.value)
-  if (credential.type !== "secret" || credential.fields.length !== 1 ||
-      template === null || credential.fields[0]?.id !== template[2] ||
-      !/^[A-Za-z0-9_-]+$/u.test(send.header) || Object.keys(send.headers ?? {}).length > 0) {
+  if (
+    credential.type !== "secret" ||
+    credential.fields.length !== 1 ||
+    template === null ||
+    credential.fields[0]?.id !== template[2] ||
+    !/^[A-Za-z0-9_-]+$/u.test(send.header) ||
+    Object.keys(send.headers ?? {}).length > 0
+  ) {
     return { kind: "manual", ...description }
   }
   return { kind: "header", ...description, header: send.header, format: template[1] === undefined ? "raw" : "bearer" }
@@ -55,7 +58,8 @@ export function configuredMcpSetup({ name, reference }: ServiceDefinition): McpS
     settings: reference.settings?.filter(({ id }) => names.has(id)) ?? [],
     authentication: (mcp.accepts ?? []).flatMap(acceptance => {
       const credential = Object.hasOwn(reference.credentials, acceptance.credential)
-        ? reference.credentials[acceptance.credential] : undefined
+        ? reference.credentials[acceptance.credential]
+        : undefined
       return credential === undefined ? [] : [authentication(acceptance, credential)]
     }),
   }

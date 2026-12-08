@@ -21,31 +21,40 @@ const [services, providers] = await Promise.all([definitions("services"), defini
 const serviceSurfaces = services.map(service => service.reference?.surfaces ?? {})
 const capabilities = catalog.flatMap(entry => entry.capabilities)
 const supported = surface => capabilities.filter(item => item.surface === surface && item.supported).length
-const nativeWebhooks = catalog.filter(entry => entry.id !== "webhook" &&
-  entry.capabilities.some(item => item.surface === "webhook" && item.supported)).length
+const nativeWebhooks = catalog.filter(
+  entry => entry.id !== "webhook" && entry.capabilities.some(item => item.surface === "webhook" && item.supported),
+).length
 const listed = surface => serviceSurfaces.filter(definition => definition[surface] !== undefined).length
-const withFields = (surface, field) => serviceSurfaces.filter(definition => definition[surface]?.[field] !== undefined).length
+const withFields = (surface, field) =>
+  serviceSurfaces.filter(definition => definition[surface]?.[field] !== undefined).length
 const pollingServices = serviceSurfaces.filter(({ poll }) => (poll?.length ?? 0) > 0)
 const pollCount = pollingServices.reduce((sum, { poll }) => sum + poll.length, 0)
-const explicitlyListedActions = serviceSurfaces.reduce((sum, definition) => sum + (definition.api?.actions?.length ?? 0), 0)
+const explicitlyListedActions = serviceSurfaces.reduce(
+  (sum, definition) => sum + (definition.api?.actions?.length ?? 0),
+  0,
+)
 const catalogIds = new Set(catalog.map(entry => entry.id))
-const ranked = targets.filter(row => /^\d+,/u.test(row)).map(row => {
-  const [rank, ...columns] = row.split(",")
-  const name = columns.slice(0, -3).join(",").replace(/^"|"$/gu, "").replaceAll('""', '"')
-  return { rank, name, id: columns.at(-1) }
-})
+const ranked = targets
+  .filter(row => /^\d+,/u.test(row))
+  .map(row => {
+    const [rank, ...columns] = row.split(",")
+    const name = columns.slice(0, -3).join(",").replace(/^"|"$/gu, "").replaceAll('""', '"')
+    return { rank, name, id: columns.at(-1) }
+  })
 const assigned = ranked.map(row => row.id).filter(Boolean)
 const registered = new Set(assigned)
 if (registered.size !== assigned.length || [...registered].some(id => !catalogIds.has(id))) {
   throw new Error("Ranked targets must refer to unique definitions in the catalog.")
 }
 
-const missingAssignments = ranked.filter(row => !row.id).flatMap(({ rank, name }) => {
-  const matches = catalog.filter(entry =>
-    !registered.has(entry.id) && entry.name.toLowerCase() === name.toLowerCase(),
-  )
-  return matches.length === 1 ? [`${rank} ${name} → ${matches[0].id}`] : []
-})
+const missingAssignments = ranked
+  .filter(row => !row.id)
+  .flatMap(({ rank, name }) => {
+    const matches = catalog.filter(
+      entry => !registered.has(entry.id) && entry.name.toLowerCase() === name.toLowerCase(),
+    )
+    return matches.length === 1 ? [`${rank} ${name} → ${matches[0].id}`] : []
+  })
 if (missingAssignments.length > 0) {
   throw new Error("Assign the reviewed matching definitions in catalog/targets.csv:\n" + missingAssignments.join("\n"))
 }
@@ -55,24 +64,53 @@ const rows = [
   ["Curated services", services.length, "—", "Vendor sources in definitions"],
   ["Model providers", providers.length, supported("inference"), ""],
   ["Curated MCP servers", listed("mcp"), supported("mcp"), ""],
-  ["Indexed MCP servers", indexedConnectors.length, indexedConnectors.filter(entry => entry.status === "active").length, "Credential-free probes"],
+  [
+    "Indexed MCP servers",
+    indexedConnectors.length,
+    indexedConnectors.filter(entry => entry.status === "active").length,
+    "Credential-free probes",
+  ],
   ["Vendor webhook sources", listed("events"), nativeWebhooks, "Vendor SDK and documentation-based checks"],
   ["Standard Webhooks", 1, supported("webhook") - nativeWebhooks, "Reference implementation check"],
-  ["Webhook subscriptions", withFields("events", "subscribe"), serviceSurfaces.filter(({events}) => events?.subscribe?.response_example !== undefined).length, "Request and response fixtures"],
+  [
+    "Webhook subscriptions",
+    withFields("events", "subscribe"),
+    serviceSurfaces.filter(({ events }) => events?.subscribe?.response_example !== undefined).length,
+    "Request and response fixtures",
+  ],
   ["Polling recipes", pollCount, pollCount, "Vendor response fixtures"],
   ["Polling services", pollingServices.length, pollingServices.length, "Distinct services with a recipe"],
   ["Services with an API base", withFields("api", "base_url"), supported("api"), ""],
   ["Credential checks", withFields("api", "check"), withFields("api", "check"), "Request and response fixtures"],
   ["API actions", explicitlyListedActions, explicitlyListedActions, "Request builders"],
-  ["Linked OpenAPI documents", serviceSurfaces.filter(({ api }) => api?.type === "openapi").length, serviceSurfaces.filter(({ api }) => api?.type === "openapi" && api.description !== undefined).length, "Import metadata"],
+  [
+    "Linked OpenAPI documents",
+    serviceSurfaces.filter(({ api }) => api?.type === "openapi").length,
+    serviceSurfaces.filter(({ api }) => api?.type === "openapi" && api.description !== undefined).length,
+    "Import metadata",
+  ],
   ["Channels", listed("channel"), supported("channel"), "Vendor SDK and message examples"],
-  ["Guided custom surfaces", Object.keys(forms).length, Object.keys(forms).length, "Package forms for MCP, polls, channels, and webhooks"],
+  [
+    "Guided custom surfaces",
+    Object.keys(forms).length,
+    Object.keys(forms).length,
+    "Package forms for MCP, polls, channels, and webhooks",
+  ],
 ]
 
 const sortedEvidence = services.map(definition => [definition.id, webhookEvidence(definition.id, definition)]).sort()
-const checked = sortedEvidence.filter(([, evidence]) => evidence === "sdk").map(([id]) => id).join(", ")
-const examples = sortedEvidence.filter(([, evidence]) => evidence === "example").map(([id]) => id).join(", ")
-const gaps = sortedEvidence.filter(([, evidence]) => evidence === "unverified").map(([id]) => id).join(", ")
+const checked = sortedEvidence
+  .filter(([, evidence]) => evidence === "sdk")
+  .map(([id]) => id)
+  .join(", ")
+const examples = sortedEvidence
+  .filter(([, evidence]) => evidence === "example")
+  .map(([id]) => id)
+  .join(", ")
+const gaps = sortedEvidence
+  .filter(([, evidence]) => evidence === "unverified")
+  .map(([id]) => id)
+  .join(", ")
 const start = "<!-- catalog-coverage:start -->"
 const end = "<!-- catalog-coverage:end -->"
 const table = [

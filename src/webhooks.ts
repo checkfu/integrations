@@ -1,6 +1,13 @@
 import type { EventsSurface, EventVerifier, ServiceDefinition } from "./definition.js"
 import { webhooks } from "./generated/webhooks.js"
-import { decodeStandardSigningSecret, encodeBase64, signHmacSha256, signedBytes, standardSignatureLimit, verifyStandardDelivery } from "./signatures.js"
+import {
+  decodeStandardSigningSecret,
+  encodeBase64,
+  signHmacSha256,
+  signedBytes,
+  standardSignatureLimit,
+  verifyStandardDelivery,
+} from "./signatures.js"
 import { webhookPlan } from "./webhook-plan.js"
 import { webhookExceptions } from "./webhook-exceptions.js"
 import { hmacKeyBytes, isHmacType, sortedFormSignedContent, verifyHmac } from "./webhook-hmac.js"
@@ -12,7 +19,18 @@ import type { SharedToken } from "./webhook-token.js"
 import { verifyJwt } from "./webhook-jwt.js"
 import type { JwtVerifier, WebhookJwtOptions } from "./webhook-jwt.js"
 export type { WebhookJwtOptions, WebhookPublicKey } from "./webhook-jwt.js"
-import { bodyValue, isOpaqueId, isPositiveInt64, isRecord, nonempty, normalizedUuid, parsePayload, positiveInt64Value, readValue, renderValue } from "./webhook-values.js"
+import {
+  bodyValue,
+  isOpaqueId,
+  isPositiveInt64,
+  isRecord,
+  nonempty,
+  normalizedUuid,
+  parsePayload,
+  positiveInt64Value,
+  readValue,
+  renderValue,
+} from "./webhook-values.js"
 
 export { webhookExceptions } from "./webhook-exceptions.js"
 export { webhooks }
@@ -22,7 +40,14 @@ export type WebhookSource = string | ServiceDefinition
 export type WebhookRequest = { readonly headers: Headers; readonly body: Uint8Array }
 export type WebhookSecrets = string | readonly string[]
 
-type LegacyProtocol = "github-hmac" | "linear-hmac" | "notion-hmac" | "svix-hmac" | "polar-hmac" | "stripe-hmac" | "paddle-hmac"
+type LegacyProtocol =
+  | "github-hmac"
+  | "linear-hmac"
+  | "notion-hmac"
+  | "svix-hmac"
+  | "polar-hmac"
+  | "stripe-hmac"
+  | "paddle-hmac"
 
 export interface WebhookAdapter {
   readonly protocol?: LegacyProtocol
@@ -30,8 +55,15 @@ export interface WebhookAdapter {
   readonly secretPrefixes?: readonly string[]
 }
 
-export type WebhookFieldFormat = "uuid" | "opaque_id" | "positive_integer" | "positive_int64" | "positive_int64_or_string"
-type WebhookFields = Readonly<Partial<Record<"event" | "eventFallback" | "id" | "account" | "claimedEvent" | "claimedId", string>>>
+export type WebhookFieldFormat =
+  | "uuid"
+  | "opaque_id"
+  | "positive_integer"
+  | "positive_int64"
+  | "positive_int64_or_string"
+type WebhookFields = Readonly<
+  Partial<Record<"event" | "eventFallback" | "id" | "account" | "claimedEvent" | "claimedId", string>>
+>
 
 type HandshakeResponse = { readonly status: number; readonly headers: Readonly<Record<string, string>> }
 type HandshakePlan =
@@ -53,7 +85,11 @@ type HandshakePlan =
 
 export interface WebhookDefinition extends WebhookAdapter {
   readonly name: string
-  readonly verify: readonly (HmacVerifier | Ed25519Verifier | (EventVerifier & { readonly type: "standard_webhooks" }))[]
+  readonly verify: readonly (
+    | HmacVerifier
+    | Ed25519Verifier
+    | (EventVerifier & { readonly type: "standard_webhooks" })
+  )[]
   readonly fields: WebhookFields
   readonly eventShapes?: EventsSurface["event_shapes"]
   readonly batch?: { readonly outer: string; readonly inner?: string }
@@ -95,10 +131,14 @@ export type SharedTokenWebhook = Omit<VerifiedWebhook, "proof" | "event" | "id" 
   readonly account: null
 }
 export type JwtWebhook = Omit<SharedTokenWebhook, "proof"> & { readonly proof: "jwt" }
-export type WebhookVerification = VerifiedWebhook | SharedTokenWebhook | JwtWebhook | {
-  readonly ok: false
-  readonly reason: "unknown_source" | "malformed" | "keys" | "claims" | AuthFailure
-}
+export type WebhookVerification =
+  | VerifiedWebhook
+  | SharedTokenWebhook
+  | JwtWebhook
+  | {
+      readonly ok: false
+      readonly reason: "unknown_source" | "malformed" | "keys" | "claims" | AuthFailure
+    }
 export interface SignedWebhookOptions {
   readonly nowMs?: number
   /** The host's exact registered HTTPS address for a scheme that signs it. */
@@ -131,8 +171,11 @@ const headersIn = (template: string | undefined) =>
   Array.from(template?.matchAll(/\{header\.([a-z0-9_-]+)\}/giu) ?? [], match => match[1]!)
 
 function verificationHeaders(definition: WebhookDefinition): string[] {
-  const names = definition.verify.flatMap(spec => spec.type === "standard_webhooks"
-    ? standardHeaders : [spec.header, ...headersIn(spec.signed_content), ...headersIn(spec.timestamp?.value)])
+  const names = definition.verify.flatMap(spec =>
+    spec.type === "standard_webhooks"
+      ? standardHeaders
+      : [spec.header, ...headersIn(spec.signed_content), ...headersIn(spec.timestamp?.value)],
+  )
   const tokenHeader = definition.jwt?.header ?? definition.sharedToken?.header
   if (tokenHeader !== undefined) names.push(tokenHeader)
   return names
@@ -142,9 +185,13 @@ export function webhookHeaders(source: WebhookSource): readonly string[] {
   if (source === "webhook") return [...standardHeaders]
   const definition = getWebhook(source)
   if (definition === undefined) return []
-  return [...new Set([
-    ...verificationHeaders(definition), ...Object.values(definition.fields).flatMap(headersIn),
-  ].map(name => name.toLowerCase()))]
+  return [
+    ...new Set(
+      [...verificationHeaders(definition), ...Object.values(definition.fields).flatMap(headersIn)].map(name =>
+        name.toLowerCase(),
+      ),
+    ),
+  ]
 }
 
 /** Describe where the host can fetch the verifier's signing keys and how long to keep them. */
@@ -153,9 +200,9 @@ export function webhookKeysUrl(source: WebhookSource): { readonly url: string; r
   return plan === undefined ? null : { url: plan.url, maxAgeSeconds: plan.maxAgeSeconds }
 }
 
-export const allWebhookHeaders: readonly string[] = Object.freeze(
-  [...new Set(["webhook", ...Object.keys(webhooks)].flatMap(webhookHeaders))],
-)
+export const allWebhookHeaders: readonly string[] = Object.freeze([
+  ...new Set(["webhook", ...Object.keys(webhooks)].flatMap(webhookHeaders)),
+])
 
 export function setupSteps(source: WebhookSource, { url }: { readonly url: string }): readonly string[] {
   return getWebhook(source)?.instructions?.map(step => step.replaceAll("{events_url}", () => url)) ?? []
@@ -168,8 +215,10 @@ function captureValue(field: string, data: unknown): string | null {
 }
 
 export async function webhookHandshake(
-  source: WebhookSource, request: WebhookRequest & { readonly method: string; readonly query?: URLSearchParams },
-  secrets: WebhookSecrets = [], options: WebhookHandshakeOptions = {},
+  source: WebhookSource,
+  request: WebhookRequest & { readonly method: string; readonly query?: URLSearchParams },
+  secrets: WebhookSecrets = [],
+  options: WebhookHandshakeOptions = {},
 ): Promise<{ readonly secret: string } | { readonly respond: HandshakeResponse & { readonly body: string } } | null> {
   const plan = getWebhook(source)?.handshake
   if (plan === undefined) return null
@@ -186,8 +235,12 @@ export async function webhookHandshake(
       return values.length === 1 ? values[0]! : null
     }
     const challenge = read(plan.field)
-    if (challenge === null || !/^[!-~]{1,512}$/u.test(challenge) ||
-      Object.entries(plan.values).some(([field, expected]) => read(field) !== expected)) return null
+    if (
+      challenge === null ||
+      !/^[!-~]{1,512}$/u.test(challenge) ||
+      Object.entries(plan.values).some(([field, expected]) => read(field) !== expected)
+    )
+      return null
     const proof = await verifyToken(read(plan.token), options.challengeToken ?? "", 512)
     return typeof proof === "string" ? null : { respond: { ...plan.response, body: challenge } }
   }
@@ -200,21 +253,29 @@ export async function webhookHandshake(
   }
   if (!isRecord(payload) || !Object.hasOwn(payload, plan.field)) return null
   const challenge = nonempty(payload[plan.field])
-  if (challenge === null || Object.entries(plan.values).some(([key, expected]) =>
-    renderValue(key, field => nonempty(readValue(field, request.headers, payload))) !== expected)) return null
+  if (
+    challenge === null ||
+    Object.entries(plan.values).some(
+      ([key, expected]) => renderValue(key, field => nonempty(readValue(field, request.headers, payload))) !== expected,
+    )
+  )
+    return null
   const verified = await verifyWebhook(source, request, secrets, options)
   return verified.ok ? { respond: { ...plan.response, body: challenge } } : null
 }
 
 function matchesSecret(definition: WebhookDefinition, secret: string): boolean {
   const prefixes = definition.secretPrefixes
-  return prefixes !== undefined && /^[!-~]{16,512}$/u.test(secret) &&
+  return (
+    prefixes !== undefined &&
+    /^[!-~]{16,512}$/u.test(secret) &&
     prefixes.some(prefix => secret.startsWith(prefix)) &&
     definition.verify.every(spec => {
       if (spec.secret?.decode === "base64") return decodeStandardSigningSecret(secret) !== null
       if (spec.secret?.decode === "hex" && isHmacType(spec.type)) return hmacKeyBytes(spec, secret) !== null
       return true
     })
+  )
 }
 
 export function isWebhookEndpointSecret(source: WebhookSource, secret: string): boolean {
@@ -228,11 +289,17 @@ async function authenticateStandard(
   nowMs: number,
   tolerance: number,
 ): Promise<AuthFailure | null> {
-  return verifyStandardDelivery(body, {
-    id: headers.get("webhook-id"),
-    timestamp: headers.get("webhook-timestamp"),
-    signatures: headers.get("webhook-signature"),
-  }, key, nowMs, tolerance)
+  return verifyStandardDelivery(
+    body,
+    {
+      id: headers.get("webhook-id"),
+      timestamp: headers.get("webhook-timestamp"),
+      signatures: headers.get("webhook-signature"),
+    },
+    key,
+    nowMs,
+    tolerance,
+  )
 }
 
 async function authenticateNative(
@@ -252,17 +319,28 @@ async function authenticateNative(
     if (spec.type === "standard_webhooks") {
       const key = secret.startsWith("whsec_") ? decodeStandardSigningSecret(secret) : null
       if (key === null) continue
-      const result = await authenticateStandard(request, key, nowMs,
-        typeof spec.tolerance_seconds === "number" ? spec.tolerance_seconds : 300)
+      const result = await authenticateStandard(
+        request,
+        key,
+        nowMs,
+        typeof spec.tolerance_seconds === "number" ? spec.tolerance_seconds : 300,
+      )
       if (result === null) return { signature: null }
       if (result === "timestamp") return result
       failure = result
       continue
     }
-    const result = spec.type === "ed25519"
-      ? await verifyEd25519(request.body, request.headers.get(spec.timestampHeader), request.headers.get(spec.header),
-        secret, spec.toleranceSeconds, nowMs)
-      : await verifyHmac(spec, request, secret, timing)
+    const result =
+      spec.type === "ed25519"
+        ? await verifyEd25519(
+            request.body,
+            request.headers.get(spec.timestampHeader),
+            request.headers.get(spec.header),
+            secret,
+            spec.toleranceSeconds,
+            nowMs,
+          )
+        : await verifyHmac(spec, request, secret, timing)
     if (typeof result !== "string" || result === "timestamp") return result
     if (result === "signature") failure = result
   }
@@ -295,11 +373,19 @@ export type SignStandardWebhookInput = {
   readonly secrets: WebhookSecrets
 }
 
-export async function signStandardWebhook({ id, timestampSeconds, payload, secrets }: SignStandardWebhookInput): Promise<string> {
+export async function signStandardWebhook({
+  id,
+  timestampSeconds,
+  payload,
+  secrets,
+}: SignStandardWebhookInput): Promise<string> {
   if (id.trim() !== id || id === "" || /[.\r\n\0]/u.test(id)) throw new Error("Invalid webhook delivery id.")
   if (!Number.isSafeInteger(timestampSeconds) || timestampSeconds < 0) throw new Error("Invalid webhook timestamp.")
 
-  const content = signedBytes(`${id}.${timestampSeconds}.`, typeof payload === "string" ? encoder.encode(payload) : payload)
+  const content = signedBytes(
+    `${id}.${timestampSeconds}.`,
+    typeof payload === "string" ? encoder.encode(payload) : payload,
+  )
   const signatures: string[] = []
   for (const secret of typeof secrets === "string" ? [secrets] : secrets) {
     const key = decodeStandardSigningSecret(secret)
@@ -307,7 +393,8 @@ export async function signStandardWebhook({ id, timestampSeconds, payload, secre
     signatures.push("v1," + encodeBase64(await signHmacSha256(key, content)))
   }
   const header = signatures.join(" ")
-  if (header === "" || header.length > standardSignatureLimit) throw new Error("Invalid number of webhook signing secrets.")
+  if (header === "" || header.length > standardSignatureLimit)
+    throw new Error("Invalid number of webhook signing secrets.")
   return header
 }
 
@@ -324,23 +411,33 @@ export async function verifyStandardWebhook(
   const authenticated = await withSecrets(secrets, async secret => {
     const key = decodeStandardSigningSecret(secret)
     if (key === null) return "secret"
-    return await authenticateStandard(request, key, nowMs, 300) ?? { signature: null }
+    return (await authenticateStandard(request, key, nowMs, 300)) ?? { signature: null }
   })
   if (typeof authenticated === "string") return { ok: false, reason: authenticated }
   return {
-    ok: true, proof: "signature", id: request.headers.get("webhook-id"), account: null, event: null,
-    claimed: unclaimed, payload: parsePayload(request.body),
+    ok: true,
+    proof: "signature",
+    id: request.headers.get("webhook-id"),
+    account: null,
+    event: null,
+    claimed: unclaimed,
+    payload: parsePayload(request.body),
   }
 }
 
 function claimedValue(
-  definition: WebhookDefinition, field: "claimedId" | "claimedEvent", headers: Headers, payload: unknown,
+  definition: WebhookDefinition,
+  field: "claimedId" | "claimedEvent",
+  headers: Headers,
+  payload: unknown,
 ): string | null {
   const template = definition.fields[field]
-  return template === undefined ? null : renderValue(template, name => {
-    const value = readValue(name, headers, payload)
-    return typeof value === "number" && Number.isSafeInteger(value) ? String(value) : nonempty(value)
-  })
+  return template === undefined
+    ? null
+    : renderValue(template, name => {
+        const value = readValue(name, headers, payload)
+        return typeof value === "number" && Number.isSafeInteger(value) ? String(value) : nonempty(value)
+      })
 }
 
 function batchItems({ outer, inner }: NonNullable<WebhookDefinition["batch"]>, payload: unknown) {
@@ -358,7 +455,7 @@ function batchItems({ outer, inner }: NonNullable<WebhookDefinition["batch"]>, p
 
 function eventFromKeys(payload: Readonly<Record<string, unknown>>, keys: readonly string[] | undefined) {
   const matches = keys?.filter(key => Object.hasOwn(payload, key))
-  return matches?.length === 1 ? matches[0] ?? null : null
+  return matches?.length === 1 ? (matches[0] ?? null) : null
 }
 
 /** Verify a delivery proof. Only fields covered by the proof are returned as trusted metadata. */
@@ -377,7 +474,12 @@ export async function verifyWebhook(
     const failure = await verifyJwt(definition.jwt, request.headers, payload, jwt, nowMs)
     if (failure !== null) return { ok: false, reason: failure }
     return {
-      ok: true, proof: "jwt", payload, event: null, id: null, account: null,
+      ok: true,
+      proof: "jwt",
+      payload,
+      event: null,
+      id: null,
+      account: null,
       claimed: {
         id: claimedValue(definition, "claimedId", request.headers, payload),
         event: claimedValue(definition, "claimedEvent", request.headers, payload),
@@ -389,24 +491,34 @@ export async function verifyWebhook(
     const payload = parsePayload(request.body)
     if (!isRecord(payload)) return { ok: false, reason: "malformed" }
     const authenticated = await withSecrets(secrets, secret =>
-      verifySharedToken(token, request.headers, payload, secret))
+      verifySharedToken(token, request.headers, payload, secret),
+    )
     if (typeof authenticated === "string") return { ok: false, reason: authenticated }
     const { bodyField } = token
-    const cleanPayload = bodyField === undefined ? payload :
-      Object.fromEntries(Object.entries(payload).filter(([key]) => key !== bodyField))
+    const cleanPayload =
+      bodyField === undefined
+        ? payload
+        : Object.fromEntries(Object.entries(payload).filter(([key]) => key !== bodyField))
     return {
-      ok: true, proof: "shared_token", payload: cleanPayload, id: null, event: null, account: null,
+      ok: true,
+      proof: "shared_token",
+      payload: cleanPayload,
+      id: null,
+      event: null,
+      account: null,
       claimed: {
         id: claimedValue(definition, "claimedId", request.headers, cleanPayload),
-        event: eventFromKeys(cleanPayload, definition.claimedEventKeys)
-          ?? claimedValue(definition, "claimedEvent", request.headers, cleanPayload),
+        event:
+          eventFromKeys(cleanPayload, definition.claimedEventKeys) ??
+          claimedValue(definition, "claimedEvent", request.headers, cleanPayload),
       },
     }
   }
   const authenticated = await withSecrets(secrets, async secret =>
     definition.secretPrefixes !== undefined && !matchesSecret(definition, secret)
       ? "secret"
-      : authenticateNative(definition, request, secret, { ...timing, nowMs }))
+      : authenticateNative(definition, request, secret, { ...timing, nowMs }),
+  )
   if (typeof authenticated === "string") return { ok: false, reason: authenticated }
   if (definition.verify[0]?.signed_content === sortedFormSignedContent) {
     // Concatenation without delimiters allows different form fields to produce the same signed string.
@@ -416,12 +528,16 @@ export async function verifyWebhook(
   const integers = [formats?.account, formats?.id].some(
     format => format === "positive_int64" || format === "positive_int64_or_string",
   )
-    ? new WeakMap<object, Map<string, string>>() : undefined
+    ? new WeakMap<object, Map<string, string>>()
+    : undefined
   const payload = parsePayload(request.body, definition.bodyFormats?.includes("form"), integers)
-  if (definition.equalFields?.some(([left, right]) => {
-    const value = nonempty(readValue(left, request.headers, payload))
-    return value === null || value !== readValue(right, request.headers, payload)
-  })) return { ok: false, reason: "claims" }
+  if (
+    definition.equalFields?.some(([left, right]) => {
+      const value = nonempty(readValue(left, request.headers, payload))
+      return value === null || value !== readValue(right, request.headers, payload)
+    })
+  )
+    return { ok: false, reason: "claims" }
   const read = (field: keyof WebhookFields, item?: VerifiedWebhookEvent["payload"]) => {
     const template = definition.fields[field]
     if (template === undefined) return null
@@ -446,7 +562,11 @@ export async function verifyWebhook(
     const items = batchItems(definition.batch, payload)
     if (items === null) return { ok: false, reason: "malformed" }
     return {
-      ok: true, proof: "signature", payload, event: null, id: null,
+      ok: true,
+      proof: "signature",
+      payload,
+      event: null,
+      id: null,
       account: read("account"),
       claimed: { event: read("claimedEvent"), id: read("claimedId") },
       events: items.map(item => ({
@@ -458,26 +578,36 @@ export async function verifyWebhook(
     }
   }
   if (!isRecord(payload)) return { ok: false, reason: "malformed" }
-  const shape = definition.eventShapes?.find(rule =>
-    rule.objects.every(field => Object.hasOwn(payload, field) && isRecord(payload[field])) &&
-    !rule.absent?.some(field => Object.hasOwn(payload, field)) &&
-    Object.entries(rule.when ?? {}).every(([field, choices]) => {
-      const value = Object.hasOwn(payload, field) ? payload[field] : undefined
-      return typeof value === "string" && choices.includes(value)
-    }))
-  const event = shape === undefined ? readEvent() :
-    renderValue(shape.value, name => nonempty(readValue(name, request.headers, payload)))
+  const shape = definition.eventShapes?.find(
+    rule =>
+      rule.objects.every(field => Object.hasOwn(payload, field) && isRecord(payload[field])) &&
+      !rule.absent?.some(field => Object.hasOwn(payload, field)) &&
+      Object.entries(rule.when ?? {}).every(([field, choices]) => {
+        const value = Object.hasOwn(payload, field) ? payload[field] : undefined
+        return typeof value === "string" && choices.includes(value)
+      }),
+  )
+  const event =
+    shape === undefined
+      ? readEvent()
+      : renderValue(shape.value, name => nonempty(readValue(name, request.headers, payload)))
   const result: VerifiedWebhook = {
-    ok: true, proof: "signature", payload,
+    ok: true,
+    proof: "signature",
+    payload,
     id: read("id"),
     account: read("account"),
     event,
     claimed: { event: read("claimedEvent"), id: read("claimedId") },
   }
   if (typeof source !== "string" || !Object.hasOwn(webhookExceptions, source)) return result
-  return webhookExceptions[source as keyof typeof webhookExceptions](result, payload, authenticated.signature, request.headers)
+  return webhookExceptions[source as keyof typeof webhookExceptions](
+    result,
+    payload,
+    authenticated.signature,
+    request.headers,
+  )
 }
-
 
 type WebhookScheme = WebhookDefinition["verify"][number]["type"] | "shared_token" | "jwt"
 
@@ -489,7 +619,11 @@ export type WebhookExplanationStep =
       readonly headers: readonly { readonly name: string; readonly present: boolean }[]
     }
   | { readonly kind: "result"; readonly ok: true; readonly proof: Extract<WebhookVerification, { ok: true }>["proof"] }
-  | { readonly kind: "result"; readonly ok: false; readonly reason: Extract<WebhookVerification, { ok: false }>["reason"] }
+  | {
+      readonly kind: "result"
+      readonly ok: false
+      readonly reason: Extract<WebhookVerification, { ok: false }>["reason"]
+    }
 
 /** Describe what verification considers without returning the contents of any request field. */
 export async function explain(
@@ -503,13 +637,18 @@ export async function explain(
     return [{ kind: "result", ok: false, reason: "unknown_source" }]
   }
 
-  const schemes: readonly WebhookScheme[] = definition === undefined ? ["standard_webhooks"]
-    : definition.jwt !== undefined ? ["jwt"]
-    : definition.sharedToken !== undefined ? ["shared_token"]
-    : [...new Set(definition.verify.map(spec => spec.type))]
+  const schemes: readonly WebhookScheme[] =
+    definition === undefined
+      ? ["standard_webhooks"]
+      : definition.jwt !== undefined
+        ? ["jwt"]
+        : definition.sharedToken !== undefined
+          ? ["shared_token"]
+          : [...new Set(definition.verify.map(spec => spec.type))]
   const names = definition === undefined ? standardHeaders : verificationHeaders(definition)
   const keyFragments = (typeof secrets === "string" ? [secrets] : secrets)
-    .filter(secret => secret.length > 0).map(secret => secret.toLowerCase())
+    .filter(secret => secret.length > 0)
+    .map(secret => secret.toLowerCase())
   const headers = [...new Set(names.map(name => name.toLowerCase()))]
     .filter(name => keyFragments.every(fragment => !name.includes(fragment)))
     .map(name => ({ name, present: request.headers.has(name) }))
@@ -517,7 +656,8 @@ export async function explain(
   return [
     { kind: "scheme", schemes },
     { kind: "inputs", bodyBytes: request.body.byteLength, headers },
-    verified.ok ? { kind: "result", ok: true, proof: verified.proof }
+    verified.ok
+      ? { kind: "result", ok: true, proof: verified.proof }
       : { kind: "result", ok: false, reason: verified.reason },
   ]
 }

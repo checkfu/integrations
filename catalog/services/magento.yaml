@@ -12,7 +12,7 @@ reference:
     - id: store_code
       label: Store view code
       default: default
-      pattern: '^[A-Za-z][A-Za-z0-9_]*$'
+      pattern: "^[A-Za-z][A-Za-z0-9_]*$"
   credentials:
     customer_token:
       type: secret

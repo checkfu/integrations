@@ -17,16 +17,24 @@ test("GitHub keeps changed unsigned claims out of the trusted fields", async () 
   const { body, headers } = await signed("github", payload)
   const result = await verifyWebhook("github", { body, headers }, secret)
   assert.deepEqual(result, {
-    ok: true, proof: "signature", id: headers.get("x-hub-signature-256").slice(7),
-    account: "2345", event: "issues.opened", claimed: { id: null, event: null }, payload,
+    ok: true,
+    proof: "signature",
+    id: headers.get("x-hub-signature-256").slice(7),
+    account: "2345",
+    event: "issues.opened",
+    claimed: { id: null, event: null },
+    payload,
   })
   headers.set("x-github-delivery", "a-different-id")
   headers.set("x-github-event", "pull_request")
   assert.deepEqual(await verifyWebhook("github", { body, headers }, secret), {
-    ...result, claimed: { id: "a-different-id", event: "pull_request.opened" },
+    ...result,
+    claimed: { id: "a-different-id", event: "pull_request.opened" },
   })
-  assert.deepEqual(await verifyWebhook("github", { body: body.subarray(0, -1), headers }, secret),
-    { ok: false, reason: "signature" })
+  assert.deepEqual(await verifyWebhook("github", { body: body.subarray(0, -1), headers }, secret), {
+    ok: false,
+    reason: "signature",
+  })
 })
 
 test("Linear checks the signed timestamp but keeps one identity when the same event is resent", async () => {
@@ -40,23 +48,35 @@ test("Linear checks the signed timestamp but keeps one identity when the same ev
   assert.equal(result.event, "Issue.update")
   assert.equal(result.account, account)
   assert.deepEqual(await verifyWebhook("linear", retry, secret, { nowMs: later }), {
-    ...result, claimed: { event: null, id: "retry-claim" }, payload: { ...event, webhookTimestamp: later },
+    ...result,
+    claimed: { event: null, id: "retry-claim" },
+    payload: { ...event, webhookTimestamp: later },
   })
-  assert.deepEqual(await verifyWebhook("linear", first, secret, { nowMs: now + 61_000 }),
-    { ok: false, reason: "timestamp" })
+  assert.deepEqual(await verifyWebhook("linear", first, secret, { nowMs: now + 61_000 }), {
+    ok: false,
+    reason: "timestamp",
+  })
 })
 
 test("Notion setup recognizes only the challenge and events require its verification token", async () => {
-  const challenge = value => webhookHandshake("notion", {
-    body: Buffer.from(JSON.stringify(value)), method: "POST", headers: new Headers(),
-  })
+  const challenge = value =>
+    webhookHandshake("notion", {
+      body: Buffer.from(JSON.stringify(value)),
+      method: "POST",
+      headers: new Headers(),
+    })
   assert.deepEqual(await challenge({ verification_token: secret }), { secret })
   assert.equal(await challenge({ verification_token: secret, id: eventId }), null)
   const payload = { type: "page.content_updated", id: eventId, workspace_id: account, data: { title: "café" } }
   const request = await signed("notion", payload)
   assert.deepEqual(await verifyWebhook("notion", request, secret), {
-    ok: true, proof: "signature", id: eventId, account, event: "page.content_updated",
-    claimed: { event: null, id: null }, payload,
+    ok: true,
+    proof: "signature",
+    id: eventId,
+    account,
+    event: "page.content_updated",
+    claimed: { event: null, id: null },
+    payload,
   })
   assert.deepEqual(await verifyWebhook("notion", request, "incorrect"), { ok: false, reason: "signature" })
 })
@@ -90,8 +110,16 @@ const newSources = [
   { source: "resend", idHeader: "svix-id", secret: standardSecret },
   { source: "polar", idHeader: "webhook-id", secret: standardSecret },
   { source: "polar", idHeader: "webhook-id", secret: standardSecret, literalKey: true },
-  { source: "stripe", secret: paymentSecret, timedHeader: { header: "stripe-signature", signatureField: "v1", join: "," } },
-  { source: "paddle", secret: paddleSecret, timedHeader: { header: "paddle-signature", signatureField: "h1", join: ";" } },
+  {
+    source: "stripe",
+    secret: paymentSecret,
+    timedHeader: { header: "stripe-signature", signatureField: "v1", join: "," },
+  },
+  {
+    source: "paddle",
+    secret: paddleSecret,
+    timedHeader: { header: "paddle-signature", signatureField: "h1", join: ";" },
+  },
 ]
 
 const endpointEvents = {
@@ -105,15 +133,24 @@ const endpointEvents = {
 for (const spec of newSources) {
   test(`${spec.source}${spec.literalKey ? " legacy" : ""} reports authenticated events and preserves signed delivery identity`, async () => {
     const id = "evt_01hv8x2axb33yr5y238zfwcn5p"
-    const payloadFor = event => spec.source === "paddle"
-      ? { event_type: event, event_id: id, data: { name: "Café" } }
-      : { type: event, id: spec.idHeader === undefined ? id : "different_body_id", data: { name: "Café" } }
+    const payloadFor = event =>
+      spec.source === "paddle"
+        ? { event_type: event, event_id: id, data: { name: "Café" } }
+        : { type: event, id: spec.idHeader === undefined ? id : "different_body_id", data: { name: "Café" } }
     for (const event of [...endpointEvents[spec.source], "other.event"]) {
       const payload = payloadFor(event)
       const { body, headers } = await signEndpoint(spec, payload, id, now)
       const read = ({ requestBody = body, requestHeaders = headers, secret = spec.secret, nowMs = now } = {}) =>
         verifyWebhook(spec.source, { body: requestBody, headers: requestHeaders }, secret, { nowMs })
-      const receipt = { ok: true, proof: "signature", id, account: null, event, claimed: { id: null, event: null }, payload }
+      const receipt = {
+        ok: true,
+        proof: "signature",
+        id,
+        account: null,
+        event,
+        claimed: { id: null, event: null },
+        payload,
+      }
       assert.deepEqual(await read(), receipt)
       const retry = await signEndpoint(spec, payload, id, now + 1_000)
       assert.deepEqual(await read({ requestHeaders: retry.headers, nowMs: now + 1_000 }), receipt)

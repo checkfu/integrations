@@ -22,15 +22,22 @@ export function sourceCutoff(now) {
 
 export async function trackedCatalogSources(root) {
   const directory = await realpath(root)
-  const tracked = execFileSync("git", ["ls-files", "-z", "--deduplicate", "--", "catalog/services", "catalog/providers"], {
-    cwd: directory, encoding: "utf8",
-  }).split("\0").sort()
+  const tracked = execFileSync(
+    "git",
+    ["ls-files", "-z", "--deduplicate", "--", "catalog/services", "catalog/providers"],
+    {
+      cwd: directory,
+      encoding: "utf8",
+    },
+  )
+    .split("\0")
+    .sort()
   const citations = []
   for (const path of tracked) {
     const [, folder, file] = path.match(trackedDefinition) ?? []
     if (file === undefined) continue
     const absolute = join(directory, path)
-    if (!(await lstat(absolute)).isFile() || await realpath(absolute) !== absolute) {
+    if (!(await lstat(absolute)).isFile() || (await realpath(absolute)) !== absolute) {
       throw new Error(`${path} is not a regular curated YAML file`)
     }
     const definition = readDefinition(file, await readFile(absolute, "utf8"))
@@ -101,18 +108,22 @@ export async function reportSourceHealth(root, send, { now = new Date(), log = c
   if (citations.length === 0) throw new Error("No tracked curated source citations found")
   const cutoff = sourceCutoff(now)
   const stale = staleSourceLines(citations, cutoff)
-  log(`Sources read before ${cutoff.toISOString().slice(0, 10)} (one UTC calendar year ago): ${stale.length} of ${citations.length}`)
+  log(
+    `Sources read before ${cutoff.toISOString().slice(0, 10)} (one UTC calendar year ago): ${stale.length} of ${citations.length}`,
+  )
   for (const line of stale) log(line)
 
   const targets = groupSourceLinks(citations)
   const observations = new Array(targets.length)
   let next = 0
-  await Promise.all(Array.from({ length: Math.min(maxConcurrent, targets.length) }, async () => {
-    while (next < targets.length) {
-      const index = next++
-      observations[index] = await probeSourceLink(targets[index].url, send)
-    }
-  }))
+  await Promise.all(
+    Array.from({ length: Math.min(maxConcurrent, targets.length) }, async () => {
+      while (next < targets.length) {
+        const index = next++
+        observations[index] = await probeSourceLink(targets[index].url, send)
+      }
+    }),
+  )
   const counts = { answered: 0, missing: 0, unconfirmed: 0 }
   for (const [index, observation] of observations.entries()) {
     counts[observation.status]++
@@ -121,7 +132,9 @@ export async function reportSourceHealth(root, send, { now = new Date(), log = c
     log(`${observation.status.toUpperCase()} ${url ?? "(refused URL)"}: ${observation.detail}`)
     for (const { path, area } of citations) log(`  ${path} ${area}`)
   }
-  log(`HEAD checks: ${targets.length} unique links, ${counts.answered} answered, ${counts.missing} missing, ${counts.unconfirmed} unconfirmed. Document contents were not checked.`)
+  log(
+    `HEAD checks: ${targets.length} unique links, ${counts.answered} answered, ${counts.missing} missing, ${counts.unconfirmed} unconfirmed. Document contents were not checked.`,
+  )
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

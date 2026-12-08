@@ -34,27 +34,27 @@ reference:
         request: GET /api/events
         query:
           sort: datetime
-          'fields[event]': datetime
-          'page[size]': 25
-        page_size_parameter: 'page[size]'
+          "fields[event]": datetime
+          "page[size]": 25
+        page_size_parameter: "page[size]"
         items: data
         item_id: id
         occurred_at: { unit: iso, value: attributes.datetime }
         cursor:
           kind: watermark
           parameter: filter
-          value_template: 'greater-or-equal(datetime,{watermark})'
-          page_parameter: 'page[cursor]'
+          value_template: "greater-or-equal(datetime,{watermark})"
+          page_parameter: "page[cursor]"
           precision_ms: 1
           next: { link_field: links.next }
         examples:
           - source: https://developers.klaviyo.com/en/reference/get_events
             inputs: {}
             host: a.klaviyo.com
-            start: '2022-11-08T01:23:46Z'
+            start: "2022-11-08T01:23:46Z"
             body:
               data:
-                - { type: event, id: string, attributes: { datetime: '2022-11-08T01:23:45+00:00' } }
+                - { type: event, id: string, attributes: { datetime: "2022-11-08T01:23:45+00:00" } }
               links: { next: null }
     events:
       accepts:

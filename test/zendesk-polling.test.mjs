@@ -12,12 +12,20 @@ const seconds = Math.floor(nowMs / 1000)
 const initial = { settings: { subdomain: "example" }, cursor: null, nowMs, maxPageSize: 4 }
 const ticket = (id, generated_timestamp) => ({ id, generated_timestamp, updated_at: "2011-05-05T10:38:52Z" })
 const body = (tickets, after_cursor, end_of_stream = true) => ({
-  tickets, after_cursor, end_of_stream,
+  tickets,
+  after_cursor,
+  end_of_stream,
   after_url: "https://outside.example/path?cursor=wrong&per_page=10000",
 })
-const read = (data, options = initial) => readPoll(zendesk, poll, Response.json(data, {
-  headers: { link: '<https://outside.example/path?cursor=wrong>; rel="next"' },
-}), options)
+const read = (data, options = initial) =>
+  readPoll(
+    zendesk,
+    poll,
+    Response.json(data, {
+      headers: { link: '<https://outside.example/path?cursor=wrong>; rel="next"' },
+    }),
+    options,
+  )
 const request = (options = initial) => pollRequest(zendesk, poll, options)
 
 test("Zendesk's documented ticket export starts behind activation and resumes with a query value only", async () => {
@@ -26,7 +34,10 @@ test("Zendesk's documented ticket export starts behind activation and resumes wi
   const [setup] = pollSetups(zendesk)
   assert.equal(setup.id, poll)
   assert.equal(setup.credential, "ticket_export")
-  assert.deepEqual(setup.settings.map(({ id }) => id), ["subdomain"])
+  assert.deepEqual(
+    setup.settings.map(({ id }) => id),
+    ["subdomain"],
+  )
   assert.deepEqual(zendesk.reference.credentials[setup.credential].scopes, ["tickets:read"])
   assert.equal(request().redirect, "manual")
   assert.equal(request().headers.has("authorization"), false)
@@ -51,12 +62,21 @@ test("opaque pages retain the initial cutoff and use ticket generation time acro
   const continued = { ...initial, cursor: first.cursor, nowMs: nowMs + 600_000 }
   const query = new URL(request(continued).url).searchParams
   assert.deepEqual(Object.fromEntries(query), { per_page: "4", cursor: "opaque/one+=&start_time=0" })
-  const second = await read(body([
-    ticket(2, seconds + 3), ticket(3, seconds), ticket(4, seconds + 1), ticket(4, seconds + 1),
-  ], "opaque-two", false), continued)
-  assert.deepEqual(second.items.map(({ id, occurredAt }) => [id, occurredAt]), [
-    ["2", "2026-12-07T12:00:03.000Z"], ["4", "2026-12-07T12:00:01.000Z"],
-  ])
+  const second = await read(
+    body(
+      [ticket(2, seconds + 3), ticket(3, seconds), ticket(4, seconds + 1), ticket(4, seconds + 1)],
+      "opaque-two",
+      false,
+    ),
+    continued,
+  )
+  assert.deepEqual(
+    second.items.map(({ id, occurredAt }) => [id, occurredAt]),
+    [
+      ["2", "2026-12-07T12:00:03.000Z"],
+      ["4", "2026-12-07T12:00:01.000Z"],
+    ],
+  )
   assert.deepEqual(JSON.parse(second.cursor), { activation: nowMs, token: "opaque-two" })
   const third = await read(body([ticket(5, seconds + 2)], "opaque-three"), { ...continued, cursor: second.cursor })
   assert.equal(third.items[0]?.id, "5")
@@ -103,9 +123,13 @@ test("opaque pages fail closed on invalid token, terminal flag, or stalled progr
   }
   await assert.rejects(read(body([], "next-token", "false")), /page/u)
   await assert.rejects(read(body([ticket(1, "not-a-timestamp")], "next-token")), /item/u)
-  await assert.rejects(read(body([ticket(1, seconds), ticket(2, seconds)], "next-token"), {
-    ...continued, maxPageSize: 1,
-  }), /page/u)
+  await assert.rejects(
+    read(body([ticket(1, seconds), ticket(2, seconds)], "next-token"), {
+      ...continued,
+      maxPageSize: 1,
+    }),
+    /page/u,
+  )
   for (const cursor of ["[]", JSON.stringify({ activation: -1, token: null }), JSON.stringify({ token: null })]) {
     assert.throws(() => request({ ...initial, cursor }), /cursor/u)
   }

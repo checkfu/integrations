@@ -10,7 +10,7 @@ reference:
   settings:
     - id: voice_id
       label: Existing ElevenLabs voice ID
-      pattern: '^[A-Za-z0-9_-]{1,128}$'
+      pattern: "^[A-Za-z0-9_-]{1,128}$"
       help: In My Voices, open the menu for the voice whose settings you want to read and select Copy voice ID.
   credentials:
     api_key:
@@ -39,7 +39,7 @@ reference:
         - credential: api_key
           send:
             header: xi-api-key
-            value: '{token}'
+            value: "{token}"
       check:
         request: GET /v2/voices?voice_type=personal&page_size=1&include_total_count=false
         expect: { has_more: [true, false] }
@@ -61,21 +61,21 @@ reference:
         type: hmac_sha256
         encoding: hex
         header: ElevenLabs-Signature
-        header_format: 't={timestamp},v0={signature}'
-        signed_content: '{timestamp}.{body}'
+        header_format: "t={timestamp},v0={signature}"
+        signed_content: "{timestamp}.{body}"
         timestamp:
           unit: s
           tolerance_seconds: 1800
       deliveries_repeat: true
-      event_type: '{body.type}'
-      event_account: '{body.data.agent_id}'
+      event_type: "{body.type}"
+      event_account: "{body.data.agent_id}"
       types:
         - type: post_call_transcription
           summary: A completed call transcript and its analysis are ready.
       examples:
         - name: Official ElevenLabs SDK post-call golden vector
           source: https://raw.githubusercontent.com/elevenlabs/elevenlabs-dotnet/8922db32d2a0f8192dcb80d87be0132f49012e25/src/ElevenLabs.Test/Unit/WebhookVerifierTest.cs
-          at: '2100-01-01T00:00:00Z'
+          at: "2100-01-01T00:00:00Z"
           secret: wsec_0123456789abcdef0123456789abcdef
           headers:
             ElevenLabs-Signature: t=4102444800,v0=01fc9faf23a5c155fbab279c4e0acb2ae059a567b14c10a19bd9f99c88315e99
@@ -93,7 +93,7 @@ reference:
         - https://elevenlabs.io/docs/overview/administration/workspaces/api-keys.md
         - https://elevenlabs.io/docs/api-reference/service-accounts/api-keys/create.md
         - https://elevenlabs.io/docs/help-center/technical/how-do-i-authorize-myself-using-an-api-key
-      quote: 'xi-api-key: ELEVENLABS_API_KEY'
+      quote: "xi-api-key: ELEVENLABS_API_KEY"
     api:
       read: 2026-12-07
       from:
@@ -115,7 +115,7 @@ reference:
         - https://elevenlabs.io/docs/eleven-agents/workflows/post-call-webhooks.md
         - https://elevenlabs.io/docs/eleven-agents/customization/opentelemetry-traces.md
         - https://raw.githubusercontent.com/elevenlabs/elevenlabs-dotnet/8922db32d2a0f8192dcb80d87be0132f49012e25/src/ElevenLabs.Test/Unit/WebhookVerifierTest.cs
-      quote: 'ElevenLabs-Signature: t={unix},v0={hmac}'
+      quote: "ElevenLabs-Signature: t={unix},v0={hmac}"
     webhook_registration:
       read: 2026-12-07
       from:

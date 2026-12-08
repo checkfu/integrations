@@ -15,16 +15,20 @@ function definition(overrides = {}) {
     id: "application-test",
     name: "Application test",
     surfaces: { webhook: { setup: "import" } },
-    reference: { surfaces: { events: {
-      verify: { type: "standard_webhooks" },
-      event_type: "{body.type}",
-      event_id: "{body.id}",
-      require_equal: [
-        ["{header.webhook-id}", "{body.id}"],
-        ["{body.projectId}", "{body.data.projectId}"],
-      ],
-      ...overrides,
-    } } },
+    reference: {
+      surfaces: {
+        events: {
+          verify: { type: "standard_webhooks" },
+          event_type: "{body.type}",
+          event_id: "{body.id}",
+          require_equal: [
+            ["{header.webhook-id}", "{body.id}"],
+            ["{body.projectId}", "{body.data.projectId}"],
+          ],
+          ...overrides,
+        },
+      },
+    },
   }
 }
 
@@ -89,8 +93,18 @@ test("integer metadata must be one fully signed JSON field", async () => {
     { event_account: "{BODY.workspace}" },
     { event_account: "{body.workspace}", body_formats: ["json", "form"] },
     { event_account: "{body.workspace}", verify: { type: "token", header: "x-project" } },
-    { event_account: "{body.workspace}", more_verify: [{ type: "hmac_sha256", encoding: "hex",
-      header: "x-hook-signature", header_format: "{signature}", signed_content: "{body.id}" }] },
+    {
+      event_account: "{body.workspace}",
+      more_verify: [
+        {
+          type: "hmac_sha256",
+          encoding: "hex",
+          header: "x-hook-signature",
+          header_format: "{signature}",
+          signed_content: "{body.id}",
+        },
+      ],
+    },
   ]) {
     for (const format of ["positive_integer", "positive_int64", "positive_int64_or_string"]) {
       const source = definition({ require_equal: undefined, field_formats: { account: format }, ...fields })
@@ -136,8 +150,21 @@ test("signed mixed-width identifiers accept exact positive numbers and canonical
       assert.equal(result.account, digits)
     }
   }
-  for (const invalid of ['"042"', '"0"', '"-42"', '"4e1"', '" 42"', '"42.0"', '"9223372036854775808"',
-    "0", "-42", "4e1", "42.0", "9223372036854775808", "null"]) {
+  for (const invalid of [
+    '"042"',
+    '"0"',
+    '"-42"',
+    '"4e1"',
+    '" 42"',
+    '"42.0"',
+    '"9223372036854775808"',
+    "0",
+    "-42",
+    "4e1",
+    "42.0",
+    "9223372036854775808",
+    "null",
+  ]) {
     const result = await verifyRaw(raw(invalid), source)
     assert.equal(result.ok, true)
     assert.equal(result.account, null, invalid)
@@ -152,12 +179,21 @@ test("signed batch items each normalize their own numeric account", async () => 
     event_account: "{event.workspace}",
     field_formats: { account: "positive_integer" },
   })
-  const result = await verify({ ...payload, events: [
-    { kind: "first", id: "one", workspace: 42 },
-    { kind: "second", id: "two", workspace: "42" },
-  ] }, numericBatch)
+  const result = await verify(
+    {
+      ...payload,
+      events: [
+        { kind: "first", id: "one", workspace: 42 },
+        { kind: "second", id: "two", workspace: "42" },
+      ],
+    },
+    numericBatch,
+  )
   assert.equal(result.ok, true)
-  assert.deepEqual(result.events.map(({ account }) => account), ["42", null])
+  assert.deepEqual(
+    result.events.map(({ account }) => account),
+    ["42", null],
+  )
 })
 
 test("signed batch items read each wide integer under its own event", async () => {
@@ -168,12 +204,16 @@ test("signed batch items read each wide integer under its own event", async () =
     event_account: "{event.tenantId}",
     field_formats: { account: "positive_int64" },
   })
-  const raw = '{"id":"event_one","projectId":"project_one","data":{"projectId":"project_one"},' +
+  const raw =
+    '{"id":"event_one","projectId":"project_one","data":{"projectId":"project_one"},' +
     '"events":[{"id":"one","type":"first","tenantId":9223372036854775806},' +
     '{"id":"two","type":"second","tenantId":9223372036854775807}]}'
   const result = await verifyRaw(raw, numeric)
   assert.equal(result.ok, true)
-  assert.deepEqual(result.events.map(({ account }) => account), ["9223372036854775806", "9223372036854775807"])
+  assert.deepEqual(
+    result.events.map(({ account }) => account),
+    ["9223372036854775806", "9223372036854775807"],
+  )
 
   numeric.reference.surfaces.events.event_account = "{EVENT.tenantId}"
   assert.deepEqual(await verifyRaw(raw, numeric), { ok: false, reason: "unknown_source" })
@@ -190,7 +230,14 @@ test("a signed event falls back only to another signed field", async () => {
 
   const refused = { ok: false, reason: "unknown_source" }
   assert.deepEqual(await verify(alternative, definition({ event_type_fallback: "{header.x-project}" })), refused)
-  assert.deepEqual(await verify(alternative, definition({
-    event_type: "{header.x-project}", event_type_fallback: "{body.action}",
-  })), refused)
+  assert.deepEqual(
+    await verify(
+      alternative,
+      definition({
+        event_type: "{header.x-project}",
+        event_type_fallback: "{body.action}",
+      }),
+    ),
+    refused,
+  )
 })

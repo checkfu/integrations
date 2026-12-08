@@ -21,14 +21,20 @@ const nonPublicSuffix = /\.(localhost|local|internal|lan|home|test|invalid|examp
 const officialMetadata = "io.modelcontextprotocol.registry/official"
 
 function address(value: unknown): URL | null {
-  if (typeof value !== "string" || !value.startsWith("https://") || /[\s\u0000-\u001f\u007f\\{}?#]/u.test(value)) return null
+  if (typeof value !== "string" || !value.startsWith("https://") || /[\s\u0000-\u001f\u007f\\{}?#]/u.test(value))
+    return null
   const url = URL.parse(value)
   if (url === null || url.username !== "" || url.password !== "" || url.port !== "") return null
 
   const labels = url.hostname.split(".")
   const suffix = labels.at(-1) ?? ""
-  if (labels.length < 2 || !/[a-z]/u.test(suffix) || labels.some(label => !dnsLabel.test(label)) ||
-    nonPublicSuffix.test(url.hostname)) return null
+  if (
+    labels.length < 2 ||
+    !/[a-z]/u.test(suffix) ||
+    labels.some(label => !dnsLabel.test(label)) ||
+    nonPublicSuffix.test(url.hostname)
+  )
+    return null
   return url
 }
 
@@ -38,8 +44,14 @@ export function fromRegistryEntry(input: unknown): RegistryConnector | null {
   const status = isMapping(input._meta) ? input._meta[officialMetadata] : undefined
   if (isMapping(status) && status.status !== undefined && status.status !== "active") return null
   const server = input.server ?? input
-  if (!isMapping(server) || typeof server.name !== "string" || server.name.length > 200 ||
-    !registryName.test(server.name) || !Array.isArray(server.remotes)) return null
+  if (
+    !isMapping(server) ||
+    typeof server.name !== "string" ||
+    server.name.length > 200 ||
+    !registryName.test(server.name) ||
+    !Array.isArray(server.remotes)
+  )
+    return null
   const [, serverName] = server.name.split("/")
   if (serverName === undefined) return null
   const name = typeof server.title === "string" ? server.title.trim().slice(0, 128) : ""
@@ -48,8 +60,8 @@ export function fromRegistryEntry(input: unknown): RegistryConnector | null {
     if (!isMapping(remote) || (remote.type !== "streamable-http" && remote.type !== "sse")) continue
     const url = address(remote.url)
     if (url === null) continue
-    const usesKey = Array.isArray(remote.headers) &&
-      remote.headers.some(header => isMapping(header) && header.isSecret === true)
+    const usesKey =
+      Array.isArray(remote.headers) && remote.headers.some(header => isMapping(header) && header.isSecret === true)
     const connector: RegistryConnector = {
       id: server.name,
       name: name === "" ? serverName : name,

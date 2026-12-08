@@ -36,9 +36,14 @@ export type {
 } from "./definition.js"
 
 function assertDefinition(definition: unknown): asserts definition is Definition {
-  if (!isMapping(definition) || definition.format !== 1 ||
-    typeof definition.id !== "string" || !/^[a-z][a-z0-9-]*$/u.test(definition.id) ||
-    typeof definition.name !== "string" || definition.name.trim() === "") {
+  if (
+    !isMapping(definition) ||
+    definition.format !== 1 ||
+    typeof definition.id !== "string" ||
+    !/^[a-z][a-z0-9-]*$/u.test(definition.id) ||
+    typeof definition.name !== "string" ||
+    definition.name.trim() === ""
+  ) {
     throw new Error("A definition needs format 1, an id, and a name.")
   }
   const { reference } = definition
@@ -69,7 +74,8 @@ export type DefinitionValidation =
 export function validateDefinition(definition: unknown): void
 export function validateDefinition(definition: unknown, options: { readonly issues: true }): DefinitionValidation
 export function validateDefinition(
-  definition: unknown, options?: { readonly issues: true },
+  definition: unknown,
+  options?: { readonly issues: true },
 ): DefinitionValidation | void {
   if (options === undefined) return assertDefinition(definition)
   try {
@@ -99,9 +105,13 @@ export type GuidedFormKind = WebhookFormKind | "mcp" | "poll" | "channel"
 /** Create a private service. The host collects and holds the credential separately. */
 export function fromForm(kind: GuidedFormKind, values: FormValues): ServiceDefinition {
   switch (kind) {
-    case "mcp": return defineService(mcpFromForm(values))
-    case "poll": return defineService(pollFromForm(values))
-    case "channel": return defineService(channelFromForm(values))
-    default: return defineService(webhookFromForm(kind, values))
+    case "mcp":
+      return defineService(mcpFromForm(values))
+    case "poll":
+      return defineService(pollFromForm(values))
+    case "channel":
+      return defineService(channelFromForm(values))
+    default:
+      return defineService(webhookFromForm(kind, values))
   }
 }

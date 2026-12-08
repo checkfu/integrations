@@ -19,11 +19,11 @@ reference:
     sign_in:
       type: oauth
       label: Sign in with Google, using your own OAuth client
-      permissions: "As the person who signs in: read their YouTube account (youtube.readonly: \"View your
-        YouTube account\", in Google's words), including their channel, playlists and liked videos,
+      permissions: 'As the person who signs in: read their YouTube account (youtube.readonly: "View your
+        YouTube account", in Google''s words), including their channel, playlists and liked videos,
         and read public videos, channels and playlists. The Discovery document lists no write method
         (uploads, ratings, comments, playlist changes) under this scope, so those tools need a wider
-        scope that this entry does not ask for."
+        scope that this entry does not ask for.'
       authorization_url: https://accounts.google.com/o/oauth2/v2/auth
       token_url: https://oauth2.googleapis.com/token
       scopes:

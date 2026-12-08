@@ -32,10 +32,10 @@ reference:
       url: https://api-reference.checkout.com/tag/workflows
       accepts:
         - credential: secret_api_key
-          send: { header: Authorization, value: 'Bearer {token}' }
+          send: { header: Authorization, value: "Bearer {token}" }
       check:
         request: GET /workflows/event-types
-        response_fields: ['0.id', '0.display_name', '0.events']
+        response_fields: ["0.id", "0.display_name", "0.events"]
       actions:
         - name: list_workflow_event_types
           request: GET /workflows/event-types

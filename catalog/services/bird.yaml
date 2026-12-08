@@ -7,7 +7,7 @@ reference:
   settings:
     - id: workspace_id
       label: Bird Engagement workspace ID
-      pattern: '^[A-Za-z0-9_-]{1,128}$'
+      pattern: "^[A-Za-z0-9_-]{1,128}$"
       help: Enter the workspace ID from the Engagement Platform at app.bird.com.
   credentials:
     workspace_key:
@@ -51,7 +51,7 @@ reference:
       read: 2026-12-07
       from:
         - https://bird.com/docs/engagement-platform/api/api-access/api-authorization
-      quote: 'Authorization: AccessKey <access-key>'
+      quote: "Authorization: AccessKey <access-key>"
     api:
       read: 2026-12-07
       from:
@@ -62,12 +62,12 @@ reference:
       from:
         - https://bird.com/docs/knowledge-base/account/coming-from-messagebird
         - https://developers.messagebird.com/api/
-      quote: 'A MessageBird access key works with the MessageBird API at rest.messagebird.com.'
+      quote: "A MessageBird access key works with the MessageBird API at rest.messagebird.com."
     regional_credentials:
       read: 2026-12-07
       from:
         - https://bird.com/docs/guides/authentication
-      quote: 'Workspace API keys authenticate requests to the Bird API as bearer tokens.'
+      quote: "Workspace API keys authenticate requests to the Bird API as bearer tokens."
     regional_openapi:
       read: 2026-12-07
       from:
@@ -78,19 +78,19 @@ reference:
         - https://bird.com/docs/ai/mcp-server
         - https://mcp.bird.com/.well-known/oauth-protected-resource
         - https://platform.bird.com/.well-known/oauth-authorization-server
-      quote: 'Both hosted endpoints use Streamable HTTP and the same Bird OAuth sign-in'
+      quote: "Both hosted endpoints use Streamable HTTP and the same Bird OAuth sign-in"
     engagement_events:
       read: 2026-12-07
       from:
         - https://bird.com/docs/engagement-platform/api/notifications-api/api-reference/webhook-subscriptions/create-a-webhook-subscription
         - https://bird.com/docs/engagement-platform/api/notifications-api/api-reference/webhook-subscriptions/verifying-a-webhook-subscription
-      quote: 'Create a SHA256 hash checksum of the request body as a binary result'
+      quote: "Create a SHA256 hash checksum of the request body as a binary result"
     regional_events:
       read: 2026-12-07
       from:
         - https://bird.com/docs/guides/webhooks
         - https://bird.com/explained/platform/how-do-i-verify-a-webhook-signature
-      quote: 'Bird signs the event identifier, delivery-attempt timestamp and raw request body joined with periods.'
+      quote: "Bird signs the event identifier, delivery-attempt timestamp and raw request body joined with periods."
   gaps:
     - surface: api
       needs: api.bird_platform_namespaces

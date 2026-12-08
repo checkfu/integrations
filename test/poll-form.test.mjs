@@ -40,15 +40,28 @@ test("private poll forms use the catalog request and cursor rules with separatel
     limit: "5",
     since: "2026-12-07T11:59:59Z",
   })
-  const initial = readPollPage(source, setup.id,
-    json({ id: "existing", updated_at: "2026-12-07T12:00:00Z" }), new Headers(), { cursor: null, nowMs })
+  const initial = readPollPage(
+    source,
+    setup.id,
+    json({ id: "existing", updated_at: "2026-12-07T12:00:00Z" }),
+    new Headers(),
+    { cursor: null, nowMs },
+  )
   assert.deepEqual(initial.items, [])
-  const received = readPollPage(source, setup.id, json(record),
+  const received = readPollPage(
+    source,
+    setup.id,
+    json(record),
     new Headers({ link: '<https://elsewhere.example.test/items?page=2>; rel="next"' }),
-    { cursor: initial.cursor, nowMs: nowMs + 1000 })
-  assert.deepEqual(received.items, [{
-    id: "new-ticket", occurredAt: "2026-12-07T12:00:01.000Z", payload: record,
-  }])
+    { cursor: initial.cursor, nowMs: nowMs + 1000 },
+  )
+  assert.deepEqual(received.items, [
+    {
+      id: "new-ticket",
+      occurredAt: "2026-12-07T12:00:01.000Z",
+      payload: record,
+    },
+  ])
   const next = new URL(pollRequest(source, setup.id, { cursor: received.cursor, nowMs }).url)
   assert.equal(next.origin, url.origin)
   assert.equal(next.searchParams.get("page"), "2")
@@ -59,5 +72,8 @@ test("private polling forms reject conflicting request settings and ambiguous UR
   assert.throws(() => fromForm("poll", { ...input, page_size_parameter: "since" }), /page_size_parameter:/u)
   assert.throws(() => fromForm("poll", { ...input, url: "https://tickets.example.test/a/../v1/items" }), /url:/u)
   assert.throws(() => fromForm("poll", { ...input, url: "https:tickets.example.test/v1/items" }), /url:/u)
-  assert.throws(() => fromForm("poll", { ...input, url: "https://tickets.example.test/v1/items?order=a&order=b" }), /url:/u)
+  assert.throws(
+    () => fromForm("poll", { ...input, url: "https://tickets.example.test/v1/items?order=a&order=b" }),
+    /url:/u,
+  )
 })

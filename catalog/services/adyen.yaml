@@ -8,7 +8,7 @@ reference:
     - id: merchant_id
       label: Adyen test merchant ID
       placeholder: TestMerchant
-      pattern: '^[A-Za-z0-9_-]{1,80}$'
+      pattern: "^[A-Za-z0-9_-]{1,80}$"
       help: Enter the account code from the Adyen test Customer Area. This setting accepts ASCII letters, digits, hyphens, and underscores.
   credentials:
     test_account_reader:

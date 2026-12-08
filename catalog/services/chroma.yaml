@@ -8,7 +8,7 @@ reference:
     - id: tenant
       label: Chroma Cloud tenant UUID
       placeholder: "00000000-0000-4000-8000-000000000000"
-      pattern: '^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$'
+      pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$"
       help: Copy the tenant UUID from Chroma Cloud.
   credentials:
     database_key:

@@ -27,9 +27,11 @@ test("Shopify's SDK and the catalog verify exact webhook bytes", async () => {
     hostName: "receiver.example",
     isEmbeddedApp: false,
   })
-  const fromSdk = (rawBody, requestHeaders) => sdk.webhooks.validate({
-    rawBody, rawRequest: new Request("https://receiver.example/events", { method: "POST", headers: requestHeaders }),
-  })
+  const fromSdk = (rawBody, requestHeaders) =>
+    sdk.webhooks.validate({
+      rawBody,
+      rawRequest: new Request("https://receiver.example/events", { method: "POST", headers: requestHeaders }),
+    })
   assert.equal((await fromSdk(body, headers)).valid, true)
   assert.equal((await fromSdk(body.trimEnd(), headers)).valid, false)
   const tampered = new Headers(headers)
@@ -46,7 +48,10 @@ test("Shopify's SDK and the catalog verify exact webhook bytes", async () => {
   const relayed = new Headers(headers)
   relayed.set("x-shopify-topic", "orders/create")
   relayed.set("x-shopify-webhook-id", "rewritten")
-  for (const [requestHeaders, event, id] of [[headers, "products/update", "fixture-delivery"], [relayed, "orders/create", "rewritten"]]) {
+  for (const [requestHeaders, event, id] of [
+    [headers, "products/update", "fixture-delivery"],
+    [relayed, "orders/create", "rewritten"],
+  ]) {
     const verified = await verify(body, requestHeaders)
     assert.equal(verified.ok, true)
     assert.equal(verified.event, null)

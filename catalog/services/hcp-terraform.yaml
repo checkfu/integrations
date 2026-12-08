@@ -44,5 +44,13 @@ reference:
         - https://developer.hashicorp.com/terraform/cloud-docs/integrations/mcp-server
         - https://developer.hashicorp.com/terraform/mcp-server/deploy/remote-mcp
   gaps:
-    - { surface: api, needs: api.terraform_owner_read, detail: "Verify live identity receipts with user, team, and organization tokens." }
-    - { surface: mcp, needs: mcp.terraform_remote_beta, detail: The remote bearer-token server is a US-only beta and needs an authorized tenant test. The vendor advises against production use while it is in beta. }
+    - {
+        surface: api,
+        needs: api.terraform_owner_read,
+        detail: "Verify live identity receipts with user, team, and organization tokens.",
+      }
+    - {
+        surface: mcp,
+        needs: mcp.terraform_remote_beta,
+        detail: The remote bearer-token server is a US-only beta and needs an authorized tenant test. The vendor advises against production use while it is in beta.,
+      }

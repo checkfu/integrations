@@ -7,7 +7,7 @@ reference:
   settings:
     - id: sync_id
       label: Sync ID
-      pattern: '^[1-9][0-9]{0,14}$'
+      pattern: "^[1-9][0-9]{0,14}$"
       placeholder: "12345"
       help: Enter the numeric ID of a sync in the API key’s workspace.
   credentials:
@@ -49,5 +49,13 @@ reference:
         - https://docs.hightouch.com/ai-integrations/docs-mcp
         - https://hightouch.com/blog/headless-hightouch
   gaps:
-    - { surface: api, needs: api.hightouch_owner_sync, detail: Verify one sync with a key limited to its workspace’s viewer group. }
-    - { surface: mcp, needs: mcp.hightouch_workspace_access, detail: The vendor enables the workspace MCP service through its account team. Verify its address and sign-in once a workspace is enabled. The public documentation server has different tools. }
+    - {
+        surface: api,
+        needs: api.hightouch_owner_sync,
+        detail: Verify one sync with a key limited to its workspace’s viewer group.,
+      }
+    - {
+        surface: mcp,
+        needs: mcp.hightouch_workspace_access,
+        detail: The vendor enables the workspace MCP service through its account team. Verify its address and sign-in once a workspace is enabled. The public documentation server has different tools.,
+      }

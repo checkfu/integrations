@@ -14,8 +14,7 @@ test("a service draft is created once under the catalog directory", async () => 
   try {
     const services = join(root, "catalog", "services")
     await mkdir(services, { recursive: true })
-    const run = (...args) =>
-      spawnSync(process.execPath, [script, "service", ...args], { cwd: root, encoding: "utf8" })
+    const run = (...args) => spawnSync(process.execPath, [script, "service", ...args], { cwd: root, encoding: "utf8" })
 
     const created = run("fixture-service")
     assert.equal(created.status, 0, created.stderr)

@@ -53,7 +53,12 @@ export function headersForSettings(
   return headers
 }
 
-function fillSetting(field: SettingField, input: string | undefined, member: string | undefined, hostname: boolean): string {
+function fillSetting(
+  field: SettingField,
+  input: string | undefined,
+  member: string | undefined,
+  hostname: boolean,
+): string {
   const { id } = field
   const value = checkedSetting(field, input, 253)
   if (field.choices !== undefined) {
@@ -70,8 +75,11 @@ function fillSetting(field: SettingField, input: string | undefined, member: str
     if (!dnsName.test(value)) throw new Error(`Invalid hostname for setting: ${id}`)
     const host = value.toLowerCase()
     const allowed = field.host?.suffixes
-    if (field.host?.owner_named !== true && allowed !== undefined &&
-      !allowed.some(suffix => host === suffix || host.endsWith("." + suffix))) {
+    if (
+      field.host?.owner_named !== true &&
+      allowed !== undefined &&
+      !allowed.some(suffix => host === suffix || host.endsWith("." + suffix))
+    ) {
       throw new Error(`Hostname outside the allowed suffixes for setting: ${id}`)
     }
     return host

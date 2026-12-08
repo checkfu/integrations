@@ -7,7 +7,7 @@ reference:
   settings:
     - id: program_id
       label: Tapfiliate program ID
-      pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$'
+      pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
       help: Enter the program identifier from the URL of its dashboard page.
   credentials:
     advertiser_key:

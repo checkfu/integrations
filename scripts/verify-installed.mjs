@@ -10,11 +10,18 @@ const [path] = process.argv.slice(2)
 if (path === undefined) throw new Error("Supply the npm tarball to install and verify.")
 
 const archive = await realpath(path)
-const sha256 = createHash("sha256").update(await readFile(archive)).digest("hex")
+const sha256 = createHash("sha256")
+  .update(await readFile(archive))
+  .digest("hex")
 const root = await mkdtemp(join(tmpdir(), "integrations-installed-"))
 const executable = name => fileURLToPath(new URL(`../node_modules/.bin/${name}`, import.meta.url))
 const environments = [
-  { name: "Node", runtime: process.execPath, installer: "npm", args: ["install", "--ignore-scripts", "--no-audit", "--no-fund"] },
+  {
+    name: "Node",
+    runtime: process.execPath,
+    installer: "npm",
+    args: ["install", "--ignore-scripts", "--no-audit", "--no-fund"],
+  },
   { name: "Bun", runtime: "bun", installer: "bun", args: ["add", "--ignore-scripts"] },
 ]
 const run = (command, args, cwd) =>
@@ -43,18 +50,33 @@ try {
     for (const file of ["installed-exports.mjs", "installed-types.ts"]) {
       await copyFile(new URL(`../test/${file}`, import.meta.url), join(consumer, file))
     }
-    run(executable("tsc"), [
-      "--noEmit", "--strict", "--noUncheckedIndexedAccess", "--exactOptionalPropertyTypes",
-      "--target", "ES2022", "--module", "NodeNext", "installed-types.ts",
-    ], consumer)
+    run(
+      executable("tsc"),
+      [
+        "--noEmit",
+        "--strict",
+        "--noUncheckedIndexedAccess",
+        "--exactOptionalPropertyTypes",
+        "--target",
+        "ES2022",
+        "--module",
+        "NodeNext",
+        "installed-types.ts",
+      ],
+      consumer,
+    )
     run(runtime, ["installed-exports.mjs"], consumer)
     await assert.rejects(() => lstat(join(installed, "catalog")), { code: "ENOENT" })
-    await writeFile(join(consumer, "slack-bundle.mjs"),
-      'export { default } from "@checkfu/integrations/services/slack"\n')
+    await writeFile(
+      join(consumer, "slack-bundle.mjs"),
+      'export { default } from "@checkfu/integrations/services/slack"\n',
+    )
     const bundled = run("bun", ["build", "slack-bundle.mjs", "--target=node"], consumer)
     assert.match(bundled, /slack\.com/u)
     assert.doesNotMatch(bundled, /api\.stripe\.com|api\.polar\.sh/u)
-    process.stdout.write(`${name} ${run(runtime, ["--version"], consumer).trim()} verified quick start, types, exports and signed delivery.\n`)
+    process.stdout.write(
+      `${name} ${run(runtime, ["--version"], consumer).trim()} verified quick start, types, exports and signed delivery.\n`,
+    )
   }
   process.stdout.write(run(executable("publint"), [archive, "--strict"], root))
   run(executable("attw"), [archive, "--profile", "esm-only", "--format", "json"], root)

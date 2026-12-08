@@ -39,10 +39,10 @@ reference:
         - credential: api_user
           send:
             header: UserName
-            value: '{username}'
+            value: "{username}"
             headers:
-              Secret: '{secret}'
-              ApiIntegrationCode: '{integration_code}'
+              Secret: "{secret}"
+              ApiIntegrationCode: "{integration_code}"
       check:
         request: GET /Currencies/entityInformation
         response_fields: [info.name, info.canQuery, info.userAccessForQuery]
@@ -67,7 +67,7 @@ reference:
         - https://www.autotask.net/help/developerhelp/content/apis/Webhooks/SecretKeyPayloadVerification.htm
         - https://www.autotask.net/help/Developerhelp/Content/APIs/Webhooks/REST_WebhooksEntity.htm
         - https://autotask.net/help/Developerhelp/Content/APIs/Webhooks/WEBHOOKS.htm
-      quote: 'X-Hook-Signature: sha1='
+      quote: "X-Hook-Signature: sha1="
     mcp:
       read: 2026-12-07
       from:

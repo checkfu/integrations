@@ -1,7 +1,7 @@
 import { readJson } from "./json-response.js";
 import { subscriptions as subscriptionDefinitions } from "./generated/subscriptions.js";
 import { configuredSubscription } from "./subscription-plan.js";
-import { headersForSettings, integrationUrl, subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./templates.js";
+import { headersForSettings, integrationUrl, subscriptionRequestPattern, subscriptionResponseFieldPattern, } from "./templates.js";
 const placeholder = /\{([A-Za-z][A-Za-z0-9_]*)\}/gu;
 const maxResponse = 64 * 1024;
 function definitionOf(source) {
@@ -66,7 +66,9 @@ function callback(raw) {
 function valuesOf(fields, args) {
     return Object.fromEntries((fields ?? []).map(({ id, pattern }) => {
         const value = args?.[id];
-        if (typeof value !== "string" || value.trim() === "" || value !== value.trim() ||
+        if (typeof value !== "string" ||
+            value.trim() === "" ||
+            value !== value.trim() ||
             (pattern !== undefined && !new RegExp(pattern, "u").test(value)))
             throw new Error(`Invalid subscription input: ${id}`);
         return [id, value];
@@ -101,7 +103,11 @@ function requestOf(definition, template, values, settings, body) {
     }
     const path = templatePath.replace(placeholder, (_, name) => {
         const value = Object.hasOwn(values, name) ? values[name] : undefined;
-        if (typeof value !== "string" || value === "" || value.trim() !== value || value === "." || value === ".." ||
+        if (typeof value !== "string" ||
+            value === "" ||
+            value.trim() !== value ||
+            value === "." ||
+            value === ".." ||
             /[\u0000-\u0020\\/%?#]/u.test(value))
             throw new Error(`Invalid subscription input: ${name}`);
         return encodeURIComponent(value);
@@ -115,7 +121,8 @@ function requestOf(definition, template, values, settings, body) {
         headers.set("content-type", "application/json");
     headersForSettings(definition.headers, definition.settings, settings, headers);
     return new Request(url, {
-        ...(method === undefined ? {} : { method }), redirect: "manual",
+        ...(method === undefined ? {} : { method }),
+        redirect: "manual",
         headers,
         ...(body === undefined ? {} : { body: JSON.stringify(bodyFrom(body, values)) }),
     });
@@ -128,8 +135,10 @@ function expiration(lastSeconds, nowMs) {
 }
 function withEventFlag(body, path) {
     const [field, ...rest] = path;
-    if (field === undefined || !/^[A-Za-z][A-Za-z0-9_]{0,63}$/u.test(field) ||
-        field === "constructor" || field === "prototype") {
+    if (field === undefined ||
+        !/^[A-Za-z][A-Za-z0-9_]{0,63}$/u.test(field) ||
+        field === "constructor" ||
+        field === "prototype") {
         throw new Error("Invalid subscription event flag.");
     }
     const current = Object.hasOwn(body, field) ? body[field] : undefined;
@@ -160,22 +169,26 @@ export function subscribeRequest(source, options) {
         }
         return found?.subscribe_as ?? event;
     });
-    const body = subscribe.types_as === "flags" ? events.reduce((result, event) => {
-        const path = event.split(".");
-        if (path.length > 4)
-            throw new Error("Invalid subscription event flag.");
-        return withEventFlag(result, path);
-    }, subscribe.body ?? {}) : subscribe.body;
+    const body = subscribe.types_as === "flags"
+        ? events.reduce((result, event) => {
+            const path = event.split(".");
+            if (path.length > 4)
+                throw new Error("Invalid subscription event flag.");
+            return withEventFlag(result, path);
+        }, subscribe.body ?? {})
+        : subscribe.body;
     const secret = secretMode(subscribe);
     if (secret === "supplied" && !options.secret)
         throw new Error("Supply a webhook signing secret.");
-    if (options.secret !== undefined && subscribe.secret.pattern !== undefined &&
+    if (options.secret !== undefined &&
+        subscribe.secret.pattern !== undefined &&
         !new RegExp(subscribe.secret.pattern, "u").test(options.secret))
         throw new Error("Invalid webhook signing secret.");
     const until = expiration(subscribe.lasts_seconds, options.nowMs);
     const values = {
         ...valuesOf(subscribe.inputs, options.inputs),
-        events_url: callback(options.url), types: subscribe.types_as === "comma" ? events.join(",") : events,
+        events_url: callback(options.url),
+        types: subscribe.types_as === "comma" ? events.join(",") : events,
         ...(options.secret === undefined ? {} : { secret: options.secret }),
         ...(until === null ? {} : { expires_at: until }),
     };
@@ -197,7 +210,7 @@ function responseValue(payload, template) {
     }
     return value;
 }
-const responseText = (value) => typeof value === "string" && value.length > 0 ? value : null;
+const responseText = (value) => (typeof value === "string" && value.length > 0 ? value : null);
 export async function readSubscription(source, response, { nowMs, phase = "create" } = {}) {
     const { subscribe } = get(source);
     if (!response.ok || response.redirected) {
@@ -205,12 +218,15 @@ export async function readSubscription(source, response, { nowMs, phase = "creat
         throw new Error("Invalid subscription response.");
     }
     const body = await readJson(response, maxResponse);
-    if (body === null || typeof body !== "object" || Object.entries(subscribe.expect ?? {})
-        .some(([field, value]) => responseValue(body, `{${field}}`) !== value))
+    if (body === null ||
+        typeof body !== "object" ||
+        Object.entries(subscribe.expect ?? {}).some(([field, value]) => responseValue(body, `{${field}}`) !== value))
         throw new Error("Invalid subscription response.");
     const creating = phase === "create";
     const identity = creating ? responseValue(body, subscribe.id) : null;
-    const id = typeof identity === "number" && Number.isSafeInteger(identity) && identity >= 0 ? String(identity) : responseText(identity);
+    const id = typeof identity === "number" && Number.isSafeInteger(identity) && identity >= 0
+        ? String(identity)
+        : responseText(identity);
     const secret = creating ? responseText(responseValue(body, subscribe.secret.from_response)) : null;
     const expires = responseValue(body, subscribe.expires_at);
     const date = typeof expires === "string" ? Date.parse(expires) : NaN;
@@ -219,16 +235,23 @@ export async function readSubscription(source, response, { nowMs, phase = "creat
         (expires !== null && !Number.isFinite(date)))
         throw new Error("Invalid subscription response.");
     return {
-        id, secret,
-        expiresAt: subscribe.expires_at === undefined ? expiration(subscribe.lasts_seconds, nowMs)
-            : Number.isFinite(date) ? new Date(date).toISOString() : null,
+        id,
+        secret,
+        expiresAt: subscribe.expires_at === undefined
+            ? expiration(subscribe.lasts_seconds, nowMs)
+            : Number.isFinite(date)
+                ? new Date(date).toISOString()
+                : null,
     };
 }
 function followUp(source, binding, action) {
     const definition = get(source);
     const { subscribe } = definition;
-    const rule = action === "renew" ? subscribe.renew
-        : subscribe.unsubscribe === undefined ? undefined : { request: subscribe.unsubscribe };
+    const rule = action === "renew"
+        ? subscribe.renew
+        : subscribe.unsubscribe === undefined
+            ? undefined
+            : { request: subscribe.unsubscribe };
     if (rule === undefined)
         return null;
     const until = expiration(subscribe.lasts_seconds, binding.nowMs);

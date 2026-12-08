@@ -8,7 +8,7 @@ reference:
     - id: subscription_id
       label: Azure subscription ID
       placeholder: 00000000-0000-4000-8000-000000000000
-      pattern: '^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$'
+      pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$"
       help: Copy the subscription ID for the intended project.
     - id: resource_group
       label: Azure resource group
@@ -16,11 +16,11 @@ reference:
       help: Enter the name of the resource group that contains the Foundry account.
     - id: account_name
       label: Foundry account name
-      pattern: '^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$'
+      pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
       help: Use the resource name from Azure, rather than the resource's endpoint.
     - id: project_name
       label: Foundry project name
-      pattern: '^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$'
+      pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
       help: Use the child project's resource name from the same Foundry account.
   credentials:
     arm_access_token:
@@ -43,10 +43,10 @@ reference:
       base_url: https://management.azure.com
       accepts:
         - credential: arm_access_token
-          send: { header: Authorization, value: 'Bearer {token}' }
+          send: { header: Authorization, value: "Bearer {token}" }
       check:
         request: GET /subscriptions/{subscription_id}/resourceGroups/{resource_group}/providers/Microsoft.CognitiveServices/accounts/{account_name}/projects/{project_name}?api-version=2025-06-01
-        account: '{id}'
+        account: "{id}"
         response_fields: [id, name, type]
   sources:
     api:

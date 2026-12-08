@@ -36,7 +36,7 @@ reference:
     - id: order_id
       label: Klarna order ID
       placeholder: 00000000-0000-4000-8000-000000000000
-      pattern: '^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$'
+      pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$"
       help: Use the Klarna order UUID returned for an order in the selected merchant environment.
   credentials:
     api_key:

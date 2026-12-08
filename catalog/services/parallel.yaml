@@ -13,7 +13,7 @@ reference:
       client_auth: none
       authorization_params:
         resource: https://api.parallel.ai/account/service
-      scopes: ['balance:read']
+      scopes: ["balance:read"]
       refresh:
         url: https://platform.parallel.ai/getServiceKeys/token
         rotates: true
@@ -21,7 +21,7 @@ reference:
       client:
         setup:
           - Register a public OAuth client for authorization code with S256 PKCE and reuse its client ID.
-          - 'Register this exact callback URL: {redirect_url}'
+          - "Register this exact callback URL: {redirect_url}"
           - During consent, select the intended organization and request only balance:read for the Account API resource.
     product_api_key:
       type: secret
@@ -48,7 +48,7 @@ reference:
         expect:
           will_invoice: [true, false]
         response_fields: [org_id, credit_balance_cents, pending_debit_balance_cents]
-        account: '{org_id}'
+        account: "{org_id}"
       actions:
         - name: get_organization_balance
           request: GET /balance
@@ -93,7 +93,7 @@ reference:
     event_signed_input:
       read: 2026-12-07
       from: [https://docs.parallel.ai/resources/webhook-setup.md]
-      quote: 'const payload = `${webhookId}.${webhookTimestamp}.${body.toString()}`'
+      quote: "const payload = `${webhookId}.${webhookTimestamp}.${body.toString()}`"
   gaps:
     - surface: api
       needs: api.parallel_owner_balance_receipt

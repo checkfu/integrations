@@ -21,7 +21,12 @@ export interface FormField {
 
 export interface SettingField extends FormField {
   readonly default?: string
-  readonly choices?: readonly { readonly value: string; readonly label: string; readonly hosts: Readonly<Record<string, string>>; readonly surfaces?: readonly (keyof ServiceSurfaces)[] }[]
+  readonly choices?: readonly {
+    readonly value: string
+    readonly label: string
+    readonly hosts: Readonly<Record<string, string>>
+    readonly surfaces?: readonly (keyof ServiceSurfaces)[]
+  }[]
   readonly host?: { readonly owner_named?: boolean; readonly suffixes?: readonly string[] }
 }
 
@@ -36,37 +41,37 @@ interface OAuthDescription extends CredentialDescription {
 
 export type CredentialDefinition =
   | (CredentialDescription & {
-    readonly type: "secret"
-    readonly fields: readonly FormField[]
-    readonly two_secrets?: JsonObject
-  })
+      readonly type: "secret"
+      readonly fields: readonly FormField[]
+      readonly two_secrets?: JsonObject
+    })
   | (OAuthDescription & {
-    readonly type: "oauth"
-    readonly authorization_url: string
-    readonly token_url: string
-    readonly authorization_params?: Readonly<Record<string, string>>
-    readonly client_auth?: string
-    readonly scope_separator?: string
-    readonly scopes?: readonly string[]
-    readonly refresh?: {
-      readonly default_lifetime_seconds?: number
-      readonly include_redirect_uri?: boolean
-      readonly rotates?: boolean
-      readonly url?: string
-    }
-  })
+      readonly type: "oauth"
+      readonly authorization_url: string
+      readonly token_url: string
+      readonly authorization_params?: Readonly<Record<string, string>>
+      readonly client_auth?: string
+      readonly scope_separator?: string
+      readonly scopes?: readonly string[]
+      readonly refresh?: {
+        readonly default_lifetime_seconds?: number
+        readonly include_redirect_uri?: boolean
+        readonly rotates?: boolean
+        readonly url?: string
+      }
+    })
   | (OAuthDescription & {
-    readonly type: "oauth_discovered"
-    readonly discover: string
-    readonly registration?: string
-    readonly token_url?: string
-  })
+      readonly type: "oauth_discovered"
+      readonly discover: string
+      readonly registration?: string
+      readonly token_url?: string
+    })
   | (OAuthDescription & {
-    readonly type: "client_credentials"
-    readonly client_auth?: string
-    readonly scopes?: readonly string[]
-    readonly token_url: string
-  })
+      readonly type: "client_credentials"
+      readonly client_auth?: string
+      readonly scopes?: readonly string[]
+      readonly token_url: string
+    })
 
 export type CredentialSend =
   | { readonly header: string; readonly value: string; readonly headers?: Readonly<Record<string, string>> }
@@ -97,13 +102,18 @@ export interface ApiAction {
   readonly request_media_type?: "application/json"
   readonly response_media_type?: "application/json" | `application/${string}+json`
   readonly success_status?: 200 | 201
-  readonly input?: Readonly<Record<string, {
-    readonly type: string
-    readonly description?: string
-    readonly required?: boolean
-    readonly enum?: readonly JsonValue[]
-    readonly in?: string
-  }>>
+  readonly input?: Readonly<
+    Record<
+      string,
+      {
+        readonly type: string
+        readonly description?: string
+        readonly required?: boolean
+        readonly enum?: readonly JsonValue[]
+        readonly in?: string
+      }
+    >
+  >
 }
 
 export interface ApiSurface {
@@ -314,17 +324,20 @@ export interface ChannelSurface {
   readonly signed_conversation?: {
     readonly response_id: string
     readonly retry_seconds: number
-  } & ({
-    readonly identity_setting: string
-    readonly reply_recipient: string
-    readonly request?: never
-    readonly response_when?: never
-  } | {
-    readonly request: string
-    readonly response_when: JsonObject
-    readonly identity_setting?: never
-    readonly reply_recipient?: never
-  })
+  } & (
+    | {
+        readonly identity_setting: string
+        readonly reply_recipient: string
+        readonly request?: never
+        readonly response_when?: never
+      }
+    | {
+        readonly request: string
+        readonly response_when: JsonObject
+        readonly identity_setting?: never
+        readonly reply_recipient?: never
+      }
+  )
   readonly messages: readonly {
     readonly admission?: ChannelAdmissionRule
     readonly each?: string
@@ -336,11 +349,13 @@ export interface ChannelSurface {
     readonly sender: string
     readonly skip_if?: readonly string[]
     readonly space: string
-    readonly text: string | {
-      readonly items: string
-      readonly value: string
-      readonly when?: JsonObject
-    }
+    readonly text:
+      | string
+      | {
+          readonly items: string
+          readonly value: string
+          readonly when?: JsonObject
+        }
     readonly thread?: readonly string[]
     readonly when?: JsonObject
   }[]
@@ -371,50 +386,55 @@ export interface PollDefinition {
   readonly items: string
   readonly item_id: string
   readonly occurred_at: { readonly unit: "iso" | "s" | "ms"; readonly value: string | readonly string[] }
-  readonly cursor: {
-    readonly kind?: never
-    readonly parameter: string
-    readonly page_parameter: string
-    readonly precision_ms: number
-    readonly max_pages?: number
-  } | {
-    readonly kind: "watermark"
-    readonly parameter: string
-    readonly page_parameter: string
-    readonly precision_ms: number
-    readonly unit?: "iso" | "s" | "ms"
-    readonly settle_seconds?: number
-    readonly next: { readonly link_field: string; readonly token_field?: never } |
-      { readonly token_field: string; readonly link_field?: never }
-    readonly value_template?: string
-  } | ({
-    readonly kind: "opaque"
-    readonly parameter: string
-    readonly initial_parameter: string
-    readonly initial_unit?: "s" | "iso"
-    readonly initial_delay_seconds?: number
-    readonly initial_range?: {
-      readonly end_parameter: string
-      readonly max_seconds: number
-      readonly lag_seconds: number
-    }
-    readonly end_field?: string
-  } & (
-    { readonly token_field: string; readonly token_from_item_id?: true; readonly token_link_field?: never } |
-    { readonly token_link_field: string; readonly token_field?: never; readonly token_from_item_id?: never }
-  )) | {
-    readonly kind: "window_offset"
-    readonly parameter: string
-    readonly end_parameter: string
-    readonly page_parameter: string
-    readonly precision_ms: number
-    readonly max_seconds: number
-    readonly max_records: number
-    readonly offset_field: string
-    readonly limit_field: string
-    readonly more_field: string
-    readonly ordinal_field: string
-  }
+  readonly cursor:
+    | {
+        readonly kind?: never
+        readonly parameter: string
+        readonly page_parameter: string
+        readonly precision_ms: number
+        readonly max_pages?: number
+      }
+    | {
+        readonly kind: "watermark"
+        readonly parameter: string
+        readonly page_parameter: string
+        readonly precision_ms: number
+        readonly unit?: "iso" | "s" | "ms"
+        readonly settle_seconds?: number
+        readonly next:
+          | { readonly link_field: string; readonly token_field?: never }
+          | { readonly token_field: string; readonly link_field?: never }
+        readonly value_template?: string
+      }
+    | ({
+        readonly kind: "opaque"
+        readonly parameter: string
+        readonly initial_parameter: string
+        readonly initial_unit?: "s" | "iso"
+        readonly initial_delay_seconds?: number
+        readonly initial_range?: {
+          readonly end_parameter: string
+          readonly max_seconds: number
+          readonly lag_seconds: number
+        }
+        readonly end_field?: string
+      } & (
+        | { readonly token_field: string; readonly token_from_item_id?: true; readonly token_link_field?: never }
+        | { readonly token_link_field: string; readonly token_field?: never; readonly token_from_item_id?: never }
+      ))
+    | {
+        readonly kind: "window_offset"
+        readonly parameter: string
+        readonly end_parameter: string
+        readonly page_parameter: string
+        readonly precision_ms: number
+        readonly max_seconds: number
+        readonly max_records: number
+        readonly offset_field: string
+        readonly limit_field: string
+        readonly more_field: string
+        readonly ordinal_field: string
+      }
   readonly examples: readonly {
     readonly source: string
     readonly inputs: Readonly<Record<string, string>>

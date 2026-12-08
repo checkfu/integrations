@@ -65,5 +65,13 @@ reference:
         - https://www.crunchbase.com/.well-known/oauth-authorization-server
       quote: Dynamic Client Registration (DCR) is not supported.
   gaps:
-    - { surface: api, needs: api.crunchbase_owner_key, detail: Confirm organization lookup with a current REST key. Legacy Basic keys use a different base path and are not configured here. }
-    - { surface: mcp, needs: mcp.crunchbase_owner_consent, detail: Complete browser consent with a Crunchbase account and check one read and token refresh. }
+    - {
+        surface: api,
+        needs: api.crunchbase_owner_key,
+        detail: Confirm organization lookup with a current REST key. Legacy Basic keys use a different base path and are not configured here.,
+      }
+    - {
+        surface: mcp,
+        needs: mcp.crunchbase_owner_consent,
+        detail: Complete browser consent with a Crunchbase account and check one read and token refresh.,
+      }

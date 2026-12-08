@@ -11,7 +11,6 @@ test("each connector import has the same data as the full connector catalog", as
   }
 })
 
-
 test("connector presets expose the supported discovered OAuth and bearer grants", async () => {
   const { preset: github } = await import("@checkfu/integrations/connectors/github")
   const { preset: linear } = await import("@checkfu/integrations/connectors/linear")

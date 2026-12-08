@@ -20,15 +20,15 @@ reference:
           surfaces: [api]
     - id: realm
       label: Quickbase realm name
-      pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$'
+      pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
       help: For a realm such as example.quickbase.com, enter example and select the United States hosting instance.
     - id: app_id
       label: Quickbase app ID
-      pattern: '^[A-Za-z0-9][A-Za-z0-9_]{0,127}$'
+      pattern: "^[A-Za-z0-9][A-Za-z0-9_]{0,127}$"
       help: Enter the app's DBID from the app URL.
     - id: table_id
       label: Quickbase table ID
-      pattern: '^[A-Za-z0-9][A-Za-z0-9_]{0,127}$'
+      pattern: "^[A-Za-z0-9][A-Za-z0-9_]{0,127}$"
       help: Enter the table's DBID from the table URL.
   credentials:
     user_token:
@@ -45,7 +45,7 @@ reference:
       type: actions
       base_url: https://{region.api}/v1
       headers:
-        QB-Realm-Hostname: '{realm}.quickbase.{region}'
+        QB-Realm-Hostname: "{realm}.quickbase.{region}"
       accepts:
         - credential: user_token
           send:
@@ -64,7 +64,7 @@ reference:
       from:
         - https://developer.quickbase.com/auth/operation/exchangeSsoToken
         - https://help.quickbase.com/quickbase-extensions/docs/en/image-resizer-rotator-api-and-pipelines
-      quote: 'Authorization: QB-USER-TOKEN <your user token>'
+      quote: "Authorization: QB-USER-TOKEN <your user token>"
     credential_scope:
       read: 2026-12-07
       from:

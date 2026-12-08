@@ -6,11 +6,13 @@ import { readDefinition, validateReference } from "../scripts/catalog-yaml.mjs"
 const catalogUrl = new URL("../catalog/", import.meta.url)
 const catalog = ["providers", "services"].flatMap(folder => {
   const directory = new URL(`${folder}/`, catalogUrl)
-  return readdirSync(directory).filter(file => file.endsWith(".yaml")).map(file => ({
-    folder,
-    file,
-    ...readDefinition(file, readFileSync(new URL(file, directory), "utf8")),
-  }))
+  return readdirSync(directory)
+    .filter(file => file.endsWith(".yaml"))
+    .map(file => ({
+      folder,
+      file,
+      ...readDefinition(file, readFileSync(new URL(file, directory), "utf8")),
+    }))
 })
 
 test("all reference YAML satisfies the generator's structural checks", () => {
@@ -43,15 +45,31 @@ function referenceFixture() {
     sources: { api: { read: "2026-11-30", from: ["https://docs.example.com"] } },
     credentials: {
       secret: { type: "secret", label: "Signing token", fields: [{ id: "token", label: "Token" }] },
-      oauth: { type: "oauth", label: "OAuth", authorization_url: "https://auth.example.com/start", token_url: "https://auth.example.com/token" },
+      oauth: {
+        type: "oauth",
+        label: "OAuth",
+        authorization_url: "https://auth.example.com/start",
+        token_url: "https://auth.example.com/token",
+      },
       dynamic: { type: "oauth_discovered", label: "Discovery", discover: "https://example.com/mcp" },
       client: { type: "client_credentials", label: "Service account", token_url: "https://auth.example.com/token" },
     },
     surfaces: {
       mcp: { url: "https://example.com/mcp", accepts: [{ credential: "secret" }] },
-      api: { base_url: "https://example.com", accepts: [{ credential: "oauth", send: { header: "Authorization", value: "Bearer {token}" } }] },
-      events: { verify: { type: "hmac_sha256", encoding: "hex", signed_content: "{body}",
-        header: "x-signature", header_format: "{signature}", timestamp: { unit: "ms", tolerance_seconds: "host" } } },
+      api: {
+        base_url: "https://example.com",
+        accepts: [{ credential: "oauth", send: { header: "Authorization", value: "Bearer {token}" } }],
+      },
+      events: {
+        verify: {
+          type: "hmac_sha256",
+          encoding: "hex",
+          signed_content: "{body}",
+          header: "x-signature",
+          header_format: "{signature}",
+          timestamp: { unit: "ms", tolerance_seconds: "host" },
+        },
+      },
     },
   }
 }
@@ -102,11 +120,14 @@ test("required credential, endpoint, and verifier fields identify their path on 
       const parent = segments.reduce((value, segment) => value[segment], malformed)
       if (replacement === undefined) delete parent[key]
       else parent[key] = replacement
-      assert.throws(() => validateReference(malformed, "services"), error => {
-        const expectedPath = `reference.${path}`
-        assert.ok(error.message.includes(expectedPath), error.message)
-        return true
-      })
+      assert.throws(
+        () => validateReference(malformed, "services"),
+        error => {
+          const expectedPath = `reference.${path}`
+          assert.ok(error.message.includes(expectedPath), error.message)
+          return true
+        },
+      )
     })
   }
 })
@@ -116,7 +137,13 @@ test("provider protocol bases are URLs and preserve valid address placeholders",
     domain: "example.com",
     kind: "direct",
     credentials: {},
-    speaks: [{ format: "openai-completions", base_url: "https://example.com/{account_id}/v1", send: { header: "Authorization", value: "Bearer {key}" } }],
+    speaks: [
+      {
+        format: "openai-completions",
+        base_url: "https://example.com/{account_id}/v1",
+        send: { header: "Authorization", value: "Bearer {key}" },
+      },
+    ],
     settings: [{ id: "account_id", label: "Account ID" }],
     sources: { api: { read: "2026-11-30", from: ["https://docs.example.com"] } },
   }
@@ -127,8 +154,13 @@ test("provider protocol bases are URLs and preserve valid address placeholders",
 
 test("preserves source variants for compound signatures, body tokens, and token claims", () => {
   for (const [id, type] of [
-    ["mailgun", "hmac_sha256"], ["persona", "hmac_sha256"], ["zoho-crm", "token"],
-    ["render", "standard_webhooks"], ["gmail", "jwt"], ["netlify", "jws"], ["discord", "ed25519"],
+    ["mailgun", "hmac_sha256"],
+    ["persona", "hmac_sha256"],
+    ["zoho-crm", "token"],
+    ["render", "standard_webhooks"],
+    ["gmail", "jwt"],
+    ["netlify", "jws"],
+    ["discord", "ed25519"],
   ]) {
     const { reference, folder } = catalog.find(entry => entry.id === id)
     assert.equal(reference.surfaces.events.verify.type, type)
@@ -153,8 +185,10 @@ test("verification variants require their own fields", async t => {
       const { reference, folder } = catalog.find(entry => entry.id === id)
       const malformed = structuredClone(reference)
       malformed.surfaces.events.verify[path] = value
-      assert.throws(() => validateReference(malformed, folder), error =>
-        error.message.includes(`reference.surfaces.events.verify.${path}`))
+      assert.throws(
+        () => validateReference(malformed, folder),
+        error => error.message.includes(`reference.surfaces.events.verify.${path}`),
+      )
     })
   }
 })
@@ -169,7 +203,9 @@ test("preserves the upstream Basic and path credential send forms", () => {
     const send = entry.surfaces.api.accepts.find(acceptance => acceptance.send?.[variant] !== undefined).send
     validateReference(entry, folder)
     send[variant] = malformed
-    assert.throws(() => validateReference(entry, folder), error =>
-      error.message.includes(`send.${variant}`))
+    assert.throws(
+      () => validateReference(entry, folder),
+      error => error.message.includes(`send.${variant}`),
+    )
   }
 })

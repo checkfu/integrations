@@ -47,7 +47,13 @@ reference:
             webhook-timestamp: "1796601600"
             webhook-signature: v1,NqqLFyQnEUCNGgBwx3/3TgBjVhKVm8V82Lou5qJhabU=
           body: '{"id":"pho_evt_fixture","type":"message.received","app_installation_id":"pho_ain_fixture","data":{"organizationId":"pho_org_fixture","projectId":"pho_prj_fixture","object":{"id":"pho_msg_fixture","projectId":"pho_prj_fixture"}}}'
-          expected: { proof: signature, event: message.received, id: pho_evt_fixture, account: "pho_ain_fixture:pho_org_fixture" }
+          expected:
+            {
+              proof: signature,
+              event: message.received,
+              id: pho_evt_fixture,
+              account: "pho_ain_fixture:pho_org_fixture",
+            }
       types:
         - type: message.received
           summary: An approved installation's project received a message.

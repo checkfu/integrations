@@ -7,7 +7,7 @@ reference:
   settings:
     - id: site_id
       label: Kajabi site ID
-      placeholder: '123'
+      placeholder: "123"
       help: Use the site ID returned for a site your Kajabi API user can access.
   credentials:
     client:

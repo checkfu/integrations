@@ -55,7 +55,10 @@ reference:
       quote: "Authorization: Token token="
     permissions:
       read: 2026-12-07
-      from: [https://crmsupport.freshworks.com/support/solutions/articles/50000002412-how-to-configure-roles-and-manage-user-permissions-]
+      from:
+        [
+          https://crmsupport.freshworks.com/support/solutions/articles/50000002412-how-to-configure-roles-and-manage-user-permissions-,
+        ]
       quote: Scope is defined as the subset of records that the user can access inside the system.
     api:
       read: 2026-12-07
@@ -65,7 +68,8 @@ reference:
         - https://developers.freshworks.com/crm/
     oauth:
       read: 2026-12-07
-      from: [https://developers.freshworks.com/docs/app-sdk/v3.0/lead/oauth-implementation-in-apps/oauth-in-external-apps/]
+      from:
+        [https://developers.freshworks.com/docs/app-sdk/v3.0/lead/oauth-implementation-in-apps/oauth-in-external-apps/]
       quote: "The format of the token will be the base64 encoding of client_id:client_secret."
     events:
       read: 2026-12-07

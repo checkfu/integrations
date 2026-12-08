@@ -6,20 +6,37 @@ import { channelReplyRequest, readChannelReply, receiveChannel } from "@checkfu/
 import { allowedHosts, forms, fromForm } from "@checkfu/integrations/validate"
 
 const input = {
-  id: "private-channel", name: "Private channel", domain: "chat.example.test",
-  verifier: "hmac_header", signature_header: "X-Chat-Signature",
-  algorithm: "hmac_sha256", encoding: "hex", signature_prefix: "sha256=",
-  event_path: "type", message_event: "message", message_id: "message.id",
-  account: "workspace", space: "message.room", sender: "message.author",
-  text: "message.text", thread: "message.thread", kind: "shared",
-  reply_url: "https://reply.example.test/v1/messages", reply_space: "roomId",
-  reply_text: "content", reply_thread: "threadId", reply_response_id: "data.id",
+  id: "private-channel",
+  name: "Private channel",
+  domain: "chat.example.test",
+  verifier: "hmac_header",
+  signature_header: "X-Chat-Signature",
+  algorithm: "hmac_sha256",
+  encoding: "hex",
+  signature_prefix: "sha256=",
+  event_path: "type",
+  message_event: "message",
+  message_id: "message.id",
+  account: "workspace",
+  space: "message.room",
+  sender: "message.author",
+  text: "message.text",
+  thread: "message.thread",
+  kind: "shared",
+  reply_url: "https://reply.example.test/v1/messages",
+  reply_space: "roomId",
+  reply_text: "content",
+  reply_thread: "threadId",
+  reply_response_id: "data.id",
   max_reply_characters: "50",
 }
-const body = Buffer.from(JSON.stringify({
-  type: "message", workspace: "ops",
-  message: { id: "m1", room: "inbox", author: "a", text: "Hello", thread: "t1" },
-}))
+const body = Buffer.from(
+  JSON.stringify({
+    type: "message",
+    workspace: "ops",
+    message: { id: "m1", room: "inbox", author: "a", text: "Hello", thread: "t1" },
+  }),
+)
 
 test("guided channels authenticate deliveries and prepare fixed-destination replies", async () => {
   const signing = "fixture-signing"
@@ -35,9 +52,9 @@ test("guided channels authenticate deliveries and prepare fixed-destination repl
   assert.equal(await receiveChannel(source, { body, headers }, "other"), null)
   const delivery = await receiveChannel(source, { body, headers }, signing)
   assert.deepEqual(delivery, {
-    proof: "signature", account: "ops", messages: [
-      { id: "m1", kind: "shared", space: "inbox", thread: "t1", sender: "a", text: "Hello" },
-    ],
+    proof: "signature",
+    account: "ops",
+    messages: [{ id: "m1", kind: "shared", space: "inbox", thread: "t1", sender: "a", text: "Hello" }],
   })
   const { request, credential } = channelReplyRequest(source, delivery.messages[0], "Hi")
   assert.equal(request.url, input.reply_url)
@@ -52,19 +69,29 @@ test("guided channels authenticate deliveries and prepare fixed-destination repl
 
 test("shared-token guided channels leave account authorization with the host", async () => {
   const source = fromForm("channel", {
-    ...input, verifier: "shared_token", token_header: "X-Receiver", account: "",
+    ...input,
+    verifier: "shared_token",
+    token_header: "X-Receiver",
+    account: "",
   })
   const token = "fixture-receiver"
   const delivery = await receiveChannel(source, { body, headers: new Headers({ "X-Receiver": token }) }, token)
   assert.equal(delivery.proof, "shared_token")
   assert.equal(delivery.account, undefined)
   assert.equal(delivery.messages[0].space, "inbox")
-  assert.throws(() => fromForm("channel", { ...input, verifier: "shared_token", token_header: "X-Receiver" }), /account:/u)
+  assert.throws(
+    () => fromForm("channel", { ...input, verifier: "shared_token", token_header: "X-Receiver" }),
+    /account:/u,
+  )
 })
 
 test("guided reply addresses and body keys reject ambiguous configuration", () => {
-  for (const reply_url of ["https://reply.example.test/v1?token=x", "https://u@reply.example.test/v1",
-    "https://reply.example.test/v1/%2e%2e/messages", "https://reply.example.test/v1/{text}"]) {
+  for (const reply_url of [
+    "https://reply.example.test/v1?token=x",
+    "https://u@reply.example.test/v1",
+    "https://reply.example.test/v1/%2e%2e/messages",
+    "https://reply.example.test/v1/{text}",
+  ]) {
     assert.throws(() => fromForm("channel", { ...input, reply_url }), /reply_url:/u)
   }
   assert.throws(() => fromForm("channel", { ...input, reply_text: "roomId" }), /reply_text:/u)

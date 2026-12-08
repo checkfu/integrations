@@ -77,11 +77,11 @@ reference:
     sign_in:
       type: oauth
       label: Sign in with Xero, using your own Xero app
-      permissions: "Read the contacts, invoices and settings of the Xero organisations the person chooses
+      permissions: 'Read the contacts, invoices and settings of the Xero organisations the person chooses
         to connect (accounting.contacts.read, accounting.invoices.read and accounting.settings.read:
-        \"View your contacts\", \"View invoices\" and \"View your organisation settings\", in Xero's
+        "View your contacts", "View invoices" and "View your organisation settings", in Xero''s
         words). offline_access gives a refresh token, so the connection outlasts the 30-minute
-        access token."
+        access token.'
       authorization_url: https://login.xero.com/identity/connect/authorize
       token_url: https://identity.xero.com/connect/token
       client_auth: client_secret_basic

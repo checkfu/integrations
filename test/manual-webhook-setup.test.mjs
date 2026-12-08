@@ -51,8 +51,13 @@ test("a timestamp-signed setup requires an explicit receiver policy", () => {
 test("an alternate proof cannot bypass required receiver freshness", () => {
   const verify = goToWebinar.reference.surfaces.events.verify
   for (const fallback of [
-    { type: "hmac_sha256", encoding: "hex", header: "x-old-signature",
-      header_format: "{signature}", signed_content: "{body}" },
+    {
+      type: "hmac_sha256",
+      encoding: "hex",
+      header: "x-old-signature",
+      header_format: "{signature}",
+      signed_content: "{body}",
+    },
     { ...verify, header: "x-old-signature", timestamp: { ...verify.timestamp, tolerance_seconds: 300 } },
     { type: "standard_webhooks" },
   ]) {
@@ -64,7 +69,8 @@ test("an alternate proof cannot bypass required receiver freshness", () => {
 
 test("the catalog advertises a manual setup only when the public projection offers it", () => {
   const advertised = catalogByKind.trigger.filter(({ capabilities }) =>
-    capabilities.some(capability => capability.surface === "webhook" && capability.manualSetup))
+    capabilities.some(capability => capability.surface === "webhook" && capability.manualSetup),
+  )
   assert.ok(advertised.some(({ id }) => id === "typeform"))
   for (const { id, capabilities } of catalogByKind.trigger) {
     const trigger = capabilities.find(({ surface }) => surface === "webhook")

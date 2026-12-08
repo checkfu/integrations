@@ -56,7 +56,8 @@ reference:
       from: [https://learn.microsoft.com/microsoft-365/copilot/extensibility/work-iq/mcp/overview]
     events:
       read: 2026-12-07
-      from: [https://learn.microsoft.com/en-us/graph/api/subscription-post-subscriptions?view=graph-rest-1.0#permissions]
+      from:
+        [https://learn.microsoft.com/en-us/graph/api/subscription-post-subscriptions?view=graph-rest-1.0#permissions]
   gaps:
     - surface: mcp
       needs: mcp.work_iq_entitlement

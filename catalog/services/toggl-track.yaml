@@ -79,7 +79,7 @@ reference:
         - https://engineering.toggl.com/docs/authentication/
         - https://engineering.toggl.com/docs/track/webhooks_start/authentication/
         - https://support.toggl.com/en-us/article/where-is-my-api-key-located-e9ki6p/
-      quote: 'Authorization: Basic base64_encode(<user api token>:api_token)'
+      quote: "Authorization: Basic base64_encode(<user api token>:api_token)"
     api:
       read: 2026-12-07
       from:

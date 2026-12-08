@@ -8,12 +8,12 @@ reference:
     - id: project_id
       label: Google Cloud project ID
       placeholder: catalog-project
-      pattern: '^[a-z][a-z0-9-]{4,28}[a-z0-9]$'
+      pattern: "^[a-z][a-z0-9-]{4,28}[a-z0-9]$"
       help: Copy the project ID from the Google Cloud project selector.
     - id: engine_id
       label: Agent Search app ID
       placeholder: catalog-search
-      pattern: '^[a-z0-9][a-z0-9_-]{0,62}$'
+      pattern: "^[a-z0-9][a-z0-9_-]{0,62}$"
       help: Use the app ID shown in Google Cloud AI Applications for the app in the global location and default collection.
   credentials:
     access_token:

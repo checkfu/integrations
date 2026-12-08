@@ -9,8 +9,9 @@ test("the lightweight catalog only advertises APIs with a tool source", () => {
     const setup = apiSetup(entry.id)
     let available = false
     if (setup !== null) {
-      const settings = Object.fromEntries(setup.settings.flatMap(({ id, default: value }) =>
-        value === undefined ? [] : [[id, value]]))
+      const settings = Object.fromEntries(
+        setup.settings.flatMap(({ id, default: value }) => (value === undefined ? [] : [[id, value]])),
+      )
       available = setup.documentUrl !== null
       if (!available) {
         try {
@@ -32,23 +33,28 @@ import { parse } from "yaml"
 import { webhookEvidence } from "../scripts/webhook-evidence.mjs"
 import { vendorGaps } from "./vendor-gaps.mjs"
 
-const idsIn = folder => readdirSync(new URL(`../catalog/${folder}/`, import.meta.url))
-  .filter(file => file.endsWith(".yaml"))
-  .map(file => file.slice(0, -5))
-  .sort()
+const idsIn = folder =>
+  readdirSync(new URL(`../catalog/${folder}/`, import.meta.url))
+    .filter(file => file.endsWith(".yaml"))
+    .map(file => file.slice(0, -5))
+    .sort()
 
 const serviceDefinition = id => parse(readFileSync(new URL(`../catalog/services/${id}.yaml`, import.meta.url), "utf8"))
 
 test("the directory covers every YAML entry and indexes each capability", () => {
-  assert.deepEqual(catalog.map(entry => entry.id).sort(), [
-    ...idsIn("providers"), ...idsIn("services"), "webhook",
-  ].sort())
+  assert.deepEqual(
+    catalog.map(entry => entry.id).sort(),
+    [...idsIn("providers"), ...idsIn("services"), "webhook"].sort(),
+  )
   assert.equal(new Set(catalog.map(entry => entry.id)).size, catalog.length)
 
   for (const kind of ["provider", "connector", "trigger", "channel"]) {
     const indexed = catalogByKind[kind]
     assert.ok(indexed.length > 0)
-    assert.deepEqual(indexed, catalog.filter(entry => entry.capabilities.some(capability => capability.kind === kind)))
+    assert.deepEqual(
+      indexed,
+      catalog.filter(entry => entry.capabilities.some(capability => capability.kind === kind)),
+    )
   }
 
   for (const entry of catalog) {
@@ -79,16 +85,24 @@ test("discoverable entries do not implicitly become runtime adapters", () => {
   assert.equal(Object.hasOwn(webhooks, "airtable"), false)
   const declaredChannels = idsIn("services").filter(id => serviceDefinition(id).surfaces?.channel !== undefined)
   assert.deepEqual(Object.keys(channels), declaredChannels)
-  assert.deepEqual(catalogByKind.channel.filter(entry => entry.capabilities.some(capability =>
-    capability.kind === "channel" && capability.supported)).map(entry => entry.id).sort(), declaredChannels)
+  assert.deepEqual(
+    catalogByKind.channel
+      .filter(entry => entry.capabilities.some(capability => capability.kind === "channel" && capability.supported))
+      .map(entry => entry.id)
+      .sort(),
+    declaredChannels,
+  )
   assert.ok(catalogByKind.provider.some(entry => entry.id === "google-gemini"))
   assert.ok(catalogByKind.channel.some(entry => entry.id === "slack"))
 })
 
 test("every native webhook identifies its vendor verification evidence", () => {
   const supported = catalog
-    .filter(entry => entry.id !== "webhook" && entry.capabilities.some(capability =>
-      capability.surface === "webhook" && capability.supported))
+    .filter(
+      entry =>
+        entry.id !== "webhook" &&
+        entry.capabilities.some(capability => capability.surface === "webhook" && capability.supported),
+    )
     .map(entry => entry.id)
   const verified = Object.keys(webhooks).filter(id => {
     const definition = serviceDefinition(id)

@@ -153,18 +153,58 @@ reference:
           absent: [comment, review, thread]
           when:
             action:
-              [assigned, auto_merge_disabled, auto_merge_enabled, closed, converted_to_draft,
-               demilestoned, dequeued, edited, enqueued, labeled, locked, milestoned, opened,
-               ready_for_review, reopened, review_request_removed, review_requested, stacked,
-               synchronize, unassigned, unlabeled, unlocked]
+              [
+                assigned,
+                auto_merge_disabled,
+                auto_merge_enabled,
+                closed,
+                converted_to_draft,
+                demilestoned,
+                dequeued,
+                edited,
+                enqueued,
+                labeled,
+                locked,
+                milestoned,
+                opened,
+                ready_for_review,
+                reopened,
+                review_request_removed,
+                review_requested,
+                stacked,
+                synchronize,
+                unassigned,
+                unlabeled,
+                unlocked,
+              ]
         - value: "issues.{body.action}"
           objects: [issue]
           absent: [comment, pull_request]
           when:
             action:
-              [assigned, closed, deleted, demilestoned, edited, field_added, field_removed, labeled,
-               locked, milestoned, opened, pinned, reopened, status_changed, transferred, typed,
-               unassigned, unlabeled, unlocked, unpinned, untyped]
+              [
+                assigned,
+                closed,
+                deleted,
+                demilestoned,
+                edited,
+                field_added,
+                field_removed,
+                labeled,
+                locked,
+                milestoned,
+                opened,
+                pinned,
+                reopened,
+                status_changed,
+                transferred,
+                typed,
+                unassigned,
+                unlabeled,
+                unlocked,
+                unpinned,
+                untyped,
+              ]
       event_id: "{header.X-GitHub-Delivery}"
       event_account: "{body.repository.id}"
       field_formats: { account: positive_integer }

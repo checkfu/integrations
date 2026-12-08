@@ -73,8 +73,10 @@ function buildApiRequest(definition, options, settings, mediaType) {
         throw new Error("Unsupported API method.");
     if (!safePath(options.path))
         throw new Error("Expected a relative API path with safe segments.");
-    if (api.refused?.some(rule => rule.method === method && typeof rule.path === "string" &&
-        safePath(rule.path) && comparableRoute(rule.path) === comparableRoute(options.path))) {
+    if (api.refused?.some(rule => rule.method === method &&
+        typeof rule.path === "string" &&
+        safePath(rule.path) &&
+        comparableRoute(rule.path) === comparableRoute(options.path))) {
         throw new Error("The API definition refuses this operation.");
     }
     const base = integrationUrl(api.base_url, definition.settings, settings);
@@ -87,10 +89,14 @@ function buildApiRequest(definition, options, settings, mediaType) {
     if (options.body !== undefined && mediaType === "application/json")
         headers.set("content-type", mediaType);
     return new Request(url, {
-        method, headers, redirect: "manual",
-        ...(options.body === undefined ? {} : {
-            body: requestBody(options.body, mediaType === undefined && api.body === "form", headers),
-        }),
+        method,
+        headers,
+        redirect: "manual",
+        ...(options.body === undefined
+            ? {}
+            : {
+                body: requestBody(options.body, mediaType === undefined && api.body === "form", headers),
+            }),
     });
 }
 export function credentialSend(source, credential) {
@@ -105,8 +111,7 @@ export function credentialHeaders(source, credential, values) {
 function singleSecret(send) {
     if (send === undefined || "path" in send)
         return false;
-    const templates = "basic" in send ? [send.basic.username, send.basic.password]
-        : send.headers === undefined ? [send.value] : [];
+    const templates = "basic" in send ? [send.basic.username, send.basic.password] : send.headers === undefined ? [send.value] : [];
     return templates.flatMap(template => [...template.matchAll(fields)]).length === 1;
 }
 export function apiSetup(source) {
@@ -116,14 +121,20 @@ export function apiSetup(source) {
     const { api, credentialLabels, settings = [] } = definition;
     return {
         settings,
-        documentUrl: api.type === "openapi" ? api.description ?? null : null,
-        credentials: api.check === undefined ? [] : (api.accepts ?? []).flatMap(({ credential: id, send }) => {
-            const option = typeof source === "string" ? undefined
-                : (Object.hasOwn(source.reference.credentials, id) ? source.reference.credentials[id] : undefined);
-            const label = option?.type === "secret" && option.fields.length === 1 && option.fields[0]?.secret !== false
-                ? option.label : credentialLabels?.[id];
-            return typeof label !== "string" || !singleSecret(send) ? [] : [{ id, label }];
-        }),
+        documentUrl: api.type === "openapi" ? (api.description ?? null) : null,
+        credentials: api.check === undefined
+            ? []
+            : (api.accepts ?? []).flatMap(({ credential: id, send }) => {
+                const option = typeof source === "string"
+                    ? undefined
+                    : Object.hasOwn(source.reference.credentials, id)
+                        ? source.reference.credentials[id]
+                        : undefined;
+                const label = option?.type === "secret" && option.fields.length === 1 && option.fields[0]?.secret !== false
+                    ? option.label
+                    : credentialLabels?.[id];
+                return typeof label !== "string" || !singleSecret(send) ? [] : [{ id, label }];
+            }),
     };
 }
 function checkParts(template, values, settings = []) {
@@ -139,7 +150,8 @@ function checkParts(template, values, settings = []) {
     const [path = "", query] = relative.split("?", 2);
     const params = new URLSearchParams(query);
     const parsed = Object.fromEntries([...new Set(params.keys())].map(name => [
-        name, params.getAll(name).map(value => value.replace(fields, (_, field) => read(field))),
+        name,
+        params.getAll(name).map(value => value.replace(fields, (_, field) => read(field))),
     ]));
     return { method, path: pathWith(path, read), query: parsed };
 }
@@ -191,7 +203,8 @@ export async function readCheck(source, response) {
         return { ok: false, account: null };
     }
     const json = await readJson(response, 128 * 1024);
-    if (json === null || typeof json !== "object" ||
+    if (json === null ||
+        typeof json !== "object" ||
         (check.expect !== undefined && !matches(json, check.expect)) ||
         check.response_fields?.some(field => {
             const value = at(json, field);
@@ -201,13 +214,11 @@ export async function readCheck(source, response) {
         return { ok: false, account: null };
     }
     const account = accountFrom(json, check.account ?? check.name);
-    return check.account !== undefined && account === null
-        ? { ok: false, account: null }
-        : { ok: true, account };
+    return check.account !== undefined && account === null ? { ok: false, account: null } : { ok: true, account };
 }
 export function actions(source) {
     const definition = apiOf(source);
-    return (definition.api.actions ?? []).map((action) => {
+    return (definition.api.actions ?? []).map(action => {
         const { name, summary } = action;
         const fields = Object.entries(actionInputs(action, definition.settings));
         return {
@@ -216,7 +227,12 @@ export function actions(source) {
             inputSchema: {
                 type: "object",
                 properties: Object.fromEntries(fields.map(([key, { type, description, enum: choices }]) => [
-                    key, { type, ...(description === undefined ? {} : { description }), ...(choices === undefined ? {} : { enum: choices }) },
+                    key,
+                    {
+                        type,
+                        ...(description === undefined ? {} : { description }),
+                        ...(choices === undefined ? {} : { enum: choices }),
+                    },
                 ])),
                 required: fields.filter(([, field]) => field.required).map(([key]) => key),
                 additionalProperties: false,
@@ -226,11 +242,16 @@ export function actions(source) {
 }
 function actionField(value, type) {
     switch (type) {
-        case "integer": return typeof value === "number" && Number.isSafeInteger(value);
-        case "number": return typeof value === "number" && Number.isFinite(value);
-        case "object": return value !== null && typeof value === "object" && !Array.isArray(value);
-        case "array": return Array.isArray(value);
-        default: return typeof value === type;
+        case "integer":
+            return typeof value === "number" && Number.isSafeInteger(value);
+        case "number":
+            return typeof value === "number" && Number.isFinite(value);
+        case "object":
+            return value !== null && typeof value === "object" && !Array.isArray(value);
+        case "array":
+            return Array.isArray(value);
+        default:
+            return typeof value === type;
     }
 }
 export function actionRequest(source, name, input, settings = {}) {
@@ -275,14 +296,18 @@ export function actionRequest(source, name, input, settings = {}) {
     for (const key of new Set(query.keys()))
         combined[key] = query.getAll(key);
     return buildApiRequest(definition, {
-        method, path: prepared.path, query: combined,
+        method,
+        path: prepared.path,
+        query: combined,
         ...(Object.keys(body).length === 0 ? {} : { body }),
     }, settings, action.request_media_type);
 }
 /** Project compatible reads by default, or one explicitly selected action. */
 export function actionDocument(source, settings = {}, selection) {
     const definition = lookupApi(source);
-    return definition === undefined ? null : apiActionDocument(typeof source === "string" ? source : source.name, definition.api, definition.settings, settings, selection?.action);
+    return definition === undefined
+        ? null
+        : apiActionDocument(typeof source === "string" ? source : source.name, definition.api, definition.settings, settings, selection?.action);
 }
 export function openApi(source, settings = {}) {
     const definition = apiOf(source);

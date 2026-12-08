@@ -89,7 +89,7 @@ reference:
     api_authentication:
       read: 2026-12-07
       from: [https://raw.githubusercontent.com/mindee/mindee-api-nodejs/main/src/v2/http/apiSettings.ts]
-      quote: 'Authorization: `${this.apiKey}`,'
+      quote: "Authorization: `${this.apiKey}`,"
     api_version:
       read: 2026-12-07
       from:

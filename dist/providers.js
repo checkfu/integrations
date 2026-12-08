@@ -8,7 +8,9 @@ export function providerRequest(source, format, key, settings = {}) {
     const provider = typeof source === "string" ? providers[source] : source;
     const route = "reference" in provider
         ? provider.reference.speaks.find(route => route.format === format)
-        : Object.hasOwn(provider.routes, format) ? provider.routes[format] : undefined;
+        : Object.hasOwn(provider.routes, format)
+            ? provider.routes[format]
+            : undefined;
     if (route === undefined)
         throw new Error(`${provider.name} does not expose the ${format} inference format.`);
     const fields = "reference" in provider ? provider.reference.settings : provider.settings;

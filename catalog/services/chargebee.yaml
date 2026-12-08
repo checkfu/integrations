@@ -49,8 +49,8 @@ reference:
         credential: api_key
         request: GET /events
         query:
-          'event_type[is]': subscription_created
-          'sort_by[asc]': occurred_at
+          "event_type[is]": subscription_created
+          "sort_by[asc]": occurred_at
           limit: 10
         page_size_parameter: limit
         items: list
@@ -58,7 +58,7 @@ reference:
         occurred_at: { unit: s, value: event.occurred_at }
         cursor:
           kind: watermark
-          parameter: 'occurred_at[after]'
+          parameter: "occurred_at[after]"
           page_parameter: offset
           precision_ms: 1000
           unit: s
@@ -69,7 +69,7 @@ reference:
             inputs: {}
             settings: { site_host: sample-test.chargebee.com }
             host: sample-test.chargebee.com
-            start: '2023-12-15T13:11:42Z'
+            start: "2023-12-15T13:11:42Z"
             body:
               list:
                 - event:

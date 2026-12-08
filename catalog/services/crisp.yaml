@@ -7,7 +7,7 @@ reference:
   settings:
     - id: website_id
       label: Website ID
-      pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+      pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
       placeholder: "c388506d-84c9-4c84-a150-e6cb474e1315"
       help: Enter the website identifier for an installation of your Crisp plugin.
   credentials:

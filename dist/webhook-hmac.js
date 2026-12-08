@@ -1,4 +1,4 @@
-import { decodeBase64, decodeHex, decodeStandardSigningSecret, encodeBase64, encodeHex, isFreshTimestamp, signedBytes } from "./signatures.js";
+import { decodeBase64, decodeHex, decodeStandardSigningSecret, encodeBase64, encodeHex, isFreshTimestamp, signedBytes, } from "./signatures.js";
 import { bodyValue, isOpaqueId, isRecord, nonempty, parsePayload, readValue, renderValue } from "./webhook-values.js";
 const encoder = new TextEncoder();
 const formDecoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
@@ -21,9 +21,12 @@ export function hmacKeyBytes(spec, secret) {
         return null;
     const value = secret.slice(prefix?.length ?? 0);
     switch (spec.secret?.decode) {
-        case "base64": return prefix === "whsec_" ? decodeStandardSigningSecret(secret) : decodeBase64(value);
-        case "hex": return decodeHex(value, Math.floor(value.length / 2));
-        default: return encoder.encode(value);
+        case "base64":
+            return prefix === "whsec_" ? decodeStandardSigningSecret(secret) : decodeBase64(value);
+        case "hex":
+            return decodeHex(value, Math.floor(value.length / 2));
+        default:
+            return encoder.encode(value);
     }
 }
 function headerFields(spec) {
@@ -66,7 +69,10 @@ function canonicalForm(body) {
                 return null;
             fields.set(name, value);
         }
-        return [...fields.keys()].sort().map(name => name + fields.get(name)).join("");
+        return [...fields.keys()]
+            .sort()
+            .map(name => name + fields.get(name))
+            .join("");
     }
     catch {
         return null;
@@ -90,7 +96,8 @@ function signedContent(spec, { headers, body }, timestamp, receiverUrl) {
     if (spec.signed_content === sortedFormSignedContent) {
         const address = configuredAddress(receiverUrl);
         const rejectedParameter = spec.reject_url_query_parameter;
-        if (address === null || !/^https:\/\/[^/?#]+/u.test(address) ||
+        if (address === null ||
+            !/^https:\/\/[^/?#]+/u.test(address) ||
             /[\u0000-\u001f\u007f]|%(?![0-9a-f]{2})/iu.test(address) ||
             (rejectedParameter !== undefined && new URL(address).searchParams.has(rejectedParameter))) {
             return null;
@@ -141,19 +148,24 @@ export async function verifyHmac(spec, request, secret, { nowMs, receiverUrl, ti
     const timestampRule = spec.timestamp;
     const declaredTolerance = timestampRule?.tolerance_seconds;
     const tolerance = declaredTolerance === "host" ? timestampToleranceSeconds : declaredTolerance;
-    if (declaredTolerance === "host" && (typeof tolerance !== "number" || !Number.isSafeInteger(tolerance) || tolerance < 0)) {
+    if (declaredTolerance === "host" &&
+        (typeof tolerance !== "number" || !Number.isSafeInteger(tolerance) || tolerance < 0)) {
         return "timestamp";
     }
     let timestamp = null;
     const bodyTimestamp = timestampRule?.value?.match(/^\{body\.([^{}]+)\}$/u)?.[1];
     if (timestampRule !== undefined && typeof tolerance === "number" && bodyTimestamp === undefined) {
         const format = fragments.find(fragment => fragment.includes("{timestamp}"));
-        const captures = format === undefined ? []
+        const captures = format === undefined
+            ? []
             : values.map(value => capture(format, "{timestamp}", value)).filter(value => value !== null);
-        timestamp = timestampRule.value === undefined ? captures[0] ?? null
-            : renderValue(timestampRule.value, name => nonempty(readValue(name, request.headers, null)));
+        timestamp =
+            timestampRule.value === undefined
+                ? (captures[0] ?? null)
+                : renderValue(timestampRule.value, name => nonempty(readValue(name, request.headers, null)));
         const time = timestampRule.unit === "ms" && timestamp !== null && /^(?:0|[1-9][0-9]{0,15})$/u.test(timestamp)
-            ? Number(timestamp) : timestamp;
+            ? Number(timestamp)
+            : timestamp;
         if (captures.length > 1 || !timestampValid(time, timestampRule.unit, tolerance, nowMs))
             return "timestamp";
     }
@@ -167,11 +179,12 @@ export async function verifyHmac(spec, request, secret, { nowMs, receiverUrl, ti
         if (signature === null)
             continue;
         const bytes = spec.encoding === "hex" ? decodeHex(signature, byteLength) : decodeBase64(signature);
-        if (bytes?.length !== byteLength || !await crypto.subtle.verify("HMAC", mac, bytes, content))
+        if (bytes?.length !== byteLength || !(await crypto.subtle.verify("HMAC", mac, bytes, content)))
             continue;
         if (timestampRule !== undefined && typeof tolerance === "number" && bodyTimestamp !== undefined) {
             const payload = parsePayload(request.body);
-            if (isRecord(payload) && !timestampValid(bodyValue(payload, bodyTimestamp), timestampRule.unit, tolerance, nowMs)) {
+            if (isRecord(payload) &&
+                !timestampValid(bodyValue(payload, bodyTimestamp), timestampRule.unit, tolerance, nowMs)) {
                 return "timestamp";
             }
         }
@@ -185,8 +198,7 @@ export async function signHmacRequest(spec, body, secret, nowMs, id, idTemplate,
         throw new Error("Invalid webhook signing secret.");
     const headers = new Headers();
     const unit = spec.timestamp?.unit;
-    const time = unit === "iso" ? new Date(nowMs).toISOString()
-        : String(Math.floor(unit === "ms" ? nowMs : nowMs / 1000));
+    const time = unit === "iso" ? new Date(nowMs).toISOString() : String(Math.floor(unit === "ms" ? nowMs : nowMs / 1000));
     const timeHeader = spec.timestamp?.value?.match(/^\{header\.([^{}]+)\}$/u)?.[1];
     const idHeader = (spec.signing_id ?? idTemplate)?.match(/^\{header\.([^{}]+)\}$/u)?.[1];
     if (timeHeader !== undefined)

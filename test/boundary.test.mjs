@@ -41,7 +41,9 @@ test("the source age report shows old vendor pages oldest first", () => {
   const report = execFileSync(process.execPath, ["scripts/generate.mjs", "--stale", "0"], {
     cwd: root,
     encoding: "utf8",
-  }).trim().split("\n")
+  })
+    .trim()
+    .split("\n")
   assert.ok(report.length > 1)
   const days = report.map(line => {
     assert.match(line, /^\d{4}-\d{2}-\d{2} (?:services|providers)\/[\w-]+\.yaml [\w-]+ https:\/\//u)

@@ -7,12 +7,12 @@ reference:
   settings:
     - id: namespace
       label: Docker Hub namespace
-      pattern: '^[a-z0-9][a-z0-9_-]{0,127}$'
+      pattern: "^[a-z0-9][a-z0-9_-]{0,127}$"
       placeholder: library
       help: Use the exact account or organization namespace that owns the selected repository.
     - id: repository
       label: Docker Hub repository
-      pattern: '^[a-z0-9_-]{2,255}$'
+      pattern: "^[a-z0-9_-]{2,255}$"
       placeholder: alpine
       help: Use the exact repository name inside the namespace.
   credentials:

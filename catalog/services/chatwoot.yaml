@@ -8,7 +8,7 @@ reference:
     - id: account_id
       label: Chatwoot account ID
       placeholder: "123"
-      pattern: '^[1-9][0-9]{0,15}$'
+      pattern: "^[1-9][0-9]{0,15}$"
       help: Copy the numeric account ID from the Chatwoot Cloud workspace URL.
   credentials:
     user_token:

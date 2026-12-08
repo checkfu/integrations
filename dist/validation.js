@@ -10,8 +10,10 @@ export function subscriptionEventSelection(surface, path) {
         throw new Error(expected);
     const keyTypes = isMapping(surface.type_from_key) ? surface.type_from_key.keys : undefined;
     const available = new Set(Array.isArray(surface.types)
-        ? surface.types.flatMap(event => isMapping(event) ? [event.type] : [])
-        : Array.isArray(keyTypes) ? keyTypes : []);
+        ? surface.types.flatMap(event => (isMapping(event) ? [event.type] : []))
+        : Array.isArray(keyTypes)
+            ? keyTypes
+            : []);
     const events = new Set();
     for (const event of selected) {
         if (typeof event !== "string" || !available.has(event) || events.has(event))
@@ -77,8 +79,10 @@ const placeholder = /\{[A-Za-z][A-Za-z0-9_.-]*\}/gu;
 const nonempty = (value) => typeof value === "string" && value.trim() !== "";
 const bodyPath = /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/u;
 export function channelFileBase(value) {
-    if (typeof value !== "string" || value.length > 512 ||
-        !/^https:\/\/[a-z0-9.-]+\/(?:[A-Za-z0-9_-]+\/)+$/u.test(value) || !URL.canParse(value))
+    if (typeof value !== "string" ||
+        value.length > 512 ||
+        !/^https:\/\/[a-z0-9.-]+\/(?:[A-Za-z0-9_-]+\/)+$/u.test(value) ||
+        !URL.canParse(value))
         return null;
     const url = new URL(value);
     return url.href === value && !url.hostname.endsWith(".") ? url : null;
@@ -227,8 +231,11 @@ function validateVerifier(verifier, path) {
     }
     if (verifier.timestamp !== undefined)
         validateTimestamp(verifier.timestamp, `${path}.timestamp`);
-    if (verifier.signing_id !== undefined && (typeof verifier.type !== "string" || !verifier.type.startsWith("hmac_") ||
-        typeof verifier.signing_id !== "string" || !/^\{header\.[a-z0-9_-]+\}$/iu.test(verifier.signing_id)))
+    if (verifier.signing_id !== undefined &&
+        (typeof verifier.type !== "string" ||
+            !verifier.type.startsWith("hmac_") ||
+            typeof verifier.signing_id !== "string" ||
+            !/^\{header\.[a-z0-9_-]+\}$/iu.test(verifier.signing_id)))
         throw new Error(`${path}.signing_id: expected a header reference for an HMAC verifier`);
 }
 function jsonField(value) {
@@ -239,7 +246,9 @@ function requireJsonField(value, path) {
         throw new Error(`${path}: expected a JSON field path`);
 }
 function validateJsonConditions(conditions, path) {
-    if (conditions !== undefined && (!isMapping(conditions) || Object.entries(conditions).some(([field, value]) => !bodyPath.test(field) || (value !== null && !["boolean", "number", "string"].includes(typeof value))))) {
+    if (conditions !== undefined &&
+        (!isMapping(conditions) ||
+            Object.entries(conditions).some(([field, value]) => !bodyPath.test(field) || (value !== null && !["boolean", "number", "string"].includes(typeof value))))) {
         throw new Error(`${path}: expected JSON field paths and scalar values`);
     }
 }
@@ -252,16 +261,17 @@ function validateChannelFiles(files, path) {
             continue;
         requireJsonField(field, `${path}.${name}`);
     }
-    if (!Array.isArray(files.url) || files.url.length < 1 || files.url.length > 4 ||
-        !files.url.every(jsonField)) {
+    if (!Array.isArray(files.url) || files.url.length < 1 || files.url.length > 4 || !files.url.every(jsonField)) {
         throw new Error(`${path}.url: expected one to four JSON field paths`);
     }
     if (channelFileBase(files.base_url) === null) {
         throw new Error(`${path}.base_url: expected a fixed HTTPS address with a non-root path ending in /`);
     }
     requireText(files.credential, `${path}.credential`);
-    if (files.scopes !== undefined && (!Array.isArray(files.scopes) || files.scopes.length === 0 ||
-        files.scopes.some(scope => typeof scope !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/u.test(scope)))) {
+    if (files.scopes !== undefined &&
+        (!Array.isArray(files.scopes) ||
+            files.scopes.length === 0 ||
+            files.scopes.some(scope => typeof scope !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/u.test(scope)))) {
         throw new Error(`${path}.scopes: expected an array of scope names`);
     }
     for (const name of ["when", "skip_when", "skip_delivery_when"]) {
@@ -292,8 +302,10 @@ function validateChannelAdmission(admission, path) {
 }
 function messageField(value, source) {
     const prefix = `{${source}.`;
-    return typeof value === "string" && value.startsWith(prefix) && value.endsWith("}") &&
-        jsonField(value.slice(prefix.length, -1));
+    return (typeof value === "string" &&
+        value.startsWith(prefix) &&
+        value.endsWith("}") &&
+        jsonField(value.slice(prefix.length, -1)));
 }
 function validateSurface(name, surface, path, hasBatch = false) {
     validateAccepts(surface.accepts, `${path}.accepts`);
@@ -305,16 +317,20 @@ function validateSurface(name, surface, path, hasBatch = false) {
                 requireHttps(surface[key], `${path}.${key}`);
         }
         const required = isMapping(surface.check) ? surface.check.response_fields : undefined;
-        if (required !== undefined && (!Array.isArray(required) || required.length === 0 ||
-            required.some(field => typeof field !== "string" || !/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/u.test(field)))) {
+        if (required !== undefined &&
+            (!Array.isArray(required) ||
+                required.length === 0 ||
+                required.some(field => typeof field !== "string" || !/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/u.test(field)))) {
             throw new Error(`${path}.check.response_fields: expected JSON field paths`);
         }
     }
-    if (name === "channel" && surface.base !== undefined &&
+    if (name === "channel" &&
+        surface.base !== undefined &&
         (typeof surface.base !== "string" || !/^\{body\.[A-Za-z][A-Za-z0-9_.-]*\}$/u.test(surface.base))) {
         requireHttps(surface.base, `${path}.base`);
     }
-    if (name === "channel" && surface.route_format !== undefined &&
+    if (name === "channel" &&
+        surface.route_format !== undefined &&
         (surface.route_format !== "digits" || !nonempty(surface.route))) {
         throw new Error(`${path}.route_format: expected a format for a channel route`);
     }
@@ -324,9 +340,13 @@ function validateSurface(name, surface, path, hasBatch = false) {
             if (!isMapping(rule))
                 continue;
             const at = `${path}.messages.${index}`;
-            if (rule.each !== undefined && (!hasBatch || typeof rule.each !== "string" ||
-                !rule.each.startsWith("body.") || !jsonField(rule.each.slice(5)) ||
-                rule.files !== undefined || rule.admission !== undefined)) {
+            if (rule.each !== undefined &&
+                (!hasBatch ||
+                    typeof rule.each !== "string" ||
+                    !rule.each.startsWith("body.") ||
+                    !jsonField(rule.each.slice(5)) ||
+                    rule.files !== undefined ||
+                    rule.admission !== undefined)) {
                 throw new Error(`${at}.each: expected a signed webhook batch and a text item path`);
             }
             if (itemPaths.has(rule.event) && itemPaths.get(rule.event) !== rule.each) {
@@ -335,8 +355,10 @@ function validateSurface(name, surface, path, hasBatch = false) {
             itemPaths.set(rule.event, rule.each);
             if (typeof rule.text !== "string") {
                 const text = rule.text;
-                if (!isMapping(text) || typeof text.items !== "string" ||
-                    (!messageField(`{${text.items}}`, "body") && (rule.each === undefined || !messageField(`{${text.items}}`, "item")))) {
+                if (!isMapping(text) ||
+                    typeof text.items !== "string" ||
+                    (!messageField(`{${text.items}}`, "body") &&
+                        (rule.each === undefined || !messageField(`{${text.items}}`, "item")))) {
                     throw new Error(`${at}.text.items: expected a JSON item path in the body or selected message`);
                 }
                 requireJsonField(text.value, `${at}.text.value`);
@@ -350,15 +372,17 @@ function validateSurface(name, surface, path, hasBatch = false) {
     }
     if (name === "channel" && surface.typing !== undefined) {
         const typing = surface.typing;
-        if (!isMapping(typing) || !nonempty(typing.credential) || !nonempty(typing.request) ||
-            !isMapping(typing.body))
+        if (!isMapping(typing) || !nonempty(typing.credential) || !nonempty(typing.request) || !isMapping(typing.body))
             throw new Error(`${path}.typing: expected a credential, request, and body`);
         validateJsonConditions(typing.expect, `${path}.typing.expect`);
     }
     if (name === "channel" && surface.credential_check !== undefined) {
         const check = surface.credential_check;
         const at = `${path}.credential_check`;
-        if (!isMapping(check) || !Array.isArray(check.required) || check.required.length === 0 || !check.required.every(jsonField)) {
+        if (!isMapping(check) ||
+            !Array.isArray(check.required) ||
+            check.required.length === 0 ||
+            !check.required.every(jsonField)) {
             throw new Error(`${at}: expected a mapping with required JSON field paths`);
         }
         validateInstallation(check, at);
@@ -366,21 +390,30 @@ function validateSurface(name, surface, path, hasBatch = false) {
     if (name === "channel" && surface.signed_conversation !== undefined) {
         const check = surface.signed_conversation;
         const at = `${path}.signed_conversation`;
-        if (surface.private_conversation_check !== undefined || !isMapping(check) ||
-            !isMapping(surface.reply) || typeof surface.reply.request !== "string" ||
-            typeof check.retry_seconds !== "number" || !Number.isSafeInteger(check.retry_seconds) ||
-            check.retry_seconds <= 0 || check.retry_seconds > Number.MAX_SAFE_INTEGER / 1000) {
+        if (surface.private_conversation_check !== undefined ||
+            !isMapping(check) ||
+            !isMapping(surface.reply) ||
+            typeof surface.reply.request !== "string" ||
+            typeof check.retry_seconds !== "number" ||
+            !Number.isSafeInteger(check.retry_seconds) ||
+            check.retry_seconds <= 0 ||
+            check.retry_seconds > Number.MAX_SAFE_INTEGER / 1000) {
             throw new Error(`${at}: expected a scoped reply and valid retry window`);
         }
         requireJsonField(check.response_id, `${at}.response_id`);
-        const direct = Array.isArray(surface.messages) ? surface.messages.filter(rule => isMapping(rule) && rule.kind === "direct") : [];
+        const direct = Array.isArray(surface.messages)
+            ? surface.messages.filter(rule => isMapping(rule) && rule.kind === "direct")
+            : [];
         if (check.request !== undefined) {
             const read = typeof check.request === "string"
-                ? /^GET ((?:\/[A-Za-z0-9_-]+)+\/\{address\.space\})$/u.exec(check.request)?.[1] : undefined;
+                ? /^GET ((?:\/[A-Za-z0-9_-]+)+\/\{address\.space\})$/u.exec(check.request)?.[1]
+                : undefined;
             const prefix = `POST ${read}`;
-            if (read === undefined || !surface.reply.request.startsWith(prefix) ||
+            if (read === undefined ||
+                !surface.reply.request.startsWith(prefix) ||
                 !/^(?:\/[A-Za-z0-9_-]+)+$/u.test(surface.reply.request.slice(prefix.length)) ||
-                check.identity_setting !== undefined || check.reply_recipient !== undefined ||
+                check.identity_setting !== undefined ||
+                check.reply_recipient !== undefined ||
                 (surface.route !== undefined && !messageField(surface.route, "body"))) {
                 throw new Error(`${at}.request: expected a read and reply scoped to the same conversation path`);
             }
@@ -388,22 +421,31 @@ function validateSurface(name, surface, path, hasBatch = false) {
                 throw new Error(`${at}.response_when: expected a private conversation receipt predicate`);
             }
             validateJsonConditions(check.response_when, `${at}.response_when`);
-            if (direct.length === 0 || direct.some(rule => rule.each !== undefined || rule.thread !== undefined ||
-                !messageField(rule.space, "body") || !messageField(rule.sender, "body") || !messageField(rule.id, "body"))) {
+            if (direct.length === 0 ||
+                direct.some(rule => rule.each !== undefined ||
+                    rule.thread !== undefined ||
+                    !messageField(rule.space, "body") ||
+                    !messageField(rule.sender, "body") ||
+                    !messageField(rule.id, "body"))) {
                 throw new Error(`${at}: expected an unthreaded direct message with signed conversation, sender and message fields`);
             }
         }
         else {
-            if (!hasBatch || check.response_when !== undefined || !messageField(surface.route, "body") ||
+            if (!hasBatch ||
+                check.response_when !== undefined ||
+                !messageField(surface.route, "body") ||
                 !surface.reply.request.split("/").includes("{address.route}")) {
                 throw new Error(`${at}: expected a signed event batch and a reply scoped to the account route`);
             }
             requireText(check.identity_setting, `${at}.identity_setting`);
-            if (direct.length === 0 || direct.some(rule => {
-                const source = rule.each === undefined ? "body" : "item";
-                return rule.sender !== rule.space || !messageField(rule.sender, source) ||
-                    !messageField(rule.id, source) || !messageField(rule.text, source);
-            })) {
+            if (direct.length === 0 ||
+                direct.some(rule => {
+                    const source = rule.each === undefined ? "body" : "item";
+                    return (rule.sender !== rule.space ||
+                        !messageField(rule.sender, source) ||
+                        !messageField(rule.id, source) ||
+                        !messageField(rule.text, source));
+                })) {
                 throw new Error(`${at}: expected the direct sender, message ID and text to come from signed fields`);
             }
             requireJsonField(check.reply_recipient, `${at}.reply_recipient`);
@@ -428,13 +470,17 @@ function validateSurface(name, surface, path, hasBatch = false) {
         }
         const location = conversation.append_address === true
             ? conversation.parameter === undefined
-            : conversation.append_address === undefined && typeof conversation.parameter === "string" && settingId.test(conversation.parameter);
-        if (typeof conversation.path !== "string" || !/^(?:\/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)+$/u.test(conversation.path) ||
+            : conversation.append_address === undefined &&
+                typeof conversation.parameter === "string" &&
+                settingId.test(conversation.parameter);
+        if (typeof conversation.path !== "string" ||
+            !/^(?:\/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)+$/u.test(conversation.path) ||
             !location) {
             throw new Error(`${at}.conversation: expected a fixed API path and one address location`);
         }
-        if (conversation.query !== undefined && (!isMapping(conversation.query) ||
-            Object.entries(conversation.query).some(([key, value]) => !settingId.test(key) || key === conversation.parameter || !nonempty(value)))) {
+        if (conversation.query !== undefined &&
+            (!isMapping(conversation.query) ||
+                Object.entries(conversation.query).some(([key, value]) => !settingId.test(key) || key === conversation.parameter || !nonempty(value)))) {
             throw new Error(`${at}.conversation.query: expected fixed query values separate from the address`);
         }
         for (const [name, rule] of Object.entries({ conversation, identity })) {
@@ -452,8 +498,10 @@ function validateSurface(name, surface, path, hasBatch = false) {
         if (requireEvents !== undefined && typeof requireEvents !== "boolean") {
             throw new Error(`${path}.subscribe.require_events: expected a boolean`);
         }
-        if (surface.body_formats !== undefined && (!Array.isArray(surface.body_formats) || surface.body_formats.length === 0 ||
-            surface.body_formats.some(format => format !== "json" && format !== "form"))) {
+        if (surface.body_formats !== undefined &&
+            (!Array.isArray(surface.body_formats) ||
+                surface.body_formats.length === 0 ||
+                surface.body_formats.some(format => format !== "json" && format !== "form"))) {
             throw new Error(`${path}.body_formats: expected json or form`);
         }
         if (surface.examples !== undefined) {
@@ -464,11 +512,16 @@ function validateSurface(name, surface, path, hasBatch = false) {
             for (const [index, example] of surface.examples.entries()) {
                 const at = `${path}.examples.${index}`;
                 const expected = isMapping(example) && isMapping(example.expected) ? example.expected : null;
-                if (!isMapping(example) || !isMapping(example.headers) ||
-                    Object.keys(example.headers).length === 0 || Object.values(example.headers).some(value => typeof value !== "string") ||
-                    expected === null || expected.proof !== "signature" || !hasMetadata(expected) ||
+                if (!isMapping(example) ||
+                    !isMapping(example.headers) ||
+                    Object.keys(example.headers).length === 0 ||
+                    Object.values(example.headers).some(value => typeof value !== "string") ||
+                    expected === null ||
+                    expected.proof !== "signature" ||
+                    !hasMetadata(expected) ||
                     (expected.events !== undefined && (!Array.isArray(expected.events) || !expected.events.every(hasMetadata))) ||
-                    typeof example.at !== "string" || !Number.isFinite(Date.parse(example.at))) {
+                    typeof example.at !== "string" ||
+                    !Number.isFinite(Date.parse(example.at))) {
                     throw new Error(`${at}: expected dated request bytes, headers and an expected verification result`);
                 }
                 requireText(example.name, `${at}.name`);
@@ -504,26 +557,39 @@ function validateSettings(reference) {
             throw new Error("reference.settings: expected an array");
         for (const [index, field] of reference.settings.entries()) {
             const path = `reference.settings.${index}`;
-            if (!isMapping(field) || typeof field.id !== "string" || !settingId.test(field.id) ||
-                typeof field.label !== "string" || field.label.trim() === "" || field.secret === true) {
+            if (!isMapping(field) ||
+                typeof field.id !== "string" ||
+                !settingId.test(field.id) ||
+                typeof field.label !== "string" ||
+                field.label.trim() === "" ||
+                field.secret === true) {
                 throw new Error(`${path}: expected a named non-secret setting`);
             }
             if (declared.has(field.id))
                 throw new Error(`${path}.id: duplicate setting`);
             declared.add(field.id);
-            if (field.choices !== undefined && (!Array.isArray(field.choices) || field.choices.length === 0 ||
-                field.choices.some(choice => !isMapping(choice) || typeof choice.value !== "string" ||
-                    typeof choice.label !== "string" || !isMapping(choice.hosts))))
+            if (field.choices !== undefined &&
+                (!Array.isArray(field.choices) ||
+                    field.choices.length === 0 ||
+                    field.choices.some(choice => !isMapping(choice) ||
+                        typeof choice.value !== "string" ||
+                        typeof choice.label !== "string" ||
+                        !isMapping(choice.hosts))))
                 throw new Error(`${path}.choices: expected named host choices`);
             if (field.host !== undefined && !isMapping(field.host)) {
                 throw new Error(`${path}.host: expected host rules`);
             }
         }
     }
-    if (reference.gaps !== undefined && (!Array.isArray(reference.gaps) || reference.gaps.some(gap => !isMapping(gap) ||
-        typeof gap.surface !== "string" || ![...referenceSurfaces, "sign-in", "settings"].includes(gap.surface) ||
-        typeof gap.needs !== "string" || !gapCapability.test(gap.needs) ||
-        typeof gap.detail !== "string" || gap.detail.trim() === "")))
+    if (reference.gaps !== undefined &&
+        (!Array.isArray(reference.gaps) ||
+            reference.gaps.some(gap => !isMapping(gap) ||
+                typeof gap.surface !== "string" ||
+                ![...referenceSurfaces, "sign-in", "settings"].includes(gap.surface) ||
+                typeof gap.needs !== "string" ||
+                !gapCapability.test(gap.needs) ||
+                typeof gap.detail !== "string" ||
+                gap.detail.trim() === "")))
         throw new Error("reference.gaps: expected capability caveats");
     for (const key of ["credentials", "surfaces", "speaks", "models"]) {
         validateSettingReferences(reference[key], declared, `reference.${key}`);
@@ -561,7 +627,8 @@ export function validateReference(reference, folder, { requireSources = true } =
     }
     for (const [name, source] of Object.entries(reference.sources)) {
         if (!isMapping(source) ||
-            typeof source.read !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(source.read) ||
+            typeof source.read !== "string" ||
+            !/^\d{4}-\d{2}-\d{2}$/u.test(source.read) ||
             !Array.isArray(source.from) ||
             source.from.length === 0 ||
             source.from.some(url => typeof url !== "string" || !/^https:\/\//u.test(url) || !URL.canParse(url))) {
@@ -604,7 +671,9 @@ export function validateReference(reference, folder, { requireSources = true } =
     if (isMapping(signed) && signed.request === undefined) {
         const api = reference.surfaces.api;
         const check = isMapping(api) ? api.check : undefined;
-        if (!isMapping(check) || typeof check.request !== "string" || !check.request.startsWith("GET ") ||
+        if (!isMapping(check) ||
+            typeof check.request !== "string" ||
+            !check.request.startsWith("GET ") ||
             !Array.isArray(reference.settings) ||
             !reference.settings.some(setting => isMapping(setting) && setting.id === signed.identity_setting) ||
             !check.request.includes(`{${String(signed.identity_setting)}}`)) {
@@ -615,7 +684,8 @@ export function validateReference(reference, folder, { requireSources = true } =
         const api = reference.surfaces.api;
         const reply = channel.reply;
         const accepted = isMapping(api) && Array.isArray(api.accepts) && isMapping(reply)
-            ? api.accepts.find(credential => isMapping(credential) && credential.credential === reply.credential) : undefined;
+            ? api.accepts.find(credential => isMapping(credential) && credential.credential === reply.credential)
+            : undefined;
         if (!isMapping(api) || !nonempty(api.base_url) || !isMapping(accepted) || !isMapping(accepted.send)) {
             throw new Error("reference.surfaces.channel.signed_conversation.request: expected an API accepting the reply credential");
         }
@@ -630,8 +700,12 @@ export function validateReference(reference, folder, { requireSources = true } =
         if (name === "poll" && Array.isArray(surface)) {
             for (const [index, poll] of surface.entries()) {
                 const path = `reference.surfaces.poll.${index}`;
-                if (!isMapping(poll) || !isMapping(poll.cursor) || !isMapping(poll.occurred_at) ||
-                    typeof poll.items !== "string" || !Array.isArray(poll.examples) || (requireSources && poll.examples.length === 0)) {
+                if (!isMapping(poll) ||
+                    !isMapping(poll.cursor) ||
+                    !isMapping(poll.occurred_at) ||
+                    typeof poll.items !== "string" ||
+                    !Array.isArray(poll.examples) ||
+                    (requireSources && poll.examples.length === 0)) {
                     throw new Error(`${path}: expected a poll definition with a position and vendor example`);
                 }
                 for (const field of ["id", "summary", "credential", "request", "item_id"])
@@ -681,16 +755,25 @@ export function validateReference(reference, folder, { requireSources = true } =
                     }
                     const range = cursor.initial_range;
                     if (range !== undefined) {
-                        if (!isMapping(range) || cursor.initial_unit !== "iso" || delay !== undefined ||
-                            typeof range.end_parameter !== "string" || !/^[A-Za-z][A-Za-z0-9_-]*$/u.test(range.end_parameter) ||
-                            typeof range.max_seconds !== "number" || !Number.isSafeInteger(range.max_seconds) || range.max_seconds < 1 ||
-                            typeof range.lag_seconds !== "number" || !Number.isSafeInteger(range.lag_seconds) ||
-                            range.lag_seconds < 0 || range.lag_seconds >= range.max_seconds) {
+                        if (!isMapping(range) ||
+                            cursor.initial_unit !== "iso" ||
+                            delay !== undefined ||
+                            typeof range.end_parameter !== "string" ||
+                            !/^[A-Za-z][A-Za-z0-9_-]*$/u.test(range.end_parameter) ||
+                            typeof range.max_seconds !== "number" ||
+                            !Number.isSafeInteger(range.max_seconds) ||
+                            range.max_seconds < 1 ||
+                            typeof range.lag_seconds !== "number" ||
+                            !Number.isSafeInteger(range.lag_seconds) ||
+                            range.lag_seconds < 0 ||
+                            range.lag_seconds >= range.max_seconds) {
                             throw new Error(`${path}.cursor.initial_range: expected an ISO range with a separate end parameter and bounded lag`);
                         }
                         endParameter = range.end_parameter;
                     }
-                    const reserved = endParameter === undefined ? [cursor.parameter, pageParameter] : [cursor.parameter, pageParameter, endParameter];
+                    const reserved = endParameter === undefined
+                        ? [cursor.parameter, pageParameter]
+                        : [cursor.parameter, pageParameter, endParameter];
                     const query = poll.query;
                     if (new Set(reserved).size !== reserved.length ||
                         (isMapping(query) && reserved.some(name => typeof name === "string" && Object.hasOwn(query, name)))) {
@@ -708,9 +791,15 @@ export function validateReference(reference, folder, { requireSources = true } =
                         requireText(cursor[field], `${path}.cursor.${field}`);
                     }
                     const { precision_ms: precision, max_seconds: seconds, max_records: records } = cursor;
-                    if (typeof precision !== "number" || !Number.isSafeInteger(precision) || precision < 1 ||
-                        typeof seconds !== "number" || !Number.isSafeInteger(seconds * 1000) || seconds < 1 ||
-                        (seconds * 1000) % precision !== 0 || typeof records !== "number" || !Number.isSafeInteger(records) ||
+                    if (typeof precision !== "number" ||
+                        !Number.isSafeInteger(precision) ||
+                        precision < 1 ||
+                        typeof seconds !== "number" ||
+                        !Number.isSafeInteger(seconds * 1000) ||
+                        seconds < 1 ||
+                        (seconds * 1000) % precision !== 0 ||
+                        typeof records !== "number" ||
+                        !Number.isSafeInteger(records) ||
                         records < 1) {
                         throw new Error(`${path}.cursor: expected a bounded offset window with aligned precision`);
                     }
@@ -732,10 +821,15 @@ export function validateReference(reference, folder, { requireSources = true } =
                     }
                     const { precision_ms: precision, next, unit, settle_seconds: settle, value_template: template } = cursor;
                     const nextFields = isMapping(next) ? Object.entries(next) : [];
-                    const validNext = nextFields.length === 1 && nextFields.every(([name, value]) => (name === "link_field" || name === "token_field") && typeof value === "string" &&
-                        /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/u.test(value));
-                    if (typeof precision !== "number" || !Number.isSafeInteger(precision) || precision < 1 ||
-                        !validNext || (unit !== undefined && unit !== "iso" && unit !== "ms" && unit !== "s") ||
+                    const validNext = nextFields.length === 1 &&
+                        nextFields.every(([name, value]) => (name === "link_field" || name === "token_field") &&
+                            typeof value === "string" &&
+                            /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/u.test(value));
+                    if (typeof precision !== "number" ||
+                        !Number.isSafeInteger(precision) ||
+                        precision < 1 ||
+                        !validNext ||
+                        (unit !== undefined && unit !== "iso" && unit !== "ms" && unit !== "s") ||
                         (unit === "s" && precision % 1000 !== 0) ||
                         (settle !== undefined &&
                             (typeof settle !== "number" || !Number.isSafeInteger(settle) || settle < 0 || settle > 86400)) ||
@@ -745,26 +839,33 @@ export function validateReference(reference, folder, { requireSources = true } =
                     }
                     const query = poll.query;
                     if (cursor.parameter === pageParameter ||
-                        (isMapping(query) && [cursor.parameter, pageParameter].some(name => typeof name === "string" && Object.hasOwn(query, name)))) {
+                        (isMapping(query) &&
+                            [cursor.parameter, pageParameter].some(name => typeof name === "string" && Object.hasOwn(query, name)))) {
                         throw new Error(`${path}.query: expected distinct watermark cursor parameters outside the fixed query`);
                     }
                 }
                 else {
                     requireText(cursor.page_parameter, `${path}.cursor.page_parameter`);
-                    if (cursor.kind !== undefined || typeof cursor.precision_ms !== "number" ||
-                        !Number.isSafeInteger(cursor.precision_ms) || cursor.precision_ms < 1) {
+                    if (cursor.kind !== undefined ||
+                        typeof cursor.precision_ms !== "number" ||
+                        !Number.isSafeInteger(cursor.precision_ms) ||
+                        cursor.precision_ms < 1) {
                         throw new Error(`${path}.cursor: expected a numeric page and positive timestamp precision`);
                     }
                     const maxPages = cursor.max_pages;
-                    if (maxPages !== undefined && (typeof maxPages !== "number" || !Number.isSafeInteger(maxPages) ||
-                        maxPages < 1 || maxPages >= 100_000_000 || poll.page_size_parameter === undefined)) {
+                    if (maxPages !== undefined &&
+                        (typeof maxPages !== "number" ||
+                            !Number.isSafeInteger(maxPages) ||
+                            maxPages < 1 ||
+                            maxPages >= 100_000_000 ||
+                            poll.page_size_parameter === undefined)) {
                         throw new Error(`${path}.cursor.max_pages: expected a positive page cap with an explicit page size`);
                     }
                 }
                 const parameter = poll.page_size_parameter;
                 const minimum = poll.minimum_page_size;
-                if (minimum !== undefined && (typeof minimum !== "number" || !Number.isSafeInteger(minimum) ||
-                    minimum < 1 || parameter === undefined)) {
+                if (minimum !== undefined &&
+                    (typeof minimum !== "number" || !Number.isSafeInteger(minimum) || minimum < 1 || parameter === undefined)) {
                     throw new Error(`${path}.minimum_page_size: expected a positive minimum with an explicit page size`);
                 }
                 if ((cursor.kind === "window_offset" || cursor.kind === "watermark") && parameter === undefined) {
@@ -772,8 +873,13 @@ export function validateReference(reference, folder, { requireSources = true } =
                 }
                 if (parameter !== undefined) {
                     const size = typeof parameter === "string" && isMapping(poll.query) ? poll.query[parameter] : undefined;
-                    if (typeof size !== "number" || !Number.isSafeInteger(size) || size < (typeof minimum === "number" ? minimum : 1) || size > 100 ||
-                        parameter === cursor.parameter || parameter === pageParameter || parameter === endParameter) {
+                    if (typeof size !== "number" ||
+                        !Number.isSafeInteger(size) ||
+                        size < (typeof minimum === "number" ? minimum : 1) ||
+                        size > 100 ||
+                        parameter === cursor.parameter ||
+                        parameter === pageParameter ||
+                        parameter === endParameter) {
                         throw new Error(`${path}.page_size_parameter: expected a separate bounded page size query field`);
                     }
                 }

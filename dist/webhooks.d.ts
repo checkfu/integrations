@@ -139,7 +139,7 @@ export type SignStandardWebhookInput = {
     readonly payload: string | Uint8Array;
     readonly secrets: WebhookSecrets;
 };
-export declare function signStandardWebhook({ id, timestampSeconds, payload, secrets }: SignStandardWebhookInput): Promise<string>;
+export declare function signStandardWebhook({ id, timestampSeconds, payload, secrets, }: SignStandardWebhookInput): Promise<string>;
 export declare function generateWebhookSecret(): string;
 /** Verify a Standard Webhooks delivery, including its signed opaque id. */
 export declare function verifyStandardWebhook(request: WebhookRequest, secrets: WebhookSecrets, { nowMs }?: {

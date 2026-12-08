@@ -8,7 +8,7 @@ reference:
     - id: pod
       label: Insightly API pod
       placeholder: na1
-      pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$'
+      pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
       help: Open User Settings and find the API URL beneath the API key. For api.na1.insightly.com, enter na1.
   credentials:
     api_key:

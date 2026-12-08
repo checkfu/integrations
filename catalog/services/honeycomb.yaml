@@ -69,5 +69,13 @@ reference:
         - https://ui.eu1.honeycomb.io/.well-known/oauth-authorization-server
       quote: https://mcp.eu1.honeycomb.io/mcp
   gaps:
-    - { surface: api, needs: api.honeycomb_owner_key, detail: Confirm the auth response using a configuration key in its regional API. Classic keys return blank environment names and slugs. }
-    - { surface: mcp, needs: mcp.honeycomb_owner_consent, detail: Confirm browser consent and the approved team for the selected region. Headless management keys have different permissions. }
+    - {
+        surface: api,
+        needs: api.honeycomb_owner_key,
+        detail: Confirm the auth response using a configuration key in its regional API. Classic keys return blank environment names and slugs.,
+      }
+    - {
+        surface: mcp,
+        needs: mcp.honeycomb_owner_consent,
+        detail: Confirm browser consent and the approved team for the selected region. Headless management keys have different permissions.,
+      }

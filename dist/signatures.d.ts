@@ -8,7 +8,7 @@ export declare function encodeBase64(bytes: Uint8Array): string;
 export declare function decodeStandardSigningSecret(secret: string): Uint8Array<ArrayBuffer> | null;
 export declare function signHmacSha256(key: Uint8Array<ArrayBuffer>, content: Uint8Array<ArrayBuffer>): Promise<Uint8Array>;
 /** Verify a Standard Webhooks signature using the transport's decoded key and header values. */
-export declare function verifyStandardDelivery(body: Uint8Array, { id, timestamp, signatures }: {
+export declare function verifyStandardDelivery(body: Uint8Array, { id, timestamp, signatures, }: {
     readonly id: string | null;
     readonly timestamp: string | null;
     readonly signatures: string | null;

@@ -12,7 +12,7 @@ reference:
     - id: publication_id
       label: Beehiiv publication ID
       placeholder: pub_00000000-0000-4000-8000-000000000000
-      pattern: '^pub_[0-9A-Fa-f-]+$'
+      pattern: "^pub_[0-9A-Fa-f-]+$"
       help: Use the prefixed publication ID for the publication that the key is scoped to.
   credentials:
     publication_key:
@@ -48,10 +48,10 @@ reference:
       base_url: https://api.beehiiv.com/v2
       accepts:
         - credential: publication_key
-          send: { header: Authorization, value: 'Bearer {token}' }
+          send: { header: Authorization, value: "Bearer {token}" }
       check:
         request: GET /publications/{publication_id}
-        account: '{data.id}'
+        account: "{data.id}"
         response_fields: [data.id, data.name]
       actions:
         - name: get_publication

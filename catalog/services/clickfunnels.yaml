@@ -25,12 +25,12 @@ reference:
       label: ClickFunnels team or workspace subdomain
       help: Enter the subdomain of the team or workspace you use to access the API.
       placeholder: myteam
-      pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$'
+      pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
     - id: workspace_id
       label: Workspace ID
       help: Enter the numeric ID for the workspace the token can read.
       placeholder: "12345"
-      pattern: '^[1-9][0-9]{0,15}$'
+      pattern: "^[1-9][0-9]{0,15}$"
   surfaces:
     api:
       type: actions
@@ -83,7 +83,13 @@ reference:
             X-Webhook-ClickFunnels-Signature: 7f369cb482ae0635aa915298a5e7c2612513229d24752ce9a15e81060f220c9c
             X-Webhook-ClickFunnels-Timestamp: "1796601600"
           body: '{"event_id":"376ecfd6-b609-4cfe-8781-86b713801c1d","event_type":"survey_workflow_run.completed","workspace_id":42,"subject_id":1,"created_at":"2026-12-07T00:00:00Z","api_version":2,"data":{"id":1}}'
-          expected: { proof: signature, event: survey_workflow_run.completed, id: 376ecfd6-b609-4cfe-8781-86b713801c1d, account: "42" }
+          expected:
+            {
+              proof: signature,
+              event: survey_workflow_run.completed,
+              id: 376ecfd6-b609-4cfe-8781-86b713801c1d,
+              account: "42",
+            }
       subscribe:
         credential: token
         request: POST /api/v2/workspaces/{workspace_id}/webhooks/outgoing/endpoints
@@ -91,7 +97,7 @@ reference:
         account_input: workspace_id
         require_events: true
         inputs:
-          - { id: workspace_id, label: Workspace ID, pattern: '^[1-9][0-9]{0,15}$' }
+          - { id: workspace_id, label: Workspace ID, pattern: "^[1-9][0-9]{0,15}$" }
           - { id: name, label: Webhook name }
         body:
           webhooks_outgoing_endpoint:
@@ -133,5 +139,13 @@ reference:
         - https://developers.myclickfunnels.com/reference/removewebhooksoutgoingendpoints
       quote: Signing secret, returned only in this create response.
   gaps:
-    - { surface: api, needs: api.clickfunnels_owner_read, detail: Check a workspace-limited token on a workspace it can access and a different workspace. }
-    - { surface: events, needs: events.clickfunnels_live_subscription, detail: Register and remove a V2 endpoint in an active workspace and verify a genuine signed survey delivery. }
+    - {
+        surface: api,
+        needs: api.clickfunnels_owner_read,
+        detail: Check a workspace-limited token on a workspace it can access and a different workspace.,
+      }
+    - {
+        surface: events,
+        needs: events.clickfunnels_live_subscription,
+        detail: Register and remove a V2 endpoint in an active workspace and verify a genuine signed survey delivery.,
+      }

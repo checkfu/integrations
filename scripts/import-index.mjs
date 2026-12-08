@@ -11,8 +11,7 @@ const today = new Date().toISOString().slice(0, 10)
 const folder = new URL("../catalog/index/", import.meta.url)
 
 export function candidate(entry, found = today) {
-  if (entry?._meta?.[officialMeta]?.status !== "active" ||
-    entry._meta[officialMeta].isLatest !== true) return null
+  if (entry?._meta?.[officialMeta]?.status !== "active" || entry._meta[officialMeta].isLatest !== true) return null
   const decoded = fromRegistryEntry(entry)
   if (decoded === null || !registryOwnsAddress(decoded.id, decoded.domain)) return null
   return {
@@ -33,16 +32,25 @@ async function lastImport(file) {
     if (error.code === "ENOENT") return ""
     throw error
   })
-  return new Map(text.split("\n").filter(Boolean).map(line => {
-    const row = JSON.parse(line)
-    return [addressKey(row.url), row]
-  }))
+  return new Map(
+    text
+      .split("\n")
+      .filter(Boolean)
+      .map(line => {
+        const row = JSON.parse(line)
+        return [addressKey(row.url), row]
+      }),
+  )
 }
 
 async function importOfficial(pages, output) {
   await mkdir(folder, { recursive: true })
   const previous = await lastImport(output)
-  const curated = new Set(Object.values(connectors).map(connector => addressKey(connector.mcp.url)).filter(Boolean))
+  const curated = new Set(
+    Object.values(connectors)
+      .map(connector => addressKey(connector.mcp.url))
+      .filter(Boolean),
+  )
   const rows = new Map()
   const endpoint = new URL(official)
   endpoint.searchParams.set("version", "latest")
@@ -81,11 +89,18 @@ async function importOfficial(pages, output) {
 
 if (import.meta.main) {
   const { positionals, values } = parseArgs({
-    args: process.argv.slice(2), allowPositionals: true,
+    args: process.argv.slice(2),
+    allowPositionals: true,
     options: { pages: { type: "string", default: "1000" } },
   })
   const pages = Number(values.pages)
-  if (positionals.length !== 1 || positionals[0] !== "official" || !Number.isSafeInteger(pages) || pages < 1 || pages > 1500) {
+  if (
+    positionals.length !== 1 ||
+    positionals[0] !== "official" ||
+    !Number.isSafeInteger(pages) ||
+    pages < 1 ||
+    pages > 1500
+  ) {
     throw new Error("Usage: bun scripts/import-index.mjs official [--pages 1-1500]")
   }
   await importOfficial(pages, new URL("official-candidates.jsonl", folder))

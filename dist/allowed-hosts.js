@@ -15,19 +15,23 @@ function authorityOf(address, fields, values) {
 }
 function credentialAddresses(credential) {
     switch (credential.type) {
-        case "secret": return [];
-        case "client_credentials": return [credential.token_url];
-        case "oauth": return [credential.authorization_url, credential.token_url, credential.refresh?.url];
-        case "oauth_discovered": return [credential.discover, credential.token_url];
+        case "secret":
+            return [];
+        case "client_credentials":
+            return [credential.token_url];
+        case "oauth":
+            return [credential.authorization_url, credential.token_url, credential.refresh?.url];
+        case "oauth_discovered":
+            return [credential.discover, credential.token_url];
     }
 }
-const keyAddress = (spec) => spec?.type === "jwt" ? spec.keys : undefined;
+const keyAddress = (spec) => (spec?.type === "jwt" ? spec.keys : undefined);
 /** Read the destination facts before a host admits a private integration. */
 export function allowedHosts(definition, settings = {}) {
     const { reference } = definition;
     const credentials = Object.values(reference.credentials);
     const addresses = credentials.flatMap(credentialAddresses);
-    const discoveries = new Set(credentials.flatMap(credential => credential.type === "oauth_discovered" ? [credential.discover] : []));
+    const discoveries = new Set(credentials.flatMap(credential => (credential.type === "oauth_discovered" ? [credential.discover] : [])));
     const deliveryFields = new Set();
     if ("speaks" in reference) {
         for (const protocol of reference.speaks)

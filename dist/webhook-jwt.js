@@ -3,25 +3,40 @@ import { bodyValue, isRecord, parsePayload } from "./webhook-values.js";
 const bodyField = /^\{body\.([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)\}$/u;
 const credentialField = /^\{credential\.([A-Za-z0-9_-]+)\}$/u;
 function isClaim(value) {
-    return typeof value === "boolean" || typeof value === "number" && Number.isFinite(value) ||
-        typeof value === "string" && (!/[{}]/u.test(value) || bodyField.test(value) || credentialField.test(value));
+    return (typeof value === "boolean" ||
+        (typeof value === "number" && Number.isFinite(value)) ||
+        (typeof value === "string" && (!/[{}]/u.test(value) || bodyField.test(value) || credentialField.test(value))));
 }
 export function jwtPlan(spec) {
-    const { header, issuer, claims, endorsement, more_issuers = [], skew_seconds = 300, keys_max_age_seconds = 86400 } = spec;
+    const { header, issuer, claims, endorsement, more_issuers = [], skew_seconds = 300, keys_max_age_seconds = 86400, } = spec;
     const address = typeof spec.keys === "string" ? URL.parse(spec.keys) : null;
-    if (spec.algorithm !== "RS256" || typeof header !== "string" || !/^[a-z0-9_-]+$/iu.test(header) ||
-        typeof issuer !== "string" || issuer.length === 0 ||
-        address?.protocol !== "https:" || address.username !== "" || address.password !== "" || address.hash !== "" ||
-        !Number.isSafeInteger(skew_seconds) || skew_seconds < 0 || skew_seconds > 300 ||
-        !Number.isSafeInteger(keys_max_age_seconds) || keys_max_age_seconds <= 0 ||
-        !Array.isArray(more_issuers) || more_issuers.some(value => typeof value !== "string" || value.length === 0) ||
-        endorsement !== undefined && !bodyField.test(endorsement) ||
-        claims === undefined || !Object.values(claims).every(isClaim)) {
+    if (spec.algorithm !== "RS256" ||
+        typeof header !== "string" ||
+        !/^[a-z0-9_-]+$/iu.test(header) ||
+        typeof issuer !== "string" ||
+        issuer.length === 0 ||
+        address?.protocol !== "https:" ||
+        address.username !== "" ||
+        address.password !== "" ||
+        address.hash !== "" ||
+        !Number.isSafeInteger(skew_seconds) ||
+        skew_seconds < 0 ||
+        skew_seconds > 300 ||
+        !Number.isSafeInteger(keys_max_age_seconds) ||
+        keys_max_age_seconds <= 0 ||
+        !Array.isArray(more_issuers) ||
+        more_issuers.some(value => typeof value !== "string" || value.length === 0) ||
+        (endorsement !== undefined && !bodyField.test(endorsement)) ||
+        claims === undefined ||
+        !Object.values(claims).every(isClaim)) {
         throw new Error("JWT needs an RS256 key source, issuer, and supported claim rules");
     }
     return {
-        header, url: address.href, issuers: [issuer, ...more_issuers],
-        maxAgeSeconds: keys_max_age_seconds, skewSeconds: skew_seconds,
+        header,
+        url: address.href,
+        issuers: [issuer, ...more_issuers],
+        maxAgeSeconds: keys_max_age_seconds,
+        skewSeconds: skew_seconds,
         claims: claims,
         ...(endorsement === undefined ? {} : { endorsement }),
     };
@@ -51,8 +66,11 @@ function expectedClaim(rule, body, credentials) {
 }
 export async function verifyJwt(spec, headers, body, auth, nowMs) {
     const keySet = auth?.keySet;
-    if (keySet?.url !== spec.url || !Number.isSafeInteger(keySet.fetchedAtMs) || keySet.fetchedAtMs < 0 ||
-        keySet.fetchedAtMs > nowMs || nowMs - keySet.fetchedAtMs > spec.maxAgeSeconds * 1000 ||
+    if (keySet?.url !== spec.url ||
+        !Number.isSafeInteger(keySet.fetchedAtMs) ||
+        keySet.fetchedAtMs < 0 ||
+        keySet.fetchedAtMs > nowMs ||
+        nowMs - keySet.fetchedAtMs > spec.maxAgeSeconds * 1000 ||
         !Array.isArray(keySet.keys))
         return "keys";
     const audience = auth?.audience;
@@ -70,17 +88,27 @@ export async function verifyJwt(spec, headers, body, auth, nowMs) {
     if (encodedHeader === null || signature === null)
         return "signature";
     const header = parsePayload(encodedHeader);
-    if (!isRecord(header) || header.alg !== "RS256" || typeof header.kid !== "string" || !keyName.test(header.kid) ||
-        Object.hasOwn(header, "crit") || Object.hasOwn(header, "b64"))
+    if (!isRecord(header) ||
+        header.alg !== "RS256" ||
+        typeof header.kid !== "string" ||
+        !keyName.test(header.kid) ||
+        Object.hasOwn(header, "crit") ||
+        Object.hasOwn(header, "b64"))
         return "signature";
     const matches = keySet.keys.filter(key => key?.kid === header.kid);
     const key = matches.length === 1 ? matches[0] : undefined;
-    if (key?.kty !== "RSA" || (key.alg !== undefined && key.alg !== "RS256") ||
-        (key.use !== undefined && key.use !== "sig") || typeof key.n !== "string" || typeof key.e !== "string")
+    if (key?.kty !== "RSA" ||
+        (key.alg !== undefined && key.alg !== "RS256") ||
+        (key.use !== undefined && key.use !== "sig") ||
+        typeof key.n !== "string" ||
+        typeof key.e !== "string")
         return "keys";
     const modulus = decodePart(key.n);
-    if (modulus === null || modulus.length < 256 || modulus.length > 1024 || modulus[0] === 0 ||
-        modulus.length === 256 && (modulus[0] ?? 0) < 128)
+    if (modulus === null ||
+        modulus.length < 256 ||
+        modulus.length > 1024 ||
+        modulus[0] === 0 ||
+        (modulus.length === 256 && (modulus[0] ?? 0) < 128))
         return "keys";
     const algorithm = { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" };
     let imported;
@@ -90,24 +118,30 @@ export async function verifyJwt(spec, headers, body, auth, nowMs) {
     catch {
         return "keys";
     }
-    if (!await crypto.subtle.verify(algorithm, imported, signature, encoder.encode(headerPart + "." + claimsPart))) {
+    if (!(await crypto.subtle.verify(algorithm, imported, signature, encoder.encode(headerPart + "." + claimsPart)))) {
         return "signature";
     }
     const encodedClaims = decodePart(claimsPart);
     const claims = encodedClaims === null ? null : parsePayload(encodedClaims);
-    if (!isRecord(claims) || typeof claims.iss !== "string" || !spec.issuers.includes(claims.iss) ||
+    if (!isRecord(claims) ||
+        typeof claims.iss !== "string" ||
+        !spec.issuers.includes(claims.iss) ||
         claims.aud !== audience)
         return "claims";
     const now = Math.floor(nowMs / 1000);
     const { exp, nbf, iat } = claims;
-    if (!Number.isFinite(now) || !temporalClaim(exp) || exp <= now - spec.skewSeconds ||
-        nbf !== undefined && (!temporalClaim(nbf) || nbf > now + spec.skewSeconds || nbf >= exp) ||
-        iat !== undefined && (!temporalClaim(iat) || iat > now + spec.skewSeconds || iat >= exp))
+    if (!Number.isFinite(now) ||
+        !temporalClaim(exp) ||
+        exp <= now - spec.skewSeconds ||
+        (nbf !== undefined && (!temporalClaim(nbf) || nbf > now + spec.skewSeconds || nbf >= exp)) ||
+        (iat !== undefined && (!temporalClaim(iat) || iat > now + spec.skewSeconds || iat >= exp)))
         return "timestamp";
     for (const [name, rule] of Object.entries(spec.claims)) {
         const expected = expectedClaim(rule, body, auth?.credentials);
         if ((typeof expected !== "string" && typeof expected !== "number" && typeof expected !== "boolean") ||
-            expected === "" || !Object.hasOwn(claims, name) || claims[name] !== expected)
+            expected === "" ||
+            !Object.hasOwn(claims, name) ||
+            claims[name] !== expected)
             return "claims";
     }
     if (spec.endorsement !== undefined) {

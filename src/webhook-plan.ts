@@ -17,9 +17,10 @@ function inputs(template: string | undefined): string[] {
 }
 
 function signedInputs(spec: ExecutableVerifier): ReadonlySet<string> {
-  const signed = spec.type === "standard_webhooks"
-    ? ["header.webhook-id", "header.webhook-timestamp", "body"]
-    : inputs(spec.signed_content)
+  const signed =
+    spec.type === "standard_webhooks"
+      ? ["header.webhook-id", "header.webhook-timestamp", "body"]
+      : inputs(spec.signed_content)
   return new Set(signed)
 }
 
@@ -30,33 +31,52 @@ function isCovered(value: string, proof: ReadonlySet<string>): boolean {
 const proofField = /^\{(header\.[A-Za-z0-9_-]+|body\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)\}$/u
 
 function eventShapesPlan(
-  shapes: EventsSurface["event_shapes"], coverage: readonly ReadonlySet<string>[],
+  shapes: EventsSurface["event_shapes"],
+  coverage: readonly ReadonlySet<string>[],
 ): WebhookDefinition["eventShapes"] {
   if (shapes === undefined) return undefined
   const field = /^[A-Za-z][A-Za-z0-9_-]*$/u
   const bodyField = /^body\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/u
   const fields = (items: unknown): items is readonly string[] =>
     Array.isArray(items) && Array.from(items).every(item => typeof item === "string" && field.test(item))
-  const allowedStrings = (value: unknown): boolean => isMapping(value) && Object.keys(value).length > 0 &&
-    Object.entries(value).every(([name, choices]) => field.test(name) && Array.isArray(choices) &&
-      choices.length > 0 && Array.from(choices).every(choice => typeof choice === "string" && choice.trim() !== ""))
-  if (!Array.isArray(shapes) || shapes.length === 0 || coverage.length === 0 ||
-    coverage.some(proof => !proof.has("body")) || Array.from(shapes).some(shape => {
+  const allowedStrings = (value: unknown): boolean =>
+    isMapping(value) &&
+    Object.keys(value).length > 0 &&
+    Object.entries(value).every(
+      ([name, choices]) =>
+        field.test(name) &&
+        Array.isArray(choices) &&
+        choices.length > 0 &&
+        Array.from(choices).every(choice => typeof choice === "string" && choice.trim() !== ""),
+    )
+  if (
+    !Array.isArray(shapes) ||
+    shapes.length === 0 ||
+    coverage.length === 0 ||
+    coverage.some(proof => !proof.has("body")) ||
+    Array.from(shapes).some(shape => {
       if (!isMapping(shape)) return true
       const { value, objects, absent, when } = shape
-      return typeof value !== "string" || value.trim() === "" || /[{}]/u.test(value.replace(references, "")) ||
+      return (
+        typeof value !== "string" ||
+        value.trim() === "" ||
+        /[{}]/u.test(value.replace(references, "")) ||
         Array.from(value.matchAll(references)).some(match => !bodyField.test(match[1] ?? "")) ||
-        !fields(objects) || objects.length === 0 ||
+        !fields(objects) ||
+        objects.length === 0 ||
         (absent !== undefined && (!fields(absent) || objects.some(name => absent.includes(name)))) ||
         (when !== undefined && !allowedStrings(when))
-    })) {
+      )
+    })
+  ) {
     throw new Error("Webhook event shapes require a signed JSON body and explicit field predicates")
   }
   return shapes
 }
 
 function equalityPlan(
-  pairs: EventsSurface["require_equal"], coverage: readonly ReadonlySet<string>[],
+  pairs: EventsSurface["require_equal"],
+  coverage: readonly ReadonlySet<string>[],
 ): WebhookDefinition["equalFields"] {
   if (pairs === undefined) return undefined
   if (!Array.isArray(pairs) || pairs.length === 0 || coverage.length === 0) {
@@ -64,9 +84,12 @@ function equalityPlan(
   }
   return pairs.map(pair => {
     if (!Array.isArray(pair) || pair.length !== 2) throw new Error("Webhook field equality requires two fields")
-    const [left, right] = pair.map(field => typeof field === "string" ? proofField.exec(field)?.[1] : undefined)
-    if (left === undefined || right === undefined || coverage.some(proof =>
-      !isCovered(left.toLowerCase(), proof) || !isCovered(right.toLowerCase(), proof))) {
+    const [left, right] = pair.map(field => (typeof field === "string" ? proofField.exec(field)?.[1] : undefined))
+    if (
+      left === undefined ||
+      right === undefined ||
+      coverage.some(proof => !isCovered(left.toLowerCase(), proof) || !isCovered(right.toLowerCase(), proof))
+    ) {
       throw new Error("Every delivery proof must cover both equality fields")
     }
     return [left, right]
@@ -75,9 +98,10 @@ function equalityPlan(
 
 function batchPlan(selector: EventsSurface["batch"]): WebhookDefinition["batch"] {
   if (selector === undefined) return undefined
-  const match = typeof selector === "string" && selector.length <= 256
-    ? /^body(?:\.([a-z0-9_-]+(?:\.[a-z0-9_-]+)*)(?:\.\*\.([a-z0-9_-]+(?:\.[a-z0-9_-]+)*))?)?$/iu.exec(selector)
-    : null
+  const match =
+    typeof selector === "string" && selector.length <= 256
+      ? /^body(?:\.([a-z0-9_-]+(?:\.[a-z0-9_-]+)*)(?:\.\*\.([a-z0-9_-]+(?:\.[a-z0-9_-]+)*))?)?$/iu.exec(selector)
+      : null
   if (match === null) throw new Error("Webhook batch needs a JSON body array path with at most one wildcard")
   const [, outer = "", inner] = match
   return inner === undefined ? { outer } : { outer, inner }
@@ -91,24 +115,38 @@ function executableVerifier(spec: EventVerifier): ExecutableVerifier {
     throw new Error(`Unsupported verifier: ${spec.type}`)
   }
   const format = inputs(header_format)
-  if (typeof header !== "string" || !/^[a-z0-9_-]+$/iu.test(header) || typeof header_format !== "string" || format.filter(value => value === "signature").length !== 1 ||
+  if (
+    typeof header !== "string" ||
+    !/^[a-z0-9_-]+$/iu.test(header) ||
+    typeof header_format !== "string" ||
+    format.filter(value => value === "signature").length !== 1 ||
     format.filter(value => value === "timestamp").length > 1 ||
-    format.some(value => value !== "timestamp" && value !== "signature")) {
+    format.some(value => value !== "timestamp" && value !== "signature")
+  ) {
     throw new Error("HMAC needs a signature header and format")
   }
   if (encoding !== "hex" && encoding !== "base64") throw new Error("Unsupported HMAC signature encoding")
   const additionalHeaders = spec.more_headers
-  if (additionalHeaders !== undefined &&
-    (!Array.isArray(additionalHeaders) || additionalHeaders.length === 0 || additionalHeaders.length > 99 ||
+  if (
+    additionalHeaders !== undefined &&
+    (!Array.isArray(additionalHeaders) ||
+      additionalHeaders.length === 0 ||
+      additionalHeaders.length > 99 ||
       additionalHeaders.some(name => typeof name !== "string" || !/^[a-z0-9_-]+$/iu.test(name)) ||
       new Set([header, ...additionalHeaders].map(name => name.toLowerCase())).size !== additionalHeaders.length + 1 ||
-      header_format !== "{signature}" || spec.header_separator !== undefined || spec.timestamp !== undefined)) {
+      header_format !== "{signature}" ||
+      spec.header_separator !== undefined ||
+      spec.timestamp !== undefined)
+  ) {
     throw new Error("Alternate HMAC headers must be distinct names containing only a signature")
   }
   const signed = inputs(signed_content)
-  if (typeof signed_content !== "string" || (signed_content !== sortedFormSignedContent &&
-    signed_content !== timestampSuffixSignedContent &&
-    (signed.filter(value => value === "body").length !== 1 || !signed_content.endsWith("{body}")))) {
+  if (
+    typeof signed_content !== "string" ||
+    (signed_content !== sortedFormSignedContent &&
+      signed_content !== timestampSuffixSignedContent &&
+      (signed.filter(value => value === "body").length !== 1 || !signed_content.endsWith("{body}")))
+  ) {
     throw new Error("HMAC signed content must end in the exact body bytes")
   }
   const executable: HmacVerifier = { ...spec, type, encoding, header, header_format, signed_content }
@@ -117,8 +155,10 @@ function executableVerifier(spec: EventVerifier): ExecutableVerifier {
       throw new Error("Sorted form proof cannot carry a signed timestamp or delivery ID")
     }
     const rejectedParameter = spec.reject_url_query_parameter
-    if (rejectedParameter !== undefined &&
-      (typeof rejectedParameter !== "string" || !/^[A-Za-z0-9._~-]+$/u.test(rejectedParameter))) {
+    if (
+      rejectedParameter !== undefined &&
+      (typeof rejectedParameter !== "string" || !/^[A-Za-z0-9._~-]+$/u.test(rejectedParameter))
+    ) {
       throw new Error("Expected one rejected URL query parameter name")
     }
     return executable
@@ -128,15 +168,21 @@ function executableVerifier(spec: EventVerifier): ExecutableVerifier {
   if (signed_content === timestampSuffixSignedContent) {
     const timestamp = spec.timestamp
     const input = timestamp?.value
-    const hasSignedHeader = input === undefined ? hasTimestamp
-      : !hasTimestamp && /^\{header\.[A-Za-z0-9_-]+\}$/u.test(input)
+    const hasSignedHeader =
+      input === undefined ? hasTimestamp : !hasTimestamp && /^\{header\.[A-Za-z0-9_-]+\}$/u.test(input)
     if (timestamp === undefined || !hasSignedHeader) {
       throw new Error("A timestamp after the body must come from one signed header and declare a freshness limit")
     }
   }
-  if (signed.some(value => value !== "body" && !(value === "url" && signed_content === "{url}{body}") &&
-    !(value === "timestamp" && (hasTimestamp || spec.timestamp?.value !== undefined)) &&
-    !/^header\.[a-z0-9_-]+$/u.test(value))) {
+  if (
+    signed.some(
+      value =>
+        value !== "body" &&
+        !(value === "url" && signed_content === "{url}{body}") &&
+        !(value === "timestamp" && (hasTimestamp || spec.timestamp?.value !== undefined)) &&
+        !/^header\.[a-z0-9_-]+$/u.test(value),
+    )
+  ) {
     throw new Error("Unsupported HMAC signed input")
   }
   if (spec.timestamp !== undefined) {
@@ -147,11 +193,14 @@ function executableVerifier(spec: EventVerifier): ExecutableVerifier {
       throw new Error("Timestamp must read one value")
     }
     const tolerance = spec.timestamp.tolerance_seconds
-    const acceptableTolerance = tolerance === "host" ||
-      (typeof tolerance === "number" && Number.isFinite(tolerance) && tolerance >= 0)
-    const signed = timestamp === undefined ? hasTimestamp && proof.has("timestamp")
-      : isCovered(timestamp, proof) || proof.has("timestamp")
-    if (!acceptableTolerance || !signed) throw new Error("Timestamp must be covered by the proof and have a freshness limit")
+    const acceptableTolerance =
+      tolerance === "host" || (typeof tolerance === "number" && Number.isFinite(tolerance) && tolerance >= 0)
+    const signed =
+      timestamp === undefined
+        ? hasTimestamp && proof.has("timestamp")
+        : isCovered(timestamp, proof) || proof.has("timestamp")
+    if (!acceptableTolerance || !signed)
+      throw new Error("Timestamp must be covered by the proof and have a freshness limit")
   }
   return executable
 }
@@ -173,16 +222,31 @@ function queryChallenge(spec: NonNullable<EventsSurface["handshake"]>): WebhookD
   const { when, capture, verify, respond } = spec
   const { query, token_query: token, values: conditions = {} } = when
   const parameterName = /^[a-z][a-z0-9_.-]{0,127}$/iu
-  if (typeof query !== "string" || !parameterName.test(query) || typeof token !== "string" ||
-    !parameterName.test(token) || query === token || capture !== undefined || verify !== undefined ||
-    when.body_field !== undefined || !isMapping(conditions) ||
-    respond?.status !== 200 || respond.body !== `{query.${query}}`) {
+  if (
+    typeof query !== "string" ||
+    !parameterName.test(query) ||
+    typeof token !== "string" ||
+    !parameterName.test(token) ||
+    query === token ||
+    capture !== undefined ||
+    verify !== undefined ||
+    when.body_field !== undefined ||
+    !isMapping(conditions) ||
+    respond?.status !== 200 ||
+    respond.body !== `{query.${query}}`
+  ) {
     throw new Error("Expected a query challenge with separate token and challenge parameters")
   }
   const values: Record<string, string> = {}
   for (const [key, value] of Object.entries(conditions)) {
     const parameter = /^\{query\.([a-z][a-z0-9_.-]{0,127})\}$/iu.exec(key)?.[1]
-    if (parameter === undefined || parameter === query || parameter === token || typeof value !== "string" || value === "") {
+    if (
+      parameter === undefined ||
+      parameter === query ||
+      parameter === token ||
+      typeof value !== "string" ||
+      value === ""
+    ) {
       throw new Error("Expected fixed query challenge conditions on separate parameters")
     }
     values[parameter] = value
@@ -197,16 +261,25 @@ function handshakePlan(spec: EventsSurface["handshake"]): WebhookDefinition["han
   const { when, capture, respond, verify } = spec
   if (when.method === "GET") return queryChallenge(spec)
   if (when.method === "HEAD") {
-    if (Object.keys(when).length !== 1 || capture !== undefined || verify !== undefined ||
-      respond?.status !== 200 || Object.keys(respond).length !== 1) {
+    if (
+      Object.keys(when).length !== 1 ||
+      capture !== undefined ||
+      verify !== undefined ||
+      respond?.status !== 200 ||
+      Object.keys(respond).length !== 1
+    ) {
       throw new Error("Expected a HEAD webhook probe with an empty 200 response")
     }
     return { kind: "head" }
   }
   const field = when.body_field
   const conditions = when.values ?? {}
-  if (when.method !== "POST" || typeof field !== "string" || !/^[a-z][a-z0-9_]*$/u.test(field) ||
-    !isMapping(conditions)) {
+  if (
+    when.method !== "POST" ||
+    typeof field !== "string" ||
+    !/^[a-z][a-z0-9_]*$/u.test(field) ||
+    !isMapping(conditions)
+  ) {
     throw new Error("Expected a POST webhook challenge with JSON body conditions")
   }
   const values: Record<string, string> = {}
@@ -216,12 +289,22 @@ function handshakePlan(spec: EventsSurface["handshake"]): WebhookDefinition["han
     }
     values[key] = value
   }
-  if (capture !== undefined && respond === undefined && when.exact_body === true && verify !== true &&
-    capture.value === `{body.${field}}`) {
+  if (
+    capture !== undefined &&
+    respond === undefined &&
+    when.exact_body === true &&
+    verify !== true &&
+    capture.value === `{body.${field}}`
+  ) {
     return { kind: "capture", field }
   }
-  if (capture === undefined && respond !== undefined && verify === true &&
-    respond.status === 200 && respond.body === `{body.${field}}`) {
+  if (
+    capture === undefined &&
+    respond !== undefined &&
+    verify === true &&
+    respond.status === 200 &&
+    respond.body === `{body.${field}}`
+  ) {
     const headers = challengeResponseHeaders(respond.headers)
     return { kind: "response", field, values, response: { status: 200, headers } }
   }
@@ -240,21 +323,33 @@ function sharedTokenPlan(spec: EventVerifier): SharedToken {
 }
 
 function hasExactValue(value: JsonValue | undefined, template: string): boolean {
-  return value === template || (value !== null && typeof value === "object" &&
-    Object.values(value).some(child => hasExactValue(child, template)))
+  return (
+    value === template ||
+    (value !== null && typeof value === "object" && Object.values(value).some(child => hasExactValue(child, template)))
+  )
 }
 
 function subscriptionInputTemplate(subscribe: WebhookSubscription, kind: "account_input" | "endpoint_input"): string {
   const input = subscribe[kind]
-  if (typeof input !== "string" || !/^[A-Za-z][A-Za-z0-9_]*$/u.test(input) ||
-    ["events_url", "types", "secret", "expires_at", "subscription_id"].includes(input)) {
+  if (
+    typeof input !== "string" ||
+    !/^[A-Za-z][A-Za-z0-9_]*$/u.test(input) ||
+    ["events_url", "types", "secret", "expires_at", "subscription_id"].includes(input)
+  ) {
     throw new Error(`subscribe.${kind} needs a plain subscription input name`)
   }
   const fields = Array.isArray(subscribe.inputs)
-    ? subscribe.inputs.filter(field => isMapping(field) && field.id === input) : []
+    ? subscribe.inputs.filter(field => isMapping(field) && field.id === input)
+    : []
   const [field] = fields
-  if (!isMapping(field) || fields.length !== 1 || typeof field.label !== "string" || field.label.trim() === "" ||
-    (field.secret !== undefined && field.secret !== false) || (field.required !== undefined && field.required !== true)) {
+  if (
+    !isMapping(field) ||
+    fields.length !== 1 ||
+    typeof field.label !== "string" ||
+    field.label.trim() === "" ||
+    (field.secret !== undefined && field.secret !== false) ||
+    (field.required !== undefined && field.required !== true)
+  ) {
     throw new Error(`subscribe.${kind} must identify one required non-secret subscription input`)
   }
   return `{${input}}`
@@ -270,30 +365,44 @@ function subscriptionPath(template: string | undefined): readonly string[] | und
 function requireSubscriptionInputBindings(reference: ServiceDefinition["reference"], account?: string) {
   const { api, events } = reference.surfaces
   const subscribe = events?.subscribe
-  if (subscribe === undefined || (subscribe.account_input === undefined && subscribe.endpoint_input === undefined)) return
+  if (subscribe === undefined || (subscribe.account_input === undefined && subscribe.endpoint_input === undefined))
+    return
   const path = subscriptionPath(subscribe.request)
   if (subscribe.account_input !== undefined) {
     if (account === undefined) throw new Error("subscribe.account_input requires a verified webhook account field")
     const template = subscriptionInputTemplate(subscribe, "account_input")
-    if (api?.base_url === undefined || path === undefined || (!path.includes(template) && !hasExactValue(subscribe.body, template))) {
+    if (
+      api?.base_url === undefined ||
+      path === undefined ||
+      (!path.includes(template) && !hasExactValue(subscribe.body, template))
+    ) {
       throw new Error("subscribe.account_input must be used directly in the create request path or body")
     }
   }
   if (subscribe.endpoint_input !== undefined) {
-    if (subscribe.endpoint_input === subscribe.account_input) throw new Error("subscribe.endpoint_input must differ from account_input")
+    if (subscribe.endpoint_input === subscribe.account_input)
+      throw new Error("subscribe.endpoint_input must differ from account_input")
     const template = subscriptionInputTemplate(subscribe, "endpoint_input")
     if (api?.base_url === undefined || !path?.includes(template)) {
       throw new Error("subscribe.endpoint_input must be an entire segment of the create request path")
     }
-    const receipt = typeof subscribe.id === "string" ? subscriptionResponseFieldPattern.exec(subscribe.id)?.[1] : undefined
-    if (receipt === undefined || receipt.split(".").includes("") || !subscriptionPath(subscribe.unsubscribe)?.includes("{subscription_id}")) {
-      throw new Error("subscribe.endpoint_input requires a response id field and an unsubscribe path with a subscription_id segment")
+    const receipt =
+      typeof subscribe.id === "string" ? subscriptionResponseFieldPattern.exec(subscribe.id)?.[1] : undefined
+    if (
+      receipt === undefined ||
+      receipt.split(".").includes("") ||
+      !subscriptionPath(subscribe.unsubscribe)?.includes("{subscription_id}")
+    ) {
+      throw new Error(
+        "subscribe.endpoint_input requires a response id field and an unsubscribe path with a subscription_id segment",
+      )
     }
   }
 }
 
 export function webhookPlan(
-  id: string, { name, reference, surfaces }: Omit<ServiceDefinition, "format" | "id">,
+  id: string,
+  { name, reference, surfaces }: Omit<ServiceDefinition, "format" | "id">,
 ): WebhookDefinition | null {
   const adapter = surfaces?.webhook
   const resourceConversation = reference.surfaces.channel?.signed_conversation?.request !== undefined
@@ -303,36 +412,70 @@ export function webhookPlan(
       requireSubscriptionInputBindings(reference)
       return null
     }
-    if (!isMapping(adapter) || !["generate", "import", "challenge"].includes(adapter.setup) ||
-      (adapter.secretPrefixes !== undefined && (!Array.isArray(adapter.secretPrefixes) ||
-        adapter.secretPrefixes.some(prefix => typeof prefix !== "string" || prefix.length === 0)))) {
+    if (
+      !isMapping(adapter) ||
+      !["generate", "import", "challenge"].includes(adapter.setup) ||
+      (adapter.secretPrefixes !== undefined &&
+        (!Array.isArray(adapter.secretPrefixes) ||
+          adapter.secretPrefixes.some(prefix => typeof prefix !== "string" || prefix.length === 0)))
+    ) {
       throw new Error("Expected webhook setup and valid secret prefixes")
     }
     const events = reference.surfaces.events
     if (events === undefined) throw new Error("Expected an events definition")
     const {
-      verify: primary, more_verify = [], event_type, event_type_fallback, event_shapes,
-      event_id, event_account, field_formats, body_formats,
-      batch: selector, handshake, require_equal, setup, type_from_key,
+      verify: primary,
+      more_verify = [],
+      event_type,
+      event_type_fallback,
+      event_shapes,
+      event_id,
+      event_account,
+      field_formats,
+      body_formats,
+      batch: selector,
+      handshake,
+      require_equal,
+      setup,
+      type_from_key,
     } = events
     const sharedToken = primary.type === "token" ? sharedTokenPlan(primary) : undefined
     const jwt = primary.type === "jwt" ? jwtPlan(primary) : undefined
     const tokenProof = sharedToken !== undefined || jwt !== undefined
-    if (tokenProof && (more_verify.length > 0 || handshake !== undefined ||
-      (body_formats ?? []).some(format => format !== "json"))) {
+    if (
+      tokenProof &&
+      (more_verify.length > 0 || handshake !== undefined || (body_formats ?? []).some(format => format !== "json"))
+    ) {
       throw new Error("Tokens require one JSON delivery proof with no challenge")
     }
     if (jwt !== undefined && (adapter.secretPrefixes !== undefined || type_from_key !== undefined)) {
       throw new Error("JWT uses a key set and explicit event fields")
     }
     const definitions = [primary, ...more_verify]
-    if (definitions.some(spec =>
-      spec.signed_content === sortedFormSignedContent || spec.reject_url_query_parameter !== undefined)) {
-      if (!isHmacType(primary.type) || primary.signed_content !== sortedFormSignedContent ||
-        more_verify.length > 0 || handshake !== undefined) {
+    if (
+      definitions.some(
+        spec => spec.signed_content === sortedFormSignedContent || spec.reject_url_query_parameter !== undefined,
+      )
+    ) {
+      if (
+        !isHmacType(primary.type) ||
+        primary.signed_content !== sortedFormSignedContent ||
+        more_verify.length > 0 ||
+        handshake !== undefined
+      ) {
         throw new Error("Sorted form proof requires one HMAC verifier without a handshake")
       }
-      if ([event_type, event_type_fallback, event_shapes, event_id, event_account, events.occurred_at, type_from_key].some(value => value !== undefined)) {
+      if (
+        [
+          event_type,
+          event_type_fallback,
+          event_shapes,
+          event_id,
+          event_account,
+          events.occurred_at,
+          type_from_key,
+        ].some(value => value !== undefined)
+      ) {
         throw new Error("Sorted form proof cannot route webhook metadata")
       }
     }
@@ -341,31 +484,54 @@ export function webhookPlan(
     const coverage = verify.map(signedInputs)
     const batch = batchPlan(selector)
     const equalFields = equalityPlan(require_equal, coverage)
-    if (resourceConversation && (tokenProof || coverage.some(proof => !proof.has("body")) || body_formats?.includes("form"))) {
+    if (
+      resourceConversation &&
+      (tokenProof || coverage.some(proof => !proof.has("body")) || body_formats?.includes("form"))
+    ) {
       throw new Error("A resource conversation requires a signature over the raw JSON body")
     }
-    if (batch !== undefined && (tokenProof || coverage.some(proof => !proof.has("body")) || body_formats?.includes("form"))) {
+    if (
+      batch !== undefined &&
+      (tokenProof || coverage.some(proof => !proof.has("body")) || body_formats?.includes("form"))
+    ) {
       throw new Error("A webhook batch requires a signature over the raw JSON body")
     }
     if (batch?.outer === "" && verify.some(spec => spec.timestamp?.value?.startsWith("{body."))) {
       throw new Error("A root array cannot supply a signed body timestamp")
     }
     for (const [field, value] of [
-      ["event", event_type], ["eventFallback", event_type_fallback], ["id", event_id], ["account", event_account],
+      ["event", event_type],
+      ["eventFallback", event_type_fallback],
+      ["id", event_id],
+      ["account", event_account],
     ] as const) {
       if (value === undefined) continue
       const tokens = inputs(value)
-      if (tokens.length === 0 || tokens.some(token => !/^(body|header)\.[a-z0-9_.-]+$/u.test(token) &&
-        !(batch !== undefined && /^event\.[a-z0-9_.-]+$/u.test(token)))) {
+      if (
+        tokens.length === 0 ||
+        tokens.some(
+          token =>
+            !/^(body|header)\.[a-z0-9_.-]+$/u.test(token) &&
+            !(batch !== undefined && /^event\.[a-z0-9_.-]+$/u.test(token)),
+        )
+      ) {
         throw new Error(`Invalid ${field} extraction template`)
       }
       const tokenHeader = jwt?.header ?? sharedToken?.header
-      if (tokenProof && tokens.some(token =>
-        token === `header.${tokenHeader?.toLowerCase()}` || token === `body.${sharedToken?.bodyField}`)) {
+      if (
+        tokenProof &&
+        tokens.some(
+          token => token === `header.${tokenHeader?.toLowerCase()}` || token === `body.${sharedToken?.bodyField}`,
+        )
+      ) {
         throw new Error("Webhook metadata must exclude the token")
       }
-      if (!tokenProof && coverage.every(proof => tokens.every(token =>
-        token.startsWith("event.") ? proof.has("body") : isCovered(token, proof)))) {
+      if (
+        !tokenProof &&
+        coverage.every(proof =>
+          tokens.every(token => (token.startsWith("event.") ? proof.has("body") : isCovered(token, proof))),
+        )
+      ) {
         if (batch !== undefined && field === "id" && !tokens.some(token => token.startsWith("event."))) {
           throw new Error("A signed batch delivery ID must come from the event item")
         }
@@ -376,7 +542,10 @@ export function webhookPlan(
         if (field === "id") fields.claimedId = value
       }
     }
-    if (event_shapes !== undefined && (batch !== undefined || fields.event !== undefined || body_formats?.includes("form"))) {
+    if (
+      event_shapes !== undefined &&
+      (batch !== undefined || fields.event !== undefined || body_formats?.includes("form"))
+    ) {
       throw new Error("Webhook event shapes require one JSON object without a separate signed event field")
     }
     const eventShapes = eventShapesPlan(event_shapes, coverage)
@@ -385,44 +554,65 @@ export function webhookPlan(
     }
     for (const field of ["id", "account"] as const) {
       const format = field_formats?.[field]
-      if ((format === "positive_integer" || format === "positive_int64" || format === "positive_int64_or_string") &&
-        (tokenProof || body_formats?.includes("form") ||
-          !/^\{(?:body|event)\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\}$/u.test(fields[field] ?? ""))) {
+      if (
+        (format === "positive_integer" || format === "positive_int64" || format === "positive_int64_or_string") &&
+        (tokenProof ||
+          body_formats?.includes("form") ||
+          !/^\{(?:body|event)\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\}$/u.test(fields[field] ?? ""))
+      ) {
         throw new Error("Integer webhook metadata requires one fully signed JSON field")
       }
     }
     requireSubscriptionInputBindings(reference, fields.account)
     const claimedEventKeys = sharedToken === undefined ? undefined : type_from_key?.keys
-    if (sharedToken !== undefined && type_from_key !== undefined &&
-      (event_type !== undefined || type_from_key.in !== "body" || !Array.isArray(claimedEventKeys) ||
-        claimedEventKeys.some(key => typeof key !== "string" ||
-          !/^[A-Za-z][A-Za-z0-9_-]*$/u.test(key) || key === sharedToken.bodyField))) {
+    if (
+      sharedToken !== undefined &&
+      type_from_key !== undefined &&
+      (event_type !== undefined ||
+        type_from_key.in !== "body" ||
+        !Array.isArray(claimedEventKeys) ||
+        claimedEventKeys.some(
+          key => typeof key !== "string" || !/^[A-Za-z][A-Za-z0-9_-]*$/u.test(key) || key === sharedToken.bodyField,
+        ))
+    ) {
       throw new Error("Token-authenticated event keys must come from the JSON body and exclude the token")
     }
     const signedEventKeys = sharedToken === undefined ? type_from_key?.keys : undefined
-    if (sharedToken === undefined && type_from_key !== undefined &&
-      (batch === undefined || tokenProof || event_type !== undefined || type_from_key.in !== "event" ||
-        !Array.isArray(signedEventKeys) || signedEventKeys.length === 0 ||
+    if (
+      sharedToken === undefined &&
+      type_from_key !== undefined &&
+      (batch === undefined ||
+        tokenProof ||
+        event_type !== undefined ||
+        type_from_key.in !== "event" ||
+        !Array.isArray(signedEventKeys) ||
+        signedEventKeys.length === 0 ||
         new Set(signedEventKeys).size !== signedEventKeys.length ||
-        signedEventKeys.some(key => typeof key !== "string" || !/^[A-Za-z][A-Za-z0-9_-]*$/u.test(key)))) {
+        signedEventKeys.some(key => typeof key !== "string" || !/^[A-Za-z][A-Za-z0-9_-]*$/u.test(key)))
+    ) {
       throw new Error("Signed event keys require distinct field names in a signed batch item")
     }
     for (const spec of verify) {
       if (spec.type === "standard_webhooks" || spec.type === "ed25519") continue
       const definedId = fields.id?.toLowerCase()
-      const routedId = field_formats?.id === "opaque_id" && /^\{header\.[a-z0-9_-]+\}$/u.test(definedId ?? "")
-        ? definedId
-        : undefined
+      const routedId =
+        field_formats?.id === "opaque_id" && /^\{header\.[a-z0-9_-]+\}$/u.test(definedId ?? "") ? definedId : undefined
       const signingId = spec.signing_id?.toLowerCase()
       const allowedId = signingId ?? routedId
       const time = spec.timestamp?.value?.toLowerCase()
       const allowed = [allowedId, time].filter(Boolean)
       const template = spec.signed_content.toLowerCase()
       const headers = inputs(template).filter(name => name.startsWith("header."))
-      if (signingId !== undefined && (!/^\{header\.[a-z0-9_-]+\}$/u.test(signingId) ||
-        !/^\{header\.[a-z0-9_-]+\}$/u.test(time ?? "") || signingId === time ||
-        template !== `${signingId}.${time}.{body}`)) {
-        throw new Error("A signing ID needs a delimited signed prefix containing the ID and timestamp before the raw body")
+      if (
+        signingId !== undefined &&
+        (!/^\{header\.[a-z0-9_-]+\}$/u.test(signingId) ||
+          !/^\{header\.[a-z0-9_-]+\}$/u.test(time ?? "") ||
+          signingId === time ||
+          template !== `${signingId}.${time}.{body}`)
+      ) {
+        throw new Error(
+          "A signing ID needs a delimited signed prefix containing the ID and timestamp before the raw body",
+        )
       }
       if (headers.some(name => !allowed.includes(`{${name}}`))) {
         throw new Error("A signed header needs a constrained delivery ID or timestamp format")
@@ -433,7 +623,10 @@ export function webhookPlan(
     }
     const challenge = handshakePlan(handshake)
     return {
-      name, ...adapter, verify, fields,
+      name,
+      ...adapter,
+      verify,
+      fields,
       ...(eventShapes === undefined ? {} : { eventShapes }),
       ...(batch === undefined ? {} : { batch }),
       ...(equalFields === undefined ? {} : { equalFields }),
@@ -447,6 +640,9 @@ export function webhookPlan(
       ...(signedEventKeys === undefined ? {} : { signedEventKeys }),
     }
   } catch (error) {
-    throw new Error(`Invalid executable webhook plan for ${id}: ${error instanceof Error ? error.message : String(error)}`, { cause: error })
+    throw new Error(
+      `Invalid executable webhook plan for ${id}: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    )
   }
 }

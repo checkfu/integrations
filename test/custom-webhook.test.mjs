@@ -16,8 +16,11 @@ const custom = {
     surfaces: {
       events: {
         verify: {
-          type: "hmac_sha256", encoding: "hex", header: "X-Private-Signature",
-          header_format: "sha256={signature}", signed_content: "{body}",
+          type: "hmac_sha256",
+          encoding: "hex",
+          header: "X-Private-Signature",
+          header_format: "sha256={signature}",
+          signed_content: "{body}",
         },
         event_type: "{header.X-Private-Event}",
         event_id: "{body.id}",
@@ -36,11 +39,17 @@ test("custom webhook definitions verify the raw body through the same HMAC inter
   const body = Buffer.from(json)
   assert.deepEqual(webhookHeaders(custom).sort(), ["x-private-event", "x-private-signature"])
   assert.deepEqual(await verifyWebhook(custom, { body, headers }, secret), {
-    ok: true, proof: "signature", event: null, id: "evt-signed-12", account: null,
-    claimed: { event: "comment", id: null }, payload,
+    ok: true,
+    proof: "signature",
+    event: null,
+    id: "evt-signed-12",
+    account: null,
+    claimed: { event: "comment", id: null },
+    payload,
   })
   assert.deepEqual(await verifyWebhook(custom, { body: Buffer.from(json + "\n"), headers }, secret), {
-    ok: false, reason: "signature",
+    ok: false,
+    reason: "signature",
   })
 })
 
@@ -52,10 +61,12 @@ test("custom definitions can be checked before saving and do not acquire vendor 
   bad.reference.surfaces.events.verify.signed_content = "{body.action}"
   assert.deepEqual(validateDefinition(bad, { issues: true }), {
     ok: false,
-    issues: [{
-      path: "reference.surfaces.events",
-      message: "HMAC signed content must end in the exact body bytes",
-    }],
+    issues: [
+      {
+        path: "reference.surfaces.events",
+        message: "HMAC signed content must end in the exact body bytes",
+      },
+    ],
   })
   assert.throws(() => defineService(bad), /exact body bytes/u)
 
@@ -63,7 +74,12 @@ test("custom definitions can be checked before saving and do not acquire vendor 
   const headers = new Headers({ "x-private-signature": await sign(secret, json) })
   const reusedId = await verifyWebhook({ ...custom, id: "github" }, { body, headers }, secret)
   assert.deepEqual(reusedId, {
-    ok: true, proof: "signature", event: null, id: "evt-signed-12", account: null,
-    claimed: { event: null, id: null }, payload,
+    ok: true,
+    proof: "signature",
+    event: null,
+    id: "evt-signed-12",
+    account: null,
+    claimed: { event: null, id: null },
+    payload,
   })
 })

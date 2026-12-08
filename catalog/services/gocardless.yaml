@@ -23,7 +23,7 @@ reference:
     - id: event_id
       label: GoCardless event ID
       placeholder: EV123
-      pattern: '^[A-Za-z0-9_-]{1,128}$'
+      pattern: "^[A-Za-z0-9_-]{1,128}$"
       help: Select one existing event in this environment to check read access.
   credentials:
     token:

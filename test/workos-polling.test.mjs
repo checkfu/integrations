@@ -15,15 +15,27 @@ const initial = { cursor: null, nowMs, maxPageSize: 2 }
 const old = "2026-12-07T11:59:00Z"
 const recent = "2026-12-07T12:00:01.283Z"
 const event = (suffix, created_at = recent) => ({
-  object: "event", id: "event_" + suffix, event: "dsync.user.updated", created_at,
+  object: "event",
+  id: "event_" + suffix,
+  event: "dsync.user.updated",
+  created_at,
   data: { id: "directory_user_fixture", created_at: old },
 })
 const page = (data, after) => ({
-  object: "list", data, list_metadata: { after }, next: "https://outside.example/events?after=wrong",
+  object: "list",
+  data,
+  list_metadata: { after },
+  next: "https://outside.example/events?after=wrong",
 })
-const read = (body, options = initial) => readPoll(source, poll, Response.json(body, {
-  headers: { link: '<https://outside.example/events?after=wrong>; rel="next"' },
-}), options)
+const read = (body, options = initial) =>
+  readPoll(
+    source,
+    poll,
+    Response.json(body, {
+      headers: { link: '<https://outside.example/events?after=wrong>; rel="next"' },
+    }),
+    options,
+  )
 const planned = (options = initial) => new URL(pollRequest(source, poll, options).url)
 
 test("WorkOS bootstraps its documented directory event filter at an exact UTC timestamp", async () => {
@@ -49,7 +61,9 @@ test("WorkOS bootstraps its documented directory event filter at an exact UTC ti
   const next = planned({ ...initial, cursor: boot.cursor })
   assert.equal(planned().origin + planned().pathname, next.origin + next.pathname)
   assert.deepEqual(Object.fromEntries(next.searchParams), {
-    events, limit: "2", after: "event_01EHZNVPK3SFK441A1RGBFSHRT",
+    events,
+    limit: "2",
+    after: "event_01EHZNVPK3SFK441A1RGBFSHRT",
   })
 })
 
@@ -60,14 +74,20 @@ test("WorkOS preserves an empty bootstrap range and checkpoints the last event o
   assert.equal(planned(inProgress).href, planned().href)
   assert.deepEqual(await read(page([], undefined), inProgress), boot)
   const batch = await read(page([event("A", at), event("B")], null), inProgress)
-  assert.deepEqual(batch.items.map(({ id, occurredAt }) => [id, occurredAt]), [["event_B", recent]])
+  assert.deepEqual(
+    batch.items.map(({ id, occurredAt }) => [id, occurredAt]),
+    [["event_B", recent]],
+  )
   const continued = { ...inProgress, cursor: batch.cursor }
   assert.equal(planned(continued).searchParams.get("after"), "event_B")
   assert.deepEqual(await read(page([], null), continued), { items: [], cursor: batch.cursor })
   assert.deepEqual(await read(page([], undefined), continued), { items: [], cursor: batch.cursor })
   assert.deepEqual(await read(page([], "event_C"), continued), { items: [], cursor: batch.cursor })
   const tail = await read(page([event("C")], undefined), continued)
-  assert.deepEqual(tail.items.map(({ id }) => id), ["event_C"])
+  assert.deepEqual(
+    tail.items.map(({ id }) => id),
+    ["event_C"],
+  )
   assert.equal(planned({ ...continued, cursor: tail.cursor }).searchParams.get("after"), "event_C")
 })
 
@@ -77,7 +97,10 @@ test("WorkOS neither advances past a late bootstrap delivery nor follows respons
   assert.deepEqual(boot, { items: [], cursor: JSON.stringify({ activation: nowMs, token: null }) })
   const afterBoot = { ...initial, cursor: boot.cursor }
   const delivered = await read(pending, afterBoot)
-  assert.deepEqual(delivered.items.map(({ id }) => id), ["event_B"])
+  assert.deepEqual(
+    delivered.items.map(({ id }) => id),
+    ["event_B"],
+  )
   const next = planned({ ...afterBoot, cursor: delivered.cursor })
   assert.equal(next.host, "api.workos.com")
   assert.deepEqual([...next.searchParams.keys()], ["events", "limit", "after"])
@@ -104,7 +127,10 @@ test("WorkOS checks an expired bootstrap range before advancing its empty window
 
   const delivery = event("C", new Date(end).toISOString())
   const caught = await read(page([event("A", old), delivery], null), continued)
-  assert.deepEqual(caught.items.map(({ id }) => id), ["event_C"])
+  assert.deepEqual(
+    caught.items.map(({ id }) => id),
+    ["event_C"],
+  )
   assert.deepEqual(JSON.parse(caught.cursor), { activation: nowMs, token: "event_C" })
   const next = planned({ ...continued, cursor: caught.cursor }).searchParams
   assert.equal(next.get("after"), "event_C")
@@ -130,7 +156,10 @@ test("WorkOS can resume a vendor event ID without a clock", () => {
   const options = { cursor: JSON.stringify({ activation: nowMs, token: "event_B" }) }
   assert.equal(planned(options).searchParams.get("after"), "event_B")
   const result = readPollPage(source, poll, page([event("C")], null), new Headers(), options)
-  assert.deepEqual(result.items.map(item => item.id), ["event_C"])
+  assert.deepEqual(
+    result.items.map(item => item.id),
+    ["event_C"],
+  )
   assert.deepEqual(JSON.parse(result.cursor), { activation: nowMs, token: "event_C" })
 })
 
@@ -156,8 +185,10 @@ test("WorkOS checks its environment key with the same fixed event filter and a o
   const request = checkRequest(source, "environment_key")
   assert.equal(request.method, "GET")
   assert.deepEqual(Object.fromEntries(new URL(request.url).searchParams), { events, limit: "1" })
-  assert.equal(credentialHeaders(source, "environment_key", { api_key: "sk_fixture" }).get("authorization"),
-    "Bearer sk_fixture")
+  assert.equal(
+    credentialHeaders(source, "environment_key", { api_key: "sk_fixture" }).get("authorization"),
+    "Bearer sk_fixture",
+  )
   const allowed = await readCheck(source, Response.json(page([], null)))
   assert.deepEqual(allowed, { ok: true, account: null })
   for (const response of [

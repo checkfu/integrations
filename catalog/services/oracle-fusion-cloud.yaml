@@ -30,7 +30,7 @@ reference:
     bearer:
       read: 2026-12-07
       from: [https://docs.oracle.com/en/cloud/saas/applications-common/26d/oaext/configure-oauth.html]
-      quote: 'Authorization: Bearer'
+      quote: "Authorization: Bearer"
     api:
       read: 2026-12-07
       from:

@@ -11,7 +11,27 @@ reference:
       help: Copy the Web API hostname from Developer resources in the Power Apps environment settings.
       pattern: '^[a-zA-Z0-9-]+\.api\.'
       host:
-        suffixes: [api.crm.dynamics.com, api.crm2.dynamics.com, api.crm3.dynamics.com, api.crm4.dynamics.com, api.crm5.dynamics.com, api.crm6.dynamics.com, api.crm7.dynamics.com, api.crm8.dynamics.com, api.crm11.dynamics.com, api.crm12.dynamics.com, api.crm14.dynamics.com, api.crm15.dynamics.com, api.crm16.dynamics.com, api.crm17.dynamics.com, api.crm19.dynamics.com, api.crm20.dynamics.com, api.crm21.dynamics.com, api.crm22.dynamics.com]
+        suffixes:
+          [
+            api.crm.dynamics.com,
+            api.crm2.dynamics.com,
+            api.crm3.dynamics.com,
+            api.crm4.dynamics.com,
+            api.crm5.dynamics.com,
+            api.crm6.dynamics.com,
+            api.crm7.dynamics.com,
+            api.crm8.dynamics.com,
+            api.crm11.dynamics.com,
+            api.crm12.dynamics.com,
+            api.crm14.dynamics.com,
+            api.crm15.dynamics.com,
+            api.crm16.dynamics.com,
+            api.crm17.dynamics.com,
+            api.crm19.dynamics.com,
+            api.crm20.dynamics.com,
+            api.crm21.dynamics.com,
+            api.crm22.dynamics.com,
+          ]
   credentials:
     access_token:
       type: secret
@@ -56,10 +76,14 @@ reference:
         - https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/reference/account
     mcp:
       read: 2026-12-07
-      from: [https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-mcp-other-clients#connect-using-the-remote-endpoint]
+      from:
+        [
+          https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-mcp-other-clients#connect-using-the-remote-endpoint,
+        ]
     events:
       read: 2026-12-07
-      from: [https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook#authentication-options]
+      from:
+        [https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-web-hook#authentication-options]
   gaps:
     - surface: sign-in
       needs: oauth.tenant_scope

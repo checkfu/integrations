@@ -20,12 +20,12 @@ reference:
     - id: project_id
       label: LangSmith project or experiment ID
       placeholder: 00000000-0000-4000-8000-000000000000
-      pattern: '^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$'
+      pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$"
       help: Use a tracing project or experiment UUID in the region and workspace that issued the API key.
     - id: workspace_id
       label: LangSmith workspace UUID
       placeholder: 00000000-0000-4000-8000-000000000001
-      pattern: '^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$'
+      pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$"
       help: Copy the ID of the workspace that owns the selected project or experiment.
   credentials:
     workspace_key:

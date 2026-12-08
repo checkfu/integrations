@@ -51,11 +51,13 @@ test("Telegram shared-token proof keeps delivery fields as claims", async () => 
 test("Telegram refuses absent, changed, duplicated or oversized token proofs", async () => {
   for (const value of [null, "changed_receiver_token", `${secret}, ${secret}`, "x".repeat(257)]) {
     assert.deepEqual(await verifyWebhook("telegram", delivered(payload, value), secret), {
-      ok: false, reason: "signature",
+      ok: false,
+      reason: "signature",
     })
   }
   assert.deepEqual(await verifyWebhook("telegram", delivered(payload, "x".repeat(257)), "x".repeat(257)), {
-    ok: false, reason: "secret",
+    ok: false,
+    reason: "secret",
   })
   await assert.rejects(signedRequest("telegram", JSON.stringify(payload), secret), /shared token/u)
 })
@@ -64,10 +66,14 @@ test("a token in the JSON body cannot appear in a generated claim", async () => 
   const source = event_type => ({
     name: "Example",
     surfaces: { webhook: { setup: "import" } },
-    reference: { surfaces: { events: {
-      verify: { type: "token", body_field: "secret" },
-      event_type,
-    } } },
+    reference: {
+      surfaces: {
+        events: {
+          verify: { type: "token", body_field: "secret" },
+          event_type,
+        },
+      },
+    },
   })
   assert.throws(() => webhookPlan("example", source("{body.secret}")), /exclude the token/u)
   const plan = webhookPlan("example", source("{body.action}"))
@@ -85,24 +91,35 @@ test("Hugging Face proves receiver token possession and marks event metadata as 
   const event = { event: { action: "update", scope: "repo.content" }, webhook: { version: 3 } }
   const request = (payload, token, deliveryId = "delivery-fixture") => ({
     body: Buffer.from(JSON.stringify(payload)),
-    headers: new Headers({ "content-type": "application/json", "Webhook-Id": deliveryId,
+    headers: new Headers({
+      "content-type": "application/json",
+      "Webhook-Id": deliveryId,
       ...(token === null ? {} : { "X-Webhook-Secret": token }),
     }),
   })
   const proof = {
-    ok: true, proof: "shared_token", id: null, event: null, account: null,
+    ok: true,
+    proof: "shared_token",
+    id: null,
+    event: null,
+    account: null,
   }
   assert.ok(webhookHeaders("hugging-face").includes("x-webhook-secret"))
   assert.deepEqual(await verifyWebhook("hugging-face", request(event, hubSecret), hubSecret), {
-    ...proof, claimed: { id: "delivery-fixture", event: "update.repo.content" }, payload: event,
+    ...proof,
+    claimed: { id: "delivery-fixture", event: "update.repo.content" },
+    payload: event,
   })
   const changed = { ...event, event: { action: "delete", scope: "repo" } }
   assert.deepEqual(await verifyWebhook("hugging-face", request(changed, hubSecret, "unproven-id"), hubSecret), {
-    ...proof, claimed: { id: "unproven-id", event: "delete.repo" }, payload: changed,
+    ...proof,
+    claimed: { id: "unproven-id", event: "delete.repo" },
+    payload: changed,
   })
   for (const token of [null, "different", `${hubSecret}, ${hubSecret}`]) {
     assert.deepEqual(await verifyWebhook("hugging-face", request(event, token), hubSecret), {
-      ok: false, reason: "signature",
+      ok: false,
+      reason: "signature",
     })
   }
 })

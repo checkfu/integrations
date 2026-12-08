@@ -7,11 +7,11 @@ reference:
   settings:
     - id: project
       label: Google Cloud project identifier
-      pattern: '^(?:[a-z][a-z0-9-]{4,28}[a-z0-9]|[0-9]{6,30})$'
+      pattern: "^(?:[a-z][a-z0-9-]{4,28}[a-z0-9]|[0-9]{6,30})$"
       placeholder: example-project
     - id: topic
       label: Topic ID
-      pattern: '^(?!goog)[A-Za-z][A-Za-z0-9._~+-]{2,254}$'
+      pattern: "^(?!goog)[A-Za-z][A-Za-z0-9._~+-]{2,254}$"
       placeholder: example-topic
       help: Enter one topic ID without the project or path prefix. This setup uses IDs without literal percent signs.
   credentials:
@@ -79,6 +79,18 @@ reference:
       read: 2026-12-07
       from: [https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions]
   gaps:
-    - { surface: api, needs: api.pubsub_owner_read, detail: Verify the live topic read and quota project with an authorized Cloud principal. }
-    - { surface: mcp, needs: mcp.pubsub_owner_consent, detail: Public discovery and tool listing work. Verify a registered client's consent and an IAM-authorized tool call. }
-    - { surface: events, needs: events.pubsub_authenticated_push, detail: Authenticated push uses a Google-issued JWT with an expected audience and service account. That verification flow is pending. }
+    - {
+        surface: api,
+        needs: api.pubsub_owner_read,
+        detail: Verify the live topic read and quota project with an authorized Cloud principal.,
+      }
+    - {
+        surface: mcp,
+        needs: mcp.pubsub_owner_consent,
+        detail: Public discovery and tool listing work. Verify a registered client's consent and an IAM-authorized tool call.,
+      }
+    - {
+        surface: events,
+        needs: events.pubsub_authenticated_push,
+        detail: Authenticated push uses a Google-issued JWT with an expected audience and service account. That verification flow is pending.,
+      }

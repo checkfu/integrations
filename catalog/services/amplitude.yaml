@@ -46,10 +46,10 @@ reference:
       url: https://amplitude.com/docs/apis/developer/projects/get-authenticated-context
       accepts:
         - credential: developer_token
-          send: { header: Authorization, value: 'Bearer PAT={token}' }
+          send: { header: Authorization, value: "Bearer PAT={token}" }
       check:
         request: GET /v1/context
-        account: '{data.org.id}'
+        account: "{data.org.id}"
         expect: { data.principal.auth_type: pat }
         response_fields: [data.org.id, data.principal.auth_type, data.principal.scopes]
     mcp:

@@ -14,7 +14,7 @@ reference:
     - id: organization_id
       label: BugSnag organization ID
       placeholder: "000000000000000000000000"
-      pattern: '^[A-Za-z0-9_-]{1,64}$'
+      pattern: "^[A-Za-z0-9_-]{1,64}$"
       help: Use the organization ID from the Data Access API.
   credentials:
     personal_token:

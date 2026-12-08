@@ -7,7 +7,7 @@ reference:
   settings:
     - id: group_id
       label: Google Workspace group ID
-      pattern: '^[A-Za-z0-9]{1,128}$'
+      pattern: "^[A-Za-z0-9]{1,128}$"
       placeholder: 01a2b3c4d5
       help: Use the group's unique Directory API ID.
   credentials:
@@ -44,4 +44,8 @@ reference:
       from: [https://developers.google.com/identity/protocols/oauth2/web-server#callinganapi]
       quote: "Authorization: Bearer access_token"
   gaps:
-    - { surface: api, needs: api.google_groups_owner_read, detail: Verify the Directory API read with an authorized Workspace administrator and a known group. }
+    - {
+        surface: api,
+        needs: api.google_groups_owner_read,
+        detail: Verify the Directory API read with an authorized Workspace administrator and a known group.,
+      }

@@ -31,7 +31,7 @@ reference:
             value: Bearer {token}
       check:
         request: GET /users/me
-        account: '{data.id}'
+        account: "{data.id}"
         response_fields: [data.username]
       actions:
         - name: list_one_owned_actor
@@ -52,7 +52,7 @@ reference:
       from:
         - https://docs.apify.com/api/v2
         - https://docs.apify.com/integrations/api
-      quote: 'Authorization: Bearer your_token'
+      quote: "Authorization: Bearer your_token"
     api:
       read: 2026-12-07
       from:

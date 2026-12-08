@@ -7,8 +7,8 @@ reference:
   settings:
     - id: account
       label: SuiteTalk host prefix
-      placeholder: '123456-sb1'
-      pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$'
+      placeholder: "123456-sb1"
+      pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
       help: Copy the part before .suitetalk.api.netsuite.com from the SuiteTalk URL in Company Information, then Company URLs. Use the discovery value for the intended production or sandbox account.
   credentials:
     rest_app:
@@ -22,7 +22,7 @@ reference:
       client:
         setup:
           - Enable OAuth 2.0 and REST Web Services in the target account and create an OAuth 2.0 integration record for the authorization code grant.
-          - 'Register the exact redirect URI on the integration record: {redirect_url}'
+          - "Register the exact redirect URI on the integration record: {redirect_url}"
           - Assign a role with REST Web Services and Log in Using OAuth 2.0 Access Tokens permissions. Authorize only the REST Web Services scope for this connection.
   surfaces:
     api:

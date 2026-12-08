@@ -9,15 +9,17 @@ export function parsePayload(body, allowForm = false, integers) {
     try {
         const text = decoder.decode(body);
         if (!allowForm || /^\s*[{[]/u.test(text)) {
-            return JSON.parse(text, integers === undefined ? undefined : function (key, value, context) {
-                const raw = context?.source;
-                if (typeof value === "number" && raw !== undefined && isPositiveInt64(raw)) {
-                    const fields = integers.get(this) ?? new Map();
-                    fields.set(key, raw);
-                    integers.set(this, fields);
-                }
-                return value;
-            });
+            return JSON.parse(text, integers === undefined
+                ? undefined
+                : function (key, value, context) {
+                    const raw = context?.source;
+                    if (typeof value === "number" && raw !== undefined && isPositiveInt64(raw)) {
+                        const fields = integers.get(this) ?? new Map();
+                        fields.set(key, raw);
+                        integers.set(this, fields);
+                    }
+                    return value;
+                });
         }
         if (!/^[a-zA-Z0-9_.-]+=/u.test(text))
             return null;
@@ -44,7 +46,7 @@ export function bodyValue(payload, path) {
 export function positiveInt64Value(integers, payload, path) {
     const separator = path.lastIndexOf(".");
     const owner = separator === -1 ? payload : bodyValue(payload, path.slice(0, separator));
-    return isRecord(owner) ? integers.get(owner)?.get(path.slice(separator + 1)) ?? null : null;
+    return isRecord(owner) ? (integers.get(owner)?.get(path.slice(separator + 1)) ?? null) : null;
 }
 export function readValue(input, headers, payload) {
     if (input.startsWith("header."))

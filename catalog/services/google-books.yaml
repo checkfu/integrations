@@ -18,7 +18,7 @@ reference:
       client:
         setup:
           - Enable the Books API and create a web OAuth client in Google Cloud.
-          - 'Register this callback in the OAuth client redirect URIs: {redirect_url}'
+          - "Register this callback in the OAuth client redirect URIs: {redirect_url}"
   surfaces:
     api:
       type: actions
@@ -32,7 +32,7 @@ reference:
       check:
         request: GET /mylibrary/bookshelves/0
         expect:
-          kind: 'books#bookshelf'
+          kind: "books#bookshelf"
           id: 0
       actions:
         - name: get_volume

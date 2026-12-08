@@ -10,7 +10,7 @@ reference:
   settings:
     - id: list_name
       label: Company list internal name
-      pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$'
+      pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
       placeholder: department
       help: Use the internal list name from the employee field metadata.
   credentials:
@@ -69,7 +69,8 @@ reference:
           source: https://apidocs.hibob.com/reference/getting-started-webhooks
           at: "2026-12-08T00:00:00Z"
           secret: fixture-bob-webhook-secret
-          headers: { Bob-Signature: +Jj5Bo94R3CnmsBHRlUydYxJMxwySq1wiLX9Mp8CDj1uX6HovIDzO5LH/icOLml/rSX3WPL5Sysv/m7mFeQ3pA== }
+          headers:
+            { Bob-Signature: +Jj5Bo94R3CnmsBHRlUydYxJMxwySq1wiLX9Mp8CDj1uX6HovIDzO5LH/icOLml/rSX3WPL5Sysv/m7mFeQ3pA== }
           body: '{"companyId":637323,"type":"employee.created","triggeredBy":"system","triggeredAt":"2026-12-08T00:00:00Z","version":"v2","data":{"employeeId":"fixture-employee"}}'
           expected: { proof: signature, event: employee.created, id: null, account: "637323" }
   sources:
@@ -96,6 +97,18 @@ reference:
       from: [https://apidocs.hibob.com/docs/hibob-mcp-connector]
       quote: https://mcp.hibob.com/mcp/public
   gaps:
-    - { surface: api, needs: api.hibob_owner_list, detail: "Verify a named list with a minimally scoped service user. The operation schema shows name and items, while the metadata walkthrough shows a keyed list with values." }
-    - { surface: events, needs: events.hibob_replay_and_ping, detail: Confirm a trusted event key across retries and the initial ping lifecycle before enabling managed routing. Retry can last three days. }
-    - { surface: mcp, needs: mcp.hibob_admin_enablement, detail: Verify company enablement and employee OAuth under an allowed MCP client with a Bob administrator. }
+    - {
+        surface: api,
+        needs: api.hibob_owner_list,
+        detail: "Verify a named list with a minimally scoped service user. The operation schema shows name and items, while the metadata walkthrough shows a keyed list with values.",
+      }
+    - {
+        surface: events,
+        needs: events.hibob_replay_and_ping,
+        detail: Confirm a trusted event key across retries and the initial ping lifecycle before enabling managed routing. Retry can last three days.,
+      }
+    - {
+        surface: mcp,
+        needs: mcp.hibob_admin_enablement,
+        detail: Verify company enablement and employee OAuth under an allowed MCP client with a Bob administrator.,
+      }

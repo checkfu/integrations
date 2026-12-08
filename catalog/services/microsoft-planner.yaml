@@ -7,8 +7,8 @@ reference:
   settings:
     - id: plan_id
       label: Planner plan ID
-      placeholder: 'AbCdEfGhIjKlMnOpQrStUvWx0123'
-      pattern: '^[A-Za-z0-9._~-]{28}$'
+      placeholder: "AbCdEfGhIjKlMnOpQrStUvWx0123"
+      pattern: "^[A-Za-z0-9._~-]{28}$"
       help: Copy the 28-character, case-sensitive ID returned by Microsoft Graph for the plan. Enter the ID alone.
   credentials:
     entra_app:
@@ -22,7 +22,7 @@ reference:
       client:
         setup:
           - Register a web app for organizational accounts in Microsoft Entra and add the delegated Microsoft Graph Tasks.Read permission. Obtain consent in the organization that has the plan.
-          - 'Register the exact Web redirect URI: {redirect_url}'
+          - "Register the exact Web redirect URI: {redirect_url}"
           - Use the plan tenant's authority in the host for single-tenant apps or guest sign-in to that tenant.
   surfaces:
     api:

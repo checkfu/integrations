@@ -12,12 +12,15 @@ const sources = new Map()
 
 function text(value) {
   const entities = { amp: "&", apos: "'", gt: ">", lt: "<", nbsp: " ", quot: '"' }
-  return value.replace(/&(amp|apos|gt|lt|nbsp|quot|#\d{1,7}|#x[\da-f]{1,6});/giu, (_, entity) => {
-    if (entity[0] !== "#") return entities[entity.toLowerCase()]
-    const hexadecimal = entity[1].toLowerCase() === "x"
-    const point = Number.parseInt(entity.slice(hexadecimal ? 2 : 1), hexadecimal ? 16 : 10)
-    return point <= 0x10ffff ? String.fromCodePoint(point) : " "
-  }).replace(/[\s`]+/gu, " ").trim()
+  return value
+    .replace(/&(amp|apos|gt|lt|nbsp|quot|#\d{1,7}|#x[\da-f]{1,6});/giu, (_, entity) => {
+      if (entity[0] !== "#") return entities[entity.toLowerCase()]
+      const hexadecimal = entity[1].toLowerCase() === "x"
+      const point = Number.parseInt(entity.slice(hexadecimal ? 2 : 1), hexadecimal ? 16 : 10)
+      return point <= 0x10ffff ? String.fromCodePoint(point) : " "
+    })
+    .replace(/[\s`]+/gu, " ")
+    .trim()
 }
 
 async function fetchDocument(url) {
@@ -52,7 +55,8 @@ for (const path of paths) {
         if (body.trim() === "") throw new Error("empty document")
         if (!quoteFound) {
           const contentType = headers.get("content-type") ?? ""
-          const page = /(?:java|ecma)script/iu.test(contentType) ? body
+          const page = /(?:java|ecma)script/iu.test(contentType)
+            ? body
             : body.replace(/<\/?(?:a|code|em|strong|span|b|i)\b[^>]*>/giu, "").replace(/<[^>]*>/gu, " ")
           quoteFound = text(page).includes(text(evidence.quote))
         }

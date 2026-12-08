@@ -7,11 +7,11 @@ reference:
   settings:
     - id: organization_id
       label: LogRocket organization ID
-      pattern: '^[A-Za-z0-9][A-Za-z0-9_-]*$'
+      pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$"
       help: Use the first segment of the App ID in Settings, then Project Settings.
     - id: project_id
       label: LogRocket project ID
-      pattern: '^[A-Za-z0-9][A-Za-z0-9_-]*$'
+      pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$"
       help: Use the second segment of the App ID in Settings, then Project Settings.
   credentials:
     api_key:
@@ -47,7 +47,7 @@ reference:
       from:
         - https://docs.logrocket.com/docs/audit-log-api.md
         - https://docs.logrocket.com/docs/security.md
-      quote: 'Authorization: token'
+      quote: "Authorization: token"
     api:
       read: 2026-12-07
       from:

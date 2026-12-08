@@ -17,10 +17,20 @@ test("the explanation shows the verification stage without returning request or 
     { kind: "inputs", bodyBytes: body.byteLength, headers: [{ name: "typeform-signature", present: true }] },
     { kind: "result", ok: false, reason: "signature" },
   ])
-  assert.deepEqual((await explain("typeform", { body, headers }, signingKey)).at(-1),
-    { kind: "result", ok: true, proof: "signature" })
+  assert.deepEqual((await explain("typeform", { body, headers }, signingKey)).at(-1), {
+    kind: "result",
+    ok: true,
+    proof: "signature",
+  })
   const json = JSON.stringify(description)
-  for (const value of [signingKey, attemptedKey, payload, "body-never-in-diagnostics", signature, "unrelated-header-private"]) {
+  for (const value of [
+    signingKey,
+    attemptedKey,
+    payload,
+    "body-never-in-diagnostics",
+    signature,
+    "unrelated-header-private",
+  ]) {
     assert.equal(json.includes(value), false)
   }
   assert.deepEqual(await explain("unknown", { body, headers }, signingKey), [

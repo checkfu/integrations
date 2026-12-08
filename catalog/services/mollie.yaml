@@ -8,7 +8,7 @@ reference:
     - id: profile_id
       label: Mollie website profile ID
       placeholder: pfl_fixture
-      pattern: '^pfl_[A-Za-z0-9]{1,28}$'
+      pattern: "^pfl_[A-Za-z0-9]{1,28}$"
       help: Enter a live profile ID beginning with pfl_ followed by letters and digits. The profile must belong to the connected merchant account.
   credentials:
     sign_in:

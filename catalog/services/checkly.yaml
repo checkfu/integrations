@@ -8,7 +8,7 @@ reference:
     - id: account_id
       label: Checkly account ID
       placeholder: "00000000-0000-4000-8000-000000000000"
-      pattern: '^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$'
+      pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$"
       help: Copy the account ID from your Checkly API key settings.
   credentials:
     api_key:

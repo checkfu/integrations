@@ -7,8 +7,8 @@ reference:
   settings:
     - id: workspace_id
       label: Power BI workspace ID
-      placeholder: '00000000-0000-0000-0000-000000000001'
-      pattern: '^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$'
+      placeholder: "00000000-0000-0000-0000-000000000001"
+      pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$"
       help: Enter the UUID of the existing Power BI workspace. The REST API calls this the group ID.
   credentials:
     entra_app:
@@ -22,7 +22,7 @@ reference:
       client:
         setup:
           - Register a web app for organizational accounts in Microsoft Entra. Add the delegated Workspace.Read.All permission under Power BI Service.
-          - 'Register the exact Web redirect URI: {redirect_url}'
+          - "Register the exact Web redirect URI: {redirect_url}"
           - Obtain a Power BI Service access token in the tenant that hosts the workspace. Use that tenant's authority in the host for single-tenant apps or guest sign-in.
   surfaces:
     api:
@@ -60,11 +60,11 @@ reference:
     oauth_resource:
       read: 2026-12-07
       from: [https://learn.microsoft.com/en-us/power-bi/developer/mcp/remote-mcp-server-external-clients]
-      quote: 'Resource URI: https://analysis.windows.net/powerbi/api'
+      quote: "Resource URI: https://analysis.windows.net/powerbi/api"
     bearer:
       read: 2026-12-07
       from: [https://learn.microsoft.com/en-us/power-bi/developer/embedded/troubleshoot-rest-api]
-      quote: 'Authorization: Bearer'
+      quote: "Authorization: Bearer"
     mcp:
       read: 2026-12-07
       from:
@@ -72,7 +72,7 @@ reference:
         - https://learn.microsoft.com/en-us/power-bi/developer/mcp/remote-mcp-server-external-clients
         - https://api.fabric.microsoft.com/.well-known/oauth-protected-resource/v1/mcp/powerbi
         - https://api.fabric.microsoft.com/.well-known/oauth-protected-resource/v1/mcp/powerbi/authoring
-      quote: 'Users can use the Power BI Model Context Protocol server endpoint (preview).'
+      quote: "Users can use the Power BI Model Context Protocol server endpoint (preview)."
     events:
       read: 2026-12-07
       from:

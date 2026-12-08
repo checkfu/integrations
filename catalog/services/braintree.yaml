@@ -40,10 +40,10 @@ reference:
       url: https://developer.paypal.com/braintree/graphql/guides/making_api_calls/
       base_url: https://{environment.api}
       headers:
-        Braintree-Version: '2019-01-01'
+        Braintree-Version: "2019-01-01"
       accepts:
         - credential: server_keys
-          send: { basic: { username: '{public_key}', password: '{private_key}' } }
+          send: { basic: { username: "{public_key}", password: "{private_key}" } }
       actions:
         - name: ping
           request: POST /graphql
@@ -52,7 +52,7 @@ reference:
             query:
               type: string
               required: true
-              enum: ['query { ping }']
+              enum: ["query { ping }"]
         - name: get_merchant_metadata
           request: POST /graphql
           summary: Read the authenticated merchant's GraphQL ID, country name, and time zone. The query reads no payments, customers, or user profile fields.
@@ -60,7 +60,7 @@ reference:
             query:
               type: string
               required: true
-              enum: ['query { viewer { merchant { id countryName timezone } } }']
+              enum: ["query { viewer { merchant { id countryName timezone } } }"]
   sources:
     credentials:
       read: 2026-12-07
@@ -68,7 +68,7 @@ reference:
         - https://developer.paypal.com/braintree/graphql/guides/making_api_calls/
         - https://developer.paypal.com/braintree/articles/control-panel/important-gateway-credentials/
         - https://developer.paypal.com/braintree/articles/control-panel/users-roles/managing-users-roles/
-      quote: 'Authorization: Basic BASE64_ENCODED(PUBLIC_KEY:PRIVATE_KEY)'
+      quote: "Authorization: Basic BASE64_ENCODED(PUBLIC_KEY:PRIVATE_KEY)"
     api:
       read: 2026-12-07
       from:

@@ -31,7 +31,6 @@ async function readFolder(folder) {
       }
     }),
   )
-
 }
 
 async function emit(exportName, contents) {
@@ -52,13 +51,16 @@ async function emit(exportName, contents) {
 function render(entries, folder, exportName, typeName, project) {
   const projected = entries.map(([id, definition]) => [id, project(definition, id)])
   const data = JSON.stringify(Object.fromEntries(projected.filter(([, entry]) => entry !== null)), null, 2)
-  return emit(exportName, [
-    `// Generated from catalog/${folder}/ by bun run generate.`,
-    `import type { ${typeName} } from "../${exportName}.js"`,
-    "",
-    `export const ${exportName.replaceAll("-", "_")} = ${data} as const satisfies Readonly<Record<string, ${typeName}>>`,
-    "",
-  ].join("\n"))
+  return emit(
+    exportName,
+    [
+      `// Generated from catalog/${folder}/ by bun run generate.`,
+      `import type { ${typeName} } from "../${exportName}.js"`,
+      "",
+      `export const ${exportName.replaceAll("-", "_")} = ${data} as const satisfies Readonly<Record<string, ${typeName}>>`,
+      "",
+    ].join("\n"),
+  )
 }
 
 async function prepareModules(folder, entries) {
@@ -74,52 +76,72 @@ async function prepareModules(folder, entries) {
 
 async function renderDefinitions(folder, entries, type) {
   await prepareModules(folder, entries)
-  await Promise.all(entries.map(([id, definition]) =>
-    emit(`${folder}/${id}`, [
-      `// Generated from catalog/${folder}/${id}.yaml by bun run generate.`,
-      `import type { ${type} } from "../../definition.js"`,
-      "",
-      `export default ${JSON.stringify({ format: 1, id, ...definition }, null, 2)} as const satisfies ${type}`,
-      "",
-    ].join("\n")),
-  ))
+  await Promise.all(
+    entries.map(([id, definition]) =>
+      emit(
+        `${folder}/${id}`,
+        [
+          `// Generated from catalog/${folder}/${id}.yaml by bun run generate.`,
+          `import type { ${type} } from "../../definition.js"`,
+          "",
+          `export default ${JSON.stringify({ format: 1, id, ...definition }, null, 2)} as const satisfies ${type}`,
+          "",
+        ].join("\n"),
+      ),
+    ),
+  )
 }
 
 async function renderConnectors(services) {
   const entries = services.flatMap(([id, { name, reference }]) => {
     const mcp = reference.surfaces.mcp
     if (mcp === undefined) return []
-    const credentials = Object.fromEntries((mcp.accepts ?? []).map(({ credential }) =>
-      [credential, reference.credentials[credential]]))
+    const credentials = Object.fromEntries(
+      (mcp.accepts ?? []).map(({ credential }) => [credential, reference.credentials[credential]]),
+    )
     const auth = [
-      ...(mcp.accepts?.some(({ credential, send }) =>
-        credentials[credential].type === "secret" && send?.header?.toLowerCase() === "authorization" &&
-        send.value === "Bearer {token}") ? ["bearer"] : []),
+      ...(mcp.accepts?.some(
+        ({ credential, send }) =>
+          credentials[credential].type === "secret" &&
+          send?.header?.toLowerCase() === "authorization" &&
+          send.value === "Bearer {token}",
+      )
+        ? ["bearer"]
+        : []),
       ...(mcp.accepts?.some(({ credential }) => credentials[credential].type === "oauth_discovered") ? ["oauth"] : []),
     ]
     return [[id, { name, mcp, credentials, settings: reference.settings }, { name, mcp: { url: mcp.url, auth } }]]
   })
   await prepareModules("connectors", entries)
-  await Promise.all(entries.map(([id, connector, preset]) =>
-    emit(`connectors/${id}`, [
-      `// Generated from catalog/services/${id}.yaml by bun run generate.`,
-      'import type { ConnectorDefinition } from "../../connectors.js"',
-      "",
-      `export default ${JSON.stringify(connector, null, 2)} as const satisfies ConnectorDefinition`,
-      "",
-      `export const preset = ${JSON.stringify(preset)} as const`,
-      "",
-    ].join("\n"))))
+  await Promise.all(
+    entries.map(([id, connector, preset]) =>
+      emit(
+        `connectors/${id}`,
+        [
+          `// Generated from catalog/services/${id}.yaml by bun run generate.`,
+          'import type { ConnectorDefinition } from "../../connectors.js"',
+          "",
+          `export default ${JSON.stringify(connector, null, 2)} as const satisfies ConnectorDefinition`,
+          "",
+          `export const preset = ${JSON.stringify(preset)} as const`,
+          "",
+        ].join("\n"),
+      ),
+    ),
+  )
   const alias = id => "connector_" + id.replaceAll("-", "_")
-  return emit("connectors", [
-    "// Generated from catalog/services/ by bun run generate.",
-    ...entries.map(([id]) => `import ${alias(id)} from "./connectors/${id}.js"`),
-    "",
-    "export const connectors = {",
-    ...entries.map(([id]) => `  "${id}": ${alias(id)},`),
-    "} as const",
-    "",
-  ].join("\n"))
+  return emit(
+    "connectors",
+    [
+      "// Generated from catalog/services/ by bun run generate.",
+      ...entries.map(([id]) => `import ${alias(id)} from "./connectors/${id}.js"`),
+      "",
+      "export const connectors = {",
+      ...entries.map(([id]) => `  "${id}": ${alias(id)},`),
+      "} as const",
+      "",
+    ].join("\n"),
+  )
 }
 
 function runtimeProvider({ name, reference }) {
@@ -142,20 +164,26 @@ function serviceCapabilities(id, definition) {
   const { surfaces, reference } = definition
   const upstream = reference?.surfaces
   const capabilities = []
-  if (upstream?.api) capabilities.push({ kind: "connector", surface: "api", supported: upstream.api.base_url !== undefined })
+  if (upstream?.api)
+    capabilities.push({ kind: "connector", surface: "api", supported: upstream.api.base_url !== undefined })
   if (upstream?.mcp) capabilities.push({ kind: "connector", surface: "mcp", supported: true })
   if (upstream?.cli) capabilities.push({ kind: "connector", surface: "cli", supported: false })
   if (upstream?.poll) capabilities.push({ kind: "trigger", surface: "poll", supported: true })
   if (surfaces?.webhook || upstream?.events) {
     const setup = manualWebhook(id, definition)
     capabilities.push({
-      kind: "trigger", surface: "webhook",
+      kind: "trigger",
+      surface: "webhook",
       supported: supportedWebhook(id, definition),
-      ...(setup === null ? {} : setup.requiresTimestampTolerance
-        ? { manualSetupWithHostTimestamp: true } : { manualSetup: true }),
+      ...(setup === null
+        ? {}
+        : setup.requiresTimestampTolerance
+          ? { manualSetupWithHostTimestamp: true }
+          : { manualSetup: true }),
     })
   }
-  if (surfaces?.channel || upstream?.channel) capabilities.push({ kind: "channel", surface: "channel", supported: surfaces?.channel !== undefined })
+  if (surfaces?.channel || upstream?.channel)
+    capabilities.push({ kind: "channel", surface: "channel", supported: surfaces?.channel !== undefined })
   return capabilities
 }
 
@@ -185,28 +213,40 @@ function hasApiTools(apiActionDocument, id, reference) {
 function renderCatalog(providers, services, apiActionDocument) {
   const entries = [
     ...providers.map(([id, definition]) =>
-      directoryEntry(id, definition, [{ kind: "provider", surface: "inference", supported: (definition.reference?.speaks?.length ?? 0) > 0 }]),
+      directoryEntry(id, definition, [
+        { kind: "provider", surface: "inference", supported: (definition.reference?.speaks?.length ?? 0) > 0 },
+      ]),
     ),
     ...services.map(([id, definition]) =>
-      directoryEntry(id, definition, serviceCapabilities(id, definition), hasApiTools(apiActionDocument, id, definition.reference))),
+      directoryEntry(
+        id,
+        definition,
+        serviceCapabilities(id, definition),
+        hasApiTools(apiActionDocument, id, definition.reference),
+      ),
+    ),
     { id: "webhook", name: "Signed webhook", capabilities: [{ kind: "trigger", surface: "webhook", supported: true }] },
   ].sort((left, right) => left.id.localeCompare(right.id, "en"))
   if (new Set(entries.map(entry => entry.id)).size !== entries.length) {
     throw new Error("Catalog IDs must be unique across services, providers, and the signed webhook")
   }
-  return emit("catalog", [
-    "// Generated from catalog/ by bun run generate.",
-    'import type { CatalogEntry } from "../catalog.js"',
-    "",
-    `export const catalog: readonly CatalogEntry[] = ${JSON.stringify(entries, null, 2)}`,
-    "",
-  ].join("\n"))
+  return emit(
+    "catalog",
+    [
+      "// Generated from catalog/ by bun run generate.",
+      'import type { CatalogEntry } from "../catalog.js"',
+      "",
+      `export const catalog: readonly CatalogEntry[] = ${JSON.stringify(entries, null, 2)}`,
+      "",
+    ].join("\n"),
+  )
 }
 
 function reportStaleSources(folders, maxAgeDays) {
   const cutoff = Date.now() - maxAgeDays * 86_400_000
   const citations = folders.flatMap(([folder, entries]) =>
-    entries.flatMap(([id, definition]) => definitionSources(`${folder}/${id}.yaml`, definition)))
+    entries.flatMap(([id, definition]) => definitionSources(`${folder}/${id}.yaml`, definition)),
+  )
   for (const source of staleSourceLines(citations, cutoff)) console.log(source)
 }
 
@@ -216,32 +256,45 @@ async function renderIndex(services) {
     throw error
   })
   const curated = services.flatMap(([, { reference }]) =>
-    reference.surfaces.mcp === undefined ? [] : [reference.surfaces.mcp.url])
+    reference.surfaces.mcp === undefined ? [] : [reference.surfaces.mcp.url],
+  )
   const entries = verifiedIndex(contents, curated)
-  return emit("index", [
-    "// Generated from catalog/index/ by bun run generate.",
-    'import type { IndexedConnector } from "../index.js"',
-    "",
-    `export const indexedConnectors: readonly IndexedConnector[] = ${JSON.stringify(entries)}`,
-    "",
-  ].join("\n"))
+  return emit(
+    "index",
+    [
+      "// Generated from catalog/index/ by bun run generate.",
+      'import type { IndexedConnector } from "../index.js"',
+      "",
+      `export const indexedConnectors: readonly IndexedConnector[] = ${JSON.stringify(entries)}`,
+      "",
+    ].join("\n"),
+  )
 }
 
 async function renderMcpAuthorization(services) {
   const input = await readFile(new URL("oauth-authorization.yaml", source), "utf8")
   const options = readAuthorizationOptions(input, services)
-  return emit("mcp-authorization", [
-    "// Generated from catalog/oauth-authorization.yaml by bun run generate.",
-    'import type { McpAuthorization } from "../mcp-authorization.js"',
-    "",
-    `export const mcpAuthorization = ${JSON.stringify(options, null, 2)} as const satisfies readonly McpAuthorization[]`,
-    "",
-  ].join("\n"))
+  return emit(
+    "mcp-authorization",
+    [
+      "// Generated from catalog/oauth-authorization.yaml by bun run generate.",
+      'import type { McpAuthorization } from "../mcp-authorization.js"',
+      "",
+      `export const mcpAuthorization = ${JSON.stringify(options, null, 2)} as const satisfies readonly McpAuthorization[]`,
+      "",
+    ].join("\n"),
+  )
 }
 
 const [providers, services] = await Promise.all(["providers", "services"].map(readFolder))
 if (stale) {
-  reportStaleSources([["providers", providers], ["services", services]], Number(days))
+  reportStaleSources(
+    [
+      ["providers", providers],
+      ["services", services],
+    ],
+    Number(days),
+  )
 } else {
   const { apiActionDocument } = await import("../src/api-document.ts")
   const { configuredMcpSetup } = await import("../src/mcp-setup-plan.ts")
@@ -252,11 +305,14 @@ if (stale) {
     renderDefinitions("services", services, "ServiceDefinition"),
     renderDefinitions("providers", providers, "ProviderDefinition"),
     render(providers, "providers", "providers", "ProviderDefinition", runtimeProvider),
-    emit("provider-names", [
-      "// Generated from catalog/providers/ by bun run generate.",
-      `export const providerNames = ${JSON.stringify(Object.fromEntries(providers.map(([id, { name }]) => [id, name])), null, 2)} as const`,
-      "",
-    ].join("\n")),
+    emit(
+      "provider-names",
+      [
+        "// Generated from catalog/providers/ by bun run generate.",
+        `export const providerNames = ${JSON.stringify(Object.fromEntries(providers.map(([id, { name }]) => [id, name])), null, 2)} as const`,
+        "",
+      ].join("\n"),
+    ),
     renderConnectors(services),
     renderMcpAuthorization(services),
     render(services, "services", "mcp-setup", "McpSetup", definition => configuredMcpSetup(definition) ?? null),
@@ -269,25 +325,33 @@ if (stale) {
     render(services, "services", "subscriptions", "SubscriptionDefinition", (definition, id) => {
       const subscribe = definition.reference.surfaces.events?.subscribe
       return subscribe?.request !== undefined && subscribe.response_example !== undefined
-        ? configuredSubscription({ ...definition, format: 1, id }) : null
+        ? configuredSubscription({ ...definition, format: 1, id })
+        : null
     }),
     render(services, "services", "api", "ApiDefinition", ({ reference }) =>
-      reference.surfaces.api === undefined ? null : {
-        api: reference.surfaces.api,
-        settings: reference.settings,
-        credentialLabels: Object.fromEntries((reference.surfaces.api.accepts ?? []).flatMap(({ credential }) => {
-          const option = reference.credentials[credential]
-          return option.type === "secret" && option.fields.length === 1 && option.fields[0].secret !== false
-            ? [[credential, option.label]] : []
-        })),
-      },
+      reference.surfaces.api === undefined
+        ? null
+        : {
+            api: reference.surfaces.api,
+            settings: reference.settings,
+            credentialLabels: Object.fromEntries(
+              (reference.surfaces.api.accepts ?? []).flatMap(({ credential }) => {
+                const option = reference.credentials[credential]
+                return option.type === "secret" && option.fields.length === 1 && option.fields[0].secret !== false
+                  ? [[credential, option.label]]
+                  : []
+              }),
+            ),
+          },
     ),
     render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces, reference }) =>
-      surfaces?.channel === undefined ? null : {
-        name,
-        channel: surfaces.channel,
-        ...(surfaces.channel.protocol === "catalog" ? { surface: reference.surfaces.channel } : {}),
-      },
+      surfaces?.channel === undefined
+        ? null
+        : {
+            name,
+            channel: surfaces.channel,
+            ...(surfaces.channel.protocol === "catalog" ? { surface: reference.surfaces.channel } : {}),
+          },
     ),
     render(services, "services", "webhooks", "WebhookDefinition", (definition, id) => webhookPlan(id, definition)),
     render(services, "services", "webhook-setup", "ManualWebhookSetup", (definition, id) =>

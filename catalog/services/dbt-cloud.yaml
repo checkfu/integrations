@@ -23,7 +23,7 @@ reference:
       label: dbt account ID
       help: Enter the numeric account ID from the same account's settings.
       placeholder: "12345"
-      pattern: '^[1-9][0-9]{0,15}$'
+      pattern: "^[1-9][0-9]{0,15}$"
   surfaces:
     api:
       type: actions
@@ -57,6 +57,18 @@ reference:
         - https://docs.getdbt.com/docs/deploy/dbt-state-cicd
       quote: ACCOUNT_PREFIX.us1.dbt.com
   gaps:
-    - { surface: api, needs: api.dbt_owner_read, detail: Verify a project read with a real token and confirm the account's network allowlist if configured. }
-    - { surface: api, needs: openapi.dbt_json_import, detail: The official Admin v3 specification is YAML. JSON-only importers need a converted document. }
-    - { surface: settings, needs: settings.dbt_single_tenant_host, detail: Custom single-tenant and VPC vanity addresses are outside the documented multi-tenant hostname pattern. }
+    - {
+        surface: api,
+        needs: api.dbt_owner_read,
+        detail: Verify a project read with a real token and confirm the account's network allowlist if configured.,
+      }
+    - {
+        surface: api,
+        needs: openapi.dbt_json_import,
+        detail: The official Admin v3 specification is YAML. JSON-only importers need a converted document.,
+      }
+    - {
+        surface: settings,
+        needs: settings.dbt_single_tenant_host,
+        detail: Custom single-tenant and VPC vanity addresses are outside the documented multi-tenant hostname pattern.,
+      }

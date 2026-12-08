@@ -7,9 +7,12 @@ import { pollForm, pollFromForm } from "./poll-form.js";
 export const forms = { ...webhookForms, mcp: mcpForm, poll: pollForm, channel: channelForm };
 export { allowedHosts } from "./allowed-hosts.js";
 function assertDefinition(definition) {
-    if (!isMapping(definition) || definition.format !== 1 ||
-        typeof definition.id !== "string" || !/^[a-z][a-z0-9-]*$/u.test(definition.id) ||
-        typeof definition.name !== "string" || definition.name.trim() === "") {
+    if (!isMapping(definition) ||
+        definition.format !== 1 ||
+        typeof definition.id !== "string" ||
+        !/^[a-z][a-z0-9-]*$/u.test(definition.id) ||
+        typeof definition.name !== "string" ||
+        definition.name.trim() === "") {
         throw new Error("A definition needs format 1, an id, and a name.");
     }
     const { reference } = definition;
@@ -56,9 +59,13 @@ export function defineProvider(definition) {
 /** Create a private service. The host collects and holds the credential separately. */
 export function fromForm(kind, values) {
     switch (kind) {
-        case "mcp": return defineService(mcpFromForm(values));
-        case "poll": return defineService(pollFromForm(values));
-        case "channel": return defineService(channelFromForm(values));
-        default: return defineService(webhookFromForm(kind, values));
+        case "mcp":
+            return defineService(mcpFromForm(values));
+        case "poll":
+            return defineService(pollFromForm(values));
+        case "channel":
+            return defineService(channelFromForm(values));
+        default:
+            return defineService(webhookFromForm(kind, values));
     }
 }

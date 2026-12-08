@@ -7,12 +7,12 @@ reference:
   settings:
     - id: project_id
       label: Google Cloud project ID
-      pattern: '^[a-z][a-z0-9-]{4,28}[a-z0-9]$'
+      pattern: "^[a-z][a-z0-9-]{4,28}[a-z0-9]$"
       help: Enter the project ID that contains your deployed endpoints.
     - id: location
       placeholder: us-central1
       label: Google Cloud endpoint region
-      pattern: '^[a-z]+(?:-[a-z]+){1,3}[0-9]+$'
+      pattern: "^[a-z]+(?:-[a-z]+){1,3}[0-9]+$"
       help: Enter the region of those endpoints, such as us-central1.
   credentials:
     google_oauth:
@@ -28,7 +28,7 @@ reference:
       client:
         setup:
           - Enable the Agent Platform API (aiplatform.googleapis.com) and create a Web application OAuth client in Google Cloud.
-          - 'Register this exact authorized redirect URI: {redirect_url}'
+          - "Register this exact authorized redirect URI: {redirect_url}"
           - Select a project and region where the caller can list at least one endpoint to verify credential access.
   surfaces:
     api:
@@ -52,7 +52,7 @@ reference:
       from:
         - https://developers.google.com/identity/protocols/oauth2/web-server
         - https://accounts.google.com/.well-known/openid-configuration
-      quote: 'Authorization: Bearer access_token'
+      quote: "Authorization: Bearer access_token"
     api:
       read: 2026-12-07
       from:
@@ -60,7 +60,7 @@ reference:
         - https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1#google-cloud-aiplatform-v1-endpointservice
         - https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/deploy-model-api
         - https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects
-      quote: 'IAM permission on the parent resource: aiplatform.endpoints.list'
+      quote: "IAM permission on the parent resource: aiplatform.endpoints.list"
     discovery:
       read: 2026-12-07
       from:

@@ -16,15 +16,24 @@ const secret = "12345"
 const form = "Digits=1234&To=%2B18005551212&From=%2B14158675310&Caller=%2B14158675310&CallSid=CA1234567890ABCDE"
 const signature = "L/OH5YylLD5NRKLltdqwSvS0BnU="
 const receipt = {
-  ok: true, proof: "signature", payload: null, event: null, id: null, account: null,
+  ok: true,
+  proof: "signature",
+  payload: null,
+  event: null,
+  id: null,
+  account: null,
   claimed: { event: null, id: null },
 }
 const refused = { ok: false, reason: "signature" }
 
 function request(body = form, proof = signature) {
-  return { body: Buffer.from(body), headers: new Headers({
-    "Content-Type": "application/x-www-form-urlencoded", "X-Twilio-Signature": proof,
-  }) }
+  return {
+    body: Buffer.from(body),
+    headers: new Headers({
+      "Content-Type": "application/x-www-form-urlencoded",
+      "X-Twilio-Signature": proof,
+    }),
+  }
 }
 
 function signatureForContent(content) {
@@ -53,8 +62,13 @@ test("Twilio's published form signature verifies through both catalog and privat
 
 test("the form verifier uses the exact callback and requires its signature", async () => {
   for (const receiverUrl of [
-    undefined, "", url.replace("https:", "http:"), url.replace(".com", ".net"),
-    url.replace(".php?", ".php/?"), url.replace(".com", ".com:443"), url.replace("foo=1&bar=2", "bar=2&foo=1"),
+    undefined,
+    "",
+    url.replace("https:", "http:"),
+    url.replace(".com", ".net"),
+    url.replace(".php?", ".php/?"),
+    url.replace(".com", ".com:443"),
+    url.replace("foo=1&bar=2", "bar=2&foo=1"),
   ]) {
     assert.deepEqual(await verifyWebhook("twilio", request(), secret, { receiverUrl }), refused)
   }
@@ -80,9 +94,17 @@ test("URL serialization and form decoding preserve Twilio's canonical inputs", a
   ]) {
     assert.deepEqual(await verifyWebhook("twilio", request(body, proof), secret, { receiverUrl }), receipt)
   }
-  for (const normalized of [receiverUrl.replace(":443", ""), receiverUrl.replace("%2b", "%2B"), receiverUrl.replace("'", "%27")]) {
-    assert.deepEqual(await verifyWebhook("twilio", request("Body=+caf%C3%A9%0D%0A%2B+x+&Flag=&lower=x", proof),
-      secret, { receiverUrl: normalized }), refused)
+  for (const normalized of [
+    receiverUrl.replace(":443", ""),
+    receiverUrl.replace("%2b", "%2B"),
+    receiverUrl.replace("'", "%27"),
+  ]) {
+    assert.deepEqual(
+      await verifyWebhook("twilio", request("Body=+caf%C3%A9%0D%0A%2B+x+&Flag=&lower=x", proof), secret, {
+        receiverUrl: normalized,
+      }),
+      refused,
+    )
   }
 })
 
@@ -91,17 +113,33 @@ test("malformed form inputs and unsupported URL variants fail even with an equiv
   for (const body of ["A=1&A=1", "A=1&%41=1", "A=1&", "&A=1", "A=1&&A=1", "A=1&missing", "A=1&=", "A[]=1"]) {
     assert.deepEqual(await verifyWebhook("twilio", request(body, single), secret, { receiverUrl: url }), refused)
   }
-  for (const [body, canonical] of [["A=%", "A%"], ["A=%C3", "A�"], ["A=%GG", "A%GG"], ["A=%00", "A\0"], ["A=1\n", "A1\n"],
-    [Buffer.from([65, 61, 255]), "A�"], ["", ""], ['{"A":1}', ""]]) {
-    assert.deepEqual(await verifyWebhook("twilio", request(body, signatureForContent(url + canonical)), secret,
-      { receiverUrl: url }), refused)
+  for (const [body, canonical] of [
+    ["A=%", "A%"],
+    ["A=%C3", "A�"],
+    ["A=%GG", "A%GG"],
+    ["A=%00", "A\0"],
+    ["A=1\n", "A1\n"],
+    [Buffer.from([65, 61, 255]), "A�"],
+    ["", ""],
+    ['{"A":1}', ""],
+  ]) {
+    assert.deepEqual(
+      await verifyWebhook("twilio", request(body, signatureForContent(url + canonical)), secret, { receiverUrl: url }),
+      refused,
+    )
   }
   for (const receiverUrl of [
-    "https://user:pass@example.com/form", "https:///example.com/form", "https://example.com/form#fragment",
-    "https://example.com/form?q=%ZZ", url + "&bodySHA256=test", url + "&%62odySHA256=test",
+    "https://user:pass@example.com/form",
+    "https:///example.com/form",
+    "https://example.com/form#fragment",
+    "https://example.com/form?q=%ZZ",
+    url + "&bodySHA256=test",
+    url + "&%62odySHA256=test",
   ]) {
-    assert.deepEqual(await verifyWebhook("twilio", request("A=1", signatureForContent(receiverUrl + "A1")), secret,
-      { receiverUrl }), refused)
+    assert.deepEqual(
+      await verifyWebhook("twilio", request("A=1", signatureForContent(receiverUrl + "A1")), secret, { receiverUrl }),
+      refused,
+    )
   }
 })
 
@@ -114,8 +152,11 @@ test("canonical aliases prove the same string and expose no routing fields", asy
     assert.deepEqual(await verifyWebhook("twilio", delivery, secret, { receiverUrl: url }), receipt)
   }
   for (const mapping of [
-    { event_type: "incoming_message" }, { event_id: "{body.MessageSid}" }, { event_account: "{body.AccountSid}" },
-    { occurred_at: { unit: "s", value: "{body.timestamp}" } }, { type_from_key: { in: "body", keys: ["MessageSid"] } },
+    { event_type: "incoming_message" },
+    { event_id: "{body.MessageSid}" },
+    { event_account: "{body.AccountSid}" },
+    { occurred_at: { unit: "s", value: "{body.timestamp}" } },
+    { type_from_key: { in: "body", keys: ["MessageSid"] } },
   ]) {
     const source = customDefinition()
     Object.assign(source.reference.surfaces.events, mapping)
@@ -135,7 +176,9 @@ test("the private form layout refuses mixed proofs and unsigned timestamps", () 
 
   const expires = customDefinition()
   expires.reference.surfaces.events.verify.timestamp = {
-    unit: "s", value: "{header.X-Unsigned}", tolerance_seconds: 300,
+    unit: "s",
+    value: "{header.X-Unsigned}",
+    tolerance_seconds: 300,
   }
   assert.throws(() => defineService(expires), /sorted form.*timestamp/iu)
 })
@@ -146,7 +189,11 @@ test("a private form verifier can name its own unsupported query variant", async
   verifier.reject_url_query_parameter = "jsonDigest"
   const source = defineService(custom)
   const body = "B=3"
-  for (const [key, expected] of [["bodySHA256", receipt], ["jsonDigest", refused], ["%6asonDigest", refused]]) {
+  for (const [key, expected] of [
+    ["bodySHA256", receipt],
+    ["jsonDigest", refused],
+    ["%6asonDigest", refused],
+  ]) {
     const receiverUrl = url + `&${key}=digest`
     const proof = signatureForContent(receiverUrl + "B3")
     assert.deepEqual(await verifyWebhook(source, request(body, proof), secret, { receiverUrl }), expected)

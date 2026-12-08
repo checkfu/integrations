@@ -8,7 +8,7 @@ reference:
     - id: org
       label: Kustomer organization subdomain
       placeholder: fixture-org
-      pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$'
+      pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
       help: Enter the first label of the Kustomer organization address. The organization API host routes to its own region.
   credentials:
     api_key:

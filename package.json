@@ -2,26 +2,24 @@
   "name": "@checkfu/integrations",
   "version": "0.0.7",
   "description": "Catalogs and protocol helpers for model providers, MCP, webhooks, and channels.",
-  "keywords": ["integrations", "mcp", "webhooks", "model-providers", "openapi"],
+  "keywords": [
+    "integrations",
+    "mcp",
+    "model-providers",
+    "openapi",
+    "webhooks"
+  ],
   "homepage": "https://github.com/checkfu/integrations#readme",
   "license": "MIT",
-  "type": "module",
-  "packageManager": "bun@1.4.2",
-  "sideEffects": false,
   "repository": {
     "type": "git",
     "url": "git+https://github.com/checkfu/integrations.git"
   },
-  "engines": {
-    "node": ">=22"
-  },
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
-  },
   "files": [
     "dist"
   ],
+  "type": "module",
+  "sideEffects": false,
   "exports": {
     "./api": {
       "types": "./dist/api.d.ts",
@@ -101,6 +99,10 @@
       "default": "./dist/webhooks.js"
     }
   },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "scripts": {
     "new": "node scripts/new.mjs",
     "build": "bun scripts/build.mjs",
@@ -111,7 +113,9 @@
     "test:built": "bun test ./test/*.test.mjs",
     "test:node": "node --test test/*.test.mjs",
     "test": "bun run generate:check && bun run build && bun run test:built",
-    "verify": "bun run generate:check && bun run build && bun run typecheck && bun run stats --check && bun run test:built && bun run test:node",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "verify": "bun run format:check && bun run generate:check && bun run build && bun run typecheck && bun run stats --check && bun run test:built && bun run test:node",
     "verify:installed": "node scripts/verify-installed.mjs"
   },
   "devDependencies": {
@@ -126,11 +130,16 @@
     "@polar-sh/sdk": "1.5.0",
     "@shopify/shopify-api": "15.1.4",
     "discord-interactions": "4.4.0",
+    "oxfmt": "0.79.0",
     "publint": "0.3.25",
     "standardwebhooks": "1.4.2",
     "stripe": "23.2.0",
     "svix": "2.11.2",
     "typescript": "7.0.2",
     "yaml": "2.9.1"
-  }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "bun@1.4.2"
 }

@@ -52,28 +52,28 @@ reference:
         - credential: signing_secret
       requires: Access to Settings and Webhooks in the intended Loops team. Each account supports one endpoint.
       setup:
-        - 'In Settings, then Webhooks, enter this receiver URL: {events_url}'
+        - "In Settings, then Webhooks, enter this receiver URL: {events_url}"
         - Enable the desired events and copy the signing secret shown there. Loops keeps the previous secret valid for 24 hours after rotation.
         - Send a test from Webhooks settings to check delivery. The signed testing.testEvent payload is for receiver setup.
       deliveries_repeat: true
       verify:
         type: standard_webhooks
         tolerance_seconds: 300
-      event_id: '{header.webhook-id}'
-      event_type: '{body.eventName}'
+      event_id: "{header.webhook-id}"
+      event_type: "{body.eventName}"
       field_formats: { id: opaque_id }
       occurred_at:
-        value: '{body.eventTime}'
+        value: "{body.eventTime}"
         unit: s
       examples:
         - name: Documented Loops test event signed using its JavaScript SDK test signer
           source: https://loops.so/docs/webhooks.md#testing-testevent
-          at: '2024-12-17T08:58:38Z'
+          at: "2024-12-17T08:58:38Z"
           secret: whsec_Zml4dHVyZS1vbmx5LWxvb3BzLXdlYmhvb2sta2V5LTE=
           headers:
             webhook-id: msg_test_123
-            webhook-timestamp: '1734425918'
-            webhook-signature: 'v1,MJIdq2d1pwZgnPdBtdVQH1QNjaElS1pDEZbpiQG5c08='
+            webhook-timestamp: "1734425918"
+            webhook-signature: "v1,MJIdq2d1pwZgnPdBtdVQH1QNjaElS1pDEZbpiQG5c08="
           body: |-
             {
               "eventName": "testing.testEvent",

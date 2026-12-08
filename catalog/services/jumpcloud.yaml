@@ -24,7 +24,7 @@ reference:
     - id: group_id
       label: JumpCloud user group ID
       placeholder: 507f1f77bcf86cd799439011
-      pattern: '^[A-Fa-f0-9]{24}$'
+      pattern: "^[A-Fa-f0-9]{24}$"
       help: Use the ObjectId shown for one existing JumpCloud user group in this organization.
   credentials:
     api_key:

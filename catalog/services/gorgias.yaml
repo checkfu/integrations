@@ -46,4 +46,8 @@ reference:
         - https://developers.gorgias.com/reference/authentication
         - https://developers.gorgias.com/docs/oauth2-bearer-token
   gaps:
-    - { surface: api, needs: api.gorgias_owner_account, detail: Verify the helpdesk account receipt with an OAuth app installed in a helpdesk. }
+    - {
+        surface: api,
+        needs: api.gorgias_owner_account,
+        detail: Verify the helpdesk account receipt with an OAuth app installed in a helpdesk.,
+      }

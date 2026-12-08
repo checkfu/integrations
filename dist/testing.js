@@ -4,14 +4,15 @@ import { signHmacRequest } from "./webhook-hmac.js";
 import { signStandardWebhook } from "./webhooks.js";
 const encoder = new TextEncoder();
 /** Build a signed test delivery using the scheme of a supported webhook source. */
-export async function signedRequest(source, payload, secret, { nowMs = Date.now(), id = "delivery_example", receiverUrl } = {}) {
+export async function signedRequest(source, payload, secret, { nowMs = Date.now(), id = "delivery_example", receiverUrl, } = {}) {
     const body = typeof payload === "string" ? encoder.encode(payload) : payload;
     if (source !== "webhook" && !Object.hasOwn(webhooks, source))
         throw new Error("Unknown webhook source.");
     const definition = source === "webhook" ? undefined : webhooks[source];
     if (definition?.sharedToken !== undefined)
         throw new Error("This webhook uses a shared token.");
-    const spec = definition?.verify.find(spec => spec.type !== "standard_webhooks" || (secret.startsWith("whsec_") && decodeStandardSigningSecret(secret) !== null));
+    const spec = definition?.verify.find(spec => spec.type !== "standard_webhooks" ||
+        (secret.startsWith("whsec_") && decodeStandardSigningSecret(secret) !== null));
     if (spec?.type === "ed25519")
         throw new Error("An Ed25519 fixture needs an independent private signing key.");
     if (spec !== undefined && spec.type !== "standard_webhooks") {

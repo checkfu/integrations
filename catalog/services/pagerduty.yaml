@@ -286,7 +286,7 @@ reference:
         - https://docs.pagerduty.com/get-started/service-regions
     events:
       read: 2026-12-08
-      quote: 'requires the unaltered raw body of the request'
+      quote: "requires the unaltered raw body of the request"
       from:
         - https://docs.pagerduty.com/developer/verifying-webhook-signatures
         - https://docs.pagerduty.com/developer/webhooks-overview

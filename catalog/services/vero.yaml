@@ -55,7 +55,7 @@ reference:
       from:
         - https://help.getvero.com/api-reference/overview
         - https://feedback.getvero.com/changelog/latest-updates-12
-      quote: 'Authorization: Bearer <api-key>'
+      quote: "Authorization: Bearer <api-key>"
     api:
       read: 2026-12-07
       from:

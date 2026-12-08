@@ -14,7 +14,7 @@ reference:
       help: Copy the Azure OpenAI resource hostname from Keys and Endpoint, without the scheme or path.
     - id: model_id
       label: Model identifier
-      pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
+      pattern: "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
       help: Enter one model identifier returned by the selected resource's Models API using letters, numbers, periods, underscores, or hyphens.
   credentials:
     resource_api_key:
@@ -36,7 +36,7 @@ reference:
         - credential: resource_api_key
           send:
             header: api-key
-            value: '{token}'
+            value: "{token}"
       check:
         request: GET /models/{model_id}
         expect: { object: model }

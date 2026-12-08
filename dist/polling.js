@@ -19,7 +19,11 @@ export function pollSetups(source) {
         return [];
     const settings = service.settings ?? [];
     return service.polls.map(({ id, summary, credential, inputs = [] }) => ({
-        id, summary, credential, inputs, settings,
+        id,
+        summary,
+        credential,
+        inputs,
+        settings,
     }));
 }
 function definition(source, id) {
@@ -32,12 +36,15 @@ function isRecord(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 function isWindow(value) {
-    return isRecord(value) && typeof value.at === "number" && Number.isSafeInteger(value.at) && value.at >= 0 &&
-        Array.isArray(value.seen) && value.seen.every(id => typeof id === "string" && id.length > 0 && id.length <= 256);
+    return (isRecord(value) &&
+        typeof value.at === "number" &&
+        Number.isSafeInteger(value.at) &&
+        value.at >= 0 &&
+        Array.isArray(value.seen) &&
+        value.seen.every(id => typeof id === "string" && id.length > 0 && id.length <= 256));
 }
 function validTime(value) {
-    return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 &&
-        Number.isFinite(new Date(value).getTime());
+    return (typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && Number.isFinite(new Date(value).getTime()));
 }
 function decode(cursor, nowMs, position) {
     if (cursor === null) {
@@ -56,11 +63,12 @@ function decode(cursor, nowMs, position) {
     catch {
         throw new Error("Invalid poll cursor.");
     }
-    if (!isRecord(value) || !isWindow(value.baseline) || !isWindow(value.latest) ||
-        value.latest.at < value.baseline.at)
+    if (!isRecord(value) || !isWindow(value.baseline) || !isWindow(value.latest) || value.latest.at < value.baseline.at)
         throw new Error("Invalid poll cursor.");
     const { baseline, latest, page } = value;
-    if (typeof page === "number" && Number.isSafeInteger(page) && page >= 1 &&
+    if (typeof page === "number" &&
+        Number.isSafeInteger(page) &&
+        page >= 1 &&
         (position.kind === "watermark" ? page === 1 : page <= (position.max_pages ?? Infinity))) {
         return { baseline, latest, page };
     }
@@ -124,13 +132,18 @@ function field(value, name) {
 function itemOf(value, poll) {
     const identity = field(value, poll.item_id);
     const timestamp = field(value, poll.occurred_at.value);
-    const id = typeof identity === "string" ? identity
-        : typeof identity === "number" && Number.isSafeInteger(identity) ? String(identity) : "";
-    const time = typeof timestamp === "string" && poll.occurred_at.unit === "iso" &&
+    const id = typeof identity === "string"
+        ? identity
+        : typeof identity === "number" && Number.isSafeInteger(identity)
+            ? String(identity)
+            : "";
+    const time = typeof timestamp === "string" &&
+        poll.occurred_at.unit === "iso" &&
         /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/u.test(timestamp)
         ? Date.parse(timestamp)
         : typeof timestamp === "number" && poll.occurred_at.unit !== "iso"
-            ? timestamp * (poll.occurred_at.unit === "s" ? 1000 : 1) : NaN;
+            ? timestamp * (poll.occurred_at.unit === "s" ? 1000 : 1)
+            : NaN;
     if (id === "" || id.length > 256 || !validTime(time))
         throw new Error("Invalid catalog poll item.");
     return { time, item: { id, occurredAt: new Date(time).toISOString(), payload: value } };
@@ -150,9 +163,12 @@ function nextPage(headers, parameter, current) {
 function continuationFromLink(value, parameter, target) {
     const expected = new URL(target);
     const next = typeof value === "string" && value.length <= 8192 ? URL.parse(value, expected) : null;
-    if (next === null || next.origin !== expected.origin ||
+    if (next === null ||
+        next.origin !== expected.origin ||
         next.pathname.replace(/\/$/u, "") !== expected.pathname.replace(/\/$/u, "") ||
-        next.username !== "" || next.password !== "" || next.hash !== "") {
+        next.username !== "" ||
+        next.password !== "" ||
+        next.hash !== "") {
         throw new Error("Invalid catalog poll continuation address.");
     }
     const [token, ...duplicates] = next.searchParams.getAll(parameter);
@@ -178,11 +194,22 @@ function pageSize(poll, limit) {
     const defaultSize = parameter === undefined ? undefined : poll.query?.[parameter];
     const position = poll.cursor;
     const pageParameter = position.kind === "opaque" ? position.initial_parameter : position.page_parameter;
-    const endParameter = position.kind === "opaque" ? position.initial_range?.end_parameter
-        : position.kind === "window_offset" ? position.end_parameter : undefined;
-    if (parameter === undefined || typeof defaultSize !== "number" || !Number.isSafeInteger(defaultSize) ||
-        defaultSize < 1 || defaultSize > 100 || parameter === position.parameter || parameter === pageParameter || parameter === endParameter ||
-        !Number.isSafeInteger(limit) || limit < 1 || limit > 100)
+    const endParameter = position.kind === "opaque"
+        ? position.initial_range?.end_parameter
+        : position.kind === "window_offset"
+            ? position.end_parameter
+            : undefined;
+    if (parameter === undefined ||
+        typeof defaultSize !== "number" ||
+        !Number.isSafeInteger(defaultSize) ||
+        defaultSize < 1 ||
+        defaultSize > 100 ||
+        parameter === position.parameter ||
+        parameter === pageParameter ||
+        parameter === endParameter ||
+        !Number.isSafeInteger(limit) ||
+        limit < 1 ||
+        limit > 100)
         throw new Error("Invalid catalog poll page size.");
     const value = Math.min(defaultSize, limit);
     if (value < (poll.minimum_page_size ?? 1))
@@ -208,23 +235,42 @@ function offsetCursor(position, cursor, nowMs) {
     catch {
         throw new Error("Invalid catalog poll cursor.");
     }
-    if (!isRecord(value) || !validTime(value.activation) || !validTime(value.start) ||
-        value.start % precision !== 0 || value.start < Math.floor(value.activation / precision) * precision) {
+    if (!isRecord(value) ||
+        !validTime(value.activation) ||
+        !validTime(value.start) ||
+        value.start % precision !== 0 ||
+        value.start < Math.floor(value.activation / precision) * precision) {
         throw new Error("Invalid catalog poll cursor.");
     }
     const { activation, start, scan } = value;
     if (scan === undefined)
         return { activation, start };
-    if (!isRecord(scan) || !validTime(scan.end) || scan.end <= start || scan.end % precision !== 0 ||
-        scan.end - start > position.max_seconds * 1000 || !positiveInteger(scan.offset) || !positiveInteger(scan.size) ||
-        scan.size > 100 || scan.offset % scan.size !== 0 || scan.offset + scan.size > position.max_records ||
-        !isRecord(scan.last) || !validTime(scan.last.time) || !positiveInteger(scan.last.ordinal) ||
-        scan.last.time < Math.max(0, start - precision) || scan.last.time > scan.end) {
+    if (!isRecord(scan) ||
+        !validTime(scan.end) ||
+        scan.end <= start ||
+        scan.end % precision !== 0 ||
+        scan.end - start > position.max_seconds * 1000 ||
+        !positiveInteger(scan.offset) ||
+        !positiveInteger(scan.size) ||
+        scan.size > 100 ||
+        scan.offset % scan.size !== 0 ||
+        scan.offset + scan.size > position.max_records ||
+        !isRecord(scan.last) ||
+        !validTime(scan.last.time) ||
+        !positiveInteger(scan.last.ordinal) ||
+        scan.last.time < Math.max(0, start - precision) ||
+        scan.last.time > scan.end) {
         throw new Error("Invalid catalog poll cursor.");
     }
     return {
-        activation, start,
-        scan: { end: scan.end, offset: scan.offset, size: scan.size, last: { time: scan.last.time, ordinal: scan.last.ordinal } },
+        activation,
+        start,
+        scan: {
+            end: scan.end,
+            offset: scan.offset,
+            size: scan.size,
+            last: { time: scan.last.time, ordinal: scan.last.ordinal },
+        },
     };
 }
 function offsetPlan(poll, position, options) {
@@ -238,10 +284,12 @@ function offsetPlan(poll, position, options) {
         throw new Error("A bounded poll window requires a valid explicit poll time.");
     }
     const precision = position.precision_ms;
-    const until = cursor.scan?.end ?? Math.min(Math.floor((nowMs ?? 0) / precision) * precision, cursor.start + position.max_seconds * 1000);
+    const until = cursor.scan?.end ??
+        Math.min(Math.floor((nowMs ?? 0) / precision) * precision, cursor.start + position.max_seconds * 1000);
     const idle = options.cursor === null || until <= cursor.start;
     return {
-        cursor, idle,
+        cursor,
+        idle,
         since: Math.max(0, cursor.start - precision),
         until: idle ? Math.max(precision, cursor.start) : until,
         offset: cursor.scan?.offset ?? 0,
@@ -257,8 +305,10 @@ function positionQuery(poll, options) {
         }
         const { since, until, offset, size } = offsetPlan(poll, position, options);
         return {
-            [position.parameter]: new Date(since).toISOString(), [position.end_parameter]: new Date(until).toISOString(),
-            [position.page_parameter]: offset, [size.parameter]: size.value,
+            [position.parameter]: new Date(since).toISOString(),
+            [position.end_parameter]: new Date(until).toISOString(),
+            [position.page_parameter]: offset,
+            [size.parameter]: size.value,
         };
     }
     const nowMs = options.nowMs ?? Date.now();
@@ -286,8 +336,7 @@ function positionQuery(poll, options) {
     const iso = new Date(after).toISOString();
     const isoWatermark = position.precision_ms >= 1000 ? iso.replace(/\.\d{3}Z$/u, "Z") : iso;
     if (position.kind === "watermark") {
-        const watermark = position.unit === "s" ? Math.floor(after / 1000)
-            : position.unit === "ms" ? after : isoWatermark;
+        const watermark = position.unit === "s" ? Math.floor(after / 1000) : position.unit === "ms" ? after : isoWatermark;
         return {
             [position.parameter]: position.value_template?.replace("{watermark}", String(watermark)) ?? watermark,
             ...(typeof cursor.page === "string" ? { [position.page_parameter]: cursor.page } : {}),
@@ -308,13 +357,16 @@ export function pollRequest(source, id, options) {
     const target = path.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/gu, (_, name) => {
         const rule = poll.inputs?.find(input => input.id === name);
         const value = options.inputs?.[name];
-        if (rule === undefined || typeof value !== "string" || value === "" ||
+        if (rule === undefined ||
+            typeof value !== "string" ||
+            value === "" ||
             (rule.pattern !== undefined && !new RegExp(rule.pattern, "u").test(value)))
             throw new Error(`Invalid poll input: ${name}`);
         return encodeURIComponent(value);
     });
     return apiRequest(source, {
-        method, path: target,
+        method,
+        path: target,
         query: {
             ...poll.query,
             ...(size === undefined ? {} : { [size.parameter]: size.value }),
@@ -329,8 +381,9 @@ function readOpaquePage(source, poll, position, payload, page, options) {
     const end = position.end_field === undefined ? true : field(payload, position.end_field);
     if (typeof end !== "boolean")
         throw new Error("Invalid catalog poll page.");
-    const reported = position.token_link_field === undefined ? field(payload, position.token_field) :
-        readOpaqueLink(source, poll, position.token_link_field, position.parameter, payload, options);
+    const reported = position.token_link_field === undefined
+        ? field(payload, position.token_field)
+        : readOpaqueLink(source, poll, position.token_link_field, position.parameter, payload, options);
     if (reported != null && !validOpaqueToken(reported))
         throw new Error("Invalid catalog poll cursor.");
     const items = [];
@@ -339,7 +392,8 @@ function readOpaquePage(source, poll, position, payload, page, options) {
         const { time, item } = itemOf(value, poll);
         if (position.token_from_item_id === true) {
             const id = field(value, poll.item_id);
-            if (!validOpaqueToken(id) || (lastId !== null && id <= lastId) ||
+            if (!validOpaqueToken(id) ||
+                (lastId !== null && id <= lastId) ||
                 (token !== null && (id < token || (id === token && time > activation)))) {
                 throw new Error("Invalid catalog poll cursor item ID.");
             }
@@ -365,7 +419,8 @@ function readOpaquePage(source, poll, position, payload, page, options) {
     return {
         items,
         cursor: JSON.stringify({
-            activation, token: checkpoint,
+            activation,
+            token: checkpoint,
             ...(checkpoint === null && start !== undefined ? { start } : {}),
         }),
     };
@@ -382,8 +437,10 @@ function readOpaqueLink(source, poll, linkField, parameter, payload, options) {
 function readOffsetPage(poll, position, payload, page, options) {
     const { cursor, idle, since, until, offset, size } = offsetPlan(poll, position, options);
     const more = field(payload, position.more_field);
-    if (typeof more !== "boolean" || field(payload, position.offset_field) !== offset ||
-        field(payload, position.limit_field) !== size.value || page.length > size.value ||
+    if (typeof more !== "boolean" ||
+        field(payload, position.offset_field) !== offset ||
+        field(payload, position.limit_field) !== size.value ||
+        page.length > size.value ||
         (more && page.length !== size.value)) {
         throw new Error("Invalid catalog poll page receipt.");
     }
@@ -392,8 +449,8 @@ function readOffsetPage(poll, position, payload, page, options) {
     for (const value of page) {
         const { time, item } = itemOf(value, poll);
         const ordinal = field(value, position.ordinal_field);
-        if (!positiveInteger(ordinal) || (last !== undefined &&
-            (time < last.time || (time === last.time && ordinal <= last.ordinal)))) {
+        if (!positiveInteger(ordinal) ||
+            (last !== undefined && (time < last.time || (time === last.time && ordinal <= last.ordinal)))) {
             throw new Error("Catalog poll items arrived out of order.");
         }
         if (time < since || time > until)
@@ -448,7 +505,9 @@ export function readPollPage(source, id, payload, headers, options) {
             continue;
         }
         const seenAt = time === latestAt && seen.has(item.id);
-        if (options.cursor !== null && time >= current.latest.at && !seenAt &&
+        if (options.cursor !== null &&
+            time >= current.latest.at &&
+            !seenAt &&
             !items.some(row => row.id === item.id && row.occurredAt === item.occurredAt))
             items.push(item);
         if (options.cursor === null && time !== latestAt)
@@ -461,7 +520,8 @@ export function readPollPage(source, id, payload, headers, options) {
             seen.add(item.id);
     }
     const latest = { at: latestAt, seen: [...seen].sort() };
-    const next = options.cursor === null || deferred ? null
+    const next = options.cursor === null || deferred
+        ? null
         : poll.cursor.kind === "watermark"
             ? watermarkPage(poll.cursor, payload, pollRequest(source, id, options).url, current.page)
             : nextPage(headers, poll.cursor.page_parameter, Number(current.page));

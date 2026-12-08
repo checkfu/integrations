@@ -50,7 +50,8 @@ reference:
       from: [https://learn.microsoft.com/en-us/graph/mcp-server/get-started]
     events:
       read: 2026-12-07
-      from: [https://learn.microsoft.com/en-us/graph/api/subscription-post-subscriptions?view=graph-rest-1.0#permissions]
+      from:
+        [https://learn.microsoft.com/en-us/graph/api/subscription-post-subscriptions?view=graph-rest-1.0#permissions]
   gaps:
     - surface: mcp
       needs: mcp.it_admin_consent

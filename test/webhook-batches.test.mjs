@@ -31,15 +31,25 @@ function definition(overrides = {}) {
 test("the published empty batch authenticates without producing an event", async () => {
   const source = definition()
   assert.deepEqual(await verifyWebhook(source, rawRequest(body, signature), secret), {
-    ok: true, proof: "signature", event: null, id: null, account: destination,
-    claimed: { event: null, id: null }, payload: { destination, events: [] }, events: [],
+    ok: true,
+    proof: "signature",
+    event: null,
+    id: null,
+    account: destination,
+    claimed: { event: null, id: null },
+    payload: { destination, events: [] },
+    events: [],
   })
-  assert.deepEqual(await verifyWebhook("line", rawRequest(body, signature), secret),
-    await verifyWebhook(source, rawRequest(body, signature), secret))
+  assert.deepEqual(
+    await verifyWebhook("line", rawRequest(body, signature), secret),
+    await verifyWebhook(source, rawRequest(body, signature), secret),
+  )
   assert.equal(manualWebhookSetup("line")?.requiresAccount, true)
   const modified = Buffer.concat([body, Buffer.from("\n")])
-  assert.deepEqual(await verifyWebhook(source, rawRequest(modified, signature), secret),
-    { ok: false, reason: "signature" })
+  assert.deepEqual(await verifyWebhook(source, rawRequest(modified, signature), secret), {
+    ok: false,
+    reason: "signature",
+  })
 })
 
 test("direct and nested array selectors resolve authenticated items in delivery order", async () => {
@@ -61,10 +71,16 @@ test("direct and nested array selectors resolve authenticated items in delivery 
   assert.equal(nested.ok, true)
   assert.deepEqual(nested.events, events)
 
-  const root = await verifyWebhook(definition({ batch: "body", event_account: undefined }),
-    signedRequest([first, second]), secret)
+  const root = await verifyWebhook(
+    definition({ batch: "body", event_account: undefined }),
+    signedRequest([first, second]),
+    secret,
+  )
   assert.equal(root.ok, true)
-  assert.deepEqual(root.events, events.map(event => ({ ...event, account: null })))
+  assert.deepEqual(
+    root.events,
+    events.map(event => ({ ...event, account: null })),
+  )
 
   const headerClaim = signedRequest({ destination, events: [first] })
   headerClaim.headers.set("x-event-id", "unsigned-id")
@@ -83,14 +99,18 @@ test("a signed body timestamp cannot be skipped by sending a root array", async 
   }
   const item = { type: "message", webhookEventId: "event-a", sentAt: nowMs }
   const root = definition({ batch: "body", event_account: undefined, verify: timed })
-  assert.deepEqual(await verifyWebhook(root, signedRequest([item]), secret, timing),
-    { ok: false, reason: "unknown_source" })
+  assert.deepEqual(await verifyWebhook(root, signedRequest([item]), secret, timing), {
+    ok: false,
+    reason: "unknown_source",
+  })
 
   const wrapped = definition({ verify: timed })
   const request = signedRequest({ destination, events: [item], sentAt: nowMs })
   assert.equal((await verifyWebhook(wrapped, request, secret, timing)).ok, true)
-  assert.deepEqual(await verifyWebhook(wrapped, request, secret, { ...timing, nowMs: nowMs + 61_000 }),
-    { ok: false, reason: "timestamp" })
+  assert.deepEqual(await verifyWebhook(wrapped, request, secret, { ...timing, nowMs: nowMs + 61_000 }), {
+    ok: false,
+    reason: "timestamp",
+  })
 })
 
 test("batch verification rejects malformed items and plans without a raw-body proof", async () => {
@@ -100,12 +120,16 @@ test("batch verification rejects malformed items and plans without a raw-body pr
     { destination, events: [{ type: "message" }, 1] },
   ]
   for (const payload of invalidPayloads) {
-    assert.deepEqual(await verifyWebhook(definition(), signedRequest(payload), secret),
-      { ok: false, reason: "malformed" })
+    assert.deepEqual(await verifyWebhook(definition(), signedRequest(payload), secret), {
+      ok: false,
+      reason: "malformed",
+    })
   }
   const nested = definition({ batch: "body.entry.*.changes" })
-  assert.deepEqual(await verifyWebhook(nested, signedRequest({ entry: [{ changes: [] }, {}] }), secret),
-    { ok: false, reason: "malformed" })
+  assert.deepEqual(await verifyWebhook(nested, signedRequest({ entry: [{ changes: [] }, {}] }), secret), {
+    ok: false,
+    reason: "malformed",
+  })
 
   const unsupportedPlans = [
     { batch: undefined },
@@ -116,7 +140,9 @@ test("batch verification rejects malformed items and plans without a raw-body pr
     { body_formats: ["form"] },
   ]
   for (const plan of unsupportedPlans) {
-    assert.deepEqual(await verifyWebhook(definition(plan), rawRequest(body, signature), secret),
-      { ok: false, reason: "unknown_source" })
+    assert.deepEqual(await verifyWebhook(definition(plan), rawRequest(body, signature), secret), {
+      ok: false,
+      reason: "unknown_source",
+    })
   }
 })

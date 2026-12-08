@@ -19,7 +19,8 @@ reference:
       quote: Amazon S3 supports Signature Version 4, a protocol for authenticating inbound API requests to AWS services, in all AWS Regions.
     events:
       read: 2026-12-07
-      from: [https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-how-to-event-types-and-destinations.html]
+      from:
+        [https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-how-to-event-types-and-destinations.html]
   gaps:
     - surface: api
       needs: api.sigv4

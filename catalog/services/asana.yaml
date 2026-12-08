@@ -111,10 +111,10 @@ reference:
     api_app:
       type: oauth
       label: Sign in with your Asana API app
-      permissions: "Everything the signed-in person can see and do in Asana, through every endpoint of the
-        API: the app is registered with Full permissions and asks for Asana's \"default\" scope.
-        Requests are made on that person's behalf. The pass lasts one hour and is renewed for you.
-        It works on the API only, not on the MCP server."
+      permissions: 'Everything the signed-in person can see and do in Asana, through every endpoint of the
+        API: the app is registered with Full permissions and asks for Asana''s "default" scope.
+        Requests are made on that person''s behalf. The pass lasts one hour and is renewed for you.
+        It works on the API only, not on the MCP server.'
       authorization_url: https://app.asana.com/-/oauth_authorize
       token_url: https://app.asana.com/-/oauth_token
       scopes:

@@ -51,12 +51,19 @@ const source = {
   id: "private-onfleet-source",
   name: "Private Onfleet source",
   reference: {
-    domain: "onfleet.com", categories: [], credentials: {}, sources: {},
+    domain: "onfleet.com",
+    categories: [],
+    credentials: {},
+    sources: {},
     surfaces: {
       events: {
         verify: {
-          type: "hmac_sha512", encoding: "hex", header: "X-Onfleet-Signature",
-          header_format: "{signature}", signed_content: "{body}", secret: { decode: "hex" },
+          type: "hmac_sha512",
+          encoding: "hex",
+          header: "X-Onfleet-Signature",
+          header_format: "{signature}",
+          signed_content: "{body}",
+          secret: { decode: "hex" },
         },
         event_type: "{body.triggerName}",
         event_id: "{header.X-Private-Delivery}",
@@ -71,34 +78,54 @@ test("private SHA-512 webhook definitions verify the documented Onfleet calculat
   const definition = defineService(source)
   assert.deepEqual(webhookHeaders(definition).sort(), ["x-onfleet-signature", "x-private-delivery"])
   const verified = {
-    ok: true, proof: "signature", event: "taskPredictedEta", id: null, account: null,
-    claimed: { event: null, id: "unsigned-delivery" }, payload: JSON.parse(body),
+    ok: true,
+    proof: "signature",
+    event: "taskPredictedEta",
+    id: null,
+    account: null,
+    claimed: { event: null, id: "unsigned-delivery" },
+    payload: JSON.parse(body),
   }
   assert.deepEqual(await verifyWebhook(definition, { headers, body }, secret.toUpperCase()), verified)
   const replaced = new Headers(headers)
   replaced.set("X-Private-Delivery", "changed-unsigned-delivery")
   replaced.set("X-Private-Account", "changed-unsigned-account")
   assert.deepEqual(await verifyWebhook(definition, { headers: replaced, body }, secret), {
-    ...verified, claimed: { event: null, id: "changed-unsigned-delivery" },
+    ...verified,
+    claimed: { event: null, id: "changed-unsigned-delivery" },
   })
 })
 
 test("SHA-512 rejects altered bytes, alternative signature encodings, and invalid hex keys", async () => {
   const definition = defineService(source)
-  for (const altered of [Buffer.concat([body, Buffer.from("\n")]), Buffer.from(body.toString().replace("taskPredictedEta", "taskUpdated"))]) {
-    assert.deepEqual(await verifyWebhook(definition, { headers, body: altered }, secret), { ok: false, reason: "signature" })
+  for (const altered of [
+    Buffer.concat([body, Buffer.from("\n")]),
+    Buffer.from(body.toString().replace("taskPredictedEta", "taskUpdated")),
+  ]) {
+    assert.deepEqual(await verifyWebhook(definition, { headers, body: altered }, secret), {
+      ok: false,
+      reason: "signature",
+    })
   }
-  for (const value of [Buffer.from(signature, "hex").toString("base64"),
+  for (const value of [
+    Buffer.from(signature, "hex").toString("base64"),
     createHmac("sha512", secret).update(body).digest("hex"),
-    createHmac("sha256", Buffer.from(secret, "hex")).update(body).digest("hex")]) {
+    createHmac("sha256", Buffer.from(secret, "hex")).update(body).digest("hex"),
+  ]) {
     const wrong = new Headers(headers)
     wrong.set("X-Onfleet-Signature", value)
-    assert.deepEqual(await verifyWebhook(definition, { headers: wrong, body }, secret), { ok: false, reason: "signature" })
+    assert.deepEqual(await verifyWebhook(definition, { headers: wrong, body }, secret), {
+      ok: false,
+      reason: "signature",
+    })
   }
   for (const invalid of ["", secret + "0", secret + "zz", `0x${secret}`, ` ${secret}`, `${secret}\n`]) {
     assert.deepEqual(await verifyWebhook(definition, { headers, body }, invalid), { ok: false, reason: "secret" })
   }
-  assert.deepEqual(await verifyWebhook(definition, { headers, body }, "000102037f80fefe"), { ok: false, reason: "signature" })
+  assert.deepEqual(await verifyWebhook(definition, { headers, body }, "000102037f80fefe"), {
+    ok: false,
+    reason: "signature",
+  })
 })
 
 test("configured prefixes also validate the hex key at endpoint setup", async () => {

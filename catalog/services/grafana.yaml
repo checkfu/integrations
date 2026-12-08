@@ -47,7 +47,7 @@ reference:
       label: Grafana Cloud dashboard namespace
       help: Enter stacks- followed by the instance ID for the stack.
       placeholder: stacks-12345
-      pattern: '^stacks-[0-9]+$'
+      pattern: "^stacks-[0-9]+$"
   surfaces:
     api:
       type: actions
@@ -116,7 +116,10 @@ reference:
       quote: "Authorization: Bearer <SERVICE_ACCOUNT_TOKEN>"
     cloud_access_policy:
       read: 2026-12-07
-      from: [https://grafana.com/docs/grafana-cloud/platform/security-and-account-management/security-and-access/authentication-and-permissions/access-policies/]
+      from:
+        [
+          https://grafana.com/docs/grafana-cloud/platform/security-and-account-management/security-and-access/authentication-and-permissions/access-policies/,
+        ]
       quote: Grafana Cloud Access Policies do not authorize access to the Grafana instance HTTP API.
     settings:
       read: 2026-12-07
@@ -157,11 +160,17 @@ reference:
       quote: 'timestampSeparator = ":"'
     signing_input:
       read: 2026-12-07
-      from: [https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/webhook-notifier/]
+      from:
+        [
+          https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/webhook-notifier/,
+        ]
       quote: 'HMAC(timestamp + ":" + body)'
     signing_algorithm:
       read: 2026-12-07
-      from: [https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/webhook-notifier/]
+      from:
+        [
+          https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/webhook-notifier/,
+        ]
       quote: Grafana signs the webhook payload with a shared secret using HMAC-SHA256.
   gaps:
     - surface: api

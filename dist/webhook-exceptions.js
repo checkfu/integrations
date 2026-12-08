@@ -4,7 +4,11 @@ const encoder = new TextEncoder();
 export const webhookExceptions = {
     github(result, payload, signature, headers) {
         const action = nonempty(payload.action);
-        return { ...result, id: signature, claimed: { ...result.claimed, event: eventName(headers.get("x-github-event"), action) } };
+        return {
+            ...result,
+            id: signature,
+            claimed: { ...result.claimed, event: eventName(headers.get("x-github-event"), action) },
+        };
     },
     async linear(result, payload, _signature, _headers) {
         // The transport's delivery ID is outside the MAC. Use the signed event excluding its send time.

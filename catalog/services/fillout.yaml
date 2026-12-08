@@ -20,7 +20,7 @@ reference:
     - id: form_id
       label: Form ID
       placeholder: fixture-form
-      pattern: '^[A-Za-z0-9_-]{1,128}$'
+      pattern: "^[A-Za-z0-9_-]{1,128}$"
       help: Use the public identifier of an existing form in this organization.
   credentials:
     api_key:

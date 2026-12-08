@@ -25,24 +25,46 @@ test("catalog authorization options apply only to the bound server, issuer and a
 })
 
 test("authorization option definitions refuse reserved parameters and unknown connectors", () => {
-  const service = { reference: {
-    credentials: { login: { type: "oauth_discovered" } },
-    surfaces: { mcp: { url: calendar, accepts: [{ credential: "login" }] } },
-  } }
+  const service = {
+    reference: {
+      credentials: { login: { type: "oauth_discovered" } },
+      surfaces: { mcp: { url: calendar, accepts: [{ credential: "login" }] } },
+    },
+  }
   const document = (parameter, supportedService = "example") =>
     "format: 1\noptions:\n" +
     "  - issuer: https://accounts.google.com\n" +
     "    authorization_url: https://accounts.google.com/o/oauth2/v2/auth\n" +
-    "    services: [" + supportedService + "]\n" +
-    "    params: { " + parameter + ": offline }\n" +
+    "    services: [" +
+    supportedService +
+    "]\n" +
+    "    params: { " +
+    parameter +
+    ": offline }\n" +
     "    source: https://accounts.google.com/docs\n"
   const read = content => readAuthorizationOptions(content, [["example", service]])
-  assert.deepEqual(read(document("access_type")), [{
-    issuer: issuer + "/", authorizationUrl: authorization, servers: [calendar], params: { access_type: "offline" },
-  }])
+  assert.deepEqual(read(document("access_type")), [
+    {
+      issuer: issuer + "/",
+      authorizationUrl: authorization,
+      servers: [calendar],
+      params: { access_type: "offline" },
+    },
+  ])
   for (const parameter of [
-    "scope", "state", "redirect_uri", "resource", "code_challenge", "request_uri", "client_secret",
-    "dpop_jkt", "prompt", "id_token_hint", "max_age", "login_hint", "unknown_param",
+    "scope",
+    "state",
+    "redirect_uri",
+    "resource",
+    "code_challenge",
+    "request_uri",
+    "client_secret",
+    "dpop_jkt",
+    "prompt",
+    "id_token_hint",
+    "max_age",
+    "login_hint",
+    "unknown_param",
   ]) {
     assert.throws(() => read(document(parameter)), /authorization parameter/u)
   }

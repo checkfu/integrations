@@ -428,7 +428,7 @@ reference:
         - https://developers.intercom.com/docs/build-an-integration/learn-more/authentication/setting-up-oauth
     events:
       read: 2026-12-08
-      quote: 'The `X-Hub-Signature` header value starts with the string'
+      quote: "The `X-Hub-Signature` header value starts with the string"
       from:
         - https://developers.intercom.com/docs/references/preview/webhooks/webhook-models
         - https://developers.intercom.com/docs/webhooks/setting-up-webhooks

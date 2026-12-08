@@ -36,4 +36,8 @@ reference:
       from: [https://developers.google.com/identity/protocols/oauth2/web-server#callinganapi]
       quote: "Authorization: Bearer access_token"
   gaps:
-    - { surface: api, needs: api.search_console_owner_read, detail: Verify the live list with an authorized user and a known property. }
+    - {
+        surface: api,
+        needs: api.search_console_owner_read,
+        detail: Verify the live list with an authorized user and a known property.,
+      }

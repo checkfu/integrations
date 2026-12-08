@@ -6,7 +6,10 @@ const fields = [
     { id: "name", label: "Name", required: true },
     { id: "url", label: "MCP server URL", placeholder: "https://tools.example.com/mcp", required: true },
     {
-        id: "auth", label: "Authentication", required: true, options: [
+        id: "auth",
+        label: "Authentication",
+        required: true,
+        options: [
             { value: "none", label: "None" },
             { value: "bearer", label: "Bearer token" },
             { value: "oauth", label: "OAuth discovery" },
@@ -34,9 +37,14 @@ export function mcpFromForm(input) {
         accepts = [{ credential: "oauth" }];
     }
     return {
-        format: 1, id: id, name: name,
+        format: 1,
+        id: id,
+        name: name,
         reference: {
-            domain: endpoint.hostname, credentials, categories: [], sources: {},
+            domain: endpoint.hostname,
+            credentials,
+            categories: [],
+            sources: {},
             surfaces: { mcp: { url: endpoint.href, ...(accepts === undefined ? {} : { accepts }) } },
         },
     };

@@ -36,7 +36,10 @@ const expected = {
   id: createHash("sha256").update(JSON.stringify(event)).digest("hex"),
 }
 assert.deepEqual(await verifyWebhook("linear", { body, headers }, secret, { nowMs: now }), expected)
-assert.deepEqual(await verifyWebhook("linear", { body: body.subarray(0, -1), headers }, secret, { nowMs: now }), { ok: false, reason: "signature" })
+assert.deepEqual(await verifyWebhook("linear", { body: body.subarray(0, -1), headers }, secret, { nowMs: now }), {
+  ok: false,
+  reason: "signature",
+})
 
 const { default: slack } = await import("@checkfu/integrations/services/slack")
 const { default: openai } = await import("@checkfu/integrations/providers/openai")
@@ -49,22 +52,39 @@ assert.doesNotThrow(() => validateDefinition(openai))
 
 assert.equal(defineProvider(openai), openai)
 const service = defineService({
-  format: 1, id: "private-hook", name: "Private hook",
+  format: 1,
+  id: "private-hook",
+  name: "Private hook",
   surfaces: { webhook: { setup: "import" } },
   reference: {
-    domain: "hooks.example.com", categories: [], credentials: {},
+    domain: "hooks.example.com",
+    categories: [],
+    credentials: {},
     sources: { events: { read: "2026-12-07", from: ["https://hooks.example.com/docs"] } },
-    surfaces: { events: {
-      verify: { type: "hmac_sha256", encoding: "hex", header: "X-Hook-Signature",
-        header_format: "sha256={signature}", signed_content: "{body}" },
-      event_id: "{body.id}", event_type: "{body.type}",
-    } },
+    surfaces: {
+      events: {
+        verify: {
+          type: "hmac_sha256",
+          encoding: "hex",
+          header: "X-Hook-Signature",
+          header_format: "sha256={signature}",
+          signed_content: "{body}",
+        },
+        event_id: "{body.id}",
+        event_type: "{body.type}",
+      },
+    },
   },
 })
 const privateBody = Buffer.from('{"id":"evt_example","type":"created"}')
 const signature = createHmac("sha256", secret).update(privateBody).digest("hex")
 const privateHeaders = new Headers({ "X-Hook-Signature": `sha256=${signature}` })
 assert.deepEqual(await verifyWebhook(service, { body: privateBody, headers: privateHeaders }, secret), {
-  ok: true, proof: "signature", id: "evt_example", event: "created", account: null,
-  claimed: { id: null, event: null }, payload: { id: "evt_example", type: "created" },
+  ok: true,
+  proof: "signature",
+  id: "evt_example",
+  event: "created",
+  account: null,
+  claimed: { id: null, event: null },
+  payload: { id: "evt_example", type: "created" },
 })

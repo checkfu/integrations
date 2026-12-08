@@ -73,7 +73,13 @@ reference:
             X-Zendesk-Webhook-Signature-Timestamp: "2025-01-14T20:28:45Z"
             X-Zendesk-Webhook-Signature: NGC0NRJ/kAY2+xJ3o3rVwUMjO3h+xe0YYIxPXI9ASDQ=
           body: '{"account_id":18763612,"detail":{"id":"14038","status":"OPEN"},"event":{"current":"1263082229389","previous":null},"id":"fixture-zendesk-event","subject":"zen:ticket:14038","time":"2025-01-14T20:28:44.096553460Z","type":"zen:event-type:ticket.agent_assignment_changed","zendesk_event_version":"2022-11-06"}'
-          expected: { proof: signature, event: 'zen:event-type:ticket.agent_assignment_changed', id: fixture-zendesk-event, account: "18763612" }
+          expected:
+            {
+              proof: signature,
+              event: "zen:event-type:ticket.agent_assignment_changed",
+              id: fixture-zendesk-event,
+              account: "18763612",
+            }
         - name: Messaging metrics event with a quoted Zendesk account ID
           source: https://developer.zendesk.com/api-reference/webhooks/event-types/live-messaging-metrics-events/
           at: "2025-01-14T20:28:45Z"
@@ -82,7 +88,13 @@ reference:
             X-Zendesk-Webhook-Signature-Timestamp: "2025-01-14T20:28:45Z"
             X-Zendesk-Webhook-Signature: IF0Ys2Knz9t/Dr1Gd6Bwd2/kFkdB/MetbuNMxavnAco=
           body: '{"account_id":"2","detail":{"account_id":"2","metric":"active_in_queue"},"event":{"value":"1"},"id":"fixture-zendesk-metrics-event","subject":"zen:messaging_live_metrics:active_in_queue:2:all","time":"2025-01-14T20:28:44.096Z","type":"zen:event-type:messaging_live_metrics.active_in_queue_all","zendesk_event_version":"2022-12-06"}'
-          expected: { proof: signature, event: 'zen:event-type:messaging_live_metrics.active_in_queue_all', id: fixture-zendesk-metrics-event, account: "2" }
+          expected:
+            {
+              proof: signature,
+              event: "zen:event-type:messaging_live_metrics.active_in_queue_all",
+              id: fixture-zendesk-metrics-event,
+              account: "2",
+            }
       types:
         - type: zen:event-type:access_log.created
           summary: An access log was created.

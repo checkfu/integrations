@@ -33,10 +33,10 @@ reference:
       headers: { Accept: application/json }
       accepts:
         - credential: app_key
-          send: { header: Authorization, value: 'Bearer {token}' }
+          send: { header: Authorization, value: "Bearer {token}" }
       check:
         request: GET /me
-        account: '{companyId}'
+        account: "{companyId}"
         response_fields: [companyId, applicationName]
     mcp:
       url: https://attentive-ui-mcp.attentivemobile.com/mcp

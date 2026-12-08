@@ -14,7 +14,7 @@ reference:
     - id: index_uid
       label: Meilisearch index UID
       placeholder: fixture_index
-      pattern: '^[A-Za-z0-9_-]+$'
+      pattern: "^[A-Za-z0-9_-]+$"
       help: Enter the UID of the one index this credential can read.
   credentials:
     api_key:

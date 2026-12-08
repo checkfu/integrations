@@ -8,19 +8,27 @@ import { allowedHosts, fromForm } from "@checkfu/integrations/validate"
 
 test("private webhooks declare no outbound destination", () => {
   const webhook = fromForm("shared_token", {
-    id: "private-service", name: "Private service", domain: "events.example.test", token_header: "X-Token",
+    id: "private-service",
+    name: "Private service",
+    domain: "events.example.test",
+    token_header: "X-Token",
   })
   assert.deepEqual(allowedHosts(webhook), [])
 })
 
 test("fixed credential domains are reported separately from runtime discovery", () => {
   const definition = {
-    format: 1, id: "private-mcp", name: "Private MCP",
+    format: 1,
+    id: "private-mcp",
+    name: "Private MCP",
     reference: {
-      domain: "unused.example.test", categories: [], sources: {},
+      domain: "unused.example.test",
+      categories: [],
+      sources: {},
       credentials: {
         oauth: {
-          type: "oauth_discovered", label: "Private OAuth",
+          type: "oauth_discovered",
+          label: "Private OAuth",
           discover: "https://tools.example.test/mcp",
           token_url: "https://auth.example.test/token",
         },
@@ -37,9 +45,14 @@ test("fixed credential domains are reported separately from runtime discovery", 
 
 test("an unresolved tenant setting stays explicit and a supplied value uses the normal hostname rules", () => {
   const definition = {
-    format: 1, id: "private-api", name: "Private API",
+    format: 1,
+    id: "private-api",
+    name: "Private API",
     reference: {
-      domain: "vendor.example.test", categories: [], credentials: {}, sources: {},
+      domain: "vendor.example.test",
+      categories: [],
+      credentials: {},
+      sources: {},
       settings: [{ id: "tenant", label: "Tenant hostname", host: { suffixes: ["vendor.example.test"] } }],
       surfaces: {
         api: {
@@ -64,14 +77,13 @@ test("an unresolved tenant setting stays explicit and a supplied value uses the 
 test("an address taken from a delivery remains unresolved until the host checks that delivery", () => {
   const definition = structuredClone(slack)
   definition.reference.surfaces.channel.base = "{body.replyUrl}"
-  assert.ok(allowedHosts(definition).some(
-    entry => entry.kind === "delivery" && entry.field === "replyUrl",
-  ))
-  assert.ok(allowedHosts(datadog, { site: "datadoghq.eu" }).some(
-    entry => entry.kind === "host" && entry.host.endsWith(".datadoghq.eu"),
-  ))
+  assert.ok(allowedHosts(definition).some(entry => entry.kind === "delivery" && entry.field === "replyUrl"))
+  assert.ok(
+    allowedHosts(datadog, { site: "datadoghq.eu" }).some(
+      entry => entry.kind === "host" && entry.host.endsWith(".datadoghq.eu"),
+    ),
+  )
 })
-
 
 test("all curated service and provider destinations can be enumerated before setup", () => {
   for (const category of ["services", "providers"]) {

@@ -8,7 +8,7 @@ reference:
     - id: employee_id
       label: Culture Amp employee UUID
       placeholder: 00000000-0000-4000-8000-000000000000
-      pattern: '^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$'
+      pattern: "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
       help: Choose the exact employee record whose basic profile this credential is intended to access.
   credentials:
     client:

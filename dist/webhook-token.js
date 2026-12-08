@@ -8,7 +8,7 @@ export async function verifyToken(token, secret, maxLength) {
     // A blinded MAC lets Web Crypto compare the two values without an early-exit string comparison.
     const key = await crypto.subtle.importKey("raw", crypto.getRandomValues(new Uint8Array(32)), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
     const expected = await crypto.subtle.sign("HMAC", key, encoder.encode(secret));
-    return await crypto.subtle.verify("HMAC", key, expected, encoder.encode(token)) ? { signature: null } : "signature";
+    return (await crypto.subtle.verify("HMAC", key, expected, encoder.encode(token))) ? { signature: null } : "signature";
 }
 export function verifySharedToken(proof, headers, payload, secret) {
     if (proof.header !== undefined) {

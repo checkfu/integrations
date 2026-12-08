@@ -42,7 +42,8 @@ reference:
       quote: "Token scopes: organizations:read, worker:read"
     api:
       read: 2026-12-07
-      from: [https://developer.deel.com/api/stable/reference/endpoints/organization-structure/get-organization-structures]
+      from:
+        [https://developer.deel.com/api/stable/reference/endpoints/organization-structure/get-organization-structures]
   gaps:
     - surface: api
       needs: api.deel_owner_read_receipt

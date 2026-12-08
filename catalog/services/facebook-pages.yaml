@@ -8,7 +8,7 @@ reference:
     - id: page_id
       label: Facebook Page ID
       placeholder: "123456789"
-      pattern: '^[1-9][0-9]{0,28}$'
+      pattern: "^[1-9][0-9]{0,28}$"
       help: In Graph API Explorer, obtain a Page access token and use the Page ID returned for that Page.
   credentials:
     page_token:

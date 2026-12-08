@@ -11,7 +11,9 @@ function address(value) {
         return null;
     const labels = url.hostname.split(".");
     const suffix = labels.at(-1) ?? "";
-    if (labels.length < 2 || !/[a-z]/u.test(suffix) || labels.some(label => !dnsLabel.test(label)) ||
+    if (labels.length < 2 ||
+        !/[a-z]/u.test(suffix) ||
+        labels.some(label => !dnsLabel.test(label)) ||
         nonPublicSuffix.test(url.hostname))
         return null;
     return url;
@@ -24,8 +26,11 @@ export function fromRegistryEntry(input) {
     if (isMapping(status) && status.status !== undefined && status.status !== "active")
         return null;
     const server = input.server ?? input;
-    if (!isMapping(server) || typeof server.name !== "string" || server.name.length > 200 ||
-        !registryName.test(server.name) || !Array.isArray(server.remotes))
+    if (!isMapping(server) ||
+        typeof server.name !== "string" ||
+        server.name.length > 200 ||
+        !registryName.test(server.name) ||
+        !Array.isArray(server.remotes))
         return null;
     const [, serverName] = server.name.split("/");
     if (serverName === undefined)
@@ -38,8 +43,7 @@ export function fromRegistryEntry(input) {
         const url = address(remote.url);
         if (url === null)
             continue;
-        const usesKey = Array.isArray(remote.headers) &&
-            remote.headers.some(header => isMapping(header) && header.isSecret === true);
+        const usesKey = Array.isArray(remote.headers) && remote.headers.some(header => isMapping(header) && header.isSecret === true);
         const connector = {
             id: server.name,
             name: name === "" ? serverName : name,

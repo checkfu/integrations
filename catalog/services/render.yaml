@@ -89,7 +89,8 @@ reference:
             webhook-timestamp: "1796601605"
             webhook-signature: v1,4dwWPhFBkefgAh7cJhcKzcDQdreGzko6LvsEuNr6vy4=
           body: '{"type":"deploy_ended","timestamp":"2026-12-07T00:00:00.000Z","data":{"id":"evt-00000000000000000001","serviceId":"srv-00000000000000000001","serviceName":"Fixture service","status":"succeeded"}}'
-          expected: { proof: signature, event: deploy_ended, id: evt-00000000000000000001, account: srv-00000000000000000001 }
+          expected:
+            { proof: signature, event: deploy_ended, id: evt-00000000000000000001, account: srv-00000000000000000001 }
       occurred_at:
         value: "{body.timestamp}"
         unit: iso

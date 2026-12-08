@@ -7,17 +7,28 @@ import * as mcp from "@checkfu/integrations/connectors"
 import { catalog } from "@checkfu/integrations/catalog"
 
 const files = new URL("../catalog/services/", import.meta.url)
-const services = readdirSync(files).filter(name => name.endsWith(".yaml")).map(name =>
-  parse(readFileSync(new URL(name, files), "utf8")))
+const services = readdirSync(files)
+  .filter(name => name.endsWith(".yaml"))
+  .map(name => parse(readFileSync(new URL(name, files), "utf8")))
 
 function settingsFor(definition) {
   return Object.fromEntries([
-    ["host_url", "https://fixture.example.com"], ["host_version", "test"],
-    ...(definition.reference.settings ?? []).map(field => [field.id,
-      field.default ?? field.choices?.[0]?.value ?? (field.pattern === undefined ? undefined : field.placeholder) ??
-      (field.host?.suffixes?.[0] === undefined ? undefined : "fixture." + field.host.suffixes[0]) ??
-      (field.id === "host" || field.id === "tenant_domain" ? "fixture.example.com" :
-        field.id === "region" ? "us" : field.id === "phone_number_id" ? "12345" : "fixture")]),
+    ["host_url", "https://fixture.example.com"],
+    ["host_version", "test"],
+    ...(definition.reference.settings ?? []).map(field => [
+      field.id,
+      field.default ??
+        field.choices?.[0]?.value ??
+        (field.pattern === undefined ? undefined : field.placeholder) ??
+        (field.host?.suffixes?.[0] === undefined ? undefined : "fixture." + field.host.suffixes[0]) ??
+        (field.id === "host" || field.id === "tenant_domain"
+          ? "fixture.example.com"
+          : field.id === "region"
+            ? "us"
+            : field.id === "phone_number_id"
+              ? "12345"
+              : "fixture"),
+    ]),
   ])
 }
 
@@ -25,7 +36,11 @@ test("every API base builds a credentials-free request to the declared origin", 
   const bases = services.filter(definition => definition.reference.surfaces.api?.base_url !== undefined)
   assert.ok(bases.length >= 95)
   for (const definition of bases) {
-    const request = api.apiRequest(definition.id, { method: "GET", path: "/example", query: { limit: 3 } }, settingsFor(definition))
+    const request = api.apiRequest(
+      definition.id,
+      { method: "GET", path: "/example", query: { limit: 3 } },
+      settingsFor(definition),
+    )
     const url = new URL(request.url)
     assert.equal(url.protocol, "https:", definition.id)
     assert.ok(url.pathname.endsWith("/example"), definition.id)
@@ -50,15 +65,21 @@ test("all declared checks resolve their path and select the vendor's API credent
 })
 
 test("readCheck uses the vendor's expectations and keeps unsigned API credential values out", async () => {
-  assert.deepEqual(await api.readCheck("slack", Response.json({ ok: false, error: "invalid_auth", user: "a", team: "b" })), {
-    ok: false, account: null,
-  })
+  assert.deepEqual(
+    await api.readCheck("slack", Response.json({ ok: false, error: "invalid_auth", user: "a", team: "b" })),
+    {
+      ok: false,
+      account: null,
+    },
+  )
   assert.deepEqual(await api.readCheck("slack", Response.json({ ok: true, user: "A", team: "Team" })), {
-    ok: true, account: "A in Team",
+    ok: true,
+    account: "A in Team",
   })
   assert.deepEqual(await api.readCheck("attio", Response.json({ active: false })), { ok: false, account: null })
   assert.deepEqual(await api.readCheck("github", Response.json({ login: "fixture" })), {
-    ok: true, account: "fixture",
+    ok: true,
+    account: "fixture",
   })
 })
 
@@ -67,19 +88,26 @@ test("Linq checks and reads a bounded chat page through its partner API", async 
   assert.equal(check.url, "https://api.linqapp.com/api/partner/v3/chats?limit=1")
   assert.equal(check.headers.has("authorization"), false)
   assert.deepEqual(await api.readCheck("linq", Response.json({ chats: [], next_cursor: null })), {
-    ok: true, account: null,
+    ok: true,
+    account: null,
   })
   assert.deepEqual(await api.readCheck("linq", Response.json({ error: "invalid_token" }, { status: 401 })), {
-    ok: false, account: null,
+    ok: false,
+    account: null,
   })
-  assert.equal(api.actionRequest("linq", "list_recent_chats", {}).url,
-    "https://api.linqapp.com/api/partner/v3/chats?limit=20")
+  assert.equal(
+    api.actionRequest("linq", "list_recent_chats", {}).url,
+    "https://api.linqapp.com/api/partner/v3/chats?limit=20",
+  )
 })
 
 test("regional catalog checks keep API and MCP credentials on their documented hosts", async () => {
   assert.equal(mcp.mcpUrl("fullstory", { region: "us" }), "https://api.fullstory.com/mcp/fullstory")
   assert.equal(mcp.mcpUrl("fullstory", { region: "eu" }), "https://api.eu1.fullstory.com/mcp/fullstory")
-  assert.equal(mcp.credentialHeaders("fullstory", "api_key", { token: "fixture" }).get("Authorization"), "Bearer fixture")
+  assert.equal(
+    mcp.credentialHeaders("fullstory", "api_key", { token: "fixture" }).get("Authorization"),
+    "Bearer fixture",
+  )
   const fullstory = api.checkRequest("fullstory", "api_key", { region: "eu" })
   assert.equal(fullstory.url, "https://api.fullstory.com/me")
   assert.deepEqual(await api.readCheck("fullstory", Response.json({ role: "USER" })), { ok: true, account: null })
@@ -88,31 +116,48 @@ test("regional catalog checks keep API and MCP credentials on their documented h
   const fillout = api.checkRequest("fillout", "api_key", { region: "eu", form_id: "fixture-form" })
   assert.equal(fillout.url, "https://eu-api.fillout.com/v1/api/forms/fixture-form")
   assert.equal(fillout.redirect, "manual")
-  assert.deepEqual(await api.readCheck("fillout", Response.json({ id: "fixture-form", name: "Fixture", questions: [] })),
-    { ok: true, account: null })
+  assert.deepEqual(
+    await api.readCheck("fillout", Response.json({ id: "fixture-form", name: "Fixture", questions: [] })),
+    { ok: true, account: null },
+  )
   assert.throws(() => api.checkRequest("fillout", "api_key", { region: "eu", form_id: "../fixture" }), /form_id/u)
 
   const gocardless = api.checkRequest("gocardless", "token", { environment: "sandbox", event_id: "EV123" })
   assert.equal(gocardless.url, "https://api-sandbox.gocardless.com/events/EV123")
   assert.equal(gocardless.headers.get("GoCardless-Version"), "2015-07-06")
   assert.equal(gocardless.headers.has("Authorization"), false)
-  assert.deepEqual(await api.readCheck("gocardless", Response.json({ events: { id: "EV123" } })), { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("gocardless", Response.json({ events: { id: "EV123" } })), {
+    ok: true,
+    account: null,
+  })
   assert.deepEqual(await api.readCheck("gocardless", Response.json({ id: "EV123" })), { ok: false, account: null })
 })
 
 test("API requests refuse ambiguous paths and preserve the base path", () => {
-  for (const path of ["https://other.test/example", "//other.test/example", "/../outside", "/a/%2E%2E/b",
-    "/a/%2f%2fother.test", "/a\\b", "/example?token=abc", "/example#target"]) {
+  for (const path of [
+    "https://other.test/example",
+    "//other.test/example",
+    "/../outside",
+    "/a/%2E%2E/b",
+    "/a/%2f%2fother.test",
+    "/a\\b",
+    "/example?token=abc",
+    "/example#target",
+  ]) {
     assert.throws(() => api.apiRequest("stripe", { method: "GET", path }), /path/u)
   }
 })
 
 test("Stripe encodes its documented form bodies and Telegram exposes its path credential placement", async () => {
-  const request = api.apiRequest("stripe", { method: "POST", path: "/v1/customers",
-    body: { name: "Amelia & Co", metadata: { source: "test" } } })
+  const request = api.apiRequest("stripe", {
+    method: "POST",
+    path: "/v1/customers",
+    body: { name: "Amelia & Co", metadata: { source: "test" } },
+  })
   assert.match(request.headers.get("content-type"), /application\/x-www-form-urlencoded/u)
   assert.deepEqual(Object.fromEntries(new URLSearchParams(await request.text())), {
-    name: "Amelia & Co", "metadata[source]": "test",
+    name: "Amelia & Co",
+    "metadata[source]": "test",
   })
   const telegram = services.find(entry => entry.id === "telegram")
   assert.ok(telegram)
@@ -138,7 +183,14 @@ test("the catalog describes Stripe key entry and produces bounded read tools", (
 
 test("all written actions expose schemas and build valid requests", () => {
   let count = 0
-  const samples = { string: "fixture", integer: 1, number: 1, boolean: true, array: ["fixture"], object: { label: "fixture" } }
+  const samples = {
+    string: "fixture",
+    integer: 1,
+    number: 1,
+    boolean: true,
+    array: ["fixture"],
+    object: { label: "fixture" },
+  }
   for (const definition of services) {
     const items = definition.reference.surfaces.api?.actions ?? []
     if (items.length === 0) continue
@@ -148,13 +200,20 @@ test("all written actions expose schemas and build valid requests", () => {
       const { name, request } = item
       const tool = tools.find(tool => tool.name === name)
       assert.ok(tool)
-      const input = Object.fromEntries(Object.entries(tool.inputSchema.properties).map(([key, field]) =>
-        [key, field.enum?.[0] ?? samples[field.type]]))
+      const input = Object.fromEntries(
+        Object.entries(tool.inputSchema.properties).map(([key, field]) => [
+          key,
+          field.enum?.[0] ?? samples[field.type],
+        ]),
+      )
       const prepared = api.actionRequest(definition.id, name, input, settingsFor(definition))
       assert.equal(prepared.method, request.split(" ")[0], definition.id + "/" + name)
       assert.equal(tool.description, item.summary)
-      assert.ok(Object.entries(item.input ?? {}).filter(([,field]) => field.required)
-        .every(([key]) => tool.inputSchema.required.includes(key)))
+      assert.ok(
+        Object.entries(item.input ?? {})
+          .filter(([, field]) => field.required)
+          .every(([key]) => tool.inputSchema.required.includes(key)),
+      )
       assert.ok(!decodeURI(prepared.url).includes("{"), definition.id + "/" + name)
       count++
     }
@@ -180,18 +239,27 @@ test("an HTML response does not confirm a credential even with status 200", asyn
 
 test("credential checks require a declared account identifier in the vendor response", async () => {
   assert.deepEqual(await api.readCheck("stripe", Response.json({ object: "account" })), { ok: false, account: null })
-  assert.deepEqual(await api.readCheck("stripe", Response.json({ object: "list", id: "acct_example" })), { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("stripe", Response.json({ object: "list", id: "acct_example" })), {
+    ok: false,
+    account: null,
+  })
   assert.deepEqual(await api.readCheck("stripe", Response.json({ object: "account", id: "acct_example" })), {
-    ok: true, account: "acct_example",
+    ok: true,
+    account: "acct_example",
   })
-  assert.deepEqual(await api.readCheck("confluence", Response.json({ type: "anonymous" })), { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("confluence", Response.json({ type: "anonymous" })), {
+    ok: false,
+    account: null,
+  })
   assert.deepEqual(await api.readCheck("confluence", Response.json({ type: "known", accountId: "fixture" })), {
-    ok: true, account: "fixture",
+    ok: true,
+    account: "fixture",
   })
-  assert.equal(api.checkRequest("confluence", "api_token", { site: "fixture" }).url,
-    "https://fixture.atlassian.net/wiki/rest/api/user/current")
-  assert.equal(api.openApi("confluence", { site: "fixture" }).baseUrl,
-    "https://fixture.atlassian.net/wiki/api/v2")
+  assert.equal(
+    api.checkRequest("confluence", "api_token", { site: "fixture" }).url,
+    "https://fixture.atlassian.net/wiki/rest/api/user/current",
+  )
+  assert.equal(api.openApi("confluence", { site: "fixture" }).baseUrl, "https://fixture.atlassian.net/wiki/api/v2")
 })
 
 test("every listed API credential retains the documented placement", () => {
@@ -211,10 +279,19 @@ test("a Basic credential can use the vendor's empty username", () => {
 
 test("resource checks require their response fields without claiming account identity", async () => {
   assert.deepEqual(await api.readCheck("google-slides", Response.json({})), { ok: false, account: null })
-  assert.deepEqual(await api.readCheck("google-slides", Response.json({ presentationId: "example" })), { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("google-slides", Response.json({ presentationId: "example" })), {
+    ok: true,
+    account: null,
+  })
   const settings = { project_id: "example-project" }
-  assert.equal(api.checkRequest("google-translate", "google_oauth", settings).headers.get("x-goog-user-project"), "example-project")
-  assert.equal(api.actionRequest("google-translate", "list_supported_languages", {}, settings).headers.get("x-goog-user-project"), "example-project")
+  assert.equal(
+    api.checkRequest("google-translate", "google_oauth", settings).headers.get("x-goog-user-project"),
+    "example-project",
+  )
+  assert.equal(
+    api.actionRequest("google-translate", "list_supported_languages", {}, settings).headers.get("x-goog-user-project"),
+    "example-project",
+  )
   assert.deepEqual(await api.readCheck("google-translate", Response.json({})), { ok: false, account: null })
 })
 
@@ -227,16 +304,20 @@ test("an operation refusal from a custom definition is applied before a request 
 
 test("new ranked service checks distinguish the credential response from anonymous data", async () => {
   assert.deepEqual(await api.readCheck("hunter", Response.json({ data: { id: 48494 } })), {
-    ok: true, account: "48494",
+    ok: true,
+    account: "48494",
   })
   assert.deepEqual(await api.readCheck("hugging-face", Response.json({ name: "smoke", type: "user" })), {
-    ok: true, account: "smoke",
+    ok: true,
+    account: "smoke",
   })
   assert.deepEqual(await api.readCheck("pinecone", Response.json({ name: "sample", host: "project.example" })), {
-    ok: true, account: null,
+    ok: true,
+    account: null,
   })
   assert.deepEqual(await api.readCheck("google-ads", Response.json({ resourceNames: ["customers/1234567890"] })), {
-    ok: true, account: null,
+    ok: true,
+    account: null,
   })
   for (const id of ["hunter", "hugging-face", "pinecone", "google-ads"]) {
     assert.deepEqual(await api.readCheck(id, Response.json({})), { ok: false, account: null }, id)
@@ -245,22 +326,28 @@ test("new ranked service checks distinguish the credential response from anonymo
 
 test("catalog checks preserve the account boundary of Graph, Qdrant, and WordPress", async () => {
   assert.deepEqual(await api.readCheck("microsoft-entra-id", Response.json({ id: "principal-fixture" })), {
-    ok: true, account: "principal-fixture",
+    ok: true,
+    account: "principal-fixture",
   })
   assert.deepEqual(await api.readCheck("microsoft-sharepoint", Response.json({ id: "site-fixture" })), {
-    ok: true, account: null,
+    ok: true,
+    account: null,
   })
   assert.deepEqual(await api.readCheck("qdrant", Response.json({ status: "ok", result: { exists: false } })), {
-    ok: false, account: null,
+    ok: false,
+    account: null,
   })
   assert.deepEqual(await api.readCheck("qdrant", Response.json({ status: "ok", result: { exists: true } })), {
-    ok: true, account: null,
+    ok: true,
+    account: null,
   })
   assert.deepEqual(await api.readCheck("gravity-forms", Response.json({ status: 401, body: { code: "invalid" } })), {
-    ok: false, account: null,
+    ok: false,
+    account: null,
   })
   assert.deepEqual(await api.readCheck("gravity-forms", Response.json({ status: 200, body: { id: 1 } })), {
-    ok: true, account: null,
+    ok: true,
+    account: null,
   })
 })
 
@@ -269,49 +356,79 @@ test("Jina's key check uses its authenticated bounded batch read", async () => {
   assert.deepEqual(await api.readCheck("jina-ai", Response.json([])), { ok: true, account: null })
   assert.deepEqual(await api.readCheck("jina-ai", Response.json({})), { ok: false, account: null })
   assert.deepEqual(await api.readCheck("jina-ai", Response.json({ code: "AUTH_MISSING_API_KEY" }, { status: 401 })), {
-    ok: false, account: null,
+    ok: false,
+    account: null,
   })
 })
 
 test("Magento storefront view codes start with a letter", () => {
   const settings = { host: "store.example.org", store_code: "Shop_2" }
-  assert.equal(api.checkRequest("magento", "customer_token", settings).url,
-    "https://store.example.org/rest/Shop_2/V1/customers/me?fields=id")
+  assert.equal(
+    api.checkRequest("magento", "customer_token", settings).url,
+    "https://store.example.org/rest/Shop_2/V1/customers/me?fields=id",
+  )
   for (const store_code of ["1shop", "_shop"]) {
     assert.throws(() => api.checkRequest("magento", "customer_token", { ...settings, store_code }), /Invalid/u)
   }
 })
 
 test("Podio sends the documented OAuth2 header and checks the user ID", async () => {
-  assert.equal(api.credentialHeaders("podio", "access_token", { token: "fixture" }).get("authorization"), "OAuth2 fixture")
+  assert.equal(
+    api.credentialHeaders("podio", "access_token", { token: "fixture" }).get("authorization"),
+    "OAuth2 fixture",
+  )
   assert.equal(api.actionRequest("podio", "get_organization", { org_id: 42 }).url, "https://api.podio.com/org/42")
   assert.deepEqual(await api.readCheck("podio", Response.json({ user: { user_id: 42 }, calendar_code: "private" })), {
-    ok: true, account: "42",
+    ok: true,
+    account: "42",
   })
   assert.deepEqual(await api.readCheck("podio", Response.json({ user: {} })), { ok: false, account: null })
 })
 
 test("Rocket.Chat sends its token and user ID together and requires a successful profile", async () => {
   const settings = { host: "chat.example.org" }
-  const headers = api.credentialHeaders("rocket-chat", "personal_access_token", { token: "fixture", user_id: "u_fixture" })
+  const headers = api.credentialHeaders("rocket-chat", "personal_access_token", {
+    token: "fixture",
+    user_id: "u_fixture",
+  })
   assert.equal(headers.get("x-auth-token"), "fixture")
   assert.equal(headers.get("x-user-id"), "u_fixture")
-  assert.equal(api.checkRequest("rocket-chat", "personal_access_token", settings).url, "https://chat.example.org/api/v1/me")
+  assert.equal(
+    api.checkRequest("rocket-chat", "personal_access_token", settings).url,
+    "https://chat.example.org/api/v1/me",
+  )
   assert.deepEqual(await api.readCheck("rocket-chat", Response.json({ success: true, _id: "u_fixture" })), {
-    ok: true, account: "u_fixture",
+    ok: true,
+    account: "u_fixture",
   })
   assert.deepEqual(await api.readCheck("rocket-chat", Response.json({ success: false, _id: "u_fixture" })), {
-    ok: false, account: null,
+    ok: false,
+    account: null,
   })
 })
 
 test("Baserow and NocoDB use bounded confirmed reads with separate REST and MCP credentials", async () => {
   const cases = [
-    ["baserow", { table_id: "42" }, "https://api.baserow.io/api/database/rows/table/42/?size=1",
-      { header: "Authorization", value: "Token {key}" }, "results", "https://api.baserow.io/api/schema.json", "https://api.baserow.io/mcp", "client_id_document"],
-    ["nocodb", { base_id: "pfixture", table_id: "mfixture" },
+    [
+      "baserow",
+      { table_id: "42" },
+      "https://api.baserow.io/api/database/rows/table/42/?size=1",
+      { header: "Authorization", value: "Token {key}" },
+      "results",
+      "https://api.baserow.io/api/schema.json",
+      "https://api.baserow.io/mcp",
+      "client_id_document",
+    ],
+    [
+      "nocodb",
+      { base_id: "pfixture", table_id: "mfixture" },
       "https://app.nocodb.com/api/v3/data/pfixture/mfixture/records?pageSize=1",
-      { header: "xc-token", value: "{key}" }, "records", "https://nocodb.com/apis/v3/swagger-v3.json", "https://app.nocodb.com/mcp", "dynamic"],
+      { header: "xc-token", value: "{key}" },
+      "records",
+      "https://nocodb.com/apis/v3/swagger-v3.json",
+      "https://app.nocodb.com/mcp",
+      "dynamic",
+    ],
   ]
   for (const [service, settings, url, send, field, document, remote, registration] of cases) {
     const check = api.checkRequest(service, "api_key", settings)
@@ -325,9 +442,14 @@ test("Baserow and NocoDB use bounded confirmed reads with separate REST and MCP 
     assert.throws(() => mcp.credentialSend(service, "api_key"), /does not accept credential/u)
     assert.deepEqual(await api.readCheck(service, Response.json({ [field]: [] })), { ok: true, account: null }, service)
     assert.deepEqual(await api.readCheck(service, Response.json({ wrong: [] })), { ok: false, account: null }, service)
-    assert.deepEqual(await api.readCheck(service, Response.json({ [field]: [] }, { status: 401 })), {
-      ok: false, account: null,
-    }, service)
+    assert.deepEqual(
+      await api.readCheck(service, Response.json({ [field]: [] }, { status: 401 })),
+      {
+        ok: false,
+        account: null,
+      },
+      service,
+    )
   }
 })
 
@@ -346,11 +468,13 @@ test("Facebook Pages checks the selected Page feed without claiming account iden
   assert.equal(check.url, "https://graph.facebook.com/v27.0/123456789/feed?fields=id&limit=1")
   assert.equal(check.headers.has("authorization"), false)
   assert.deepEqual(api.credentialSend("facebook-pages", "page_token"), {
-    header: "Authorization", value: "Bearer {token}",
+    header: "Authorization",
+    value: "Bearer {token}",
   })
   assert.deepEqual(await api.readCheck("facebook-pages", Response.json({ data: [] })), { ok: true, account: null })
   assert.deepEqual(await api.readCheck("facebook-pages", Response.json({ id: "123456789", name: "A Page" })), {
-    ok: false, account: null,
+    ok: false,
+    account: null,
   })
   const action = api.actionRequest("facebook-pages", "list_one_feed_post", {}, page)
   assert.equal(new URL(action.url).searchParams.get("fields"), "id,created_time")
@@ -368,13 +492,14 @@ test("Spotify provides an app credential check and leaves agent tools unavailabl
   assert.deepEqual(await api.readCheck("spotify", Response.json({ type: "artist" })), { ok: true, account: null })
 })
 
-
 test("Gotify checks a client through the configured owner's single-message read", async () => {
   const request = api.checkRequest("gotify", "client", { host: "gotify.example.test" })
   assert.equal(request.url, "https://gotify.example.test/message?limit=1")
   assert.deepEqual(api.credentialSend("gotify", "client"), { header: "X-Gotify-Key", value: "{token}" })
-  assert.deepEqual(await api.readCheck("gotify", Response.json({ messages: [], paging: { size: 1 } })),
-    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("gotify", Response.json({ messages: [], paging: { size: 1 } })), {
+    ok: true,
+    account: null,
+  })
   assert.deepEqual(await api.readCheck("gotify", Response.json({ messages: [] })), { ok: false, account: null })
 })
 
@@ -393,8 +518,10 @@ test("Elasticsearch accepts one configured index and rejects index patterns in t
   assert.equal(url.pathname, "/sample-index/_settings/index.mapping.total_fields.limit")
   assert.equal(url.searchParams.get("expand_wildcards"), "none")
   for (const index_name of ["first,second", "_all", "sample*", "UPPERCASE", "a b"]) {
-    assert.throws(() => api.actionRequest("elasticsearch", "read_index_field_limit", {}, { ...settings, index_name }),
-      /Invalid setting: index_name/u)
+    assert.throws(
+      () => api.actionRequest("elasticsearch", "read_index_field_limit", {}, { ...settings, index_name }),
+      /Invalid setting: index_name/u,
+    )
   }
 })
 
@@ -406,19 +533,27 @@ test("Mailjet and APITemplate expose governed request builders without requiring
 })
 
 test("an API operation refusal applies to equivalent encodings of the documented route", () => {
-  for (const path of ["/v2/delete-object", "/v2/%64elete-object", "/v2/delete%2Dobject",
-    "/v%32/delete-object", "/v2/delete-object/"]) {
+  for (const path of [
+    "/v2/delete-object",
+    "/v2/%64elete-object",
+    "/v2/delete%2Dobject",
+    "/v%32/delete-object",
+    "/v2/delete-object/",
+  ]) {
     assert.throws(() => api.apiRequest("apitemplate-io", { method: "GET", path }), /definition refuses/u)
   }
 })
 
-
 test("Mailjet contact list actions take the vendor's numeric list ID", () => {
   const settings = { region: "standard" }
-  assert.throws(() => api.actionRequest("mailjet", "get_contact_list", { list_id: "invalid-id" }, settings),
-    /Invalid API action input: list_id/u)
-  assert.equal(api.actionRequest("mailjet", "get_contact_list", { list_id: 123 }, settings).url,
-    "https://api.mailjet.com/v3/REST/contactslist/123")
+  assert.throws(
+    () => api.actionRequest("mailjet", "get_contact_list", { list_id: "invalid-id" }, settings),
+    /Invalid API action input: list_id/u,
+  )
+  assert.equal(
+    api.actionRequest("mailjet", "get_contact_list", { list_id: 123 }, settings).url,
+    "https://api.mailjet.com/v3/REST/contactslist/123",
+  )
 })
 
 test("DynamoDB is listed without offering an unsigned transport", () => {
@@ -431,17 +566,33 @@ test("DynamoDB is listed without offering an unsigned transport", () => {
 
 test("PhantomBuster deploys the v2 workspace key separately from its MCP OAuth connection", async () => {
   assert.equal(mcp.connectors.phantombuster.mcp.registration, "client_id_document")
-  assert.equal(api.checkRequest("phantombuster", "workspace_key").url,
-    "https://api.phantombuster.com/api/v2/orgs/fetch-resources")
+  assert.equal(
+    api.checkRequest("phantombuster", "workspace_key").url,
+    "https://api.phantombuster.com/api/v2/orgs/fetch-resources",
+  )
   assert.deepEqual(api.credentialSend("phantombuster", "workspace_key"), {
-    header: "X-Phantombuster-Key", value: "{token}",
+    header: "X-Phantombuster-Key",
+    value: "{token}",
   })
-  assert.deepEqual(await api.readCheck("phantombuster", Response.json({
-    agentCount: 0, dailyExecutionTime: 0,
-  })), { ok: true, account: null })
-  assert.deepEqual(await api.readCheck("phantombuster", Response.json({
-    message: "Invalid key",
-  })), { ok: false, account: null })
+  assert.deepEqual(
+    await api.readCheck(
+      "phantombuster",
+      Response.json({
+        agentCount: 0,
+        dailyExecutionTime: 0,
+      }),
+    ),
+    { ok: true, account: null },
+  )
+  assert.deepEqual(
+    await api.readCheck(
+      "phantombuster",
+      Response.json({
+        message: "Invalid key",
+      }),
+    ),
+    { ok: false, account: null },
+  )
 })
 
 test("DeepL sends usage checks only to the selected documented API endpoint", async () => {
@@ -456,12 +607,17 @@ test("DeepL sends usage checks only to the selected documented API endpoint", as
     assert.equal(request.headers.has("authorization"), false)
   }
   assert.deepEqual(api.credentialSend("deepl", "api_key"), {
-    header: "Authorization", value: "DeepL-Auth-Key {token}",
+    header: "Authorization",
+    value: "DeepL-Auth-Key {token}",
   })
-  assert.deepEqual(await api.readCheck("deepl", Response.json({ character_count: 0, character_limit: 500000 })),
-    { ok: true, account: null })
-  assert.deepEqual(await api.readCheck("deepl", Response.json({ message: "Missing Authorization header" })),
-    { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("deepl", Response.json({ character_count: 0, character_limit: 500000 })), {
+    ok: true,
+    account: null,
+  })
+  assert.deepEqual(await api.readCheck("deepl", Response.json({ message: "Missing Authorization header" })), {
+    ok: false,
+    account: null,
+  })
   assert.equal(mcp.connectors.deepl.mcp.url, "https://mcp.deepl.com/v1/mcp")
 })
 
@@ -470,58 +626,87 @@ test("Dropcontact prepares independent REST and MCP authentication for the same 
   assert.equal(request.url, "https://api.dropcontact.com/v1/account/credits")
   assert.equal(request.headers.has("x-access-token"), false)
   assert.deepEqual(api.credentialSend("dropcontact", "api_key"), {
-    header: "X-Access-Token", value: "{token}",
+    header: "X-Access-Token",
+    value: "{token}",
   })
   assert.deepEqual(await api.readCheck("dropcontact", Response.json({ credits: 0 })), { ok: true, account: null })
-  assert.deepEqual(await api.readCheck("dropcontact", Response.json({ detail: "no-credentials" })),
-    { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("dropcontact", Response.json({ detail: "no-credentials" })), {
+    ok: false,
+    account: null,
+  })
   assert.deepEqual(mcp.credentialSend("dropcontact", "api_key"), {
-    header: "Authorization", value: "Bearer {token}",
+    header: "Authorization",
+    value: "Bearer {token}",
   })
 })
 
 test("Grist profile checks reject the anonymous user even when the endpoint returns an ID", async () => {
-  assert.deepEqual(await api.readCheck("grist", Response.json({ id: 42, anonymous: true })),
-    { ok: false, account: null })
-  assert.deepEqual(await api.readCheck("grist", Response.json({ id: 101, name: "Helga Hufflepuff" })),
-    { ok: true, account: "101" })
+  assert.deepEqual(await api.readCheck("grist", Response.json({ id: 42, anonymous: true })), {
+    ok: false,
+    account: null,
+  })
+  assert.deepEqual(await api.readCheck("grist", Response.json({ id: 101, name: "Helga Hufflepuff" })), {
+    ok: true,
+    account: "101",
+  })
 })
 
 test("Customer.io reads one configured automation in the designated credential region", async () => {
   assert.deepEqual(api.credentialSend("customer-io", "app_key"), {
-    header: "Authorization", value: "Bearer {token}",
+    header: "Authorization",
+    value: "Bearer {token}",
   })
-  for (const [region, host] of [["us", "api.customer.io"], ["eu", "api-eu.customer.io"]]) {
+  for (const [region, host] of [
+    ["us", "api.customer.io"],
+    ["eu", "api-eu.customer.io"],
+  ]) {
     const settings = { region, campaign_id: "42" }
     const request = api.checkRequest("customer-io", "app_key", settings)
     assert.equal(request.url, "https://" + host + "/v1/campaigns/42")
     assert.equal(request.headers.has("authorization"), false)
     assert.equal(api.actionRequest("customer-io", "get_automation", {}, settings).url, request.url)
-    assert.throws(() => api.actionRequest("customer-io", "get_automation", { campaign_id: "77" }, settings), /Unexpected/u)
+    assert.throws(
+      () => api.actionRequest("customer-io", "get_automation", { campaign_id: "77" }, settings),
+      /Unexpected/u,
+    )
   }
-  assert.deepEqual(await api.readCheck("customer-io", Response.json({ campaign: { id: 42 } })),
-    { ok: true, account: null })
-  assert.deepEqual(await api.readCheck("customer-io", Response.json({ error: "unauthorized" })),
-    { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("customer-io", Response.json({ campaign: { id: 42 } })), {
+    ok: true,
+    account: null,
+  })
+  assert.deepEqual(await api.readCheck("customer-io", Response.json({ error: "unauthorized" })), {
+    ok: false,
+    account: null,
+  })
   assert.equal(mcp.mcpUrl("customer-io", { region: "eu" }), "https://mcp-eu.customer.io/mcp")
 })
 
 test("action documents preserve JSON negotiation without dropping vendor-specific headers", () => {
   const base = {
-    format: 1, id: "fixture", name: "Fixture",
+    format: 1,
+    id: "fixture",
+    name: "Fixture",
     reference: {
-      domain: "example.test", categories: [], sources: {}, credentials: {},
-      surfaces: { api: {
-        type: "actions", base_url: "https://api.example.test/v1",
-        headers: { Accept: "application/json" },
-        actions: [
-          {
-            name: "get_balance", request: "GET /balance", summary: "Read one balance.",
-            response_media_type: "application/json",
-          },
-          { name: "unqualified_read", request: "GET /other", summary: "An unrelated read." },
-        ],
-      } },
+      domain: "example.test",
+      categories: [],
+      sources: {},
+      credentials: {},
+      surfaces: {
+        api: {
+          type: "actions",
+          base_url: "https://api.example.test/v1",
+          headers: { Accept: "application/json" },
+          actions: [
+            {
+              name: "get_balance",
+              request: "GET /balance",
+              summary: "Read one balance.",
+              response_media_type: "application/json",
+            },
+            { name: "unqualified_read", request: "GET /other", summary: "An unrelated read." },
+          ],
+        },
+      },
     },
   }
   const document = api.actionDocument(base)
@@ -544,8 +729,13 @@ test("a named write projects one documented JSON operation and prepares the same
   assert.deepEqual(Object.keys(issue.paths), [issuePath])
   const create = issue.paths[issuePath].post
   assert.equal(create.operationId, "create_issue")
-  assert.deepEqual(create.parameters.map(({ name, in: placement, required }) => [name, placement, required]),
-    [["owner", "path", true], ["repo", "path", true]])
+  assert.deepEqual(
+    create.parameters.map(({ name, in: placement, required }) => [name, placement, required]),
+    [
+      ["owner", "path", true],
+      ["repo", "path", true],
+    ],
+  )
   const issueBody = create.requestBody.content["application/json"].schema
   assert.equal(create.requestBody.required, true)
   assert.equal(issueBody.additionalProperties, false)
@@ -554,7 +744,9 @@ test("a named write projects one documented JSON operation and prepares the same
   assert.deepEqual(create.responses["201"].content, { "application/vnd.github+json": {} })
 
   const issueRequest = api.actionRequest("github", "create_issue", {
-    owner: "octocat", repo: "Hello-World", title: "Example issue",
+    owner: "octocat",
+    repo: "Hello-World",
+    title: "Example issue",
   })
   assert.equal(issueRequest.url, "https://api.github.com/repos/octocat/Hello-World/issues")
   assert.equal(issueRequest.method, "POST")
@@ -574,9 +766,16 @@ test("a named write projects one documented JSON operation and prepares the same
   assert.equal(slackRequest.headers.get("content-type"), "application/json")
   assert.equal(slackRequest.redirect, "manual")
   assert.deepEqual(await slackRequest.json(), { channel: "C12345", text: "Example" })
-  assert.match(api.apiRequest("slack", {
-    method: "POST", path: "/api/chat.postMessage", body: { channel: "C12345", text: "Example" },
-  }).headers.get("content-type"), /^application\/x-www-form-urlencoded/u)
+  assert.match(
+    api
+      .apiRequest("slack", {
+        method: "POST",
+        path: "/api/chat.postMessage",
+        body: { channel: "C12345", text: "Example" },
+      })
+      .headers.get("content-type"),
+    /^application\/x-www-form-urlencoded/u,
+  )
 
   assert.equal(api.actionDocument("github"), null)
   assert.equal(api.actionDocument("slack"), null)
@@ -585,43 +784,81 @@ test("a named write projects one documented JSON operation and prepares the same
 
 test("explicit action selection preserves path, query and body placement and rejects unrepresentable writes", () => {
   const source = {
-    format: 1, id: "fixture", name: "Fixture",
+    format: 1,
+    id: "fixture",
+    name: "Fixture",
     reference: {
-      domain: "example.test", categories: [], sources: {}, credentials: {},
-      surfaces: { api: {
-        type: "actions", base_url: "https://api.example.test/v1",
-        actions: [
-          { name: "read", request: "GET /things", summary: "List things." },
-          {
-            name: "write", request: "POST /things/{id}", summary: "Create a record.",
-            request_media_type: "application/json", response_media_type: "application/json",
-            input: {
-              verbose: { type: "boolean", in: "query" },
-              text: { type: "string", in: "body", required: true },
+      domain: "example.test",
+      categories: [],
+      sources: {},
+      credentials: {},
+      surfaces: {
+        api: {
+          type: "actions",
+          base_url: "https://api.example.test/v1",
+          actions: [
+            { name: "read", request: "GET /things", summary: "List things." },
+            {
+              name: "write",
+              request: "POST /things/{id}",
+              summary: "Create a record.",
+              request_media_type: "application/json",
+              response_media_type: "application/json",
+              input: {
+                verbose: { type: "boolean", in: "query" },
+                text: { type: "string", in: "body", required: true },
+              },
             },
-          },
-        ],
-      } },
+          ],
+        },
+      },
     },
   }
   const selected = { action: "write" }
   const operation = api.actionDocument(source, {}, selected).paths["/things/{id}"].post
-  assert.deepEqual(operation.parameters.map(({ name, in: placement }) => [name, placement]),
-    [["verbose", "query"], ["id", "path"]])
+  assert.deepEqual(
+    operation.parameters.map(({ name, in: placement }) => [name, placement]),
+    [
+      ["verbose", "query"],
+      ["id", "path"],
+    ],
+  )
   assert.deepEqual(Object.keys(operation.requestBody.content["application/json"].schema.properties), ["text"])
   assert.deepEqual(Object.keys(api.actionDocument(source, {}, { action: "read" }).paths), ["/things"])
   for (const change of [
-    api => { api.actions[1].request = "POST /things/{id}?fixed=1" },
-    api => { api.actions[1].request = "POST /things/{id} extra" },
-    api => { api.actions[1].request = "PATCH /things/{id}" },
-    api => { delete api.actions[1].request_media_type },
-    api => { api.actions[1].input.text.in = "header" },
-    api => { api.actions[1].input.id = { type: "boolean" } },
-    api => { api.actions[1].success_status = 500 },
-    api => { api.actions.push({ ...api.actions[1] }) },
-    api => { api.headers = { "X-Api-Version": "1" } },
-    api => { api.headers = { Accept: "text/csv" } },
-    api => { api.refused = [{ method: "POST", path: "/things/fixture" }] },
+    api => {
+      api.actions[1].request = "POST /things/{id}?fixed=1"
+    },
+    api => {
+      api.actions[1].request = "POST /things/{id} extra"
+    },
+    api => {
+      api.actions[1].request = "PATCH /things/{id}"
+    },
+    api => {
+      delete api.actions[1].request_media_type
+    },
+    api => {
+      api.actions[1].input.text.in = "header"
+    },
+    api => {
+      api.actions[1].input.id = { type: "boolean" }
+    },
+    api => {
+      api.actions[1].success_status = 500
+    },
+    api => {
+      api.actions.push({ ...api.actions[1] })
+    },
+    api => {
+      api.headers = { "X-Api-Version": "1" }
+    },
+    api => {
+      api.headers = { Accept: "text/csv" }
+    },
+    api => {
+      api.refused = [{ method: "POST", path: "/things/fixture" }]
+    },
   ]) {
     const unavailable = structuredClone(source)
     change(unavailable.reference.surfaces.api)
@@ -654,10 +891,14 @@ test("Onfleet checks the credential's organization with blank-password Basic pla
   assert.deepEqual(api.credentialSend("onfleet", "organization_key"), {
     basic: { username: "{token}", password: "" },
   })
-  assert.deepEqual(await api.readCheck("onfleet", Response.json({ id: "organization-id", name: "Fixture Fleet" })),
-    { ok: true, account: "organization-id" })
-  assert.deepEqual(await api.readCheck("onfleet", Response.json({ name: "Unrecognized reply" })),
-    { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("onfleet", Response.json({ id: "organization-id", name: "Fixture Fleet" })), {
+    ok: true,
+    account: "organization-id",
+  })
+  assert.deepEqual(await api.readCheck("onfleet", Response.json({ name: "Unrecognized reply" })), {
+    ok: false,
+    account: null,
+  })
   assert.equal(api.actionRequest("onfleet", "get_organization", {}).url, check.url)
 })
 
@@ -668,14 +909,22 @@ test("Discourse keeps both API key headers and connects MCP on the selected foru
   assert.equal(check.headers.has("api-key"), false)
   assert.equal(check.headers.has("api-username"), false)
   assert.deepEqual(api.credentialSend("discourse", "api_key"), {
-    header: "Api-Key", value: "{token}", headers: { "Api-Username": "{username}" },
+    header: "Api-Key",
+    value: "{token}",
+    headers: { "Api-Username": "{username}" },
   })
-  assert.deepEqual(await api.readCheck("discourse", Response.json({ current_user: { id: 23 } })),
-    { ok: true, account: "23" })
-  assert.deepEqual(await api.readCheck("discourse", Response.json({ errors: ["not logged in"] }, { status: 404 })),
-    { ok: false, account: null })
-  assert.equal(api.actionRequest("discourse", "get_post", { id: 23 }, settings).url,
-    "https://forum.example.com/posts/23.json")
+  assert.deepEqual(await api.readCheck("discourse", Response.json({ current_user: { id: 23 } })), {
+    ok: true,
+    account: "23",
+  })
+  assert.deepEqual(await api.readCheck("discourse", Response.json({ errors: ["not logged in"] }, { status: 404 })), {
+    ok: false,
+    account: null,
+  })
+  assert.equal(
+    api.actionRequest("discourse", "get_post", { id: 23 }, settings).url,
+    "https://forum.example.com/posts/23.json",
+  )
   assert.equal(mcp.mcpUrl("discourse", settings), "https://forum.example.com/mcp")
   assert.equal(mcp.connectors.discourse.mcp.registration, "client_id_document")
   assert.throws(() => mcp.mcpUrl("discourse", { host: "forum.example.com/redirect" }), /host/u)
@@ -684,8 +933,10 @@ test("Discourse keeps both API key headers and connects MCP on the selected foru
 test("Grafana builds a bounded dashboard read without advertising the upstream write operations", () => {
   const settings = { stack_host: "fixture.grafana.net", namespace: "stacks-12345" }
   const request = api.actionRequest("grafana", "list_one_dashboard", {}, settings)
-  assert.equal(request.url,
-    "https://fixture.grafana.net/apis/dashboard.grafana.app/v1/namespaces/stacks-12345/dashboards?limit=1")
+  assert.equal(
+    request.url,
+    "https://fixture.grafana.net/apis/dashboard.grafana.app/v1/namespaces/stacks-12345/dashboards?limit=1",
+  )
   assert.equal(api.apiSetup("grafana", settings).documentUrl, null)
   assert.equal(api.actionDocument("grafana", settings), null)
 })
@@ -694,12 +945,17 @@ test("Bannerbear uses the V5 quota read rather than the V2 project key check", a
   const input = api.checkRequest("bannerbear", "v5_api_key")
   assert.equal(input.url, "https://api.bannerbear.com/v5/account")
   assert.deepEqual(api.credentialSend("bannerbear", "v5_api_key"), {
-    header: "Authorization", value: "Bearer {token}",
+    header: "Authorization",
+    value: "Bearer {token}",
   })
-  assert.deepEqual(await api.readCheck("bannerbear", Response.json({ uid: "example-account", quota: {} })),
-    { ok: true, account: "example-account" })
-  assert.deepEqual(await api.readCheck("bannerbear", Response.json({ message: "Authorized", project: "V2" })),
-    { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("bannerbear", Response.json({ uid: "example-account", quota: {} })), {
+    ok: true,
+    account: "example-account",
+  })
+  assert.deepEqual(await api.readCheck("bannerbear", Response.json({ message: "Authorized", project: "V2" })), {
+    ok: false,
+    account: null,
+  })
   assert.equal(api.actionRequest("bannerbear", "get_account", {}).url, input.url)
   assert.equal(mcp.connectors.bannerbear.mcp.registration, "dynamic")
   assert.equal(mcp.connectors.bannerbear.mcp.url, "https://mcp.bannerbear.com/")
@@ -709,55 +965,91 @@ test("Form.io uses a session JWT on the selected project and reads one form defi
   const settings = { host: "tenant.form.io" }
   assert.equal(api.checkRequest("form-io", "user_session", settings).url, "https://tenant.form.io/current")
   assert.deepEqual(api.credentialSend("form-io", "user_session"), {
-    header: "x-jwt-token", value: "{token}",
+    header: "x-jwt-token",
+    value: "{token}",
   })
-  assert.deepEqual(await api.readCheck("form-io", Response.json({ _id: "59514e10ef644f006d512db9" })),
-    { ok: true, account: "59514e10ef644f006d512db9" })
-  assert.deepEqual(await api.readCheck("form-io", Response.json({ message: "Unauthorized" }, { status: 401 })),
-    { ok: false, account: null })
-  assert.equal(api.actionRequest("form-io", "get_form", { id: "59514e10ef644f006d512db9" }, settings).url,
-    "https://tenant.form.io/form/59514e10ef644f006d512db9")
+  assert.deepEqual(await api.readCheck("form-io", Response.json({ _id: "59514e10ef644f006d512db9" })), {
+    ok: true,
+    account: "59514e10ef644f006d512db9",
+  })
+  assert.deepEqual(await api.readCheck("form-io", Response.json({ message: "Unauthorized" }, { status: 401 })), {
+    ok: false,
+    account: null,
+  })
+  assert.equal(
+    api.actionRequest("form-io", "get_form", { id: "59514e10ef644f006d512db9" }, settings).url,
+    "https://tenant.form.io/form/59514e10ef644f006d512db9",
+  )
   assert.throws(() => api.actionRequest("form-io", "get_form", { id: "../current" }, settings), /[Ii]nput|[Pp]ath/u)
   assert.throws(() => api.credentialSend("form-io", "project_api_key"), /credential/u)
 })
 
 test("Google Cloud Storage does not present public bucket metadata as an OAuth credential check", async () => {
   const settings = { bucket: "gcp-public-data-landsat" }
-  assert.throws(() => api.checkRequest("google-cloud-storage", "google_oauth", settings), /does not describe a credential check/u)
-  await assert.rejects(() => api.readCheck("google-cloud-storage", Response.json({
-    kind: "storage#bucket", name: settings.bucket,
-  })), /does not describe a credential check/u)
+  assert.throws(
+    () => api.checkRequest("google-cloud-storage", "google_oauth", settings),
+    /does not describe a credential check/u,
+  )
+  await assert.rejects(
+    () =>
+      api.readCheck(
+        "google-cloud-storage",
+        Response.json({
+          kind: "storage#bucket",
+          name: settings.bucket,
+        }),
+      ),
+    /does not describe a credential check/u,
+  )
   const action = new URL(api.actionRequest("google-cloud-storage", "get_bucket_metadata", {}, settings).url)
   assert.equal(action.origin + action.pathname, "https://storage.googleapis.com/storage/v1/b/gcp-public-data-landsat")
   assert.deepEqual(Object.fromEntries(action.searchParams), {
-    projection: "noAcl", fields: "kind,name,location,storageClass",
+    projection: "noAcl",
+    fields: "kind,name,location,storageClass",
   })
 })
 
 test("Formstack uses the V2025 PAT and one documented list page to check access", async () => {
-  assert.equal(api.checkRequest("formstack", "personal_token").url,
-    "https://www.formstack.com/api/v2025/forms?pageNumber=1&pageSize=10")
+  assert.equal(
+    api.checkRequest("formstack", "personal_token").url,
+    "https://www.formstack.com/api/v2025/forms?pageNumber=1&pageSize=10",
+  )
   assert.deepEqual(api.credentialSend("formstack", "personal_token"), {
-    header: "Authorization", value: "Bearer {token}",
+    header: "Authorization",
+    value: "Bearer {token}",
   })
-  assert.deepEqual(await api.readCheck("formstack", Response.json({
-    pagination: { pageNumber: 1, pageSize: 10, totalElements: 0 }, forms: [],
-  })), { ok: true, account: null })
+  assert.deepEqual(
+    await api.readCheck(
+      "formstack",
+      Response.json({
+        pagination: { pageNumber: 1, pageSize: 10, totalElements: 0 },
+        forms: [],
+      }),
+    ),
+    { ok: true, account: null },
+  )
   assert.deepEqual(await api.readCheck("formstack", Response.json({ forms: [] })), { ok: false, account: null })
-  assert.equal(api.actionRequest("formstack", "get_form", { id: 42 }).url,
-    "https://www.formstack.com/api/v2025/forms/42")
+  assert.equal(
+    api.actionRequest("formstack", "get_form", { id: 42 }).url,
+    "https://www.formstack.com/api/v2025/forms/42",
+  )
 })
 
 test("Webex uses the signed-in user read and names the preregistered Messaging MCP", async () => {
   const request = api.checkRequest("webex", "access_token")
   assert.equal(request.url, "https://webexapis.com/v1/people/me")
   assert.deepEqual(api.credentialSend("webex", "access_token"), {
-    header: "Authorization", value: "Bearer {token}",
+    header: "Authorization",
+    value: "Bearer {token}",
   })
-  assert.deepEqual(await api.readCheck("webex", Response.json({ id: "fixture-person" })),
-    { ok: true, account: "fixture-person" })
-  assert.deepEqual(await api.readCheck("webex", Response.json({ message: "unauthorized" }, { status: 401 })),
-    { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("webex", Response.json({ id: "fixture-person" })), {
+    ok: true,
+    account: "fixture-person",
+  })
+  assert.deepEqual(await api.readCheck("webex", Response.json({ message: "unauthorized" }, { status: 401 })), {
+    ok: false,
+    account: null,
+  })
   assert.equal(api.actionRequest("webex", "get_my_profile", {}).url, request.url)
   assert.equal(mcp.connectors.webex.mcp.registration, "preregistered")
   assert.equal(mcp.connectors.webex.mcp.url, "https://mcp.webexapis.com/mcp/webex-messaging")
@@ -768,12 +1060,15 @@ test("Workable checks at most one published role and reads one job shortcode", a
   const check = api.checkRequest("workable", "spi_token", settings)
   assert.equal(check.url, "https://fixture.workable.com/spi/v3/jobs?state=published&limit=1")
   assert.deepEqual(api.credentialSend("workable", "spi_token"), {
-    header: "Authorization", value: "Bearer {token}",
+    header: "Authorization",
+    value: "Bearer {token}",
   })
   assert.deepEqual(await api.readCheck("workable", Response.json({ jobs: [] })), { ok: true, account: null })
   assert.deepEqual(await api.readCheck("workable", Response.json({ paging: {} })), { ok: false, account: null })
-  assert.equal(api.actionRequest("workable", "get_job", { shortcode: "AE84C38EE2" }, settings).url,
-    "https://fixture.workable.com/spi/v3/jobs/AE84C38EE2")
+  assert.equal(
+    api.actionRequest("workable", "get_job", { shortcode: "AE84C38EE2" }, settings).url,
+    "https://fixture.workable.com/spi/v3/jobs/AE84C38EE2",
+  )
   assert.equal(mcp.connectors.workable.mcp.registration, "dynamic")
   assert.equal(mcp.connectors.workable.mcp.url, "https://mcp.workable.com/mcp")
 })
@@ -787,40 +1082,65 @@ test("Wufoo uses one forms page and exposes no users read", async () => {
   })
   assert.deepEqual(await api.readCheck("wufoo", Response.json({ Forms: [] })), { ok: true, account: null })
   assert.deepEqual(await api.readCheck("wufoo", Response.json({ Users: [] })), { ok: false, account: null })
-  assert.equal(api.actionRequest("wufoo", "get_form", { form_hash: "s1afea8b1vk0jf7" }, settings).url,
-    "https://fixture.wufoo.com/api/v3/forms/s1afea8b1vk0jf7.json")
+  assert.equal(
+    api.actionRequest("wufoo", "get_form", { form_hash: "s1afea8b1vk0jf7" }, settings).url,
+    "https://fixture.wufoo.com/api/v3/forms/s1afea8b1vk0jf7.json",
+  )
   assert.throws(() => api.actionRequest("wufoo", "get_users", {}, settings), /Unknown API action/u)
 })
 
 test("Freshservice and Freshsales use the documented host and key mechanism", async () => {
   const service = { subdomain: "fixture" }
-  assert.equal(api.checkRequest("freshservice", "api_key", service).url,
-    "https://fixture.freshservice.com/api/v2/tickets?per_page=1&page=1")
+  assert.equal(
+    api.checkRequest("freshservice", "api_key", service).url,
+    "https://fixture.freshservice.com/api/v2/tickets?per_page=1&page=1",
+  )
   assert.deepEqual(api.credentialSend("freshservice", "api_key"), {
     basic: { username: "{key}", password: "X" },
   })
   assert.deepEqual(await api.readCheck("freshservice", Response.json({ tickets: [] })), { ok: true, account: null })
-  assert.equal(api.actionRequest("freshservice", "get_ticket", { ticket_id: 12 }, service).url,
-    "https://fixture.freshservice.com/api/v2/tickets/12")
+  assert.equal(
+    api.actionRequest("freshservice", "get_ticket", { ticket_id: 12 }, service).url,
+    "https://fixture.freshservice.com/api/v2/tickets/12",
+  )
   assert.equal(mcp.mcpUrl("freshservice", service), "https://fixture.freshservice.com/mcp")
   assert.equal(mcp.connectors.freshservice.mcp.registration, "dynamic")
-  assert.equal(mcp.credentialHeaders("freshservice", "mcp_agent_key", { key: "fixture-agent-key" }).get("authorization"),
-    "fixture-agent-key")
+  assert.equal(
+    mcp.credentialHeaders("freshservice", "mcp_agent_key", { key: "fixture-agent-key" }).get("authorization"),
+    "fixture-agent-key",
+  )
   assert.throws(() => mcp.mcpUrl("freshservice", { subdomain: "outside.example" }), /subdomain/u)
   const sales = { crm_host: "fixture.myfreshworks.com" }
-  assert.equal(api.checkRequest("freshsales", "user_key", sales).url,
-    "https://fixture.myfreshworks.com/crm/sales/api/deals/filters")
+  assert.equal(
+    api.checkRequest("freshsales", "user_key", sales).url,
+    "https://fixture.myfreshworks.com/crm/sales/api/deals/filters",
+  )
   assert.deepEqual(api.credentialSend("freshsales", "user_key"), {
-    header: "Authorization", value: "Token token={token}",
+    header: "Authorization",
+    value: "Token token={token}",
   })
-  assert.deepEqual(await api.readCheck("freshsales", Response.json({
-    filters: [{ id: 32, model_class_name: "Deal" }],
-  })), { ok: true, account: null })
-  assert.deepEqual(await api.readCheck("freshsales", Response.json({
-    filters: [{ id: 32, model_class_name: "Contact" }],
-  })), { ok: false, account: null })
-  assert.equal(api.actionRequest("freshsales", "get_deal", { deal_id: 71 }, sales).url,
-    "https://fixture.myfreshworks.com/crm/sales/api/deals/71")
+  assert.deepEqual(
+    await api.readCheck(
+      "freshsales",
+      Response.json({
+        filters: [{ id: 32, model_class_name: "Deal" }],
+      }),
+    ),
+    { ok: true, account: null },
+  )
+  assert.deepEqual(
+    await api.readCheck(
+      "freshsales",
+      Response.json({
+        filters: [{ id: 32, model_class_name: "Contact" }],
+      }),
+    ),
+    { ok: false, account: null },
+  )
+  assert.equal(
+    api.actionRequest("freshsales", "get_deal", { deal_id: 71 }, sales).url,
+    "https://fixture.myfreshworks.com/crm/sales/api/deals/71",
+  )
 })
 
 test("Quickbase binds the chosen region, realm, application and table for both reads", async () => {
@@ -829,12 +1149,17 @@ test("Quickbase binds the chosen region, realm, application and table for both r
   assert.equal(check.url, "https://api.quickbase.eu/v1/tables/btesttable?appId=btestapp")
   assert.equal(check.headers.get("qb-realm-hostname"), "fixture.quickbase.eu")
   assert.deepEqual(api.credentialSend("quickbase", "user_token"), {
-    header: "Authorization", value: "QB-USER-TOKEN {token}",
+    header: "Authorization",
+    value: "QB-USER-TOKEN {token}",
   })
-  assert.deepEqual(await api.readCheck("quickbase", Response.json({ id: "btesttable", name: "Work queue" })),
-    { ok: true, account: null })
-  assert.deepEqual(await api.readCheck("quickbase", Response.json({ name: "Work queue" })),
-    { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("quickbase", Response.json({ id: "btesttable", name: "Work queue" })), {
+    ok: true,
+    account: null,
+  })
+  assert.deepEqual(await api.readCheck("quickbase", Response.json({ name: "Work queue" })), {
+    ok: false,
+    account: null,
+  })
   const action = api.actionRequest("quickbase", "get_table_metadata", {}, { ...settings, region: "com" })
   assert.equal(action.url, "https://api.quickbase.com/v1/tables/btesttable?appId=btestapp")
   assert.equal(action.headers.get("qb-realm-hostname"), "fixture.quickbase.com")
@@ -847,21 +1172,36 @@ test("Affinity checks the API-key grant and returns the checked tenant identity"
   assert.equal(request.headers.get("x-affinity-api-version"), "2026-09-17")
   const receipt = { grant: { type: "api-key" }, tenant: { id: "fixture" }, user: { id: 24 } }
   assert.deepEqual(await api.readCheck("affinity", Response.json(receipt)), { ok: true, account: "fixture" })
-  assert.deepEqual(await api.readCheck("affinity", Response.json({
-    ...receipt, grant: { type: "oauth" },
-  })), { ok: false, account: null })
-  assert.equal(api.actionRequest("affinity", "get_list_metadata", { list_id: 42 }).url,
-    "https://api.affinity.co/v2/lists/42")
+  assert.deepEqual(
+    await api.readCheck(
+      "affinity",
+      Response.json({
+        ...receipt,
+        grant: { type: "oauth" },
+      }),
+    ),
+    { ok: false, account: null },
+  )
+  assert.equal(
+    api.actionRequest("affinity", "get_list_metadata", { list_id: 42 }).url,
+    "https://api.affinity.co/v2/lists/42",
+  )
   assert.equal(mcp.connectors.affinity.mcp.registration, "client_id_document")
 })
 
 test("GetResponse checks account access and limits the named list read", async () => {
-  assert.equal(api.checkRequest("getresponse", "api_key").url,
-    "https://api.getresponse.com/v3/accounts?fields=accountId")
-  assert.deepEqual(await api.readCheck("getresponse", Response.json({ accountId: "fixture" })),
-    { ok: true, account: "fixture" })
-  assert.equal(api.actionRequest("getresponse", "list_one_contact_list", {}).url,
-    "https://api.getresponse.com/v3/campaigns?perPage=1&fields=campaignId%2Cname")
+  assert.equal(
+    api.checkRequest("getresponse", "api_key").url,
+    "https://api.getresponse.com/v3/accounts?fields=accountId",
+  )
+  assert.deepEqual(await api.readCheck("getresponse", Response.json({ accountId: "fixture" })), {
+    ok: true,
+    account: "fixture",
+  })
+  assert.equal(
+    api.actionRequest("getresponse", "list_one_contact_list", {}).url,
+    "https://api.getresponse.com/v3/campaigns?perPage=1&fields=campaignId%2Cname",
+  )
   assert.throws(() => api.actionRequest("getresponse", "list_one_contact_list", { perPage: 25 }), /Unexpected/u)
   assert.equal(mcp.connectors.getresponse.mcp.registration, "dynamic")
 })
@@ -869,17 +1209,23 @@ test("GetResponse checks account access and limits the named list read", async (
 test("Google Books checks an authenticated predefined shelf and reads one volume", async () => {
   const check = api.checkRequest("google-books", "google_oauth")
   assert.equal(check.url, "https://www.googleapis.com/books/v1/mylibrary/bookshelves/0")
-  assert.deepEqual(await api.readCheck("google-books", Response.json({ kind: "books#bookshelf", id: 0 })),
-    { ok: true, account: null })
-  assert.deepEqual(await api.readCheck("google-books", Response.json({ kind: "books#volume", id: 0 })),
-    { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("google-books", Response.json({ kind: "books#bookshelf", id: 0 })), {
+    ok: true,
+    account: null,
+  })
+  assert.deepEqual(await api.readCheck("google-books", Response.json({ kind: "books#volume", id: 0 })), {
+    ok: false,
+    account: null,
+  })
   const volume = new URL(api.actionRequest("google-books", "get_volume", { volume_id: "zyTCAlFPjgYC" }).url)
   assert.equal(volume.origin + volume.pathname, "https://www.googleapis.com/books/v1/volumes/zyTCAlFPjgYC")
   assert.deepEqual(Object.fromEntries(volume.searchParams), {
     fields: "kind,id,volumeInfo(title,subtitle,authors,publisher,publishedDate,infoLink)",
   })
-  assert.throws(() => api.actionRequest("google-books", "get_volume", { volume_id: "fixture", fields: "userInfo" }),
-    /Unexpected/u)
+  assert.throws(
+    () => api.actionRequest("google-books", "get_volume", { volume_id: "fixture", fields: "userInfo" }),
+    /Unexpected/u,
+  )
 })
 
 test("Copper scopes the credential check to the account and retains the key-owner read", async () => {
@@ -889,26 +1235,43 @@ test("Copper scopes the credential check to the account and retains the key-owne
   assert.equal(request.headers.get("x-pw-application"), "developer_api")
   assert.equal(request.headers.get("x-pw-useremail"), settings.user_email)
   assert.deepEqual(api.credentialSend("copper", "api_key"), {
-    header: "X-PW-AccessToken", value: "{token}",
+    header: "X-PW-AccessToken",
+    value: "{token}",
   })
   assert.throws(() => api.checkRequest("copper", "api_key", { user_email: "owner" }), /user_email/u)
-  assert.deepEqual(await api.readCheck("copper", Response.json({
-    id: 42, name: "Fixture Co", primary_timezone: "America/New_York",
-  })), { ok: true, account: "42" })
-  assert.deepEqual(await api.readCheck("copper", Response.json({ id: 24, email: settings.user_email })),
-    { ok: false, account: null })
-  assert.equal(api.actionRequest("copper", "get_current_api_user", {}, settings).url,
-    "https://api.copper.com/developer_api/v1/users/me")
+  assert.deepEqual(
+    await api.readCheck(
+      "copper",
+      Response.json({
+        id: 42,
+        name: "Fixture Co",
+        primary_timezone: "America/New_York",
+      }),
+    ),
+    { ok: true, account: "42" },
+  )
+  assert.deepEqual(await api.readCheck("copper", Response.json({ id: 24, email: settings.user_email })), {
+    ok: false,
+    account: null,
+  })
+  assert.equal(
+    api.actionRequest("copper", "get_current_api_user", {}, settings).url,
+    "https://api.copper.com/developer_api/v1/users/me",
+  )
 })
 
 test("Tapfiliate checks only the configured program without returning an account identity", async () => {
   const settings = { program_id: "fixture-program" }
   const request = api.checkRequest("tapfiliate", "advertiser_key", settings)
   assert.equal(request.url, "https://api.tapfiliate.com/1.6/programs/fixture-program/")
-  assert.deepEqual(await api.readCheck("tapfiliate", Response.json({ id: settings.program_id, status: "archived" })),
-    { ok: true, account: null })
-  assert.deepEqual(await api.readCheck("tapfiliate", Response.json({ code: 401 }, { status: 401 })),
-    { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("tapfiliate", Response.json({ id: settings.program_id, status: "archived" })), {
+    ok: true,
+    account: null,
+  })
+  assert.deepEqual(await api.readCheck("tapfiliate", Response.json({ code: 401 }, { status: 401 })), {
+    ok: false,
+    account: null,
+  })
   assert.equal(api.actionRequest("tapfiliate", "get_program", {}, settings).url, request.url)
 })
 
@@ -922,13 +1285,16 @@ test("Google Business Profile checks the first unfiltered personal account", asy
   assert.throws(() => api.actionRequest(source, "get_personal_account", { filter: "type=USER_GROUP" }), /Unexpected/u)
   const receipt = (name, type) => Response.json({ accounts: [{ name, type }] })
   assert.deepEqual(await api.readCheck(source, receipt("accounts/123", "PERSONAL")), {
-    ok: true, account: "accounts/123",
+    ok: true,
+    account: "accounts/123",
   })
   assert.deepEqual(await api.readCheck(source, receipt("accounts/123", "USER_GROUP")), {
-    ok: false, account: null,
+    ok: false,
+    account: null,
   })
   assert.deepEqual(await api.readCheck(source, receipt(undefined, "PERSONAL")), {
-    ok: false, account: null,
+    ok: false,
+    account: null,
   })
 })
 
@@ -938,18 +1304,30 @@ test("Google catalog reads keep selected resources and request headers fixed", a
   assert.equal(topic.url, "https://pubsub.googleapis.com/v1/projects/fixture-project/topics/sample-topic")
   assert.equal(topic.headers.get("x-goog-user-project"), pubsub.project)
   assert.equal(api.actionRequest("google-cloud-pubsub", "get_topic", {}, pubsub).url, topic.url)
-  assert.throws(() => api.checkRequest("google-cloud-pubsub", "api_token", { ...pubsub, topic: "googInternal" }), /topic/u)
-  assert.throws(() => api.actionRequest("google-cloud-pubsub", "get_topic", {}, { ...pubsub, topic: "topics/other" }), /topic/u)
+  assert.throws(
+    () => api.checkRequest("google-cloud-pubsub", "api_token", { ...pubsub, topic: "googInternal" }),
+    /topic/u,
+  )
+  assert.throws(
+    () => api.actionRequest("google-cloud-pubsub", "get_topic", {}, { ...pubsub, topic: "topics/other" }),
+    /topic/u,
+  )
 
   const maps = { place_id: "ChIJj61dQgK6j4AR4GeTYWZsKWw" }
   const place = api.checkRequest("google-maps", "api_key", maps)
   assert.equal(place.url, "https://places.googleapis.com/v1/places/" + maps.place_id)
   assert.equal(place.headers.get("x-goog-fieldmask"), "id")
   assert.equal(place.headers.has("x-goog-api-key"), false)
-  assert.equal(api.credentialHeaders("google-maps", "api_key", { key: "fixture-key" }).get("x-goog-api-key"), "fixture-key")
+  assert.equal(
+    api.credentialHeaders("google-maps", "api_key", { key: "fixture-key" }).get("x-goog-api-key"),
+    "fixture-key",
+  )
   assert.equal(api.actionDocument("google-maps", maps, { action: "get_place_id" }), null)
   assert.throws(() => api.actionRequest("google-maps", "get_place_id", {}, { place_id: "places/other" }), /place_id/u)
-  assert.deepEqual(await api.readCheck("google-maps", Response.json({ id: maps.place_id })), { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("google-maps", Response.json({ id: maps.place_id })), {
+    ok: true,
+    account: null,
+  })
   assert.deepEqual(await api.readCheck("google-maps", Response.json({ id: "" })), { ok: false, account: null })
 
   assert.throws(() => api.checkRequest("google-groups", "api_token", { group_id: "alias@example.test" }), /group_id/u)
@@ -959,37 +1337,62 @@ test("Google catalog reads keep selected resources and request headers fixed", a
 
 test("scoped account reads match their documented hosts and response identities", async () => {
   const helpdesk = { host: "fixture.gorgias.com" }
-  assert.equal(api.checkRequest("gorgias", "access_token", helpdesk).url,
-    "https://fixture.gorgias.com/api/account")
+  assert.equal(api.checkRequest("gorgias", "access_token", helpdesk).url, "https://fixture.gorgias.com/api/account")
   assert.throws(() => api.checkRequest("gorgias", "access_token", { host: "gorgias.com.example.test" }), /host/u)
   assert.throws(() => api.checkRequest("gorgias", "access_token", { host: "gorgias.com" }), /host/u)
   assert.deepEqual(await api.readCheck("gorgias", Response.json({ domain: "fixture", status: { status: "active" } })), {
-    ok: true, account: "fixture",
+    ok: true,
+    account: "fixture",
   })
 
   const webinar = { organizer: "710161738256079372", webinar: "5620084814059709442" }
-  assert.equal(api.checkRequest("goto-webinar", "api_token", webinar).url,
-    "https://api.getgo.com/G2W/rest/v2/organizers/710161738256079372/webinars/5620084814059709442")
-  assert.throws(() => api.actionRequest("goto-webinar", "get_webinar", {}, { ...webinar, webinar: "../other" }), /webinar/u)
+  assert.equal(
+    api.checkRequest("goto-webinar", "api_token", webinar).url,
+    "https://api.getgo.com/G2W/rest/v2/organizers/710161738256079372/webinars/5620084814059709442",
+  )
+  assert.throws(
+    () => api.actionRequest("goto-webinar", "get_webinar", {}, { ...webinar, webinar: "../other" }),
+    /webinar/u,
+  )
 
   const demo = api.checkRequest("gusto", "access_token", { deployment: "demo" })
   assert.equal(demo.url, "https://api.gusto-demo.com/v1/token_info")
   assert.equal(demo.headers.get("x-gusto-api-version"), "2026-06-15")
-  assert.deepEqual(await api.readCheck("gusto", Response.json({ scope: "companies:read public", resource_owner: null })), {
-    ok: true, account: null,
-  })
+  assert.deepEqual(
+    await api.readCheck("gusto", Response.json({ scope: "companies:read public", resource_owner: null })),
+    {
+      ok: true,
+      account: null,
+    },
+  )
 
   const terraform = api.checkRequest("hcp-terraform", "api_token")
   assert.equal(terraform.url, "https://app.terraform.io/api/v2/account/details")
   assert.equal(terraform.headers.get("content-type"), "application/vnd.api+json")
-  assert.deepEqual(await api.readCheck("hcp-terraform", Response.json({
-    data: { id: "synthetic-user", type: "users", relationships: {
-      "authenticated-resource": { data: { id: "team-fixture", type: "teams" } },
-    } },
-  })), { ok: true, account: "team-fixture" })
-  assert.deepEqual(await api.readCheck("hcp-terraform", Response.json({
-    data: { id: "synthetic-user", type: "users" },
-  })), { ok: false, account: null })
+  assert.deepEqual(
+    await api.readCheck(
+      "hcp-terraform",
+      Response.json({
+        data: {
+          id: "synthetic-user",
+          type: "users",
+          relationships: {
+            "authenticated-resource": { data: { id: "team-fixture", type: "teams" } },
+          },
+        },
+      }),
+    ),
+    { ok: true, account: "team-fixture" },
+  )
+  assert.deepEqual(
+    await api.readCheck(
+      "hcp-terraform",
+      Response.json({
+        data: { id: "synthetic-user", type: "users" },
+      }),
+    ),
+    { ok: false, account: null },
+  )
 })
 
 test("scoped metadata reads only address the configured resource or the held key", async () => {
@@ -997,28 +1400,46 @@ test("scoped metadata reads only address the configured resource or the held key
   assert.equal(key.url, "https://api.heygen.com/v3/api_keys/self")
   assert.equal(key.headers.has("x-api-key"), false)
   assert.equal(api.credentialHeaders("heygen", "api_key", { key: "fixture-key" }).get("x-api-key"), "fixture-key")
-  for (const [status, ok] of [["active", true], ["revoked", false]]) {
-    assert.deepEqual(await api.readCheck("heygen", Response.json({
-      data: { key_id: null, status, scope_mode: "read_only" },
-    })), { ok, account: null })
+  for (const [status, ok] of [
+    ["active", true],
+    ["revoked", false],
+  ]) {
+    assert.deepEqual(
+      await api.readCheck(
+        "heygen",
+        Response.json({
+          data: { key_id: null, status, scope_mode: "read_only" },
+        }),
+      ),
+      { ok, account: null },
+    )
   }
 
   const list = { list_name: "department" }
-  assert.equal(api.checkRequest("hibob", "service_user", list).url,
-    "https://api.hibob.com/v1/company/named-lists/department?includeArchived=false")
-  assert.equal(api.actionRequest("hibob", "get_company_list", {}, list).url,
-    api.checkRequest("hibob", "service_user", list).url)
+  assert.equal(
+    api.checkRequest("hibob", "service_user", list).url,
+    "https://api.hibob.com/v1/company/named-lists/department?includeArchived=false",
+  )
+  assert.equal(
+    api.actionRequest("hibob", "get_company_list", {}, list).url,
+    api.checkRequest("hibob", "service_user", list).url,
+  )
   const bob = api.credentialHeaders("hibob", "service_user", { user_id: "fixture-id", token: "fixture-token" })
   assert.equal(bob.get("authorization"), "Basic " + Buffer.from("fixture-id:fixture-token").toString("base64"))
-  assert.throws(() => api.checkRequest("hibob", "service_user", { list_name: "department?includeArchived=true" }), /list_name/u)
+  assert.throws(
+    () => api.checkRequest("hibob", "service_user", { list_name: "department?includeArchived=true" }),
+    /list_name/u,
+  )
 
   const sync = { sync_id: "42" }
   const read = api.checkRequest("hightouch", "api_key", sync)
   assert.equal(read.url, "https://api.hightouch.com/api/v1/syncs/42")
   assert.equal(api.actionRequest("hightouch", "get_sync", {}, sync).url, read.url)
   assert.throws(() => api.actionRequest("hightouch", "get_sync", {}, { sync_id: "0" }), /sync_id/u)
-  assert.deepEqual(await api.readCheck("hightouch", Response.json({ id: 42, workspaceId: 7 })),
-    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("hightouch", Response.json({ id: 42, workspaceId: 7 })), {
+    ok: true,
+    account: null,
+  })
   assert.deepEqual(await api.readCheck("hightouch", Response.json({ id: 42 })), { ok: false, account: null })
 })
 
@@ -1028,30 +1449,45 @@ test("bounded employee and host checks use only the declared resource and region
   assert.equal(employeeRead.url, "https://api.cultureamp.com/v1/employees/" + employee.employee_id)
   assert.equal(api.actionRequest("culture-amp", "get_employee", {}, employee).url, employeeRead.url)
   assert.throws(() => api.checkRequest("culture-amp", "access_token", { employee_id: "../employees" }), /employee_id/u)
-  assert.deepEqual(await api.readCheck("culture-amp", Response.json({ data: { id: employee.employee_id } })),
-    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("culture-amp", Response.json({ data: { id: employee.employee_id } })), {
+    ok: true,
+    account: null,
+  })
   assert.deepEqual(await api.readCheck("culture-amp", Response.json({ data: {} })), { ok: false, account: null })
 
   for (const host of ["api.crowdstrike.com", "api.us-2.crowdstrike.com", "api.eu-1.crowdstrike.com"]) {
     const settings = { host }
-    assert.equal(api.checkRequest("crowdstrike", "client", settings).url, "https://" + host + "/devices/queries/devices/v1?limit=1")
-    assert.equal(api.actionRequest("crowdstrike", "list_host_ids", {}, settings).url,
-      "https://" + host + "/devices/queries/devices/v1?limit=20")
+    assert.equal(
+      api.checkRequest("crowdstrike", "client", settings).url,
+      "https://" + host + "/devices/queries/devices/v1?limit=1",
+    )
+    assert.equal(
+      api.actionRequest("crowdstrike", "list_host_ids", {}, settings).url,
+      "https://" + host + "/devices/queries/devices/v1?limit=20",
+    )
   }
   const headers = api.credentialHeaders("crowdstrike", "client", { access_token: "fixture-token" })
   assert.equal(headers.get("Authorization"), "Bearer fixture-token")
   assert.throws(() => api.checkRequest("crowdstrike", "client", { host: "api.attacker.crowdstrike.com" }), /host/u)
-  assert.throws(() => api.actionRequest("crowdstrike", "list_host_ids", { limit: 0 }, { host: "api.crowdstrike.com" }),
-    /Unexpected API action input/u)
+  assert.throws(
+    () => api.actionRequest("crowdstrike", "list_host_ids", { limit: 0 }, { host: "api.crowdstrike.com" }),
+    /Unexpected API action input/u,
+  )
 
   const repository = { namespace: "library", repository: "alpine" }
-  assert.equal(api.actionRequest("docker-hub", "get_repository", {}, repository).url,
-    "https://hub.docker.com/v2/namespaces/library/repositories/alpine")
-  assert.equal(api.actionRequest("docker-hub", "get_repository", {}, { ...repository, repository: "a".repeat(255) }).url,
-    "https://hub.docker.com/v2/namespaces/library/repositories/" + "a".repeat(255))
+  assert.equal(
+    api.actionRequest("docker-hub", "get_repository", {}, repository).url,
+    "https://hub.docker.com/v2/namespaces/library/repositories/alpine",
+  )
+  assert.equal(
+    api.actionRequest("docker-hub", "get_repository", {}, { ...repository, repository: "a".repeat(255) }).url,
+    "https://hub.docker.com/v2/namespaces/library/repositories/" + "a".repeat(255),
+  )
   for (const name of ["..", "a", "a.b", "a".repeat(256)]) {
-    assert.throws(() => api.actionRequest("docker-hub", "get_repository", {}, { ...repository, repository: name }),
-      /repository/u)
+    assert.throws(
+      () => api.actionRequest("docker-hub", "get_repository", {}, { ...repository, repository: name }),
+      /repository/u,
+    )
   }
 })
 
@@ -1059,18 +1495,35 @@ test("administration and localization credential checks use bounded reads and ve
   const vault = api.checkRequest("hashicorp-vault", "service_token", { host: "vault.vendor.com" })
   assert.equal(vault.url, "https://vault.vendor.com/v1/auth/token/lookup-self")
   assert.equal(vault.headers.has("X-Vault-Token"), false)
-  assert.equal(api.credentialHeaders("hashicorp-vault", "service_token", { token: "fixture" }).get("X-Vault-Token"), "fixture")
-  assert.deepEqual(await api.readCheck("hashicorp-vault", Response.json({ data: {
-    id: "fixture-held-token", policies: ["default"],
-  } })), { ok: true, account: null })
+  assert.equal(
+    api.credentialHeaders("hashicorp-vault", "service_token", { token: "fixture" }).get("X-Vault-Token"),
+    "fixture",
+  )
+  assert.deepEqual(
+    await api.readCheck(
+      "hashicorp-vault",
+      Response.json({
+        data: {
+          id: "fixture-held-token",
+          policies: ["default"],
+        },
+      }),
+    ),
+    { ok: true, account: null },
+  )
   assert.equal(api.actionDocument("hashicorp-vault"), null)
 
   const jenkins = api.checkRequest("jenkins", "api_token", { host: "ci.vendor.com" })
   assert.equal(new URL(jenkins.url).pathname, "/whoAmI/api/json")
   assert.equal(new URL(jenkins.url).searchParams.get("tree"), "name,authenticated,anonymous")
-  for (const [anonymous, expected] of [[false, "fixture-user"], [true, null]]) {
-    assert.deepEqual(await api.readCheck("jenkins", Response.json({ name: "fixture-user", authenticated: true, anonymous })),
-      { ok: !anonymous, account: expected })
+  for (const [anonymous, expected] of [
+    [false, "fixture-user"],
+    [true, null],
+  ]) {
+    assert.deepEqual(
+      await api.readCheck("jenkins", Response.json({ name: "fixture-user", authenticated: true, anonymous })),
+      { ok: !anonymous, account: expected },
+    )
   }
   assert.throws(() => api.checkRequest("jenkins", "api_token", { host: "ci.vendor.com/jobs" }), /host/u)
 
@@ -1082,8 +1535,10 @@ test("administration and localization credential checks use bounded reads and ve
   const project = "1234567890.12345678"
   const lokalise = api.checkRequest("lokalise", "api_token", { project_id: project })
   assert.equal(lokalise.url, `https://api.lokalise.com/api2/projects/${project}`)
-  assert.deepEqual(await api.readCheck("lokalise", Response.json({ project_id: project, team_id: 7 })),
-    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("lokalise", Response.json({ project_id: project, team_id: 7 })), {
+    ok: true,
+    account: null,
+  })
   assert.deepEqual(await api.readCheck("lokalise", Response.json({ id: project })), { ok: false, account: null })
   assert.throws(() => api.checkRequest("lokalise", "api_token", { project_id: `${project}:branch` }), /project_id/u)
 })
@@ -1095,50 +1550,77 @@ test("tenant credential checks read only one selected record on the configured o
   assert.deepEqual(await api.readCheck("jamf", Response.json({ name: "Building" })), { ok: true, account: null })
 
   const group = { region: "in", group_id: "507f1f77bcf86cd799439011" }
-  assert.equal(api.checkRequest("jumpcloud", "api_key", group).url,
-    `https://console.in.jumpcloud.com/api/v2/usergroups/${group.group_id}`)
+  assert.equal(
+    api.checkRequest("jumpcloud", "api_key", group).url,
+    `https://console.in.jumpcloud.com/api/v2/usergroups/${group.group_id}`,
+  )
   assert.equal(api.credentialHeaders("jumpcloud", "api_key", { token: "fixture" }).get("X-Api-Key"), "fixture")
-  assert.deepEqual(await api.readCheck("jumpcloud", Response.json({ id: group.group_id })),
-    { ok: true, account: null })
-  assert.deepEqual(await api.readCheck("jumpcloud", Response.json({ name: "Fixture" })),
-    { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("jumpcloud", Response.json({ id: group.group_id })), { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("jumpcloud", Response.json({ name: "Fixture" })), { ok: false, account: null })
 
   const workspace = "00000000-0000-4000-8000-000000000001"
   const project = { region: "eu", project_id: "00000000-0000-4000-8000-000000000000", workspace_id: workspace }
   const langsmith = api.checkRequest("langsmith", "workspace_key", project)
-  assert.equal(langsmith.url, `https://eu.api.smith.langchain.com/api/v2/sessions/${project.project_id}?include_stats=false`)
+  assert.equal(
+    langsmith.url,
+    `https://eu.api.smith.langchain.com/api/v2/sessions/${project.project_id}?include_stats=false`,
+  )
   assert.equal(langsmith.headers.get("X-Tenant-Id"), workspace)
   assert.equal(api.actionRequest("langsmith", "get_tracing_project", {}, project).headers.get("X-Tenant-Id"), workspace)
   assert.equal(api.credentialHeaders("langsmith", "workspace_key", { token: "fixture" }).get("X-API-Key"), "fixture")
-  assert.throws(() => api.checkRequest("langsmith", "workspace_key", { ...project, workspace_id: "invalid" }), /workspace_id/u)
-  assert.deepEqual(await api.readCheck("langsmith", Response.json({ id: project.project_id, tenant_id: workspace, type: "PROJECT" })),
-    { ok: true, account: null })
+  assert.throws(
+    () => api.checkRequest("langsmith", "workspace_key", { ...project, workspace_id: "invalid" }),
+    /workspace_id/u,
+  )
+  assert.deepEqual(
+    await api.readCheck("langsmith", Response.json({ id: project.project_id, tenant_id: workspace, type: "PROJECT" })),
+    { ok: true, account: null },
+  )
 
-  assert.equal(api.checkRequest("lattice", "api_key", { department_id: "fixture-department" }).url,
-    "https://api.latticehq.com/v1/department/fixture-department")
-  assert.deepEqual(await api.readCheck("lattice", Response.json({ id: "fixture-department", name: "Fixture" })),
-    { ok: true, account: null })
+  assert.equal(
+    api.checkRequest("lattice", "api_key", { department_id: "fixture-department" }).url,
+    "https://api.latticehq.com/v1/department/fixture-department",
+  )
+  assert.deepEqual(await api.readCheck("lattice", Response.json({ id: "fixture-department", name: "Fixture" })), {
+    ok: true,
+    account: null,
+  })
 })
 
 test("member and merchant checks read only the authorized profile, site, or order", async () => {
   assert.equal(api.checkRequest("hootsuite", "access_token").url, "https://platform.hootsuite.com/v1/me")
-  assert.deepEqual(await api.readCheck("hootsuite", Response.json({ data: { fullName: "Fixture Member" } })),
-    { ok: true, account: null })
-  assert.deepEqual(await api.readCheck("hootsuite", Response.json({ fullName: "Unexpected envelope" })),
-    { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("hootsuite", Response.json({ data: { fullName: "Fixture Member" } })), {
+    ok: true,
+    account: null,
+  })
+  assert.deepEqual(await api.readCheck("hootsuite", Response.json({ fullName: "Unexpected envelope" })), {
+    ok: false,
+    account: null,
+  })
 
   const site = { site_id: "123" }
   const kajabi = api.checkRequest("kajabi", "client", site)
   assert.equal(kajabi.url, "https://api.kajabi.com/v1/sites/123?fields%5Bsites%5D=title")
   assert.equal(kajabi.headers.get("accept"), "application/vnd.api+json")
-  assert.deepEqual(await api.readCheck("kajabi", new Response(JSON.stringify({
-    data: { id: "123", type: "sites", attributes: { title: "Fixture Training" } },
-  }), { headers: { "content-type": "application/vnd.api+json" } })), { ok: true, account: null })
+  assert.deepEqual(
+    await api.readCheck(
+      "kajabi",
+      new Response(
+        JSON.stringify({
+          data: { id: "123", type: "sites", attributes: { title: "Fixture Training" } },
+        }),
+        { headers: { "content-type": "application/vnd.api+json" } },
+      ),
+    ),
+    { ok: true, account: null },
+  )
 
   assert.equal(api.checkRequest("keap", "access_token").url, "https://api.keap.com/crm/rest/v2/businessProfile")
-  assert.equal(api.credentialHeaders("keap", "access_token", { token: "fixture" }).get("Authorization"), "Bearer fixture")
-  assert.deepEqual(await api.readCheck("keap", Response.json({ name: "Fixture Shop" })),
-    { ok: true, account: null })
+  assert.equal(
+    api.credentialHeaders("keap", "access_token", { token: "fixture" }).get("Authorization"),
+    "Bearer fixture",
+  )
+  assert.deepEqual(await api.readCheck("keap", Response.json({ name: "Fixture Shop" })), { ok: true, account: null })
 
   const order = { region: "oceania_playground", order_id: "00000000-0000-4000-8000-000000000000" }
   const klarna = api.checkRequest("klarna", "api_key", order)
@@ -1147,8 +1629,10 @@ test("member and merchant checks read only the authorized profile, site, or orde
   assert.equal(api.credentialHeaders("klarna", "api_key", { token: "fixture" }).get("Authorization"), "Basic fixture")
   assert.throws(() => api.checkRequest("klarna", "api_key", { ...order, region: "other" }), /region/u)
   assert.throws(() => api.checkRequest("klarna", "api_key", { ...order, order_id: "../orders" }), /order_id/u)
-  assert.deepEqual(await api.readCheck("klarna", Response.json({ order_id: order.order_id, status: "CAPTURED" })),
-    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("klarna", Response.json({ order_id: order.order_id, status: "CAPTURED" })), {
+    ok: true,
+    account: null,
+  })
   assert.deepEqual(await api.readCheck("klarna", Response.json({ status: "CAPTURED" })), { ok: false, account: null })
 })
 
@@ -1156,8 +1640,7 @@ test("account and profile checks verify their receipts and index stats stay scop
   const lucid = api.checkRequest("lucid", "api_key")
   assert.equal(lucid.url, "https://api.lucid.co/v1/accounts/me")
   assert.equal(lucid.headers.get("Lucid-Api-Version"), "1")
-  assert.deepEqual(await api.readCheck("lucid", Response.json({ id: 42, name: null })),
-    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("lucid", Response.json({ id: 42, name: null })), { ok: true, account: null })
 
   const profile = { profile_id: "pfl_fixture" }
   const mollie = api.checkRequest("mollie", "sign_in", profile)
@@ -1165,17 +1648,32 @@ test("account and profile checks verify their receipts and index stats stay scop
   assert.equal(api.actionRequest("mollie", "get_profile", {}, profile).url, mollie.url)
   assert.throws(() => api.checkRequest("mollie", "sign_in", { profile_id: "me" }), /profile_id/u)
   assert.throws(() => api.checkRequest("mollie", "sign_in", { profile_id: `pfl_${"a".repeat(29)}` }), /profile_id/u)
-  assert.deepEqual(await api.readCheck("mollie", Response.json({ resource: "profile", id: "pfl_fixture", name: "Fixture" })),
-    { ok: true, account: null })
-  assert.deepEqual(await api.readCheck("mollie", Response.json({ resource: "payment", id: "tr_fixture", name: "Fixture" })),
-    { ok: false, account: null })
+  assert.deepEqual(
+    await api.readCheck("mollie", Response.json({ resource: "profile", id: "pfl_fixture", name: "Fixture" })),
+    { ok: true, account: null },
+  )
+  assert.deepEqual(
+    await api.readCheck("mollie", Response.json({ resource: "payment", id: "tr_fixture", name: "Fixture" })),
+    { ok: false, account: null },
+  )
 
   const settings = { host: "search.example.com", index_uid: "fixture_index" }
-  assert.equal(api.actionRequest("meilisearch", "get_index_stats", {}, settings).url,
-    "https://search.example.com/indexes/fixture_index/stats")
-  assert.equal(api.credentialHeaders("meilisearch", "api_key", { token: "fixture" }).get("authorization"), "Bearer fixture")
-  assert.throws(() => api.actionRequest("meilisearch", "get_index_stats", {}, { ...settings, host: "127.0.0.1" }), /host/u)
-  assert.throws(() => api.actionRequest("meilisearch", "get_index_stats", {}, { ...settings, index_uid: "../other" }), /index_uid/u)
+  assert.equal(
+    api.actionRequest("meilisearch", "get_index_stats", {}, settings).url,
+    "https://search.example.com/indexes/fixture_index/stats",
+  )
+  assert.equal(
+    api.credentialHeaders("meilisearch", "api_key", { token: "fixture" }).get("authorization"),
+    "Bearer fixture",
+  )
+  assert.throws(
+    () => api.actionRequest("meilisearch", "get_index_stats", {}, { ...settings, host: "127.0.0.1" }),
+    /host/u,
+  )
+  assert.throws(
+    () => api.actionRequest("meilisearch", "get_index_stats", {}, { ...settings, index_uid: "../other" }),
+    /index_uid/u,
+  )
   assert.throws(() => api.checkRequest("meilisearch", "api_key", settings), /credential check/u)
 })
 
@@ -1185,25 +1683,39 @@ test("operator reads stay scoped to the current or selected user", async () => {
   assert.equal(kustomer.url, "https://fixture-org.api.kustomerapp.com/v1/users/current")
   assert.equal(kustomer.redirect, "manual")
   assert.throws(() => api.checkRequest("kustomer", "api_key", { org: "different.example" }), /org/u)
-  assert.deepEqual(await api.readCheck("kustomer", Response.json({ data: { type: "user", id: "fixture" } })),
-    { ok: true, account: "fixture" })
-  assert.deepEqual(await api.readCheck("kustomer", Response.json({ data: { type: "token", id: "fixture" } })),
-    { ok: false, account: null })
+  assert.deepEqual(await api.readCheck("kustomer", Response.json({ data: { type: "user", id: "fixture" } })), {
+    ok: true,
+    account: "fixture",
+  })
+  assert.deepEqual(await api.readCheck("kustomer", Response.json({ data: { type: "token", id: "fixture" } })), {
+    ok: false,
+    account: null,
+  })
 
   const user = { user_id: "00000000-0000-4000-8000-000000000000" }
   assert.equal(api.checkRequest("lever", "api_key", user).url, `https://api.lever.co/v1/users/${user.user_id}`)
-  assert.equal(api.credentialHeaders("lever", "api_key", { token: "fixture" }).get("Authorization"), "Basic Zml4dHVyZTo=")
+  assert.equal(
+    api.credentialHeaders("lever", "api_key", { token: "fixture" }).get("Authorization"),
+    "Basic Zml4dHVyZTo=",
+  )
   assert.throws(() => api.checkRequest("lever", "api_key", { user_id: "../users" }), /user_id/u)
-  assert.deepEqual(await api.readCheck("lever", Response.json({ data: { id: user.user_id } })),
-    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("lever", Response.json({ data: { id: user.user_id } })), {
+    ok: true,
+    account: null,
+  })
 
   const agent = { id: "agent@example.com" }
   const livechat = api.actionRequest("livechat", "get_agent", agent)
   assert.equal(livechat.url, "https://api.livechatinc.com/v3.5/configuration/action/get_agent")
   assert.equal(livechat.method, "POST")
   assert.deepEqual(await livechat.json(), agent)
-  assert.throws(() => api.actionRequest("livechat", "get_agent", { ...agent, fields: ["mobile"] }), /Unexpected API action input/u)
-  assert.equal(api.credentialHeaders("livechat", "agent_pat", { account_id: "account", token: "fixture" }).get("Authorization"),
-    "Basic YWNjb3VudDpmaXh0dXJl")
+  assert.throws(
+    () => api.actionRequest("livechat", "get_agent", { ...agent, fields: ["mobile"] }),
+    /Unexpected API action input/u,
+  )
+  assert.equal(
+    api.credentialHeaders("livechat", "agent_pat", { account_id: "account", token: "fixture" }).get("Authorization"),
+    "Basic YWNjb3VudDpmaXh0dXJl",
+  )
   assert.throws(() => api.checkRequest("livechat", "agent_pat"), /credential check/u)
 })

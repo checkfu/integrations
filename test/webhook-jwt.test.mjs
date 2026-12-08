@@ -28,11 +28,18 @@ const definition = {
     surfaces: {
       events: {
         verify: {
-          type: "jwt", header: "Authorization", algorithm: "RS256", issuer, keys: url,
-          skew_seconds: 60, keys_max_age_seconds: 600,
-          claims: { serviceurl: "{body.serviceUrl}" }, endorsement: "{body.channelId}",
+          type: "jwt",
+          header: "Authorization",
+          algorithm: "RS256",
+          issuer,
+          keys: url,
+          skew_seconds: 60,
+          keys_max_age_seconds: 600,
+          claims: { serviceurl: "{body.serviceUrl}" },
+          endorsement: "{body.channelId}",
         },
-        event_type: "{body.type}", event_id: "{body.id}",
+        event_type: "{body.type}",
+        event_id: "{body.id}",
       },
     },
   },
@@ -41,7 +48,9 @@ const definition = {
 
 const part = value => Buffer.from(JSON.stringify(value)).toString("base64url")
 const delivery = ({ claims = {}, protectedHeader = {}, payload = body } = {}) => {
-  const encoded = part({ alg: "RS256", kid: keyId, ...protectedHeader }) + "." +
+  const encoded =
+    part({ alg: "RS256", kid: keyId, ...protectedHeader }) +
+    "." +
     part({ iss: issuer, aud: audience, nbf: time - 30, exp: time + 30, serviceurl: serviceUrl, ...claims })
   const signature = sign("RSA-SHA256", Buffer.from(encoded), privateKey).toString("base64url")
   return { headers: new Headers({ authorization: "Bearer " + encoded + "." + signature }), body: payload }
@@ -51,41 +60,66 @@ test("a private JWT webhook checks the sender and leaves unsigned delivery metad
   const source = defineService(definition)
   assert.deepEqual(webhookKeysUrl(source), { url, maxAgeSeconds: 600 })
   assert.deepEqual(await verifyWebhook(source, delivery(), [], options), {
-    ok: true, proof: "jwt", event: null, id: null, account: null,
-    claimed: { event: "created", id: "delivery-1" }, payload: JSON.parse(body),
+    ok: true,
+    proof: "jwt",
+    event: null,
+    id: null,
+    account: null,
+    claimed: { event: "created", id: "delivery-1" },
+    payload: JSON.parse(body),
   })
 })
 
 test("key selection accepts a large rotating public key set with one matching key", async () => {
   const source = defineService(definition)
-  const keys = [
-    ...Array.from({ length: 300 }, (_, i) => ({ ...key, kid: `unmatched-${i}` })),
-    key,
-  ]
-  assert.equal((await verifyWebhook(source, delivery(), [], {
-    ...options, jwt: { ...options.jwt, keySet: { ...options.jwt.keySet, keys } },
-  })).ok, true)
+  const keys = [...Array.from({ length: 300 }, (_, i) => ({ ...key, kid: `unmatched-${i}` })), key]
+  assert.equal(
+    (
+      await verifyWebhook(source, delivery(), [], {
+        ...options,
+        jwt: { ...options.jwt, keySet: { ...options.jwt.keySet, keys } },
+      })
+    ).ok,
+    true,
+  )
 })
 
 test("JWT verification refuses altered claims, stale keys, ambiguous keys, and unnamed algorithms", async () => {
   const source = defineService(definition)
-  for (const claims of [{ iss: "https://wrong.example.test" }, { aud: "wrong-app" },
-    { serviceurl: "https://different.example.test" }, { exp: time - 61 }, { nbf: time + 61 }]) {
+  for (const claims of [
+    { iss: "https://wrong.example.test" },
+    { aud: "wrong-app" },
+    { serviceurl: "https://different.example.test" },
+    { exp: time - 61 },
+    { nbf: time + 61 },
+  ]) {
     assert.equal((await verifyWebhook(source, delivery({ claims }), [], options)).ok, false)
   }
   const unsigned = JSON.parse(body)
   unsigned.channelId = "another-channel"
-  assert.equal((await verifyWebhook(source, delivery({ payload: Buffer.from(JSON.stringify(unsigned)) }), [], options)).ok, false)
-  assert.deepEqual(await verifyWebhook(source, delivery(), [], {
-    ...options, jwt: { ...options.jwt, keySet: { ...options.jwt.keySet, fetchedAtMs: nowMs - 601_000 } },
-  }), { ok: false, reason: "keys" })
-  assert.deepEqual(await verifyWebhook(source, delivery(), [], {
-    ...options, jwt: { ...options.jwt, keySet: { ...options.jwt.keySet, keys: [key, key] } },
-  }), { ok: false, reason: "keys" })
-  assert.deepEqual(await verifyWebhook(source, delivery({ protectedHeader: { alg: "none" } }), [], options),
-    { ok: false, reason: "signature" })
+  assert.equal(
+    (await verifyWebhook(source, delivery({ payload: Buffer.from(JSON.stringify(unsigned)) }), [], options)).ok,
+    false,
+  )
+  assert.deepEqual(
+    await verifyWebhook(source, delivery(), [], {
+      ...options,
+      jwt: { ...options.jwt, keySet: { ...options.jwt.keySet, fetchedAtMs: nowMs - 601_000 } },
+    }),
+    { ok: false, reason: "keys" },
+  )
+  assert.deepEqual(
+    await verifyWebhook(source, delivery(), [], {
+      ...options,
+      jwt: { ...options.jwt, keySet: { ...options.jwt.keySet, keys: [key, key] } },
+    }),
+    { ok: false, reason: "keys" },
+  )
+  assert.deepEqual(await verifyWebhook(source, delivery({ protectedHeader: { alg: "none" } }), [], options), {
+    ok: false,
+    reason: "signature",
+  })
 })
-
 
 test("JWT diagnostics report the proof without including bearer tokens, bodies, or keys", async () => {
   const source = defineService(definition)

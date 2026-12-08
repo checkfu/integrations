@@ -13,7 +13,7 @@ reference:
         - id: user_id
           label: Acuity user ID
           secret: false
-          pattern: '^[0-9]+$'
+          pattern: "^[0-9]+$"
           help: In Acuity, open Integrations and select View Credentials under API.
         - id: api_key
           label: Acuity API key

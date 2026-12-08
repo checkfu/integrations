@@ -8,12 +8,12 @@ reference:
     - id: base_id
       label: NocoDB base ID
       placeholder: pfixture
-      pattern: '^p_?[A-Za-z0-9]{1,63}$'
+      pattern: "^p_?[A-Za-z0-9]{1,63}$"
       help: Copy the base ID starting with p from the table URL.
     - id: table_id
       label: NocoDB table ID
       placeholder: mfixture
-      pattern: '^m[A-Za-z0-9]{1,63}$'
+      pattern: "^m[A-Za-z0-9]{1,63}$"
       help: Copy the table ID starting with m from the table URL.
   credentials:
     api_key:

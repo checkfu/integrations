@@ -85,17 +85,36 @@ test("signed event inference leaves overlapping issue relationship payloads uncl
 test("a custom shape needs the original body under every delivery proof", async () => {
   const { defineService } = await import("@checkfu/integrations/validate")
   const source = {
-    format: 1, id: "private-events", name: "Private events",
+    format: 1,
+    id: "private-events",
+    name: "Private events",
     surfaces: { webhook: { setup: "import" } },
-    reference: { domain: "sender.example", categories: [], sources: {}, credentials: {}, surfaces: {
-      events: {
-        verify: { type: "hmac_sha256", encoding: "hex", header: "X-Signature",
-          header_format: "{signature}", signed_content: "{body}" },
-        event_type: "{header.x-event}",
-        event_shapes: [{ value: "comment.{body.action}", objects: ["thread", "comment"], absent: ["review"],
-          when: { action: ["add", "edit"] } }],
+    reference: {
+      domain: "sender.example",
+      categories: [],
+      sources: {},
+      credentials: {},
+      surfaces: {
+        events: {
+          verify: {
+            type: "hmac_sha256",
+            encoding: "hex",
+            header: "X-Signature",
+            header_format: "{signature}",
+            signed_content: "{body}",
+          },
+          event_type: "{header.x-event}",
+          event_shapes: [
+            {
+              value: "comment.{body.action}",
+              objects: ["thread", "comment"],
+              absent: ["review"],
+              when: { action: ["add", "edit"] },
+            },
+          ],
+        },
       },
-    } },
+    },
   }
   const definition = defineService(source)
   const sample = { action: "add", thread: { id: "thread-one" }, comment: { id: "comment-one" } }
@@ -110,8 +129,14 @@ test("a custom shape needs the original body under every delivery proof", async 
   assert.equal(receipt.claimed.event, "sender-claim")
   assert.equal((await verify({ ...sample, action: "edit" })).event, "comment.edit")
   for (const invalid of [
-    { comment: null }, { comment: [] }, { review: null }, { action: undefined },
-    { action: 1 }, { action: "ADD" }, { action: " add " }, { action: "delete" },
+    { comment: null },
+    { comment: [] },
+    { review: null },
+    { action: undefined },
+    { action: 1 },
+    { action: "ADD" },
+    { action: " add " },
+    { action: "delete" },
   ]) {
     assert.equal((await verify({ ...sample, ...invalid })).event, null)
   }

@@ -19,15 +19,22 @@ test("Typeform verifies the original request bytes and reports the signed form i
   const digest = createHmac("sha256", secret).update(body).digest("base64")
   const headers = new Headers({ "Typeform-Signature": `sha256=${digest}` })
   assert.deepEqual(await verifyWebhook("typeform", { headers, body }, secret), {
-    ok: true, proof: "signature", event: "form_response", id: "LtWXD3crgy", account: "lT4Z3j",
-    claimed: { event: null, id: null }, payload,
+    ok: true,
+    proof: "signature",
+    event: "form_response",
+    id: "LtWXD3crgy",
+    account: "lT4Z3j",
+    claimed: { event: null, id: null },
+    payload,
   })
   assert.deepEqual(await verifyWebhook("typeform", { headers, body: body.subarray(0, -1) }, secret), {
-    ok: false, reason: "signature",
+    ok: false,
+    reason: "signature",
   })
   headers.set("Typeform-Signature", digest)
   assert.deepEqual(await verifyWebhook("typeform", { headers, body }, secret), {
-    ok: false, reason: "signature",
+    ok: false,
+    reason: "signature",
   })
 })
 
@@ -37,16 +44,29 @@ test("Typeform reads an active HTTPS receipt and removes the hook by tag", async
   const endpoint = "https://test.com/"
   const inputs = { form_id: "abc123", tag: "phoenix" }
   const secret = "typeform-receiver-fixture"
-  const { request, credential } = subscribeRequest("typeform", { url: endpoint, inputs, secret, events: ["form_response"] })
+  const { request, credential } = subscribeRequest("typeform", {
+    url: endpoint,
+    inputs,
+    secret,
+    events: ["form_response"],
+  })
   assert.equal(credential, "token")
   assert.equal(request.method, "PUT")
   assert.equal(request.url, "https://api.typeform.com/forms/abc123/webhooks/phoenix")
   assert.equal(request.headers.has("authorization"), false)
-  assert.deepEqual(await request.json(), { url: endpoint, enabled: true, secret, event_types: { form_response: true, form_response_partial: false } })
+  assert.deepEqual(await request.json(), {
+    url: endpoint,
+    enabled: true,
+    secret,
+    event_types: { form_response: true, form_response_partial: false },
+  })
   const custom = structuredClone(typeform)
   const options = { url: endpoint, inputs, secret, events: ["form_response"] }
   assert.deepEqual(await subscribeRequest(custom, options).request.json(), {
-    url: endpoint, enabled: true, secret, event_types: { form_response: true, form_response_partial: false },
+    url: endpoint,
+    enabled: true,
+    secret,
+    event_types: { form_response: true, form_response_partial: false },
   })
   for (const path of [undefined, "constructor.prototype.active", "enabled.flag"]) {
     custom.reference.surfaces.events.types[0].subscribe_as = path
@@ -60,6 +80,9 @@ test("Typeform reads an active HTTPS receipt and removes the hook by tag", async
   assert.equal(removal.method, "DELETE")
   assert.equal(removal.url, request.url)
   for (const fields of [{ enabled: false }, { verify_ssl: false }, { tag: null }]) {
-    await assert.rejects(readSubscription("typeform", Response.json({ ...response, ...fields })), /subscription response/u)
+    await assert.rejects(
+      readSubscription("typeform", Response.json({ ...response, ...fields })),
+      /subscription response/u,
+    )
   }
 })

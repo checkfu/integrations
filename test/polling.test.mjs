@@ -5,17 +5,25 @@ import { parse } from "yaml"
 import { pollRequest, readPoll } from "@checkfu/integrations/polling"
 
 const folder = new URL("../catalog/services/", import.meta.url)
-const polls = readdirSync(folder).filter(name => name.endsWith(".yaml")).flatMap(name => {
-  const definition = parse(readFileSync(new URL(name, folder), "utf8"))
-  return (definition.reference.surfaces.poll ?? []).map(poll => [definition.id, poll])
-})
+const polls = readdirSync(folder)
+  .filter(name => name.endsWith(".yaml"))
+  .flatMap(name => {
+    const definition = parse(readFileSync(new URL(name, folder), "utf8"))
+    return (definition.reference.surfaces.poll ?? []).map(poll => [definition.id, poll])
+  })
 
 test("vendor examples bootstrap without replaying existing items", async () => {
   assert.ok(polls.length >= 2)
   for (const [service, poll] of polls) {
     for (const example of poll.examples) {
       const nowMs = Date.parse(example.start)
-      const options = { inputs: example.inputs, settings: example.settings, cursor: null, nowMs, maxPageSize: example.max_page_size }
+      const options = {
+        inputs: example.inputs,
+        settings: example.settings,
+        cursor: null,
+        nowMs,
+        maxPageSize: example.max_page_size,
+      }
       const request = pollRequest(service, poll.id, options)
       assert.equal(request.method, "GET", service)
       assert.equal(request.redirect, "manual", service)
@@ -29,7 +37,11 @@ test("vendor examples bootstrap without replaying existing items", async () => {
       if (poll.cursor.kind === "watermark" && replay.cursor !== start.cursor) {
         const resumed = new URL(pollRequest(service, poll.id, { ...options, cursor: replay.cursor }).url)
         assert.ok(resumed.searchParams.get(poll.cursor.page_parameter), service)
-        assert.equal(resumed.searchParams.get(poll.cursor.parameter), new URL(request.url).searchParams.get(poll.cursor.parameter), service)
+        assert.equal(
+          resumed.searchParams.get(poll.cursor.parameter),
+          new URL(request.url).searchParams.get(poll.cursor.parameter),
+          service,
+        )
       } else {
         assert.equal(replay.cursor, start.cursor, service)
       }
@@ -51,18 +63,31 @@ test("GitHub pages keep a stable since value and preserve separate events with t
   const firstUrl = new URL(pollRequest(source, poll, { inputs, cursor: boot.cursor }).url)
   assert.equal(firstUrl.searchParams.get("since"), "2026-12-07T11:59:59Z")
   assert.equal(firstUrl.searchParams.get("page"), null)
-  const firstPage = await readPoll(source, poll, Response.json(sample.slice(0, 1), {
-    headers: { link: '<https://outside.example/items?page=2>; rel="next"' },
-  }), { cursor: boot.cursor })
-  assert.deepEqual(firstPage.items.map(({ id }) => id), ["1"])
-  assert.equal(firstPage.cursor,
-    `{"baseline":{"at":${nowMs},"seen":[]},"latest":{"at":${nowMs + 1000},"seen":["1"]},"page":2}`)
+  const firstPage = await readPoll(
+    source,
+    poll,
+    Response.json(sample.slice(0, 1), {
+      headers: { link: '<https://outside.example/items?page=2>; rel="next"' },
+    }),
+    { cursor: boot.cursor },
+  )
+  assert.deepEqual(
+    firstPage.items.map(({ id }) => id),
+    ["1"],
+  )
+  assert.equal(
+    firstPage.cursor,
+    `{"baseline":{"at":${nowMs},"seen":[]},"latest":{"at":${nowMs + 1000},"seen":["1"]},"page":2}`,
+  )
   const secondUrl = new URL(pollRequest(source, poll, { inputs, cursor: firstPage.cursor }).url)
   assert.equal(secondUrl.origin, firstUrl.origin)
   assert.equal(secondUrl.searchParams.get("since"), firstUrl.searchParams.get("since"))
   assert.equal(secondUrl.searchParams.get("page"), "2")
   const secondPage = await readPoll(source, poll, Response.json(sample), { cursor: firstPage.cursor })
-  assert.deepEqual(secondPage.items.map(({ id }) => id), ["2"])
+  assert.deepEqual(
+    secondPage.items.map(({ id }) => id),
+    ["2"],
+  )
   const retry = await readPoll(source, poll, Response.json(sample), { cursor: secondPage.cursor })
   assert.deepEqual(retry, { items: [], cursor: secondPage.cursor })
 })
@@ -82,24 +107,44 @@ test("bounded numeric pages refuse invalid sizes and ambiguous vendor truncation
   const firstUrl = new URL(pollRequest(source, poll.id, options).url)
   firstUrl.searchParams.set("page", "2")
   const rows = [1, 2].map(id => ({ id, updated_at: "2026-12-07T12:00:01Z" }))
-  const first = await readPoll(source, poll.id, Response.json(rows, {
-    headers: { link: `<${firstUrl.href}>; rel="next"` },
-  }), options)
+  const first = await readPoll(
+    source,
+    poll.id,
+    Response.json(rows, {
+      headers: { link: `<${firstUrl.href}>; rel="next"` },
+    }),
+    options,
+  )
   const secondOptions = { ...options, cursor: first.cursor }
   assert.equal(new URL(pollRequest(source, poll.id, secondOptions).url).searchParams.get("page"), "2")
   await assert.rejects(readPoll(source, poll.id, Response.json(rows), secondOptions), /pagination cap/u)
   const last = { id: 3, updated_at: "2026-12-07T12:00:03Z" }
   const second = await readPoll(source, poll.id, Response.json([last]), secondOptions)
-  assert.deepEqual(second.items.map(({ id }) => id), ["3"])
+  assert.deepEqual(
+    second.items.map(({ id }) => id),
+    ["3"],
+  )
   firstUrl.searchParams.set("page", "3")
-  await assert.rejects(readPoll(source, poll.id, Response.json([last], {
-    headers: { link: `<${firstUrl.href}>; rel="next"` },
-  }), secondOptions), /pagination cap/u)
+  await assert.rejects(
+    readPoll(
+      source,
+      poll.id,
+      Response.json([last], {
+        headers: { link: `<${firstUrl.href}>; rel="next"` },
+      }),
+      secondOptions,
+    ),
+    /pagination cap/u,
+  )
 })
 
 test("a Bitbucket pull request page continues at the same time filter and repository", async () => {
-  const options = { inputs: { workspace: "atlassian", repo_slug: "aui" },
-    cursor: null, nowMs: Date.parse("2014-01-01T00:00:00.001Z"), maxPageSize: 50 }
+  const options = {
+    inputs: { workspace: "atlassian", repo_slug: "aui" },
+    cursor: null,
+    nowMs: Date.parse("2014-01-01T00:00:00.001Z"),
+    maxPageSize: 50,
+  }
   const id = "updated_pull_requests"
   const initialUrl = new URL(pollRequest("bitbucket", id, options).url)
   assert.equal(initialUrl.searchParams.get("pagelen"), "10")
@@ -107,17 +152,29 @@ test("a Bitbucket pull request page continues at the same time filter and reposi
   const boot = await readPoll("bitbucket", id, Response.json({ values: [] }), options)
   const nextLink = new URL(initialUrl)
   nextLink.searchParams.set("page", "2")
-  const first = await readPoll("bitbucket", id, Response.json({
-    values: [{ id: 552, updated_on: "2014-01-03T03:18:10.969589+00:00", state: "MERGED" }],
-    next: nextLink.href,
-  }), { ...options, nowMs: Date.parse("2014-01-04T00:00:00Z"), cursor: boot.cursor })
-  assert.deepEqual(first.items.map(({ id }) => id), ["552"])
+  const first = await readPoll(
+    "bitbucket",
+    id,
+    Response.json({
+      values: [{ id: 552, updated_on: "2014-01-03T03:18:10.969589+00:00", state: "MERGED" }],
+      next: nextLink.href,
+    }),
+    { ...options, nowMs: Date.parse("2014-01-04T00:00:00Z"), cursor: boot.cursor },
+  )
+  assert.deepEqual(
+    first.items.map(({ id }) => id),
+    ["552"],
+  )
   assert.equal(pollRequest("bitbucket", id, { ...options, cursor: first.cursor }).url, nextLink.href)
 })
 
 test("opaque continuation links can read literal field names and retain a terminal checkpoint", async () => {
-  const options = { settings: { organization: "fabrikam" }, inputs: { project: "Fabrikam-Fiber-Git" },
-    cursor: null, nowMs: Date.parse("2015-06-23T18:25:16.000Z") }
+  const options = {
+    settings: { organization: "fabrikam" },
+    inputs: { project: "Fabrikam-Fiber-Git" },
+    cursor: null,
+    nowMs: Date.parse("2015-06-23T18:25:16.000Z"),
+  }
   const service = "azure-devops"
   const id = "work_item_revisions"
   const initialUrl = new URL(pollRequest(service, id, options).url)
@@ -128,10 +185,16 @@ test("opaque continuation links can read literal field names and retain a termin
   // Microsoft documents a semicolon-delimited checkpoint in this response family.
   const link = new URL(initialUrl.href)
   link.search = "?api-version=2.0&continuationToken=813;350;1&fields=System.Description"
-  const document = { values: [{ id: 3, rev: 8, fields: { "System.ChangedDate": "2015-06-23T18:25:16.137Z" } }],
-    nextLink: link.href, isLastBatch: true }
+  const document = {
+    values: [{ id: 3, rev: 8, fields: { "System.ChangedDate": "2015-06-23T18:25:16.137Z" } }],
+    nextLink: link.href,
+    isLastBatch: true,
+  }
   const page = await readPoll(service, id, Response.json(document), active)
-  assert.deepEqual(page.items.map(({ id, occurredAt }) => [id, occurredAt]), [["3", "2015-06-23T18:25:16.137Z"]])
+  assert.deepEqual(
+    page.items.map(({ id, occurredAt }) => [id, occurredAt]),
+    [["3", "2015-06-23T18:25:16.137Z"]],
+  )
   const nextOptions = { ...active, cursor: page.cursor }
   const next = new URL(pollRequest(service, id, nextOptions).url)
   assert.equal(next.pathname, initialUrl.pathname)
@@ -142,7 +205,10 @@ test("opaque continuation links can read literal field names and retain a termin
   const idle = await readPoll(service, id, Response.json({ ...document, values: [] }), nextOptions)
   assert.deepEqual(idle, { items: [], cursor: page.cursor })
   const escaped = link.href.replace("/Fabrikam-Fiber-Git/", "/another-project/")
-  await assert.rejects(readPoll(service, id, Response.json({ ...document, nextLink: escaped }), active), /continuation/u)
+  await assert.rejects(
+    readPoll(service, id, Response.json({ ...document, nextLink: escaped }), active),
+    /continuation/u,
+  )
 })
 
 test("watermark polls reuse a bounded vendor token with the same scope and reset it after the terminal page", async () => {
@@ -172,7 +238,10 @@ test("watermark polls reuse a bounded vendor token with the same scope and reset
   first.search = "?page%5Bcursor%5D=receipt%3D&state=closed"
   const continuation = link => ({ data: [event], links: { next: link } })
   const firstPage = await readPoll(custom, poll.id, Response.json(continuation(first.href)), active)
-  assert.deepEqual(firstPage.items.map(({ id }) => id), ["1"])
+  assert.deepEqual(
+    firstPage.items.map(({ id }) => id),
+    ["1"],
+  )
   const secondOptions = { ...active, cursor: firstPage.cursor }
   const second = new URL(pollRequest(custom, poll.id, secondOptions).url)
   assert.equal(second.pathname, requested.pathname)
@@ -186,10 +255,16 @@ test("watermark polls reuse a bounded vendor token with the same scope and reset
   ]) {
     await assert.rejects(readPoll(custom, poll.id, Response.json(continuation(link)), active), /continuation/u)
   }
-  await assert.rejects(readPoll(custom, poll.id, Response.json(continuation(first.href)), secondOptions), /continuation/u)
+  await assert.rejects(
+    readPoll(custom, poll.id, Response.json(continuation(first.href)), secondOptions),
+    /continuation/u,
+  )
   const next = { id: 2, updated_at: "2026-12-07T12:00:04Z" }
   const terminal = await readPoll(custom, poll.id, Response.json({ data: [event, next] }), secondOptions)
-  assert.deepEqual(terminal.items.map(({ id }) => id), ["2"])
+  assert.deepEqual(
+    terminal.items.map(({ id }) => id),
+    ["2"],
+  )
   const nextRound = new URL(pollRequest(custom, poll.id, { ...active, cursor: terminal.cursor }).url)
   assert.equal(nextRound.searchParams.get("filter"), "greater-or-equal(updated,2026-12-07T12:00:03Z)")
   assert.equal(nextRound.searchParams.has("page[cursor]"), false)
@@ -216,19 +291,31 @@ test("watermark polls defer unsettled rows without retaining a continuation past
   const unsettled = { id: 2, updated_at: "2026-12-07T12:00:04Z" }
   const active = { ...options, nowMs: nowMs + 303_000, cursor: start.cursor }
   const continuation = await readPoll(custom, poll.id, Response.json({ data: [ready], next_offset: "next" }), active)
-  assert.equal(new URL(pollRequest(custom, poll.id, { ...active, cursor: continuation.cursor }).url).searchParams.get("offset"), "next")
+  assert.equal(
+    new URL(pollRequest(custom, poll.id, { ...active, cursor: continuation.cursor }).url).searchParams.get("offset"),
+    "next",
+  )
   const page = await readPoll(custom, poll.id, Response.json({ data: [unsettled], next_offset: "later" }), {
-    ...active, cursor: continuation.cursor,
+    ...active,
+    cursor: continuation.cursor,
   })
-  assert.deepEqual(continuation.items.map(({ occurredAt }) => occurredAt), ["2026-12-07T12:00:02.123Z"])
+  assert.deepEqual(
+    continuation.items.map(({ occurredAt }) => occurredAt),
+    ["2026-12-07T12:00:02.123Z"],
+  )
   assert.deepEqual(page.items, [])
   const restarted = new URL(pollRequest(custom, poll.id, { ...active, cursor: page.cursor }).url)
   assert.equal(restarted.searchParams.get("occurred_at[after]"), String(nowMs / 1000 + 1))
   assert.equal(restarted.searchParams.has("offset"), false)
   const later = await readPoll(custom, poll.id, Response.json({ data: [ready, unsettled] }), {
-    ...active, nowMs: nowMs + 305_000, cursor: page.cursor,
+    ...active,
+    nowMs: nowMs + 305_000,
+    cursor: page.cursor,
   })
-  assert.deepEqual(later.items.map(({ id }) => id), ["2"])
+  assert.deepEqual(
+    later.items.map(({ id }) => id),
+    ["2"],
+  )
 })
 
 test("GitLab project merge requests, pipelines and deployments poll in update order", async () => {
@@ -247,11 +334,16 @@ test("GitLab project merge requests, pipelines and deployments poll in update or
     assert.equal(url.searchParams.get("sort"), "asc")
     assert.equal(url.searchParams.get("updated_after"), new Date(nowMs - 1).toISOString())
     const page = await readPoll("gitlab", id, Response.json([{ id: itemId, updated_at: updatedAt }]), {
-      ...options, cursor: initial.cursor,
+      ...options,
+      cursor: initial.cursor,
     })
-    assert.deepEqual(page.items.map(({ id, occurredAt }) => [id, occurredAt]), [[String(itemId), updatedAt]])
+    assert.deepEqual(
+      page.items.map(({ id, occurredAt }) => [id, occurredAt]),
+      [[String(itemId), updatedAt]],
+    )
     const retry = await readPoll("gitlab", id, Response.json([{ id: itemId, updated_at: updatedAt }]), {
-      ...options, cursor: page.cursor,
+      ...options,
+      cursor: page.cursor,
     })
     assert.deepEqual(retry, { items: [], cursor: page.cursor })
   }
@@ -275,10 +367,19 @@ test("GitHub comment polls separate issues from review comments and keep edited 
     assert.equal(url.searchParams.get("since"), "2011-04-14T16:00:47Z")
     const original = { id, updated_at: updatedAt }
     const first = await readPoll("github", poll, Response.json([original]), active)
-    assert.deepEqual(first.items.map(({ id, occurredAt }) => [id, occurredAt]), [[String(id), "2011-04-14T16:00:49.000Z"]])
+    assert.deepEqual(
+      first.items.map(({ id, occurredAt }) => [id, occurredAt]),
+      [[String(id), "2011-04-14T16:00:49.000Z"]],
+    )
     const edited = { ...original, updated_at: "2011-04-14T16:00:50Z" }
-    const afterEdit = await readPoll("github", poll, Response.json([original, edited]), { ...options, cursor: first.cursor })
-    assert.deepEqual(afterEdit.items.map(({ id, occurredAt }) => [id, occurredAt]), [[String(id), "2011-04-14T16:00:50.000Z"]])
+    const afterEdit = await readPoll("github", poll, Response.json([original, edited]), {
+      ...options,
+      cursor: first.cursor,
+    })
+    assert.deepEqual(
+      afterEdit.items.map(({ id, occurredAt }) => [id, occurredAt]),
+      [[String(id), "2011-04-14T16:00:50.000Z"]],
+    )
     const retry = await readPoll("github", poll, Response.json([edited]), { ...options, cursor: afterEdit.cursor })
     assert.deepEqual(retry, { items: [], cursor: afterEdit.cursor })
   }
@@ -294,34 +395,64 @@ test("poll setup describes the inputs, endpoint settings, and the exact credenti
   assert.deepEqual(pollSetups(custom), setups)
   const mergeRequests = setups.find(setup => setup.id === "updated_merge_requests")
   assert.equal(mergeRequests.credential, "legacy_token")
-  assert.deepEqual(mergeRequests.settings.map(setting => setting.id), ["host"])
-  assert.deepEqual(mergeRequests.inputs.map(input => input.id), ["project_id"])
+  assert.deepEqual(
+    mergeRequests.settings.map(setting => setting.id),
+    ["host"],
+  )
+  assert.deepEqual(
+    mergeRequests.inputs.map(input => input.id),
+    ["project_id"],
+  )
   assert.equal(pollSetups("github")[0].credential, "token")
   assert.deepEqual(pollSetups("github")[0].settings, [])
   assert.deepEqual(pollSetups("toString"), [])
 })
 
 test("hosts can bound a catalog poll page without changing the vendor's default", async () => {
-  const options = { inputs: { owner: "fixture", repo: "sample" }, cursor: null, nowMs: Date.parse("2026-12-07T12:00:00Z") }
+  const options = {
+    inputs: { owner: "fixture", repo: "sample" },
+    cursor: null,
+    nowMs: Date.parse("2026-12-07T12:00:00Z"),
+  }
   const original = new URL(pollRequest("github", "updated_issues", options).url)
   const smaller = new URL(pollRequest("github", "updated_issues", { ...options, maxPageSize: 25 }).url)
   assert.equal(original.searchParams.get("per_page"), "100")
   assert.equal(smaller.searchParams.get("per_page"), "25")
   assert.equal(smaller.searchParams.get("since"), original.searchParams.get("since"))
   assert.throws(() => pollRequest("github", "updated_issues", { ...options, maxPageSize: 0 }), /page size/u)
-  await assert.rejects(readPoll("github", "updated_issues", Response.json([
-    { id: 1, updated_at: "2026-12-07T12:00:01Z" },
-    { id: 2, updated_at: "2026-12-07T12:00:02Z" },
-  ]), { ...options, maxPageSize: 1 }), /page/u)
+  await assert.rejects(
+    readPoll(
+      "github",
+      "updated_issues",
+      Response.json([
+        { id: 1, updated_at: "2026-12-07T12:00:01Z" },
+        { id: 2, updated_at: "2026-12-07T12:00:02Z" },
+      ]),
+      { ...options, maxPageSize: 1 },
+    ),
+    /page/u,
+  )
 })
 
 test("GitLab keeps group issues and both milestone scopes on their documented polling routes", async () => {
   const fixtures = [
     ["updated_group_issues", "/api/v4/groups/4/issues", { group_id: "4" }, "asc", 41, "2016-01-04T15:31:46.176Z"],
-    ["updated_group_milestones", "/api/v4/groups/5/milestones", { group_id: "5" }, "updated_asc", 12,
-      "2013-10-02T09:24:18.000Z"],
-    ["updated_project_milestones", "/api/v4/projects/5/milestones", { project_id: "5" }, "updated_asc", 12,
-      "2013-10-02T09:24:18.000Z"],
+    [
+      "updated_group_milestones",
+      "/api/v4/groups/5/milestones",
+      { group_id: "5" },
+      "updated_asc",
+      12,
+      "2013-10-02T09:24:18.000Z",
+    ],
+    [
+      "updated_project_milestones",
+      "/api/v4/projects/5/milestones",
+      { project_id: "5" },
+      "updated_asc",
+      12,
+      "2013-10-02T09:24:18.000Z",
+    ],
   ]
   for (const [poll, path, inputs, sort, itemId, updated] of fixtures) {
     const source = "gitlab"
@@ -340,9 +471,13 @@ test("GitLab keeps group issues and both milestone scopes on their documented po
     assert.equal(url.searchParams.get("per_page"), "3")
     const body = [{ id: itemId, updated_at: updated }]
     const page = await readPoll(source, poll, Response.json(body), active)
-    assert.deepEqual(page.items.map(({ id, occurredAt }) => [id, occurredAt]), [[String(itemId), updated]])
+    assert.deepEqual(
+      page.items.map(({ id, occurredAt }) => [id, occurredAt]),
+      [[String(itemId), updated]],
+    )
     assert.deepEqual(await readPoll(source, poll, Response.json(body), { ...active, cursor: page.cursor }), {
-      items: [], cursor: page.cursor,
+      items: [],
+      cursor: page.cursor,
     })
   }
 })

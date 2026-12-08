@@ -14,7 +14,8 @@ test("a one-time capture matches a strict body and never treats a delivery as se
   assert.equal(await webhookHandshake("notion", incoming({ ...value, type: "page.created" })), null)
   assert.equal(await webhookHandshake("notion", incoming({ verification_token: "space separated fixture" })), null)
   const signedCapture = {
-    ...incoming(value), headers: new Headers({ "x-notion-signature": "sha256=fixture" }),
+    ...incoming(value),
+    headers: new Headers({ "x-notion-signature": "sha256=fixture" }),
   }
   assert.equal(await webhookHandshake("notion", signedCapture), null)
   assert.equal(await webhookHandshake("toString", incoming(value)), null)
@@ -30,7 +31,10 @@ test("challenge responses require a vendor signature and use the exact signed ch
   })
   assert.equal(await webhookHandshake("slack", request, "wrong fixture secret", { nowMs }), null)
   assert.equal(await webhookHandshake("slack", request, key, { nowMs: nowMs + 301_000 }), null)
-  assert.equal(await webhookHandshake("slack", { ...request, body: body({ ...challenge, challenge: "changed" }) }, key, { nowMs }), null)
+  assert.equal(
+    await webhookHandshake("slack", { ...request, body: body({ ...challenge, challenge: "changed" }) }, key, { nowMs }),
+    null,
+  )
   assert.equal(await webhookHandshake("slack", incoming(challenge), key, { nowMs }), null)
 })
 
@@ -49,23 +53,35 @@ test("read headers and setup instructions are derived from the definitions", () 
 test("query challenges require a separate token and echo only the declared challenge", async () => {
   const { defineService } = await import("@checkfu/integrations/validate")
   const source = defineService({
-    format: 1, id: "private-source", name: "Private fixture",
+    format: 1,
+    id: "private-source",
+    name: "Private fixture",
     surfaces: { webhook: { setup: "import" } },
     reference: {
-      domain: "sender.example", categories: [], sources: {}, credentials: {},
-      surfaces: { events: {
-        verify: {
-          type: "hmac_sha256", encoding: "hex", header: "X-Signature",
-          header_format: "sha256={signature}", signed_content: "{body}",
-        },
-        handshake: {
-          when: {
-            method: "GET", query: "activation.challenge", token_query: "activation.token",
-            values: { "{query.activation.mode}": "subscribe" },
+      domain: "sender.example",
+      categories: [],
+      sources: {},
+      credentials: {},
+      surfaces: {
+        events: {
+          verify: {
+            type: "hmac_sha256",
+            encoding: "hex",
+            header: "X-Signature",
+            header_format: "sha256={signature}",
+            signed_content: "{body}",
           },
-          respond: { status: 200, body: "{query.activation.challenge}" },
+          handshake: {
+            when: {
+              method: "GET",
+              query: "activation.challenge",
+              token_query: "activation.token",
+              values: { "{query.activation.mode}": "subscribe" },
+            },
+            respond: { status: 200, body: "{query.activation.challenge}" },
+          },
         },
-      } },
+      },
     },
   })
   const token = "separate-challenge-fixture"
@@ -84,8 +100,11 @@ test("query challenges require a separate token and echo only the declared chall
   assert.equal(await webhookHandshake(source, { ...request, method: "POST" }, undefined, proof), null)
   assert.equal(await webhookHandshake(source, { ...request, body: body({}) }, undefined, proof), null)
   for (const [field, value] of [
-    ["activation.mode", "other"], ["activation.challenge", ""], ["activation.challenge", "x".repeat(513)],
-    ["activation.challenge", "line\nfeed"], ["activation.token", "wrong-token"],
+    ["activation.mode", "other"],
+    ["activation.challenge", ""],
+    ["activation.challenge", "x".repeat(513)],
+    ["activation.challenge", "line\nfeed"],
+    ["activation.token", "wrong-token"],
   ]) {
     const changed = new URLSearchParams(query)
     changed.set(field, value)
@@ -106,20 +125,30 @@ test("a HEAD reachability probe only returns an empty acknowledgement", async ()
   const { manualWebhookSetup } = await import("@checkfu/integrations/webhook-setup")
   const { verifyWebhook } = await import("@checkfu/integrations/webhooks")
   const source = {
-    format: 1, id: "private-source", name: "Private fixture",
+    format: 1,
+    id: "private-source",
+    name: "Private fixture",
     surfaces: { webhook: { setup: "import" } },
     reference: {
-      domain: "sender.example", categories: [], sources: {}, credentials: {},
-      surfaces: { events: {
-        verify: {
-          type: "hmac_sha256", encoding: "hex", header: "X-Signature",
-          header_format: "sha256={signature}", signed_content: "{body}",
+      domain: "sender.example",
+      categories: [],
+      sources: {},
+      credentials: {},
+      surfaces: {
+        events: {
+          verify: {
+            type: "hmac_sha256",
+            encoding: "hex",
+            header: "X-Signature",
+            header_format: "sha256={signature}",
+            signed_content: "{body}",
+          },
+          event_type: "{body.type}",
+          event_id: "{body.id}",
+          types: [{ type: "message.created" }],
+          handshake: { when: { method: "HEAD" }, respond: { status: 200 } },
         },
-        event_type: "{body.type}",
-        event_id: "{body.id}",
-        types: [{ type: "message.created" }],
-        handshake: { when: { method: "HEAD" }, respond: { status: 200 } },
-      } },
+      },
     },
   }
   const definition = defineService(source)

@@ -9,43 +9,57 @@ function definition(source) {
     if (typeof source !== "string") {
         const channel = source.surfaces?.channel;
         const rules = source.reference.surfaces.channel;
-        if (channel?.protocol !== "catalog" || rules === undefined ||
-            !Number.isSafeInteger(channel.maxReplyCharacters) || channel.maxReplyCharacters < 1)
+        if (channel?.protocol !== "catalog" ||
+            rules === undefined ||
+            !Number.isSafeInteger(channel.maxReplyCharacters) ||
+            channel.maxReplyCharacters < 1)
             return null;
         return { rules, maxReplyCharacters: channel.maxReplyCharacters, replyCharacterUnit: channel.replyCharacterUnit };
     }
-    const entry = Object.hasOwn(channels, source) ? channels[source] : undefined;
+    const entry = Object.hasOwn(channels, source)
+        ? channels[source]
+        : undefined;
     return entry?.channel.protocol === "catalog" && entry.surface !== undefined
-        ? { rules: entry.surface, maxReplyCharacters: entry.channel.maxReplyCharacters, replyCharacterUnit: entry.channel.replyCharacterUnit } : null;
+        ? {
+            rules: entry.surface,
+            maxReplyCharacters: entry.channel.maxReplyCharacters,
+            replyCharacterUnit: entry.channel.replyCharacterUnit,
+        }
+        : null;
 }
 function textValue(value) {
     return typeof value === "number" && Number.isSafeInteger(value) ? String(value) : nonempty(value);
 }
 function conditionsMatch(conditions, render, read) {
-    return conditions === undefined || Object.entries(conditions).every(([key, value]) => {
-        if (typeof value === "boolean") {
-            const field = /^\{([^{}]+)\}$/u.exec(key)?.[1];
-            return field !== undefined && read(field) === value;
-        }
-        return (typeof value === "string" || typeof value === "number") && render(key) === String(value);
-    });
+    return (conditions === undefined ||
+        Object.entries(conditions).every(([key, value]) => {
+            if (typeof value === "boolean") {
+                const field = /^\{([^{}]+)\}$/u.exec(key)?.[1];
+                return field !== undefined && read(field) === value;
+            }
+            return (typeof value === "string" || typeof value === "number") && render(key) === String(value);
+        }));
 }
 function interpretMessage(rules, proof, event, payload, deliveryId, signedAccount = null, nested) {
-    const readBody = (name) => name.startsWith("body.") ? bodyValue(payload, name.slice(5)) : undefined;
-    const read = (name) => name.startsWith("item.") ? bodyValue(nested?.item, name.slice(5)) : readBody(name);
+    const readBody = (name) => (name.startsWith("body.") ? bodyValue(payload, name.slice(5)) : undefined);
+    const read = (name) => (name.startsWith("item.") ? bodyValue(nested?.item, name.slice(5)) : readBody(name));
     const render = (template) => renderValue(template, name => textValue(read(name)));
     const readFlag = (name) => {
         const value = read(name);
         return value === true ? "true" : textValue(value);
     };
-    const account = proof === "signature" ? (rules.route === undefined ? signedAccount :
-        renderValue(rules.route, name => textValue(readBody(name)))) : null;
+    const account = proof === "signature"
+        ? rules.route === undefined
+            ? signedAccount
+            : renderValue(rules.route, name => textValue(readBody(name)))
+        : null;
     if (rules.route_format !== undefined && !channelRouteMatches(account, rules.route_format))
         return { proof, messages: [] };
     const delivery = { proof, ...(account === null ? {} : { account }) };
     if (rules.route !== undefined && account === null)
         return { ...delivery, messages: [] };
-    const rule = rules.messages.find(rule => rule.event === event && rule.each === nested?.selector &&
+    const rule = rules.messages.find(rule => rule.event === event &&
+        rule.each === nested?.selector &&
         conditionsMatch(rule.when, render, read) &&
         !rule.skip_if?.some(template => renderValue(template, readFlag) !== null));
     if (rule === undefined)
@@ -55,22 +69,28 @@ function interpretMessage(rules, proof, event, payload, deliveryId, signedAccoun
     const id = render(rule.id);
     const textRule = rule.text;
     const items = typeof textRule === "string" ? undefined : read(textRule.items);
-    const text = typeof textRule === "string" ? render(textRule) : Array.isArray(items)
-        ? nonempty(items.filter(item => isRecord(item) && matchesJsonFields(item, textRule.when, false))
-            .map(item => nonempty(bodyValue(item, textRule.value)) ?? "").join(""))
-        : null;
+    const text = typeof textRule === "string"
+        ? render(textRule)
+        : Array.isArray(items)
+            ? nonempty(items
+                .filter(item => isRecord(item) && matchesJsonFields(item, textRule.when, false))
+                .map(item => nonempty(bodyValue(item, textRule.value)) ?? "")
+                .join(""))
+            : null;
     const thread = rule.thread?.map(render).find(part => part !== null) ?? null;
     if (space === null || sender === null || id === null)
         return { ...delivery, messages: [] };
     const files = proof === "signature" && nested === undefined && rule.files !== undefined ? channelFiles(rule.files, payload) : [];
     if (text === null && files.length === 0)
         return { ...delivery, messages: [] };
-    const messages = [{ kind: rule.kind, space, thread, id, sender, text: text ?? "",
-            ...(files.length === 0 ? {} : { files }) }];
+    const messages = [
+        { kind: rule.kind, space, thread, id, sender, text: text ?? "", ...(files.length === 0 ? {} : { files }) },
+    ];
     const admission = proof === "signature" && nested === undefined && rule.kind === "direct" && rule.admission !== undefined
         ? channelAdmission(rule.admission, payload, deliveryId, {
-            account: rules.route === undefined ? channelCoordinate(signedAccount) :
-                renderValue(rules.route, name => channelCoordinate(readBody(name))),
+            account: rules.route === undefined
+                ? channelCoordinate(signedAccount)
+                : renderValue(rules.route, name => channelCoordinate(readBody(name))),
             space,
             sender,
         })
@@ -93,7 +113,8 @@ export async function receiveChannelDeliveries(source, request, secrets, options
             const items = selector.startsWith("body.") ? bodyValue(payload, selector.slice(5)) : undefined;
             if (!Array.isArray(items))
                 return [];
-            return items.filter(isRecord)
+            return items
+                .filter(isRecord)
                 .map(item => interpretMessage(channel.rules, "signature", event, payload, id, account, { selector, item }))
                 .filter(delivery => delivery.messages.length !== 0);
         });
@@ -104,7 +125,7 @@ export async function receiveChannelDeliveries(source, request, secrets, options
 /** Authenticate and interpret a single channel delivery. */
 export async function receiveChannel(source, request, secrets, options = {}) {
     const deliveries = await receiveChannelDeliveries(source, request, secrets, options);
-    return deliveries?.length === 1 ? deliveries[0] ?? null : null;
+    return deliveries?.length === 1 ? (deliveries[0] ?? null) : null;
 }
 /** Prepare the configured credential check for the channel's reply credential. */
 export function channelCredentialCheckRequest(source) {
@@ -186,7 +207,7 @@ export function readChannelSignedConversationIdentity(source, response) {
     const identity = readPrivateCoordinate(receipt, response);
     if (check?.request !== undefined)
         return identity;
-    return identity.then(value => channelRouteMatches(value, rules?.route_format) ? value : null);
+    return identity.then(value => (channelRouteMatches(value, rules?.route_format) ? value : null));
 }
 /** Read the address from a successful private conversation check. */
 export function readChannelPrivateConversation(source, response) {
@@ -262,15 +283,18 @@ function prepareChannelRequest(source, rule, address, text, routeFormat) {
     if (method === undefined || path === undefined)
         throw new Error("Invalid channel request definition.");
     const values = {
-        "address.space": address.space, "address.thread": address.thread, text,
+        "address.space": address.space,
+        "address.thread": address.thread,
+        text,
     };
-    const body = renderChannelBody(rule.body, name => Object.hasOwn(values, name) ? values[name] ?? null : null);
+    const body = renderChannelBody(rule.body, name => (Object.hasOwn(values, name) ? (values[name] ?? null) : null));
     const segments = path.split("/");
     const routed = segments.includes("{address.route}");
     const route = routed ? channelCoordinate(address.route) : null;
     if (routed && (route === null || !channelRouteMatches(route, routeFormat)))
         throw new Error("Invalid channel route.");
-    const addressedPath = segments.map(segment => {
+    const addressedPath = segments
+        .map(segment => {
         if (segment === "{address.space}") {
             const space = channelCoordinate(address.space);
             if (space === null)
@@ -278,7 +302,8 @@ function prepareChannelRequest(source, rule, address, text, routeFormat) {
             return space;
         }
         return segment === "{address.route}" && route !== null ? route : segment;
-    }).join("/");
+    })
+        .join("/");
     return { credential: rule.credential, request: apiRequest(source, { method, path: addressedPath, body }) };
 }
 /** Prepare a reply and report the credential that the host must attach when sending it. */
@@ -287,7 +312,9 @@ export function channelReplyRequest(source, address, text) {
     if (channel === null)
         throw new Error("Unknown catalog channel.");
     const utf16 = channel.replyCharacterUnit === "utf16";
-    if (!validAddress(address) || text === "" || text.length > channel.maxReplyCharacters * (utf16 ? 1 : 2) ||
+    if (!validAddress(address) ||
+        text === "" ||
+        text.length > channel.maxReplyCharacters * (utf16 ? 1 : 2) ||
         (!utf16 && [...text].length > channel.maxReplyCharacters))
         throw new Error("Invalid channel reply.");
     return prepareChannelRequest(source, channel.rules.reply, address, text, channel.rules.route_format);
@@ -323,12 +350,15 @@ async function readChannelReceipt(rule, response) {
         return { ok: false, id: null };
     }
     const payload = await readJson(response, 128 * 1024);
-    if (!isRecord(payload) || Object.entries(rule.expect ?? {}).some(([field, value]) => bodyValue(payload, field) !== value)) {
+    if (!isRecord(payload) ||
+        Object.entries(rule.expect ?? {}).some(([field, value]) => bodyValue(payload, field) !== value)) {
         return { ok: false, id: null };
     }
-    const id = rule.id === undefined ? null :
-        renderValue(rule.id, name => textValue(name.startsWith("body.") ? receiptField(payload, name.slice(5)) :
-            readValue(name, response.headers, payload)));
+    const id = rule.id === undefined
+        ? null
+        : renderValue(rule.id, name => textValue(name.startsWith("body.")
+            ? receiptField(payload, name.slice(5))
+            : readValue(name, response.headers, payload)));
     return { ok: rule.id === undefined || id !== null, id };
 }
 export async function readChannelReply(source, response) {

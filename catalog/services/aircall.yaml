@@ -35,7 +35,7 @@ reference:
       base_url: https://api.aircall.io/v1
       accepts:
         - credential: internal_basic
-          send: { basic: { username: '{api_id}', password: '{api_token}' } }
+          send: { basic: { username: "{api_id}", password: "{api_token}" } }
       check:
         request: GET /ping
         expect: { ping: pong }

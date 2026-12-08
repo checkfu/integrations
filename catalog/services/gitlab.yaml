@@ -45,7 +45,7 @@ reference:
         inputs:
           - id: project_id
             label: Numeric project ID
-            pattern: '^[0-9]+$'
+            pattern: "^[0-9]+$"
         page_size_parameter: per_page
         query:
           order_by: updated_at
@@ -71,7 +71,7 @@ reference:
         inputs:
           - id: project_id
             label: Numeric project ID
-            pattern: '^[0-9]+$'
+            pattern: "^[0-9]+$"
         page_size_parameter: per_page
         query: { order_by: updated_at, sort: asc, per_page: 100, scope: all }
         items: ""
@@ -94,7 +94,7 @@ reference:
         inputs:
           - id: project_id
             label: Numeric project ID
-            pattern: '^[0-9]+$'
+            pattern: "^[0-9]+$"
         page_size_parameter: per_page
         query: { order_by: updated_at, sort: asc, per_page: 100 }
         items: ""
@@ -117,7 +117,7 @@ reference:
         inputs:
           - id: project_id
             label: Numeric project ID
-            pattern: '^[0-9]+$'
+            pattern: "^[0-9]+$"
         page_size_parameter: per_page
         query: { order_by: updated_at, sort: asc, per_page: 100 }
         items: ""
@@ -140,7 +140,7 @@ reference:
         inputs:
           - id: group_id
             label: Numeric group ID
-            pattern: '^[0-9]+$'
+            pattern: "^[0-9]+$"
         page_size_parameter: per_page
         query: { order_by: updated_at, sort: asc, per_page: 100, scope: all }
         items: ""
@@ -163,7 +163,7 @@ reference:
         inputs:
           - id: group_id
             label: Numeric group ID
-            pattern: '^[0-9]+$'
+            pattern: "^[0-9]+$"
         page_size_parameter: per_page
         query: { sort: updated_asc, per_page: 100 }
         items: ""
@@ -186,7 +186,7 @@ reference:
         inputs:
           - id: project_id
             label: Numeric project ID
-            pattern: '^[0-9]+$'
+            pattern: "^[0-9]+$"
         page_size_parameter: per_page
         query: { sort: updated_asc, per_page: 100 }
         items: ""
@@ -243,7 +243,8 @@ reference:
             webhook-signature: v1,Azc54Zwt7QT1kPaTkBDm1OPxnDlvncoExmXOjMkxaFk=
             X-Gitlab-Event: Member Hook
           body: '{"event_name":"user_add_to_group","group_id":17,"group_path":"fixture-group","group_access":"Guest"}'
-          expected: { proof: signature, event: user_add_to_group, id: 9a90e3b8-a200-4519-a5d5-659285825518, account: null }
+          expected:
+            { proof: signature, event: user_add_to_group, id: 9a90e3b8-a200-4519-a5d5-659285825518, account: null }
       types:
         - type: push
           summary: A push is made to the repository.

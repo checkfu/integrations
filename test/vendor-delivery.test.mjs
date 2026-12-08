@@ -25,9 +25,13 @@ async function withReceiver(accept, run) {
     if (!server.listening) await once(server, "listening")
     const address = server.address()
     assert.ok(address !== null && typeof address !== "string")
-    const receive = () => Promise.race([delivery, new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error("The emulator did not deliver the webhook.")), 3000)
-    })])
+    const receive = () =>
+      Promise.race([
+        delivery,
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error("The emulator did not deliver the webhook.")), 3000)
+        }),
+      ])
     await run(`http://127.0.0.1:${address.port}`, receive)
   } finally {
     clearTimeout(timer)
@@ -39,89 +43,104 @@ async function withReceiver(accept, run) {
 }
 
 test("registration through the catalog delivers and removes a GitHub emulator webhook", async () => {
-  await withReceiver(headers => headers.get("x-github-event") === "issues", async (url, receive) => {
-    const login = "fixture"
-    const name = "webhook-example"
-    const token = "example-github-emulator-token"
-    const emulator = createServer(githubPlugin, {
-      tokens: { [token]: { login, id: 1, scopes: ["repo", "admin:repo_hook"] } },
-    })
-    seedGitHub(emulator.store, emulator.baseUrl, {
-      users: [{ login }],
-      repos: [{ owner: login, name, private: true, auto_init: true }],
-    })
-    const request = async (path, status, body) => {
-      const result = await emulator.app.fetch(new Request(`${emulator.baseUrl}/repos/${login}/${name}${path}`, {
-        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-        ...(body === undefined ? {} : { method: "POST", body: JSON.stringify(body) }),
-      }))
-      assert.equal(result.status, status)
-      return result.json()
-    }
-    const repo = await request("", 200)
-    const inputs = { owner: login, repo: name }
-    const created = subscribeRequest("github", {
-      url: "https://callbacks.example.test/github", inputs, events: ["issues"], secret,
-    })
-    const post = await created.request.json()
-    assert.equal(post.config.url, "https://callbacks.example.test/github")
-    assert.equal(created.request.headers.has("authorization"), false)
-    // The emulator sends to the local test receiver in place of the hosted callback.
-    const registrationHeaders = new Headers(created.request.headers)
-    registrationHeaders.set("authorization", `Bearer ${token}`)
-    const send = (path, init) => emulator.app.fetch(new Request(emulator.baseUrl + path, { ...init, headers: registrationHeaders }))
-    const registration = await send(new URL(created.request.url).pathname, {
-      method: created.request.method, body: JSON.stringify({ ...post, config: { ...post.config, url } }),
-    })
-    assert.equal(registration.status, 201)
-    const hook = await readSubscription("github", registration)
-    assert.ok(hook.id)
-    await request("/issues", 201, { title: "Example issue" })
-    const { body, headers } = await receive()
-    const result = await verifyWebhook("github", { body, headers }, secret)
-    assert.equal(result.ok, true)
-    assert.equal(result.account, String(repo.id))
-    assert.equal(result.event, "issues.opened")
-    const remove = unsubscribeRequest("github", { ...hook, inputs })
-    assert.equal((await send(new URL(remove.url).pathname, { method: remove.method })).status, 204)
-    assert.deepEqual(await request("/hooks", 200), [])
-  })
+  await withReceiver(
+    headers => headers.get("x-github-event") === "issues",
+    async (url, receive) => {
+      const login = "fixture"
+      const name = "webhook-example"
+      const token = "example-github-emulator-token"
+      const emulator = createServer(githubPlugin, {
+        tokens: { [token]: { login, id: 1, scopes: ["repo", "admin:repo_hook"] } },
+      })
+      seedGitHub(emulator.store, emulator.baseUrl, {
+        users: [{ login }],
+        repos: [{ owner: login, name, private: true, auto_init: true }],
+      })
+      const request = async (path, status, body) => {
+        const result = await emulator.app.fetch(
+          new Request(`${emulator.baseUrl}/repos/${login}/${name}${path}`, {
+            headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+            ...(body === undefined ? {} : { method: "POST", body: JSON.stringify(body) }),
+          }),
+        )
+        assert.equal(result.status, status)
+        return result.json()
+      }
+      const repo = await request("", 200)
+      const inputs = { owner: login, repo: name }
+      const created = subscribeRequest("github", {
+        url: "https://callbacks.example.test/github",
+        inputs,
+        events: ["issues"],
+        secret,
+      })
+      const post = await created.request.json()
+      assert.equal(post.config.url, "https://callbacks.example.test/github")
+      assert.equal(created.request.headers.has("authorization"), false)
+      // The emulator sends to the local test receiver in place of the hosted callback.
+      const registrationHeaders = new Headers(created.request.headers)
+      registrationHeaders.set("authorization", `Bearer ${token}`)
+      const send = (path, init) =>
+        emulator.app.fetch(new Request(emulator.baseUrl + path, { ...init, headers: registrationHeaders }))
+      const registration = await send(new URL(created.request.url).pathname, {
+        method: created.request.method,
+        body: JSON.stringify({ ...post, config: { ...post.config, url } }),
+      })
+      assert.equal(registration.status, 201)
+      const hook = await readSubscription("github", registration)
+      assert.ok(hook.id)
+      await request("/issues", 201, { title: "Example issue" })
+      const { body, headers } = await receive()
+      const result = await verifyWebhook("github", { body, headers }, secret)
+      assert.equal(result.ok, true)
+      assert.equal(result.account, String(repo.id))
+      assert.equal(result.event, "issues.opened")
+      const remove = unsubscribeRequest("github", { ...hook, inputs })
+      assert.equal((await send(new URL(remove.url).pathname, { method: remove.method })).status, 204)
+      assert.deepEqual(await request("/hooks", 200), [])
+    },
+  )
 })
 
 test("a Linear emulator issue delivery verifies with the expected organization and event", async () => {
-  await withReceiver(() => true, async (url, receive) => {
-    const emulator = createServer(linearPlugin)
-    const token = "example-linear-emulator-token"
-    const email = "fixture@example.test"
-    seedLinear(emulator.store, emulator.baseUrl, {
-      organization: { name: "Webhook fixture" },
-      users: [{ email, name: "Issue owner" }],
-      teams: [{ key: "WEB", name: "Webhooks" }],
-      strict_scopes: true,
-      tokens: [{ token, user: email, scopes: ["read", "issues:create"] }],
-      webhooks: [{ url, secret, team: "WEB", resource_types: ["Issue"] }],
-    })
-    const query = async (query, variables) => {
-      const response = await emulator.app.fetch(new Request(emulator.baseUrl + "/graphql", {
-        method: "POST",
-        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-        body: JSON.stringify({ query, variables }),
-      }))
-      assert.equal(response.status, 200)
-      const result = await response.json()
-      assert.equal(result.errors, undefined)
-      return result.data
-    }
-    const { teams, organization } = await query("{ organization { id } teams { nodes { id } } }")
-    const { issueCreate } = await query(
-      'mutation($team: String!) { issueCreate(input:{teamId:$team,title:"Example issue"}) { success } }',
-      { team: teams.nodes[0].id },
-    )
-    assert.equal(issueCreate.success, true)
-    const { body, headers } = await receive()
-    const result = await verifyWebhook("linear", { body, headers }, secret)
-    assert.equal(result.ok, true)
-    assert.equal(result.account, organization.id)
-    assert.equal(result.event, "Issue.create")
-  })
+  await withReceiver(
+    () => true,
+    async (url, receive) => {
+      const emulator = createServer(linearPlugin)
+      const token = "example-linear-emulator-token"
+      const email = "fixture@example.test"
+      seedLinear(emulator.store, emulator.baseUrl, {
+        organization: { name: "Webhook fixture" },
+        users: [{ email, name: "Issue owner" }],
+        teams: [{ key: "WEB", name: "Webhooks" }],
+        strict_scopes: true,
+        tokens: [{ token, user: email, scopes: ["read", "issues:create"] }],
+        webhooks: [{ url, secret, team: "WEB", resource_types: ["Issue"] }],
+      })
+      const query = async (query, variables) => {
+        const response = await emulator.app.fetch(
+          new Request(emulator.baseUrl + "/graphql", {
+            method: "POST",
+            headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+            body: JSON.stringify({ query, variables }),
+          }),
+        )
+        assert.equal(response.status, 200)
+        const result = await response.json()
+        assert.equal(result.errors, undefined)
+        return result.data
+      }
+      const { teams, organization } = await query("{ organization { id } teams { nodes { id } } }")
+      const { issueCreate } = await query(
+        'mutation($team: String!) { issueCreate(input:{teamId:$team,title:"Example issue"}) { success } }',
+        { team: teams.nodes[0].id },
+      )
+      assert.equal(issueCreate.success, true)
+      const { body, headers } = await receive()
+      const result = await verifyWebhook("linear", { body, headers }, secret)
+      assert.equal(result.ok, true)
+      assert.equal(result.account, organization.id)
+      assert.equal(result.event, "Issue.create")
+    },
+  )
 })

@@ -25,7 +25,7 @@ reference:
       headers: { Accept: application/json }
       accepts:
         - credential: workspace_key
-          send: { header: Authorization, value: 'Bearer {token}' }
+          send: { header: Authorization, value: "Bearer {token}" }
       check:
         request: GET /subscription-info/limits-and-usage?output=json
         response_fields: [limits_and_usage.subscription]
@@ -38,7 +38,7 @@ reference:
     credentials:
       read: 2026-12-07
       from: [https://docs.ahrefs.com/en/api/docs/api-keys-creation-and-management]
-      quote: 'Authorization: Bearer YOUR_API_KEY'
+      quote: "Authorization: Bearer YOUR_API_KEY"
     api:
       read: 2026-12-07
       from:

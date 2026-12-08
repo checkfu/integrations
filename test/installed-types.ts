@@ -9,7 +9,9 @@ import { validateDefinition, type ServiceDefinition, type ProviderDefinition } f
 
 const connector: ConnectorDefinition = connectors.linear
 const delivery: Promise<WebhookVerification> = verifyWebhook(
-  "linear", { body: new Uint8Array(), headers: new Headers() }, "synthetic-secret",
+  "linear",
+  { body: new Uint8Array(), headers: new Headers() },
+  "synthetic-secret",
 )
 const exactMcpAddress: typeof connectors.linear.mcp.url = linear.mcp.url
 void [connector, catalogByKind.connector, delivery, exactMcpAddress, providerNames.openai]

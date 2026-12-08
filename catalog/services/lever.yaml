@@ -8,7 +8,7 @@ reference:
     - id: user_id
       label: Lever user ID
       placeholder: 00000000-0000-4000-8000-000000000000
-      pattern: '^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$'
+      pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$"
       help: Enter the ID of a recruiting team user the credential may read.
   credentials:
     api_key:
