@@ -344,6 +344,29 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In the Lemon Squeezy dashboard open Settings, then Webhooks, and add a webhook (or create one through the API).", "Set the callback URL to {events_url}.", "Choose a signing secret of 6 to 40 characters, paste the same value into the box below, and pick the events to send."];
     };
+    readonly line: {
+        readonly name: "LINE";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "base64";
+            readonly header: "x-line-signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{event.type}";
+            readonly id: "{event.webhookEventId}";
+            readonly account: "{body.destination}";
+        };
+        readonly batch: {
+            readonly outer: "events";
+        };
+        readonly fieldFormats: {
+            readonly id: "opaque_id";
+        };
+        readonly instructions: readonly ["Copy the channel secret from the channel's Basic settings tab into the box below and connect.", "On the channel's Messaging API tab, enter this as the Webhook URL: {events_url}", "Turn on Use webhook, and choose Verify. LINE's check is an empty list of events, which is answered for you."];
+    };
     readonly linear: {
         readonly name: "Linear";
         readonly protocol: "linear-hmac";

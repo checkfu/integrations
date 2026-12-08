@@ -44,6 +44,12 @@ export declare const webhook_setup: {
         readonly events: readonly ["webset.created", "webset.idle", "webset.search.completed"];
         readonly requires: "Websets API access to the sending team and permission to create its webhook.";
     };
+    readonly line: {
+        readonly name: "LINE";
+        readonly requiresAccount: true;
+        readonly events: readonly ["message"];
+        readonly requires: "A Messaging API channel in the LINE Developers Console, with Use webhook turned on.";
+    };
     readonly loops: {
         readonly name: "Loops";
         readonly requiresAccount: false;

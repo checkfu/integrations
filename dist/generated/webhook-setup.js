@@ -173,6 +173,14 @@ export const webhook_setup = {
         ],
         "requires": "Websets API access to the sending team and permission to create its webhook."
     },
+    "line": {
+        "name": "LINE",
+        "requiresAccount": true,
+        "events": [
+            "message"
+        ],
+        "requires": "A Messaging API channel in the LINE Developers Console, with Use webhook turned on."
+    },
     "loops": {
         "name": "Loops",
         "requiresAccount": false,

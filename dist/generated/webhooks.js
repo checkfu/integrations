@@ -562,6 +562,35 @@ export const webhooks = {
             "Choose a signing secret of 6 to 40 characters, paste the same value into the box below, and pick the events to send."
         ]
     },
+    "line": {
+        "name": "LINE",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "base64",
+                "header": "x-line-signature",
+                "header_format": "{signature}",
+                "signed_content": "{body}"
+            }
+        ],
+        "fields": {
+            "event": "{event.type}",
+            "id": "{event.webhookEventId}",
+            "account": "{body.destination}"
+        },
+        "batch": {
+            "outer": "events"
+        },
+        "fieldFormats": {
+            "id": "opaque_id"
+        },
+        "instructions": [
+            "Copy the channel secret from the channel's Basic settings tab into the box below and connect.",
+            "On the channel's Messaging API tab, enter this as the Webhook URL: {events_url}",
+            "Turn on Use webhook, and choose Verify. LINE's check is an empty list of events, which is answered for you."
+        ]
+    },
     "linear": {
         "name": "Linear",
         "protocol": "linear-hmac",

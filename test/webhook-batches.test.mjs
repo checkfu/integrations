@@ -2,14 +2,14 @@ import assert from "node:assert/strict"
 import { createHmac } from "node:crypto"
 import { test } from "node:test"
 import line from "@checkfu/integrations/services/line"
+import { manualWebhookSetup } from "@checkfu/integrations/webhook-setup"
 import { verifyWebhook } from "@checkfu/integrations/webhooks"
 
-// Public interoperability vector, including the sample key and exact original bytes.
-// https://developers.line.biz/en/docs/messaging-api/verify-webhook-signature/#signature-verification-procedure
-const secret = "8c570fa6dd201bb328f1c1eac23a96d8"
-const signature = "GhRKmvmHys4Pi8DxkF4+EayaH0OqtJtaZxgTD9fMDLs="
-const destination = "U8e742f61d673b39c7fff3cecb7536ef0"
-const body = Buffer.from('{"destination":"U8e742f61d673b39c7fff3cecb7536ef0","events":[]}')
+const [example] = line.reference.surfaces.events.examples
+const { secret } = example
+const signature = example.headers["x-line-signature"]
+const body = Buffer.from(example.body)
+const { destination } = JSON.parse(example.body)
 const rawRequest = (body, signature) => ({ body, headers: new Headers({ "x-line-signature": signature }) })
 const signedRequest = value => {
   const body = Buffer.from(JSON.stringify(value))
@@ -34,6 +34,9 @@ test("the published empty batch authenticates without producing an event", async
     ok: true, proof: "signature", event: null, id: null, account: destination,
     claimed: { event: null, id: null }, payload: { destination, events: [] }, events: [],
   })
+  assert.deepEqual(await verifyWebhook("line", rawRequest(body, signature), secret),
+    await verifyWebhook(source, rawRequest(body, signature), secret))
+  assert.equal(manualWebhookSetup("line")?.requiresAccount, true)
   const modified = Buffer.concat([body, Buffer.from("\n")])
   assert.deepEqual(await verifyWebhook(source, rawRequest(modified, signature), secret),
     { ok: false, reason: "signature" })
