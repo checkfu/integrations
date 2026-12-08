@@ -96,6 +96,45 @@ export declare const subscriptions: {
             readonly value: "Bearer {token}";
         };
     };
+    readonly circleci: {
+        readonly base: "https://circleci.com";
+        readonly types: readonly [{
+            readonly type: "workflow-completed";
+        }, {
+            readonly type: "job-completed";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_token";
+            readonly request: "POST /api/v2/webhook";
+            readonly inputs: readonly [{
+                readonly id: "project_id";
+                readonly label: "Project ID";
+            }, {
+                readonly id: "name";
+                readonly label: "Webhook name";
+            }];
+            readonly body: {
+                readonly name: "{name}";
+                readonly events: "{types}";
+                readonly url: "{events_url}";
+                readonly "verify-tls": true;
+                readonly "signing-secret": "{secret}";
+                readonly scope: {
+                    readonly id: "{project_id}";
+                    readonly type: "project";
+                };
+            };
+            readonly secret: {
+                readonly generate: true;
+            };
+            readonly id: "{id}";
+            readonly unsubscribe: "DELETE /api/v2/webhook/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "Circle-Token";
+            readonly value: "{token}";
+        };
+    };
     readonly copper: {
         readonly base: "https://api.copper.com/developer_api/v1";
         readonly settings: readonly [{
@@ -761,6 +800,36 @@ export declare const subscriptions: {
             readonly value: "Bearer {token}";
         };
     };
+    readonly tally: {
+        readonly base: "https://api.tally.so";
+        readonly types: readonly [{
+            readonly type: "FORM_RESPONSE";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /webhooks";
+            readonly inputs: readonly [{
+                readonly id: "form_id";
+                readonly label: "Form ID";
+                readonly help: "The ID of the form to send responses from.";
+            }];
+            readonly body: {
+                readonly formId: "{form_id}";
+                readonly url: "{events_url}";
+                readonly eventTypes: "{types}";
+                readonly signingSecret: "{secret}";
+            };
+            readonly secret: {
+                readonly generate: true;
+            };
+            readonly id: "{id}";
+            readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
+    };
     readonly telegram: {
         readonly base: "https://api.telegram.org";
         readonly types: readonly [{
@@ -883,6 +952,153 @@ export declare const subscriptions: {
                 readonly verify_ssl: true;
             };
             readonly unsubscribe: "DELETE /forms/{form_id}/webhooks/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
+    };
+    readonly vercel: {
+        readonly base: "https://api.vercel.com";
+        readonly types: readonly [{
+            readonly type: "deployment.canceled";
+        }, {
+            readonly type: "deployment.check-rerequested";
+        }, {
+            readonly type: "deployment.cleanup";
+        }, {
+            readonly type: "deployment.created";
+        }, {
+            readonly type: "deployment.error";
+        }, {
+            readonly type: "deployment.integration.action.cancel";
+        }, {
+            readonly type: "deployment.integration.action.cleanup";
+        }, {
+            readonly type: "deployment.integration.action.start";
+        }, {
+            readonly type: "deployment.promoted";
+        }, {
+            readonly type: "deployment.rollback";
+        }, {
+            readonly type: "deployment.ready";
+        }, {
+            readonly type: "deployment.succeeded";
+        }, {
+            readonly type: "domain.created";
+        }, {
+            readonly type: "domain.auto-renew.changed";
+        }, {
+            readonly type: "domain.certificate.add";
+        }, {
+            readonly type: "domain.certificate.add.failed";
+        }, {
+            readonly type: "domain.certificate.deleted";
+        }, {
+            readonly type: "domain.certificate.renew";
+        }, {
+            readonly type: "domain.certificate.renew.failed";
+        }, {
+            readonly type: "domain.dns.records.changed";
+        }, {
+            readonly type: "domain.renewal";
+        }, {
+            readonly type: "domain.renewal.failed";
+        }, {
+            readonly type: "domain.transfer-in.completed";
+        }, {
+            readonly type: "domain.transfer-in.failed";
+        }, {
+            readonly type: "domain.transfer-in.started";
+        }, {
+            readonly type: "project.domain.created";
+        }, {
+            readonly type: "project.domain.deleted";
+        }, {
+            readonly type: "project.domain.moved";
+        }, {
+            readonly type: "project.domain.unverified";
+        }, {
+            readonly type: "project.domain.updated";
+        }, {
+            readonly type: "project.domain.verified";
+        }, {
+            readonly type: "integration-configuration.permission-upgraded";
+        }, {
+            readonly type: "integration-configuration.removed";
+        }, {
+            readonly type: "integration-configuration.scope-change-confirmed";
+        }, {
+            readonly type: "integration-configuration.transferred";
+        }, {
+            readonly type: "integration-resource.project-connected";
+        }, {
+            readonly type: "integration-resource.project-disconnected";
+        }, {
+            readonly type: "marketplace.invoice.created";
+        }, {
+            readonly type: "marketplace.invoice.notpaid";
+        }, {
+            readonly type: "marketplace.invoice.paid";
+        }, {
+            readonly type: "marketplace.invoice.overdue";
+        }, {
+            readonly type: "marketplace.invoice.refunded";
+        }, {
+            readonly type: "marketplace.member.changed";
+        }, {
+            readonly type: "alerts.triggered";
+        }, {
+            readonly type: "project.created";
+        }, {
+            readonly type: "project.env-variable.created";
+        }, {
+            readonly type: "project.env-variable.updated";
+        }, {
+            readonly type: "project.env-variable.deleted";
+        }, {
+            readonly type: "project.removed";
+        }, {
+            readonly type: "project.renamed";
+        }, {
+            readonly type: "project.rolling-release.approved";
+        }, {
+            readonly type: "project.rolling-release.completed";
+        }, {
+            readonly type: "project.rolling-release.aborted";
+        }, {
+            readonly type: "project.rolling-release.started";
+        }, {
+            readonly type: "flag.created";
+        }, {
+            readonly type: "flag.updated";
+        }, {
+            readonly type: "flag.deleted";
+        }, {
+            readonly type: "flag.segment.created";
+        }, {
+            readonly type: "flag.segment.updated";
+        }, {
+            readonly type: "flag.segment.deleted";
+        }, {
+            readonly type: "sandbox.session.started";
+        }, {
+            readonly type: "sandbox.session.expiring";
+        }, {
+            readonly type: "sandbox.session.stopped";
+        }];
+        readonly subscribe: {
+            readonly credential: "access_token";
+            readonly request: "POST /v1/webhooks";
+            readonly body: {
+                readonly url: "{events_url}";
+                readonly events: "{types}";
+            };
+            readonly secret: {
+                readonly from_response: "{secret}";
+            };
+            readonly id: "{id}";
+            readonly unsubscribe: "DELETE /v1/webhooks/{subscription_id}";
         };
         readonly send: {
             readonly header: "Authorization";

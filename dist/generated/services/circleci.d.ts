@@ -69,6 +69,21 @@ declare const _default: {
                     };
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /api/v2/webhook/{subscription_id}";
+                    readonly response_example: {
+                        readonly source: "https://circleci.com/docs/api/v2/#tag/Webhook/operation/createWebhook";
+                        readonly body: {
+                            readonly id: "8d75ff3a-2b45-4d6e-9f1b-3c1e6f2a7b90";
+                            readonly name: "my-webhook";
+                            readonly url: "https://example.com/hooks/circleci";
+                            readonly verify_tls: true;
+                            readonly signing_secret: "********";
+                            readonly events: readonly ["workflow-completed"];
+                            readonly scope: {
+                                readonly id: "39723015-b399-4601-9ff6-bd1bfbed8fa8";
+                                readonly type: "project";
+                            };
+                        };
+                    };
                 };
                 readonly verify: {
                     readonly type: "hmac_sha256";

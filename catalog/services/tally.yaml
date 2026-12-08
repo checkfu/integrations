@@ -73,6 +73,14 @@ reference:
           generate: true
         id: "{id}"
         unsubscribe: DELETE /webhooks/{subscription_id}
+        response_example:
+          source: https://developers.tally.so/api-reference/endpoint/webhooks/post.md
+          body:
+            id: fixture-hook
+            url: https://example.com/hooks/tally
+            eventTypes: [FORM_RESPONSE]
+            isEnabled: true
+            createdAt: "2026-12-07T00:00:00.000Z"
       types:
         - type: FORM_RESPONSE
           summary: A new form submission.

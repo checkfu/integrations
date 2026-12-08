@@ -102,7 +102,18 @@ export default {
             "from_response": "{secret}"
           },
           "id": "{id}",
-          "unsubscribe": "DELETE /v1/webhooks/{subscription_id}"
+          "unsubscribe": "DELETE /v1/webhooks/{subscription_id}",
+          "response_example": {
+            "source": "https://vercel.com/docs/rest-api/webhooks/creates-a-webhook",
+            "body": {
+              "id": "account_hook_GflD6EYyo7F4ViYS",
+              "secret": "fixture-returned-vercel-secret",
+              "events": [
+                "deployment.created"
+              ],
+              "url": "https://example.com/hooks/vercel"
+            }
+          }
         },
         "types": [
           {

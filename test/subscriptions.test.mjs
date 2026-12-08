@@ -8,6 +8,7 @@ import copper from "@checkfu/integrations/services/copper"
 import resend from "@checkfu/integrations/services/resend"
 import github from "@checkfu/integrations/services/github"
 import typeform from "@checkfu/integrations/services/typeform"
+import { subscriptions as catalogRecipes } from "../dist/generated/subscriptions.js"
 
 const { subscribeRequest, readSubscription, renewRequest, unsubscribeRequest } = subscriptions
 const endpoint = "https://checks.example.com/received"
@@ -245,10 +246,16 @@ test("URL template arguments cannot change the destination or resource path", as
 
 
 test("catalog registration fixtures parse with no API credential or transport", async () => {
-  for (const definition of [airtable, github, resend]) {
-    const { response_example } = definition.reference.surfaces.events.subscribe
-    const receipt = await readSubscription(definition.id, Response.json(response_example.body), { nowMs })
-    assert.ok(receipt.id)
+  for (const [id, { subscribe }] of Object.entries(catalogRecipes)) {
+    const { default: definition } = await import(`@checkfu/integrations/services/${id}`)
+    const example = definition.reference.surfaces.events.subscribe.response_example
+    assert.ok(example, id)
+    const { body } = example
+    const readFixture = source => readSubscription(source, Response.json(body), { nowMs })
+    const receipt = await readFixture(id)
+    assert.deepEqual(await readFixture(definition), receipt, id)
+    assert.equal(receipt.id !== null, subscribe.id !== undefined, id)
+    assert.equal(receipt.secret !== null, subscribe.secret.from_response !== undefined, id)
   }
 })
 

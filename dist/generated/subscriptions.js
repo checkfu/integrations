@@ -118,6 +118,51 @@ export const subscriptions = {
             "value": "Bearer {token}"
         }
     },
+    "circleci": {
+        "base": "https://circleci.com",
+        "types": [
+            {
+                "type": "workflow-completed"
+            },
+            {
+                "type": "job-completed"
+            }
+        ],
+        "subscribe": {
+            "credential": "api_token",
+            "request": "POST /api/v2/webhook",
+            "inputs": [
+                {
+                    "id": "project_id",
+                    "label": "Project ID"
+                },
+                {
+                    "id": "name",
+                    "label": "Webhook name"
+                }
+            ],
+            "body": {
+                "name": "{name}",
+                "events": "{types}",
+                "url": "{events_url}",
+                "verify-tls": true,
+                "signing-secret": "{secret}",
+                "scope": {
+                    "id": "{project_id}",
+                    "type": "project"
+                }
+            },
+            "secret": {
+                "generate": true
+            },
+            "id": "{id}",
+            "unsubscribe": "DELETE /api/v2/webhook/{subscription_id}"
+        },
+        "send": {
+            "header": "Circle-Token",
+            "value": "{token}"
+        }
+    },
     "copper": {
         "base": "https://api.copper.com/developer_api/v1",
         "settings": [
@@ -1045,6 +1090,40 @@ export const subscriptions = {
             "value": "Bearer {token}"
         }
     },
+    "tally": {
+        "base": "https://api.tally.so",
+        "types": [
+            {
+                "type": "FORM_RESPONSE"
+            }
+        ],
+        "subscribe": {
+            "credential": "api_key",
+            "request": "POST /webhooks",
+            "inputs": [
+                {
+                    "id": "form_id",
+                    "label": "Form ID",
+                    "help": "The ID of the form to send responses from."
+                }
+            ],
+            "body": {
+                "formId": "{form_id}",
+                "url": "{events_url}",
+                "eventTypes": "{types}",
+                "signingSecret": "{secret}"
+            },
+            "secret": {
+                "generate": true
+            },
+            "id": "{id}",
+            "unsubscribe": "DELETE /webhooks/{subscription_id}"
+        },
+        "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+        }
+    },
     "telegram": {
         "base": "https://api.telegram.org",
         "types": [
@@ -1202,6 +1281,217 @@ export const subscriptions = {
                 "verify_ssl": true
             },
             "unsubscribe": "DELETE /forms/{form_id}/webhooks/{subscription_id}"
+        },
+        "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+        }
+    },
+    "vercel": {
+        "base": "https://api.vercel.com",
+        "types": [
+            {
+                "type": "deployment.canceled"
+            },
+            {
+                "type": "deployment.check-rerequested"
+            },
+            {
+                "type": "deployment.cleanup"
+            },
+            {
+                "type": "deployment.created"
+            },
+            {
+                "type": "deployment.error"
+            },
+            {
+                "type": "deployment.integration.action.cancel"
+            },
+            {
+                "type": "deployment.integration.action.cleanup"
+            },
+            {
+                "type": "deployment.integration.action.start"
+            },
+            {
+                "type": "deployment.promoted"
+            },
+            {
+                "type": "deployment.rollback"
+            },
+            {
+                "type": "deployment.ready"
+            },
+            {
+                "type": "deployment.succeeded"
+            },
+            {
+                "type": "domain.created"
+            },
+            {
+                "type": "domain.auto-renew.changed"
+            },
+            {
+                "type": "domain.certificate.add"
+            },
+            {
+                "type": "domain.certificate.add.failed"
+            },
+            {
+                "type": "domain.certificate.deleted"
+            },
+            {
+                "type": "domain.certificate.renew"
+            },
+            {
+                "type": "domain.certificate.renew.failed"
+            },
+            {
+                "type": "domain.dns.records.changed"
+            },
+            {
+                "type": "domain.renewal"
+            },
+            {
+                "type": "domain.renewal.failed"
+            },
+            {
+                "type": "domain.transfer-in.completed"
+            },
+            {
+                "type": "domain.transfer-in.failed"
+            },
+            {
+                "type": "domain.transfer-in.started"
+            },
+            {
+                "type": "project.domain.created"
+            },
+            {
+                "type": "project.domain.deleted"
+            },
+            {
+                "type": "project.domain.moved"
+            },
+            {
+                "type": "project.domain.unverified"
+            },
+            {
+                "type": "project.domain.updated"
+            },
+            {
+                "type": "project.domain.verified"
+            },
+            {
+                "type": "integration-configuration.permission-upgraded"
+            },
+            {
+                "type": "integration-configuration.removed"
+            },
+            {
+                "type": "integration-configuration.scope-change-confirmed"
+            },
+            {
+                "type": "integration-configuration.transferred"
+            },
+            {
+                "type": "integration-resource.project-connected"
+            },
+            {
+                "type": "integration-resource.project-disconnected"
+            },
+            {
+                "type": "marketplace.invoice.created"
+            },
+            {
+                "type": "marketplace.invoice.notpaid"
+            },
+            {
+                "type": "marketplace.invoice.paid"
+            },
+            {
+                "type": "marketplace.invoice.overdue"
+            },
+            {
+                "type": "marketplace.invoice.refunded"
+            },
+            {
+                "type": "marketplace.member.changed"
+            },
+            {
+                "type": "alerts.triggered"
+            },
+            {
+                "type": "project.created"
+            },
+            {
+                "type": "project.env-variable.created"
+            },
+            {
+                "type": "project.env-variable.updated"
+            },
+            {
+                "type": "project.env-variable.deleted"
+            },
+            {
+                "type": "project.removed"
+            },
+            {
+                "type": "project.renamed"
+            },
+            {
+                "type": "project.rolling-release.approved"
+            },
+            {
+                "type": "project.rolling-release.completed"
+            },
+            {
+                "type": "project.rolling-release.aborted"
+            },
+            {
+                "type": "project.rolling-release.started"
+            },
+            {
+                "type": "flag.created"
+            },
+            {
+                "type": "flag.updated"
+            },
+            {
+                "type": "flag.deleted"
+            },
+            {
+                "type": "flag.segment.created"
+            },
+            {
+                "type": "flag.segment.updated"
+            },
+            {
+                "type": "flag.segment.deleted"
+            },
+            {
+                "type": "sandbox.session.started"
+            },
+            {
+                "type": "sandbox.session.expiring"
+            },
+            {
+                "type": "sandbox.session.stopped"
+            }
+        ],
+        "subscribe": {
+            "credential": "access_token",
+            "request": "POST /v1/webhooks",
+            "body": {
+                "url": "{events_url}",
+                "events": "{types}"
+            },
+            "secret": {
+                "from_response": "{secret}"
+            },
+            "id": "{id}",
+            "unsubscribe": "DELETE /v1/webhooks/{subscription_id}"
         },
         "send": {
             "header": "Authorization",

@@ -84,7 +84,24 @@ export default {
                         "generate": true
                     },
                     "id": "{id}",
-                    "unsubscribe": "DELETE /api/v2/webhook/{subscription_id}"
+                    "unsubscribe": "DELETE /api/v2/webhook/{subscription_id}",
+                    "response_example": {
+                        "source": "https://circleci.com/docs/api/v2/#tag/Webhook/operation/createWebhook",
+                        "body": {
+                            "id": "8d75ff3a-2b45-4d6e-9f1b-3c1e6f2a7b90",
+                            "name": "my-webhook",
+                            "url": "https://example.com/hooks/circleci",
+                            "verify_tls": true,
+                            "signing_secret": "********",
+                            "events": [
+                                "workflow-completed"
+                            ],
+                            "scope": {
+                                "id": "39723015-b399-4601-9ff6-bd1bfbed8fa8",
+                                "type": "project"
+                            }
+                        }
+                    }
                 },
                 "verify": {
                     "type": "hmac_sha256",
