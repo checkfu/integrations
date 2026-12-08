@@ -130,6 +130,69 @@ export declare const channels: {
             };
         };
     };
+    readonly linq: {
+        readonly name: "Linq";
+        readonly channel: {
+            readonly protocol: "catalog";
+            readonly maxReplyCharacters: 10000;
+        };
+        readonly surface: {
+            readonly route: "{body.partner_id}";
+            readonly messages: readonly [{
+                readonly event: "message.received";
+                readonly when: {
+                    readonly "{body.webhook_version}": "2026-02-03";
+                    readonly "{body.data.direction}": "inbound";
+                    readonly "{body.data.chat.is_group}": false;
+                };
+                readonly skip_if: readonly ["{body.data.sender_handle.is_me}"];
+                readonly kind: "direct";
+                readonly space: "{body.data.chat.id}";
+                readonly sender: "{body.data.sender_handle.id}";
+                readonly id: "{body.data.id}";
+                readonly text: {
+                    readonly items: "body.data.parts";
+                    readonly value: "value";
+                    readonly when: {
+                        readonly type: "text";
+                    };
+                };
+            }, {
+                readonly event: "message.received";
+                readonly when: {
+                    readonly "{body.webhook_version}": "2026-02-03";
+                    readonly "{body.data.direction}": "inbound";
+                    readonly "{body.data.chat.is_group}": true;
+                };
+                readonly skip_if: readonly ["{body.data.sender_handle.is_me}"];
+                readonly kind: "shared";
+                readonly space: "{body.data.chat.id}";
+                readonly sender: "{body.data.sender_handle.id}";
+                readonly id: "{body.data.id}";
+                readonly text: {
+                    readonly items: "body.data.parts";
+                    readonly value: "value";
+                    readonly when: {
+                        readonly type: "text";
+                    };
+                };
+            }];
+            readonly reply: {
+                readonly credential: "api_key";
+                readonly request: "POST /chats/{address.space}/messages";
+                readonly body: {
+                    readonly message: {
+                        readonly parts: readonly [{
+                            readonly type: "text";
+                            readonly value: "{text}";
+                        }];
+                    };
+                };
+                readonly id: "{body.message.id}";
+                readonly error: "{body.error.message}";
+            };
+        };
+    };
     readonly slack: {
         readonly name: "Slack";
         readonly channel: {

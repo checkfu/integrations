@@ -64,3 +64,54 @@ test("private channels receive authenticated text and prepare credential-free th
   assert.deepEqual(await readChannelReply(service, Response.json({ id: "m1" })), { ok: true, id: "m1" })
   assert.throws(() => channelReplyRequest(service, delivery.messages[0], "a".repeat(51)), /Invalid channel reply/u)
 })
+
+test("signed text parts stay in one message and replies target the verified conversation", async () => {
+  const source = structuredClone(service)
+  const { events, channel } = source.reference.surfaces
+  events.event_account = "{body.workspace}"
+  delete channel.route
+  channel.messages[0] = {
+    ...channel.messages[0],
+    kind: "direct",
+    when: { "{body.group}": false },
+    text: { items: "body.parts", value: "value", when: { type: "text" } },
+  }
+  channel.reply.request = "POST /v1/conversations/{address.space}/messages"
+  const definition = defineService(source)
+  const secret = "fixture-private-chat"
+  const message = {
+    id: "signed-message", event: "message", workspace: "work1", room: "chat-1", user: "sender",
+    group: false, parts: [{ type: "text", value: "Hello " }, { type: "image", value: "ignored" },
+      { type: "text", value: "world" }, { type: "text", value: 12 }],
+  }
+  const signed = value => {
+    const body = Buffer.from(JSON.stringify(value))
+    const signature = createHmac("sha256", secret).update(body).digest("hex")
+    return { body, headers: new Headers({ "x-chat-signature": "sha256=" + signature }) }
+  }
+  const delivery = await receiveChannel(definition, signed(message), secret)
+  assert.deepEqual(delivery, { proof: "signature", account: "work1", messages: [{
+    id: "signed-message", kind: "direct", space: "chat-1", sender: "sender", thread: null, text: "Hello world",
+  }] })
+  for (const alternate of [
+    { group: true }, { group: "false" }, { group: undefined },
+    { parts: { type: "text", value: "not an array" } }, { parts: [{ type: "image", value: "not text" }] },
+  ]) {
+    assert.deepEqual((await receiveChannel(definition, signed({ ...message, ...alternate }), secret)).messages, [])
+  }
+  assert.equal(await receiveChannel(definition, { ...signed(message), body: Buffer.from("{}") }, secret), null)
+
+  const address = delivery.messages[0]
+  const { credential, request } = channelReplyRequest(definition, address, "Reply")
+  assert.equal(credential, "key")
+  assert.equal(request.url, "https://chat.example.com/v1/conversations/chat-1/messages")
+  assert.equal(request.headers.has("authorization"), false)
+  assert.deepEqual(await request.json(), { room: "chat-1", text: "Reply" })
+  for (const space of ["..", "one/two", "one%2ftwo", "https://other.example"]) {
+    assert.throws(() => channelReplyRequest(definition, { ...address, space }, "Reply"), /Invalid channel space/u)
+  }
+
+  const invalid = structuredClone(source)
+  invalid.reference.surfaces.channel.messages[0].text.items = "header.parts"
+  assert.throws(() => defineService(invalid), /text.*JSON item/u)
+})

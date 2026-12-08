@@ -7,6 +7,10 @@ declare const _default: {
             readonly setup: "import";
             readonly secretPrefixes: readonly ["whsec_"];
         };
+        readonly channel: {
+            readonly protocol: "catalog";
+            readonly maxReplyCharacters: 10000;
+        };
     };
     readonly reference: {
         readonly domain: "linqapp.com";
@@ -82,9 +86,9 @@ declare const _default: {
                     readonly headers: {
                         readonly "webhook-id": "f8041736-d04f-467a-8217-825dbea28d30";
                         readonly "webhook-timestamp": "1796601600";
-                        readonly "webhook-signature": "v1,LDQBb1jpI0/rMC3AjTlo4kEJfkimcd3kI8BeCaIwsbI=";
+                        readonly "webhook-signature": "v1,Ln6EWCGeBlzZsmSX7gmPSIOCb696MyMry/Ylm6NpUHw=";
                     };
-                    readonly body: "{\"api_version\":\"v3\",\"webhook_version\":\"2026-02-03\",\"event_type\":\"message.received\",\"event_id\":\"f8041736-d04f-467a-8217-825dbea28d30\",\"created_at\":\"2026-12-07T00:00:00.000Z\",\"partner_id\":\"partner_fixture\",\"data\":{\"id\":\"a5639a22-d04c-48a3-9019-a786340fc427\",\"direction\":\"inbound\",\"chat\":{\"id\":\"15fc5a73-aace-49f4-b303-8ee70851eb7e\",\"is_group\":false},\"parts\":[{\"type\":\"text\",\"value\":\"Fixture text\"}]}}";
+                    readonly body: "{\"api_version\":\"v3\",\"webhook_version\":\"2026-02-03\",\"event_type\":\"message.received\",\"event_id\":\"f8041736-d04f-467a-8217-825dbea28d30\",\"created_at\":\"2026-12-07T00:00:00.000Z\",\"partner_id\":\"partner_fixture\",\"data\":{\"id\":\"a5639a22-d04c-48a3-9019-a786340fc427\",\"direction\":\"inbound\",\"chat\":{\"id\":\"15fc5a73-aace-49f4-b303-8ee70851eb7e\",\"is_group\":false},\"sender_handle\":{\"id\":\"d9bd6b0b-010f-4ac4-a9d0-8b29f7f5860a\",\"is_me\":false},\"parts\":[{\"type\":\"text\",\"value\":\"Fixture \"},{\"type\":\"media\",\"id\":\"fixture-media\",\"filename\":\"fixture.png\",\"mime_type\":\"image/png\",\"size_bytes\":50,\"url\":\"https://cdn.linqapp.com/attachments/fixture/fixture.png\"},{\"type\":\"text\",\"value\":\"text\"}]}}";
                     readonly expected: {
                         readonly proof: "signature";
                         readonly event: "message.received";
@@ -125,8 +129,69 @@ declare const _default: {
                     readonly summary: "A participant sent a message to one of the partner's lines.";
                 }];
             };
+            readonly channel: {
+                readonly route: "{body.partner_id}";
+                readonly messages: readonly [{
+                    readonly event: "message.received";
+                    readonly when: {
+                        readonly "{body.webhook_version}": "2026-02-03";
+                        readonly "{body.data.direction}": "inbound";
+                        readonly "{body.data.chat.is_group}": false;
+                    };
+                    readonly skip_if: readonly ["{body.data.sender_handle.is_me}"];
+                    readonly kind: "direct";
+                    readonly space: "{body.data.chat.id}";
+                    readonly sender: "{body.data.sender_handle.id}";
+                    readonly id: "{body.data.id}";
+                    readonly text: {
+                        readonly items: "body.data.parts";
+                        readonly value: "value";
+                        readonly when: {
+                            readonly type: "text";
+                        };
+                    };
+                }, {
+                    readonly event: "message.received";
+                    readonly when: {
+                        readonly "{body.webhook_version}": "2026-02-03";
+                        readonly "{body.data.direction}": "inbound";
+                        readonly "{body.data.chat.is_group}": true;
+                    };
+                    readonly skip_if: readonly ["{body.data.sender_handle.is_me}"];
+                    readonly kind: "shared";
+                    readonly space: "{body.data.chat.id}";
+                    readonly sender: "{body.data.sender_handle.id}";
+                    readonly id: "{body.data.id}";
+                    readonly text: {
+                        readonly items: "body.data.parts";
+                        readonly value: "value";
+                        readonly when: {
+                            readonly type: "text";
+                        };
+                    };
+                }];
+                readonly reply: {
+                    readonly credential: "api_key";
+                    readonly request: "POST /chats/{address.space}/messages";
+                    readonly body: {
+                        readonly message: {
+                            readonly parts: readonly [{
+                                readonly type: "text";
+                                readonly value: "{text}";
+                            }];
+                        };
+                    };
+                    readonly id: "{body.message.id}";
+                    readonly error: "{body.error.message}";
+                };
+            };
         };
         readonly sources: {
+            readonly channel: {
+                readonly read: "2026-12-08";
+                readonly from: readonly ["https://docs.linqapp.com/channel/imessage/guides/webhooks/events/", "https://docs.linqapp.com/channel/imessage/api/typescript/resources/chats/subresources/messages/methods/send/", "https://docs.linqapp.com/channel/imessage/getting-started/key-concepts/"];
+                readonly quote: "A message belongs to a chat and is composed of an ordered";
+            };
             readonly api: {
                 readonly read: "2026-12-07";
                 readonly from: readonly ["https://docs.linqapp.com/channel/imessage/", "https://docs.linqapp.com/channel/imessage/api/resources/chats/methods/list_chats/"];
@@ -147,7 +212,7 @@ declare const _default: {
         }, {
             readonly surface: "channel";
             readonly needs: "channel.replies";
-            readonly detail: "The message mapping and a live reply require a separate channel qualification.";
+            readonly detail: "The package maps signed 2026-02-03 text messages and prepares chat-scoped replies. Verify live receipt and send with a scoped partner credential for this channel. Older webhook layouts and media remain pending.";
         }];
     };
 };

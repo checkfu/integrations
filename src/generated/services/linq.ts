@@ -11,6 +11,10 @@ export default {
       "secretPrefixes": [
         "whsec_"
       ]
+    },
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 10000
     }
   },
   "reference": {
@@ -106,9 +110,9 @@ export default {
             "headers": {
               "webhook-id": "f8041736-d04f-467a-8217-825dbea28d30",
               "webhook-timestamp": "1796601600",
-              "webhook-signature": "v1,LDQBb1jpI0/rMC3AjTlo4kEJfkimcd3kI8BeCaIwsbI="
+              "webhook-signature": "v1,Ln6EWCGeBlzZsmSX7gmPSIOCb696MyMry/Ylm6NpUHw="
             },
-            "body": "{\"api_version\":\"v3\",\"webhook_version\":\"2026-02-03\",\"event_type\":\"message.received\",\"event_id\":\"f8041736-d04f-467a-8217-825dbea28d30\",\"created_at\":\"2026-12-07T00:00:00.000Z\",\"partner_id\":\"partner_fixture\",\"data\":{\"id\":\"a5639a22-d04c-48a3-9019-a786340fc427\",\"direction\":\"inbound\",\"chat\":{\"id\":\"15fc5a73-aace-49f4-b303-8ee70851eb7e\",\"is_group\":false},\"parts\":[{\"type\":\"text\",\"value\":\"Fixture text\"}]}}",
+            "body": "{\"api_version\":\"v3\",\"webhook_version\":\"2026-02-03\",\"event_type\":\"message.received\",\"event_id\":\"f8041736-d04f-467a-8217-825dbea28d30\",\"created_at\":\"2026-12-07T00:00:00.000Z\",\"partner_id\":\"partner_fixture\",\"data\":{\"id\":\"a5639a22-d04c-48a3-9019-a786340fc427\",\"direction\":\"inbound\",\"chat\":{\"id\":\"15fc5a73-aace-49f4-b303-8ee70851eb7e\",\"is_group\":false},\"sender_handle\":{\"id\":\"d9bd6b0b-010f-4ac4-a9d0-8b29f7f5860a\",\"is_me\":false},\"parts\":[{\"type\":\"text\",\"value\":\"Fixture \"},{\"type\":\"media\",\"id\":\"fixture-media\",\"filename\":\"fixture.png\",\"mime_type\":\"image/png\",\"size_bytes\":50,\"url\":\"https://cdn.linqapp.com/attachments/fixture/fixture.png\"},{\"type\":\"text\",\"value\":\"text\"}]}}",
             "expected": {
               "proof": "signature",
               "event": "message.received",
@@ -153,9 +157,83 @@ export default {
             "summary": "A participant sent a message to one of the partner's lines."
           }
         ]
+      },
+      "channel": {
+        "route": "{body.partner_id}",
+        "messages": [
+          {
+            "event": "message.received",
+            "when": {
+              "{body.webhook_version}": "2026-02-03",
+              "{body.data.direction}": "inbound",
+              "{body.data.chat.is_group}": false
+            },
+            "skip_if": [
+              "{body.data.sender_handle.is_me}"
+            ],
+            "kind": "direct",
+            "space": "{body.data.chat.id}",
+            "sender": "{body.data.sender_handle.id}",
+            "id": "{body.data.id}",
+            "text": {
+              "items": "body.data.parts",
+              "value": "value",
+              "when": {
+                "type": "text"
+              }
+            }
+          },
+          {
+            "event": "message.received",
+            "when": {
+              "{body.webhook_version}": "2026-02-03",
+              "{body.data.direction}": "inbound",
+              "{body.data.chat.is_group}": true
+            },
+            "skip_if": [
+              "{body.data.sender_handle.is_me}"
+            ],
+            "kind": "shared",
+            "space": "{body.data.chat.id}",
+            "sender": "{body.data.sender_handle.id}",
+            "id": "{body.data.id}",
+            "text": {
+              "items": "body.data.parts",
+              "value": "value",
+              "when": {
+                "type": "text"
+              }
+            }
+          }
+        ],
+        "reply": {
+          "credential": "api_key",
+          "request": "POST /chats/{address.space}/messages",
+          "body": {
+            "message": {
+              "parts": [
+                {
+                  "type": "text",
+                  "value": "{text}"
+                }
+              ]
+            }
+          },
+          "id": "{body.message.id}",
+          "error": "{body.error.message}"
+        }
       }
     },
     "sources": {
+      "channel": {
+        "read": "2026-12-08",
+        "from": [
+          "https://docs.linqapp.com/channel/imessage/guides/webhooks/events/",
+          "https://docs.linqapp.com/channel/imessage/api/typescript/resources/chats/subresources/messages/methods/send/",
+          "https://docs.linqapp.com/channel/imessage/getting-started/key-concepts/"
+        ],
+        "quote": "A message belongs to a chat and is composed of an ordered"
+      },
       "api": {
         "read": "2026-12-07",
         "from": [
@@ -190,7 +268,7 @@ export default {
       {
         "surface": "channel",
         "needs": "channel.replies",
-        "detail": "The message mapping and a live reply require a separate channel qualification."
+        "detail": "The package maps signed 2026-02-03 text messages and prepares chat-scoped replies. Verify live receipt and send with a scoped partner credential for this channel. Older webhook layouts and media remain pending."
       }
     ]
   }
