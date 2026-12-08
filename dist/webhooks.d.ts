@@ -59,6 +59,7 @@ export interface WebhookDefinition extends WebhookAdapter {
     readonly sharedToken?: SharedToken;
     readonly jwt?: JwtVerifier;
     readonly claimedEventKeys?: readonly string[];
+    readonly signedEventKeys?: readonly string[];
 }
 type AuthFailure = "secret" | "signature" | "timestamp";
 export interface VerifiedWebhookEvent {

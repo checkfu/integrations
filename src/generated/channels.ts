@@ -11,6 +11,60 @@ export const channels = {
       "maxReplyCharacters": 2000
     }
   },
+  "facebook-messenger": {
+    "name": "Facebook Messenger",
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 2000,
+      "replyCharacterUnit": "utf16"
+    },
+    "surface": {
+      "private_conversation_check": {
+        "proof": "signature",
+        "identity": {
+          "id": "id",
+          "when": {}
+        },
+        "conversation": {
+          "path": "/v27.0",
+          "append_address": true,
+          "query": {
+            "fields": "id"
+          },
+          "id": "id",
+          "when": {}
+        }
+      },
+      "route": "{body.recipient.id}",
+      "messages": [
+        {
+          "event": "message",
+          "kind": "direct",
+          "space": "{body.sender.id}",
+          "id": "{body.message.mid}",
+          "sender": "{body.sender.id}",
+          "text": "{body.message.text}",
+          "skip_if": [
+            "{body.message.is_echo}"
+          ]
+        }
+      ],
+      "reply": {
+        "credential": "page_access_token",
+        "request": "POST /v27.0/me/messages",
+        "body": {
+          "recipient": {
+            "id": "{address.space}"
+          },
+          "messaging_type": "RESPONSE",
+          "message": {
+            "text": "{text}"
+          }
+        },
+        "id": "{body.message_id}"
+      }
+    }
+  },
   "line": {
     "name": "LINE",
     "channel": {

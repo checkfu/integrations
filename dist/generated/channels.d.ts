@@ -8,6 +8,56 @@ export declare const channels: {
             readonly maxReplyCharacters: 2000;
         };
     };
+    readonly "facebook-messenger": {
+        readonly name: "Facebook Messenger";
+        readonly channel: {
+            readonly protocol: "catalog";
+            readonly maxReplyCharacters: 2000;
+            readonly replyCharacterUnit: "utf16";
+        };
+        readonly surface: {
+            readonly private_conversation_check: {
+                readonly proof: "signature";
+                readonly identity: {
+                    readonly id: "id";
+                    readonly when: {};
+                };
+                readonly conversation: {
+                    readonly path: "/v27.0";
+                    readonly append_address: true;
+                    readonly query: {
+                        readonly fields: "id";
+                    };
+                    readonly id: "id";
+                    readonly when: {};
+                };
+            };
+            readonly route: "{body.recipient.id}";
+            readonly messages: readonly [{
+                readonly event: "message";
+                readonly kind: "direct";
+                readonly space: "{body.sender.id}";
+                readonly id: "{body.message.mid}";
+                readonly sender: "{body.sender.id}";
+                readonly text: "{body.message.text}";
+                readonly skip_if: readonly ["{body.message.is_echo}"];
+            }];
+            readonly reply: {
+                readonly credential: "page_access_token";
+                readonly request: "POST /v27.0/me/messages";
+                readonly body: {
+                    readonly recipient: {
+                        readonly id: "{address.space}";
+                    };
+                    readonly messaging_type: "RESPONSE";
+                    readonly message: {
+                        readonly text: "{text}";
+                    };
+                };
+                readonly id: "{body.message_id}";
+            };
+        };
+    };
     readonly line: {
         readonly name: "LINE";
         readonly channel: {

@@ -2,6 +2,16 @@ declare const _default: {
     readonly format: 1;
     readonly id: "facebook-messenger";
     readonly name: "Facebook Messenger";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+        readonly channel: {
+            readonly protocol: "catalog";
+            readonly maxReplyCharacters: 2000;
+            readonly replyCharacterUnit: "utf16";
+        };
+    };
     readonly reference: {
         readonly domain: "facebook.com";
         readonly categories: readonly ["messaging"];
@@ -39,7 +49,7 @@ declare const _default: {
                     };
                 }];
                 readonly check: {
-                    readonly request: "GET /v27.0/me";
+                    readonly request: "GET /v27.0/me?fields=id,name";
                     readonly account: "{name}";
                 };
             };
@@ -76,13 +86,35 @@ declare const _default: {
                 readonly batch: "body.entry.*.messaging";
                 readonly type_from_key: {
                     readonly in: "event";
-                    readonly keys: readonly ["message"];
+                    readonly keys: readonly ["message", "delivery"];
                 };
+                readonly event_account: "{event.recipient.id}";
                 readonly event_id: "{event.message.mid}";
                 readonly occurred_at: {
                     readonly value: "{event.timestamp}";
                     readonly unit: "ms";
                 };
+                readonly examples: readonly [{
+                    readonly name: "Page text message using the Meta sample's signing algorithm";
+                    readonly source: "https://github.com/fbsamples/messenger-platform-samples/blob/733430cadefec43d4c402a89821831a59fc26665/messenger-api/messenger-api-and-webhooks/tests/test_webhook_security.py";
+                    readonly at: "2026-12-07T00:00:00Z";
+                    readonly secret: "fixture-messenger-signing-key";
+                    readonly headers: {
+                        readonly "X-Hub-Signature-256": "sha256=caef7eda713d2574e7d409614d41bddaf99f2d4a08e5bfefb28412cc7e94a711";
+                    };
+                    readonly body: "{\"object\":\"page\",\"entry\":[{\"id\":\"13335557779\",\"time\":1796688000000,\"messaging\":[{\"sender\":{\"id\":\"12446668880\"},\"recipient\":{\"id\":\"13335557779\"},\"timestamp\":1796688000000,\"message\":{\"mid\":\"m_fixture_message\",\"text\":\"Hello from the fixture\"}}]}]}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: null;
+                        readonly id: null;
+                        readonly account: null;
+                        readonly events: readonly [{
+                            readonly event: "message";
+                            readonly id: "m_fixture_message";
+                            readonly account: "13335557779";
+                        }];
+                    };
+                }];
                 readonly types: readonly [{
                     readonly type: "message";
                     readonly summary: "A person sent the Page a message.";
@@ -90,6 +122,22 @@ declare const _default: {
                 readonly by_hand: true;
             };
             readonly channel: {
+                readonly private_conversation_check: {
+                    readonly proof: "signature";
+                    readonly identity: {
+                        readonly id: "id";
+                        readonly when: {};
+                    };
+                    readonly conversation: {
+                        readonly path: "/v27.0";
+                        readonly append_address: true;
+                        readonly query: {
+                            readonly fields: "id";
+                        };
+                        readonly id: "id";
+                        readonly when: {};
+                    };
+                };
                 readonly route: "{body.recipient.id}";
                 readonly messages: readonly [{
                     readonly event: "message";
@@ -102,7 +150,7 @@ declare const _default: {
                 }];
                 readonly reply: {
                     readonly credential: "page_access_token";
-                    readonly request: "POST /v27.0/{address.route}/messages";
+                    readonly request: "POST /v27.0/me/messages";
                     readonly body: {
                         readonly recipient: {
                             readonly id: "{address.space}";
@@ -120,7 +168,7 @@ declare const _default: {
             readonly page_access_token: {
                 readonly type: "secret";
                 readonly label: "Page access token";
-                readonly permissions: "Sends and reads messages as one Facebook Page, with the pages_messaging permission, and reads what the token's other permissions allow for that Page. It does not act as any person.";
+                readonly permissions: "Sends replies as one Facebook Page with pages_messaging. Checking an opted-in person's Page-scoped ID requires Advanced Access to Business Asset User Profile Access. The profile check only requests their ID.";
                 readonly fields: readonly [{
                     readonly id: "token";
                     readonly label: "Page access token";
@@ -151,11 +199,11 @@ declare const _default: {
             };
             readonly events: {
                 readonly read: "2026-11-29";
-                readonly from: readonly ["https://developers.facebook.com/documentation/business-messaging/messenger-platform/webhooks", "https://developers.facebook.com/documentation/business-messaging/messenger-platform/webhooks/webhook-events/messages"];
+                readonly from: readonly ["https://developers.facebook.com/documentation/business-messaging/messenger-platform/webhooks", "https://developers.facebook.com/docs/messenger-platform/getting-started/quick-start"];
             };
             readonly channel: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://developers.facebook.com/documentation/business-messaging/messenger-platform/webhooks/webhook-events/messages", "https://developers.facebook.com/documentation/business-messaging/messenger-platform/webhooks/webhook-events/message-echoes", "https://developers.facebook.com/documentation/business-messaging/messenger-platform/send-messages"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://developers.facebook.com/documentation/business-messaging/messenger-platform/identity/user-profile", "https://ec.europa.eu/competition/mergers/cases1/202242/M_10262_8559915_3054_3.pdf#page=199", "https://developers.facebook.com/documentation/business-messaging/messenger-platform/webhooks", "https://developers.facebook.com/docs/graph-api/webhooks/reference/page/", "https://developers.facebook.com/documentation/business-messaging/messenger-platform/send-messages"];
             };
         };
     };

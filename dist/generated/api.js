@@ -4285,7 +4285,7 @@ export const api = {
                 }
             ],
             "check": {
-                "request": "GET /v27.0/me",
+                "request": "GET /v27.0/me?fields=id,name",
                 "account": "{name}"
             }
         },

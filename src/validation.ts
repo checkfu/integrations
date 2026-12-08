@@ -316,9 +316,14 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
     const location = conversation.append_address === true
       ? conversation.parameter === undefined
       : conversation.append_address === undefined && typeof conversation.parameter === "string" && settingId.test(conversation.parameter)
-    if (typeof conversation.path !== "string" || !/^(?:\/[A-Za-z0-9_-]+)+$/u.test(conversation.path) ||
+    if (typeof conversation.path !== "string" || !/^(?:\/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)+$/u.test(conversation.path) ||
         !location) {
       throw new Error(`${at}.conversation: expected a fixed API path and one address location`)
+    }
+    if (conversation.query !== undefined && (!isMapping(conversation.query) ||
+      Object.entries(conversation.query).some(([key, value]) =>
+        !settingId.test(key) || key === conversation.parameter || !nonempty(value)))) {
+      throw new Error(`${at}.conversation.query: expected fixed query values separate from the address`)
     }
     for (const [name, rule] of Object.entries({ conversation, identity })) {
       requireJsonField(rule.id, `${at}.${name}.id`)

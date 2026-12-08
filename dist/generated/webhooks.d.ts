@@ -278,6 +278,41 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["Create a Websets webhook with the desired event and the final HTTPS endpoint: {events_url}", "Save the returned signing secret. Exa treats redirected deliveries as failures."];
     };
+    readonly "facebook-messenger": {
+        readonly name: "Facebook Messenger";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "X-Hub-Signature-256";
+            readonly header_format: "sha256={signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly id: "{event.message.mid}";
+            readonly account: "{event.recipient.id}";
+        };
+        readonly batch: {
+            readonly outer: "entry";
+            readonly inner: "messaging";
+        };
+        readonly handshake: {
+            readonly kind: "query";
+            readonly field: "hub.challenge";
+            readonly token: "hub.verify_token";
+            readonly values: {
+                readonly "hub.mode": "subscribe";
+            };
+            readonly response: {
+                readonly status: 200;
+                readonly headers: {
+                    readonly "Content-Type": "text/plain";
+                };
+            };
+        };
+        readonly instructions: readonly ["Copy the App Secret of your Meta app from the Meta App Dashboard into the box below and connect.", "In the App Dashboard, go to Products, Messenger, Settings, and enter this address in the Callback URL field: {events_url}", "Enter the same verification token configured on the receiver, then choose Verify and save. The verification token is separate from the App Secret.", "Subscribe the Page to the messages field."];
+        readonly signedEventKeys: readonly ["message", "delivery"];
+    };
     readonly fathom: {
         readonly name: "Fathom";
         readonly setup: "import";

@@ -309,3 +309,12 @@ signing key. It echoes a single challenge only after checking that stored
 token and each declared query condition. The two dormant Meta definitions
 describe the same query handshake. Checkfu token custody, public GET routing
 and live app setup are separate gates.
+
+## 2026-12-07 · Signed Page messages and opted-in recipients
+
+A signed batch can identify its event by a configured key in each item.
+Two matching keys leave the event type unset. Boolean echo markers use the
+same channel filter as other catalogs. The Page credential verifies the Page
+and the opted-in recipient with separate reads. Profile checks request only
+the recipient identifier and require Meta's Advanced Access feature.
+An owner Page is still needed to register and exercise the live callback.

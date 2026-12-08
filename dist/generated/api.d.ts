@@ -3534,7 +3534,7 @@ export declare const api: {
                 };
             }];
             readonly check: {
-                readonly request: "GET /v27.0/me";
+                readonly request: "GET /v27.0/me?fields=id,name";
                 readonly account: "{name}";
             };
         };

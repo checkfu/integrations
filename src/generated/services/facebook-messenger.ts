@@ -5,6 +5,16 @@ export default {
   "format": 1,
   "id": "facebook-messenger",
   "name": "Facebook Messenger",
+  "surfaces": {
+    "webhook": {
+      "setup": "import"
+    },
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 2000,
+      "replyCharacterUnit": "utf16"
+    }
+  },
   "reference": {
     "domain": "facebook.com",
     "categories": [
@@ -48,7 +58,7 @@ export default {
           }
         ],
         "check": {
-          "request": "GET /v27.0/me",
+          "request": "GET /v27.0/me?fields=id,name",
           "account": "{name}"
         }
       },
@@ -93,14 +103,41 @@ export default {
         "type_from_key": {
           "in": "event",
           "keys": [
-            "message"
+            "message",
+            "delivery"
           ]
         },
+        "event_account": "{event.recipient.id}",
         "event_id": "{event.message.mid}",
         "occurred_at": {
           "value": "{event.timestamp}",
           "unit": "ms"
         },
+        "examples": [
+          {
+            "name": "Page text message using the Meta sample's signing algorithm",
+            "source": "https://github.com/fbsamples/messenger-platform-samples/blob/733430cadefec43d4c402a89821831a59fc26665/messenger-api/messenger-api-and-webhooks/tests/test_webhook_security.py",
+            "at": "2026-12-07T00:00:00Z",
+            "secret": "fixture-messenger-signing-key",
+            "headers": {
+              "X-Hub-Signature-256": "sha256=caef7eda713d2574e7d409614d41bddaf99f2d4a08e5bfefb28412cc7e94a711"
+            },
+            "body": "{\"object\":\"page\",\"entry\":[{\"id\":\"13335557779\",\"time\":1796688000000,\"messaging\":[{\"sender\":{\"id\":\"12446668880\"},\"recipient\":{\"id\":\"13335557779\"},\"timestamp\":1796688000000,\"message\":{\"mid\":\"m_fixture_message\",\"text\":\"Hello from the fixture\"}}]}]}",
+            "expected": {
+              "proof": "signature",
+              "event": null,
+              "id": null,
+              "account": null,
+              "events": [
+                {
+                  "event": "message",
+                  "id": "m_fixture_message",
+                  "account": "13335557779"
+                }
+              ]
+            }
+          }
+        ],
         "types": [
           {
             "type": "message",
@@ -110,6 +147,22 @@ export default {
         "by_hand": true
       },
       "channel": {
+        "private_conversation_check": {
+          "proof": "signature",
+          "identity": {
+            "id": "id",
+            "when": {}
+          },
+          "conversation": {
+            "path": "/v27.0",
+            "append_address": true,
+            "query": {
+              "fields": "id"
+            },
+            "id": "id",
+            "when": {}
+          }
+        },
         "route": "{body.recipient.id}",
         "messages": [
           {
@@ -126,7 +179,7 @@ export default {
         ],
         "reply": {
           "credential": "page_access_token",
-          "request": "POST /v27.0/{address.route}/messages",
+          "request": "POST /v27.0/me/messages",
           "body": {
             "recipient": {
               "id": "{address.space}"
@@ -144,7 +197,7 @@ export default {
       "page_access_token": {
         "type": "secret",
         "label": "Page access token",
-        "permissions": "Sends and reads messages as one Facebook Page, with the pages_messaging permission, and reads what the token's other permissions allow for that Page. It does not act as any person.",
+        "permissions": "Sends replies as one Facebook Page with pages_messaging. Checking an opted-in person's Page-scoped ID requires Advanced Access to Business Asset User Profile Access. The profile check only requests their ID.",
         "fields": [
           {
             "id": "token",
@@ -190,14 +243,16 @@ export default {
         "read": "2026-11-29",
         "from": [
           "https://developers.facebook.com/documentation/business-messaging/messenger-platform/webhooks",
-          "https://developers.facebook.com/documentation/business-messaging/messenger-platform/webhooks/webhook-events/messages"
+          "https://developers.facebook.com/docs/messenger-platform/getting-started/quick-start"
         ]
       },
       "channel": {
-        "read": "2026-11-29",
+        "read": "2026-12-07",
         "from": [
-          "https://developers.facebook.com/documentation/business-messaging/messenger-platform/webhooks/webhook-events/messages",
-          "https://developers.facebook.com/documentation/business-messaging/messenger-platform/webhooks/webhook-events/message-echoes",
+          "https://developers.facebook.com/documentation/business-messaging/messenger-platform/identity/user-profile",
+          "https://ec.europa.eu/competition/mergers/cases1/202242/M_10262_8559915_3054_3.pdf#page=199",
+          "https://developers.facebook.com/documentation/business-messaging/messenger-platform/webhooks",
+          "https://developers.facebook.com/docs/graph-api/webhooks/reference/page/",
           "https://developers.facebook.com/documentation/business-messaging/messenger-platform/send-messages"
         ]
       }

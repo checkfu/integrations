@@ -68,7 +68,8 @@ are available as typed JavaScript objects through the per-definition exports.
   published fixture `secret`, exact `body`, `headers`, signing time `at`,
   and the `expected` `proof` and metadata. A signed batch includes an ordered
   `expected.events` array of event names, IDs, and accounts. These fields contain
-  public test data.
+  public test data. A signed batch can use `type_from_key` with `in: event` to
+  select a delivery type when exactly one declared key is present on that event.
   The verifier reads the format from the signed bytes so an unsigned
   Content-Type cannot change how metadata is extracted. `field_formats` can constrain an `id` or `account` to
   a canonical `uuid` or an `opaque_id` of 1–256 ASCII letters, digits,
@@ -275,6 +276,8 @@ are available as typed JavaScript objects through the per-definition exports.
   The `identity` check uses the declared API credential check. The `conversation`
   check sends the configured address as one query `parameter` on a fixed API
   `path`, or appends it as one path segment when `append_address` is true.
+  A fixed `query` can select response fields. Its keys cannot override the address
+  parameter or credential.
   Each response must match its scalar `when` conditions before the interpreter
   extracts its `id`. An empty mapping is appropriate when the endpoint itself
   selects the resource type. The host compares both returned identities with
