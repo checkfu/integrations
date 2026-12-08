@@ -67,6 +67,12 @@ export declare const webhook_setup: {
         readonly requiresAccount: false;
         readonly events: readonly ["checkout.created", "checkout.updated", "checkout.expired", "customer.created", "customer.updated", "customer.deleted", "customer.state_changed", "customer_seat.assigned", "customer_seat.claimed", "customer_seat.revoked", "member.created", "member.updated", "member.deleted", "order.created", "order.updated", "order.paid", "order.refunded", "subscription.created", "subscription.updated", "subscription.active", "subscription.canceled", "subscription.uncanceled", "subscription.cycled", "subscription.revoked", "subscription.past_due", "subscription.paused", "subscription.resumed", "subscription.migrated", "refund.created", "refund.updated", "product.created", "product.updated", "discount.created", "discount.updated", "discount.deleted", "benefit.created", "benefit.updated", "benefit_grant.created", "benefit_grant.cycled", "benefit_grant.updated", "benefit_grant.revoked", "organization.updated"];
     };
+    readonly quickbooks: {
+        readonly name: "QuickBooks Online";
+        readonly requiresAccount: true;
+        readonly events: readonly ["qbo.customer.created.v1"];
+        readonly requires: "An app in an Intuit developer account. Notifications arrive only for QuickBooks Online companies connected and authorized to the app through OAuth 2.0.";
+    };
     readonly resend: {
         readonly name: "Resend";
         readonly requiresAccount: false;

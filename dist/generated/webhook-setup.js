@@ -320,6 +320,14 @@ export const webhook_setup = {
             "organization.updated"
         ]
     },
+    "quickbooks": {
+        "name": "QuickBooks Online",
+        "requiresAccount": true,
+        "events": [
+            "qbo.customer.created.v1"
+        ],
+        "requires": "An app in an Intuit developer account. Notifications arrive only for QuickBooks Online companies connected and authorized to the app through OAuth 2.0."
+    },
     "resend": {
         "name": "Resend",
         "requiresAccount": false,

@@ -78,6 +78,8 @@ test("Docusign verifies the JSON SIM bytes against any configured signature slot
   })
 })
 
+const metadata = ({ event, id, account }) => ({ event, id, account })
+
 for (const { source, at, name, secret, headers: sampleHeaders, body: sampleBody, expected } of examples) {
   test(`${source}: ${name} agrees with the vendor example and refuses changes`, async () => {
     const headers = new Headers(sampleHeaders)
@@ -91,7 +93,8 @@ for (const { source, at, name, secret, headers: sampleHeaders, body: sampleBody,
     const timing = { nowMs, ...(tolerance === "host" ? { timestampToleranceSeconds: maximum } : {}) }
     const result = await verifyWebhook(source, { headers, body }, secret, timing)
     assert.equal(result.ok, true)
-    assert.deepEqual({ proof: result.proof, event: result.event, id: result.id, account: result.account }, expected)
+    assert.deepEqual({ proof: result.proof, ...metadata(result),
+      ...(result.events === undefined ? {} : { events: result.events.map(metadata) }) }, expected)
 
     const changedHeaders = new Headers(headers)
     changedHeaders.set(signatureHeader, headers.get(signatureHeader) + "tampered")

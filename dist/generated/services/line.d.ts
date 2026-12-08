@@ -70,6 +70,7 @@ declare const _default: {
                         readonly event: null;
                         readonly id: null;
                         readonly account: "U8e742f61d673b39c7fff3cecb7536ef0";
+                        readonly events: readonly [];
                     };
                 }];
                 readonly batch: "body.events";

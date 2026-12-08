@@ -82,7 +82,8 @@ export default {
                             "proof": "signature",
                             "event": null,
                             "id": null,
-                            "account": "U8e742f61d673b39c7fff3cecb7536ef0"
+                            "account": "U8e742f61d673b39c7fff3cecb7536ef0",
+                            "events": []
                         }
                     }
                 ],

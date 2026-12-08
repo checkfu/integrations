@@ -195,6 +195,12 @@ export interface WebhookSubscription {
   readonly unsubscribe?: string
 }
 
+interface WebhookExampleMetadata {
+  readonly event: string | null
+  readonly id: string | null
+  readonly account: string | null
+}
+
 export interface EventsSurface {
   readonly verify: EventVerifier
   readonly body_formats?: readonly ("json" | "form")[]
@@ -205,11 +211,9 @@ export interface EventsSurface {
     readonly secret: string
     readonly headers: Readonly<Record<string, string>>
     readonly body: string
-    readonly expected: {
+    readonly expected: WebhookExampleMetadata & {
       readonly proof: "signature"
-      readonly event: string | null
-      readonly id: string | null
-      readonly account: string | null
+      readonly events?: readonly WebhookExampleMetadata[]
     }
   }[]
   readonly accepts?: readonly CredentialAcceptance[]

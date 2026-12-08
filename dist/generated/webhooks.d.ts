@@ -504,6 +504,26 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In Polar, open Settings, Webhooks and click Add Endpoint.", "Enter this as the URL: {events_url}", "Leave the delivery format on Raw, which sends JSON.", "Select the events you want to receive and click Create webhook.", "Open the endpoint and click Copy Secret. Polar generates the secret when it creates the endpoint; you cannot set your own. Secrets generated on or after 8 September 2026, 00:00 UTC follow Standard Webhooks; the endpoint page in the dashboard shows which scheme applies.", "Paste the secret into the box below."];
     };
+    readonly quickbooks: {
+        readonly name: "QuickBooks Online";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "base64";
+            readonly header: "intuit-signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{event.type}";
+            readonly id: "{event.id}";
+            readonly account: "{event.intuitaccountid}";
+        };
+        readonly batch: {
+            readonly outer: "";
+        };
+        readonly instructions: readonly ["Sign in to your Intuit developer account, choose My Hub, then App dashboard, and open the app.", "In the left navigation pane choose Webhooks, then Production for a live app or Development for sandbox and testing.", "Enter this as the Endpoint URL: {events_url}", "Open the Show webhooks dropdown, review the events and operations, and select the ones you want.", "Choose Save. The first notification can take up to five minutes to arrive.", "Copy the Verifier Token shown on the same page into the box below."];
+    };
     readonly razorpay: {
         readonly name: "Razorpay";
         readonly setup: "import";

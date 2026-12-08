@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "quickbooks";
     readonly name: "QuickBooks Online";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "intuit.com";
         readonly categories: readonly ["accounting"];
@@ -19,14 +24,44 @@ declare const _default: {
                     readonly header_format: "{signature}";
                     readonly signed_content: "{body}";
                 };
+                readonly examples: readonly [{
+                    readonly name: "Two CloudEvents signed using the published signature procedure";
+                    readonly source: "https://developer.intuit.com/app/developer/qbo/docs/develop/webhooks/configure-webhooks";
+                    readonly at: "2026-12-07T00:00:00Z";
+                    readonly secret: "fixture-qbo-webhook-token";
+                    readonly headers: {
+                        readonly "intuit-signature": "4xkCJcYSn9vrLAGCnMcJnWyyeIPOwqrwUwuVoEMU8GY=";
+                    };
+                    readonly body: "[{\"specversion\":\"1.0\",\"id\":\"88cd52aa-33b6-4351-9aa4-47572edbd068\",\"source\":\"intuit.fixture\",\"type\":\"qbo.customer.created.v1\",\"datacontenttype\":\"application/json\",\"time\":\"2025-09-10T21:31:25.179Z\",\"intuitentityid\":\"1234\",\"intuitaccountid\":\"310687\",\"data\":{}},{\"specversion\":\"1.0\",\"id\":\"88cd52aa-33b6-4351-9aa4-47572edbd069\",\"source\":\"intuit.fixture\",\"type\":\"qbo.customer.created.v1\",\"datacontenttype\":\"application/json\",\"time\":\"2025-09-10T21:31:25.179Z\",\"intuitentityid\":\"1235\",\"intuitaccountid\":\"310688\",\"data\":{}}]";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: null;
+                        readonly id: null;
+                        readonly account: null;
+                        readonly events: readonly [{
+                            readonly event: "qbo.customer.created.v1";
+                            readonly id: "88cd52aa-33b6-4351-9aa4-47572edbd068";
+                            readonly account: "310687";
+                        }, {
+                            readonly event: "qbo.customer.created.v1";
+                            readonly id: "88cd52aa-33b6-4351-9aa4-47572edbd069";
+                            readonly account: "310688";
+                        }];
+                    };
+                }];
                 readonly batch: "body";
                 readonly event_type: "{event.type}";
                 readonly event_id: "{event.id}";
+                readonly event_account: "{event.intuitaccountid}";
                 readonly occurred_at: {
                     readonly value: "{event.time}";
                     readonly unit: "iso";
                 };
                 readonly by_hand: true;
+                readonly types: readonly [{
+                    readonly type: "qbo.customer.created.v1";
+                    readonly summary: "A customer record was created in a connected QuickBooks company.";
+                }];
             };
         };
         readonly credentials: {
