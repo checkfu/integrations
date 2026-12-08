@@ -1,6 +1,9 @@
 format: 1
 id: calendly
 name: Calendly
+surfaces:
+  webhook:
+    setup: import
 reference:
   domain: calendly.com
   categories:
@@ -50,6 +53,15 @@ reference:
       occurred_at:
         value: "{body.created_at}"
         unit: iso
+      examples:
+        - name: Invitee notification signed with a per-subscription key
+          source: https://developer.calendly.com/docs/webhooks/overview.md
+          at: "2026-12-08T03:00:00Z"
+          secret: fixture-calendly-signing-secret
+          headers:
+            Calendly-Webhook-Signature: "t=1796698800,v1=b9633968a5932a31ce9c6baef583f41d6c6cd101ba566b63e042ee9649529ee7"
+          body: '{"event":"invitee.created","created_at":"2026-12-08T03:00:00Z","created_by":"https://api.calendly.com/users/00000000-0000-4000-8000-000000000001","payload":{"uri":"https://api.calendly.com/scheduled_events/00000000-0000-4000-8000-000000000002/invitees/00000000-0000-4000-8000-000000000003","name":"Café Example","status":"active"}}'
+          expected: { proof: signature, event: invitee.created, id: null, account: null }
       types:
         - type: invitee.created
           summary: An invitee schedules an event.
@@ -165,9 +177,15 @@ reference:
         - https://developer.calendly.com/openapi/calendly-api.yaml
         - https://developer.calendly.com/api-docs/calendly-api/users/get-current-user.md
     events:
-      read: 2026-11-29
+      read: 2026-12-08
+      quote: Hash the raw bytes, exactly as received
       from:
-        - https://developer.calendly.com/api-docs/overview/webhooks/webhook-signatures.md
+        - https://developer.calendly.com/docs/webhooks/overview.md
         - https://developer.calendly.com/api-docs/calendly-api/webhooks/create-webhook-subscription.md
         - https://developer.calendly.com/api-docs/calendly-api/webhooks/delete-webhook-subscription.md
         - https://developer.calendly.com/api-docs/calendly-api/webhooks/get-sample-webhook-data.md
+  gaps:
+    - surface: events
+      needs: events.calendly_scoped_delivery
+      detail: Verify signed delivery and registration with an eligible account. The creator URI
+        identifies the subscription creator. The payload identity differs by event family.

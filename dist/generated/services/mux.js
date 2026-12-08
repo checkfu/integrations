@@ -2,6 +2,11 @@ export default {
     "format": 1,
     "id": "mux",
     "name": "Mux",
+    "surfaces": {
+        "webhook": {
+            "setup": "import"
+        }
+    },
     "reference": {
         "domain": "mux.com",
         "categories": [
@@ -106,6 +111,25 @@ export default {
                     "value": "{body.created_at}",
                     "unit": "iso"
                 },
+                "event_account": "{body.environment.id}",
+                "examples": [
+                    {
+                        "name": "Asset ready event signed by the documented timestamp format",
+                        "source": "https://www.mux.com/docs/core/verify-webhook-signatures",
+                        "at": "2026-12-08T03:00:00Z",
+                        "secret": "fixture-mux-signing-secret",
+                        "headers": {
+                            "Mux-Signature": "t=1796698800,v1=282f499b32c01f689d526e36c7c3d394763b2cb298f46ca2dc17286dd30b89ca"
+                        },
+                        "body": "{\"type\":\"video.asset.ready\",\"id\":\"fixture-mux-event\",\"created_at\":\"2026-12-08T03:00:00Z\",\"object\":{\"type\":\"asset\",\"id\":\"assetFixture\"},\"environment\":{\"name\":\"Fixture environment\",\"id\":\"environmentFixture\"},\"data\":{\"id\":\"assetFixture\",\"status\":\"ready\"}}",
+                        "expected": {
+                            "proof": "signature",
+                            "event": "video.asset.ready",
+                            "id": "fixture-mux-event",
+                            "account": "environmentFixture"
+                        }
+                    }
+                ],
                 "subscribe": {
                     "credential": "access_token",
                     "request": "POST /system/v1/webhooks",
@@ -189,7 +213,8 @@ export default {
                 ]
             },
             "events": {
-                "read": "2026-11-29",
+                "read": "2026-12-08",
+                "quote": "Mux generates signatures using HMAC with SHA-256.",
                 "from": [
                     "https://www.mux.com/docs/core/verify-webhook-signatures",
                     "https://www.mux.com/docs/core/listen-for-webhooks.md",
@@ -197,6 +222,13 @@ export default {
                     "https://www.mux.com/docs/webhook-reference"
                 ]
             }
-        }
+        },
+        "gaps": [
+            {
+                "surface": "events",
+                "needs": "events.mux_scoped_delivery",
+                "detail": "Verify live delivery and retry with an owner environment. Managed setup also needs to match the signed environment with the environment authorized by the registration token."
+            }
+        ]
     }
 };

@@ -143,6 +143,25 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["Register this public HTTPS URL using the Brandfetch GraphQL createWebhook mutation: {events_url}", "Select the event types and use the returned webhook URN to subscribe it to the brands you want to follow.", "Brandfetch charges one credit when you add a brand and each calendar month while you keep the subscription, even if the webhook is disabled. Subscribing to brandfetch.com uses a subscription slot and costs no credits.", "Copy the returned webhook secret including its whsec_ prefix.", "Branch on the signed test field and skip business actions when it is true."];
     };
+    readonly calendly: {
+        readonly name: "Calendly";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "Calendly-Webhook-Signature";
+            readonly header_format: "t={timestamp},v1={signature}";
+            readonly signed_content: "{timestamp}.{body}";
+            readonly timestamp: {
+                readonly unit: "s";
+                readonly tolerance_seconds: 180;
+            };
+        }];
+        readonly fields: {
+            readonly event: "{body.event}";
+        };
+        readonly instructions: readonly ["Create the webhook with a POST to /webhook_subscriptions holding url ({events_url}), events, organization, scope (organization, user or group) and, for a personal access token, a signing_key you choose.", "Copy the signing key (the one you sent, or the one shown when the OAuth app was created) into the box below."];
+    };
     readonly checkr: {
         readonly name: "Checkr";
         readonly setup: "import";
@@ -595,6 +614,25 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In incident.io, open Settings, then Webhooks, and create a webhook endpoint.", "URL: {events_url}", "Copy the endpoint's Signing secret into the box below."];
     };
+    readonly intercom: {
+        readonly name: "Intercom";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha1";
+            readonly encoding: "hex";
+            readonly header: "X-Hub-Signature";
+            readonly header_format: "sha1={signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{body.topic}";
+            readonly id: "{body.id}";
+        };
+        readonly handshake: {
+            readonly kind: "head";
+        };
+        readonly instructions: readonly ["Open your app in the Developer Hub (app.intercom.com/a/apps/_/developer-hub) and, under the Configure menu, select Webhooks.", "Enter this as the endpoint URL: {events_url}", "Choose the topics to receive from the Webhook topics dropdown. If a topic shows a permissions error, select the permission it names on the app's Authentication page.", "Click Save. Notifications then arrive from every workspace where the app is installed.", "On the app's Basic Information page, copy the client secret into the box below."];
+    };
     readonly lemonsqueezy: {
         readonly name: "Lemon Squeezy";
         readonly setup: "import";
@@ -700,6 +738,27 @@ export declare const webhooks: {
         readonly fields: {};
         readonly instructions: readonly ["In Mindee V2, open the intended model, select Webhooks, and choose Add Webhook.", "Use this callback URL: {events_url}", "Copy the endpoint's Signing Secret and its webhook ID. Use the webhook ID when submitting jobs that should deliver to this endpoint."];
     };
+    readonly mux: {
+        readonly name: "Mux";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "Mux-Signature";
+            readonly header_format: "t={timestamp},v1={signature}";
+            readonly signed_content: "{timestamp}.{body}";
+            readonly timestamp: {
+                readonly unit: "s";
+                readonly tolerance_seconds: "host";
+            };
+        }];
+        readonly fields: {
+            readonly event: "{body.type}";
+            readonly id: "{body.id}";
+            readonly account: "{body.environment.id}";
+        };
+        readonly instructions: readonly ["In the Mux Dashboard, open Settings, Webhooks (dashboard.mux.com/settings/webhooks), in the environment whose events you want.", "Enter this as the webhook URL: {events_url}", "Copy the webhook's signing secret into the box below."];
+    };
     readonly notion: {
         readonly name: "Notion";
         readonly protocol: "notion-hmac";
@@ -751,6 +810,23 @@ export declare const webhooks: {
             readonly id: "opaque_id";
         };
         readonly instructions: readonly ["In Paddle, go to Events > Notifications and click New destination.", "Enter a description, choose the notification type webhook endpoint (URL), and set the API version and usage type.", "Enter this as the URL: {events_url}", "Choose the events you want to receive; only the events you check are sent.", "Click Save destination.", "Paddle's page documents the destination's secret key only in the API response that creates it (endpoint_secret_key, beginning pdl_ntfset_). Copy it into the box below."];
+    };
+    readonly pagerduty: {
+        readonly name: "PagerDuty";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "X-PagerDuty-Signature";
+            readonly header_format: "v1={signature}";
+            readonly header_separator: ",";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{body.event.event_type}";
+            readonly id: "{body.event.id}";
+        };
+        readonly instructions: readonly ["Create a webhook subscription with PagerDuty's Webhook Subscriptions API (POST /webhook_subscriptions). Give it the event types to send, a filter, and this as the destination URL: {events_url}", "Copy the unique signing secret into the box below. PagerDuty shows it in the creation response or the dashboard confirmation."];
     };
     readonly photon: {
         readonly name: "Photon";
@@ -1086,6 +1162,26 @@ export declare const webhooks: {
             readonly id: "{body.id}";
         };
         readonly instructions: readonly ["In the Vercel dashboard, choose your team scope and go to Settings, then Webhooks.", "Select the events to listen to, such as Deployment Created, Deployment Error or Project Created.", "Choose the target projects. Project events are available only when All Team Projects is selected.", "Enter this as the endpoint URL: {events_url}", "Click Create Webhook. The Webhook Created dialog shows a secret key that is not shown again. Copy it into the box below, then click Done."];
+    };
+    readonly webflow: {
+        readonly name: "Webflow";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "x-webflow-signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{timestamp}:{body}";
+            readonly timestamp: {
+                readonly value: "{header.x-webflow-timestamp}";
+                readonly unit: "ms";
+                readonly tolerance_seconds: 300;
+            };
+        }];
+        readonly fields: {
+            readonly event: "{body.triggerType}";
+        };
+        readonly instructions: readonly ["Create the webhook with POST https://api.webflow.com/v2/sites/SITE_ID/webhooks, with a body holding triggerType and url.", "url: {events_url}", "Do not create it in the Webflow dashboard; those webhooks do not carry the signature headers.", "Enter the signing secret that applies (the app's client secret, or the webhook's own secret) and save."];
     };
     readonly whatsapp: {
         readonly name: "WhatsApp";

@@ -364,3 +364,11 @@ as the same signed routing key. Zendesk uses quoted IDs in messaging metrics
 and numeric IDs in other event families. Live delivery and retry timestamp
 behavior still need owner verification. Managed Box creation also needs to
 bind the webhook ID returned by registration.
+
+## 2026-12-08 · HEAD reachability before signed deliveries
+
+A sender can check whether an already configured callback answers HEAD.
+The protocol helper gives that exact empty request an empty acknowledgement.
+The host must establish callback ownership before it can use this response.
+The probe cannot supply a secret or event. Signed delivery tests continue to
+run on the raw payload and shared verifier for each catalog definition.

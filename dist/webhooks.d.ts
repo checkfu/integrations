@@ -27,6 +27,8 @@ type HandshakeResponse = {
     readonly headers: Readonly<Record<string, string>>;
 };
 type HandshakePlan = {
+    readonly kind: "head";
+} | {
     readonly kind: "capture";
     readonly field: string;
 } | {

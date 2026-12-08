@@ -168,6 +168,10 @@ are available as typed JavaScript objects through the per-definition exports.
   `query` and its configured `challengeToken` to `webhookHandshake`.
   Each declared query parameter must appear exactly once. A matching token
   authorizes a plain-text response containing the challenge field.
+  A HEAD reachability probe declares only `when: { method: HEAD }` and
+  `respond: { status: 200 }`. It returns an empty acknowledgement for an
+  empty request. The host checks that the callback exists before it handles
+  the probe. Deliveries still require the declared signature.
 - `subscribe` describes a vendor webhook registration. Its `credential`,
   `request`, `body`, `inputs`, and `types_as` build the initialization.
   `account_input` names the required non-secret input carrying the same

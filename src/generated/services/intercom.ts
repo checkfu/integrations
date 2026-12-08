@@ -5,6 +5,11 @@ export default {
   "format": 1,
   "id": "intercom",
   "name": "Intercom",
+  "surfaces": {
+    "webhook": {
+      "setup": "import"
+    }
+  },
   "reference": {
     "domain": "intercom.com",
     "categories": [
@@ -87,6 +92,24 @@ export default {
         "event_id": "{body.id}",
         "ignore_types": [
           "ping"
+        ],
+        "examples": [
+          {
+            "name": "Notification signed with an app client secret",
+            "source": "https://developers.intercom.com/docs/references/preview/webhooks/webhook-models",
+            "at": "2026-12-08T03:00:00Z",
+            "secret": "fixture-intercom-signing-secret",
+            "headers": {
+              "X-Hub-Signature": "sha1=652cfb5062c21ce8ca99128bb12edc19e62b2612"
+            },
+            "body": "{\"type\":\"notification_event\",\"topic\":\"company.created\",\"id\":\"fixture-intercom-notification\",\"app_id\":\"workspacefixture\",\"created_at\":1796698800,\"delivery_attempts\":1,\"first_sent_at\":1796698800,\"data\":{\"item\":{\"type\":\"company\",\"id\":\"fixture-company\",\"name\":\"Example Company\"}}}",
+            "expected": {
+              "proof": "signature",
+              "event": "company.created",
+              "id": "fixture-intercom-notification",
+              "account": null
+            }
+          }
         ],
         "types": [
           {
@@ -689,14 +712,22 @@ export default {
         ]
       },
       "events": {
-        "read": "2026-11-29",
+        "read": "2026-12-08",
+        "quote": "The `X-Hub-Signature` header value starts with the string",
         "from": [
-          "https://developers.intercom.com/docs/references/webhooks/webhook-models",
+          "https://developers.intercom.com/docs/references/preview/webhooks/webhook-models",
           "https://developers.intercom.com/docs/webhooks/setting-up-webhooks",
           "https://developers.intercom.com/docs/webhooks",
           "https://developers.intercom.com/docs/webhooks/webhook-notifications.md"
         ]
       }
-    }
+    },
+    "gaps": [
+      {
+        "surface": "events",
+        "needs": "events.intercom_scoped_delivery",
+        "detail": "Verify a private app with its real HEAD setup probe and a signed event, and confirm workspace admission for an app installed in more than one workspace."
+      }
+    ]
   }
 } as const satisfies ServiceDefinition

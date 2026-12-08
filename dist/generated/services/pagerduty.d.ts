@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "pagerduty";
     readonly name: "PagerDuty";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "pagerduty.com";
         readonly categories: readonly ["incident-management"];
@@ -92,7 +97,8 @@ declare const _default: {
                 readonly accepts: readonly [{
                     readonly credential: "webhook_secret";
                 }];
-                readonly setup: readonly ["Create a webhook subscription with PagerDuty's Webhook Subscriptions API (POST /webhook_subscriptions). Give it the event types to send, a filter, and this as the destination URL: {events_url}", "Copy the secret from the creation response into the box below. PagerDuty returns it only there."];
+                readonly requires: "An account owner or admin can configure an account-level subscription. Managers can configure subscriptions for their permitted services or teams.";
+                readonly setup: readonly ["Create a webhook subscription with PagerDuty's Webhook Subscriptions API (POST /webhook_subscriptions). Give it the event types to send, a filter, and this as the destination URL: {events_url}", "Copy the unique signing secret into the box below. PagerDuty shows it in the creation response or the dashboard confirmation."];
                 readonly verify: {
                     readonly type: "hmac_sha256";
                     readonly encoding: "hex";
@@ -107,6 +113,22 @@ declare const _default: {
                 };
                 readonly event_type: "{body.event.event_type}";
                 readonly event_id: "{body.event.id}";
+                readonly examples: readonly [{
+                    readonly name: "V3 incident update with two rotation candidates";
+                    readonly source: "https://docs.pagerduty.com/developer/verifying-webhook-signatures";
+                    readonly at: "2026-12-08T03:00:00Z";
+                    readonly secret: "fixture-pagerduty-signing-secret";
+                    readonly headers: {
+                        readonly "X-PagerDuty-Signature": "v1=8ee515187e8ae34aaed32c3c363d1e9706e84d5f735d4548d92057df4e649de3,v1=534177e16e72fec3730a08457da99ab1b12c77d34fe53844cb5af6e78cb91e76";
+                    };
+                    readonly body: "{\"event\":{\"id\":\"fixture-pagerduty-event\",\"event_type\":\"incident.priority_updated\",\"resource_type\":\"incident\",\"occurred_at\":\"2026-12-08T03:00:00Z\",\"agent\":null,\"client\":null,\"data\":{\"id\":\"PTEST01\",\"type\":\"incident\",\"status\":\"triggered\"}}}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "incident.priority_updated";
+                        readonly id: "fixture-pagerduty-event";
+                        readonly account: null;
+                    };
+                }];
                 readonly subscribe: {
                     readonly credential: "api_key";
                     readonly request: "POST /webhook_subscriptions";
@@ -308,11 +330,16 @@ declare const _default: {
                 readonly from: readonly ["https://docs.pagerduty.com/account-admin/api-access-keys", "https://docs.pagerduty.com/developer/authentication", "https://docs.pagerduty.com/get-started/service-regions"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://docs.pagerduty.com/developer/verifying-webhook-signatures", "https://docs.pagerduty.com/developer/webhooks-overview", "https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json"];
+                readonly read: "2026-12-08";
+                readonly quote: "requires the unaltered raw body of the request";
+                readonly from: readonly ["https://docs.pagerduty.com/developer/verifying-webhook-signatures", "https://docs.pagerduty.com/developer/webhooks-overview", "https://docs.pagerduty.com/integrations/webhooks", "https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json"];
             };
         };
         readonly gaps: readonly [{
+            readonly surface: "events";
+            readonly needs: "events.pagerduty_scoped_delivery";
+            readonly detail: "Verify a live create response with its one-time subscription secret, then check delivery, rotation, and deletion with an authorized account.";
+        }, {
             readonly surface: "poll";
             readonly needs: "poll.pagerduty_owner_replay";
             readonly detail: "The published receipt qualifies ascending creation polling. An authenticated multi-page replay and snapshot consistency across concurrent account visibility changes remain unverified. A window with more than 10,000 records stops at the vendor limit and needs reconciliation.";
