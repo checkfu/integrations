@@ -5,6 +5,11 @@ export default {
   "format": 1,
   "id": "ghost",
   "name": "Ghost",
+  "surfaces": {
+    "webhook": {
+      "setup": "import"
+    }
+  },
   "reference": {
     "domain": "ghost.org",
     "categories": [
@@ -37,12 +42,70 @@ export default {
             "help": "Copy the Admin API key from the integration settings. It is used to sign short-lived API tokens."
           }
         ]
+      },
+      "webhook_secret": {
+        "type": "secret",
+        "label": "Ghost webhook secret",
+        "permissions": "Authenticates the webhook sender and grants no Ghost API permissions.",
+        "fields": [
+          {
+            "id": "secret",
+            "label": "Webhook secret",
+            "secret": true,
+            "help": "Enter the nonempty secret configured for this webhook in the Ghost custom integration."
+          }
+        ]
       }
     },
     "surfaces": {
       "api": {
         "type": "actions",
         "url": "https://docs.ghost.org/content-api"
+      },
+      "events": {
+        "accepts": [
+          {
+            "credential": "webhook_secret"
+          }
+        ],
+        "requires": "Access to the publication's custom integration and its webhook secret.",
+        "verify": {
+          "type": "hmac_sha256",
+          "encoding": "hex",
+          "header": "X-Ghost-Signature",
+          "header_format": "sha256={signature},t={timestamp}",
+          "signed_content": "{body}{timestamp}",
+          "timestamp": {
+            "unit": "ms",
+            "tolerance_seconds": "host"
+          }
+        },
+        "event_type": "{body.event}",
+        "deliveries_repeat": true,
+        "examples": [
+          {
+            "name": "Ghost sender with a synthetic published post",
+            "source": "https://raw.githubusercontent.com/TryGhost/Ghost/c5c429f346e77f31488eae1b23bc3a07b9bf1a70/ghost/core/server/services/webhooks/webhook-trigger.js",
+            "at": "2026-12-07T00:00:00.000Z",
+            "secret": "fixture-ghost-secret",
+            "headers": {
+              "X-Ghost-Signature": "sha256=54df2c21be1f0a8e5803174636a60f23b5b78299b42858537d5df2da7bd626ab, t=1796601600000"
+            },
+            "body": "{\"event\":\"post.published\",\"post\":{\"current\":{\"id\":\"fixture-post\",\"title\":\"Sample café\"}}}",
+            "expected": {
+              "proof": "signature",
+              "event": "post.published",
+              "id": null,
+              "account": null
+            }
+          }
+        ],
+        "types": [
+          {
+            "type": "post.published",
+            "summary": "A post is published."
+          }
+        ]
       }
     },
     "sources": {
@@ -66,7 +129,7 @@ export default {
         "from": [
           "https://docs.ghost.org/webhooks",
           "https://raw.githubusercontent.com/TryGhost/Ghost/main/ghost/core/server/api/endpoints/webhooks.js",
-          "https://raw.githubusercontent.com/TryGhost/Ghost/main/ghost/core/server/services/webhooks/webhook-trigger.js"
+          "https://raw.githubusercontent.com/TryGhost/Ghost/c5c429f346e77f31488eae1b23bc3a07b9bf1a70/ghost/core/server/services/webhooks/webhook-trigger.js"
         ],
         "quote": "createHmac('sha256', secret).update"
       },
@@ -85,8 +148,8 @@ export default {
       },
       {
         "surface": "events",
-        "needs": "events.ghost_body_timestamp_suffix",
-        "detail": "Ghost's webhook sender signs the body followed by a timestamp and puts both the hexadecimal HMAC and timestamp in X-Ghost-Signature. A vendor signed fixture and support for that signing order remain pending."
+        "needs": "events.ghost_live_delivery_and_stable_id",
+        "detail": "The fixture was captured from the pinned webhook sender. The webhook has a signed event name and timestamp, with the freshness tolerance supplied by the receiver. A stable delivery ID, hosted delivery receipt, and registration lifecycle remain unqualified."
       },
       {
         "surface": "mcp",

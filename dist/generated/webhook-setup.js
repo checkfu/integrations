@@ -173,6 +173,29 @@ export const webhook_setup = {
         ],
         "requires": "Websets API access to the sending team and permission to create its webhook."
     },
+    "firecrawl": {
+        "name": "Firecrawl",
+        "requiresAccount": false,
+        "events": [
+            "crawl.started",
+            "crawl.page",
+            "crawl.completed",
+            "batch_scrape.started",
+            "batch_scrape.page",
+            "batch_scrape.completed",
+            "extract.started",
+            "extract.completed",
+            "extract.failed",
+            "agent.started",
+            "agent.action",
+            "agent.completed",
+            "agent.failed",
+            "agent.cancelled",
+            "monitor.page",
+            "monitor.check.completed"
+        ],
+        "requires": "An HTTPS receiver and the account webhook secret. The upstream job must be configured to send events to the receiver."
+    },
     "line": {
         "name": "LINE",
         "requiresAccount": true,

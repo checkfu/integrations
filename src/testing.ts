@@ -18,7 +18,6 @@ export async function signedRequest(
   } = {},
 ): Promise<WebhookRequest> {
   const body = typeof payload === "string" ? encoder.encode(payload) : payload
-  const timestampSeconds = Math.floor(nowMs / 1000)
   if (source !== "webhook" && !Object.hasOwn(webhooks, source)) throw new Error("Unknown webhook source.")
   const definition: WebhookDefinition | undefined = source === "webhook" ? undefined : webhooks[source]
   if (definition?.sharedToken !== undefined) throw new Error("This webhook uses a shared token.")
@@ -26,8 +25,9 @@ export async function signedRequest(
     spec.type !== "standard_webhooks" || (secret.startsWith("whsec_") && decodeStandardSigningSecret(secret) !== null))
   if (spec?.type === "ed25519") throw new Error("An Ed25519 fixture needs an independent private signing key.")
   if (spec !== undefined && spec.type !== "standard_webhooks") {
-    return signHmacRequest(spec, body, secret, timestampSeconds, id, definition?.fields.id, receiverUrl)
+    return signHmacRequest(spec, body, secret, nowMs, id, definition?.fields.id, receiverUrl)
   }
+  const timestampSeconds = Math.floor(nowMs / 1000)
   const signature = await signStandardWebhook({ id, timestampSeconds, payload: body, secrets: secret })
   return {
     body,

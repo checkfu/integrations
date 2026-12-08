@@ -2,6 +2,11 @@ export default {
     "format": 1,
     "id": "firecrawl",
     "name": "Firecrawl",
+    "surfaces": {
+        "webhook": {
+            "setup": "import"
+        }
+    },
     "reference": {
         "domain": "firecrawl.dev",
         "categories": [
@@ -136,6 +141,25 @@ export default {
                 "field_formats": {
                     "id": "uuid"
                 },
+                "examples": [
+                    {
+                        "name": "Firecrawl direct sender with a completed synthetic crawl",
+                        "source": "https://raw.githubusercontent.com/firecrawl/firecrawl/ff6af9ab20bc04503afb61a754f5f519c5e2abde/apps/api/src/services/webhook/delivery.ts",
+                        "at": "2026-12-07T00:00:00Z",
+                        "secret": "test-hmac-secret",
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "X-Firecrawl-Signature": "sha256=ecd92a1da4d0eb765f50da47e8e21fc485d386cd7de08535e4d16cdfdfa7ca75"
+                        },
+                        "body": "{\"success\":true,\"type\":\"crawl.completed\",\"id\":\"crawl-1\",\"webhookId\":\"c530b577-3a9c-4784-a9e7-ecabc0209212\",\"data\":[],\"metadata\":{\"env\":\"test\"}}",
+                        "expected": {
+                            "proof": "signature",
+                            "event": "crawl.completed",
+                            "id": "c530b577-3a9c-4784-a9e7-ecabc0209212",
+                            "account": null
+                        }
+                    }
+                ],
                 "types": [
                     {
                         "type": "crawl.started",
@@ -291,7 +315,7 @@ export default {
             {
                 "surface": "events",
                 "needs": "events.firecrawl_hosted_signed_fixture",
-                "detail": "The documented signature is an HMAC-SHA256 hex digest of the raw body with a sha256 prefix. The official direct sender and its test provide signing code and a local fixture key. A complete hosted signed delivery remains unverified. The signed webhookId identifies an individual delivery where present, and id identifies the job."
+                "detail": "The documented signature is an HMAC-SHA256 hex digest of the raw body with a sha256 prefix. The offline fixture was captured from the pinned direct sender with the vendor test key. An owner-authorized hosted delivery remains unverified. The signed webhookId identifies an individual delivery where present, and id identifies the job."
             },
             {
                 "surface": "events",

@@ -6,7 +6,6 @@ const encoder = new TextEncoder();
 /** Build a signed test delivery using the scheme of a supported webhook source. */
 export async function signedRequest(source, payload, secret, { nowMs = Date.now(), id = "delivery_example", receiverUrl } = {}) {
     const body = typeof payload === "string" ? encoder.encode(payload) : payload;
-    const timestampSeconds = Math.floor(nowMs / 1000);
     if (source !== "webhook" && !Object.hasOwn(webhooks, source))
         throw new Error("Unknown webhook source.");
     const definition = source === "webhook" ? undefined : webhooks[source];
@@ -16,8 +15,9 @@ export async function signedRequest(source, payload, secret, { nowMs = Date.now(
     if (spec?.type === "ed25519")
         throw new Error("An Ed25519 fixture needs an independent private signing key.");
     if (spec !== undefined && spec.type !== "standard_webhooks") {
-        return signHmacRequest(spec, body, secret, timestampSeconds, id, definition?.fields.id, receiverUrl);
+        return signHmacRequest(spec, body, secret, nowMs, id, definition?.fields.id, receiverUrl);
     }
+    const timestampSeconds = Math.floor(nowMs / 1000);
     const signature = await signStandardWebhook({ id, timestampSeconds, payload: body, secrets: secret });
     return {
         body,

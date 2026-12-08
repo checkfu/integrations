@@ -42,6 +42,9 @@ test("the compiler rejects unsigned timestamps and unconstrained signed headers"
     signed_content: "{body}", timestamp: { value: "{header.x-timestamp}", unit: "s", tolerance_seconds: 300 },
   })), /Timestamp must be covered/u)
   assert.throws(() => webhookPlan("example", sample({
+    signed_content: "{body}{timestamp}", header_format: "sha256={signature},t={timestamp}",
+  })), /must come from the signature header and declare a freshness limit/u)
+  assert.throws(() => webhookPlan("example", sample({
     signed_content: "{header.x-unbound}{body}",
   })), /constrained delivery ID/u)
   assert.deepEqual(webhookPlan("example", sample({ signed_content: "{body}" })).fields, {
@@ -114,4 +117,59 @@ test("a separate opaque signing ID requires a delimited header prefix and raw bo
   for (const ambiguous of [id + "." + time + "{body}", id + canonical]) {
     assert.throws(() => webhookPlan("example", sample(ambiguous)), /delimited signed prefix/u)
   }
+})
+
+test("a timestamp suffixed to the exact JSON body is signed and cannot be redelimited", async () => {
+  const { defineService } = await import("@checkfu/integrations/validate")
+  const { createHmac } = await import("node:crypto")
+  const source = defineService({
+    format: 1, id: "private-source", name: "Private fixture",
+    surfaces: { webhook: { setup: "import" } },
+    reference: {
+      domain: "sender.example", categories: [], sources: {}, credentials: {},
+      surfaces: { events: {
+        event_type: "{body.event}",
+        verify: {
+          type: "hmac_sha256", encoding: "hex", header: "X-Signature",
+          header_format: "sha256={signature},t={timestamp}",
+          signed_content: "{body}{timestamp}",
+          timestamp: { unit: "ms", tolerance_seconds: 5 },
+        },
+      } },
+    },
+  })
+  const secret = "fixture-secret"
+  const nowMs = 1796601600321
+  const body = Buffer.from('{"event":"published","title":"Café"}')
+  const signature = (body, timestamp) =>
+    "sha256=" + createHmac("sha256", secret).update(body).update(String(timestamp)).digest("hex")
+  const headers = new Headers({ "x-signature": signature(body, nowMs) + ", t=" + nowMs })
+  const verified = await verifyWebhook(source, { headers, body }, secret, { nowMs })
+  assert.equal(verified.event, "published")
+  assert.equal(verified.id, null)
+  assert.deepEqual(await verifyWebhook(source, { headers, body }, secret, { nowMs: nowMs + 5001 }),
+    { ok: false, reason: "timestamp" })
+  const tampered = new Headers({ "x-signature": signature(body, nowMs) + ", t=" + (nowMs + 1) })
+  assert.deepEqual(await verifyWebhook(source, { headers: tampered, body }, secret, { nowMs }),
+    { ok: false, reason: "signature" })
+
+  for (const time of ["0" + nowMs, nowMs + "e0", nowMs + ", t=" + nowMs]) {
+    const malformed = new Headers({ "x-signature": signature(body, time) + ", t=" + time })
+    assert.deepEqual(await verifyWebhook(source, { headers: malformed, body }, secret, { nowMs }),
+      { ok: false, reason: "timestamp" })
+  }
+  const numeric = Buffer.from("12")
+  const ambiguous = new Headers({ "x-signature": signature(numeric, nowMs) + ", t=" + nowMs })
+  assert.deepEqual(await verifyWebhook(source, { headers: ambiguous, body: numeric }, secret, { nowMs }),
+    { ok: false, reason: "signature" })
+})
+
+test("test delivery signing preserves millisecond timestamps from the suffix layout", async () => {
+  const { signedRequest } = await import("@checkfu/integrations/testing")
+  const nowMs = 1796601600321
+  const secret = "fixture-secret"
+  const request = await signedRequest("ghost", '{"event":"post.published"}', secret, { nowMs })
+  assert.match(request.headers.get("x-ghost-signature"), /,t=1796601600321$/u)
+  assert.equal((await verifyWebhook("ghost", request, secret, { nowMs, timestampToleranceSeconds: 0 })).event,
+    "post.published")
 })

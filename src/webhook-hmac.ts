@@ -7,6 +7,7 @@ const encoder = new TextEncoder()
 const formDecoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true })
 const signatureLimit = 1024
 export const sortedFormSignedContent = "{url}{form_sorted}"
+export const timestampSuffixSignedContent = "{body}{timestamp}"
 const algorithms = {
   hmac_sha1: { hash: "SHA-1", byteLength: 20 },
   hmac_sha256: { hash: "SHA-256", byteLength: 32 },
@@ -91,6 +92,15 @@ function canonicalForm(body: Uint8Array): string | null {
 function signedContent(
   spec: HmacVerifier, { headers, body }: WebhookRequest, timestamp: string | null, receiverUrl?: string,
 ) {
+  if (spec.signed_content === timestampSuffixSignedContent) {
+    // A JSON object and a decimal timestamp have an unambiguous boundary.
+    if (timestamp === null || !isRecord(parsePayload(body))) return null
+    const suffix = encoder.encode(timestamp)
+    const content = new Uint8Array(body.length + suffix.length)
+    content.set(body)
+    content.set(suffix, body.length)
+    return content
+  }
   if (spec.signed_content === "{url}{body}") {
     const address = configuredAddress(receiverUrl)
     return address === null ? null : signedBytes(address, body)
@@ -152,7 +162,9 @@ export async function verifyHmac(
       : values.map(value => capture(format, "{timestamp}", value)).filter(value => value !== null)
     timestamp = timestampRule.value === undefined ? captures[0] ?? null
       : renderValue(timestampRule.value, name => nonempty(readValue(name, request.headers, null)))
-    if (captures.length > 1 || !timestampValid(timestamp, timestampRule.unit, tolerance, nowMs)) return "timestamp"
+    const time = timestampRule.unit === "ms" && timestamp !== null && /^(?:0|[1-9][0-9]{0,15})$/u.test(timestamp)
+      ? Number(timestamp) : timestamp
+    if (captures.length > 1 || !timestampValid(time, timestampRule.unit, tolerance, nowMs)) return "timestamp"
   }
   const content = signedContent(spec, request, timestamp, receiverUrl)
   if (content === null) return "signature"
@@ -178,7 +190,7 @@ export async function signHmacRequest(
   spec: HmacVerifier,
   body: Uint8Array,
   secret: string,
-  timestampSeconds: number,
+  nowMs: number,
   id: string,
   idTemplate: string | undefined,
   receiverUrl?: string,
@@ -186,7 +198,7 @@ export async function signHmacRequest(
   const key = hmacKeyBytes(spec, secret)
   if (key === null || key.byteLength === 0) throw new Error("Invalid webhook signing secret.")
   const headers = new Headers()
-  const time = String(timestampSeconds)
+  const time = String(Math.floor(spec.timestamp?.unit === "ms" ? nowMs : nowMs / 1000))
   const timeHeader = spec.timestamp?.value?.match(/^\{header\.([^{}]+)\}$/u)?.[1]
   const idHeader = (spec.signing_id ?? idTemplate)?.match(/^\{header\.([^{}]+)\}$/u)?.[1]
   if (timeHeader !== undefined) headers.set(timeHeader, time)

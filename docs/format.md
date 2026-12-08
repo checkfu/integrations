@@ -107,6 +107,10 @@ are available as typed JavaScript objects through the per-definition exports.
   key decoding. Hex keys require a nonempty, even number of hexadecimal
   characters. `strip_prefix`, if set, removes a required prefix before decoding.
   `encoding` describes the signature bytes in the header.
+  A `{body}{timestamp}` layout signs the raw JSON object followed by the
+  decimal timestamp captured from the signature header. The verifier needs
+  a timestamp unit and freshness limit. Other JSON values are refused
+  because a number could share the same signed bytes with a different split.
   A `token` verifier accepts one header or one top-level JSON field and can
   constrain it with `token_max_length`. Its `shared_token` proof leaves
   account, event, and delivery ID unset. Its event and delivery claims come

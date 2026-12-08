@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "firecrawl";
     readonly name: "Firecrawl";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "firecrawl.dev";
         readonly categories: readonly ["infrastructure"];
@@ -109,6 +114,23 @@ declare const _default: {
                 readonly field_formats: {
                     readonly id: "uuid";
                 };
+                readonly examples: readonly [{
+                    readonly name: "Firecrawl direct sender with a completed synthetic crawl";
+                    readonly source: "https://raw.githubusercontent.com/firecrawl/firecrawl/ff6af9ab20bc04503afb61a754f5f519c5e2abde/apps/api/src/services/webhook/delivery.ts";
+                    readonly at: "2026-12-07T00:00:00Z";
+                    readonly secret: "test-hmac-secret";
+                    readonly headers: {
+                        readonly "Content-Type": "application/json";
+                        readonly "X-Firecrawl-Signature": "sha256=ecd92a1da4d0eb765f50da47e8e21fc485d386cd7de08535e4d16cdfdfa7ca75";
+                    };
+                    readonly body: "{\"success\":true,\"type\":\"crawl.completed\",\"id\":\"crawl-1\",\"webhookId\":\"c530b577-3a9c-4784-a9e7-ecabc0209212\",\"data\":[],\"metadata\":{\"env\":\"test\"}}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "crawl.completed";
+                        readonly id: "c530b577-3a9c-4784-a9e7-ecabc0209212";
+                        readonly account: null;
+                    };
+                }];
                 readonly types: readonly [{
                     readonly type: "crawl.started";
                     readonly summary: "A crawl job starts processing.";
@@ -219,7 +241,7 @@ declare const _default: {
         }, {
             readonly surface: "events";
             readonly needs: "events.firecrawl_hosted_signed_fixture";
-            readonly detail: "The documented signature is an HMAC-SHA256 hex digest of the raw body with a sha256 prefix. The official direct sender and its test provide signing code and a local fixture key. A complete hosted signed delivery remains unverified. The signed webhookId identifies an individual delivery where present, and id identifies the job.";
+            readonly detail: "The documented signature is an HMAC-SHA256 hex digest of the raw body with a sha256 prefix. The offline fixture was captured from the pinned direct sender with the vendor test key. An owner-authorized hosted delivery remains unverified. The signed webhookId identifies an individual delivery where present, and id identifies the job.";
         }, {
             readonly surface: "events";
             readonly needs: "events.firecrawl_job_scoped_registration";

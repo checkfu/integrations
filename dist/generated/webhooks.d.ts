@@ -278,6 +278,44 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["Create a Websets webhook with the desired event and the final HTTPS endpoint: {events_url}", "Save the returned signing secret. Exa treats redirected deliveries as failures."];
     };
+    readonly firecrawl: {
+        readonly name: "Firecrawl";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly credential: "webhook_secret";
+            readonly encoding: "hex";
+            readonly header: "X-Firecrawl-Signature";
+            readonly header_format: "sha256={signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{body.type}";
+            readonly id: "{body.webhookId}";
+        };
+        readonly fieldFormats: {
+            readonly id: "uuid";
+        };
+        readonly instructions: readonly ["In a Firecrawl job request that supports callbacks, set the webhook URL and select the events to send.", "Copy the webhook signing secret from the Advanced tab in Firecrawl account settings."];
+    };
+    readonly ghost: {
+        readonly name: "Ghost";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "X-Ghost-Signature";
+            readonly header_format: "sha256={signature},t={timestamp}";
+            readonly signed_content: "{body}{timestamp}";
+            readonly timestamp: {
+                readonly unit: "ms";
+                readonly tolerance_seconds: "host";
+            };
+        }];
+        readonly fields: {
+            readonly event: "{body.event}";
+        };
+    };
     readonly github: {
         readonly name: "GitHub";
         readonly protocol: "github-hmac";
