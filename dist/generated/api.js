@@ -5005,6 +5005,41 @@ export const api = {
             "personal_token": "Formstack Forms V2025 personal access token"
         }
     },
+    "freshbooks": {
+        "api": {
+            "type": "actions",
+            "url": "https://www.freshbooks.com/api/identity_model",
+            "base_url": "https://api.freshbooks.com",
+            "headers": {
+                "Api-Version": "alpha",
+                "Accept": "application/json",
+                "Content-Type": "application/json"
+            },
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /auth/api/v1/users/me",
+                "account": "{response.id}"
+            },
+            "actions": [
+                {
+                    "name": "get_profile",
+                    "request": "GET /auth/api/v1/users/me",
+                    "summary": "Read the signed-in user's identity, profile, and business memberships."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "access_token": "FreshBooks OAuth access token"
+        }
+    },
     "freshdesk": {
         "api": {
             "type": "actions",
@@ -6330,6 +6365,39 @@ export const api = {
         },
         "credentialLabels": {}
     },
+    "heroku": {
+        "api": {
+            "type": "actions",
+            "url": "https://devcenter.heroku.com/articles/platform-api-reference#account-info",
+            "base_url": "https://api.heroku.com",
+            "headers": {
+                "Accept": "application/vnd.heroku+json; version=3"
+            },
+            "accepts": [
+                {
+                    "credential": "api_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /account",
+                "account": "{id}"
+            },
+            "actions": [
+                {
+                    "name": "get_account",
+                    "request": "GET /account",
+                    "summary": "Read the authenticated account's profile, including contact details and account settings."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_token": "Heroku API bearer token"
+        }
+    },
     "highlevel": {
         "api": {
             "type": "openapi",
@@ -6369,6 +6437,64 @@ export const api = {
         ],
         "credentialLabels": {
             "private_token": "Private Integration token"
+        }
+    },
+    "honeycomb": {
+        "api": {
+            "type": "actions",
+            "url": "https://docs.honeycomb.io/api/openapi-public.yaml",
+            "base_url": "https://{region.api}",
+            "accepts": [
+                {
+                    "credential": "configuration_key",
+                    "send": {
+                        "header": "X-Honeycomb-Team",
+                        "value": "{key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /1/auth",
+                "expect": {
+                    "type": "configuration"
+                },
+                "account": "{team.slug}"
+            },
+            "actions": [
+                {
+                    "name": "get_key_permissions",
+                    "request": "GET /1/auth",
+                    "summary": "Read the presented configuration key's grants, team, and environment metadata."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "Honeycomb region",
+                "default": "us",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "United States",
+                        "hosts": {
+                            "api": "api.honeycomb.io",
+                            "mcp": "mcp.honeycomb.io"
+                        }
+                    },
+                    {
+                        "value": "eu",
+                        "label": "European Union",
+                        "hosts": {
+                            "api": "api.eu1.honeycomb.io",
+                            "mcp": "mcp.eu1.honeycomb.io"
+                        }
+                    }
+                ]
+            }
+        ],
+        "credentialLabels": {
+            "configuration_key": "Honeycomb configuration API key"
         }
     },
     "hubspot": {

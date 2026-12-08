@@ -4137,6 +4137,37 @@ export declare const api: {
             readonly personal_token: "Formstack Forms V2025 personal access token";
         };
     };
+    readonly freshbooks: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://www.freshbooks.com/api/identity_model";
+            readonly base_url: "https://api.freshbooks.com";
+            readonly headers: {
+                readonly "Api-Version": "alpha";
+                readonly Accept: "application/json";
+                readonly "Content-Type": "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /auth/api/v1/users/me";
+                readonly account: "{response.id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_profile";
+                readonly request: "GET /auth/api/v1/users/me";
+                readonly summary: "Read the signed-in user's identity, profile, and business memberships.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly access_token: "FreshBooks OAuth access token";
+        };
+    };
     readonly freshdesk: {
         readonly api: {
             readonly type: "actions";
@@ -5236,6 +5267,35 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly heroku: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://devcenter.heroku.com/articles/platform-api-reference#account-info";
+            readonly base_url: "https://api.heroku.com";
+            readonly headers: {
+                readonly Accept: "application/vnd.heroku+json; version=3";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /account";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_account";
+                readonly request: "GET /account";
+                readonly summary: "Read the authenticated account's profile, including contact details and account settings.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_token: "Heroku API bearer token";
+        };
+    };
     readonly highlevel: {
         readonly api: {
             readonly type: "openapi";
@@ -5269,6 +5329,55 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly private_token: "Private Integration token";
+        };
+    };
+    readonly honeycomb: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.honeycomb.io/api/openapi-public.yaml";
+            readonly base_url: "https://{region.api}";
+            readonly accepts: readonly [{
+                readonly credential: "configuration_key";
+                readonly send: {
+                    readonly header: "X-Honeycomb-Team";
+                    readonly value: "{key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /1/auth";
+                readonly expect: {
+                    readonly type: "configuration";
+                };
+                readonly account: "{team.slug}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_key_permissions";
+                readonly request: "GET /1/auth";
+                readonly summary: "Read the presented configuration key's grants, team, and environment metadata.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Honeycomb region";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "United States";
+                readonly hosts: {
+                    readonly api: "api.honeycomb.io";
+                    readonly mcp: "mcp.honeycomb.io";
+                };
+            }, {
+                readonly value: "eu";
+                readonly label: "European Union";
+                readonly hosts: {
+                    readonly api: "api.eu1.honeycomb.io";
+                    readonly mcp: "mcp.eu1.honeycomb.io";
+                };
+            }];
+        }];
+        readonly credentialLabels: {
+            readonly configuration_key: "Honeycomb configuration API key";
         };
     };
     readonly hubspot: {

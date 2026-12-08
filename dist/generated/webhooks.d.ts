@@ -466,6 +466,25 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In Granola, open Settings, then Connectors and Webhooks. Choose the notes and events to receive.", "Paste the receiver URL: {events_url}", "Copy the endpoint's signing secret when Granola displays it."];
     };
+    readonly heroku: {
+        readonly name: "Heroku";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "base64";
+            readonly header: "Heroku-Webhook-Hmac-SHA256";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{body.resource}.{body.action}";
+            readonly id: "{body.id}";
+        };
+        readonly fieldFormats: {
+            readonly id: "uuid";
+        };
+        readonly instructions: readonly ["Subscribe the app to the api:app entity using this HTTPS callback URL: {events_url}", "Set or save the signing secret when creating the subscription.", "Select app.update on the receiver. The api:app subscription also sends other app actions.", "Use the sync notification level if Heroku should retry failed deliveries."];
+    };
     readonly "hugging-face": {
         readonly name: "Hugging Face";
         readonly setup: "import";

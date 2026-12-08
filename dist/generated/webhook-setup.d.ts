@@ -68,6 +68,12 @@ export declare const webhook_setup: {
         readonly events: readonly ["note.generated", "note.edited", "note.access_granted"];
         readonly requires: "A Business or Enterprise workspace and the intended webhook note scope.";
     };
+    readonly heroku: {
+        readonly name: "Heroku";
+        readonly requiresAccount: false;
+        readonly events: readonly ["app.update"];
+        readonly requires: "Permission to manage the intended app's webhook subscriptions.";
+    };
     readonly incidentio: {
         readonly name: "incident.io";
         readonly requiresAccount: false;

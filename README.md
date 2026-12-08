@@ -84,25 +84,25 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 <!-- catalog-coverage:start -->
 | Surface | Listed | Supported | Evidence |
 | --- | ---: | ---: | --- |
-| Ranked definitions | 500 | 327 | 173 remaining |
-| Curated services | 320 | — | Vendor sources in definitions |
+| Ranked definitions | 500 | 330 | 170 remaining |
+| Curated services | 323 | — | Vendor sources in definitions |
 | Model providers | 12 | 12 |  |
-| Curated MCP servers | 134 | 134 |  |
+| Curated MCP servers | 135 | 135 |  |
 | Indexed MCP servers | 1494 | 1474 | Credential-free probes |
-| Vendor webhook sources | 112 | 48 | Vendor SDK and published example checks |
+| Vendor webhook sources | 113 | 49 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 43 | 16 | Request and response fixtures |
 | Polling recipes | 18 | 18 | Vendor response fixtures |
 | Polling services | 10 | 10 | Distinct services with a recipe |
-| Services with an API base | 271 | 271 |  |
-| Credential checks | 262 | 262 | Request and response fixtures |
-| API actions | 257 | 257 | Request builders |
+| Services with an API base | 274 | 274 |  |
+| Credential checks | 265 | 265 | Request and response fixtures |
+| API actions | 260 | 260 | Request builders |
 | Linked OpenAPI documents | 68 | 68 | Import metadata |
 | Channels | 8 | 5 | Vendor SDK and message examples |
 | Guided custom surfaces | 4 | 4 | Package forms for MCP, polls, channels, and webhooks |
 
 SDK checks cover agentmail, beehiiv, bigcommerce, brandfetch, clerk, github, linear, paddle, polar, resend, shopify, stripe.
-Published vendor examples cover bitbucket, checkr, circleci, clickfunnels, customer-io, discourse, docusign, elevenlabs, exa, facebook-messenger, fathom, firecrawl, ghost, gitlab, grafana, granola, hugging-face, incidentio, lemonsqueezy, line, linq, loops, mindee, photon, quickbooks, razorpay, render, slack, smartlead, square, tally, telegram, toggl-track, twilio, typeform, vercel.
+Published vendor examples cover bitbucket, checkr, circleci, clickfunnels, customer-io, discourse, docusign, elevenlabs, exa, facebook-messenger, fathom, firecrawl, ghost, gitlab, grafana, granola, heroku, hugging-face, incidentio, lemonsqueezy, line, linq, loops, mindee, photon, quickbooks, razorpay, render, slack, smartlead, square, tally, telegram, toggl-track, twilio, typeform, vercel.
 Sources awaiting vendor evidence include notion.
 <!-- catalog-coverage:end -->
 

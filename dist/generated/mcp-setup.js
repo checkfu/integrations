@@ -1263,6 +1263,45 @@ export const mcp_setup = {
             }
         ]
     },
+    "honeycomb": {
+        "name": "Honeycomb",
+        "url": "https://{region.mcp}/mcp",
+        "settings": [
+            {
+                "id": "region",
+                "label": "Honeycomb region",
+                "default": "us",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "United States",
+                        "hosts": {
+                            "api": "api.honeycomb.io",
+                            "mcp": "mcp.honeycomb.io"
+                        }
+                    },
+                    {
+                        "value": "eu",
+                        "label": "European Union",
+                        "hosts": {
+                            "api": "api.eu1.honeycomb.io",
+                            "mcp": "mcp.eu1.honeycomb.io"
+                        }
+                    }
+                ]
+            }
+        ],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to Honeycomb MCP",
+                "permissions": "OAuth advertises mcp:read and mcp:write. The approved team, scope, and plan govern which telemetry and tools the client can access.",
+                "clientSetup": [
+                    "Choose the same region as your Honeycomb team and complete browser consent."
+                ]
+            }
+        ]
+    },
     "hubspot": {
         "name": "HubSpot",
         "url": "https://mcp.hubspot.com",

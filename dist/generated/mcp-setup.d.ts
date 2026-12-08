@@ -955,6 +955,36 @@ export declare const mcp_setup: {
             readonly label: "Sign in to HighLevel MCP";
         }];
     };
+    readonly honeycomb: {
+        readonly name: "Honeycomb";
+        readonly url: "https://{region.mcp}/mcp";
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Honeycomb region";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "United States";
+                readonly hosts: {
+                    readonly api: "api.honeycomb.io";
+                    readonly mcp: "mcp.honeycomb.io";
+                };
+            }, {
+                readonly value: "eu";
+                readonly label: "European Union";
+                readonly hosts: {
+                    readonly api: "api.eu1.honeycomb.io";
+                    readonly mcp: "mcp.eu1.honeycomb.io";
+                };
+            }];
+        }];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Honeycomb MCP";
+            readonly permissions: "OAuth advertises mcp:read and mcp:write. The approved team, scope, and plan govern which telemetry and tools the client can access.";
+            readonly clientSetup: readonly ["Choose the same region as your Honeycomb team and complete browser consent."];
+        }];
+    };
     readonly hubspot: {
         readonly name: "HubSpot";
         readonly url: "https://mcp.hubspot.com";
