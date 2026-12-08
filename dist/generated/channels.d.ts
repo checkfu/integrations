@@ -327,6 +327,12 @@ export declare const channels: {
         readonly surface: {
             readonly route: "{body.value.metadata.phone_number_id}";
             readonly route_format: "digits";
+            readonly signed_conversation: {
+                readonly identity_setting: "phone_number_id";
+                readonly response_id: "id";
+                readonly reply_recipient: "recipient";
+                readonly retry_seconds: 604800;
+            };
             readonly messages: readonly [{
                 readonly event: "messages";
                 readonly kind: "direct";

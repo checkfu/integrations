@@ -264,6 +264,12 @@ function validateChannelAdmission(admission: unknown, path: string) {
   requireJsonField(admission.installation.items, `${path}.installation.items`)
 }
 
+function messageField(value: unknown, source: "body" | "item"): boolean {
+  const prefix = `{${source}.`
+  return typeof value === "string" && value.startsWith(prefix) && value.endsWith("}") &&
+    jsonField(value.slice(prefix.length, -1))
+}
+
 function validateSurface(name: string, surface: Record<string, unknown>, path: string, hasBatch = false) {
   validateAccepts(surface.accepts, `${path}.accepts`)
   if (name === "mcp") requireHttps(surface.url, `${path}.url`)
@@ -316,6 +322,35 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
       throw new Error(`${at}: expected a mapping with required JSON field paths`)
     }
     validateInstallation(check, at)
+  }
+  if (name === "channel" && surface.signed_conversation !== undefined) {
+    const check = surface.signed_conversation
+    const at = `${path}.signed_conversation`
+    if (surface.private_conversation_check !== undefined || !isMapping(check) || !hasBatch ||
+        !messageField(surface.route, "body") || !isMapping(surface.reply) || typeof surface.reply.request !== "string" ||
+        !surface.reply.request.split("/").includes("{address.route}") ||
+        typeof check.retry_seconds !== "number" || !Number.isSafeInteger(check.retry_seconds) ||
+        check.retry_seconds <= 0 || check.retry_seconds > Number.MAX_SAFE_INTEGER / 1000) {
+      throw new Error(`${at}: expected a signed event batch, scoped reply and valid retry window`)
+    }
+    requireText(check.identity_setting, `${at}.identity_setting`)
+    requireJsonField(check.response_id, `${at}.response_id`)
+    const direct = Array.isArray(surface.messages) ? surface.messages.filter(rule => isMapping(rule) && rule.kind === "direct") : []
+    if (direct.length === 0 || direct.some(rule => {
+      const source = rule.each === undefined ? "body" : "item"
+      return rule.sender !== rule.space || !messageField(rule.sender, source) ||
+        !messageField(rule.id, source) || !messageField(rule.text, source)
+    })) {
+      throw new Error(`${at}: expected the direct sender, message ID and text to come from signed fields`)
+    }
+    requireJsonField(check.reply_recipient, `${at}.reply_recipient`)
+    let recipient: unknown = surface.reply.body
+    for (const field of String(check.reply_recipient).split(".")) {
+      recipient = isMapping(recipient) && Object.hasOwn(recipient, field) ? recipient[field] : undefined
+    }
+    if (recipient !== "{address.space}") {
+      throw new Error(`${at}.reply_recipient: expected the bound conversation in the reply body`)
+    }
   }
   if (name === "channel" && surface.private_conversation_check !== undefined) {
     const at = `${path}.private_conversation_check`
@@ -510,6 +545,18 @@ export function validateReference(
   }
   for (const category of reference.categories) {
     if (typeof category !== "string" || !serviceCategories.has(category)) throw new Error(`Unknown service category: ${category}`)
+  }
+  const channel = reference.surfaces.channel
+  const signed = isMapping(channel) ? channel.signed_conversation : undefined
+  if (isMapping(signed)) {
+    const api = reference.surfaces.api
+    const check = isMapping(api) ? api.check : undefined
+    if (!isMapping(check) || typeof check.request !== "string" || !check.request.startsWith("GET ") ||
+        !Array.isArray(reference.settings) ||
+        !reference.settings.some(setting => isMapping(setting) && setting.id === signed.identity_setting) ||
+        !check.request.includes(`{${String(signed.identity_setting)}}`)) {
+      throw new Error("reference.surfaces.channel.signed_conversation.identity_setting: expected a setting used in the API credential check")
+    }
   }
   for (const [name, surface] of Object.entries(reference.surfaces)) {
     if (

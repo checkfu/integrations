@@ -193,6 +193,12 @@ export default {
             "channel": {
                 "route": "{body.value.metadata.phone_number_id}",
                 "route_format": "digits",
+                "signed_conversation": {
+                    "identity_setting": "phone_number_id",
+                    "response_id": "id",
+                    "reply_recipient": "recipient",
+                    "retry_seconds": 604800
+                },
                 "messages": [
                     {
                         "event": "messages",
@@ -312,7 +318,9 @@ export default {
                     "https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/text-messages",
                     "https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages",
                     "https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids",
-                    "https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/groups-messaging"
+                    "https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/groups-messaging",
+                    "https://developers.facebook.com/documentation/business-messaging/whatsapp/reference/whatsapp-business-phone-number/whatsapp-business-account-phone-number-api#get-version-phone-number-id",
+                    "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint#batching"
                 ]
             }
         },

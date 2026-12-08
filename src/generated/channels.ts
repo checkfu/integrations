@@ -369,6 +369,12 @@ export const channels = {
     "surface": {
       "route": "{body.value.metadata.phone_number_id}",
       "route_format": "digits",
+      "signed_conversation": {
+        "identity_setting": "phone_number_id",
+        "response_id": "id",
+        "reply_recipient": "recipient",
+        "retry_seconds": 604800
+      },
       "messages": [
         {
           "event": "messages",

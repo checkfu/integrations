@@ -260,6 +260,15 @@ are available as typed JavaScript objects through the per-definition exports.
   segment to decimal digits. The planner leaves credentials for the host to attach. The response ID
   template can read an array element by index, for example
   `{body.messages.0.id}`.
+- A catalog with no private recipient lookup can declare
+  `signed_conversation` for a raw-body signed batch. An account-scoped
+  credential check uses the selected account as its `identity_setting`
+  and reads the returned `response_id`. The host accepts a configured
+  recipient only when a signed direct message matches both that account
+  and the recipient. The direct sender, message ID, and text come from
+  signed fields. The `reply_recipient` path sends to that bound recipient.
+  The vendor's `retry_seconds` gives the deduplication window. The host
+  keeps its own credential and reply authorization checks.
 - A signed direct message can map `admission` for a host that binds the
   conversation to an installation. It requires the signed webhook delivery ID
   and reads the `application`, current `message` coordinate, and optional

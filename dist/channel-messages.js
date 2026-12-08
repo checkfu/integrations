@@ -130,6 +130,23 @@ export function channelPrivateConversationChecks(source, space) {
             : { method: "GET", path: conversation.path, query: { ...conversation.query, [conversation.parameter]: space } }),
     };
 }
+/** Plan the account check for a private recipient proven by a later signed delivery. */
+export function channelSignedConversationCheck(source, identity) {
+    const rules = definition(source)?.rules;
+    const check = rules?.signed_conversation;
+    if (rules === undefined || check === undefined || channelCoordinate(identity) === null ||
+        !channelRouteMatches(identity, rules.route_format)) {
+        return null;
+    }
+    const { credential } = rules.reply;
+    try {
+        const request = checkRequest(source, credential, { [check.identity_setting]: identity });
+        return request.method === "GET" ? { credential, identity: request } : null;
+    }
+    catch {
+        return null;
+    }
+}
 async function readPrivateCoordinate(check, response) {
     if (check === undefined || response.status !== 200 || response.redirected) {
         await response.body?.cancel().catch(() => undefined);
@@ -143,6 +160,13 @@ async function readPrivateCoordinate(check, response) {
 /** Read the vendor-issued identity bound to the credential. */
 export function readChannelPrivateIdentity(source, response) {
     return readPrivateCoordinate(definition(source)?.rules.private_conversation_check?.identity, response);
+}
+/** Read the account from a successful signed-conversation credential check. */
+export function readChannelSignedConversationIdentity(source, response) {
+    const rules = definition(source)?.rules;
+    const check = rules?.signed_conversation;
+    const receipt = check === undefined ? undefined : { id: check.response_id, when: {} };
+    return readPrivateCoordinate(receipt, response).then(identity => channelRouteMatches(identity, rules?.route_format) ? identity : null);
 }
 /** Read the address from a successful private conversation check. */
 export function readChannelPrivateConversation(source, response) {

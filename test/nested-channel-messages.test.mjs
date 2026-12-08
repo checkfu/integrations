@@ -90,3 +90,34 @@ test("nested channel rules require a signed webhook batch and a common item path
   rules.push({ ...rules[0], each: "body.value.another" })
   assert.throws(() => validateReference(reference, "services"), /same item path/u)
 })
+
+test("signed conversations plan only the owned account read before receiving a signed message", async () => {
+  const { channelSignedConversationCheck, readChannelSignedConversationIdentity } =
+    await import("@checkfu/integrations/channel-messages")
+  const check = channelSignedConversationCheck("whatsapp", phoneId)
+  assert.equal(check.credential, "access_token")
+  assert.equal(check.identity.method, "GET")
+  assert.equal(check.identity.url, "https://graph.facebook.com/v27.0/" + phoneId)
+  assert.equal(check.identity.headers.has("authorization"), false)
+  assert.equal(check.identity.redirect, "manual")
+  assert.equal(channelSignedConversationCheck("whatsapp", "me"), null)
+  assert.equal(channelSignedConversationCheck("line", phoneId), null)
+  const incorrect = structuredClone(whatsapp.reference)
+  incorrect.surfaces.channel.signed_conversation.identity_setting = "unknown"
+  assert.throws(() => validateReference(incorrect, "services"), /identity_setting/u)
+  const mutation = structuredClone(whatsapp)
+  mutation.reference.surfaces.api.check.request = "POST /v27.0/{phone_number_id}"
+  assert.throws(() => validateReference(mutation.reference, "services"), /identity_setting/u)
+  assert.equal(channelSignedConversationCheck(mutation, phoneId), null)
+  for (const field of ["route", "sender", "space", "id", "text", "reply_recipient"]) {
+    const invalid = structuredClone(whatsapp.reference)
+    const channel = invalid.surfaces.channel
+    if (field === "route") channel.route = phoneId
+    else if (field === "reply_recipient") channel.reply.body.recipient = first
+    else channel.messages[0][field] = first
+    assert.throws(() => validateReference(invalid, "services"), /signed_conversation/u, field)
+  }
+  assert.equal(await readChannelSignedConversationIdentity("whatsapp", Response.json({ id: phoneId })), phoneId)
+  assert.equal(await readChannelSignedConversationIdentity("whatsapp", Response.json({ id: "" })), null)
+  assert.equal(await readChannelSignedConversationIdentity("whatsapp", Response.json({ id: phoneId }, { status: 403 })), null)
+})
