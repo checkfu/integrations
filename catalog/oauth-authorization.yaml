@@ -1,0 +1,18 @@
+format: 1
+options:
+  - issuer: https://accounts.google.com
+    authorization_url: https://accounts.google.com/o/oauth2/v2/auth
+    services:
+      - google-calendar
+      - google-chat
+      - google-cloud-pubsub
+      - google-cloud-storage
+      - google-contacts
+      - google-docs
+      - google-drive
+      - google-sheets
+      - google-slides
+      - google-tasks
+    params:
+      access_type: offline
+    source: https://developers.google.com/identity/protocols/oauth2/web-server#offline

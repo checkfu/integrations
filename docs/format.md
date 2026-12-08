@@ -30,6 +30,14 @@ are available as typed JavaScript objects through the per-definition exports.
   `choices` can be supplied. Each choice records its `value`, `label`, `hosts`,
   and which `surfaces` it applies to.
 - A host rule may restrict `suffixes` or mark the hostname `owner_named`.
+- Shared options for discovered OAuth clients are declared in
+  `catalog/oauth-authorization.yaml`. One entry names the fixed curated MCP
+  services, issuer, authorization endpoint, browser parameters, and vendor
+  source. `mcpAuthorizationOptions` returns the extra fields only for the
+  matching server, issuer, and endpoint. The host adds fields that the OAuth
+  client has left unset. The generator accepts only the source-checked
+  `access_type` extension. Standard protocol parameters such as the client ID,
+  redirect URI, state, scope, resource, and PKCE stay with the OAuth client.
 - A surface's `accepts` list refers to a declared `credential`. Its `send`
   instructions place a value in a `header`, additional `headers`, a `path`
   segment, or `basic` authentication with a `username` and `password`.
