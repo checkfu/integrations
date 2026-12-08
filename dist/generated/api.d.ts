@@ -6863,6 +6863,42 @@ export declare const api: {
             readonly service_token: "Knock management service token";
         };
     };
+    readonly kustomer: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{org}.api.kustomerapp.com/v1";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /users/current";
+                readonly expect: {
+                    readonly "data.type": "user";
+                };
+                readonly response_fields: readonly ["data.id"];
+                readonly account: "{data.id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_current_user";
+                readonly request: "GET /users/current";
+                readonly summary: "Read the user attached to the credential, including profile and contact fields, roles, account status, and password-policy flags.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "org";
+            readonly label: "Kustomer organization subdomain";
+            readonly placeholder: "fixture-org";
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$";
+            readonly help: "Enter the first label of the Kustomer organization address. The organization API host routes to its own region.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Kustomer API key";
+        };
+    };
     readonly langsmith: {
         readonly api: {
             readonly type: "actions";
@@ -7071,6 +7107,40 @@ export declare const api: {
             readonly api_key: "Lemon Squeezy API key";
         };
     };
+    readonly lever: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.lever.co/v1";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{token}";
+                        readonly password: "";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /users/{user_id}";
+                readonly response_fields: readonly ["data.id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_user";
+                readonly request: "GET /users/{user_id}";
+                readonly summary: "Read the selected recruiting user's profile, email, access role, account dates, and any linked IDs.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "user_id";
+            readonly label: "Lever user ID";
+            readonly placeholder: "00000000-0000-4000-8000-000000000000";
+            readonly pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$";
+            readonly help: "Enter the ID of a recruiting team user the credential may read.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Lever API key";
+        };
+    };
     readonly line: {
         readonly api: {
             readonly type: "actions";
@@ -7198,6 +7268,34 @@ export declare const api: {
         readonly credentialLabels: {
             readonly api_key: "Linq Partner API token";
         };
+    };
+    readonly livechat: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.livechatinc.com/v3.5/configuration/action";
+            readonly accepts: readonly [{
+                readonly credential: "agent_pat";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{account_id}";
+                        readonly password: "{token}";
+                    };
+                };
+            }];
+            readonly actions: readonly [{
+                readonly name: "get_agent";
+                readonly request: "POST /get_agent";
+                readonly summary: "Read one agent's ID, account ID, name, avatar, role, and configured status after login.";
+                readonly input: {
+                    readonly id: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly description: "Enter the agent ID for the token holder.";
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {};
     };
     readonly logrocket: {
         readonly api: {
