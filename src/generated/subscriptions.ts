@@ -669,6 +669,226 @@ export const subscriptions = {
       "value": "Bearer {token}"
     }
   },
+  "mux": {
+    "base": "https://api.mux.com",
+    "subscribe": {
+      "credential": "access_token",
+      "request": "POST /system/v1/webhooks",
+      "body": {
+        "address": "{events_url}"
+      },
+      "secret": {
+        "from_response": "{data.signing_secret}"
+      },
+      "id": "{data.id}",
+      "unsubscribe": "DELETE /system/v1/webhooks/{subscription_id}",
+      "expect": {
+        "data.enabled": true
+      }
+    },
+    "send": {
+      "basic": {
+        "username": "{token_id}",
+        "password": "{token_secret}"
+      }
+    }
+  },
+  "paddle": {
+    "base": "https://api.paddle.com",
+    "types": [
+      {
+        "type": "address.created"
+      },
+      {
+        "type": "address.imported"
+      },
+      {
+        "type": "address.updated"
+      },
+      {
+        "type": "adjustment.created"
+      },
+      {
+        "type": "adjustment.updated"
+      },
+      {
+        "type": "api_key_exposure.created"
+      },
+      {
+        "type": "api_key.created"
+      },
+      {
+        "type": "api_key.expired"
+      },
+      {
+        "type": "api_key.expiring"
+      },
+      {
+        "type": "api_key.revoked"
+      },
+      {
+        "type": "api_key.updated"
+      },
+      {
+        "type": "business.created"
+      },
+      {
+        "type": "business.imported"
+      },
+      {
+        "type": "business.updated"
+      },
+      {
+        "type": "client_token.created"
+      },
+      {
+        "type": "client_token.revoked"
+      },
+      {
+        "type": "client_token.updated"
+      },
+      {
+        "type": "customer.created"
+      },
+      {
+        "type": "customer.imported"
+      },
+      {
+        "type": "customer.updated"
+      },
+      {
+        "type": "discount_group.created"
+      },
+      {
+        "type": "discount_group.updated"
+      },
+      {
+        "type": "discount.created"
+      },
+      {
+        "type": "discount.imported"
+      },
+      {
+        "type": "discount.updated"
+      },
+      {
+        "type": "payment_method.deleted"
+      },
+      {
+        "type": "payment_method.saved"
+      },
+      {
+        "type": "payout.created"
+      },
+      {
+        "type": "payout.paid"
+      },
+      {
+        "type": "price.created"
+      },
+      {
+        "type": "price.imported"
+      },
+      {
+        "type": "price.updated"
+      },
+      {
+        "type": "product.created"
+      },
+      {
+        "type": "product.imported"
+      },
+      {
+        "type": "product.updated"
+      },
+      {
+        "type": "report.created"
+      },
+      {
+        "type": "report.updated"
+      },
+      {
+        "type": "subscription.activated"
+      },
+      {
+        "type": "subscription.canceled"
+      },
+      {
+        "type": "subscription.created"
+      },
+      {
+        "type": "subscription.imported"
+      },
+      {
+        "type": "subscription.past_due"
+      },
+      {
+        "type": "subscription.paused"
+      },
+      {
+        "type": "subscription.resumed"
+      },
+      {
+        "type": "subscription.trialing"
+      },
+      {
+        "type": "subscription.updated"
+      },
+      {
+        "type": "transaction.billed"
+      },
+      {
+        "type": "transaction.canceled"
+      },
+      {
+        "type": "transaction.completed"
+      },
+      {
+        "type": "transaction.created"
+      },
+      {
+        "type": "transaction.paid"
+      },
+      {
+        "type": "transaction.past_due"
+      },
+      {
+        "type": "transaction.payment_failed"
+      },
+      {
+        "type": "transaction.ready"
+      },
+      {
+        "type": "transaction.revised"
+      },
+      {
+        "type": "transaction.updated"
+      }
+    ],
+    "subscribe": {
+      "credential": "api_key",
+      "request": "POST /notification-settings",
+      "body": {
+        "description": "Agent events",
+        "type": "url",
+        "destination": "{events_url}",
+        "subscribed_events": "{types}"
+      },
+      "secret": {
+        "from_response": "{data.endpoint_secret_key}"
+      },
+      "id": "{data.id}",
+      "unsubscribe": "DELETE /notification-settings/{subscription_id}",
+      "expect": {
+        "data.active": true,
+        "data.type": "url"
+      }
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "Bearer {key}"
+    }
+  },
   "render": {
     "base": "https://api.render.com",
     "types": [

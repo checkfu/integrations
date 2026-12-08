@@ -1,5 +1,6 @@
 import type { ApiSurface, ServiceDefinition, SettingField } from "./definition.js"
 import type { SubscriptionDefinition } from "./subscriptions.js"
+import { subscriptionEventSelection } from "./validation.ts"
 import { valueNames } from "./templates.js"
 import { webhookPlan } from "./webhook-plan.js"
 
@@ -45,9 +46,11 @@ export function configuredSubscription(source: ServiceDefinition): SubscriptionD
   const registration = events.subscribe
   if (registration?.account_input !== undefined || registration?.endpoint_input !== undefined) webhookPlan(id, source)
   if (api?.base_url === undefined || registration === undefined) return null
-  const { api_headers, response_example, ...subscribe } = registration
-  const types = events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })) ??
+  const { api_headers, response_example, event_types, ...subscribe } = registration
+  const selection = subscriptionEventSelection(events, "reference.surfaces.events")
+  const declaredTypes = events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })) ??
     events.type_from_key?.keys.map(type => ({ type }))
+  const types = selection === undefined ? declaredTypes : declaredTypes?.filter(({ type }) => selection.has(type))
   const send = api.accepts?.find(option => option.credential === subscribe.credential)?.send
   const headers = apiHeaderTemplates(api, api_headers, settings)
   return {

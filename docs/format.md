@@ -196,6 +196,9 @@ are available as typed JavaScript objects through the per-definition exports.
   declared non-secret settings. The transport owns connection and framing
   headers. A selected Content-Type must be `application/json`. The host
   attaches the separate credential.
+  Set `event_types` when the registration endpoint accepts only some delivery
+  events. List the supported delivery event names. The request uses each
+  event's `subscribe_as` value when declared.
   Set `require_events` to `true` when registration requires at least one selected event.
   For `types_as: flags`, each selected event sets its dotted `subscribe_as`
   path to `true` in the request body. Declare any false defaults in `body`.

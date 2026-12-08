@@ -122,6 +122,20 @@ declare const _default: {
                     };
                     readonly id: "{data.id}";
                     readonly unsubscribe: "DELETE /system/v1/webhooks/{subscription_id}";
+                    readonly expect: {
+                        readonly "data.enabled": true;
+                    };
+                    readonly response_example: {
+                        readonly source: "https://www.mux.com/docs/api-reference/system/webhooks/create-webhook";
+                        readonly body: {
+                            readonly data: {
+                                readonly id: "fixture-mux-hook";
+                                readonly address: "https://checks.example.com/received";
+                                readonly enabled: true;
+                                readonly signing_secret: "fixture-signing-secret";
+                            };
+                        };
+                    };
                 };
             };
         };
@@ -166,7 +180,7 @@ declare const _default: {
             };
             readonly credentials: {
                 readonly read: "2026-11-29";
-                readonly from: readonly ["https://www.mux.com/docs/core/make-api-requests", "https://www.mux.com/docs/core/verify-webhook-signatures", "https://www.mux.com/docs/core/manage-webhooks"];
+                readonly from: readonly ["https://www.mux.com/docs/core/make-api-requests", "https://www.mux.com/docs/core/verify-webhook-signatures", "https://www.mux.com/docs/core/manage-webhooks", "https://www.mux.com/docs/api-reference/system/webhooks/create-webhook", "https://www.mux.com/docs/api-reference/system/webhooks/delete-webhook"];
             };
             readonly api: {
                 readonly read: "2026-11-29";
@@ -175,7 +189,7 @@ declare const _default: {
             readonly events: {
                 readonly read: "2026-12-08";
                 readonly quote: "Mux generates signatures using HMAC with SHA-256.";
-                readonly from: readonly ["https://www.mux.com/docs/core/verify-webhook-signatures", "https://www.mux.com/docs/core/listen-for-webhooks.md", "https://www.mux.com/docs/core/manage-webhooks", "https://www.mux.com/docs/webhook-reference"];
+                readonly from: readonly ["https://www.mux.com/docs/core/verify-webhook-signatures", "https://www.mux.com/docs/core/listen-for-webhooks.md", "https://www.mux.com/docs/core/manage-webhooks", "https://www.mux.com/docs/api-reference/system/webhooks/create-webhook", "https://www.mux.com/docs/api-reference/system/webhooks/delete-webhook", "https://www.mux.com/docs/webhook-reference"];
             };
         };
         readonly gaps: readonly [{

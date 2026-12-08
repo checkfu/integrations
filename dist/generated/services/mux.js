@@ -140,7 +140,21 @@ export default {
                         "from_response": "{data.signing_secret}"
                     },
                     "id": "{data.id}",
-                    "unsubscribe": "DELETE /system/v1/webhooks/{subscription_id}"
+                    "unsubscribe": "DELETE /system/v1/webhooks/{subscription_id}",
+                    "expect": {
+                        "data.enabled": true
+                    },
+                    "response_example": {
+                        "source": "https://www.mux.com/docs/api-reference/system/webhooks/create-webhook",
+                        "body": {
+                            "data": {
+                                "id": "fixture-mux-hook",
+                                "address": "https://checks.example.com/received",
+                                "enabled": true,
+                                "signing_secret": "fixture-signing-secret"
+                            }
+                        }
+                    }
                 }
             }
         },
@@ -200,7 +214,9 @@ export default {
                 "from": [
                     "https://www.mux.com/docs/core/make-api-requests",
                     "https://www.mux.com/docs/core/verify-webhook-signatures",
-                    "https://www.mux.com/docs/core/manage-webhooks"
+                    "https://www.mux.com/docs/core/manage-webhooks",
+                    "https://www.mux.com/docs/api-reference/system/webhooks/create-webhook",
+                    "https://www.mux.com/docs/api-reference/system/webhooks/delete-webhook"
                 ]
             },
             "api": {
@@ -219,6 +235,8 @@ export default {
                     "https://www.mux.com/docs/core/verify-webhook-signatures",
                     "https://www.mux.com/docs/core/listen-for-webhooks.md",
                     "https://www.mux.com/docs/core/manage-webhooks",
+                    "https://www.mux.com/docs/api-reference/system/webhooks/create-webhook",
+                    "https://www.mux.com/docs/api-reference/system/webhooks/delete-webhook",
                     "https://www.mux.com/docs/webhook-reference"
                 ]
             }

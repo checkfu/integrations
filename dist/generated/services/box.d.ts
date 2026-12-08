@@ -223,6 +223,7 @@ declare const _default: {
                     readonly inputs: readonly [{
                         readonly id: "target_id";
                         readonly label: "File or folder ID";
+                        readonly pattern: "^[1-9][0-9]*$";
                         readonly help: "The ID of the file or folder to watch; Box does not allow a webhook on the root folder (ID 0). Webhooks on a folder also cover its sub-folders.";
                     }, {
                         readonly id: "target_type";
@@ -244,6 +245,9 @@ declare const _default: {
                     };
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /2.0/webhooks/{subscription_id}";
+                    readonly expect: {
+                        readonly type: "webhook";
+                    };
                 };
             };
         };
@@ -322,7 +326,7 @@ declare const _default: {
         readonly gaps: readonly [{
             readonly surface: "events";
             readonly needs: "events.box_primary_rotation";
-            readonly detail: "Verify live delivery and primary key rotation on a scoped Box app. Manual setup binds an existing webhook ID. Managed creation needs a safe way to bind the new ID from the registration receipt.";
+            readonly detail: "Verify live delivery and primary key rotation on a scoped Box app. Manual setup binds an existing webhook ID. Managed creation needs a safe way to bind the new ID from the registration receipt. Box restricts triggers by item type, and its API reference and product guides disagree on some Sign event names.";
         }];
     };
 };

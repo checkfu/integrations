@@ -530,6 +530,169 @@ export declare const subscriptions: {
             readonly value: "Bearer {token}";
         };
     };
+    readonly mux: {
+        readonly base: "https://api.mux.com";
+        readonly subscribe: {
+            readonly credential: "access_token";
+            readonly request: "POST /system/v1/webhooks";
+            readonly body: {
+                readonly address: "{events_url}";
+            };
+            readonly secret: {
+                readonly from_response: "{data.signing_secret}";
+            };
+            readonly id: "{data.id}";
+            readonly unsubscribe: "DELETE /system/v1/webhooks/{subscription_id}";
+            readonly expect: {
+                readonly "data.enabled": true;
+            };
+        };
+        readonly send: {
+            readonly basic: {
+                readonly username: "{token_id}";
+                readonly password: "{token_secret}";
+            };
+        };
+    };
+    readonly paddle: {
+        readonly base: "https://api.paddle.com";
+        readonly types: readonly [{
+            readonly type: "address.created";
+        }, {
+            readonly type: "address.imported";
+        }, {
+            readonly type: "address.updated";
+        }, {
+            readonly type: "adjustment.created";
+        }, {
+            readonly type: "adjustment.updated";
+        }, {
+            readonly type: "api_key_exposure.created";
+        }, {
+            readonly type: "api_key.created";
+        }, {
+            readonly type: "api_key.expired";
+        }, {
+            readonly type: "api_key.expiring";
+        }, {
+            readonly type: "api_key.revoked";
+        }, {
+            readonly type: "api_key.updated";
+        }, {
+            readonly type: "business.created";
+        }, {
+            readonly type: "business.imported";
+        }, {
+            readonly type: "business.updated";
+        }, {
+            readonly type: "client_token.created";
+        }, {
+            readonly type: "client_token.revoked";
+        }, {
+            readonly type: "client_token.updated";
+        }, {
+            readonly type: "customer.created";
+        }, {
+            readonly type: "customer.imported";
+        }, {
+            readonly type: "customer.updated";
+        }, {
+            readonly type: "discount_group.created";
+        }, {
+            readonly type: "discount_group.updated";
+        }, {
+            readonly type: "discount.created";
+        }, {
+            readonly type: "discount.imported";
+        }, {
+            readonly type: "discount.updated";
+        }, {
+            readonly type: "payment_method.deleted";
+        }, {
+            readonly type: "payment_method.saved";
+        }, {
+            readonly type: "payout.created";
+        }, {
+            readonly type: "payout.paid";
+        }, {
+            readonly type: "price.created";
+        }, {
+            readonly type: "price.imported";
+        }, {
+            readonly type: "price.updated";
+        }, {
+            readonly type: "product.created";
+        }, {
+            readonly type: "product.imported";
+        }, {
+            readonly type: "product.updated";
+        }, {
+            readonly type: "report.created";
+        }, {
+            readonly type: "report.updated";
+        }, {
+            readonly type: "subscription.activated";
+        }, {
+            readonly type: "subscription.canceled";
+        }, {
+            readonly type: "subscription.created";
+        }, {
+            readonly type: "subscription.imported";
+        }, {
+            readonly type: "subscription.past_due";
+        }, {
+            readonly type: "subscription.paused";
+        }, {
+            readonly type: "subscription.resumed";
+        }, {
+            readonly type: "subscription.trialing";
+        }, {
+            readonly type: "subscription.updated";
+        }, {
+            readonly type: "transaction.billed";
+        }, {
+            readonly type: "transaction.canceled";
+        }, {
+            readonly type: "transaction.completed";
+        }, {
+            readonly type: "transaction.created";
+        }, {
+            readonly type: "transaction.paid";
+        }, {
+            readonly type: "transaction.past_due";
+        }, {
+            readonly type: "transaction.payment_failed";
+        }, {
+            readonly type: "transaction.ready";
+        }, {
+            readonly type: "transaction.revised";
+        }, {
+            readonly type: "transaction.updated";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /notification-settings";
+            readonly body: {
+                readonly description: "Agent events";
+                readonly type: "url";
+                readonly destination: "{events_url}";
+                readonly subscribed_events: "{types}";
+            };
+            readonly secret: {
+                readonly from_response: "{data.endpoint_secret_key}";
+            };
+            readonly id: "{data.id}";
+            readonly unsubscribe: "DELETE /notification-settings/{subscription_id}";
+            readonly expect: {
+                readonly "data.active": true;
+                readonly "data.type": "url";
+            };
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {key}";
+        };
+    };
     readonly render: {
         readonly base: "https://api.render.com";
         readonly types: readonly [{
