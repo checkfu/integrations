@@ -5,12 +5,25 @@ fields, and functions under **Breaking**, along with migration instructions.
 
 ## Unreleased
 
+## 0.0.7
+
 ### Added
 
+- The curated catalog covers 285 services and 293 ranked targets. The separate
+  dated MCP index lists 1,494 endpoints. Use the catalog's capability flags and
+  each definition's `reference.gaps` for qualification status.
+- Shared request and receipt helpers cover API credential checks and actions,
+  OAuth discovery, webhook registration, and 18 polling recipes across ten
+  services.
+- Signed Slack and Discord channel helpers and Telegram message and typing
+  requests. The library returns network requests for the host to send with its
+  own credential custody.
 - Standard Webhooks signing, generated secrets, and signed request fixtures
   under `/testing`.
 - The Standard Webhooks verifier accepts unprefixed base64 keys alongside
   `whsec_` secrets. Both forms require 24 to 64 decoded key bytes.
+- Published examples or SDK fixtures cover 30 vendor webhook sources. Beehiiv
+  and BigCommerce use the signed payload's event ID for deduplication.
 
 ### Breaking
 
