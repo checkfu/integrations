@@ -7,6 +7,7 @@ export type { ChannelAdmission, ChannelInstallation } from "./channel-admission.
 export interface ChannelAddress {
     readonly space: string;
     readonly thread: string | null;
+    readonly route?: string;
 }
 export interface ChannelMessage extends ChannelAddress {
     readonly id: string;

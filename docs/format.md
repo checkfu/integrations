@@ -246,13 +246,20 @@ are available as typed JavaScript objects through the per-definition exports.
 - The `channel` surface describes how to interpret `messages` and build a
   `reply`. The `base` and `route` describe message destination and account.
 - A message maps its `event`, `kind`, `space`, `sender`, `id`, `text`,
-  and `thread`. The reference field `each` records a nested message collection.
-  `when`, `skip_if`, and `respond` are routing conditions and acknowledgements.
-  When `events.batch` selects signed items, `body` in a
-  message template refers to the item and its signed event account is the
-  default channel account. `receiveChannelDeliveries` returns one result
-  per authenticated item in delivery order, including an empty result for
-  an empty batch. `receiveChannel` accepts a single result.
+  and `thread`. `when`, `skip_if`, and `respond` are routing conditions and
+  acknowledgements. When `events.batch` selects signed items, `body` in a
+  template refers to the selected event. Its signed event account is the
+  default channel account. A text rule can use `each` to name an array under
+  `body` and `item` to read one record in it. Rules for the same event share
+  that path. `receiveChannelDeliveries` returns matching nested messages in
+  delivery order under their enclosing account. An empty batch returns an
+  empty list. `receiveChannel` accepts a single result.
+- A reply request can use `{address.route}` for a whole path segment under
+  the catalog API base. The caller supplies the bound account as `route`.
+  Setting `route_format` to `digits` restricts the signed route and reply
+  segment to decimal digits. The planner leaves credentials for the host to attach. The response ID
+  template can read an array element by index, for example
+  `{body.messages.0.id}`.
 - A signed direct message can map `admission` for a host that binds the
   conversation to an installation. It requires the signed webhook delivery ID
   and reads the `application`, current `message` coordinate, and optional

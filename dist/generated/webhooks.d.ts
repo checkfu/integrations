@@ -1005,4 +1005,38 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In the Vercel dashboard, choose your team scope and go to Settings, then Webhooks.", "Select the events to listen to, such as Deployment Created, Deployment Error or Project Created.", "Choose the target projects. Project events are available only when All Team Projects is selected.", "Enter this as the endpoint URL: {events_url}", "Click Create Webhook. The Webhook Created dialog shows a secret key that is not shown again. Copy it into the box below, then click Done."];
     };
+    readonly whatsapp: {
+        readonly name: "WhatsApp";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "X-Hub-Signature-256";
+            readonly header_format: "sha256={signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{event.field}";
+            readonly account: "{event.value.metadata.phone_number_id}";
+        };
+        readonly batch: {
+            readonly outer: "entry";
+            readonly inner: "changes";
+        };
+        readonly handshake: {
+            readonly kind: "query";
+            readonly field: "hub.challenge";
+            readonly token: "hub.verify_token";
+            readonly values: {
+                readonly "hub.mode": "subscribe";
+            };
+            readonly response: {
+                readonly status: 200;
+                readonly headers: {
+                    readonly "Content-Type": "text/plain";
+                };
+            };
+        };
+        readonly instructions: readonly ["Copy the App Secret of your Meta app from the Meta App Dashboard into the box below and connect.", "In the App Dashboard, open WhatsApp, Configuration, and enter this address as the Callback URL: {events_url}", "Enter the same verification token configured on the receiver, then choose Verify and save. The verification token is separate from the App Secret.", "Under Webhook fields, subscribe to messages, which carries incoming messages and the statuses of outgoing ones."];
+    };
 };

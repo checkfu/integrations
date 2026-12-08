@@ -318,4 +318,44 @@ export declare const channels: {
             };
         };
     };
+    readonly whatsapp: {
+        readonly name: "WhatsApp";
+        readonly channel: {
+            readonly protocol: "catalog";
+            readonly maxReplyCharacters: 4096;
+        };
+        readonly surface: {
+            readonly route: "{body.value.metadata.phone_number_id}";
+            readonly route_format: "digits";
+            readonly messages: readonly [{
+                readonly event: "messages";
+                readonly kind: "direct";
+                readonly each: "body.value.messages";
+                readonly when: {
+                    readonly "{body.value.messaging_product}": "whatsapp";
+                    readonly "{item.type}": "text";
+                };
+                readonly skip_if: readonly ["{item.group_id}"];
+                readonly space: "{item.from_user_id}";
+                readonly id: "{item.id}";
+                readonly sender: "{item.from_user_id}";
+                readonly text: "{item.text.body}";
+            }];
+            readonly reply: {
+                readonly credential: "access_token";
+                readonly request: "POST /v27.0/{address.route}/messages";
+                readonly body: {
+                    readonly messaging_product: "whatsapp";
+                    readonly recipient_type: "individual";
+                    readonly recipient: "{address.space}";
+                    readonly type: "text";
+                    readonly text: {
+                        readonly body: "{text}";
+                    };
+                };
+                readonly id: "{body.messages.0.id}";
+                readonly error: "{body.error.message}";
+            };
+        };
+    };
 };

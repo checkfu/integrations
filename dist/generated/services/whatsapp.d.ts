@@ -2,6 +2,15 @@ declare const _default: {
     readonly format: 1;
     readonly id: "whatsapp";
     readonly name: "WhatsApp";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+        readonly channel: {
+            readonly protocol: "catalog";
+            readonly maxReplyCharacters: 4096;
+        };
+    };
     readonly reference: {
         readonly domain: "whatsapp.com";
         readonly categories: readonly ["messaging"];
@@ -59,6 +68,28 @@ declare const _default: {
                 };
                 readonly batch: "body.entry.*.changes";
                 readonly event_type: "{event.field}";
+                readonly event_account: "{event.value.metadata.phone_number_id}";
+                readonly examples: readonly [{
+                    readonly name: "Synthetic text payload signed with the documented WhatsApp app-secret formula";
+                    readonly source: "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint#validation";
+                    readonly secret: "fixture-whatsapp-app-key";
+                    readonly at: "2026-12-07T00:00:00Z";
+                    readonly headers: {
+                        readonly "X-Hub-Signature-256": "sha256=08d9975081ebcf7095b07dad6f5548cb176bc12045597451d9493f66c2feb2b7";
+                    };
+                    readonly body: "{\"object\":\"whatsapp_business_account\",\"entry\":[{\"id\":\"100000000000000\",\"changes\":[{\"field\":\"messages\",\"value\":{\"messaging_product\":\"whatsapp\",\"metadata\":{\"phone_number_id\":\"106540352242922\"},\"messages\":[{\"from_user_id\":\"US.13491208655302741918\",\"id\":\"wamid.fixture-text\",\"timestamp\":\"1796688000\",\"type\":\"text\",\"text\":{\"body\":\"Is the sample in stock?\"}}]}}]}]}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: null;
+                        readonly id: null;
+                        readonly account: null;
+                        readonly events: readonly [{
+                            readonly event: "messages";
+                            readonly id: null;
+                            readonly account: "106540352242922";
+                        }];
+                    };
+                }];
                 readonly types: readonly [{
                     readonly type: "account_alerts";
                     readonly summary: "Messaging limit, business profile and Official Business Account status changes.";
@@ -123,10 +154,16 @@ declare const _default: {
             };
             readonly channel: {
                 readonly route: "{body.value.metadata.phone_number_id}";
+                readonly route_format: "digits";
                 readonly messages: readonly [{
                     readonly event: "messages";
                     readonly kind: "direct";
                     readonly each: "body.value.messages";
+                    readonly when: {
+                        readonly "{body.value.messaging_product}": "whatsapp";
+                        readonly "{item.type}": "text";
+                    };
+                    readonly skip_if: readonly ["{item.group_id}"];
                     readonly space: "{item.from_user_id}";
                     readonly id: "{item.id}";
                     readonly sender: "{item.from_user_id}";
@@ -202,10 +239,19 @@ declare const _default: {
                 readonly from: readonly ["https://developers.facebook.com/docs/graph-api/webhooks/getting-started", "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/overview", "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint", "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages"];
             };
             readonly channel: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages", "https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/text-messages", "https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages", "https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids"];
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages", "https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/text-messages", "https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages", "https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids", "https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/groups-messaging"];
             };
         };
+        readonly gaps: readonly [{
+            readonly surface: "channel";
+            readonly needs: "channel.whatsapp_conversation_admission";
+            readonly detail: "A live account and receipt check are pending. The package maps signed text and prepares replies. Host admission needs a scoped sender binding and a vendor-compatible private recipient check.";
+        }, {
+            readonly surface: "channel";
+            readonly needs: "channel.whatsapp_media";
+            readonly detail: "Signed media identifiers need a separately scoped retrieval and content check.";
+        }];
     };
 };
 export default _default;
