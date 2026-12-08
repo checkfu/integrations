@@ -3681,6 +3681,47 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "heygen",
+    "name": "HeyGen",
+    "domain": "heygen.com",
+    "categories": [
+      "video"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "hibob",
+    "name": "HiBob",
+    "domain": "hibob.com",
+    "categories": [
+      "hr"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "highlevel",
     "name": "HighLevel",
     "domain": "gohighlevel.com",
@@ -3698,6 +3739,22 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "hightouch",
+    "name": "Hightouch",
+    "domain": "hightouch.com",
+    "categories": [
+      "analytics",
+      "marketing"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
         "supported": true
       }
     ]

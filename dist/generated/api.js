@@ -6784,6 +6784,77 @@ export const api = {
             "api_token": "Heroku API bearer token"
         }
     },
+    "heygen": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.heygen.com",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "X-Api-Key",
+                        "value": "{key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /v3/api_keys/self",
+                "response_fields": [
+                    "data.scope_mode"
+                ],
+                "expect": {
+                    "data.status": "active"
+                }
+            },
+            "actions": [
+                {
+                    "name": "get_key_permissions",
+                    "request": "GET /v3/api_keys/self",
+                    "summary": "Read the current API key’s status, name, scope mode, permissions and expiry metadata."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "api_key": "HeyGen API key"
+        }
+    },
+    "hibob": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.hibob.com/v1",
+            "accepts": [
+                {
+                    "credential": "service_user",
+                    "send": {
+                        "basic": {
+                            "username": "{user_id}",
+                            "password": "{token}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /company/named-lists/{list_name}?includeArchived=false"
+            },
+            "actions": [
+                {
+                    "name": "get_company_list",
+                    "request": "GET /company/named-lists/{list_name}?includeArchived=false",
+                    "summary": "Read active values and their IDs from the selected company list."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "list_name",
+                "label": "Company list internal name",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+                "placeholder": "department",
+                "help": "Use the internal list name from the employee field metadata."
+            }
+        ],
+        "credentialLabels": {}
+    },
     "highlevel": {
         "api": {
             "type": "openapi",
@@ -6823,6 +6894,47 @@ export const api = {
         ],
         "credentialLabels": {
             "private_token": "Private Integration token"
+        }
+    },
+    "hightouch": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.hightouch.com/api/v1",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {key}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /syncs/{sync_id}",
+                "response_fields": [
+                    "id",
+                    "workspaceId"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_sync",
+                    "request": "GET /syncs/{sync_id}",
+                    "summary": "Read the selected sync’s schedule, mapping configuration, creator and last editor metadata, and status."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "sync_id",
+                "label": "Sync ID",
+                "pattern": "^[1-9][0-9]{0,14}$",
+                "placeholder": "12345",
+                "help": "Enter the numeric ID of a sync in the API key’s workspace."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Hightouch workspace API key"
         }
     },
     "honeycomb": {

@@ -788,6 +788,51 @@ export const webhooks = {
       "Use the sync notification level if Heroku should retry failed deliveries."
     ]
   },
+  "heygen": {
+    "name": "HeyGen",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "hex",
+        "header": "signature",
+        "header_format": "{signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {
+      "event": "{body.event_type}",
+      "claimedId": "{header.x-heygen-event-id}"
+    },
+    "instructions": [
+      "Register an HTTPS webhook endpoint and choose the events it should deliver.",
+      "Keep the signing secret returned when you create the endpoint."
+    ]
+  },
+  "hibob": {
+    "name": "HiBob",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha512",
+        "encoding": "base64",
+        "header": "Bob-Signature",
+        "header_format": "{signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {
+      "event": "{body.type}",
+      "account": "{body.companyId}"
+    },
+    "fieldFormats": {
+      "account": "positive_int64"
+    },
+    "instructions": [
+      "Configure a v2 webhook in Bob and copy its signing token.",
+      "Bob sends a setup ping and expects an HTTP 200 response before sending events."
+    ]
+  },
   "hugging-face": {
     "name": "Hugging Face",
     "setup": "import",

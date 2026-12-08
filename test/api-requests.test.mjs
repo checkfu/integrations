@@ -967,3 +967,33 @@ test("scoped account reads match their documented hosts and response identities"
     data: { id: "synthetic-user", type: "users" },
   })), { ok: false, account: null })
 })
+
+test("scoped metadata reads only address the configured resource or the held key", async () => {
+  const key = api.checkRequest("heygen", "api_key")
+  assert.equal(key.url, "https://api.heygen.com/v3/api_keys/self")
+  assert.equal(key.headers.has("x-api-key"), false)
+  assert.equal(api.credentialHeaders("heygen", "api_key", { key: "fixture-key" }).get("x-api-key"), "fixture-key")
+  for (const [status, ok] of [["active", true], ["revoked", false]]) {
+    assert.deepEqual(await api.readCheck("heygen", Response.json({
+      data: { key_id: null, status, scope_mode: "read_only" },
+    })), { ok, account: null })
+  }
+
+  const list = { list_name: "department" }
+  assert.equal(api.checkRequest("hibob", "service_user", list).url,
+    "https://api.hibob.com/v1/company/named-lists/department?includeArchived=false")
+  assert.equal(api.actionRequest("hibob", "get_company_list", {}, list).url,
+    api.checkRequest("hibob", "service_user", list).url)
+  const bob = api.credentialHeaders("hibob", "service_user", { user_id: "fixture-id", token: "fixture-token" })
+  assert.equal(bob.get("authorization"), "Basic " + Buffer.from("fixture-id:fixture-token").toString("base64"))
+  assert.throws(() => api.checkRequest("hibob", "service_user", { list_name: "department?includeArchived=true" }), /list_name/u)
+
+  const sync = { sync_id: "42" }
+  const read = api.checkRequest("hightouch", "api_key", sync)
+  assert.equal(read.url, "https://api.hightouch.com/api/v1/syncs/42")
+  assert.equal(api.actionRequest("hightouch", "get_sync", {}, sync).url, read.url)
+  assert.throws(() => api.actionRequest("hightouch", "get_sync", {}, { sync_id: "0" }), /sync_id/u)
+  assert.deepEqual(await api.readCheck("hightouch", Response.json({ id: 42, workspaceId: 7 })),
+    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("hightouch", Response.json({ id: 42 })), { ok: false, account: null })
+})

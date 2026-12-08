@@ -5609,6 +5609,65 @@ export declare const api: {
             readonly api_token: "Heroku API bearer token";
         };
     };
+    readonly heygen: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.heygen.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-Api-Key";
+                    readonly value: "{key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v3/api_keys/self";
+                readonly response_fields: readonly ["data.scope_mode"];
+                readonly expect: {
+                    readonly "data.status": "active";
+                };
+            };
+            readonly actions: readonly [{
+                readonly name: "get_key_permissions";
+                readonly request: "GET /v3/api_keys/self";
+                readonly summary: "Read the current API key’s status, name, scope mode, permissions and expiry metadata.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "HeyGen API key";
+        };
+    };
+    readonly hibob: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.hibob.com/v1";
+            readonly accepts: readonly [{
+                readonly credential: "service_user";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{user_id}";
+                        readonly password: "{token}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /company/named-lists/{list_name}?includeArchived=false";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_company_list";
+                readonly request: "GET /company/named-lists/{list_name}?includeArchived=false";
+                readonly summary: "Read active values and their IDs from the selected company list.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "list_name";
+            readonly label: "Company list internal name";
+            readonly pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$";
+            readonly placeholder: "department";
+            readonly help: "Use the internal list name from the employee field metadata.";
+        }];
+        readonly credentialLabels: {};
+    };
     readonly highlevel: {
         readonly api: {
             readonly type: "openapi";
@@ -5642,6 +5701,38 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly private_token: "Private Integration token";
+        };
+    };
+    readonly hightouch: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.hightouch.com/api/v1";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /syncs/{sync_id}";
+                readonly response_fields: readonly ["id", "workspaceId"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_sync";
+                readonly request: "GET /syncs/{sync_id}";
+                readonly summary: "Read the selected sync’s schedule, mapping configuration, creator and last editor metadata, and status.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "sync_id";
+            readonly label: "Sync ID";
+            readonly pattern: "^[1-9][0-9]{0,14}$";
+            readonly placeholder: "12345";
+            readonly help: "Enter the numeric ID of a sync in the API key’s workspace.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Hightouch workspace API key";
         };
     };
     readonly honeycomb: {
