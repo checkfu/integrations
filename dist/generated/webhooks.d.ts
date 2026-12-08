@@ -389,6 +389,21 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In Linear, open Settings, then API, and choose New webhook.", "URL: {events_url}", "Give it a label, choose the teams and the kinds of data to send, and save.", "Open the new webhook and copy its signing secret into the box below."];
     };
+    readonly linq: {
+        readonly name: "Linq";
+        readonly setup: "import";
+        readonly secretPrefixes: readonly ["whsec_"];
+        readonly verify: readonly [{
+            readonly type: "standard_webhooks";
+            readonly tolerance_seconds: 300;
+        }];
+        readonly fields: {
+            readonly event: "{body.event_type}";
+            readonly id: "{body.event_id}";
+            readonly account: "{body.partner_id}";
+        };
+        readonly instructions: readonly ["Use this callback URL when creating the subscription from the Linq dashboard or Partner API: {events_url}", "Subscribe to incoming messages and copy the signing secret returned on creation.", "Bind the receiver to the Linq partner ID in the signed event envelope."];
+    };
     readonly loops: {
         readonly name: "Loops";
         readonly setup: "import";
@@ -470,6 +485,22 @@ export declare const webhooks: {
             readonly id: "opaque_id";
         };
         readonly instructions: readonly ["In Paddle, go to Events > Notifications and click New destination.", "Enter a description, choose the notification type webhook endpoint (URL), and set the API version and usage type.", "Enter this as the URL: {events_url}", "Choose the events you want to receive; only the events you check are sent.", "Click Save destination.", "Paddle's page documents the destination's secret key only in the API response that creates it (endpoint_secret_key, beginning pdl_ntfset_). Copy it into the box below."];
+    };
+    readonly photon: {
+        readonly name: "Photon";
+        readonly setup: "import";
+        readonly secretPrefixes: readonly ["whsec_"];
+        readonly verify: readonly [{
+            readonly type: "standard_webhooks";
+            readonly tolerance_seconds: 300;
+        }];
+        readonly fields: {
+            readonly event: "{body.type}";
+            readonly id: "{body.id}";
+            readonly account: "{body.app_installation_id}:{body.data.organizationId}";
+        };
+        readonly equalFields: readonly [readonly ["header.webhook-id", "body.id"], readonly ["body.data.projectId", "body.data.object.projectId"]];
+        readonly instructions: readonly ["Set the registered App's Event webhook URL to {events_url} and subscribe to incoming messages.", "Copy the App's signing secret including its whsec_ prefix.", "Bind the receiver to the approved installation ID and organization ID, joined with a colon."];
     };
     readonly polar: {
         readonly name: "Polar";

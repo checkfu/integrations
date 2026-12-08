@@ -479,6 +479,35 @@ export const subscriptions = {
       "value": "Bearer {token}"
     }
   },
+  "linq": {
+    "base": "https://api.linqapp.com/api/partner/v3",
+    "types": [
+      {
+        "type": "message.received"
+      }
+    ],
+    "subscribe": {
+      "credential": "api_key",
+      "request": "POST /webhook-subscriptions",
+      "require_events": true,
+      "body": {
+        "target_url": "{events_url}",
+        "subscribed_events": "{types}"
+      },
+      "secret": {
+        "from_response": "{signing_secret}"
+      },
+      "expect": {
+        "is_active": true
+      },
+      "id": "{id}",
+      "unsubscribe": "DELETE /webhook-subscriptions/{subscription_id}"
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "Bearer {token}"
+    }
+  },
   "mautic": {
     "base": "https://{host}",
     "settings": [

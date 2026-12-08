@@ -203,6 +203,7 @@ interface WebhookExampleMetadata {
 
 export interface EventsSurface {
   readonly verify: EventVerifier
+  readonly require_equal?: readonly (readonly [string, string])[]
   readonly body_formats?: readonly ("json" | "form")[]
   readonly examples?: readonly {
     readonly name: string

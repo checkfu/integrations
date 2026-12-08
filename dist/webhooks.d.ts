@@ -45,6 +45,7 @@ export interface WebhookDefinition extends WebhookAdapter {
         readonly outer: string;
         readonly inner?: string;
     };
+    readonly equalFields?: readonly (readonly [string, string])[];
     readonly bodyFormats?: readonly ("json" | "form")[];
     readonly fieldFormats?: Readonly<Partial<Record<"account" | "id", WebhookFieldFormat>>>;
     readonly handshake?: HandshakePlan;

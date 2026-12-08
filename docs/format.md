@@ -76,6 +76,9 @@ are available as typed JavaScript objects through the per-definition exports.
   of every field across the supported verification methods. It moves event
   and delivery IDs that depend on unsigned inputs into `claimed`. It drops
   unsigned account fields.
+  `require_equal` can pair two nonempty strings from signed body fields or
+  signed headers. Every configured signature must cover both fields. A
+  missing or unequal field makes delivery verification fail.
 - A verifier chooses a `type` and may give `credential`, `encoding`, and
   `signed_content`. A `signing_id` can name a signed opaque header when the
   logical event ID comes from another field. It requires a distinct signed timestamp

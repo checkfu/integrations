@@ -50,6 +50,12 @@ export declare const webhook_setup: {
         readonly events: readonly ["message"];
         readonly requires: "A Messaging API channel in the LINE Developers Console, with Use webhook turned on.";
     };
+    readonly linq: {
+        readonly name: "Linq";
+        readonly requiresAccount: true;
+        readonly events: readonly ["message.received"];
+        readonly requires: "A Linq Partner account with an API token to manage subscriptions and an active messaging line to receive messages.";
+    };
     readonly loops: {
         readonly name: "Loops";
         readonly requiresAccount: false;
@@ -61,6 +67,12 @@ export declare const webhook_setup: {
         readonly requiresAccount: false;
         readonly events: readonly ["address.created", "address.imported", "address.updated", "adjustment.created", "adjustment.updated", "api_key_exposure.created", "api_key_rotation.created", "api_key_rotation.updated", "api_key.created", "api_key.expired", "api_key.expiring", "api_key.revoked", "api_key.updated", "business.created", "business.imported", "business.updated", "client_token.created", "client_token.revoked", "client_token.updated", "customer.created", "customer.imported", "customer.updated", "discount_group.created", "discount_group.updated", "discount.created", "discount.imported", "discount.updated", "meter.created", "meter.updated", "payment_method.deleted", "payment_method.saved", "payout.created", "payout.paid", "price.created", "price.imported", "price.updated", "product.created", "product.imported", "product.updated", "report.created", "report.updated", "subscription.activated", "subscription.canceled", "subscription.created", "subscription.imported", "subscription.past_due", "subscription.paused", "subscription.resumed", "subscription.trialing", "subscription.updated", "transaction.billed", "transaction.canceled", "transaction.completed", "transaction.created", "transaction.paid", "transaction.past_due", "transaction.payment_failed", "transaction.ready", "transaction.revised", "transaction.updated", "usage_balance.depleted"];
         readonly requires: "Access to Paddle > Events > Notifications for the account that sends the events.";
+    };
+    readonly photon: {
+        readonly name: "Photon";
+        readonly requiresAccount: true;
+        readonly events: readonly ["message.received"];
+        readonly requires: "A Photon Beta App installed in the target organization and approved for the event and project.";
     };
     readonly polar: {
         readonly name: "Polar";

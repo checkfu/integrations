@@ -16,6 +16,23 @@ function signedInputs(spec) {
 function isCovered(value, proof) {
     return proof.has(value) || (value.startsWith("body.") && proof.has("body"));
 }
+const proofField = /^\{(header\.[A-Za-z0-9_-]+|body\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)\}$/u;
+function equalityPlan(pairs, coverage) {
+    if (pairs === undefined)
+        return undefined;
+    if (!Array.isArray(pairs) || pairs.length === 0 || coverage.length === 0) {
+        throw new Error("Webhook field equality requires a delivery signature");
+    }
+    return pairs.map(pair => {
+        if (!Array.isArray(pair) || pair.length !== 2)
+            throw new Error("Webhook field equality requires two fields");
+        const [left, right] = pair.map(field => typeof field === "string" ? proofField.exec(field)?.[1] : undefined);
+        if (left === undefined || right === undefined || coverage.some(proof => !isCovered(left.toLowerCase(), proof) || !isCovered(right.toLowerCase(), proof))) {
+            throw new Error("Every delivery proof must cover both equality fields");
+        }
+        return [left, right];
+    });
+}
 function batchPlan(selector) {
     if (selector === undefined)
         return undefined;
@@ -208,7 +225,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         const events = reference.surfaces.events;
         if (events === undefined)
             throw new Error("Expected an events definition");
-        const { verify: primary, more_verify = [], event_type, event_id, event_account, field_formats, body_formats, batch: selector, handshake, setup, type_from_key, } = events;
+        const { verify: primary, more_verify = [], event_type, event_id, event_account, field_formats, body_formats, batch: selector, handshake, require_equal, setup, type_from_key, } = events;
         const sharedToken = primary.type === "token" ? sharedTokenPlan(primary) : undefined;
         const jwt = primary.type === "jwt" ? jwtPlan(primary) : undefined;
         const tokenProof = sharedToken !== undefined || jwt !== undefined;
@@ -233,6 +250,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         const fields = {};
         const coverage = verify.map(signedInputs);
         const batch = batchPlan(selector);
+        const equalFields = equalityPlan(require_equal, coverage);
         if (batch !== undefined && (tokenProof || coverage.some(proof => !proof.has("body")) || body_formats?.includes("form"))) {
             throw new Error("A webhook batch requires a signature over the raw JSON body");
         }
@@ -298,6 +316,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         return {
             name, ...adapter, verify, fields,
             ...(batch === undefined ? {} : { batch }),
+            ...(equalFields === undefined ? {} : { equalFields }),
             ...(field_formats === undefined ? {} : { fieldFormats: field_formats }),
             ...(body_formats === undefined ? {} : { bodyFormats: body_formats }),
             ...(challenge === undefined ? {} : { handshake: challenge }),
