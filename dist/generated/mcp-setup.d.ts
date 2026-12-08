@@ -305,6 +305,18 @@ export declare const mcp_setup: {
             readonly format: "bearer";
         }];
     };
+    readonly buildkite: {
+        readonly name: "Buildkite";
+        readonly url: "https://mcp.buildkite.com/direct";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "header";
+            readonly label: "Buildkite scoped API access token";
+            readonly permissions: "Select the intended organization and only read_user and read_pipelines for the catalog check and pipeline read. The remote MCP endpoint forwards the token with its full configured scopes.";
+            readonly header: "Authorization";
+            readonly format: "bearer";
+        }];
+    };
     readonly calcom: {
         readonly name: "Cal.com";
         readonly url: "https://mcp.cal.com/mcp";
@@ -325,6 +337,17 @@ export declare const mcp_setup: {
             readonly permissions: "What the signed-in person can see and do in Calendly scheduling through the MCP tools, limited to the scopes mcp:scheduling:read and mcp:scheduling:write. This sign-in works on the MCP server only, not on the API.";
         }];
     };
+    readonly canva: {
+        readonly name: "Canva";
+        readonly url: "https://api.canva.com/connect/v1/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Canva MCP app";
+            readonly permissions: "Canva MCP authenticates each user. Its tools can act on designs or assets according to that user's rights, the authorized scopes and their Canva plan.";
+            readonly clientSetup: readonly ["In the Canva Developer Portal, create an app with Canva MCP enabled.", "Add {redirect_url} to the app's Redirect URLs and copy its client ID and client secret."];
+        }];
+    };
     readonly checkr: {
         readonly name: "Checkr";
         readonly url: "https://mcp.checkr.com/customer/";
@@ -333,6 +356,18 @@ export declare const mcp_setup: {
             readonly kind: "oauth";
             readonly label: "Sign in with Checkr";
             readonly permissions: "What the signed-in person can see through the Customer MCP server: report and candidate details with full SSN, date of birth, address and record-level detail redacted.";
+        }];
+    };
+    readonly chroma: {
+        readonly name: "Chroma";
+        readonly url: "https://mcp.trychroma.com/package-search/v1";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "header";
+            readonly label: "Chroma Package Search API key";
+            readonly permissions: "Use the key issued specifically for Package Search. Its tools search and retrieve code from supported public packages.";
+            readonly header: "Authorization";
+            readonly format: "bearer";
         }];
     };
     readonly circleci: {

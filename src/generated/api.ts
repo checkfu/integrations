@@ -1929,6 +1929,47 @@ export const api = {
     },
     "credentialLabels": {}
   },
+  "bluesky": {
+    "api": {
+      "type": "actions",
+      "url": "https://endpoints.bsky.app/",
+      "base_url": "https://bsky.social/xrpc",
+      "accepts": [
+        {
+          "credential": "session_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /com.atproto.server.getSession",
+        "account": "{did}",
+        "response_fields": [
+          "handle",
+          "did"
+        ]
+      },
+      "actions": [
+        {
+          "name": "describe_account_repository",
+          "request": "GET /com.atproto.repo.describeRepo?repo={repo}",
+          "summary": "Read the handle, DID document and record collection identifiers of one accessible repository.",
+          "input": {
+            "repo": {
+              "type": "string",
+              "description": "A public Bluesky handle or AT Protocol DID.",
+              "required": true
+            }
+          }
+        }
+      ]
+    },
+    "credentialLabels": {
+      "session_token": "Bluesky hosted session access token"
+    }
+  },
   "box": {
     "api": {
       "type": "openapi",
@@ -2000,6 +2041,92 @@ export const api = {
       "api_key": "Brandfetch API key"
     }
   },
+  "brave-search": {
+    "api": {
+      "type": "actions",
+      "url": "https://api-dashboard.search.brave.com/api-reference/web/search/get",
+      "base_url": "https://api.search.brave.com/res",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "X-Subscription-Token",
+            "value": "{key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v1/web/search?q=example&count=1&result_filter=web",
+        "expect": {
+          "type": "search"
+        },
+        "response_fields": [
+          "type"
+        ]
+      },
+      "actions": [
+        {
+          "name": "search_web_pages",
+          "request": "GET /v1/web/search?q={query}&count=5&result_filter=web",
+          "summary": "Find up to five web pages for a query. The query is sent to Brave Search.",
+          "input": {
+            "query": {
+              "type": "string",
+              "description": "Search terms, up to 600 characters and 75 words.",
+              "required": true
+            }
+          }
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Brave Search API subscription key"
+    }
+  },
+  "braze": {
+    "api": {
+      "type": "actions",
+      "url": "https://www.braze.com/docs/api/endpoints/export/segments/get_segment",
+      "base_url": "https://{rest_host}",
+      "accepts": [
+        {
+          "credential": "rest_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /segments/list?page=0",
+        "expect": {
+          "message": "success"
+        },
+        "response_fields": [
+          "segments"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_segment_metadata",
+          "request": "GET /segments/list?page=0",
+          "summary": "Read names, API identifiers and analytics tracking flags for up to 100 non-archived segments from the first page."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "rest_host",
+        "label": "Braze workspace REST host",
+        "placeholder": "rest.iad-01.braze.com",
+        "pattern": "^rest\\.(?:(?:iad-0[1-8]|us-10|au-01|id-01|jp-01|kr-01)\\.braze\\.com|fra-0[12]\\.braze\\.eu)$",
+        "help": "Copy the REST endpoint from Settings, APIs and Identifiers, API Keys. Enter only its hostname."
+      }
+    ],
+    "credentialLabels": {
+      "rest_key": "Braze segment-list REST API key"
+    }
+  },
   "brevo": {
     "api": {
       "type": "openapi",
@@ -2035,6 +2162,35 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Brevo API key"
+    }
+  },
+  "bright-data": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.brightdata.com/api-reference/account-management-api/Get_active_Zones.md",
+      "base_url": "https://api.brightdata.com",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /zone/get_active_zones"
+      },
+      "actions": [
+        {
+          "name": "list_active_zones",
+          "request": "GET /zone/get_active_zones",
+          "summary": "Read the documented names and types of active Bright Data zones accessible to this key."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Bright Data API key"
     }
   },
   "browserless": {
@@ -2131,6 +2287,108 @@ export const api = {
       "api_key": "Buffer personal API key"
     }
   },
+  "bugsnag": {
+    "api": {
+      "type": "actions",
+      "url": "https://developer.smartbear.com/bugsnag/docs/data-access",
+      "base_url": "https://{api_host}",
+      "accepts": [
+        {
+          "credential": "personal_token",
+          "send": {
+            "header": "Authorization",
+            "value": "token {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /organizations/{organization_id}",
+        "account": "{id}",
+        "response_fields": [
+          "id"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_project_event_field_metadata",
+          "request": "GET /projects/{project_id}/event_fields?per_page=10",
+          "summary": "Read the first page of up to ten event field definitions for a project.",
+          "input": {
+            "project_id": {
+              "type": "string",
+              "description": "ID of the BugSnag project accessible to the token owner.",
+              "required": true
+            }
+          }
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "api_host",
+        "label": "BugSnag Cloud API host",
+        "placeholder": "api.bugsnag.com",
+        "default": "api.bugsnag.com",
+        "pattern": "^api\\.bugsnag\\.(?:com|smartbear\\.com)$",
+        "help": "Use api.bugsnag.com for the BugSnag dashboard or api.bugsnag.smartbear.com for the SmartBear dashboard."
+      },
+      {
+        "id": "organization_id",
+        "label": "BugSnag organization ID",
+        "placeholder": "000000000000000000000000",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "help": "Use the organization ID from the Data Access API."
+      }
+    ],
+    "credentialLabels": {
+      "personal_token": "BugSnag personal auth token"
+    }
+  },
+  "buildkite": {
+    "api": {
+      "type": "actions",
+      "url": "https://buildkite.com/docs/apis/rest-api/pipelines#get-a-pipeline",
+      "base_url": "https://api.buildkite.com/v2",
+      "accepts": [
+        {
+          "credential": "rest_read_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /user",
+        "account": "{id}",
+        "response_fields": [
+          "id"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_pipeline",
+          "request": "GET /organizations/{organization}/pipelines/{pipeline}",
+          "summary": "Read the definition and metadata for one pipeline by organization and pipeline slugs.",
+          "input": {
+            "organization": {
+              "type": "string",
+              "description": "Organization slug in the Buildkite URL.",
+              "required": true
+            },
+            "pipeline": {
+              "type": "string",
+              "description": "Pipeline slug in the Buildkite URL.",
+              "required": true
+            }
+          }
+        }
+      ]
+    },
+    "credentialLabels": {
+      "rest_read_token": "Buildkite scoped API access token"
+    }
+  },
   "calcom": {
     "api": {
       "type": "openapi",
@@ -2218,6 +2476,34 @@ export const api = {
       "api_key": "Campaign Monitor account API key"
     }
   },
+  "canva": {
+    "api": {
+      "type": "actions",
+      "url": "https://www.canva.dev/docs/apps/rest-apis/reference/users/users-profile/",
+      "base_url": "https://api.canva.com/rest",
+      "accepts": [
+        {
+          "credential": "connect_app"
+        }
+      ],
+      "check": {
+        "request": "GET /v1/users/me",
+        "account": "{team_user.user_id}",
+        "response_fields": [
+          "team_user.user_id",
+          "team_user.team_id"
+        ]
+      },
+      "actions": [
+        {
+          "name": "read_current_profile",
+          "request": "GET /v1/users/me/profile",
+          "summary": "Read the display name of the authorized Canva user."
+        }
+      ]
+    },
+    "credentialLabels": {}
+  },
   "chargebee": {
     "api": {
       "type": "actions",
@@ -2268,6 +2554,143 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Chargebee Billing read-only API key"
+    }
+  },
+  "chatwoot": {
+    "api": {
+      "type": "actions",
+      "url": "https://github.com/chatwoot/chatwoot/blob/develop/swagger/paths/application/labels/show.yml",
+      "base_url": "https://app.chatwoot.com/api/v1",
+      "accepts": [
+        {
+          "credential": "user_token",
+          "send": {
+            "header": "api_access_token",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /accounts/{account_id}/labels",
+        "response_fields": [
+          "payload"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_label",
+          "request": "GET /accounts/{account_id}/labels/{label_id}",
+          "summary": "Read one label's metadata from the configured Chatwoot Cloud account.",
+          "input": {
+            "label_id": {
+              "type": "integer",
+              "description": "Numeric ID of the label in the selected account.",
+              "required": true
+            }
+          }
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "account_id",
+        "label": "Chatwoot account ID",
+        "placeholder": "123",
+        "pattern": "^[1-9][0-9]{0,15}$",
+        "help": "Copy the numeric account ID from the Chatwoot Cloud workspace URL."
+      }
+    ],
+    "credentialLabels": {
+      "user_token": "Chatwoot account user's personal access token"
+    }
+  },
+  "checkly": {
+    "api": {
+      "type": "actions",
+      "url": "https://www.checklyhq.com/docs/api-reference/overview/",
+      "base_url": "https://api.checklyhq.com/v1",
+      "headers": {
+        "X-Checkly-Account": "{account_id}"
+      },
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /accounts/me",
+        "account": "{id}",
+        "response_fields": [
+          "id"
+        ]
+      },
+      "actions": [
+        {
+          "name": "read_account_entitlements",
+          "request": "GET /accounts/me/entitlements",
+          "summary": "Read the plan, locations and entitlements for the configured Checkly account."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "account_id",
+        "label": "Checkly account ID",
+        "placeholder": "00000000-0000-4000-8000-000000000000",
+        "pattern": "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$",
+        "help": "Copy the account ID from your Checkly API key settings."
+      }
+    ],
+    "credentialLabels": {
+      "api_key": "Checkly API key"
+    }
+  },
+  "chroma": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.trychroma.com/reference/chroma-api/authentication/get-user-identity.md",
+      "base_url": "https://api.trychroma.com/api/v2",
+      "accepts": [
+        {
+          "credential": "database_key",
+          "send": {
+            "header": "X-Chroma-Token",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /auth/identity",
+        "account": "{tenant}",
+        "response_fields": [
+          "user_id",
+          "tenant",
+          "databases"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_databases",
+          "request": "GET /tenants/{tenant}/databases?limit=10&offset=0",
+          "summary": "Read metadata for up to ten databases in the configured tenant. This does not read the database's records."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "tenant",
+        "label": "Chroma Cloud tenant UUID",
+        "placeholder": "00000000-0000-4000-8000-000000000000",
+        "pattern": "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$",
+        "help": "Copy the tenant UUID from Chroma Cloud."
+      }
+    ],
+    "credentialLabels": {
+      "database_key": "Chroma Cloud database API key"
     }
   },
   "circleci": {

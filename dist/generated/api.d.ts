@@ -1575,6 +1575,40 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly bluesky: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://endpoints.bsky.app/";
+            readonly base_url: "https://bsky.social/xrpc";
+            readonly accepts: readonly [{
+                readonly credential: "session_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /com.atproto.server.getSession";
+                readonly account: "{did}";
+                readonly response_fields: readonly ["handle", "did"];
+            };
+            readonly actions: readonly [{
+                readonly name: "describe_account_repository";
+                readonly request: "GET /com.atproto.repo.describeRepo?repo={repo}";
+                readonly summary: "Read the handle, DID document and record collection identifiers of one accessible repository.";
+                readonly input: {
+                    readonly repo: {
+                        readonly type: "string";
+                        readonly description: "A public Bluesky handle or AT Protocol DID.";
+                        readonly required: true;
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly session_token: "Bluesky hosted session access token";
+        };
+    };
     readonly box: {
         readonly api: {
             readonly type: "openapi";
@@ -1635,6 +1669,78 @@ export declare const api: {
             readonly api_key: "Brandfetch API key";
         };
     };
+    readonly "brave-search": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://api-dashboard.search.brave.com/api-reference/web/search/get";
+            readonly base_url: "https://api.search.brave.com/res";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-Subscription-Token";
+                    readonly value: "{key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/web/search?q=example&count=1&result_filter=web";
+                readonly expect: {
+                    readonly type: "search";
+                };
+                readonly response_fields: readonly ["type"];
+            };
+            readonly actions: readonly [{
+                readonly name: "search_web_pages";
+                readonly request: "GET /v1/web/search?q={query}&count=5&result_filter=web";
+                readonly summary: "Find up to five web pages for a query. The query is sent to Brave Search.";
+                readonly input: {
+                    readonly query: {
+                        readonly type: "string";
+                        readonly description: "Search terms, up to 600 characters and 75 words.";
+                        readonly required: true;
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Brave Search API subscription key";
+        };
+    };
+    readonly braze: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://www.braze.com/docs/api/endpoints/export/segments/get_segment";
+            readonly base_url: "https://{rest_host}";
+            readonly accepts: readonly [{
+                readonly credential: "rest_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /segments/list?page=0";
+                readonly expect: {
+                    readonly message: "success";
+                };
+                readonly response_fields: readonly ["segments"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_segment_metadata";
+                readonly request: "GET /segments/list?page=0";
+                readonly summary: "Read names, API identifiers and analytics tracking flags for up to 100 non-archived segments from the first page.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "rest_host";
+            readonly label: "Braze workspace REST host";
+            readonly placeholder: "rest.iad-01.braze.com";
+            readonly pattern: "^rest\\.(?:(?:iad-0[1-8]|us-10|au-01|id-01|jp-01|kr-01)\\.braze\\.com|fra-0[12]\\.braze\\.eu)$";
+            readonly help: "Copy the REST endpoint from Settings, APIs and Identifiers, API Keys. Enter only its hostname.";
+        }];
+        readonly credentialLabels: {
+            readonly rest_key: "Braze segment-list REST API key";
+        };
+    };
     readonly brevo: {
         readonly api: {
             readonly type: "openapi";
@@ -1655,6 +1761,31 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly api_key: "Brevo API key";
+        };
+    };
+    readonly "bright-data": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.brightdata.com/api-reference/account-management-api/Get_active_Zones.md";
+            readonly base_url: "https://api.brightdata.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /zone/get_active_zones";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_active_zones";
+                readonly request: "GET /zone/get_active_zones";
+                readonly summary: "Read the documented names and types of active Bright Data zones accessible to this key.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Bright Data API key";
         };
     };
     readonly browserless: {
@@ -1738,6 +1869,93 @@ export declare const api: {
             readonly api_key: "Buffer personal API key";
         };
     };
+    readonly bugsnag: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developer.smartbear.com/bugsnag/docs/data-access";
+            readonly base_url: "https://{api_host}";
+            readonly accepts: readonly [{
+                readonly credential: "personal_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "token {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /organizations/{organization_id}";
+                readonly account: "{id}";
+                readonly response_fields: readonly ["id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_project_event_field_metadata";
+                readonly request: "GET /projects/{project_id}/event_fields?per_page=10";
+                readonly summary: "Read the first page of up to ten event field definitions for a project.";
+                readonly input: {
+                    readonly project_id: {
+                        readonly type: "string";
+                        readonly description: "ID of the BugSnag project accessible to the token owner.";
+                        readonly required: true;
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "api_host";
+            readonly label: "BugSnag Cloud API host";
+            readonly placeholder: "api.bugsnag.com";
+            readonly default: "api.bugsnag.com";
+            readonly pattern: "^api\\.bugsnag\\.(?:com|smartbear\\.com)$";
+            readonly help: "Use api.bugsnag.com for the BugSnag dashboard or api.bugsnag.smartbear.com for the SmartBear dashboard.";
+        }, {
+            readonly id: "organization_id";
+            readonly label: "BugSnag organization ID";
+            readonly placeholder: "000000000000000000000000";
+            readonly pattern: "^[A-Za-z0-9_-]{1,64}$";
+            readonly help: "Use the organization ID from the Data Access API.";
+        }];
+        readonly credentialLabels: {
+            readonly personal_token: "BugSnag personal auth token";
+        };
+    };
+    readonly buildkite: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://buildkite.com/docs/apis/rest-api/pipelines#get-a-pipeline";
+            readonly base_url: "https://api.buildkite.com/v2";
+            readonly accepts: readonly [{
+                readonly credential: "rest_read_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /user";
+                readonly account: "{id}";
+                readonly response_fields: readonly ["id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_pipeline";
+                readonly request: "GET /organizations/{organization}/pipelines/{pipeline}";
+                readonly summary: "Read the definition and metadata for one pipeline by organization and pipeline slugs.";
+                readonly input: {
+                    readonly organization: {
+                        readonly type: "string";
+                        readonly description: "Organization slug in the Buildkite URL.";
+                        readonly required: true;
+                    };
+                    readonly pipeline: {
+                        readonly type: "string";
+                        readonly description: "Pipeline slug in the Buildkite URL.";
+                        readonly required: true;
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly rest_read_token: "Buildkite scoped API access token";
+        };
+    };
     readonly calcom: {
         readonly api: {
             readonly type: "openapi";
@@ -1814,6 +2032,27 @@ export declare const api: {
             readonly api_key: "Campaign Monitor account API key";
         };
     };
+    readonly canva: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://www.canva.dev/docs/apps/rest-apis/reference/users/users-profile/";
+            readonly base_url: "https://api.canva.com/rest";
+            readonly accepts: readonly [{
+                readonly credential: "connect_app";
+            }];
+            readonly check: {
+                readonly request: "GET /v1/users/me";
+                readonly account: "{team_user.user_id}";
+                readonly response_fields: readonly ["team_user.user_id", "team_user.team_id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "read_current_profile";
+                readonly request: "GET /v1/users/me/profile";
+                readonly summary: "Read the display name of the authorized Canva user.";
+            }];
+        };
+        readonly credentialLabels: {};
+    };
     readonly chargebee: {
         readonly api: {
             readonly type: "actions";
@@ -1854,6 +2093,117 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly api_key: "Chargebee Billing read-only API key";
+        };
+    };
+    readonly chatwoot: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://github.com/chatwoot/chatwoot/blob/develop/swagger/paths/application/labels/show.yml";
+            readonly base_url: "https://app.chatwoot.com/api/v1";
+            readonly accepts: readonly [{
+                readonly credential: "user_token";
+                readonly send: {
+                    readonly header: "api_access_token";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /accounts/{account_id}/labels";
+                readonly response_fields: readonly ["payload"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_label";
+                readonly request: "GET /accounts/{account_id}/labels/{label_id}";
+                readonly summary: "Read one label's metadata from the configured Chatwoot Cloud account.";
+                readonly input: {
+                    readonly label_id: {
+                        readonly type: "integer";
+                        readonly description: "Numeric ID of the label in the selected account.";
+                        readonly required: true;
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "account_id";
+            readonly label: "Chatwoot account ID";
+            readonly placeholder: "123";
+            readonly pattern: "^[1-9][0-9]{0,15}$";
+            readonly help: "Copy the numeric account ID from the Chatwoot Cloud workspace URL.";
+        }];
+        readonly credentialLabels: {
+            readonly user_token: "Chatwoot account user's personal access token";
+        };
+    };
+    readonly checkly: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://www.checklyhq.com/docs/api-reference/overview/";
+            readonly base_url: "https://api.checklyhq.com/v1";
+            readonly headers: {
+                readonly "X-Checkly-Account": "{account_id}";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /accounts/me";
+                readonly account: "{id}";
+                readonly response_fields: readonly ["id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "read_account_entitlements";
+                readonly request: "GET /accounts/me/entitlements";
+                readonly summary: "Read the plan, locations and entitlements for the configured Checkly account.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "account_id";
+            readonly label: "Checkly account ID";
+            readonly placeholder: "00000000-0000-4000-8000-000000000000";
+            readonly pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$";
+            readonly help: "Copy the account ID from your Checkly API key settings.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Checkly API key";
+        };
+    };
+    readonly chroma: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.trychroma.com/reference/chroma-api/authentication/get-user-identity.md";
+            readonly base_url: "https://api.trychroma.com/api/v2";
+            readonly accepts: readonly [{
+                readonly credential: "database_key";
+                readonly send: {
+                    readonly header: "X-Chroma-Token";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /auth/identity";
+                readonly account: "{tenant}";
+                readonly response_fields: readonly ["user_id", "tenant", "databases"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_databases";
+                readonly request: "GET /tenants/{tenant}/databases?limit=10&offset=0";
+                readonly summary: "Read metadata for up to ten databases in the configured tenant. This does not read the database's records.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "tenant";
+            readonly label: "Chroma Cloud tenant UUID";
+            readonly placeholder: "00000000-0000-4000-8000-000000000000";
+            readonly pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$";
+            readonly help: "Copy the tenant UUID from Chroma Cloud.";
+        }];
+        readonly credentialLabels: {
+            readonly database_key: "Chroma Cloud database API key";
         };
     };
     readonly circleci: {
