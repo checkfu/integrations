@@ -690,7 +690,11 @@ export const webhooks = {
         ],
         "fields": {
             "event": "{body.eventName}",
-            "id": "{body.eventKey}"
+            "id": "{body.eventKey}",
+            "account": "{body.webinarCreatorKey}"
+        },
+        "fieldFormats": {
+            "account": "positive_int64"
         },
         "instructions": [
             "Create the webhook secret key for the developer app and store the active key as the signing secret.",

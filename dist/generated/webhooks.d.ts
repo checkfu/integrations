@@ -446,6 +446,10 @@ export declare const webhooks: {
         readonly fields: {
             readonly event: "{body.eventName}";
             readonly id: "{body.eventKey}";
+            readonly account: "{body.webinarCreatorKey}";
+        };
+        readonly fieldFormats: {
+            readonly account: "positive_int64";
         };
         readonly instructions: readonly ["Create the webhook secret key for the developer app and store the active key as the signing secret.", "Create and activate the app webhook using this callback URL: {events_url}", "Subscribe the organizer to the active webhook for the intended event."];
     };

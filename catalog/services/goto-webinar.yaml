@@ -62,6 +62,8 @@ reference:
         timestamp: { value: "{header.X-Webhook-Signature-Timestamp}", unit: ms, tolerance_seconds: host }
       event_type: "{body.eventName}"
       event_id: "{body.eventKey}"
+      event_account: "{body.webinarCreatorKey}"
+      field_formats: { account: positive_int64 }
       occurred_at: { value: "{body.timestamp}", unit: iso }
       types:
         - { type: registrant.joined, summary: A registrant joined a webinar session. }
@@ -74,7 +76,7 @@ reference:
             X-Webhook-Signature-Timestamp: "1554356824634"
             X-Webhook-Signature: 8dfo8W76yoUBPCW127ooeMsV9HPZZ3qIIpYEQHfK5zA=
           body: '{"eventName":"registrant.joined","eventVersion":"1.0.0","product":"g2w","eventKey":"webinarEventFixtureOne","webinarKey":5620084814059709442,"webinarCreatorKey":710161738256079372,"timestamp":"2019-04-04T05:47:04.517Z"}'
-          expected: { proof: signature, event: registrant.joined, id: webinarEventFixtureOne, account: null }
+          expected: { proof: signature, event: registrant.joined, id: webinarEventFixtureOne, account: "710161738256079372" }
   sources:
     api:
       read: 2026-12-07
@@ -88,7 +90,11 @@ reference:
         - https://developer.goto.com/guides/GoToWebinar/08_HOW_webhooks/
         - https://developer.goto.com/guides/GoToWebinar/07_HOW_WebHooksOverview/
       quote: X-Webhook-Signature-Timestamp
+    event_account:
+      read: 2026-12-07
+      from: [https://developer.goto.com/guides/GoToWebinar/07_HOW_WebHooksOverview/]
+      quote: unique numeric identifier for organizer who created the webinar
   gaps:
     - { surface: events, needs: events.goto_receiver_freshness, detail: The vendor delegates timestamp freshness to the receiver. The receiver must choose and enforce a freshness limit. }
     - { surface: api, needs: api.goto_owner_read, detail: Verify the configured webinar read using an organizer token. }
-    - { surface: events, needs: events.goto_live_subscription, detail: "Verify app creation, activation, organizer subscription and removal with an owner. Webinar and organizer keys can exceed JavaScript's safe integer range. This definition uses the signed event key for replay." }
+    - { surface: events, needs: events.goto_live_subscription, detail: "Verify app creation, activation, organizer subscription and removal with an owner. Webinar and organizer keys can exceed JavaScript's safe integer range. The verifier returns the webinar creator’s signed organizer key and the signed event key used for replay." }

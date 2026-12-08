@@ -320,8 +320,10 @@ export function webhookPlan(id, { name, reference, surfaces }) {
             throw new Error("Webhook event fallback requires a signed primary event field");
         }
         for (const field of ["id", "account"]) {
-            if (field_formats?.[field] === "positive_integer" && (tokenProof || body_formats?.includes("form") ||
-                !/^\{(?:body|event)\.[a-z0-9_.-]+\}$/u.test(fields[field] ?? ""))) {
+            const format = field_formats?.[field];
+            if ((format === "positive_integer" || format === "positive_int64") &&
+                (tokenProof || body_formats?.includes("form") ||
+                    !/^\{(?:body|event)\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\}$/u.test(fields[field] ?? ""))) {
                 throw new Error("Integer webhook metadata requires one fully signed JSON field");
             }
         }

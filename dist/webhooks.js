@@ -6,7 +6,7 @@ import { hmacKeyBytes, isHmacType, sortedFormSignedContent, verifyHmac } from ".
 import { verifyEd25519 } from "./webhook-ed25519.js";
 import { verifySharedToken, verifyToken } from "./webhook-token.js";
 import { verifyJwt } from "./webhook-jwt.js";
-import { bodyValue, isOpaqueId, isRecord, nonempty, normalizedUuid, parsePayload, readValue, renderValue } from "./webhook-values.js";
+import { bodyValue, isOpaqueId, isRecord, nonempty, normalizedUuid, parsePayload, positiveInt64Value, readValue, renderValue } from "./webhook-values.js";
 export { webhookExceptions } from "./webhook-exceptions.js";
 export { webhooks };
 const unclaimed = Object.freeze({ event: null, id: null });
@@ -280,7 +280,10 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
         // Concatenation without delimiters allows different form fields to produce the same signed string.
         return { ok: true, proof: "signature", payload: null, id: null, event: null, account: null, claimed: unclaimed };
     }
-    const payload = parsePayload(request.body, definition.bodyFormats?.includes("form"));
+    const formats = definition.fieldFormats;
+    const integers = formats?.account === "positive_int64" || formats?.id === "positive_int64"
+        ? new WeakMap() : undefined;
+    const payload = parsePayload(request.body, definition.bodyFormats?.includes("form"), integers);
     if (definition.equalFields?.some(([left, right]) => {
         const value = nonempty(readValue(left, request.headers, payload));
         return value === null || value !== readValue(right, request.headers, payload);
@@ -292,8 +295,13 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
             return null;
         const format = field === "account" || field === "id" ? definition.fieldFormats?.[field] : undefined;
         const value = renderValue(template, name => {
-            const raw = name.startsWith("event.") ? bodyValue(item, name.slice("event.".length))
-                : readValue(name, request.headers, payload);
+            const fromItem = name.startsWith("event.");
+            if (format === "positive_int64" && integers !== undefined) {
+                if (!fromItem && !name.startsWith("body."))
+                    return null;
+                return positiveInt64Value(integers, fromItem ? item : payload, name.slice(name.indexOf(".") + 1));
+            }
+            const raw = fromItem ? bodyValue(item, name.slice("event.".length)) : readValue(name, request.headers, payload);
             if (format === "positive_integer") {
                 return typeof raw === "number" && Number.isSafeInteger(raw) && raw > 0 ? String(raw) : null;
             }
