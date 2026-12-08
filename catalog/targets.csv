@@ -272,7 +272,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 271,BILL,3: chosen by judgement,0,bill
 272,Bitwarden,3: chosen by judgement,1,bitwarden
 273,Bluesky,3: chosen by judgement,1,bluesky
-274,Braintree,3: chosen by judgement,1,
+274,Braintree,3: chosen by judgement,1,braintree
 275,Brave Search,3: chosen by judgement,1,brave-search
 276,Braze,3: chosen by judgement,0,braze
 277,Brex,3: chosen by judgement,1,brex
@@ -283,10 +283,10 @@ rank,service,group,directories_listing_it,catalog_id_today
 282,Canva,3: chosen by judgement,1,canva
 283,Chatwoot,3: chosen by judgement,1,chatwoot
 284,Checkly,3: chosen by judgement,0,checkly
-285,Checkout.com,3: chosen by judgement,1,
+285,Checkout.com,3: chosen by judgement,1,checkout-com
 286,Checkr,3: chosen by judgement,1,checkr
 287,Chroma,3: chosen by judgement,1,chroma
-288,Circle,3: chosen by judgement,1,
+288,Circle,3: chosen by judgement,1,circle
 289,CircleCI,3: chosen by judgement,1,circleci
 290,Clearbit,3: chosen by judgement,1,
 291,Clerk,3: chosen by judgement,1,clerk
@@ -294,9 +294,9 @@ rank,service,group,directories_listing_it,catalog_id_today
 293,ClickHouse,3: chosen by judgement,1,clickhouse
 294,Close,3: chosen by judgement,1,close
 295,CloudConvert,3: chosen by judgement,1,cloudconvert
-296,Cloudinary,3: chosen by judgement,1,
+296,Cloudinary,3: chosen by judgement,1,cloudinary
 297,Coinbase,3: chosen by judgement,0,
-298,Constant Contact,3: chosen by judgement,1,
+298,Constant Contact,3: chosen by judgement,1,constant-contact
 299,Crisp,3: chosen by judgement,1,
 300,CrowdStrike,3: chosen by judgement,1,
 301,Crunchbase,3: chosen by judgement,1,

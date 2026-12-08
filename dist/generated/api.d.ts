@@ -1632,6 +1632,69 @@ export declare const api: {
             readonly dev_token: "Developer token";
         };
     };
+    readonly braintree: {
+        readonly api: {
+            readonly type: "graphql";
+            readonly url: "https://developer.paypal.com/braintree/graphql/guides/making_api_calls/";
+            readonly base_url: "https://{environment.api}";
+            readonly headers: {
+                readonly "Braintree-Version": "2019-01-01";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "server_keys";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{public_key}";
+                        readonly password: "{private_key}";
+                    };
+                };
+            }];
+            readonly actions: readonly [{
+                readonly name: "ping";
+                readonly request: "POST /graphql";
+                readonly summary: "Run the fixed Braintree ping query. The documented result is data.ping equal to pong and carries no merchant identity.";
+                readonly input: {
+                    readonly query: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly enum: readonly ["query { ping }"];
+                    };
+                };
+            }, {
+                readonly name: "get_merchant_metadata";
+                readonly request: "POST /graphql";
+                readonly summary: "Read the authenticated merchant's GraphQL ID, country name, and time zone. The query reads no payments, customers, or user profile fields.";
+                readonly input: {
+                    readonly query: {
+                        readonly type: "string";
+                        readonly required: true;
+                        readonly enum: readonly ["query { viewer { merchant { id countryName timezone } } }"];
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "environment";
+            readonly label: "Braintree environment";
+            readonly help: "Choose the environment that issued the server API keys. Sandbox and production use separate keys.";
+            readonly choices: readonly [{
+                readonly value: "sandbox";
+                readonly label: "Sandbox";
+                readonly hosts: {
+                    readonly api: "payments.sandbox.braintree-api.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }, {
+                readonly value: "production";
+                readonly label: "Production";
+                readonly hosts: {
+                    readonly api: "payments.braintree-api.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }];
+        }];
+        readonly credentialLabels: {};
+    };
     readonly brandfetch: {
         readonly api: {
             readonly type: "actions";
@@ -2172,6 +2235,43 @@ export declare const api: {
             readonly api_key: "Checkly API key";
         };
     };
+    readonly "checkout-com": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}";
+            readonly url: "https://api-reference.checkout.com/tag/workflows";
+            readonly accepts: readonly [{
+                readonly credential: "secret_api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /workflows/event-types";
+                readonly response_fields: readonly ["0.id", "0.display_name", "0.events"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_workflow_event_types";
+                readonly request: "GET /workflows/event-types";
+                readonly summary: "Read the catalog of workflow event sources and event types, including their identifiers, names, and descriptions.";
+                readonly response_media_type: "application/json";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Checkout.com merchant API hostname";
+            readonly placeholder: "abcdefgh.api.sandbox.checkout.com";
+            readonly pattern: "^[a-z0-9]{8}\\.api(?:\\.sandbox)?\\.checkout\\.com$";
+            readonly host: {
+                readonly suffixes: readonly ["api.checkout.com", "api.sandbox.checkout.com"];
+            };
+            readonly help: "Copy the unique API hostname from Developer overview for the same merchant and environment as the secret key. Enter the hostname without a scheme, port, or path.";
+        }];
+        readonly credentialLabels: {
+            readonly secret_api_key: "Checkout.com secret API key";
+        };
+    };
     readonly chroma: {
         readonly api: {
             readonly type: "actions";
@@ -2204,6 +2304,31 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly database_key: "Chroma Cloud database API key";
+        };
+    };
+    readonly circle: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://api.circle.so/apis/admin-api/quick-start";
+            readonly base_url: "https://app.circle.so/api/admin/v2";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "admin_v2_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /community";
+                readonly account: "{id}";
+                readonly response_fields: readonly ["id", "name", "slug"];
+            };
+        };
+        readonly credentialLabels: {
+            readonly admin_v2_token: "Circle Admin API v2 token";
         };
     };
     readonly circleci: {
@@ -2475,6 +2600,64 @@ export declare const api: {
             readonly api_token: "API token";
         };
     };
+    readonly cloudinary: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://cloudinary.com/documentation/admin_api";
+            readonly base_url: "https://{region.api}/v1_1/{cloud_name}";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{key}";
+                        readonly password: "{secret}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /resources/image/upload?max_results=1";
+                readonly response_fields: readonly ["resources"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_image_assets";
+                readonly request: "GET /resources/image/upload?max_results=10";
+                readonly response_media_type: "application/json";
+                readonly summary: "Read up to ten uploaded image asset records in the selected product environment, including asset identifiers, delivery URLs, dimensions and the next-page cursor when present.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "cloud_name";
+            readonly label: "Cloud name";
+            readonly placeholder: "fixture-cloud";
+            readonly pattern: "^[A-Za-z][A-Za-z0-9-]{1,127}$";
+            readonly help: "Enter the cloud name shown for your Cloudinary product environment.";
+        }, {
+            readonly id: "region";
+            readonly label: "Cloudinary data center";
+            readonly help: "Most product environments use US. Select EU or Asia Pacific if your Enterprise environment was provisioned there.";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "US";
+                readonly hosts: {
+                    readonly api: "api.cloudinary.com";
+                };
+            }, {
+                readonly value: "eu";
+                readonly label: "EU";
+                readonly hosts: {
+                    readonly api: "api-eu.cloudinary.com";
+                };
+            }, {
+                readonly value: "ap";
+                readonly label: "Asia Pacific";
+                readonly hosts: {
+                    readonly api: "api-ap.cloudinary.com";
+                };
+            }];
+        }];
+        readonly credentialLabels: {};
+    };
     readonly cohere: {
         readonly api: {
             readonly type: "actions";
@@ -2542,6 +2725,33 @@ export declare const api: {
             readonly pattern: "^[A-Za-z0-9-]+$";
         }];
         readonly credentialLabels: {};
+    };
+    readonly "constant-contact": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://v3.developer.constantcontact.com/api_guide/account-services/account-get-details";
+            readonly base_url: "https://api.cc.email/v3";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /account/summary";
+                readonly account: "{encoded_account_id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_account_summary";
+                readonly request: "GET /account/summary";
+                readonly response_media_type: "application/json";
+                readonly summary: "Read the organization, account identifier and location settings, and account contact details including the contact name, email, phone and website. The request omits extra fields.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly access_token: "V3 OAuth access token";
+        };
     };
     readonly contentful: {
         readonly api: {
