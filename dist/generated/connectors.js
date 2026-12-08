@@ -61,6 +61,7 @@ import connector_gmail from "./connectors/gmail.js";
 import connector_gong from "./connectors/gong.js";
 import connector_google_calendar from "./connectors/google-calendar.js";
 import connector_google_chat from "./connectors/google-chat.js";
+import connector_google_cloud_pubsub from "./connectors/google-cloud-pubsub.js";
 import connector_google_cloud_storage from "./connectors/google-cloud-storage.js";
 import connector_google_contacts from "./connectors/google-contacts.js";
 import connector_google_docs from "./connectors/google-docs.js";
@@ -197,6 +198,7 @@ export const connectors = {
     "gong": connector_gong,
     "google-calendar": connector_google_calendar,
     "google-chat": connector_google_chat,
+    "google-cloud-pubsub": connector_google_cloud_pubsub,
     "google-cloud-storage": connector_google_cloud_storage,
     "google-contacts": connector_google_contacts,
     "google-docs": connector_google_docs,

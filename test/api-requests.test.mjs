@@ -907,3 +907,28 @@ test("Google Business Profile checks the first unfiltered personal account", asy
     ok: false, account: null,
   })
 })
+
+test("Google catalog reads keep selected resources and request headers fixed", async () => {
+  const pubsub = { project: "fixture-project", topic: "sample-topic" }
+  const topic = api.checkRequest("google-cloud-pubsub", "api_token", pubsub)
+  assert.equal(topic.url, "https://pubsub.googleapis.com/v1/projects/fixture-project/topics/sample-topic")
+  assert.equal(topic.headers.get("x-goog-user-project"), pubsub.project)
+  assert.equal(api.actionRequest("google-cloud-pubsub", "get_topic", {}, pubsub).url, topic.url)
+  assert.throws(() => api.checkRequest("google-cloud-pubsub", "api_token", { ...pubsub, topic: "googInternal" }), /topic/u)
+  assert.throws(() => api.actionRequest("google-cloud-pubsub", "get_topic", {}, { ...pubsub, topic: "topics/other" }), /topic/u)
+
+  const maps = { place_id: "ChIJj61dQgK6j4AR4GeTYWZsKWw" }
+  const place = api.checkRequest("google-maps", "api_key", maps)
+  assert.equal(place.url, "https://places.googleapis.com/v1/places/" + maps.place_id)
+  assert.equal(place.headers.get("x-goog-fieldmask"), "id")
+  assert.equal(place.headers.has("x-goog-api-key"), false)
+  assert.equal(api.credentialHeaders("google-maps", "api_key", { key: "fixture-key" }).get("x-goog-api-key"), "fixture-key")
+  assert.equal(api.actionDocument("google-maps", maps, { action: "get_place_id" }), null)
+  assert.throws(() => api.actionRequest("google-maps", "get_place_id", {}, { place_id: "places/other" }), /place_id/u)
+  assert.deepEqual(await api.readCheck("google-maps", Response.json({ id: maps.place_id })), { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("google-maps", Response.json({ id: "" })), { ok: false, account: null })
+
+  assert.throws(() => api.checkRequest("google-groups", "api_token", { group_id: "alias@example.test" }), /group_id/u)
+  assert.throws(() => api.checkRequest("google-meet", "api_token", { space_id: "abc-mnop-xyz" }), /space_id/u)
+  assert.deepEqual(await api.readCheck("google-search-console", Response.json({})), { ok: true, account: null })
+})

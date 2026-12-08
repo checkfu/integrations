@@ -4725,6 +4725,46 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly "google-cloud-pubsub": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://pubsub.googleapis.com";
+            readonly headers: {
+                readonly "X-Goog-User-Project": "{project}";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/projects/{project}/topics/{topic}";
+                readonly response_fields: readonly ["name"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_topic";
+                readonly request: "GET /v1/projects/{project}/topics/{topic}";
+                readonly summary: "Read the configured topic, including its labels, retention, key and schema references, and ingestion and transform settings.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "project";
+            readonly label: "Google Cloud project identifier";
+            readonly pattern: "^(?:[a-z][a-z0-9-]{4,28}[a-z0-9]|[0-9]{6,30})$";
+            readonly placeholder: "example-project";
+        }, {
+            readonly id: "topic";
+            readonly label: "Topic ID";
+            readonly pattern: "^(?!goog)[A-Za-z][A-Za-z0-9._~+-]{2,254}$";
+            readonly placeholder: "example-topic";
+            readonly help: "Enter one topic ID without the project or path prefix. This setup uses IDs without literal percent signs.";
+        }];
+        readonly credentialLabels: {
+            readonly api_token: "Google Cloud OAuth access token";
+        };
+    };
     readonly "google-cloud-storage": {
         readonly api: {
             readonly type: "actions";
@@ -4787,6 +4827,129 @@ export declare const api: {
             };
         };
         readonly credentialLabels: {};
+    };
+    readonly "google-groups": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://admin.googleapis.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /admin/directory/v1/groups/{group_id}";
+                readonly response_fields: readonly ["id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_group";
+                readonly request: "GET /admin/directory/v1/groups/{group_id}";
+                readonly summary: "Read the configured group's properties, including its name, email, description, aliases and direct member count.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "group_id";
+            readonly label: "Google Workspace group ID";
+            readonly pattern: "^[A-Za-z0-9]{1,128}$";
+            readonly placeholder: "01a2b3c4d5";
+            readonly help: "Use the group's unique Directory API ID.";
+        }];
+        readonly credentialLabels: {
+            readonly api_token: "Google Workspace OAuth access token";
+        };
+    };
+    readonly "google-maps": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://places.googleapis.com";
+            readonly headers: {
+                readonly "X-Goog-FieldMask": "id";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-Goog-Api-Key";
+                    readonly value: "{key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/places/{place_id}";
+                readonly response_fields: readonly ["id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_place_id";
+                readonly request: "GET /v1/places/{place_id}";
+                readonly summary: "Read only the ID of the configured place from Places API (New).";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "place_id";
+            readonly label: "Place ID";
+            readonly pattern: "^[A-Za-z0-9_-]{1,256}$";
+            readonly placeholder: "ChIJj61dQgK6j4AR4GeTYWZsKWw";
+            readonly help: "Enter one place ID of up to 256 characters for this setup.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Google Maps Platform API key";
+        };
+    };
+    readonly "google-meet": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://meet.googleapis.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v2/spaces/{space_id}";
+                readonly response_fields: readonly ["name"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_meeting_space";
+                readonly request: "GET /v2/spaces/{space_id}";
+                readonly summary: "Read the configured meeting space, including its join URL, phone and SIP access when available, settings and any active conference reference.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "space_id";
+            readonly label: "Meeting space ID";
+            readonly pattern: "^[A-Za-z0-9]{1,128}$";
+            readonly placeholder: "jQCFfuBOdN5z";
+            readonly help: "Enter the case-sensitive resource ID without the spaces prefix.";
+        }];
+        readonly credentialLabels: {
+            readonly api_token: "Google Meet OAuth access token";
+        };
+    };
+    readonly "google-search-console": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://www.googleapis.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /webmasters/v3/sites";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_accessible_sites";
+                readonly request: "GET /webmasters/v3/sites";
+                readonly summary: "Enumerate the caller's Search Console sites and permission levels.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_token: "Google Search Console OAuth access token";
+        };
     };
     readonly "google-slides": {
         readonly api: {

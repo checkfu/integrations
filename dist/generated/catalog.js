@@ -3101,6 +3101,26 @@ export const catalog = [
         ]
     },
     {
+        "id": "google-cloud-pubsub",
+        "name": "Google Cloud Pub/Sub",
+        "domain": "cloud.google.com",
+        "categories": [
+            "infrastructure"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "google-cloud-storage",
         "name": "Google Cloud Storage",
         "domain": "cloud.google.com",
@@ -3208,6 +3228,67 @@ export const catalog = [
             {
                 "kind": "provider",
                 "surface": "inference",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "google-groups",
+        "name": "Google Groups",
+        "domain": "google.com",
+        "categories": [
+            "communications"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "google-maps",
+        "name": "Google Maps",
+        "domain": "google.com",
+        "categories": [
+            "infrastructure"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "google-meet",
+        "name": "Google Meet",
+        "domain": "google.com",
+        "categories": [
+            "communications"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "google-search-console",
+        "name": "Google Search Console",
+        "domain": "google.com",
+        "categories": [
+            "analytics"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
                 "supported": true
             }
         ]

@@ -1084,6 +1084,24 @@ export const mcp_setup = {
       }
     ]
   },
+  "google-cloud-pubsub": {
+    "name": "Google Cloud Pub/Sub",
+    "url": "https://pubsub.googleapis.com/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in with your own Google OAuth client",
+        "permissions": "Allows tool calls with mcp.tools.call. Pub/Sub IAM permissions determine which calls can read or change topics, subscriptions and snapshots, or publish messages.",
+        "clientSetup": [
+          "Enable the Pub/Sub API in the project. Ask its administrator for MCP Tool User and only the Pub/Sub IAM permissions needed for the intended operations.",
+          "Create a Web application OAuth client in Google Auth Platform and configure consent for the Google account and Pub/Sub scope.",
+          "Register this authorized redirect URI: {redirect_url}",
+          "Copy the client ID and client secret into the boxes below."
+        ]
+      }
+    ]
+  },
   "google-cloud-storage": {
     "name": "Google Cloud Storage",
     "url": "https://storage.googleapis.com/storage/mcp",
