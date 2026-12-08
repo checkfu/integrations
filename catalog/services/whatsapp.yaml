@@ -32,14 +32,15 @@ reference:
           connect.
         - "In the App Dashboard, open WhatsApp, Configuration, and enter this address as the
           Callback URL: {events_url}"
-        - Enter any text as the Verify token, and choose Verify and save. Meta's check is answered
-          for you.
+        - Enter the same verification token configured on the receiver, then choose Verify and save.
+          The verification token is separate from the App Secret.
         - Under Webhook fields, subscribe to messages, which carries incoming messages and the
           statuses of outgoing ones.
       handshake:
         when:
           method: GET
           query: hub.challenge
+          token_query: hub.verify_token
           values:
             "{query.hub.mode}": subscribe
         respond:

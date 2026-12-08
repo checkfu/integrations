@@ -4,7 +4,7 @@ import { webhookPlan } from "./webhook-plan.js";
 import { webhookExceptions } from "./webhook-exceptions.js";
 import { hmacKeyBytes, isHmacType, sortedFormSignedContent, verifyHmac } from "./webhook-hmac.js";
 import { verifyEd25519 } from "./webhook-ed25519.js";
-import { verifySharedToken } from "./webhook-token.js";
+import { verifySharedToken, verifyToken } from "./webhook-token.js";
 import { verifyJwt } from "./webhook-jwt.js";
 import { bodyValue, isOpaqueId, isRecord, nonempty, normalizedUuid, parsePayload, readValue, renderValue } from "./webhook-values.js";
 export { webhookExceptions } from "./webhook-exceptions.js";
@@ -59,7 +59,24 @@ function captureValue(field, data) {
 }
 export async function webhookHandshake(source, request, secrets = [], options = {}) {
     const plan = getWebhook(source)?.handshake;
-    if (plan === undefined || request.method !== "POST")
+    if (plan === undefined)
+        return null;
+    if (plan.kind === "query") {
+        const { query } = request;
+        if (request.method !== "GET" || query === undefined || request.body.byteLength !== 0)
+            return null;
+        const read = (name) => {
+            const values = query.getAll(name);
+            return values.length === 1 ? values[0] : null;
+        };
+        const challenge = read(plan.field);
+        if (challenge === null || !/^[!-~]{1,512}$/u.test(challenge) ||
+            Object.entries(plan.values).some(([field, expected]) => read(field) !== expected))
+            return null;
+        const proof = await verifyToken(read(plan.token), options.challengeToken ?? "", 512);
+        return typeof proof === "string" ? null : { respond: { ...plan.response, body: challenge } };
+    }
+    if (request.method !== "POST")
         return null;
     const payload = parsePayload(request.body);
     if (plan.kind === "capture") {

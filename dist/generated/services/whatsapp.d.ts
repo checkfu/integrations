@@ -31,11 +31,12 @@ declare const _default: {
                     readonly credential: "app_secret";
                 }];
                 readonly requires: "A Meta app with the WhatsApp product, an HTTPS endpoint with a valid TLS certificate (Meta does not support self-signed ones), and, for the messages field, the whatsapp_business_messaging permission. Each Meta app can have one endpoint.";
-                readonly setup: readonly ["Copy the App Secret of your Meta app from the Meta App Dashboard into the box below and connect.", "In the App Dashboard, open WhatsApp, Configuration, and enter this address as the Callback URL: {events_url}", "Enter any text as the Verify token, and choose Verify and save. Meta's check is answered for you.", "Under Webhook fields, subscribe to messages, which carries incoming messages and the statuses of outgoing ones."];
+                readonly setup: readonly ["Copy the App Secret of your Meta app from the Meta App Dashboard into the box below and connect.", "In the App Dashboard, open WhatsApp, Configuration, and enter this address as the Callback URL: {events_url}", "Enter the same verification token configured on the receiver, then choose Verify and save. The verification token is separate from the App Secret.", "Under Webhook fields, subscribe to messages, which carries incoming messages and the statuses of outgoing ones."];
                 readonly handshake: {
                     readonly when: {
                         readonly method: "GET";
                         readonly query: "hub.challenge";
+                        readonly token_query: "hub.verify_token";
                         readonly values: {
                             readonly "{query.hub.mode}": "subscribe";
                         };

@@ -7,7 +7,7 @@ import { hmacKeyBytes, isHmacType, sortedFormSignedContent, verifyHmac } from ".
 import { verifyEd25519 } from "./webhook-ed25519.js"
 import type { Ed25519Verifier } from "./webhook-ed25519.js"
 import type { HmacVerificationOptions, HmacVerifier, SignatureResult } from "./webhook-hmac.js"
-import { verifySharedToken } from "./webhook-token.js"
+import { verifySharedToken, verifyToken } from "./webhook-token.js"
 import type { SharedToken } from "./webhook-token.js"
 import { verifyJwt } from "./webhook-jwt.js"
 import type { JwtVerifier, WebhookJwtOptions } from "./webhook-jwt.js"
@@ -39,6 +39,13 @@ type HandshakePlan =
   | {
       readonly kind: "response"
       readonly field: string
+      readonly values: Readonly<Record<string, string>>
+      readonly response: HandshakeResponse
+    }
+  | {
+      readonly kind: "query"
+      readonly field: string
+      readonly token: string
       readonly values: Readonly<Record<string, string>>
       readonly response: HandshakeResponse
     }
@@ -95,6 +102,10 @@ export interface SignedWebhookOptions {
   readonly receiverUrl?: string
   /** The receiver's freshness limit when the definition delegates this decision. */
   readonly timestampToleranceSeconds?: number
+}
+export interface WebhookHandshakeOptions extends SignedWebhookOptions {
+  /** The host-held challenge token, separate from the delivery signing secret. */
+  readonly challengeToken?: string
 }
 type WebhookVerificationOptions = SignedWebhookOptions & { readonly jwt?: WebhookJwtOptions }
 
@@ -154,11 +165,25 @@ function captureValue(field: string, data: unknown): string | null {
 }
 
 export async function webhookHandshake(
-  source: WebhookSource, request: WebhookRequest & { readonly method: string }, secrets: WebhookSecrets = [],
-  options: SignedWebhookOptions = {},
+  source: WebhookSource, request: WebhookRequest & { readonly method: string; readonly query?: URLSearchParams },
+  secrets: WebhookSecrets = [], options: WebhookHandshakeOptions = {},
 ): Promise<{ readonly secret: string } | { readonly respond: HandshakeResponse & { readonly body: string } } | null> {
   const plan = getWebhook(source)?.handshake
-  if (plan === undefined || request.method !== "POST") return null
+  if (plan === undefined) return null
+  if (plan.kind === "query") {
+    const { query } = request
+    if (request.method !== "GET" || query === undefined || request.body.byteLength !== 0) return null
+    const read = (name: string) => {
+      const values = query.getAll(name)
+      return values.length === 1 ? values[0]! : null
+    }
+    const challenge = read(plan.field)
+    if (challenge === null || !/^[!-~]{1,512}$/u.test(challenge) ||
+      Object.entries(plan.values).some(([field, expected]) => read(field) !== expected)) return null
+    const proof = await verifyToken(read(plan.token), options.challengeToken ?? "", 512)
+    return typeof proof === "string" ? null : { respond: { ...plan.response, body: challenge } }
+  }
+  if (request.method !== "POST") return null
   const payload = parsePayload(request.body)
   if (plan.kind === "capture") {
     if (webhookHeaders(source).some(name => request.headers.has(name))) return null

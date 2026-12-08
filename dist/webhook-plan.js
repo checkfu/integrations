@@ -113,10 +113,47 @@ function executableVerifier(spec) {
     }
     return executable;
 }
+function challengeResponseHeaders(value) {
+    const fields = value ?? {};
+    if (!isMapping(fields))
+        throw new Error("Expected webhook challenge response headers");
+    const headers = {};
+    for (const [key, content] of Object.entries(fields)) {
+        if (key.toLowerCase() !== "content-type" || content !== "text/plain") {
+            throw new Error("Expected a text/plain webhook challenge");
+        }
+        headers[key] = content;
+    }
+    return headers;
+}
+function queryChallenge(spec) {
+    const { when, capture, verify, respond } = spec;
+    const { query, token_query: token, values: conditions = {} } = when;
+    const parameterName = /^[a-z][a-z0-9_.-]{0,127}$/iu;
+    if (typeof query !== "string" || !parameterName.test(query) || typeof token !== "string" ||
+        !parameterName.test(token) || query === token || capture !== undefined || verify !== undefined ||
+        when.body_field !== undefined || !isMapping(conditions) ||
+        respond?.status !== 200 || respond.body !== `{query.${query}}`) {
+        throw new Error("Expected a query challenge with separate token and challenge parameters");
+    }
+    const values = {};
+    for (const [key, value] of Object.entries(conditions)) {
+        const parameter = /^\{query\.([a-z][a-z0-9_.-]{0,127})\}$/iu.exec(key)?.[1];
+        if (parameter === undefined || parameter === query || parameter === token || typeof value !== "string" || value === "") {
+            throw new Error("Expected fixed query challenge conditions on separate parameters");
+        }
+        values[parameter] = value;
+    }
+    const fields = challengeResponseHeaders(respond.headers);
+    const headers = Object.keys(fields).length === 0 ? { "Content-Type": "text/plain" } : fields;
+    return { kind: "query", field: query, token, values, response: { status: 200, headers } };
+}
 function handshakePlan(spec) {
     if (spec === undefined)
         return undefined;
     const { when, capture, respond, verify } = spec;
+    if (when.method === "GET")
+        return queryChallenge(spec);
     const field = when.body_field;
     const conditions = when.values ?? {};
     if (when.method !== "POST" || typeof field !== "string" || !/^[a-z][a-z0-9_]*$/u.test(field) ||
@@ -136,16 +173,7 @@ function handshakePlan(spec) {
     }
     if (capture === undefined && respond !== undefined && verify === true &&
         respond.status === 200 && respond.body === `{body.${field}}`) {
-        const headers = {};
-        const fields = respond.headers ?? {};
-        if (!isMapping(fields))
-            throw new Error("Expected webhook challenge response headers");
-        for (const [key, value] of Object.entries(fields)) {
-            if (key.toLowerCase() !== "content-type" || value !== "text/plain") {
-                throw new Error("Expected a text/plain webhook challenge");
-            }
-            headers[key] = value;
-        }
+        const headers = challengeResponseHeaders(respond.headers);
         return { kind: "response", field, values, response: { status: 200, headers } };
     }
     throw new Error("An unsigned challenge can only capture a single field. An echo requires a signature.");
