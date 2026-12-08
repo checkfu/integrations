@@ -384,6 +384,24 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In the repository or organization, open Settings, then Webhooks, and choose Add webhook.", "Payload URL: {events_url}", "Set the content type to application/json.", "Enter the webhook secret, choose which events to send, and save."];
     };
+    readonly gitlab: {
+        readonly name: "GitLab";
+        readonly setup: "import";
+        readonly secretPrefixes: readonly ["whsec_"];
+        readonly verify: readonly [{
+            readonly type: "standard_webhooks";
+            readonly tolerance_seconds: 300;
+        }];
+        readonly fields: {
+            readonly event: "{body.object_kind}";
+            readonly eventFallback: "{body.event_name}";
+            readonly id: "{header.webhook-id}";
+        };
+        readonly fieldFormats: {
+            readonly id: "opaque_id";
+        };
+        readonly instructions: readonly ["In the project or group, select Settings, Webhooks, and Add new webhook.", "In URL, paste: {events_url}", "Generate a signing token, then copy it into the receiver’s signing secret field.", "Select the triggers that should send events and keep the standard JSON payload.", "Add the webhook."];
+    };
     readonly grafana: {
         readonly name: "Grafana";
         readonly setup: "import";
@@ -691,6 +709,26 @@ export declare const webhooks: {
             readonly claimedId: "{header.x-razorpay-event-id}";
         };
         readonly instructions: readonly ["In the Razorpay Dashboard, go to Accounts & Settings, then under Website and app settings click Webhooks.", "Click Add New Webhook.", "In the Webhook Setup pop-up, enter this as the URL: {events_url}", "Enter a Secret (optional on Razorpay's side, but needed here to verify deliveries) and paste the same value into the box below.", "Enter an Alert Email, which receives notices of failures and deactivation.", "Under Active Events, select the events you want.", "Click Create Webhook."];
+    };
+    readonly render: {
+        readonly name: "Render";
+        readonly setup: "import";
+        readonly secretPrefixes: readonly ["whsec_"];
+        readonly verify: readonly [{
+            readonly type: "standard_webhooks";
+            readonly tolerance_seconds: 300;
+        }];
+        readonly fields: {
+            readonly event: "{body.type}";
+            readonly id: "{body.data.id}";
+            readonly account: "{body.data.serviceId}";
+        };
+        readonly equalFields: readonly [readonly ["header.webhook-id", "body.data.id"]];
+        readonly fieldFormats: {
+            readonly id: "opaque_id";
+            readonly account: "opaque_id";
+        };
+        readonly instructions: readonly ["In the Render Dashboard open Integrations, then Webhooks, and choose Create Webhook.", "Enter a name and this URL: {events_url}", "Select the events to send, then create the webhook.", "On the webhook's Settings page copy the signing secret (it begins whsec_) into the box below."];
     };
     readonly resend: {
         readonly name: "Resend";

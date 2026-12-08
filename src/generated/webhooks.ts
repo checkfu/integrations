@@ -614,6 +614,34 @@ export const webhooks = {
       "Enter the webhook secret, choose which events to send, and save."
     ]
   },
+  "gitlab": {
+    "name": "GitLab",
+    "setup": "import",
+    "secretPrefixes": [
+      "whsec_"
+    ],
+    "verify": [
+      {
+        "type": "standard_webhooks",
+        "tolerance_seconds": 300
+      }
+    ],
+    "fields": {
+      "event": "{body.object_kind}",
+      "eventFallback": "{body.event_name}",
+      "id": "{header.webhook-id}"
+    },
+    "fieldFormats": {
+      "id": "opaque_id"
+    },
+    "instructions": [
+      "In the project or group, select Settings, Webhooks, and Add new webhook.",
+      "In URL, paste: {events_url}",
+      "Generate a signing token, then copy it into the receiver’s signing secret field.",
+      "Select the triggers that should send events and keep the standard JSON payload.",
+      "Add the webhook."
+    ]
+  },
   "grafana": {
     "name": "Grafana",
     "setup": "import",
@@ -1060,6 +1088,40 @@ export const webhooks = {
       "Enter an Alert Email, which receives notices of failures and deactivation.",
       "Under Active Events, select the events you want.",
       "Click Create Webhook."
+    ]
+  },
+  "render": {
+    "name": "Render",
+    "setup": "import",
+    "secretPrefixes": [
+      "whsec_"
+    ],
+    "verify": [
+      {
+        "type": "standard_webhooks",
+        "tolerance_seconds": 300
+      }
+    ],
+    "fields": {
+      "event": "{body.type}",
+      "id": "{body.data.id}",
+      "account": "{body.data.serviceId}"
+    },
+    "equalFields": [
+      [
+        "header.webhook-id",
+        "body.data.id"
+      ]
+    ],
+    "fieldFormats": {
+      "id": "opaque_id",
+      "account": "opaque_id"
+    },
+    "instructions": [
+      "In the Render Dashboard open Integrations, then Webhooks, and choose Create Webhook.",
+      "Enter a name and this URL: {events_url}",
+      "Select the events to send, then create the webhook.",
+      "On the webhook's Settings page copy the signing secret (it begins whsec_) into the box below."
     ]
   },
   "resend": {

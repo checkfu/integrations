@@ -475,6 +475,166 @@ export declare const subscriptions: {
             readonly value: "Bearer {token}";
         };
     };
+    readonly render: {
+        readonly base: "https://api.render.com";
+        readonly types: readonly [{
+            readonly type: "branch_deleted";
+        }, {
+            readonly type: "build_started";
+        }, {
+            readonly type: "build_ended";
+        }, {
+            readonly type: "commit_ignored";
+        }, {
+            readonly type: "deploy_started";
+        }, {
+            readonly type: "deploy_ended";
+        }, {
+            readonly type: "image_pull_failed";
+        }, {
+            readonly type: "job_run_ended";
+        }, {
+            readonly type: "pipeline_minutes_exhausted";
+        }, {
+            readonly type: "pre_deploy_started";
+        }, {
+            readonly type: "pre_deploy_ended";
+        }, {
+            readonly type: "maintenance_started";
+        }, {
+            readonly type: "maintenance_ended";
+        }, {
+            readonly type: "maintenance_mode_enabled";
+        }, {
+            readonly type: "maintenance_mode_uri_updated";
+        }, {
+            readonly type: "server_available";
+        }, {
+            readonly type: "server_failed";
+        }, {
+            readonly type: "server_hardware_failure";
+        }, {
+            readonly type: "server_restarted";
+        }, {
+            readonly type: "service_suspended";
+        }, {
+            readonly type: "service_resumed";
+        }, {
+            readonly type: "zero_downtime_redeploy_started";
+        }, {
+            readonly type: "zero_downtime_redeploy_ended";
+        }, {
+            readonly type: "instance_count_changed";
+        }, {
+            readonly type: "autoscaling_started";
+        }, {
+            readonly type: "autoscaling_ended";
+        }, {
+            readonly type: "autoscaling_config_changed";
+        }, {
+            readonly type: "plan_changed";
+        }, {
+            readonly type: "cron_job_run_started";
+        }, {
+            readonly type: "cron_job_run_ended";
+        }, {
+            readonly type: "postgres_created";
+        }, {
+            readonly type: "postgres_available";
+        }, {
+            readonly type: "postgres_unavailable";
+        }, {
+            readonly type: "postgres_restarted";
+        }, {
+            readonly type: "postgres_backup_started";
+        }, {
+            readonly type: "postgres_backup_completed";
+        }, {
+            readonly type: "postgres_backup_failed";
+        }, {
+            readonly type: "postgres_pitr_checkpoint_started";
+        }, {
+            readonly type: "postgres_pitr_checkpoint_completed";
+        }, {
+            readonly type: "postgres_pitr_checkpoint_failed";
+        }, {
+            readonly type: "postgres_wal_archive_failed";
+        }, {
+            readonly type: "postgres_restore_failed";
+        }, {
+            readonly type: "postgres_restore_succeeded";
+        }, {
+            readonly type: "postgres_upgrade_started";
+        }, {
+            readonly type: "postgres_upgrade_succeeded";
+        }, {
+            readonly type: "postgres_upgrade_failed";
+        }, {
+            readonly type: "postgres_cluster_leader_changed";
+        }, {
+            readonly type: "postgres_ha_status_changed";
+        }, {
+            readonly type: "postgres_connection_pool_changed";
+        }, {
+            readonly type: "postgres_connection_pool_enabled_changed";
+        }, {
+            readonly type: "postgres_credentials_created";
+        }, {
+            readonly type: "postgres_credentials_deleted";
+        }, {
+            readonly type: "postgres_disk_size_changed";
+        }, {
+            readonly type: "postgres_disk_autoscaling_enabled_changed";
+        }, {
+            readonly type: "postgres_read_replicas_changed";
+        }, {
+            readonly type: "postgres_read_replica_stale";
+        }, {
+            readonly type: "key_value_available";
+        }, {
+            readonly type: "key_value_config_restart";
+        }, {
+            readonly type: "key_value_unhealthy";
+        }, {
+            readonly type: "disk_created";
+        }, {
+            readonly type: "disk_updated";
+        }, {
+            readonly type: "disk_deleted";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /v1/webhooks";
+            readonly require_events: true;
+            readonly inputs: readonly [{
+                readonly id: "ownerId";
+                readonly label: "Workspace ID";
+            }, {
+                readonly id: "name";
+                readonly label: "Webhook name";
+                readonly help: "The name the webhook is shown under in Render.";
+            }];
+            readonly body: {
+                readonly ownerId: "{ownerId}";
+                readonly url: "{events_url}";
+                readonly name: "{name}";
+                readonly enabled: true;
+                readonly eventFilter: "{types}";
+            };
+            readonly secret: {
+                readonly from_response: "{secret}";
+            };
+            readonly expect: {
+                readonly enabled: true;
+            };
+            readonly id: "{id}";
+            readonly unsubscribe: "DELETE /v1/webhooks/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
+    };
     readonly resend: {
         readonly base: "https://api.resend.com";
         readonly types: readonly [{

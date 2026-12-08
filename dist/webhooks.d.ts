@@ -21,7 +21,7 @@ export interface WebhookAdapter {
     readonly secretPrefixes?: readonly string[];
 }
 export type WebhookFieldFormat = "uuid" | "opaque_id";
-type WebhookFields = Readonly<Partial<Record<"event" | "id" | "account" | "claimedEvent" | "claimedId", string>>>;
+type WebhookFields = Readonly<Partial<Record<"event" | "eventFallback" | "id" | "account" | "claimedEvent" | "claimedId", string>>>;
 type HandshakeResponse = {
     readonly status: number;
     readonly headers: Readonly<Record<string, string>>;

@@ -50,6 +50,12 @@ export declare const webhook_setup: {
         readonly events: readonly ["crawl.started", "crawl.page", "crawl.completed", "batch_scrape.started", "batch_scrape.page", "batch_scrape.completed", "extract.started", "extract.completed", "extract.failed", "agent.started", "agent.action", "agent.completed", "agent.failed", "agent.cancelled", "monitor.page", "monitor.check.completed"];
         readonly requires: "An HTTPS receiver and the account webhook secret. The upstream job must be configured to send events to the receiver.";
     };
+    readonly gitlab: {
+        readonly name: "GitLab";
+        readonly requiresAccount: false;
+        readonly events: readonly ["push", "tag_push", "issue", "note", "merge_request", "wiki_page", "pipeline", "build", "deployment", "user_add_to_group", "user_remove_from_group", "user_update_for_group", "user_access_request_to_group", "user_access_request_denied_for_group", "project_create", "project_destroy", "subgroup_create", "subgroup_destroy", "feature_flag", "release", "milestone", "emoji", "access_token", "deploy_token", "vulnerability", "duo_workflow"];
+        readonly requires: "GitLab 19.1 or GitLab 19.0 with webhook signing enabled. A project webhook requires its Maintainer or Owner. A group webhook requires a group Owner on Premium or Ultimate.";
+    };
     readonly granola: {
         readonly name: "Granola";
         readonly requiresAccount: false;
@@ -101,6 +107,12 @@ export declare const webhook_setup: {
         readonly requiresAccount: true;
         readonly events: readonly ["qbo.customer.created.v1"];
         readonly requires: "An app in an Intuit developer account. Notifications arrive only for QuickBooks Online companies connected and authorized to the app through OAuth 2.0.";
+    };
+    readonly render: {
+        readonly name: "Render";
+        readonly requiresAccount: true;
+        readonly events: readonly ["branch_deleted", "build_started", "build_ended", "commit_ignored", "deploy_started", "deploy_ended", "image_pull_failed", "job_run_ended", "pipeline_minutes_exhausted", "pre_deploy_started", "pre_deploy_ended", "maintenance_started", "maintenance_ended", "maintenance_mode_enabled", "maintenance_mode_uri_updated", "server_available", "server_failed", "server_hardware_failure", "server_restarted", "service_suspended", "service_resumed", "zero_downtime_redeploy_started", "zero_downtime_redeploy_ended", "instance_count_changed", "autoscaling_started", "autoscaling_ended", "autoscaling_config_changed", "plan_changed", "cron_job_run_started", "cron_job_run_ended", "postgres_created", "postgres_available", "postgres_unavailable", "postgres_restarted", "postgres_backup_started", "postgres_backup_completed", "postgres_backup_failed", "postgres_pitr_checkpoint_started", "postgres_pitr_checkpoint_completed", "postgres_pitr_checkpoint_failed", "postgres_wal_archive_failed", "postgres_restore_failed", "postgres_restore_succeeded", "postgres_upgrade_started", "postgres_upgrade_succeeded", "postgres_upgrade_failed", "postgres_cluster_leader_changed", "postgres_ha_status_changed", "postgres_connection_pool_changed", "postgres_connection_pool_enabled_changed", "postgres_credentials_created", "postgres_credentials_deleted", "postgres_disk_size_changed", "postgres_disk_autoscaling_enabled_changed", "postgres_read_replicas_changed", "postgres_read_replica_stale", "key_value_available", "key_value_config_restart", "key_value_unhealthy", "disk_created", "disk_updated", "disk_deleted"];
+        readonly requires: "A workspace on the Pro plan or higher; only workspace admins can create or modify webhooks.";
     };
     readonly resend: {
         readonly name: "Resend";
