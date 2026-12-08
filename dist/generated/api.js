@@ -7360,6 +7360,37 @@ export const api = {
             "configuration_key": "Honeycomb configuration API key"
         }
     },
+    "hootsuite": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://platform.hootsuite.com/v1",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /me",
+                "response_fields": [
+                    "data.fullName"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_current_member",
+                    "request": "GET /me",
+                    "summary": "Read the current Hootsuite member's name, email, and account status."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "access_token": "Hootsuite access token"
+        }
+    },
     "hotjar": {
         "api": {
             "type": "actions",
@@ -8058,6 +8089,83 @@ export const api = {
             "api_key": "JumpCloud API key"
         }
     },
+    "kajabi": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.kajabi.com/v1",
+            "headers": {
+                "Accept": "application/vnd.api+json"
+            },
+            "accepts": [
+                {
+                    "credential": "client",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /sites/{site_id}?fields%5Bsites%5D=title",
+                "expect": {
+                    "data.type": "sites"
+                },
+                "response_fields": [
+                    "data.id",
+                    "data.attributes.title"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_site",
+                    "request": "GET /sites/{site_id}",
+                    "summary": "Read the selected site's title, subdomain, and timestamps."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "site_id",
+                "label": "Kajabi site ID",
+                "placeholder": "123",
+                "help": "Use the site ID returned for a site your Kajabi API user can access."
+            }
+        ],
+        "credentialLabels": {
+            "client": "Kajabi access token"
+        }
+    },
+    "keap": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.keap.com/crm/rest/v2",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /businessProfile",
+                "response_fields": [
+                    "name"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_business_profile",
+                    "request": "GET /businessProfile",
+                    "summary": "Read the authenticated Keap account's business profile."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "access_token": "Keap bearer token"
+        }
+    },
     "kit": {
         "api": {
             "type": "actions",
@@ -8085,6 +8193,114 @@ export const api = {
         },
         "credentialLabels": {
             "api_key": "Kit V4 API key"
+        }
+    },
+    "klarna": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{region.api}/ordermanagement/v1",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Basic {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /orders/{order_id}",
+                "response_fields": [
+                    "order_id",
+                    "status"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_order",
+                    "request": "GET /orders/{order_id}",
+                    "summary": "Read the selected order's status and amounts. The order can include the customer's address."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "Klarna region and environment",
+                "default": "europe",
+                "choices": [
+                    {
+                        "value": "europe",
+                        "label": "Europe",
+                        "hosts": {
+                            "api": "api.klarna.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "north_america",
+                        "label": "North America",
+                        "hosts": {
+                            "api": "api-na.klarna.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "oceania",
+                        "label": "Oceania",
+                        "hosts": {
+                            "api": "api-oc.klarna.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "europe_playground",
+                        "label": "Europe playground",
+                        "hosts": {
+                            "api": "api.playground.klarna.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "north_america_playground",
+                        "label": "North America playground",
+                        "hosts": {
+                            "api": "api-na.playground.klarna.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "oceania_playground",
+                        "label": "Oceania playground",
+                        "hosts": {
+                            "api": "api-oc.playground.klarna.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "order_id",
+                "label": "Klarna order ID",
+                "placeholder": "00000000-0000-4000-8000-000000000000",
+                "pattern": "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$",
+                "help": "Use the Klarna order UUID returned for an order in the selected merchant environment."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Klarna merchant API key"
         }
     },
     "klaviyo": {
