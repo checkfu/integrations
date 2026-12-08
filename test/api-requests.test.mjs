@@ -1119,3 +1119,35 @@ test("tenant credential checks read only one selected record on the configured o
   assert.deepEqual(await api.readCheck("lattice", Response.json({ id: "fixture-department", name: "Fixture" })),
     { ok: true, account: null })
 })
+
+test("member and merchant checks read only the authorized profile, site, or order", async () => {
+  assert.equal(api.checkRequest("hootsuite", "access_token").url, "https://platform.hootsuite.com/v1/me")
+  assert.deepEqual(await api.readCheck("hootsuite", Response.json({ data: { fullName: "Fixture Member" } })),
+    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("hootsuite", Response.json({ fullName: "Unexpected envelope" })),
+    { ok: false, account: null })
+
+  const site = { site_id: "123" }
+  const kajabi = api.checkRequest("kajabi", "client", site)
+  assert.equal(kajabi.url, "https://api.kajabi.com/v1/sites/123?fields%5Bsites%5D=title")
+  assert.equal(kajabi.headers.get("accept"), "application/vnd.api+json")
+  assert.deepEqual(await api.readCheck("kajabi", new Response(JSON.stringify({
+    data: { id: "123", type: "sites", attributes: { title: "Fixture Training" } },
+  }), { headers: { "content-type": "application/vnd.api+json" } })), { ok: true, account: null })
+
+  assert.equal(api.checkRequest("keap", "access_token").url, "https://api.keap.com/crm/rest/v2/businessProfile")
+  assert.equal(api.credentialHeaders("keap", "access_token", { token: "fixture" }).get("Authorization"), "Bearer fixture")
+  assert.deepEqual(await api.readCheck("keap", Response.json({ name: "Fixture Shop" })),
+    { ok: true, account: null })
+
+  const order = { region: "oceania_playground", order_id: "00000000-0000-4000-8000-000000000000" }
+  const klarna = api.checkRequest("klarna", "api_key", order)
+  assert.equal(klarna.url, `https://api-oc.playground.klarna.com/ordermanagement/v1/orders/${order.order_id}`)
+  assert.equal(klarna.redirect, "manual")
+  assert.equal(api.credentialHeaders("klarna", "api_key", { token: "fixture" }).get("Authorization"), "Basic fixture")
+  assert.throws(() => api.checkRequest("klarna", "api_key", { ...order, region: "other" }), /region/u)
+  assert.throws(() => api.checkRequest("klarna", "api_key", { ...order, order_id: "../orders" }), /order_id/u)
+  assert.deepEqual(await api.readCheck("klarna", Response.json({ order_id: order.order_id, status: "CAPTURED" })),
+    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("klarna", Response.json({ status: "CAPTURED" })), { ok: false, account: null })
+})

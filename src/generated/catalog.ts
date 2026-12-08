@@ -3919,6 +3919,23 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "hootsuite",
+    "name": "Hootsuite",
+    "domain": "hootsuite.com",
+    "categories": [
+      "marketing",
+      "social"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "hotjar",
     "name": "Hotjar",
     "domain": "hotjar.com",
@@ -4240,6 +4257,38 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "kajabi",
+    "name": "Kajabi",
+    "domain": "kajabi.com",
+    "categories": [
+      "cms",
+      "commerce"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "keap",
+    "name": "Keap",
+    "domain": "keap.com",
+    "categories": [
+      "crm"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "kit",
     "name": "Kit",
     "domain": "kit.com",
@@ -4262,6 +4311,21 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "klarna",
+    "name": "Klarna",
+    "domain": "klarna.com",
+    "categories": [
+      "payments"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },
