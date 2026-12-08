@@ -24,7 +24,7 @@ const page = (data, after) => ({
 const read = (body, options = initial) => readPoll(source, poll, Response.json(body, {
   headers: { link: '<https://outside.example/events?after=wrong>; rel="next"' },
 }), options)
-const planned = (options = initial) => new URL(pollRequest(source, poll, options).url)
+const planned = (/** @type {import("@checkfu/integrations/polling").PollOptions} */ options = initial) => new URL(pollRequest(source, poll, options).url)
 
 test("WorkOS bootstraps its documented directory event filter at an exact UTC timestamp", async () => {
   const setup = pollSetups(source)[0]

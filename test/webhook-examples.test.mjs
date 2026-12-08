@@ -93,8 +93,9 @@ for (const { source, at, name, secret, headers: sampleHeaders, body: sampleBody,
     const timing = { nowMs, ...(tolerance === "host" ? { timestampToleranceSeconds: maximum } : {}) }
     const result = await verifyWebhook(source, { headers, body }, secret, timing)
     assert.equal(result.ok, true)
+    const { events } = /** @type {{ events?: import("@checkfu/integrations/webhooks").VerifiedWebhook["events"] }} */ (result)
     assert.deepEqual({ proof: result.proof, ...metadata(result),
-      ...(result.events === undefined ? {} : { events: result.events.map(metadata) }) }, expected)
+      ...(events === undefined ? {} : { events: events.map(metadata) }) }, expected)
 
     const changedHeaders = new Headers(headers)
     changedHeaders.set(signatureHeader, headers.get(signatureHeader) + "tampered")
@@ -121,6 +122,7 @@ test("unsigned content type cannot change the interpretation of a signed body", 
   const payload = { event: { type: "app_mention" }, event_id: "Ev123", note: "&event_id=another" }
   const request = await signedRequest("slack", JSON.stringify(payload), secret)
   const original = await verifyWebhook("slack", request, secret)
+  assert.ok(original.ok)
   assert.equal(original.id, "Ev123")
   request.headers.set("content-type", "application/x-www-form-urlencoded")
   assert.deepEqual(await verifyWebhook("slack", request, secret), original)
@@ -170,11 +172,11 @@ test("Square authenticates the raw body with exactly the configured notification
     })
   }
   const tampered = new Headers({ "x-square-hmacsha256-signature": "changed" })
-  for (const [request, key] of [
+  for (const [request, key] of /** @type {Array<[{ headers: Headers, body: Buffer }, string]>} */ ([
     [{ headers: tampered, body }, secret],
     [{ headers, body: Buffer.concat([body, Buffer.from("\n")]) }, secret],
     [signed, "different-signature-key"],
-  ]) {
+  ])) {
     assert.deepEqual(await verifyWebhook("square", request, key, { receiverUrl }), {
       ok: false, reason: "signature",
     })

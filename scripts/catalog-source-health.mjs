@@ -68,7 +68,8 @@ export async function probeSourceLink(url, send) {
     try {
       response = await send(target.href, head)
     } catch (error) {
-      if (["AbortError", "TimeoutError"].includes(error?.name) || error?.code === "ETIMEDOUT") {
+      const failure = /** @type {{ name?: unknown, code?: unknown } | undefined} */ (error)
+      if (["AbortError", "TimeoutError"].includes(String(failure?.name)) || failure?.code === "ETIMEDOUT") {
         return unconfirmed("request timed out")
       }
       return unconfirmed("request failed")

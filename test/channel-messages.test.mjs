@@ -25,7 +25,7 @@ const transport = (payload, token) => ({
 
 test("signed channel batches map each message under its own authenticated account", async () => {
   const { receiveChannelDeliveries } = channelMessages
-  const source = structuredClone(line)
+  const source = /** @type {any} */ (structuredClone(line))
   source.surfaces.channel = { protocol: "catalog", maxReplyCharacters: 5000 }
   source.reference.surfaces.events.event_account = "{event.account}"
   const item = (account, id, userId) => ({
@@ -50,7 +50,7 @@ test("signed channel batches map each message under its own authenticated accoun
 })
 
 test("private conversation checks can read an address from a fixed API path", async () => {
-  const source = structuredClone(line)
+  const source = /** @type {any} */ (structuredClone(line))
   source.surfaces.channel = { protocol: "catalog", maxReplyCharacters: 5000 }
   source.reference.surfaces.channel.private_conversation_check = {
     proof: "signature",

@@ -45,6 +45,7 @@ test("Telegram shared-token proof keeps delivery fields as claims", async () => 
   })
   const ambiguous = { ...payload, edited_message: payload.message }
   const result = await verifyWebhook("telegram", delivered(ambiguous), secret)
+  assert.ok(result.ok)
   assert.equal(result.claimed?.event, null)
 })
 
@@ -61,7 +62,7 @@ test("Telegram refuses absent, changed, duplicated or oversized token proofs", a
 })
 
 test("a token in the JSON body cannot appear in a generated claim", async () => {
-  const source = event_type => ({
+  const source = event_type => /** @type {any} */ ({
     name: "Example",
     surfaces: { webhook: { setup: "import" } },
     reference: { surfaces: { events: {

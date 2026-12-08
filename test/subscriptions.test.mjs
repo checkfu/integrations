@@ -18,7 +18,7 @@ const nowMs = Date.parse("2026-12-07T12:00:00Z")
 const inputs = { owner: "test-account", repo: "sample" }
 
 test("subscription headers opt in to checked API settings for every request", () => {
-  const source = structuredClone(github)
+  const source = /** @type {any} */ (structuredClone(github))
   source.reference.settings = [{ id: "team", label: "Team", pattern: "^[a-z]+$", default: "default" }]
   const { api, events } = source.reference.surfaces
   api.headers = { "X-Team": "{team}", "X-Api-Version": "stable", "X-Unselected": "ignored" }
@@ -44,7 +44,7 @@ test("subscription headers opt in to checked API settings for every request", ()
 })
 
 test("subscription header selection rejects credentials, undeclared inputs, and secret settings", () => {
-  const source = structuredClone(github)
+  const source = /** @type {any} */ (structuredClone(github))
   source.reference.settings = [{ id: "private_value", label: "Secret", secret: true }]
   const { api, events } = source.reference.surfaces
   api.headers = { Authorization: "fixture", Cookie: "fixture", "X-Token": "fixture", "X-Other-Token": "fixture",
@@ -60,7 +60,7 @@ test("subscription header selection rejects credentials, undeclared inputs, and 
 })
 
 test("a source can keep verified delivery events outside managed registration", async () => {
-  const draft = structuredClone(github)
+  const draft = /** @type {any} */ (structuredClone(github))
   const events = draft.reference.surfaces.events
   events.subscribe.event_types = ["issue_comment"]
   events.types.find(event => event.type === "issue_comment").subscribe_as = "comment_alias"
@@ -70,7 +70,7 @@ test("a source can keep verified delivery events outside managed registration", 
   assert.equal(subscriptions.subscriptionEvent(source, "pull_request.opened"), null)
   const options = { url: endpoint, inputs, secret: "fixture-secret" }
   const request = subscribeRequest(source, { ...options, events: ["issue_comment"] }).request
-  assert.deepEqual((await request.json()).events, ["comment_alias"])
+  assert.deepEqual(/** @type {any} */ (await request.json()).events, ["comment_alias"])
   assert.throws(() => subscribeRequest(source, { ...options, events: ["pull_request"] }), /Unknown subscription event/u)
 
   for (const unsupported of [[], ["issue_comment", "issue_comment"], ["unknown"], "issue_comment"]) {
@@ -80,7 +80,7 @@ test("a source can keep verified delivery events outside managed registration", 
 })
 
 test("subscription API header names must be valid HTTP field names", () => {
-  const source = structuredClone(github)
+  const source = /** @type {any} */ (structuredClone(github))
   const { api, events } = source.reference.surfaces
   api.headers = { "X-Bad Header": "fixture" }
   events.subscribe.api_headers = ["X-Bad Header"]
@@ -90,7 +90,7 @@ test("subscription API header names must be valid HTTP field names", () => {
 })
 
 test("subscription headers preserve the HTTP transport and JSON media type", () => {
-  const source = structuredClone(github)
+  const source = /** @type {any} */ (structuredClone(github))
   source.reference.settings = [{ id: "content_type", label: "Content type" }]
   const { api, events } = source.reference.surfaces
   const options = {
@@ -197,7 +197,9 @@ test("AgentMail builds the documented organization webhook requests for curated 
 
   const { response_example } = agentmail.reference.surfaces.events.subscribe
   for (const source of agentMailSources) {
-    for (const [settings, host] of [[undefined, "api.agentmail.to"], [{ region: "eu" }, "api.agentmail.eu"]]) {
+    for (const [settings, host] of /** @type {Array<[Record<string, string> | undefined, string]>} */ ([
+      [undefined, "api.agentmail.to"], [{ region: "eu" }, "api.agentmail.eu"],
+    ])) {
       const registration = subscribeRequest(source, {
         url: endpoint, events: ["message.received", "message.sent", "message.received"], settings,
       })
@@ -225,7 +227,7 @@ test("AgentMail builds the documented organization webhook requests for curated 
 })
 
 test("AgentMail refuses empty or unsupported selections and incomplete registration receipts", async () => {
-  const invalid = structuredClone(privateAgentMail)
+  const invalid = /** @type {any} */ (structuredClone(privateAgentMail))
   invalid.reference.surfaces.events.subscribe.require_events = "true"
   assert.throws(() => defineService(invalid), /require_events: expected a boolean/u)
   for (const source of agentMailSources) {
@@ -288,7 +290,7 @@ test("registration receipts require the documented active or typed resource", as
   const folder = { target_id: "73835521473", target_type: "folder" }
   const boxRequest = subscribeRequest(box, { url: endpoint, inputs: folder, events: ["FILE.UPLOADED"] })
   assert.equal(boxRequest.secret, "held")
-  assert.deepEqual((await boxRequest.request.json()).target, { type: "folder", id: folder.target_id })
+  assert.deepEqual(/** @type {any} */ (await boxRequest.request.json()).target, { type: "folder", id: folder.target_id })
   assert.throws(() => subscribeRequest(box, {
     url: endpoint, inputs: { ...folder, target_id: "0" }, events: ["FILE.UPLOADED"],
   }), /target_id/u)
@@ -314,7 +316,9 @@ test("registration receipts require the documented active or typed resource", as
 })
 
 test("catalog registration fixtures parse with no API credential or transport", async () => {
-  for (const [id, { subscribe }] of Object.entries(catalogRecipes)) {
+  /** @type {Array<[string, import("@checkfu/integrations/subscriptions").SubscriptionDefinition]>} */
+  const recipes = Object.entries(catalogRecipes)
+  for (const [id, { subscribe }] of recipes) {
     const { default: definition } = await import(`@checkfu/integrations/services/${id}`)
     const example = definition.reference.surfaces.events.subscribe.response_example
     assert.ok(example, id)
@@ -399,7 +403,7 @@ test("Mautic registration confirms publication before accepting the receipt", as
     secret: "example-signing-secret", settings,
   })
   assert.equal(prepared.request.url, "https://mautic.example.com/api/hooks/new")
-  assert.equal((await prepared.request.json()).isPublished, true)
+  assert.equal(/** @type {any} */ (await prepared.request.json()).isPublished, true)
   for (const hook of [{ id: 2, isPublished: false }, { id: 2 }]) {
     await assert.rejects(readSubscription("mautic", Response.json({ hook }, { status: 201 })), /subscription response/u)
   }
@@ -500,7 +504,7 @@ test("registration setup identifies the directly used signed account input for c
   assert.equal(typeformSetup.accountInput, "form_id")
   assert.deepEqual(typeformSetup, subscriptions.subscriptionSetup(privateTypeform))
 
-  const privateSource = structuredClone(privateTypeform)
+  const privateSource = /** @type {any} */ (structuredClone(privateTypeform))
   const { subscribe } = privateSource.reference.surfaces.events
   subscribe.request = "POST /webhooks/{tag}"
   subscribe.body.form = { id: "{form_id}" }
@@ -511,7 +515,7 @@ test("registration setup identifies the directly used signed account input for c
   for (const source of ["typeform", privateTypeform]) {
     assert.equal(subscribeRequest(source, options).request.url, "https://api.typeform.com/forms/lT4Z3j/webhooks/phoenix")
   }
-  assert.deepEqual((await subscribeRequest(privateSource, options).request.json()).form, { id: "lT4Z3j" })
+  assert.deepEqual(/** @type {any} */ (await subscribeRequest(privateSource, options).request.json()).form, { id: "lT4Z3j" })
 })
 
 test("registration account input rejects unverified accounts and inputs that cannot bind the create request", () => {
@@ -545,7 +549,7 @@ test("registration account input rejects unverified accounts and inputs that can
     },
   }
   for (const [label, mutate] of Object.entries(mutations)) {
-    const source = structuredClone(typeform)
+    const source = /** @type {any} */ (structuredClone(typeform))
     const { events } = source.reference.surfaces
     events.subscribe.account_input = "form_id"
     mutate(source, events, events.subscribe)
@@ -583,7 +587,7 @@ test("registration setup identifies the endpoint input and cleans up through the
     assert.equal(removal.url, request.url)
   }
 
-  const privateSource = structuredClone(privateTypeform)
+  const privateSource = /** @type {any} */ (structuredClone(privateTypeform))
   const { subscribe } = privateSource.reference.surfaces.events
   delete subscribe.account_input
   subscribe.id = "{webhook.locator}"
@@ -633,7 +637,7 @@ test("registration endpoint input requires a distinct required path field and a 
     },
   }
   for (const [label, mutate] of Object.entries(mutations)) {
-    const source = structuredClone(typeform)
+    const source = /** @type {any} */ (structuredClone(typeform))
     const { subscribe } = source.reference.surfaces.events
     subscribe.endpoint_input = "tag"
     mutate(subscribe)

@@ -24,7 +24,7 @@ test("a custom setup excludes unsigned events and verifiers that need extra host
     { signed_content: "{body}", event_type: "{header.x-untrusted}" },
     { signed_content: "{url}{body}", event_type: "{body.event_type}" },
   ]) {
-    const source = structuredClone(typeform)
+    const source = /** @type {any} */ (structuredClone(typeform))
     const events = source.reference.surfaces.events
     events.event_type = verify.event_type
     events.verify.signed_content = verify.signed_content
@@ -56,7 +56,7 @@ test("an alternate proof cannot bypass required receiver freshness", () => {
     { ...verify, header: "x-old-signature", timestamp: { ...verify.timestamp, tolerance_seconds: 300 } },
     { type: "standard_webhooks" },
   ]) {
-    const source = structuredClone(goToWebinar)
+    const source = /** @type {any} */ (structuredClone(goToWebinar))
     source.reference.surfaces.events.more_verify = [fallback]
     assert.equal(manualWebhookSetup(source, { timestampToleranceSeconds: 60 }), null)
   }
@@ -67,7 +67,7 @@ test("the catalog advertises a manual setup only when the public projection offe
     capabilities.some(capability => capability.surface === "webhook" && capability.manualSetup))
   assert.ok(advertised.some(({ id }) => id === "typeform"))
   for (const { id, capabilities } of catalogByKind.trigger) {
-    const trigger = capabilities.find(({ surface }) => surface === "webhook")
+    const trigger = capabilities.find(capability => capability.surface === "webhook")
     assert.equal(trigger?.manualSetup === true, manualWebhookSetup(id) !== null, id)
     const timed = manualWebhookSetup(id, { timestampToleranceSeconds: 300 })
     assert.equal(trigger?.manualSetupWithHostTimestamp === true, timed?.requiresTimestampTolerance === true, id)

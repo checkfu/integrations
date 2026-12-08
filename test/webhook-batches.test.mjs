@@ -10,12 +10,18 @@ const { secret } = example
 const signature = example.headers["x-line-signature"]
 const body = Buffer.from(example.body)
 const { destination } = JSON.parse(example.body)
+/** @param {unknown} result */
+const verifiedBatch = result => /** @type {import("@checkfu/integrations/webhooks").VerifiedWebhook} */ (result)
 const rawRequest = (body, signature) => ({ body, headers: new Headers({ "x-line-signature": signature }) })
 const signedRequest = value => {
   const body = Buffer.from(JSON.stringify(value))
   return rawRequest(body, createHmac("sha256", secret).update(body).digest("base64"))
 }
 
+/**
+ * @param {Partial<import("@checkfu/integrations/validate").EventsSurface>} [overrides]
+ * @returns {import("@checkfu/integrations/validate").ServiceDefinition}
+ */
 function definition(overrides = {}) {
   const events = line.reference.surfaces.events
   return {
@@ -50,25 +56,25 @@ test("direct and nested array selectors resolve authenticated items in delivery 
     { event: "follow", id: "event-b", account: destination, payload: second },
   ]
 
-  const flat = await verifyWebhook(definition(), signedRequest({ destination, events: [first, second] }), secret)
+  const flat = verifiedBatch(await verifyWebhook(definition(), signedRequest({ destination, events: [first, second] }), secret))
   assert.equal(flat.ok, true)
   assert.equal(flat.event, null)
   assert.equal(flat.id, null)
   assert.deepEqual(flat.events, events)
 
   const payload = { destination, entry: [{ changes: [first] }, { changes: [] }, { changes: [second] }] }
-  const nested = await verifyWebhook(definition({ batch: "body.entry.*.changes" }), signedRequest(payload), secret)
+  const nested = verifiedBatch(await verifyWebhook(definition({ batch: "body.entry.*.changes" }), signedRequest(payload), secret))
   assert.equal(nested.ok, true)
   assert.deepEqual(nested.events, events)
 
-  const root = await verifyWebhook(definition({ batch: "body", event_account: undefined }),
-    signedRequest([first, second]), secret)
+  const root = verifiedBatch(await verifyWebhook(definition({ batch: "body", event_account: undefined }),
+    signedRequest([first, second]), secret))
   assert.equal(root.ok, true)
   assert.deepEqual(root.events, events.map(event => ({ ...event, account: null })))
 
   const headerClaim = signedRequest({ destination, events: [first] })
   headerClaim.headers.set("x-event-id", "unsigned-id")
-  const claimed = await verifyWebhook(definition({ event_id: "{header.x-event-id}" }), headerClaim, secret)
+  const claimed = verifiedBatch(await verifyWebhook(definition({ event_id: "{header.x-event-id}" }), headerClaim, secret))
   assert.equal(claimed.ok, true)
   assert.equal(claimed.claimed.id, "unsigned-id")
   assert.equal(claimed.events[0].id, null)
@@ -77,6 +83,7 @@ test("direct and nested array selectors resolve authenticated items in delivery 
 test("a signed body timestamp cannot be skipped by sending a root array", async () => {
   const nowMs = Date.parse("2026-12-07T07:00:00Z")
   const timing = { nowMs, timestampToleranceSeconds: 60 }
+  /** @type {import("@checkfu/integrations/validate").EventVerifier} */
   const timed = {
     ...line.reference.surfaces.events.verify,
     timestamp: { value: "{body.sentAt}", unit: "ms", tolerance_seconds: "host" },
@@ -107,6 +114,7 @@ test("batch verification rejects malformed items and plans without a raw-body pr
   assert.deepEqual(await verifyWebhook(nested, signedRequest({ entry: [{ changes: [] }, {}] }), secret),
     { ok: false, reason: "malformed" })
 
+  /** @type {Array<Partial<import("@checkfu/integrations/validate").EventsSurface>>} */
   const unsupportedPlans = [
     { batch: undefined },
     { batch: "header.x-line-signature" },

@@ -56,7 +56,7 @@ async function importOfficial(pages, output) {
       headers: { "user-agent": "checkfu/integrations MCP index importer" },
     })
     if (!response.ok) throw new Error(`MCP Registry returned HTTP ${response.status}`)
-    const body = await response.json()
+    const body = /** @type {{ servers?: unknown, metadata?: { nextCursor?: unknown } }} */ (await response.json())
     if (!Array.isArray(body.servers)) throw new Error("Unexpected MCP Registry response")
     for (const entry of body.servers) {
       const row = candidate(entry)

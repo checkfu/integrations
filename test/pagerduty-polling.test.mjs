@@ -83,6 +83,7 @@ test("PagerDuty rejects ambiguous ordering and invalid or missing vendor receipt
   for (const bad of [
     receipt([], false, 1),
     receipt([], false, 0, 3),
+    // @ts-expect-error -- a string "more" flag is an invalid vendor receipt on purpose
     receipt([], "true"),
     receipt([incident(3, 1)], true),
     receipt([incident(3, 1), incident(4, 2), incident(5, 3)], false),

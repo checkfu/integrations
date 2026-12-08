@@ -10,6 +10,13 @@ const project = "project_one"
 const payload = { id: delivery, type: "message.received", projectId: project, data: { projectId: project } }
 const signing = new Webhook(secret)
 
+/** @typedef {Partial<import("@checkfu/integrations/validate").EventsSurface>} EventsOverrides */
+/** @typedef {import("@checkfu/integrations/webhooks").VerifiedWebhook} VerifiedWebhook */
+
+/**
+ * @param {EventsOverrides} [overrides]
+ * @returns {any} a private definition with only the fields webhook verification reads
+ */
 function definition(overrides = {}) {
   return {
     id: "application-test",
@@ -57,11 +64,11 @@ test("signed header and body coordinates must match before routing an event", as
 })
 
 test("an unsigned header and a partial verifier cannot authorize an equality condition", async () => {
-  for (const events of [
+  for (const events of /** @type {EventsOverrides[]} */ ([
     { require_equal: [["{header.x-project}", "{body.projectId}"]] },
     { require_equal: [["{body.projectId}", "project_one"]] },
     { verify: { type: "token", header: "x-project" } },
-  ]) {
+  ])) {
     assert.deepEqual(await verify(payload, definition(events)), { ok: false, reason: "unknown_source" })
   }
 })
@@ -79,11 +86,13 @@ test("explicit signed integer metadata accepts only safe, positive JSON numbers"
     assert.equal(result.account, null)
     assert.equal(result.id, null)
   }
-  assert.equal((await verify({ ...payload, workspace: 42 }, definition(fields))).account, null)
+  const unformatted = await verify({ ...payload, workspace: 42 }, definition(fields))
+  assert.ok(unformatted.ok)
+  assert.equal(unformatted.account, null)
 })
 
 test("integer metadata must be one fully signed JSON field", async () => {
-  for (const fields of [
+  for (const fields of /** @type {EventsOverrides[]} */ ([
     { event_account: "{header.x-project}" },
     { event_account: "workspace-{body.workspace}" },
     { event_account: "{BODY.workspace}" },
@@ -91,8 +100,10 @@ test("integer metadata must be one fully signed JSON field", async () => {
     { event_account: "{body.workspace}", verify: { type: "token", header: "x-project" } },
     { event_account: "{body.workspace}", more_verify: [{ type: "hmac_sha256", encoding: "hex",
       header: "x-hook-signature", header_format: "{signature}", signed_content: "{body.id}" }] },
-  ]) {
-    for (const format of ["positive_integer", "positive_int64", "positive_int64_or_string"]) {
+  ])) {
+    /** @type {Array<import("@checkfu/integrations/webhooks").WebhookFieldFormat>} */
+    const formats = ["positive_integer", "positive_int64", "positive_int64_or_string"]
+    for (const format of formats) {
       const source = definition({ require_equal: undefined, field_formats: { account: format }, ...fields })
       assert.deepEqual(await verify({ ...payload, workspace: 42 }, source), { ok: false, reason: "unknown_source" })
     }
@@ -113,7 +124,7 @@ test("signed 64-bit identifiers preserve adjacent values above the safe integer 
   assert.equal(accepted.ok, true)
   assert.equal(accepted.account, lower)
   assert.equal(accepted.id, upper)
-  assert.equal(typeof accepted.payload.data.ownerId, "number")
+  assert.equal(typeof /** @type {any} */ (accepted.payload).data.ownerId, "number")
   for (const invalid of ['"42"', "-1", "0", "1.5", "1e3", "9223372036854775808", "null"]) {
     const result = await verifyRaw(raw(invalid, invalid), numeric)
     assert.equal(result.ok, true)
@@ -157,7 +168,7 @@ test("signed batch items each normalize their own numeric account", async () => 
     { kind: "second", id: "two", workspace: "42" },
   ] }, numericBatch)
   assert.equal(result.ok, true)
-  assert.deepEqual(result.events.map(({ account }) => account), ["42", null])
+  assert.deepEqual(/** @type {VerifiedWebhook} */ (result).events.map(({ account }) => account), ["42", null])
 })
 
 test("signed batch items read each wide integer under its own event", async () => {
@@ -173,7 +184,8 @@ test("signed batch items read each wide integer under its own event", async () =
     '{"id":"two","type":"second","tenantId":9223372036854775807}]}'
   const result = await verifyRaw(raw, numeric)
   assert.equal(result.ok, true)
-  assert.deepEqual(result.events.map(({ account }) => account), ["9223372036854775806", "9223372036854775807"])
+  assert.deepEqual(/** @type {VerifiedWebhook} */ (result).events.map(({ account }) => account),
+    ["9223372036854775806", "9223372036854775807"])
 
   numeric.reference.surfaces.events.event_account = "{EVENT.tenantId}"
   assert.deepEqual(await verifyRaw(raw, numeric), { ok: false, reason: "unknown_source" })
@@ -185,8 +197,12 @@ test("a signed event falls back only to another signed field", async () => {
   const selected = await verify(alternative, withFallback)
   assert.equal(selected.ok, true)
   assert.equal(selected.event, "membership_created")
-  assert.equal((await verify({ ...alternative, type: "push" }, withFallback)).event, "push")
-  assert.equal((await verify({ ...alternative, action: undefined }, withFallback)).event, null)
+  const typed = await verify({ ...alternative, type: "push" }, withFallback)
+  assert.ok(typed.ok)
+  assert.equal(typed.event, "push")
+  const untyped = await verify({ ...alternative, action: undefined }, withFallback)
+  assert.ok(untyped.ok)
+  assert.equal(untyped.event, null)
 
   const refused = { ok: false, reason: "unknown_source" }
   assert.deepEqual(await verify(alternative, definition({ event_type_fallback: "{header.x-project}" })), refused)

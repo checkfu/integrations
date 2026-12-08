@@ -30,7 +30,7 @@ const expected = {
   ok: true,
   proof: "signature",
   claimed: { event: null, id: null },
-  payload: JSON.parse(body),
+  payload: JSON.parse(body.toString()),
   event: "Issue.create",
   account: organizationId,
   id: createHash("sha256").update(JSON.stringify(event)).digest("hex"),

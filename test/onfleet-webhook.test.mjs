@@ -46,6 +46,7 @@ const headers = new Headers({
   "X-Private-Account": "unsigned-account",
 })
 
+/** @type {import("@checkfu/integrations/validate").ServiceDefinition} */
 const source = {
   format: 1,
   id: "private-onfleet-source",
@@ -69,10 +70,10 @@ const source = {
 
 test("private SHA-512 webhook definitions verify the documented Onfleet calculation and preserve claim trust", async () => {
   const definition = defineService(source)
-  assert.deepEqual(webhookHeaders(definition).sort(), ["x-onfleet-signature", "x-private-delivery"])
+  assert.deepEqual([...webhookHeaders(definition)].sort(), ["x-onfleet-signature", "x-private-delivery"])
   const verified = {
     ok: true, proof: "signature", event: "taskPredictedEta", id: null, account: null,
-    claimed: { event: null, id: "unsigned-delivery" }, payload: JSON.parse(body),
+    claimed: { event: null, id: "unsigned-delivery" }, payload: JSON.parse(body.toString()),
   }
   assert.deepEqual(await verifyWebhook(definition, { headers, body }, secret.toUpperCase()), verified)
   const replaced = new Headers(headers)
@@ -102,7 +103,7 @@ test("SHA-512 rejects altered bytes, alternative signature encodings, and invali
 })
 
 test("configured prefixes also validate the hex key at endpoint setup", async () => {
-  const definition = structuredClone(source)
+  const definition = /** @type {any} */ (structuredClone(source))
   definition.surfaces.webhook.secretPrefixes = ["hook_"]
   definition.reference.surfaces.events.verify.secret.strip_prefix = "hook_"
   assert.equal(isWebhookEndpointSecret(defineService(definition), `hook_${secret}`), true)

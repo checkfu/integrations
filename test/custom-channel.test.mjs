@@ -50,7 +50,7 @@ test("private channels receive authenticated text and prepare credential-free th
     ],
   })
   assert.equal(await receiveChannel(service, { body, headers }, "wrong-key"), null)
-  const unbound = structuredClone(service)
+  const unbound = /** @type {any} */ (structuredClone(service))
   unbound.reference.surfaces.events.event_type = "{header.X-Event}"
   assert.deepEqual(await receiveChannel(unbound, { body, headers }, secret), {
     proof: "signature", account: "work1", messages: [],
@@ -66,7 +66,7 @@ test("private channels receive authenticated text and prepare credential-free th
 })
 
 test("signed text parts stay in one message and replies target the verified conversation", async () => {
-  const source = structuredClone(service)
+  const source = /** @type {any} */ (structuredClone(service))
   const { events, channel } = source.reference.surfaces
   events.event_account = "{body.workspace}"
   delete channel.route

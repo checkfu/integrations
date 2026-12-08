@@ -107,11 +107,12 @@
     "generate": "bun scripts/generate.mjs",
     "generate:check": "bun scripts/generate.mjs --check",
     "typecheck": "tsc",
+    "typecheck:test": "tsc -p tsconfig.test.json",
     "stats": "bun scripts/stats.mjs",
     "test:built": "bun test ./test/*.test.mjs",
     "test:node": "node --test test/*.test.mjs",
     "test": "bun run generate:check && bun run build && bun run test:built",
-    "verify": "bun run generate:check && bun run build && bun run typecheck && bun run stats --check && bun run test:built && bun run test:node",
+    "verify": "bun run generate:check && bun run build && bun run typecheck && bun run typecheck:test && bun run stats --check && bun run test:built && bun run test:node",
     "verify:installed": "node scripts/verify-installed.mjs"
   },
   "devDependencies": {
@@ -125,6 +126,7 @@
     "@paddle/paddle-node-sdk": "3.13.0",
     "@polar-sh/sdk": "1.5.0",
     "@shopify/shopify-api": "15.1.4",
+    "@types/node": "26.6.11",
     "discord-interactions": "4.4.0",
     "publint": "0.3.25",
     "standardwebhooks": "1.4.2",

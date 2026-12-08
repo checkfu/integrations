@@ -43,6 +43,9 @@ const native = {
   },
 }
 
+/** @typedef {(headers: Headers, header: string, prefix: string, mac: string) => void} HeaderEdit */
+
+/** @param {HeaderEdit} [edit] */
 async function nativeReceipt(source, bytes, edit = () => {}, verifySecret = secret) {
   const { header, prefix } = native[source]
   const request = await signedRequest(source, bytes, secret)
@@ -52,26 +55,26 @@ async function nativeReceipt(source, bytes, edit = () => {}, verifySecret = secr
 
 for (const [source, fixture] of Object.entries(native)) {
   test(`${source} rejects authenticated bodies that are not UTF-8 JSON objects`, async t => {
-    for (const [name, bytes] of [
+    for (const [name, bytes] of /** @type {Array<[string, Buffer]>} */ ([
       ["invalid JSON", Buffer.from("{")],
       ["invalid UTF-8 in a JSON string", Buffer.from([34, 255, 34])],
       ["array", json([])],
       ["primitive", json(7)],
-    ]) {
+    ])) {
       await t.test(name, async () => assert.deepEqual(await nativeReceipt(source, bytes), { ok: false, reason: "malformed" }))
     }
   })
 
   test(`${source} fails closed on malformed signatures and wrong keys`, async t => {
     const bytes = json(Object.values(fixture.events)[0])
-    for (const [name, edit, verifySecret] of [
+    for (const [name, edit, verifySecret] of /** @type {Array<[string, HeaderEdit, string?]>} */ ([
       ["missing header", (headers, header) => headers.delete(header)],
       ["non-hex signature", (headers, header, prefix) => headers.set(header, prefix + "z".repeat(64))],
       ["short signature", (headers, header, prefix) => headers.set(header, prefix + "00")],
       ["wrong format", (headers, header, prefix, mac) => headers.set(header, "sha1=" + mac)],
       ["empty secret", () => {}, ""],
       ["different secret", () => {}, wrongSecret],
-    ]) {
+    ])) {
       await t.test(name, async () =>
         assert.equal((await nativeReceipt(source, bytes, edit, verifySecret)).ok, false))
     }
@@ -94,6 +97,7 @@ test("authenticated deliveries report fields independently of Checkfu routing", 
   const github = native.github.events["issues.opened"]
   const linear = native.linear.events["Issue.create"]
   const notion = native.notion.events["page.created"]
+  /** @type {Array<[string, object, object, Record<string, unknown>]>} */
   const cases = [
     ["github", github, { repository: undefined }, { account: null }],
     ["github", github, { repository: {} }, { account: null }],
@@ -225,7 +229,7 @@ test("Discord reply truncation preserves Unicode and suppresses parsed mentions"
   ]) {
     const request = discordReplyRequest("123", "fixture", reply)
     assert.equal(request.redirect, "manual")
-    const { content, allowed_mentions } = await request.json()
+    const { content, allowed_mentions } = /** @type {{ content: string, allowed_mentions: unknown }} */ (await request.json())
     assert.equal(content, expected)
     assert.ok(content.length <= 2000 && content.isWellFormed())
     assert.deepEqual(allowed_mentions, { parse: [] })

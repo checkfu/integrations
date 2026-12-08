@@ -12,7 +12,7 @@ import { classifyMcp } from "../scripts/mcp-probe.mjs"
 
 const capability = (surface, supported = true) => ({ kind: "connector", surface, supported })
 const entry = (id, surface = "mcp", supported = true) => ({ id, capabilities: [capability(surface, supported)] })
-const setup = (url, authentication = [], settings = []) => ({ url, authentication, settings })
+const setup = (url, authentication = [], settings = []) => /** @type {any} */ ({ url, authentication, settings })
 const response = (status, body = "", headers = {}) => ({ status, body, headers: new Headers(headers) })
 const json = payload => response(200, JSON.stringify(payload), { "content-type": "application/json" })
 const initialized = { jsonrpc: "2.0", id: 1, result: { protocolVersion: "2025-11-25", serverInfo: { name: "Example" } } }

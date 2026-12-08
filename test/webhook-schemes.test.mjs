@@ -13,13 +13,16 @@ test("compiled HMAC plans come from each source's verification definition", asyn
   const signature = await sign(secret, json)
   const headers = new Headers({ "x-hub-signature-256": signature })
   const body = Buffer.from(json)
-  assert.equal((await verifyWebhook("github", { headers, body }, secret)).event, "issues.opened")
+  const opened = await verifyWebhook("github", { headers, body }, secret)
+  assert.ok(opened.ok)
+  assert.equal(opened.event, "issues.opened")
   headers.set("x-hub-signature-256", signature + ", " + signature)
   assert.deepEqual(await verifyWebhook("github", { headers, body }, secret), { ok: false, reason: "signature" })
 })
 
 test("compiled metadata classifies unsigned headers as claims", () => {
   assert.equal(webhooks.github.fields.claimedEvent, "{header.X-GitHub-Event}")
+  // @ts-expect-error -- GitHub's event header is unsigned, so the plan must not declare a signed event field
   assert.equal(webhooks.github.fields.event, undefined)
   assert.equal(webhooks.github.fields.claimedId, "{header.X-GitHub-Delivery}")
   assert.equal(webhooks.resend.fields.id, "{header.svix-id}")
@@ -29,7 +32,7 @@ test("compiled metadata classifies unsigned headers as claims", () => {
 
 test("the compiler rejects unsigned timestamps and unconstrained signed headers", async () => {
   const { webhookPlan } = await import("../dist/webhook-plan.js")
-  const sample = (options) => ({
+  const sample = (options) => /** @type {any} */ ({
     name: "Example",
     surfaces: { webhook: { setup: "import" } },
     reference: { surfaces: { events: {
@@ -79,7 +82,9 @@ test("a webhook whose sender leaves freshness to the receiver requires the host 
     "x-signature": createHmac("sha256", secret).update("v0:" + timestamp + ":").update(body).digest("hex"),
   })
   const request = { headers, body }
-  assert.equal((await verifyWebhook(source, request, secret, { nowMs, timestampToleranceSeconds: 5 })).id, "delivery")
+  const fresh = await verifyWebhook(source, request, secret, { nowMs, timestampToleranceSeconds: 5 })
+  assert.ok(fresh.ok)
+  assert.equal(fresh.id, "delivery")
   for (const timing of [
     { nowMs }, { nowMs, timestampToleranceSeconds: -1 }, { nowMs, timestampToleranceSeconds: 1.5 },
     { nowMs, timestampToleranceSeconds: Infinity }, { nowMs: nowMs + 6000, timestampToleranceSeconds: 5 },
@@ -97,7 +102,7 @@ test("a separate opaque signing ID requires a delimited header prefix and raw bo
   const id = "{header.x-signing-id}"
   const time = "{header.x-timestamp}"
   const canonical = id + "." + time + ".{body}"
-  const sample = signed_content => ({
+  const sample = signed_content => /** @type {any} */ ({
     name: "Example",
     surfaces: { webhook: { setup: "import" } },
     reference: { surfaces: { events: {
@@ -145,6 +150,7 @@ test("a timestamp suffixed to the exact JSON body is signed and cannot be redeli
     "sha256=" + createHmac("sha256", secret).update(body).update(String(timestamp)).digest("hex")
   const headers = new Headers({ "x-signature": signature(body, nowMs) + ", t=" + nowMs })
   const verified = await verifyWebhook(source, { headers, body }, secret, { nowMs })
+  assert.ok(verified.ok)
   assert.equal(verified.event, "published")
   assert.equal(verified.id, null)
   assert.deepEqual(await verifyWebhook(source, { headers, body }, secret, { nowMs: nowMs + 5001 }),
@@ -170,8 +176,9 @@ test("test delivery signing preserves millisecond timestamps from the suffix lay
   const secret = "fixture-secret"
   const request = await signedRequest("ghost", '{"event":"post.published"}', secret, { nowMs })
   assert.match(request.headers.get("x-ghost-signature"), /,t=1796601600321$/u)
-  assert.equal((await verifyWebhook("ghost", request, secret, { nowMs, timestampToleranceSeconds: 0 })).event,
-    "post.published")
+  const published = await verifyWebhook("ghost", request, secret, { nowMs, timestampToleranceSeconds: 0 })
+  assert.ok(published.ok)
+  assert.equal(published.event, "post.published")
 })
 
 test("an ISO timestamp is checked and signed verbatim before or after the body", async () => {
@@ -205,10 +212,13 @@ test("an ISO timestamp is checked and signed verbatim before or after the body",
       return new Headers({ "x-time": timestamp, "x-signature": key })
     }
     const headers = signTime(time)
-    assert.equal((await verifyWebhook(source, { body, headers }, secret, { nowMs })).event, "published")
+    const exact = await verifyWebhook(source, { body, headers }, secret, { nowMs })
+    assert.ok(exact.ok)
+    assert.equal(exact.event, "published")
     const lowerCaseTime = "2026-12-08t07:00:00z"
-    assert.equal((await verifyWebhook(source, { body, headers: signTime(lowerCaseTime) }, secret, { nowMs })).event,
-      "published")
+    const lowerCase = await verifyWebhook(source, { body, headers: signTime(lowerCaseTime) }, secret, { nowMs })
+    assert.ok(lowerCase.ok)
+    assert.equal(lowerCase.event, "published")
     for (const skew of [-5001, 5001]) {
       assert.deepEqual(await verifyWebhook(source, { body, headers }, secret, { nowMs: nowMs + skew }),
         { ok: false, reason: "timestamp" })
@@ -221,7 +231,7 @@ test("an ISO timestamp is checked and signed verbatim before or after the body",
     headers.set("x-time", "2026-12-08T07:00:00.000Z")
     assert.deepEqual(await verifyWebhook(source, { body, headers }, secret, { nowMs }),
       { ok: false, reason: "signature" })
-    const [verifier] = webhookPlan(source.id, source).verify
+    const [verifier] = /** @type {import("../dist/webhook-hmac.js").HmacVerifier[]} */ (webhookPlan(source.id, source).verify)
     const generated = await signHmacRequest(verifier, body, secret, nowMs, "delivery", undefined)
     assert.equal(generated.headers.get("x-time"), "2026-12-08T07:00:00.000Z")
     assert.equal((await verifyWebhook(source, generated, secret, { nowMs })).ok, true)
