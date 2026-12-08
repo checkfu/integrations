@@ -36,7 +36,7 @@ are available as typed JavaScript objects through the per-definition exports.
   source. `mcpAuthorizationOptions` returns the extra fields only for the
   matching server, issuer, and endpoint. The host adds fields that the OAuth
   client has left unset. The generator accepts only the source-checked
-  `access_type` extension. Standard protocol parameters such as the client ID,
+  `access_type=offline` extension. Standard protocol parameters such as the client ID,
   redirect URI, state, scope, resource, and PKCE stay with the OAuth client.
 - A surface's `accepts` list refers to a declared `credential`. Its `send`
   instructions place a value in a `header`, additional `headers`, a `path`

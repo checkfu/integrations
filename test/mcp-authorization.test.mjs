@@ -46,6 +46,7 @@ test("authorization option definitions refuse reserved parameters and unknown co
   ]) {
     assert.throws(() => read(document(parameter)), /authorization parameter/u)
   }
+  assert.throws(() => read(document("access_type").replace("offline", "online")), /authorization parameter/u)
   assert.throws(() => read(document("access_type", "unknown")), /known discovery connector/u)
   assert.throws(() => read(document("access_type", "example, example")), /duplicate MCP server/u)
 })

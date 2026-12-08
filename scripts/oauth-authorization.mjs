@@ -1,7 +1,7 @@
 import { parse } from "yaml"
 import { isMapping } from "../src/validation.ts"
 
-const authorizationParameters = new Set(["access_type"])
+const authorizationParameters = new Map([["access_type", "offline"]])
 
 function httpsAddress(value, label, allowFragment = false) {
   const url = typeof value === "string" ? URL.parse(value) : null
@@ -28,8 +28,7 @@ export function readAuthorizationOptions(content, services) {
     const authorizationUrl = httpsAddress(option.authorization_url, "authorization endpoint")
     httpsAddress(option.source, "source", true)
     for (const [name, value] of Object.entries(option.params)) {
-      if (!authorizationParameters.has(name) ||
-          typeof value !== "string" || !/^[\x20-\x7e]{1,256}$/u.test(value) || value.trim() === "") {
+      if (typeof value !== "string" || authorizationParameters.get(name) !== value) {
         throw new Error(`Invalid OAuth authorization parameter: ${name}`)
       }
     }
