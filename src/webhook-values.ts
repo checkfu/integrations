@@ -4,10 +4,25 @@ export function isRecord(value: unknown): value is Readonly<Record<string, unkno
   return value !== null && typeof value === "object" && !Array.isArray(value)
 }
 
-export function parsePayload(body: Uint8Array, allowForm = false): unknown {
+export type PositiveInt64Fields = WeakMap<object, Map<string, string>>
+
+export function parsePayload(body: Uint8Array, allowForm = false, integers?: PositiveInt64Fields): unknown {
   try {
     const text = decoder.decode(body)
-    if (!allowForm || /^\s*[{[]/u.test(text)) return JSON.parse(text)
+    if (!allowForm || /^\s*[{[]/u.test(text)) {
+      return JSON.parse(text, integers === undefined ? undefined : function (
+        this: object, key: string, value: unknown, context?: { readonly source?: string },
+      ) {
+        const raw = context?.source
+        if (typeof value === "number" && raw !== undefined && /^[1-9][0-9]{0,18}$/u.test(raw) &&
+          (raw.length < 19 || raw <= "9223372036854775807")) {
+          const fields = integers.get(this) ?? new Map<string, string>()
+          fields.set(key, raw)
+          integers.set(this, fields)
+        }
+        return value
+      })
+    }
     if (!/^[a-zA-Z0-9_.-]+=/u.test(text)) return null
     const fields = new URLSearchParams(text)
     const payload = Object.fromEntries(fields)
@@ -28,6 +43,12 @@ export function bodyValue(payload: unknown, path: string): unknown {
     value = value[field]
   }
   return value
+}
+
+export function positiveInt64Value(integers: PositiveInt64Fields, payload: unknown, path: string): string | null {
+  const separator = path.lastIndexOf(".")
+  const owner = separator === -1 ? payload : bodyValue(payload, path.slice(0, separator))
+  return isRecord(owner) ? integers.get(owner)?.get(path.slice(separator + 1)) ?? null : null
 }
 
 export function readValue(input: string, headers: Headers, payload: unknown): unknown {

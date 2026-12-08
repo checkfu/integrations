@@ -86,6 +86,10 @@ declare const _default: {
                 };
                 readonly event_type: "{body.eventName}";
                 readonly event_id: "{body.eventKey}";
+                readonly event_account: "{body.webinarCreatorKey}";
+                readonly field_formats: {
+                    readonly account: "positive_int64";
+                };
                 readonly occurred_at: {
                     readonly value: "{body.timestamp}";
                     readonly unit: "iso";
@@ -108,7 +112,7 @@ declare const _default: {
                         readonly proof: "signature";
                         readonly event: "registrant.joined";
                         readonly id: "webinarEventFixtureOne";
-                        readonly account: null;
+                        readonly account: "710161738256079372";
                     };
                 }];
             };
@@ -124,6 +128,11 @@ declare const _default: {
                 readonly from: readonly ["https://developer.goto.com/guides/GoToWebinar/08_HOW_webhooks/", "https://developer.goto.com/guides/GoToWebinar/07_HOW_WebHooksOverview/"];
                 readonly quote: "X-Webhook-Signature-Timestamp";
             };
+            readonly event_account: {
+                readonly read: "2026-12-07";
+                readonly from: readonly ["https://developer.goto.com/guides/GoToWebinar/07_HOW_WebHooksOverview/"];
+                readonly quote: "unique numeric identifier for organizer who created the webinar";
+            };
         };
         readonly gaps: readonly [{
             readonly surface: "events";
@@ -136,7 +145,7 @@ declare const _default: {
         }, {
             readonly surface: "events";
             readonly needs: "events.goto_live_subscription";
-            readonly detail: "Verify app creation, activation, organizer subscription and removal with an owner. Webinar and organizer keys can exceed JavaScript's safe integer range. This definition uses the signed event key for replay.";
+            readonly detail: "Verify app creation, activation, organizer subscription and removal with an owner. Webinar and organizer keys can exceed JavaScript's safe integer range. The verifier returns the webinar creator’s signed organizer key and the signed event key used for replay.";
         }];
     };
 };

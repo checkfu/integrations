@@ -92,8 +92,11 @@ are available as typed JavaScript objects through the per-definition exports.
   constrain an `id` or `account` to a canonical `uuid` or an `opaque_id` of
   1–256 ASCII letters, digits, underscores, and hyphens. The `positive_integer`
   format reads one signed JSON number between 1 and Number.MAX_SAFE_INTEGER and
-  returns it as a decimal string. It accepts a single field in the body or
-  signed batch item. The generator evaluates the authentication coverage
+  returns it as a decimal string. `positive_int64` reads the signed JSON token
+  from 1 to 9223372036854775807 and returns its exact digits, including above
+  the JavaScript safe integer limit. Quoted numbers, decimals, and exponent
+  notation do not supply an identifier. Both formats require one signed field
+  in the body or a batch item. The generator evaluates the authentication coverage
   of every field across the supported verification methods. It moves event
   and delivery IDs that depend on unsigned inputs into `claimed`. It drops
   unsigned account fields.

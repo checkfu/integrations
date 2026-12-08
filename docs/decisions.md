@@ -343,3 +343,11 @@ integer. The verifier checks that every signature covers the field and returns
 the decimal string used for account matching. ClickFunnels V2 uses this
 format for its signed workspace ID. Its registration uses a workspace-scoped
 path and the signing secret returned by the create request.
+
+## 2026-12-07 · Signed 64-bit routing keys
+
+A signed routing field declared as `positive_int64` uses the original JSON
+number token and returns its decimal text. GoTo Webinar sends organizer keys
+above JavaScript’s safe integer limit. Adjacent IDs must stay distinct because
+they can identify different incoming bindings. The ordinary parsed payload and
+existing `positive_integer` fields keep their current behavior.

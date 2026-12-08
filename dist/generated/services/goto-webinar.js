@@ -107,6 +107,10 @@ export default {
                 },
                 "event_type": "{body.eventName}",
                 "event_id": "{body.eventKey}",
+                "event_account": "{body.webinarCreatorKey}",
+                "field_formats": {
+                    "account": "positive_int64"
+                },
                 "occurred_at": {
                     "value": "{body.timestamp}",
                     "unit": "iso"
@@ -132,7 +136,7 @@ export default {
                             "proof": "signature",
                             "event": "registrant.joined",
                             "id": "webinarEventFixtureOne",
-                            "account": null
+                            "account": "710161738256079372"
                         }
                     }
                 ]
@@ -154,6 +158,13 @@ export default {
                     "https://developer.goto.com/guides/GoToWebinar/07_HOW_WebHooksOverview/"
                 ],
                 "quote": "X-Webhook-Signature-Timestamp"
+            },
+            "event_account": {
+                "read": "2026-12-07",
+                "from": [
+                    "https://developer.goto.com/guides/GoToWebinar/07_HOW_WebHooksOverview/"
+                ],
+                "quote": "unique numeric identifier for organizer who created the webinar"
             }
         },
         "gaps": [
@@ -170,7 +181,7 @@ export default {
             {
                 "surface": "events",
                 "needs": "events.goto_live_subscription",
-                "detail": "Verify app creation, activation, organizer subscription and removal with an owner. Webinar and organizer keys can exceed JavaScript's safe integer range. This definition uses the signed event key for replay."
+                "detail": "Verify app creation, activation, organizer subscription and removal with an owner. Webinar and organizer keys can exceed JavaScript's safe integer range. The verifier returns the webinar creator’s signed organizer key and the signed event key used for replay."
             }
         ]
     }
