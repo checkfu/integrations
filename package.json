@@ -128,6 +128,7 @@
     "@shopify/shopify-api": "15.1.4",
     "@types/node": "26.6.11",
     "discord-interactions": "4.4.0",
+    "fast-check": "4.9.0",
     "publint": "0.3.25",
     "standardwebhooks": "1.4.2",
     "stripe": "23.2.0",
