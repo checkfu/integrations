@@ -29,11 +29,25 @@ const pollingServices = serviceSurfaces.filter(({ poll }) => (poll?.length ?? 0)
 const pollCount = pollingServices.reduce((sum, { poll }) => sum + poll.length, 0)
 const explicitlyListedActions = serviceSurfaces.reduce((sum, definition) => sum + (definition.api?.actions?.length ?? 0), 0)
 const catalogIds = new Set(catalog.map(entry => entry.id))
-const ranked = targets.filter(row => /^\d+,/u.test(row))
-const assigned = ranked.map(row => row.slice(row.lastIndexOf(",") + 1)).filter(Boolean)
+const ranked = targets.filter(row => /^\d+,/u.test(row)).map(row => {
+  const [rank, ...columns] = row.split(",")
+  const name = columns.slice(0, -3).join(",").replace(/^"|"$/gu, "").replaceAll('""', '"')
+  return { rank, name, id: columns.at(-1) }
+})
+const assigned = ranked.map(row => row.id).filter(Boolean)
 const registered = new Set(assigned)
 if (registered.size !== assigned.length || [...registered].some(id => !catalogIds.has(id))) {
   throw new Error("Ranked targets must refer to unique definitions in the catalog.")
+}
+
+const missingAssignments = ranked.filter(row => !row.id).flatMap(({ rank, name }) => {
+  const matches = catalog.filter(entry =>
+    !registered.has(entry.id) && entry.name.toLowerCase() === name.toLowerCase(),
+  )
+  return matches.length === 1 ? [`${rank} ${name} → ${matches[0].id}`] : []
+})
+if (missingAssignments.length > 0) {
+  throw new Error("Assign the reviewed matching definitions in catalog/targets.csv:\n" + missingAssignments.join("\n"))
 }
 const matched = registered.size
 const rows = [
