@@ -12,7 +12,7 @@ import type { SharedToken } from "./webhook-token.js"
 import { verifyJwt } from "./webhook-jwt.js"
 import type { JwtVerifier, WebhookJwtOptions } from "./webhook-jwt.js"
 export type { WebhookJwtOptions, WebhookPublicKey } from "./webhook-jwt.js"
-import { bodyValue, isOpaqueId, isRecord, nonempty, normalizedUuid, parsePayload, positiveInt64Value, readValue, renderValue } from "./webhook-values.js"
+import { bodyValue, isOpaqueId, isPositiveInt64, isRecord, nonempty, normalizedUuid, parsePayload, positiveInt64Value, readValue, renderValue } from "./webhook-values.js"
 
 export { webhookExceptions } from "./webhook-exceptions.js"
 export { webhooks }
@@ -30,7 +30,7 @@ export interface WebhookAdapter {
   readonly secretPrefixes?: readonly string[]
 }
 
-export type WebhookFieldFormat = "uuid" | "opaque_id" | "positive_integer" | "positive_int64"
+export type WebhookFieldFormat = "uuid" | "opaque_id" | "positive_integer" | "positive_int64" | "positive_int64_or_string"
 type WebhookFields = Readonly<Partial<Record<"event" | "eventFallback" | "id" | "account" | "claimedEvent" | "claimedId", string>>>
 
 type HandshakeResponse = { readonly status: number; readonly headers: Readonly<Record<string, string>> }
@@ -406,7 +406,9 @@ export async function verifyWebhook(
     return { ok: true, proof: "signature", payload: null, id: null, event: null, account: null, claimed: unclaimed }
   }
   const formats = definition.fieldFormats
-  const integers = formats?.account === "positive_int64" || formats?.id === "positive_int64"
+  const integers = [formats?.account, formats?.id].some(
+    format => format === "positive_int64" || format === "positive_int64_or_string",
+  )
     ? new WeakMap<object, Map<string, string>>() : undefined
   const payload = parsePayload(request.body, definition.bodyFormats?.includes("form"), integers)
   if (definition.equalFields?.some(([left, right]) => {
@@ -419,11 +421,12 @@ export async function verifyWebhook(
     const format = field === "account" || field === "id" ? definition.fieldFormats?.[field] : undefined
     const value = renderValue(template, name => {
       const fromItem = name.startsWith("event.")
-      if (format === "positive_int64" && integers !== undefined) {
+      const raw = fromItem ? bodyValue(item, name.slice("event.".length)) : readValue(name, request.headers, payload)
+      if ((format === "positive_int64" || format === "positive_int64_or_string") && integers !== undefined) {
         if (!fromItem && !name.startsWith("body.")) return null
+        if (format === "positive_int64_or_string" && typeof raw === "string" && isPositiveInt64(raw)) return raw
         return positiveInt64Value(integers, fromItem ? item : payload, name.slice(name.indexOf(".") + 1))
       }
-      const raw = fromItem ? bodyValue(item, name.slice("event.".length)) : readValue(name, request.headers, payload)
       if (format === "positive_integer") {
         return typeof raw === "number" && Number.isSafeInteger(raw) && raw > 0 ? String(raw) : null
       }

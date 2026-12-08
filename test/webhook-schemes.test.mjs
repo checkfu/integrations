@@ -43,7 +43,7 @@ test("the compiler rejects unsigned timestamps and unconstrained signed headers"
   })), /Timestamp must be covered/u)
   assert.throws(() => webhookPlan("example", sample({
     signed_content: "{body}{timestamp}", header_format: "sha256={signature},t={timestamp}",
-  })), /must come from the signature header and declare a freshness limit/u)
+  })), /must come from one signed header and declare a freshness limit/u)
   assert.throws(() => webhookPlan("example", sample({
     signed_content: "{header.x-unbound}{body}",
   })), /constrained delivery ID/u)
@@ -172,4 +172,58 @@ test("test delivery signing preserves millisecond timestamps from the suffix lay
   assert.match(request.headers.get("x-ghost-signature"), /,t=1796601600321$/u)
   assert.equal((await verifyWebhook("ghost", request, secret, { nowMs, timestampToleranceSeconds: 0 })).event,
     "post.published")
+})
+
+test("an ISO timestamp is checked and signed verbatim before or after the body", async () => {
+  const { defineService } = await import("@checkfu/integrations/validate")
+  const { signHmacRequest } = await import("../dist/webhook-hmac.js")
+  const { webhookPlan } = await import("../dist/webhook-plan.js")
+  const { createHmac } = await import("node:crypto")
+  const nowMs = Date.parse("2026-12-08T07:00:00Z")
+  const time = "2026-12-08T08:00:00.000+01:00"
+  const secret = "fixture-secret"
+  const body = Buffer.from('{"event":"published","title":"Café"}\n')
+  for (const suffix of [false, true]) {
+    const source = defineService({
+      format: 1, id: "private-source", name: "Private fixture",
+      surfaces: { webhook: { setup: "import" } },
+      reference: {
+        domain: "sender.example", categories: [], sources: {}, credentials: {},
+        surfaces: { events: {
+          event_type: "{body.event}",
+          verify: {
+            type: "hmac_sha256", encoding: "base64", header: "x-signature", header_format: "{signature}",
+            signed_content: suffix ? "{body}{timestamp}" : "{timestamp}{body}",
+            timestamp: { value: "{header.x-time}", unit: "iso", tolerance_seconds: 5 },
+          },
+        } },
+      },
+    })
+    const signTime = timestamp => {
+      const parts = suffix ? [body, timestamp] : [timestamp, body]
+      const key = createHmac("sha256", secret).update(parts[0]).update(parts[1]).digest("base64")
+      return new Headers({ "x-time": timestamp, "x-signature": key })
+    }
+    const headers = signTime(time)
+    assert.equal((await verifyWebhook(source, { body, headers }, secret, { nowMs })).event, "published")
+    const lowerCaseTime = "2026-12-08t07:00:00z"
+    assert.equal((await verifyWebhook(source, { body, headers: signTime(lowerCaseTime) }, secret, { nowMs })).event,
+      "published")
+    for (const skew of [-5001, 5001]) {
+      assert.deepEqual(await verifyWebhook(source, { body, headers }, secret, { nowMs: nowMs + skew }),
+        { ok: false, reason: "timestamp" })
+    }
+    for (const invalid of ["2026-02-30T07:00:00Z", "2026-12-08T07:00:00", "2026-12-08T24:00:00Z"]) {
+      assert.deepEqual(await verifyWebhook(source, { body, headers: signTime(invalid) }, secret, {
+        nowMs: Date.parse(invalid),
+      }), { ok: false, reason: "timestamp" })
+    }
+    headers.set("x-time", "2026-12-08T07:00:00.000Z")
+    assert.deepEqual(await verifyWebhook(source, { body, headers }, secret, { nowMs }),
+      { ok: false, reason: "signature" })
+    const [verifier] = webhookPlan(source.id, source).verify
+    const generated = await signHmacRequest(verifier, body, secret, nowMs, "delivery", undefined)
+    assert.equal(generated.headers.get("x-time"), "2026-12-08T07:00:00.000Z")
+    assert.equal((await verifyWebhook(source, generated, secret, { nowMs })).ok, true)
+  }
 })

@@ -92,7 +92,7 @@ test("integer metadata must be one fully signed JSON field", async () => {
     { event_account: "{body.workspace}", more_verify: [{ type: "hmac_sha256", encoding: "hex",
       header: "x-hook-signature", header_format: "{signature}", signed_content: "{body.id}" }] },
   ]) {
-    for (const format of ["positive_integer", "positive_int64"]) {
+    for (const format of ["positive_integer", "positive_int64", "positive_int64_or_string"]) {
       const source = definition({ require_equal: undefined, field_formats: { account: format }, ...fields })
       assert.deepEqual(await verify({ ...payload, workspace: 42 }, source), { ok: false, reason: "unknown_source" })
     }
@@ -119,6 +119,28 @@ test("signed 64-bit identifiers preserve adjacent values above the safe integer 
     assert.equal(result.ok, true)
     assert.equal(result.account, null, invalid)
     assert.equal(result.id, null, invalid)
+  }
+})
+
+test("signed mixed-width identifiers accept exact positive numbers and canonical decimal strings", async () => {
+  const source = definition({
+    event_account: "{body.data.ownerId}",
+    field_formats: { account: "positive_int64_or_string" },
+  })
+  const raw = account =>
+    `{"id":"event_one","type":"message.received","projectId":"project_one","data":{"projectId":"project_one","ownerId":${account}}}`
+  for (const digits of ["42", "9223372036854775806", "9223372036854775807"]) {
+    for (const input of [digits, JSON.stringify(digits)]) {
+      const result = await verifyRaw(raw(input), source)
+      assert.equal(result.ok, true)
+      assert.equal(result.account, digits)
+    }
+  }
+  for (const invalid of ['"042"', '"0"', '"-42"', '"4e1"', '" 42"', '"42.0"', '"9223372036854775808"',
+    "0", "-42", "4e1", "42.0", "9223372036854775808", "null"]) {
+    const result = await verifyRaw(raw(invalid), source)
+    assert.equal(result.ok, true)
+    assert.equal(result.account, null, invalid)
   }
 })
 

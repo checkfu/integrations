@@ -4,6 +4,10 @@ export function isRecord(value: unknown): value is Readonly<Record<string, unkno
   return value !== null && typeof value === "object" && !Array.isArray(value)
 }
 
+export function isPositiveInt64(value: string): boolean {
+  return /^[1-9][0-9]{0,18}$/u.test(value) && (value.length < 19 || value <= "9223372036854775807")
+}
+
 export type PositiveInt64Fields = WeakMap<object, Map<string, string>>
 
 export function parsePayload(body: Uint8Array, allowForm = false, integers?: PositiveInt64Fields): unknown {
@@ -14,8 +18,7 @@ export function parsePayload(body: Uint8Array, allowForm = false, integers?: Pos
         this: object, key: string, value: unknown, context?: { readonly source?: string },
       ) {
         const raw = context?.source
-        if (typeof value === "number" && raw !== undefined && /^[1-9][0-9]{0,18}$/u.test(raw) &&
-          (raw.length < 19 || raw <= "9223372036854775807")) {
+        if (typeof value === "number" && raw !== undefined && isPositiveInt64(raw)) {
           const fields = integers.get(this) ?? new Map<string, string>()
           fields.set(key, raw)
           integers.set(this, fields)

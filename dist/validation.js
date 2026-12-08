@@ -159,8 +159,8 @@ function requireTolerance(value, path) {
 function validateTimestamp(timestamp, path) {
     if (!isMapping(timestamp))
         throw new Error(`${path}: expected timestamp settings`);
-    if (timestamp.unit !== "s" && timestamp.unit !== "ms") {
-        throw new Error(`${path}.unit: expected s or ms`);
+    if (timestamp.unit !== "s" && timestamp.unit !== "ms" && timestamp.unit !== "iso") {
+        throw new Error(`${path}.unit: expected s, ms, or iso`);
     }
     requireTolerance(timestamp.tolerance_seconds, `${path}.tolerance_seconds`);
     if (timestamp.value !== undefined)

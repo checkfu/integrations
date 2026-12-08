@@ -5,6 +5,11 @@ export default {
   "format": 1,
   "id": "zendesk",
   "name": "Zendesk",
+  "surfaces": {
+    "webhook": {
+      "setup": "import"
+    }
+  },
   "reference": {
     "domain": "zendesk.com",
     "categories": [
@@ -51,24 +56,70 @@ export default {
             "credential": "signing_secret"
           }
         ],
-        "requires": "You must be an admin, or an agent in a custom role with permission to create webhooks. Trial accounts are limited to 10 webhooks and 60 invocations per minute.",
+        "requires": "You must be an admin, or an agent in a custom role with permission to create webhooks. Trial accounts are limited to 10 webhooks and 60 invocations per minute. Use the Zendesk account ID included in signed events for account matching.",
         "setup": [
           "In Zendesk Admin Center, click Apps and integrations in the sidebar, then select Webhooks > Webhooks, and click Create webhook.",
           "Select Zendesk events, select every event type you want from the dropdown, and click Next. Each webhook has its own signing secret and this connection holds one, so put all the event types on this one webhook.",
           "Enter a Name, and as the Endpoint URL enter: {events_url}",
           "Under Authentication, None required is enough. This connection does not look at an API key, basic or bearer credential; it checks each request's signature.",
           "Click Create webhook. A test sent with Test webhook before this point is signed with Zendesk's static test secret, not the webhook's own, and is refused here.",
-          "Open the new webhook from the Webhooks page. On its details page click Reveal secret and copy the secret into the box below."
+          "Open the new webhook from the Webhooks page. On its details page click Reveal secret and copy the secret into the box below.",
+          "Enter the decimal account ID from an invocation for this Zendesk instance. The captured request in the webhook's invocation attempts includes the account ID. Incoming deliveries are matched using the signed event payload."
         ],
         "verify": {
           "type": "hmac_sha256",
           "encoding": "base64",
           "header": "X-Zendesk-Webhook-Signature",
           "header_format": "{signature}",
-          "signed_content": "{header.X-Zendesk-Webhook-Signature-Timestamp}{body}"
+          "signed_content": "{timestamp}{body}",
+          "timestamp": {
+            "value": "{header.X-Zendesk-Webhook-Signature-Timestamp}",
+            "unit": "iso",
+            "tolerance_seconds": "host"
+          }
         },
         "event_type": "{body.type}",
         "event_id": "{body.id}",
+        "event_account": "{body.account_id}",
+        "field_formats": {
+          "account": "positive_int64_or_string"
+        },
+        "examples": [
+          {
+            "name": "Ticket assignment signed with the published Node verifier",
+            "source": "https://developer.zendesk.com/documentation/webhooks/verifying/",
+            "at": "2025-01-14T20:28:45Z",
+            "secret": "fixture-zendesk-webhook-secret",
+            "headers": {
+              "X-Zendesk-Webhook-Signature-Timestamp": "2025-01-14T20:28:45Z",
+              "X-Zendesk-Webhook-Signature": "NGC0NRJ/kAY2+xJ3o3rVwUMjO3h+xe0YYIxPXI9ASDQ="
+            },
+            "body": "{\"account_id\":18763612,\"detail\":{\"id\":\"14038\",\"status\":\"OPEN\"},\"event\":{\"current\":\"1263082229389\",\"previous\":null},\"id\":\"fixture-zendesk-event\",\"subject\":\"zen:ticket:14038\",\"time\":\"2025-01-14T20:28:44.096553460Z\",\"type\":\"zen:event-type:ticket.agent_assignment_changed\",\"zendesk_event_version\":\"2022-11-06\"}",
+            "expected": {
+              "proof": "signature",
+              "event": "zen:event-type:ticket.agent_assignment_changed",
+              "id": "fixture-zendesk-event",
+              "account": "18763612"
+            }
+          },
+          {
+            "name": "Messaging metrics event with a quoted Zendesk account ID",
+            "source": "https://developer.zendesk.com/api-reference/webhooks/event-types/live-messaging-metrics-events/",
+            "at": "2025-01-14T20:28:45Z",
+            "secret": "fixture-zendesk-webhook-secret",
+            "headers": {
+              "X-Zendesk-Webhook-Signature-Timestamp": "2025-01-14T20:28:45Z",
+              "X-Zendesk-Webhook-Signature": "IF0Ys2Knz9t/Dr1Gd6Bwd2/kFkdB/MetbuNMxavnAco="
+            },
+            "body": "{\"account_id\":\"2\",\"detail\":{\"account_id\":\"2\",\"metric\":\"active_in_queue\"},\"event\":{\"value\":\"1\"},\"id\":\"fixture-zendesk-metrics-event\",\"subject\":\"zen:messaging_live_metrics:active_in_queue:2:all\",\"time\":\"2025-01-14T20:28:44.096Z\",\"type\":\"zen:event-type:messaging_live_metrics.active_in_queue_all\",\"zendesk_event_version\":\"2022-12-06\"}",
+            "expected": {
+              "proof": "signature",
+              "event": "zen:event-type:messaging_live_metrics.active_in_queue_all",
+              "id": "fixture-zendesk-metrics-event",
+              "account": "2"
+            }
+          }
+        ],
         "types": [
           {
             "type": "zen:event-type:access_log.created",
@@ -747,6 +798,11 @@ export default {
     },
     "gaps": [
       {
+        "surface": "events",
+        "needs": "events.zendesk_live_signed_delivery",
+        "detail": "Verify live Zendesk event subscriptions with the webhook's own signing secret and check whether Zendesk regenerates the signature timestamp on retry. Trigger-defined arbitrary request bodies are a separate setup."
+      },
+      {
         "surface": "poll",
         "needs": "poll.approved_ticket_change_source",
         "detail": "Zendesk is ending incremental ticket-export access for third-party integrations. Direct customers retain access for internal integrations. Zendesk lists the Tickets API as a migration option, and a replacement with equivalent change tracking remains unverified."
@@ -820,8 +876,10 @@ export default {
         ]
       },
       "events": {
-        "read": "2026-11-30",
+        "read": "2026-12-08",
+        "quote": "base64(HMACSHA256(TIMESTAMP + BODY))",
         "from": [
+          "https://developer.zendesk.com/api-reference/webhooks/event-types/ticket-events/",
           "https://developer.zendesk.com/documentation/webhooks/verifying/",
           "https://developer.zendesk.com/documentation/webhooks/anatomy-of-a-webhook-request.md",
           "https://developer.zendesk.com/api-reference/webhooks/event-types/webhook-event-types/",

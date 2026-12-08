@@ -136,7 +136,7 @@ export interface McpSurface {
 }
 
 export interface TimestampRule {
-  readonly unit: "s" | "ms"
+  readonly unit: "s" | "ms" | "iso"
   readonly tolerance_seconds: number | "host"
   readonly value?: string
 }

@@ -89,9 +89,14 @@ function executableVerifier(spec) {
     }
     const proof = signedInputs(executable);
     const hasTimestamp = header_format.includes("{timestamp}");
-    if (signed_content === timestampSuffixSignedContent &&
-        (!hasTimestamp || spec.timestamp === undefined || spec.timestamp.value !== undefined)) {
-        throw new Error("A timestamp after the body must come from the signature header and declare a freshness limit");
+    if (signed_content === timestampSuffixSignedContent) {
+        const timestamp = spec.timestamp;
+        const input = timestamp?.value;
+        const hasSignedHeader = input === undefined ? hasTimestamp
+            : !hasTimestamp && /^\{header\.[A-Za-z0-9_-]+\}$/u.test(input);
+        if (timestamp === undefined || !hasSignedHeader) {
+            throw new Error("A timestamp after the body must come from one signed header and declare a freshness limit");
+        }
     }
     if (signed.some(value => value !== "body" && !(value === "url" && signed_content === "{url}{body}") &&
         !(value === "timestamp" && (hasTimestamp || spec.timestamp?.value !== undefined)) &&
@@ -99,6 +104,9 @@ function executableVerifier(spec) {
         throw new Error("Unsupported HMAC signed input");
     }
     if (spec.timestamp !== undefined) {
+        const { unit } = spec.timestamp;
+        if (unit !== "s" && unit !== "ms" && unit !== "iso")
+            throw new Error("Unsupported timestamp unit");
         const [timestamp] = inputs(spec.timestamp.value);
         if (spec.timestamp.value !== undefined && !/^\{(?:header|body)\.[a-z0-9_.-]+\}$/iu.test(spec.timestamp.value)) {
             throw new Error("Timestamp must read one value");
@@ -324,7 +332,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         }
         for (const field of ["id", "account"]) {
             const format = field_formats?.[field];
-            if ((format === "positive_integer" || format === "positive_int64") &&
+            if ((format === "positive_integer" || format === "positive_int64" || format === "positive_int64_or_string") &&
                 (tokenProof || body_formats?.includes("form") ||
                     !/^\{(?:body|event)\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\}$/u.test(fields[field] ?? ""))) {
                 throw new Error("Integer webhook metadata requires one fully signed JSON field");

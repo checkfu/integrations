@@ -134,6 +134,34 @@ export const webhooks = {
             "Choose the triggers to send (the default is Repository push) and save."
         ]
     },
+    "box": {
+        "name": "Box",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "base64",
+                "header": "BOX-SIGNATURE-PRIMARY",
+                "header_format": "{signature}",
+                "signed_content": "{body}{timestamp}",
+                "timestamp": {
+                    "value": "{header.BOX-DELIVERY-TIMESTAMP}",
+                    "unit": "iso",
+                    "tolerance_seconds": 600
+                }
+            }
+        ],
+        "fields": {
+            "event": "{body.trigger}",
+            "id": "{body.id}",
+            "account": "{body.webhook.id}"
+        },
+        "instructions": [
+            "In the Box Developer Console, open your app, then the Webhooks tab, choose Manage signature keys and generate a key. Copy the primary key into the box below.",
+            "For manual setup, use the ID of an existing Box webhook as the account field. Box includes that ID in its signed delivery body.",
+            "Update that webhook’s address to: {events_url}"
+        ]
+    },
     "brandfetch": {
         "name": "Brandfetch",
         "setup": "import",
@@ -1648,6 +1676,41 @@ export const webhooks = {
             "In the App Dashboard, open WhatsApp, Configuration, and enter this address as the Callback URL: {events_url}",
             "Enter the same verification token configured on the receiver, then choose Verify and save. The verification token is separate from the App Secret.",
             "Under Webhook fields, subscribe to messages, which carries incoming messages and the statuses of outgoing ones."
+        ]
+    },
+    "zendesk": {
+        "name": "Zendesk",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "base64",
+                "header": "X-Zendesk-Webhook-Signature",
+                "header_format": "{signature}",
+                "signed_content": "{timestamp}{body}",
+                "timestamp": {
+                    "value": "{header.X-Zendesk-Webhook-Signature-Timestamp}",
+                    "unit": "iso",
+                    "tolerance_seconds": "host"
+                }
+            }
+        ],
+        "fields": {
+            "event": "{body.type}",
+            "id": "{body.id}",
+            "account": "{body.account_id}"
+        },
+        "fieldFormats": {
+            "account": "positive_int64_or_string"
+        },
+        "instructions": [
+            "In Zendesk Admin Center, click Apps and integrations in the sidebar, then select Webhooks > Webhooks, and click Create webhook.",
+            "Select Zendesk events, select every event type you want from the dropdown, and click Next. Each webhook has its own signing secret and this connection holds one, so put all the event types on this one webhook.",
+            "Enter a Name, and as the Endpoint URL enter: {events_url}",
+            "Under Authentication, None required is enough. This connection does not look at an API key, basic or bearer credential; it checks each request's signature.",
+            "Click Create webhook. A test sent with Test webhook before this point is signed with Zendesk's static test secret, not the webhook's own, and is refused here.",
+            "Open the new webhook from the Webhooks page. On its details page click Reveal secret and copy the secret into the box below.",
+            "Enter the decimal account ID from an invocation for this Zendesk instance. The captured request in the webhook's invocation attempts includes the account ID. Incoming deliveries are matched using the signed event payload."
         ]
     }
 };

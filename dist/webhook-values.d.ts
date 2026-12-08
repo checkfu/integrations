@@ -1,4 +1,5 @@
 export declare function isRecord(value: unknown): value is Readonly<Record<string, unknown>>;
+export declare function isPositiveInt64(value: string): boolean;
 export type PositiveInt64Fields = WeakMap<object, Map<string, string>>;
 export declare function parsePayload(body: Uint8Array, allowForm?: boolean, integers?: PositiveInt64Fields): unknown;
 export declare function nonempty(value: unknown): string | null;

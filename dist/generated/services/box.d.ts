@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "box";
     readonly name: "Box";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "box.com";
         readonly categories: readonly ["files"];
@@ -35,21 +40,44 @@ declare const _default: {
                 readonly accepts: readonly [{
                     readonly credential: "webhook_key";
                 }];
-                readonly requires: "A Box app with webhooks enabled in the Developer Console and a signature key generated there; creating a webhook through the API needs the manage_webhook scope.";
-                readonly setup: readonly ["In the Box Developer Console, open your app, then the Webhooks tab, choose Manage signature keys and generate a key. Copy the primary key into the box below.", "Create the webhook in the Developer Console, or with POST /2.0/webhooks and a body holding target (id and type, file or folder), address and triggers. Use this as the address: {events_url}"];
+                readonly requires: "A Box app with webhooks enabled in the Developer Console and a signature key generated there. Use the ID of the existing webhook for account matching. Creating a webhook through the API needs the manage_webhook scope.";
+                readonly setup: readonly ["In the Box Developer Console, open your app, then the Webhooks tab, choose Manage signature keys and generate a key. Copy the primary key into the box below.", "For manual setup, use the ID of an existing Box webhook as the account field. Box includes that ID in its signed delivery body.", "Update that webhook’s address to: {events_url}"];
                 readonly verify: {
                     readonly type: "hmac_sha256";
                     readonly encoding: "base64";
                     readonly header: "BOX-SIGNATURE-PRIMARY";
                     readonly header_format: "{signature}";
-                    readonly signed_content: "{body}{header.BOX-DELIVERY-TIMESTAMP}";
+                    readonly signed_content: "{body}{timestamp}";
+                    readonly timestamp: {
+                        readonly value: "{header.BOX-DELIVERY-TIMESTAMP}";
+                        readonly unit: "iso";
+                        readonly tolerance_seconds: 600;
+                    };
                 };
                 readonly event_type: "{body.trigger}";
                 readonly event_id: "{body.id}";
+                readonly event_account: "{body.webhook.id}";
                 readonly occurred_at: {
                     readonly value: "{body.created_at}";
                     readonly unit: "iso";
                 };
+                readonly examples: readonly [{
+                    readonly name: "File upload signed with the published primary-key verifier";
+                    readonly source: "https://developer.box.com/guides/webhooks/v2/signatures-v2";
+                    readonly at: "2016-07-11T10:10:33-07:00";
+                    readonly secret: "fixture-box-primary-key";
+                    readonly headers: {
+                        readonly "BOX-DELIVERY-TIMESTAMP": "2016-07-11T10:10:33-07:00";
+                        readonly "BOX-SIGNATURE-PRIMARY": "u0Ph6cwN9L+0K0TP0+QoM1Fi/p62Jjd09++tns2/lKk=";
+                    };
+                    readonly body: "{\"type\":\"webhook_event\",\"id\":\"fixture-box-event\",\"created_at\":\"2016-07-11T10:10:32-07:00\",\"trigger\":\"FILE.UPLOADED\",\"webhook\":{\"id\":\"53\",\"type\":\"webhook\"},\"created_by\":{\"type\":\"user\",\"id\":\"226067247\"},\"source\":{\"type\":\"file\",\"id\":\"73835521473\"}}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "FILE.UPLOADED";
+                        readonly id: "fixture-box-event";
+                        readonly account: "53";
+                    };
+                }];
                 readonly types: readonly [{
                     readonly type: "COLLABORATION.CREATED";
                     readonly summary: "A collaboration is created.";
@@ -286,10 +314,16 @@ declare const _default: {
                 readonly from: readonly ["https://raw.githubusercontent.com/box/box-openapi/main/openapi.json", "https://developer.box.com/reference/get-users-me"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-08";
+                readonly quote: "append the bytes of the payload body first";
                 readonly from: readonly ["https://developer.box.com/guides/webhooks/v2", "https://developer.box.com/guides/webhooks/v2/signatures-v2", "https://developer.box.com/guides/webhooks/triggers", "https://developer.box.com/reference/post-webhooks.md", "https://developer.box.com/reference/delete-webhooks-id.md", "https://developer.box.com/guides/webhooks/v2/create-v2.md", "https://developer.box.com/guides/webhooks.md", "https://developer.box.com/guides/box-sign/webhooks.md", "https://developer.box.com/guides/docgen/docgen-getting-started.md"];
             };
         };
+        readonly gaps: readonly [{
+            readonly surface: "events";
+            readonly needs: "events.box_primary_rotation";
+            readonly detail: "Verify live delivery and primary key rotation on a scoped Box app. Manual setup binds an existing webhook ID. Managed creation needs a safe way to bind the new ID from the registration receipt.";
+        }];
     };
 };
 export default _default;
