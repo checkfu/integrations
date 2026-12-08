@@ -284,3 +284,12 @@ a JSON body. Checkout.com's Workflows metadata proves access without declaring
 merchant identity. Circle's check returns only the community ID, following
 the production Bearer guide. Cloudinary explicitly selects the upload delivery
 type, and Constant Contact's manually acquired token leaves managed OAuth open.
+
+## 2026-12-07 · Signing the timestamp after a JSON body
+
+The verifier supports a decimal timestamp captured from the signature header
+after the exact JSON object bytes. The object boundary prevents the final
+digits of a JSON number from being interpreted as part of the timestamp.
+Ghost and Firecrawl fixtures came from pinned first-party senders with fake
+credentials and intercepted transport. Ghost still needs a stable delivery ID
+before Checkfu can offer managed routing.

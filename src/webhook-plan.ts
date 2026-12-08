@@ -1,6 +1,6 @@
 import type { EventVerifier, EventsSurface, JsonValue, ServiceDefinition, WebhookSubscription } from "./definition.js"
 import type { WebhookDefinition } from "./webhooks.js"
-import { isHmacType, sortedFormSignedContent, type HmacVerifier } from "./webhook-hmac.ts"
+import { isHmacType, sortedFormSignedContent, timestampSuffixSignedContent, type HmacVerifier } from "./webhook-hmac.ts"
 import type { SharedToken } from "./webhook-token.js"
 import { isMapping } from "./validation.ts"
 import { ed25519Plan } from "./webhook-ed25519.ts"
@@ -81,6 +81,7 @@ function executableVerifier(spec: EventVerifier): ExecutableVerifier {
   }
   const signed = inputs(signed_content)
   if (typeof signed_content !== "string" || (signed_content !== sortedFormSignedContent &&
+    signed_content !== timestampSuffixSignedContent &&
     (signed.filter(value => value === "body").length !== 1 || !signed_content.endsWith("{body}")))) {
     throw new Error("HMAC signed content must end in the exact body bytes")
   }
@@ -98,6 +99,10 @@ function executableVerifier(spec: EventVerifier): ExecutableVerifier {
   }
   const proof = signedInputs(executable)
   const hasTimestamp = header_format.includes("{timestamp}")
+  if (signed_content === timestampSuffixSignedContent &&
+    (!hasTimestamp || spec.timestamp === undefined || spec.timestamp.value !== undefined)) {
+    throw new Error("A timestamp after the body must come from the signature header and declare a freshness limit")
+  }
   if (signed.some(value => value !== "body" && !(value === "url" && signed_content === "{url}{body}") &&
     !(value === "timestamp" && (hasTimestamp || spec.timestamp?.value !== undefined)) &&
     !/^header\.[a-z0-9_-]+$/u.test(value))) {

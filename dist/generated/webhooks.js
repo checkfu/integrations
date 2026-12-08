@@ -473,6 +473,51 @@ export const webhooks = {
             "Save the returned signing secret. Exa treats redirected deliveries as failures."
         ]
     },
+    "firecrawl": {
+        "name": "Firecrawl",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "credential": "webhook_secret",
+                "encoding": "hex",
+                "header": "X-Firecrawl-Signature",
+                "header_format": "sha256={signature}",
+                "signed_content": "{body}"
+            }
+        ],
+        "fields": {
+            "event": "{body.type}",
+            "id": "{body.webhookId}"
+        },
+        "fieldFormats": {
+            "id": "uuid"
+        },
+        "instructions": [
+            "In a Firecrawl job request that supports callbacks, set the webhook URL and select the events to send.",
+            "Copy the webhook signing secret from the Advanced tab in Firecrawl account settings."
+        ]
+    },
+    "ghost": {
+        "name": "Ghost",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "hex",
+                "header": "X-Ghost-Signature",
+                "header_format": "sha256={signature},t={timestamp}",
+                "signed_content": "{body}{timestamp}",
+                "timestamp": {
+                    "unit": "ms",
+                    "tolerance_seconds": "host"
+                }
+            }
+        ],
+        "fields": {
+            "event": "{body.event}"
+        }
+    },
     "github": {
         "name": "GitHub",
         "protocol": "github-hmac",
