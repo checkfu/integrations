@@ -335,3 +335,11 @@ its import limits. A JSON POST requires explicit selection and uses the YAML
 input, media, and status declarations. The default projection stays read-only.
 GitHub issue creation and Slack message sending exercise the same projection.
 Credential and write authorization remain with the host.
+
+## 2026-12-07 · Signed integer webhook identifiers
+
+A source can declare an account or delivery ID as a positive safe JSON
+integer. The verifier checks that every signature covers the field and returns
+the decimal string used for account matching. ClickFunnels V2 uses this
+format for its signed workspace ID. Its registration uses a workspace-scoped
+path and the signing secret returned by the create request.

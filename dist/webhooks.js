@@ -288,9 +288,18 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
         return { ok: false, reason: "claims" };
     const read = (field, item) => {
         const template = definition.fields[field];
-        return template === undefined ? null : renderValue(template, name => nonempty(name.startsWith("event.")
-            ? bodyValue(item, name.slice("event.".length))
-            : readValue(name, request.headers, payload)));
+        if (template === undefined)
+            return null;
+        const format = field === "account" || field === "id" ? definition.fieldFormats?.[field] : undefined;
+        const value = renderValue(template, name => {
+            const raw = name.startsWith("event.") ? bodyValue(item, name.slice("event.".length))
+                : readValue(name, request.headers, payload);
+            if (format === "positive_integer") {
+                return typeof raw === "number" && Number.isSafeInteger(raw) && raw > 0 ? String(raw) : null;
+            }
+            return nonempty(raw);
+        });
+        return formatField(value, format);
     };
     const readEvent = (item) => read("event", item) ?? read("eventFallback", item);
     if (definition.batch !== undefined) {
@@ -299,12 +308,12 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
             return { ok: false, reason: "malformed" };
         return {
             ok: true, proof: "signature", payload, event: null, id: null,
-            account: formatField(read("account"), definition.fieldFormats?.account),
+            account: read("account"),
             claimed: { event: read("claimedEvent"), id: read("claimedId") },
             events: items.map(item => ({
                 payload: item,
-                id: formatField(read("id", item), definition.fieldFormats?.id),
-                account: formatField(read("account", item), definition.fieldFormats?.account),
+                id: read("id", item),
+                account: read("account", item),
                 event: readEvent(item) ?? eventFromKeys(item, definition.signedEventKeys),
             })),
         };
@@ -313,8 +322,8 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
         return { ok: false, reason: "malformed" };
     const result = {
         ok: true, proof: "signature", payload,
-        id: formatField(read("id"), definition.fieldFormats?.id),
-        account: formatField(read("account"), definition.fieldFormats?.account),
+        id: read("id"),
+        account: read("account"),
         event: readEvent(),
         claimed: { event: read("claimedEvent"), id: read("claimedId") },
     };

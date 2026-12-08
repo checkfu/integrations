@@ -1626,6 +1626,28 @@ export const catalog = [
         ]
     },
     {
+        "id": "clickfunnels",
+        "name": "ClickFunnels",
+        "domain": "myclickfunnels.com",
+        "categories": [
+            "marketing",
+            "commerce"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "trigger",
+                "surface": "webhook",
+                "supported": true,
+                "manualSetup": true
+            }
+        ]
+    },
+    {
         "id": "clickhouse",
         "name": "ClickHouse Cloud",
         "domain": "clickhouse.com",
@@ -1909,6 +1931,27 @@ export const catalog = [
         ]
     },
     {
+        "id": "crunchbase",
+        "name": "Crunchbase",
+        "domain": "crunchbase.com",
+        "categories": [
+            "analytics",
+            "sales"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "cursor",
         "name": "Cursor",
         "domain": "cursor.com",
@@ -1992,6 +2035,22 @@ export const catalog = [
         "domain": "datocms.com",
         "categories": [
             "cms"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "dbt-cloud",
+        "name": "dbt Cloud",
+        "domain": "getdbt.com",
+        "categories": [
+            "analytics",
+            "databases"
         ],
         "capabilities": [
             {

@@ -38,6 +38,12 @@ export declare const webhook_setup: {
         readonly requiresAccount: false;
         readonly events: readonly ["directoryGroup.created", "directoryGroup.deleted", "directoryGroup.synced", "directoryGroup.updated", "directoryGroupMembership.created", "directoryGroupMembership.deleted", "email.bounced", "email.complained", "email.created", "email.delivered", "email.delivery_delayed", "email.failed", "email.suppressed", "organization.created", "organization.deleted", "organization.updated", "organizationDomain.created", "organizationDomain.deleted", "organizationDomain.updated", "organizationInvitation.accepted", "organizationInvitation.created", "organizationInvitation.revoked", "organizationMembership.created", "organizationMembership.deleted", "organizationMembership.updated", "paymentAttempt.created", "paymentAttempt.updated", "permission.created", "permission.deleted", "permission.updated", "role.created", "role.deleted", "role.updated", "session.created", "session.ended", "session.removed", "session.revoked", "sms.created", "subscription.active", "subscription.created", "subscription.pastDue", "subscription.updated", "subscriptionItem.abandoned", "subscriptionItem.active", "subscriptionItem.canceled", "subscriptionItem.created", "subscriptionItem.ended", "subscriptionItem.freeTrialEnding", "subscriptionItem.incomplete", "subscriptionItem.pastDue", "subscriptionItem.upcoming", "subscriptionItem.updated", "user.created", "user.deleted", "user.merged", "user.updated", "waitlistEntry.created", "waitlistEntry.updated"];
     };
+    readonly clickfunnels: {
+        readonly name: "ClickFunnels";
+        readonly requiresAccount: true;
+        readonly events: readonly ["survey_workflow_run.completed"];
+        readonly requires: "A ClickFunnels workspace with an active subscription and permission to configure a V2 outgoing webhook.";
+    };
     readonly exa: {
         readonly name: "Exa";
         readonly requiresAccount: false;

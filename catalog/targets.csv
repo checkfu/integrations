@@ -290,7 +290,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 289,CircleCI,3: chosen by judgement,1,circleci
 290,Clearbit,3: chosen by judgement,1,
 291,Clerk,3: chosen by judgement,1,clerk
-292,ClickFunnels,3: chosen by judgement,1,
+292,ClickFunnels,3: chosen by judgement,1,clickfunnels
 293,ClickHouse,3: chosen by judgement,1,clickhouse
 294,Close,3: chosen by judgement,1,close
 295,CloudConvert,3: chosen by judgement,1,cloudconvert
@@ -299,10 +299,10 @@ rank,service,group,directories_listing_it,catalog_id_today
 298,Constant Contact,3: chosen by judgement,1,constant-contact
 299,Crisp,3: chosen by judgement,1,crisp
 300,CrowdStrike,3: chosen by judgement,1,
-301,Crunchbase,3: chosen by judgement,1,
+301,Crunchbase,3: chosen by judgement,1,crunchbase
 302,Culture Amp,3: chosen by judgement,0,
 303,Dato CMS,3: chosen by judgement,1,datocms
-304,dbt Cloud,3: chosen by judgement,0,
+304,dbt Cloud,3: chosen by judgement,0,dbt-cloud
 305,Deel,3: chosen by judgement,0,deel
 306,Deepgram,3: chosen by judgement,1,deepgram
 307,Dialpad,3: chosen by judgement,0,dialpad

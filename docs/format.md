@@ -80,9 +80,12 @@ are available as typed JavaScript objects through the per-definition exports.
   An optional `event_type_fallback` is used only when the primary `event_type`
   resolves to no value. Both templates must be authenticated by every verifier.
   The verifier reads the format from the signed bytes so an unsigned
-  Content-Type cannot change how metadata is extracted. `field_formats` can constrain an `id` or `account` to
-  a canonical `uuid` or an `opaque_id` of 1–256 ASCII letters, digits,
-  underscores, and hyphens. The generator evaluates the authentication coverage
+  Content-Type cannot change how metadata is extracted. `field_formats` can
+  constrain an `id` or `account` to a canonical `uuid` or an `opaque_id` of
+  1–256 ASCII letters, digits, underscores, and hyphens. The `positive_integer`
+  format reads one signed JSON number between 1 and Number.MAX_SAFE_INTEGER and
+  returns it as a decimal string. It accepts a single field in the body or
+  signed batch item. The generator evaluates the authentication coverage
   of every field across the supported verification methods. It moves event
   and delivery IDs that depend on unsigned inputs into `claimed`. It drops
   unsigned account fields.

@@ -63,6 +63,52 @@ test("an unsigned header and a partial verifier cannot authorize an equality con
   }
 })
 
+test("explicit signed integer metadata accepts only safe, positive JSON numbers", async () => {
+  const fields = { event_account: "{body.workspace}", event_id: "{body.sequence}" }
+  const numeric = definition({ ...fields, field_formats: { account: "positive_integer", id: "positive_integer" } })
+  const accepted = await verify({ ...payload, workspace: 42, sequence: Number.MAX_SAFE_INTEGER }, numeric)
+  assert.equal(accepted.ok, true)
+  assert.equal(accepted.account, "42")
+  assert.equal(accepted.id, String(Number.MAX_SAFE_INTEGER))
+  for (const invalid of ["42", 0, -42, 1.5, Number.MAX_SAFE_INTEGER + 1, null, undefined]) {
+    const result = await verify({ ...payload, workspace: invalid, sequence: invalid }, numeric)
+    assert.equal(result.ok, true)
+    assert.equal(result.account, null)
+    assert.equal(result.id, null)
+  }
+  assert.equal((await verify({ ...payload, workspace: 42 }, definition(fields))).account, null)
+})
+
+test("integer metadata must be one fully signed JSON field", async () => {
+  for (const fields of [
+    { event_account: "{header.x-project}" },
+    { event_account: "workspace-{body.workspace}" },
+    { event_account: "{body.workspace}", body_formats: ["json", "form"] },
+    { event_account: "{body.workspace}", verify: { type: "token", header: "x-project" } },
+    { event_account: "{body.workspace}", more_verify: [{ type: "hmac_sha256", encoding: "hex",
+      header: "x-hook-signature", header_format: "{signature}", signed_content: "{body.id}" }] },
+  ]) {
+    const source = definition({ require_equal: undefined, field_formats: { account: "positive_integer" }, ...fields })
+    assert.deepEqual(await verify({ ...payload, workspace: 42 }, source), { ok: false, reason: "unknown_source" })
+  }
+})
+
+test("signed batch items each normalize their own numeric account", async () => {
+  const numericBatch = definition({
+    batch: "body.events",
+    event_type: "{event.kind}",
+    event_id: "{event.id}",
+    event_account: "{event.workspace}",
+    field_formats: { account: "positive_integer" },
+  })
+  const result = await verify({ ...payload, events: [
+    { kind: "first", id: "one", workspace: 42 },
+    { kind: "second", id: "two", workspace: "42" },
+  ] }, numericBatch)
+  assert.equal(result.ok, true)
+  assert.deepEqual(result.events.map(({ account }) => account), ["42", null])
+})
+
 test("a signed event falls back only to another signed field", async () => {
   const withFallback = definition({ event_type_fallback: "{body.action}" })
   const alternative = { ...payload, type: undefined, action: "membership_created" }

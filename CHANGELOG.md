@@ -7,6 +7,8 @@ fields, and functions under **Breaking**, along with migration instructions.
 
 - Hosts can build a bounded OpenAPI document for one named catalog action.
   JSON writes require explicit selection.
+- A webhook can expose a signed positive integer as an account or delivery ID.
+  The result contains its decimal string.
 - The release archive check runs the README quick start in Node and Bun and
   checks package metadata and TypeScript entry points.
 

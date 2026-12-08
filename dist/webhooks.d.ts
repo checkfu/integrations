@@ -20,7 +20,7 @@ export interface WebhookAdapter {
     readonly setup: "generate" | "import" | "challenge";
     readonly secretPrefixes?: readonly string[];
 }
-export type WebhookFieldFormat = "uuid" | "opaque_id";
+export type WebhookFieldFormat = "uuid" | "opaque_id" | "positive_integer";
 type WebhookFields = Readonly<Partial<Record<"event" | "eventFallback" | "id" | "account" | "claimedEvent" | "claimedId", string>>>;
 type HandshakeResponse = {
     readonly status: number;

@@ -582,6 +582,22 @@ export const mcp_setup = {
             }
         ]
     },
+    "crunchbase": {
+        "name": "Crunchbase",
+        "url": "https://mcp.crunchbase.com",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "oauth",
+                "label": "Sign in to Crunchbase MCP",
+                "permissions": "Each user grants access from their own Crunchbase account. Their account tier and data-token allowance apply. Shared or unattended access requires separate arrangements with Crunchbase.",
+                "clientSetup": [
+                    "Use a client with a published Client ID Metadata Document and complete the browser consent flow.",
+                    "For a manually registered client, add your exact callback URLs under Account Settings > Integrations > MCP."
+                ]
+            }
+        ]
+    },
     "customer-io": {
         "name": "Customer.io",
         "url": "https://{region.mcp}/mcp",

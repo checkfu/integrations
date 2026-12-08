@@ -2398,6 +2398,48 @@ export declare const api: {
             readonly secret_key: "Secret key";
         };
     };
+    readonly clickfunnels: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.myclickfunnels.com/reference/getworkspaces";
+            readonly base_url: "https://{subdomain}.myclickfunnels.com";
+            readonly headers: {
+                readonly "User-Agent": "integrations-client";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v2/workspaces/{workspace_id}";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_workspace";
+                readonly request: "GET /api/v2/workspaces/{workspace_id}";
+                readonly summary: "Read the configured workspace's metadata.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "subdomain";
+            readonly label: "ClickFunnels team or workspace subdomain";
+            readonly help: "Enter the subdomain of the team or workspace you use to access the API.";
+            readonly placeholder: "myteam";
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$";
+        }, {
+            readonly id: "workspace_id";
+            readonly label: "Workspace ID";
+            readonly help: "Enter the numeric ID for the workspace the token can read.";
+            readonly placeholder: "12345";
+            readonly pattern: "^[1-9][0-9]{0,15}$";
+        }];
+        readonly credentialLabels: {
+            readonly token: "ClickFunnels API access token";
+        };
+    };
     readonly clickhouse: {
         readonly api: {
             readonly type: "actions";
@@ -2850,6 +2892,43 @@ export declare const api: {
         }];
         readonly credentialLabels: {};
     };
+    readonly crunchbase: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://data.crunchbase.com/reference/getorganization";
+            readonly base_url: "https://api.crunchbase.com/v4/data";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-cb-user-key";
+                    readonly value: "{key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /entities/organizations/crunchbase?field_ids=identifier";
+                readonly expect: {
+                    readonly "properties.identifier.permalink": "crunchbase";
+                };
+            };
+            readonly actions: readonly [{
+                readonly name: "get_organization_summary";
+                readonly request: "GET /entities/organizations/{entity_id}?field_ids=identifier,short_description,website_url";
+                readonly summary: "Read the identifier, description, and website of a single licensed organization record.";
+                readonly input: {
+                    readonly entity_id: {
+                        readonly type: "string";
+                        readonly description: "Organization UUID or permalink.";
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Crunchbase REST API key";
+        };
+    };
     readonly cursor: {
         readonly api: {
             readonly type: "actions";
@@ -2985,6 +3064,51 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly api_key: "DatoCMS Content Management API token";
+        };
+    };
+    readonly "dbt-cloud": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.getdbt.com/docs/dbt-apis/admin-api";
+            readonly base_url: "https://{access_host}";
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Token {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v3/accounts/{account_id}/projects/?limit=1";
+                readonly expect: {
+                    readonly "status.is_success": true;
+                };
+                readonly response_fields: readonly ["data"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_projects";
+                readonly request: "GET /api/v3/accounts/{account_id}/projects/?limit=20";
+                readonly summary: "List up to twenty projects the token can read in the configured dbt account.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "access_host";
+            readonly label: "dbt account Access URL hostname";
+            readonly help: "Enter the hostname from Account settings. This covers documented multi-tenant hosts and the default legacy US hostname.";
+            readonly placeholder: "example.us1.dbt.com";
+            readonly pattern: "^(?:cloud\\.getdbt\\.com|[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.(?:us[1235]|eu[1234]|au[12]|jp1)\\.dbt\\.com)$";
+            readonly host: {
+                readonly suffixes: readonly ["dbt.com", "getdbt.com"];
+            };
+        }, {
+            readonly id: "account_id";
+            readonly label: "dbt account ID";
+            readonly help: "Enter the numeric account ID from the same account's settings.";
+            readonly placeholder: "12345";
+            readonly pattern: "^[1-9][0-9]{0,15}$";
+        }];
+        readonly credentialLabels: {
+            readonly token: "dbt API token";
         };
     };
     readonly deel: {

@@ -2932,6 +2932,55 @@ export const api = {
       "secret_key": "Secret key"
     }
   },
+  "clickfunnels": {
+    "api": {
+      "type": "actions",
+      "url": "https://developers.myclickfunnels.com/reference/getworkspaces",
+      "base_url": "https://{subdomain}.myclickfunnels.com",
+      "headers": {
+        "User-Agent": "integrations-client"
+      },
+      "accepts": [
+        {
+          "credential": "token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /api/v2/workspaces/{workspace_id}",
+        "account": "{id}"
+      },
+      "actions": [
+        {
+          "name": "get_workspace",
+          "request": "GET /api/v2/workspaces/{workspace_id}",
+          "summary": "Read the configured workspace's metadata."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "subdomain",
+        "label": "ClickFunnels team or workspace subdomain",
+        "help": "Enter the subdomain of the team or workspace you use to access the API.",
+        "placeholder": "myteam",
+        "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      },
+      {
+        "id": "workspace_id",
+        "label": "Workspace ID",
+        "help": "Enter the numeric ID for the workspace the token can read.",
+        "placeholder": "12345",
+        "pattern": "^[1-9][0-9]{0,15}$"
+      }
+    ],
+    "credentialLabels": {
+      "token": "ClickFunnels API access token"
+    }
+  },
   "clickhouse": {
     "api": {
       "type": "actions",
@@ -3466,6 +3515,47 @@ export const api = {
     ],
     "credentialLabels": {}
   },
+  "crunchbase": {
+    "api": {
+      "type": "actions",
+      "url": "https://data.crunchbase.com/reference/getorganization",
+      "base_url": "https://api.crunchbase.com/v4/data",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "X-cb-user-key",
+            "value": "{key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /entities/organizations/crunchbase?field_ids=identifier",
+        "expect": {
+          "properties.identifier.permalink": "crunchbase"
+        }
+      },
+      "actions": [
+        {
+          "name": "get_organization_summary",
+          "request": "GET /entities/organizations/{entity_id}?field_ids=identifier,short_description,website_url",
+          "summary": "Read the identifier, description, and website of a single licensed organization record.",
+          "input": {
+            "entity_id": {
+              "type": "string",
+              "description": "Organization UUID or permalink."
+            }
+          }
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Crunchbase REST API key"
+    }
+  },
   "cursor": {
     "api": {
       "type": "actions",
@@ -3635,6 +3725,63 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "DatoCMS Content Management API token"
+    }
+  },
+  "dbt-cloud": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.getdbt.com/docs/dbt-apis/admin-api",
+      "base_url": "https://{access_host}",
+      "accepts": [
+        {
+          "credential": "token",
+          "send": {
+            "header": "Authorization",
+            "value": "Token {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /api/v3/accounts/{account_id}/projects/?limit=1",
+        "expect": {
+          "status.is_success": true
+        },
+        "response_fields": [
+          "data"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_projects",
+          "request": "GET /api/v3/accounts/{account_id}/projects/?limit=20",
+          "summary": "List up to twenty projects the token can read in the configured dbt account."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "access_host",
+        "label": "dbt account Access URL hostname",
+        "help": "Enter the hostname from Account settings. This covers documented multi-tenant hosts and the default legacy US hostname.",
+        "placeholder": "example.us1.dbt.com",
+        "pattern": "^(?:cloud\\.getdbt\\.com|[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.(?:us[1235]|eu[1234]|au[12]|jp1)\\.dbt\\.com)$",
+        "host": {
+          "suffixes": [
+            "dbt.com",
+            "getdbt.com"
+          ]
+        }
+      },
+      {
+        "id": "account_id",
+        "label": "dbt account ID",
+        "help": "Enter the numeric account ID from the same account's settings.",
+        "placeholder": "12345",
+        "pattern": "^[1-9][0-9]{0,15}$"
+      }
+    ],
+    "credentialLabels": {
+      "token": "dbt API token"
     }
   },
   "deel": {

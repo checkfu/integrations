@@ -319,6 +319,12 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         if (fields.eventFallback !== undefined && fields.event === undefined) {
             throw new Error("Webhook event fallback requires a signed primary event field");
         }
+        for (const field of ["id", "account"]) {
+            if (field_formats?.[field] === "positive_integer" && (tokenProof || body_formats?.includes("form") ||
+                !/^\{(?:body|event)\.[a-z0-9_.-]+\}$/u.test(fields[field] ?? ""))) {
+                throw new Error("Integer webhook metadata requires one fully signed JSON field");
+            }
+        }
         requireSubscriptionInputBindings(reference, fields.account);
         const claimedEventKeys = sharedToken === undefined ? undefined : type_from_key?.keys;
         if (sharedToken !== undefined && type_from_key !== undefined &&
