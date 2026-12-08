@@ -4641,6 +4641,21 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "lucid",
+    "name": "Lucid",
+    "domain": "lucid.co",
+    "categories": [
+      "whiteboards"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "magento",
     "name": "Magento",
     "domain": "adobe.com",
@@ -4791,6 +4806,21 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "meilisearch",
+    "name": "Meilisearch",
+    "domain": "meilisearch.com",
+    "categories": [
+      "infrastructure"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },
@@ -5026,6 +5056,21 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "mollie",
+    "name": "Mollie",
+    "domain": "mollie.com",
+    "categories": [
+      "payments"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
         "supported": true
       }
     ]

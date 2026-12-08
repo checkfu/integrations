@@ -1151,3 +1151,30 @@ test("member and merchant checks read only the authorized profile, site, or orde
     { ok: true, account: null })
   assert.deepEqual(await api.readCheck("klarna", Response.json({ status: "CAPTURED" })), { ok: false, account: null })
 })
+
+test("account and profile checks verify their receipts and index stats stay scoped", async () => {
+  const lucid = api.checkRequest("lucid", "api_key")
+  assert.equal(lucid.url, "https://api.lucid.co/v1/accounts/me")
+  assert.equal(lucid.headers.get("Lucid-Api-Version"), "1")
+  assert.deepEqual(await api.readCheck("lucid", Response.json({ id: 42, name: null })),
+    { ok: true, account: null })
+
+  const profile = { profile_id: "pfl_fixture" }
+  const mollie = api.checkRequest("mollie", "sign_in", profile)
+  assert.equal(mollie.url, "https://api.mollie.com/v2/profiles/pfl_fixture")
+  assert.equal(api.actionRequest("mollie", "get_profile", {}, profile).url, mollie.url)
+  assert.throws(() => api.checkRequest("mollie", "sign_in", { profile_id: "me" }), /profile_id/u)
+  assert.throws(() => api.checkRequest("mollie", "sign_in", { profile_id: `pfl_${"a".repeat(29)}` }), /profile_id/u)
+  assert.deepEqual(await api.readCheck("mollie", Response.json({ resource: "profile", id: "pfl_fixture", name: "Fixture" })),
+    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("mollie", Response.json({ resource: "payment", id: "tr_fixture", name: "Fixture" })),
+    { ok: false, account: null })
+
+  const settings = { host: "search.example.com", index_uid: "fixture_index" }
+  assert.equal(api.actionRequest("meilisearch", "get_index_stats", {}, settings).url,
+    "https://search.example.com/indexes/fixture_index/stats")
+  assert.equal(api.credentialHeaders("meilisearch", "api_key", { token: "fixture" }).get("authorization"), "Bearer fixture")
+  assert.throws(() => api.actionRequest("meilisearch", "get_index_stats", {}, { ...settings, host: "127.0.0.1" }), /host/u)
+  assert.throws(() => api.actionRequest("meilisearch", "get_index_stats", {}, { ...settings, index_uid: "../other" }), /index_uid/u)
+  assert.throws(() => api.checkRequest("meilisearch", "api_key", settings), /credential check/u)
+})

@@ -8929,6 +8929,40 @@ export const api = {
       "api_key": "Loops API key"
     }
   },
+  "lucid": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.lucid.co/v1",
+      "headers": {
+        "Lucid-Api-Version": "1"
+      },
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /accounts/me",
+        "response_fields": [
+          "id"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_current_account",
+          "request": "GET /accounts/me",
+          "summary": "Read the authenticated Lucid account's ID, name, and enabled account features."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Lucid API key"
+    }
+  },
   "magento": {
     "api": {
       "type": "actions",
@@ -9375,6 +9409,50 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Mautic OAuth access token"
+    }
+  },
+  "meilisearch": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{host}",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "name": "get_index_stats",
+          "request": "GET /indexes/{index_uid}/stats",
+          "summary": "Read the selected index's document count, indexing status, and field distribution."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "Meilisearch hostname",
+        "placeholder": "search.example.com",
+        "host": {
+          "owner_named": true
+        },
+        "pattern": "^(?:[A-Za-z0-9-]+\\.)+[A-Za-z][A-Za-z0-9-]*$",
+        "help": "Enter the HTTPS hostname of the intended deployment, without a path or port. Require API key authentication on the deployment."
+      },
+      {
+        "id": "index_uid",
+        "label": "Meilisearch index UID",
+        "placeholder": "fixture_index",
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "help": "Enter the UID of the one index this credential can read."
+      }
+    ],
+    "credentialLabels": {
+      "api_key": "Meilisearch index stats key"
     }
   },
   "metabase": {
@@ -9825,6 +9903,44 @@ export const api = {
     "credentialLabels": {
       "access_token": "Access token"
     }
+  },
+  "mollie": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.mollie.com/v2",
+      "accepts": [
+        {
+          "credential": "sign_in"
+        }
+      ],
+      "check": {
+        "request": "GET /profiles/{profile_id}",
+        "expect": {
+          "resource": "profile"
+        },
+        "response_fields": [
+          "id",
+          "name"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_profile",
+          "request": "GET /profiles/{profile_id}",
+          "summary": "Read the selected website profile, including its ID, name, and business contact details."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "profile_id",
+        "label": "Mollie website profile ID",
+        "placeholder": "pfl_fixture",
+        "pattern": "^pfl_[A-Za-z0-9]{1,28}$",
+        "help": "Enter a live profile ID beginning with pfl_ followed by letters and digits. The profile must belong to the connected merchant account."
+      }
+    ],
+    "credentialLabels": {}
   },
   "monday": {
     "api": {
