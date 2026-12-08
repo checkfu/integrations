@@ -510,6 +510,41 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["Subscribe the app to the api:app entity using this HTTPS callback URL: {events_url}", "Set or save the signing secret when creating the subscription.", "Select app.update on the receiver. The api:app subscription also sends other app actions.", "Use the sync notification level if Heroku should retry failed deliveries."];
     };
+    readonly heygen: {
+        readonly name: "HeyGen";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{body.event_type}";
+            readonly claimedId: "{header.x-heygen-event-id}";
+        };
+        readonly instructions: readonly ["Register an HTTPS webhook endpoint and choose the events it should deliver.", "Keep the signing secret returned when you create the endpoint."];
+    };
+    readonly hibob: {
+        readonly name: "HiBob";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha512";
+            readonly encoding: "base64";
+            readonly header: "Bob-Signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{body.type}";
+            readonly account: "{body.companyId}";
+        };
+        readonly fieldFormats: {
+            readonly account: "positive_int64";
+        };
+        readonly instructions: readonly ["Configure a v2 webhook in Bob and copy its signing token.", "Bob sends a setup ping and expects an HTTP 200 response before sending events."];
+    };
     readonly "hugging-face": {
         readonly name: "Hugging Face";
         readonly setup: "import";

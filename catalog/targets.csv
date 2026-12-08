@@ -340,9 +340,9 @@ rank,service,group,directories_listing_it,catalog_id_today
 339,HCP Terraform,3: chosen by judgement,0,hcp-terraform
 340,Heap,3: chosen by judgement,0,
 341,Heroku,3: chosen by judgement,0,heroku
-342,HeyGen,3: chosen by judgement,1,
-343,HiBob,3: chosen by judgement,0,
-344,Hightouch,3: chosen by judgement,0,
+342,HeyGen,3: chosen by judgement,1,heygen
+343,HiBob,3: chosen by judgement,0,hibob
+344,Hightouch,3: chosen by judgement,0,hightouch
 345,Honeycomb,3: chosen by judgement,0,honeycomb
 346,Hootsuite,3: chosen by judgement,1,
 347,Hotjar,3: chosen by judgement,0,
