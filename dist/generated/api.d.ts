@@ -2273,6 +2273,32 @@ export declare const api: {
             readonly secret_key: "Secret key";
         };
     };
+    readonly clickhouse: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://clickhouse.com/docs/cloud/manage/api/swagger";
+            readonly base_url: "https://api.clickhouse.cloud/v1";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{key}";
+                        readonly password: "{secret}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /organizations";
+                readonly response_fields: readonly ["result"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_organizations";
+                readonly request: "GET /organizations";
+                readonly summary: "List the organizations accessible to this Cloud API key.";
+            }];
+        };
+        readonly credentialLabels: {};
+    };
     readonly clickup: {
         readonly api: {
             readonly type: "openapi";
@@ -2367,6 +2393,35 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly api_key: "Clockify API key";
+        };
+    };
+    readonly close: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developer.close.com/api/resources/users/get-me";
+            readonly base_url: "https://api.close.com/api/v1";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{key}";
+                        readonly password: "";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /me/";
+                readonly account: "{id}";
+                readonly response_fields: readonly ["id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_current_user";
+                readonly request: "GET /me/";
+                readonly summary: "Read the signed-in Close user and their organization memberships.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "API key";
         };
     };
     readonly cloudconvert: {
@@ -3466,6 +3521,80 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly api_key: "Fireflies.ai API key";
+        };
+    };
+    readonly fivetran: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://fivetran.com/docs/developer-resources/rest-api/api-reference/users/list-all-users";
+            readonly base_url: "https://api.fivetran.com/v1";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{key}";
+                        readonly password: "{secret}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /users?limit=1";
+                readonly expect: {
+                    readonly code: "Success";
+                };
+                readonly response_fields: readonly ["data.items"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_users";
+                readonly request: "GET /users";
+                readonly summary: "List the users the scoped key can read in the Fivetran account.";
+                readonly input: {
+                    readonly limit: {
+                        readonly type: "integer";
+                        readonly description: "Maximum number of users in one page.";
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {};
+    };
+    readonly "fly-io": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.fly.io/machines/api/apps-resource/";
+            readonly base_url: "https://api.machines.dev/v1";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /apps?org_slug={organization}";
+                readonly response_fields: readonly ["apps", "total_apps"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_app";
+                readonly request: "GET /apps/{app_name}";
+                readonly summary: "Read the status and organization of a Fly App.";
+                readonly input: {
+                    readonly app_name: {
+                        readonly type: "string";
+                        readonly description: "The name of the Fly App.";
+                    };
+                };
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "organization";
+            readonly label: "Fly organization slug";
+            readonly placeholder: "personal";
+            readonly pattern: "^[a-z0-9][a-z0-9-]{0,62}$";
+            readonly help: "Use the slug shown for the Fly.io organization whose Apps this token can read.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Machines API token";
         };
     };
     readonly "form-io": {

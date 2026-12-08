@@ -1584,6 +1584,22 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "clickhouse",
+    "name": "ClickHouse Cloud",
+    "domain": "clickhouse.com",
+    "categories": [
+      "databases"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "clickup",
     "name": "ClickUp",
     "domain": "clickup.com",
@@ -1625,6 +1641,22 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "close",
+    "name": "Close",
+    "domain": "close.com",
+    "categories": [
+      "crm"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
         "supported": true
       }
     ]
@@ -2404,6 +2436,38 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": false
+      }
+    ]
+  },
+  {
+    "id": "fivetran",
+    "name": "Fivetran",
+    "domain": "fivetran.com",
+    "categories": [
+      "analytics"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "fly-io",
+    "name": "Fly.io",
+    "domain": "fly.io",
+    "categories": [
+      "hosting"
+    ],
+    "apiTools": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
       }
     ]
   },
