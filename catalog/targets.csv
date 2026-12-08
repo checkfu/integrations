@@ -332,12 +332,12 @@ rank,service,group,directories_listing_it,catalog_id_today
 331,Google Maps,3: chosen by judgement,1,google-maps
 332,Google Meet,3: chosen by judgement,1,google-meet
 333,Google Search Console,3: chosen by judgement,1,google-search-console
-334,Gorgias,3: chosen by judgement,1,
-335,GoToWebinar,3: chosen by judgement,1,
+334,Gorgias,3: chosen by judgement,1,gorgias
+335,GoToWebinar,3: chosen by judgement,1,goto-webinar
 336,Gumroad,3: chosen by judgement,1,
-337,Gusto,3: chosen by judgement,0,
+337,Gusto,3: chosen by judgement,0,gusto
 338,HashiCorp Vault,3: chosen by judgement,1,
-339,HCP Terraform,3: chosen by judgement,0,
+339,HCP Terraform,3: chosen by judgement,0,hcp-terraform
 340,Heap,3: chosen by judgement,0,
 341,Heroku,3: chosen by judgement,0,heroku
 342,HeyGen,3: chosen by judgement,1,

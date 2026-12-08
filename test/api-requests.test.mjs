@@ -932,3 +932,38 @@ test("Google catalog reads keep selected resources and request headers fixed", a
   assert.throws(() => api.checkRequest("google-meet", "api_token", { space_id: "abc-mnop-xyz" }), /space_id/u)
   assert.deepEqual(await api.readCheck("google-search-console", Response.json({})), { ok: true, account: null })
 })
+
+test("scoped account reads match their documented hosts and response identities", async () => {
+  const helpdesk = { host: "fixture.gorgias.com" }
+  assert.equal(api.checkRequest("gorgias", "access_token", helpdesk).url,
+    "https://fixture.gorgias.com/api/account")
+  assert.throws(() => api.checkRequest("gorgias", "access_token", { host: "gorgias.com.example.test" }), /host/u)
+  assert.throws(() => api.checkRequest("gorgias", "access_token", { host: "gorgias.com" }), /host/u)
+  assert.deepEqual(await api.readCheck("gorgias", Response.json({ domain: "fixture", status: { status: "active" } })), {
+    ok: true, account: "fixture",
+  })
+
+  const webinar = { organizer: "710161738256079372", webinar: "5620084814059709442" }
+  assert.equal(api.checkRequest("goto-webinar", "api_token", webinar).url,
+    "https://api.getgo.com/G2W/rest/v2/organizers/710161738256079372/webinars/5620084814059709442")
+  assert.throws(() => api.actionRequest("goto-webinar", "get_webinar", {}, { ...webinar, webinar: "../other" }), /webinar/u)
+
+  const demo = api.checkRequest("gusto", "access_token", { deployment: "demo" })
+  assert.equal(demo.url, "https://api.gusto-demo.com/v1/token_info")
+  assert.equal(demo.headers.get("x-gusto-api-version"), "2026-06-15")
+  assert.deepEqual(await api.readCheck("gusto", Response.json({ scope: "companies:read public", resource_owner: null })), {
+    ok: true, account: null,
+  })
+
+  const terraform = api.checkRequest("hcp-terraform", "api_token")
+  assert.equal(terraform.url, "https://app.terraform.io/api/v2/account/details")
+  assert.equal(terraform.headers.get("content-type"), "application/vnd.api+json")
+  assert.deepEqual(await api.readCheck("hcp-terraform", Response.json({
+    data: { id: "synthetic-user", type: "users", relationships: {
+      "authenticated-resource": { data: { id: "team-fixture", type: "teams" } },
+    } },
+  })), { ok: true, account: "team-fixture" })
+  assert.deepEqual(await api.readCheck("hcp-terraform", Response.json({
+    data: { id: "synthetic-user", type: "users" },
+  })), { ok: false, account: null })
+})

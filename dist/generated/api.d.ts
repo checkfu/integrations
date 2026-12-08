@@ -5084,6 +5084,40 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly gorgias: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/account";
+                readonly account: "{domain}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_helpdesk_account";
+                readonly request: "GET /api/account";
+                readonly summary: "Read the helpdesk's account status and settings, including business hours.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Gorgias helpdesk hostname";
+            readonly host: {
+                readonly suffixes: readonly ["gorgias.com"];
+            };
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.gorgias\\.com$";
+            readonly placeholder: "helpdesk.gorgias.com";
+        }];
+        readonly credentialLabels: {
+            readonly access_token: "Gorgias OAuth access token";
+        };
+    };
     readonly gotify: {
         readonly api: {
             readonly type: "actions";
@@ -5116,6 +5150,43 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly client: "Gotify client token";
+        };
+    };
+    readonly "goto-webinar": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.getgo.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /G2W/rest/v2/organizers/{organizer}/webinars/{webinar}";
+                readonly response_fields: readonly ["webinarKey"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_webinar";
+                readonly request: "GET /G2W/rest/v2/organizers/{organizer}/webinars/{webinar}";
+                readonly summary: "Read a configured webinar's subject, schedule, organizer contact details and registration URL.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "organizer";
+            readonly label: "Organizer key";
+            readonly pattern: "^[1-9][0-9]{0,18}$";
+            readonly placeholder: "123456789";
+        }, {
+            readonly id: "webinar";
+            readonly label: "Webinar key";
+            readonly pattern: "^[1-9][0-9]{0,18}$";
+            readonly placeholder: "987654321";
+            readonly help: "Use the webinar key from the API.";
+        }];
+        readonly credentialLabels: {
+            readonly api_token: "GoTo OAuth access token";
         };
     };
     readonly grafana: {
@@ -5307,6 +5378,54 @@ export declare const api: {
             readonly api_key: "Grist API key";
         };
     };
+    readonly gusto: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{deployment.api}";
+            readonly headers: {
+                readonly "X-Gusto-API-Version": "2026-06-15";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/token_info";
+                readonly response_fields: readonly ["scope"];
+            };
+            readonly actions: readonly [{
+                readonly name: "inspect_access_token";
+                readonly request: "GET /v1/token_info";
+                readonly summary: "Inspect the token's scopes, associated resource and any resource owner.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "deployment";
+            readonly label: "Gusto API deployment";
+            readonly default: "production";
+            readonly choices: readonly [{
+                readonly value: "production";
+                readonly label: "Production";
+                readonly hosts: {
+                    readonly api: "api.gusto.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }, {
+                readonly value: "demo";
+                readonly label: "Demo";
+                readonly hosts: {
+                    readonly api: "api.gusto-demo.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }];
+        }];
+        readonly credentialLabels: {
+            readonly access_token: "Gusto Embedded OAuth access token";
+        };
+    };
     readonly "hacker-news": {
         readonly api: {
             readonly type: "actions";
@@ -5365,6 +5484,37 @@ export declare const api: {
             readonly help: "Enter an application name and a support email or website for the required User-Agent header.";
         }];
         readonly credentialLabels: {};
+    };
+    readonly "hcp-terraform": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://app.terraform.io";
+            readonly headers: {
+                readonly "Content-Type": "application/vnd.api+json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v2/account/details";
+                readonly expect: {
+                    readonly "data.type": "users";
+                };
+                readonly account: "{data.relationships.authenticated-resource.data.id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_account_details";
+                readonly request: "GET /api/v2/account/details";
+                readonly summary: "Read the authenticated account record, including its email, permissions and token relationship links.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_token: "HCP Terraform API token";
+        };
     };
     readonly helpscout: {
         readonly api: {

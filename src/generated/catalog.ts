@@ -3403,6 +3403,21 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "gorgias",
+    "name": "Gorgias",
+    "domain": "gorgias.com",
+    "categories": [
+      "customer-support"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "gotify",
     "name": "Gotify",
     "domain": "gotify.net",
@@ -3414,6 +3429,26 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "goto-webinar",
+    "name": "GoTo Webinar",
+    "domain": "goto.com",
+    "categories": [
+      "scheduling"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
         "supported": true
       }
     ]
@@ -3535,6 +3570,21 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "gusto",
+    "name": "Gusto",
+    "domain": "gusto.com",
+    "categories": [
+      "hr"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "hacker-news",
     "name": "Hacker News",
     "domain": "news.ycombinator.com",
@@ -3557,6 +3607,21 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "project-management",
       "productivity"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "hcp-terraform",
+    "name": "HCP Terraform",
+    "domain": "terraform.io",
+    "categories": [
+      "infrastructure"
     ],
     "capabilities": [
       {

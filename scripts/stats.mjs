@@ -42,7 +42,7 @@ const rows = [
   ["Model providers", providers.length, supported("inference"), ""],
   ["Curated MCP servers", listed("mcp"), supported("mcp"), ""],
   ["Indexed MCP servers", indexedConnectors.length, indexedConnectors.filter(entry => entry.status === "active").length, "Credential-free probes"],
-  ["Vendor webhook sources", listed("events"), nativeWebhooks, "Vendor SDK and published example checks"],
+  ["Vendor webhook sources", listed("events"), nativeWebhooks, "Vendor SDK and documentation-based checks"],
   ["Standard Webhooks", 1, supported("webhook") - nativeWebhooks, "Reference implementation check"],
   ["Webhook subscriptions", withFields("events", "subscribe"), serviceSurfaces.filter(({events}) => events?.subscribe?.response_example !== undefined).length, "Request and response fixtures"],
   ["Polling recipes", pollCount, pollCount, "Vendor response fixtures"],
@@ -67,7 +67,7 @@ const table = [
   ...rows.map(row => `| ${row.join(" | ")} |`),
   "",
   `SDK checks cover ${checked}.`,
-  ...(examples === "" ? [] : [`Published vendor examples cover ${examples}.`]),
+  ...(examples === "" ? [] : [`Documentation-based checks cover ${examples}.`]),
   `Sources awaiting vendor evidence include ${gaps}.`,
 ].join("\n")
 
