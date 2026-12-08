@@ -48,6 +48,7 @@ export interface WebhookDefinition extends WebhookAdapter {
   readonly verify: readonly (HmacVerifier | Ed25519Verifier | (EventVerifier & { readonly type: "standard_webhooks" }))[]
   readonly fields: WebhookFields
   readonly batch?: { readonly outer: string; readonly inner?: string }
+  readonly equalFields?: readonly (readonly [string, string])[]
   readonly bodyFormats?: readonly ("json" | "form")[]
   readonly fieldFormats?: Readonly<Partial<Record<"account" | "id", WebhookFieldFormat>>>
   readonly handshake?: HandshakePlan
@@ -375,6 +376,10 @@ export async function verifyWebhook(
     return { ok: true, proof: "signature", payload: null, id: null, event: null, account: null, claimed: unclaimed }
   }
   const payload = parsePayload(request.body, definition.bodyFormats?.includes("form"))
+  if (definition.equalFields?.some(([left, right]) => {
+    const value = nonempty(readValue(left, request.headers, payload))
+    return value === null || value !== readValue(right, request.headers, payload)
+  })) return { ok: false, reason: "claims" }
   const read = (field: keyof WebhookFields, item?: VerifiedWebhookEvent["payload"]) => {
     const template = definition.fields[field]
     return template === undefined ? null : renderValue(template, name => nonempty(name.startsWith("event.")

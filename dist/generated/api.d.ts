@@ -5408,6 +5408,32 @@ export declare const api: {
             readonly api_key: "Linkup API key";
         };
     };
+    readonly linq: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.linqapp.com/channel/imessage/api/resources/chats/methods/list_chats/";
+            readonly base_url: "https://api.linqapp.com/api/partner/v3";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /chats?limit=1";
+                readonly response_fields: readonly ["chats"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_recent_chats";
+                readonly request: "GET /chats?limit=20";
+                readonly summary: "Read one page of the authenticated partner's chats.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Linq Partner API token";
+        };
+    };
     readonly logrocket: {
         readonly api: {
             readonly type: "actions";

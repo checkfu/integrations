@@ -62,6 +62,20 @@ test("readCheck uses the vendor's expectations and keeps unsigned API credential
   })
 })
 
+test("Linq checks and reads a bounded chat page through its partner API", async () => {
+  const check = api.checkRequest("linq", "api_key")
+  assert.equal(check.url, "https://api.linqapp.com/api/partner/v3/chats?limit=1")
+  assert.equal(check.headers.has("authorization"), false)
+  assert.deepEqual(await api.readCheck("linq", Response.json({ chats: [], next_cursor: null })), {
+    ok: true, account: null,
+  })
+  assert.deepEqual(await api.readCheck("linq", Response.json({ error: "invalid_token" }, { status: 401 })), {
+    ok: false, account: null,
+  })
+  assert.equal(api.actionRequest("linq", "list_recent_chats", {}).url,
+    "https://api.linqapp.com/api/partner/v3/chats?limit=20")
+})
+
 test("API requests refuse ambiguous paths and preserve the base path", () => {
   for (const path of ["https://other.test/example", "//other.test/example", "/../outside", "/a/%2E%2E/b",
     "/a/%2f%2fother.test", "/a\\b", "/example?token=abc", "/example#target"]) {

@@ -620,6 +620,29 @@ export const webhooks = {
             "Open the new webhook and copy its signing secret into the box below."
         ]
     },
+    "linq": {
+        "name": "Linq",
+        "setup": "import",
+        "secretPrefixes": [
+            "whsec_"
+        ],
+        "verify": [
+            {
+                "type": "standard_webhooks",
+                "tolerance_seconds": 300
+            }
+        ],
+        "fields": {
+            "event": "{body.event_type}",
+            "id": "{body.event_id}",
+            "account": "{body.partner_id}"
+        },
+        "instructions": [
+            "Use this callback URL when creating the subscription from the Linq dashboard or Partner API: {events_url}",
+            "Subscribe to incoming messages and copy the signing secret returned on creation.",
+            "Bind the receiver to the Linq partner ID in the signed event envelope."
+        ]
+    },
     "loops": {
         "name": "Loops",
         "setup": "import",
@@ -733,6 +756,39 @@ export const webhooks = {
             "Choose the events you want to receive; only the events you check are sent.",
             "Click Save destination.",
             "Paddle's page documents the destination's secret key only in the API response that creates it (endpoint_secret_key, beginning pdl_ntfset_). Copy it into the box below."
+        ]
+    },
+    "photon": {
+        "name": "Photon",
+        "setup": "import",
+        "secretPrefixes": [
+            "whsec_"
+        ],
+        "verify": [
+            {
+                "type": "standard_webhooks",
+                "tolerance_seconds": 300
+            }
+        ],
+        "fields": {
+            "event": "{body.type}",
+            "id": "{body.id}",
+            "account": "{body.app_installation_id}:{body.data.organizationId}"
+        },
+        "equalFields": [
+            [
+                "header.webhook-id",
+                "body.id"
+            ],
+            [
+                "body.data.projectId",
+                "body.data.object.projectId"
+            ]
+        ],
+        "instructions": [
+            "Set the registered App's Event webhook URL to {events_url} and subscribe to incoming messages.",
+            "Copy the App's signing secret including its whsec_ prefix.",
+            "Bind the receiver to the approved installation ID and organization ID, joined with a colon."
         ]
     },
     "polar": {

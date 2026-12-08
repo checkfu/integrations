@@ -181,6 +181,14 @@ export const webhook_setup = {
         ],
         "requires": "A Messaging API channel in the LINE Developers Console, with Use webhook turned on."
     },
+    "linq": {
+        "name": "Linq",
+        "requiresAccount": true,
+        "events": [
+            "message.received"
+        ],
+        "requires": "A Linq Partner account with an API token to manage subscriptions and an active messaging line to receive messages."
+    },
     "loops": {
         "name": "Loops",
         "requiresAccount": false,
@@ -271,6 +279,14 @@ export const webhook_setup = {
             "usage_balance.depleted"
         ],
         "requires": "Access to Paddle > Events > Notifications for the account that sends the events."
+    },
+    "photon": {
+        "name": "Photon",
+        "requiresAccount": true,
+        "events": [
+            "message.received"
+        ],
+        "requires": "A Photon Beta App installed in the target organization and approved for the event and project."
     },
     "polar": {
         "name": "Polar",

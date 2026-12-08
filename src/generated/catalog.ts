@@ -3796,6 +3796,27 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "linq",
+    "name": "Linq",
+    "domain": "linqapp.com",
+    "categories": [
+      "messaging"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": true,
+        "manualSetup": true
+      }
+    ]
+  },
+  {
     "id": "logrocket",
     "name": "LogRocket",
     "domain": "logrocket.com",
@@ -4676,6 +4697,22 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true
+      }
+    ]
+  },
+  {
+    "id": "photon",
+    "name": "Photon",
+    "domain": "photon.codes",
+    "categories": [
+      "messaging"
+    ],
+    "capabilities": [
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": true,
+        "manualSetup": true
       }
     ]
   },

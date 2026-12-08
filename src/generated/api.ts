@@ -6572,6 +6572,38 @@ export const api = {
       "api_key": "Linkup API key"
     }
   },
+  "linq": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.linqapp.com/channel/imessage/api/resources/chats/methods/list_chats/",
+      "base_url": "https://api.linqapp.com/api/partner/v3",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /chats?limit=1",
+        "response_fields": [
+          "chats"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_recent_chats",
+          "request": "GET /chats?limit=20",
+          "summary": "Read one page of the authenticated partner's chats."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Linq Partner API token"
+    }
+  },
   "logrocket": {
     "api": {
       "type": "actions",

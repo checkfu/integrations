@@ -261,6 +261,11 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
         return { ok: true, proof: "signature", payload: null, id: null, event: null, account: null, claimed: unclaimed };
     }
     const payload = parsePayload(request.body, definition.bodyFormats?.includes("form"));
+    if (definition.equalFields?.some(([left, right]) => {
+        const value = nonempty(readValue(left, request.headers, payload));
+        return value === null || value !== readValue(right, request.headers, payload);
+    }))
+        return { ok: false, reason: "claims" };
     const read = (field, item) => {
         const template = definition.fields[field];
         return template === undefined ? null : renderValue(template, name => nonempty(name.startsWith("event.")

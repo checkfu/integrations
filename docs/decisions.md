@@ -259,3 +259,11 @@ The first catalog examples cover an empty confirmation with a signed envelope
 account and a root array with different signed company accounts per item. Both
 use the same published-fixture runner. Vendor-account delivery receipts remain
 open. [LINE confirmation](https://developers.line.biz/en/docs/messaging-api/verify-webhook-signature/#signature-verification-procedure) · [Intuit CloudEvents and signature procedure](https://developer.intuit.com/app/developer/qbo/docs/develop/webhooks/configure-webhooks)
+
+## 2026-12-07 · Equality between signed event fields
+
+The verifier can require two signed fields to contain the same string. A
+matching header alone cannot authenticate a payload field. Photon Beta uses
+this rule for delivery IDs and project coordinates. Linq and Photon both use
+the existing Standard Webhooks verification. App-account delivery and channel
+reply receipts remain pending. [Photon rules](https://photon.codes/docs/beta/apps/webhooks)

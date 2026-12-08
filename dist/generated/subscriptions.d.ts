@@ -365,6 +365,33 @@ export declare const subscriptions: {
             readonly value: "Bearer {token}";
         };
     };
+    readonly linq: {
+        readonly base: "https://api.linqapp.com/api/partner/v3";
+        readonly types: readonly [{
+            readonly type: "message.received";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /webhook-subscriptions";
+            readonly require_events: true;
+            readonly body: {
+                readonly target_url: "{events_url}";
+                readonly subscribed_events: "{types}";
+            };
+            readonly secret: {
+                readonly from_response: "{signing_secret}";
+            };
+            readonly expect: {
+                readonly is_active: true;
+            };
+            readonly id: "{id}";
+            readonly unsubscribe: "DELETE /webhook-subscriptions/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
+    };
     readonly mautic: {
         readonly base: "https://{host}";
         readonly settings: readonly [{
