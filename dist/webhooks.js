@@ -225,6 +225,10 @@ function batchItems({ outer, inner }, payload) {
     }
     return items;
 }
+function eventFromKeys(payload, keys) {
+    const matches = keys?.filter(key => Object.hasOwn(payload, key));
+    return matches?.length === 1 ? matches[0] ?? null : null;
+}
 /** Verify a delivery proof. Only fields covered by the proof are returned as trusted metadata. */
 export async function verifyWebhook(source, request, secrets, { nowMs = Date.now(), jwt, ...timing } = {}) {
     if (source === "webhook")
@@ -258,13 +262,12 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
         const { bodyField } = token;
         const cleanPayload = bodyField === undefined ? payload :
             Object.fromEntries(Object.entries(payload).filter(([key]) => key !== bodyField));
-        const eventKeys = definition.claimedEventKeys?.filter(key => Object.hasOwn(cleanPayload, key));
         return {
             ok: true, proof: "shared_token", payload: cleanPayload, id: null, event: null, account: null,
             claimed: {
                 id: claimedValue(definition, "claimedId", request.headers, cleanPayload),
-                event: eventKeys?.length === 1 ? eventKeys[0] ?? null
-                    : claimedValue(definition, "claimedEvent", request.headers, cleanPayload),
+                event: eventFromKeys(cleanPayload, definition.claimedEventKeys)
+                    ?? claimedValue(definition, "claimedEvent", request.headers, cleanPayload),
             },
         };
     }
@@ -301,7 +304,7 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
                 payload: item,
                 id: formatField(read("id", item), definition.fieldFormats?.id),
                 account: formatField(read("account", item), definition.fieldFormats?.account),
-                event: read("event", item),
+                event: read("event", item) ?? eventFromKeys(item, definition.signedEventKeys),
             })),
         };
     }

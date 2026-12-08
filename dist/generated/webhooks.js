@@ -473,6 +473,51 @@ export const webhooks = {
             "Save the returned signing secret. Exa treats redirected deliveries as failures."
         ]
     },
+    "facebook-messenger": {
+        "name": "Facebook Messenger",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "hex",
+                "header": "X-Hub-Signature-256",
+                "header_format": "sha256={signature}",
+                "signed_content": "{body}"
+            }
+        ],
+        "fields": {
+            "id": "{event.message.mid}",
+            "account": "{event.recipient.id}"
+        },
+        "batch": {
+            "outer": "entry",
+            "inner": "messaging"
+        },
+        "handshake": {
+            "kind": "query",
+            "field": "hub.challenge",
+            "token": "hub.verify_token",
+            "values": {
+                "hub.mode": "subscribe"
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "Content-Type": "text/plain"
+                }
+            }
+        },
+        "instructions": [
+            "Copy the App Secret of your Meta app from the Meta App Dashboard into the box below and connect.",
+            "In the App Dashboard, go to Products, Messenger, Settings, and enter this address in the Callback URL field: {events_url}",
+            "Enter the same verification token configured on the receiver, then choose Verify and save. The verification token is separate from the App Secret.",
+            "Subscribe the Page to the messages field."
+        ],
+        "signedEventKeys": [
+            "message",
+            "delivery"
+        ]
+    },
     "fathom": {
         "name": "Fathom",
         "setup": "import",

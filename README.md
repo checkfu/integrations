@@ -14,7 +14,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Model providers | 12 | 12 |  |
 | Curated MCP servers | 133 | 133 |  |
 | Indexed MCP servers | 1494 | 1474 | Credential-free probes |
-| Vendor webhook sources | 111 | 44 | Vendor SDK and published example checks |
+| Vendor webhook sources | 111 | 45 | Vendor SDK and published example checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 42 | 14 | Request and response fixtures |
 | Polling recipes | 18 | 18 | Vendor response fixtures |
@@ -23,11 +23,11 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Credential checks | 255 | 255 | Request and response fixtures |
 | API actions | 248 | 248 | Request builders |
 | Linked OpenAPI documents | 68 | 68 | Import metadata |
-| Channels | 8 | 4 | Vendor SDK and message examples |
+| Channels | 8 | 5 | Vendor SDK and message examples |
 | Guided custom surfaces | 4 | 4 | Package forms for MCP, polls, channels, and webhooks |
 
 SDK checks cover agentmail, beehiiv, bigcommerce, brandfetch, clerk, github, linear, paddle, polar, resend, shopify, stripe.
-Published vendor examples cover bitbucket, checkr, circleci, customer-io, discourse, docusign, elevenlabs, exa, fathom, firecrawl, ghost, grafana, granola, hugging-face, incidentio, lemonsqueezy, line, linq, loops, mindee, photon, quickbooks, razorpay, slack, smartlead, square, tally, telegram, toggl-track, twilio, typeform, vercel.
+Published vendor examples cover bitbucket, checkr, circleci, customer-io, discourse, docusign, elevenlabs, exa, facebook-messenger, fathom, firecrawl, ghost, grafana, granola, hugging-face, incidentio, lemonsqueezy, line, linq, loops, mindee, photon, quickbooks, razorpay, slack, smartlead, square, tally, telegram, toggl-track, twilio, typeform, vercel.
 Sources awaiting vendor evidence include notion.
 <!-- catalog-coverage:end -->
 

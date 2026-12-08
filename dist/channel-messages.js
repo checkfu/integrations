@@ -27,12 +27,16 @@ function conditionsMatch(conditions, render) {
 function interpretMessage(rules, proof, event, payload, deliveryId, signedAccount = null) {
     const readBody = (name) => name.startsWith("body.") ? bodyValue(payload, name.slice(5)) : undefined;
     const render = (template) => renderValue(template, name => textValue(readBody(name)));
+    const readFlag = (name) => {
+        const value = readBody(name);
+        return value === true ? "true" : textValue(value);
+    };
     const account = proof === "signature" ? (rules.route === undefined ? signedAccount : render(rules.route)) : null;
     const delivery = { proof, ...(account === null ? {} : { account }) };
     if (rules.route !== undefined && account === null)
         return { ...delivery, messages: [] };
     const rule = rules.messages.find(rule => rule.event === event && conditionsMatch(rule.when, render) &&
-        !rule.skip_if?.some(template => render(template) !== null));
+        !rule.skip_if?.some(template => renderValue(template, readFlag) !== null));
     if (rule === undefined)
         return { ...delivery, messages: [] };
     const space = render(rule.space);
@@ -107,8 +111,8 @@ export function channelPrivateConversationChecks(source, space) {
         credential,
         identity: checkRequest(source, credential),
         conversation: apiRequest(source, conversation.append_address === true
-            ? { method: "GET", path: `${conversation.path}/${encodeURIComponent(space)}` }
-            : { method: "GET", path: conversation.path, query: { [conversation.parameter]: space } }),
+            ? { method: "GET", path: `${conversation.path}/${encodeURIComponent(space)}`, query: conversation.query ?? {} }
+            : { method: "GET", path: conversation.path, query: { ...conversation.query, [conversation.parameter]: space } }),
     };
 }
 async function readPrivateCoordinate(check, response) {

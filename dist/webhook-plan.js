@@ -320,6 +320,14 @@ export function webhookPlan(id, { name, reference, surfaces }) {
                     !/^[A-Za-z][A-Za-z0-9_-]*$/u.test(key) || key === sharedToken.bodyField))) {
             throw new Error("Token-authenticated event keys must come from the JSON body and exclude the token");
         }
+        const signedEventKeys = sharedToken === undefined ? type_from_key?.keys : undefined;
+        if (sharedToken === undefined && type_from_key !== undefined &&
+            (batch === undefined || tokenProof || event_type !== undefined || type_from_key.in !== "event" ||
+                !Array.isArray(signedEventKeys) || signedEventKeys.length === 0 ||
+                new Set(signedEventKeys).size !== signedEventKeys.length ||
+                signedEventKeys.some(key => typeof key !== "string" || !/^[A-Za-z][A-Za-z0-9_-]*$/u.test(key)))) {
+            throw new Error("Signed event keys require distinct field names in a signed batch item");
+        }
         for (const spec of verify) {
             if (spec.type === "standard_webhooks" || spec.type === "ed25519")
                 continue;
@@ -357,6 +365,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
             ...(sharedToken === undefined ? {} : { sharedToken }),
             ...(jwt === undefined ? {} : { jwt }),
             ...(claimedEventKeys === undefined ? {} : { claimedEventKeys }),
+            ...(signedEventKeys === undefined ? {} : { signedEventKeys }),
         };
     }
     catch (error) {

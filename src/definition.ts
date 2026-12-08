@@ -271,6 +271,7 @@ export interface ChannelPrivateConversationCheck {
     readonly path: string
     readonly id: string
     readonly when: JsonObject
+    readonly query?: Readonly<Record<string, string>>
   } & (
     | { readonly parameter: string; readonly append_address?: never }
     | { readonly append_address: true; readonly parameter?: never }

@@ -252,3 +252,42 @@ test("Telegram prepares its typing indicator within the authorized chat and opti
   assert.equal(channelTypingRequest("discord", { space: "123", thread: null }), null)
   assert.throws(() => channelTypingRequest("telegram", { space: "", thread: null }), /Invalid channel typing/)
 })
+
+test("a signed page envelope admits text from its own sender and binds the credential to that profile", async () => {
+  const source = "facebook-messenger"
+  const page = "13335557779"
+  const person = "12446668880"
+  const event = {
+    recipient: { id: page }, sender: { id: person }, timestamp: 1796688000000,
+    message: { mid: "m_fixture_message", text: "Hello" },
+  }
+  const body = JSON.stringify({ object: "page", entry: [
+    { id: page, messaging: [
+      event,
+      { ...event, message: { mid: "m_fixture_echo", text: "Internal echo", is_echo: true } },
+      { ...event, delivery: { mids: ["m_fixture_message"] } },
+      { recipient: { id: page }, sender: { id: person }, delivery: { mids: ["m_fixture_message"] } },
+    ] },
+  ] })
+  const request = await signedRequest(source, body, secret)
+  assert.deepEqual(await channelMessages.receiveChannelDeliveries(source, request, secret), [
+    { proof: "signature", account: page, messages: [
+      { kind: "direct", space: person, thread: null, id: "m_fixture_message", sender: person, text: "Hello" },
+    ] },
+    { proof: "signature", account: page, messages: [] },
+    { proof: "signature", account: page, messages: [] },
+    { proof: "signature", account: page, messages: [] },
+  ])
+  assert.equal(await channelMessages.receiveChannelDeliveries(source, request, "changed_signing_key"), null)
+  const checks = channelMessages.channelPrivateConversationChecks(source, person)
+  assert.equal(checks.identity.url, "https://graph.facebook.com/v27.0/me?fields=id%2Cname")
+  assert.equal(checks.conversation.url, "https://graph.facebook.com/v27.0/12446668880?fields=id")
+  assert.equal(checks.conversation.headers.has("authorization"), false)
+  assert.equal(await channelMessages.readChannelPrivateIdentity(source, Response.json({ id: page })), page)
+  assert.equal(await channelMessages.readChannelPrivateConversation(source, Response.json({ id: person })), person)
+  const { request: reply } = channelReplyRequest(source, { space: person, thread: null }, "Reply")
+  assert.equal(reply.url, "https://graph.facebook.com/v27.0/me/messages")
+  assert.deepEqual(await reply.json(), {
+    recipient: { id: person }, messaging_type: "RESPONSE", message: { text: "Reply" },
+  })
+})
