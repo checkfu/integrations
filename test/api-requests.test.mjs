@@ -1054,3 +1054,36 @@ test("bounded employee and host checks use only the declared resource and region
       /repository/u)
   }
 })
+
+test("administration and localization credential checks use bounded reads and verify the principal", async () => {
+  const vault = api.checkRequest("hashicorp-vault", "service_token", { host: "vault.vendor.com" })
+  assert.equal(vault.url, "https://vault.vendor.com/v1/auth/token/lookup-self")
+  assert.equal(vault.headers.has("X-Vault-Token"), false)
+  assert.equal(api.credentialHeaders("hashicorp-vault", "service_token", { token: "fixture" }).get("X-Vault-Token"), "fixture")
+  assert.deepEqual(await api.readCheck("hashicorp-vault", Response.json({ data: {
+    id: "fixture-held-token", policies: ["default"],
+  } })), { ok: true, account: null })
+  assert.equal(api.actionDocument("hashicorp-vault"), null)
+
+  const jenkins = api.checkRequest("jenkins", "api_token", { host: "ci.vendor.com" })
+  assert.equal(new URL(jenkins.url).pathname, "/whoAmI/api/json")
+  assert.equal(new URL(jenkins.url).searchParams.get("tree"), "name,authenticated,anonymous")
+  for (const [anonymous, expected] of [[false, "fixture-user"], [true, null]]) {
+    assert.deepEqual(await api.readCheck("jenkins", Response.json({ name: "fixture-user", authenticated: true, anonymous })),
+      { ok: !anonymous, account: expected })
+  }
+  assert.throws(() => api.checkRequest("jenkins", "api_token", { host: "ci.vendor.com/jobs" }), /host/u)
+
+  const hotjar = api.checkRequest("hotjar", "client", { site_id: "12345" })
+  assert.equal(hotjar.url, "https://api.hotjar.io/v1/sites/12345/surveys?limit=1&with_questions=false")
+  assert.deepEqual(await api.readCheck("hotjar", Response.json({ results: [] })), { ok: true, account: null })
+  assert.throws(() => api.checkRequest("hotjar", "client", { site_id: "all" }), /site_id/u)
+
+  const project = "1234567890.12345678"
+  const lokalise = api.checkRequest("lokalise", "api_token", { project_id: project })
+  assert.equal(lokalise.url, `https://api.lokalise.com/api2/projects/${project}`)
+  assert.deepEqual(await api.readCheck("lokalise", Response.json({ project_id: project, team_id: 7 })),
+    { ok: true, account: null })
+  assert.deepEqual(await api.readCheck("lokalise", Response.json({ id: project })), { ok: false, account: null })
+  assert.throws(() => api.checkRequest("lokalise", "api_token", { project_id: `${project}:branch` }), /project_id/u)
+})

@@ -336,7 +336,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 335,GoToWebinar,3: chosen by judgement,1,goto-webinar
 336,Gumroad,3: chosen by judgement,1,
 337,Gusto,3: chosen by judgement,0,gusto
-338,HashiCorp Vault,3: chosen by judgement,1,
+338,HashiCorp Vault,3: chosen by judgement,1,hashicorp-vault
 339,HCP Terraform,3: chosen by judgement,0,hcp-terraform
 340,Heap,3: chosen by judgement,0,
 341,Heroku,3: chosen by judgement,0,heroku
@@ -345,11 +345,11 @@ rank,service,group,directories_listing_it,catalog_id_today
 344,Hightouch,3: chosen by judgement,0,hightouch
 345,Honeycomb,3: chosen by judgement,0,honeycomb
 346,Hootsuite,3: chosen by judgement,1,
-347,Hotjar,3: chosen by judgement,0,
+347,Hotjar,3: chosen by judgement,0,hotjar
 348,incident.io,3: chosen by judgement,1,incidentio
 349,Iterable,3: chosen by judgement,1,
 350,Jamf,3: chosen by judgement,0,
-351,Jenkins,3: chosen by judgement,1,
+351,Jenkins,3: chosen by judgement,1,jenkins
 352,JumpCloud,3: chosen by judgement,1,
 353,Kajabi,3: chosen by judgement,0,
 354,Keap,3: chosen by judgement,1,
@@ -364,7 +364,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 363,Lever,3: chosen by judgement,1,
 364,Linq,3: chosen by judgement,1,linq
 365,LiveChat,3: chosen by judgement,0,
-366,Lokalise,3: chosen by judgement,1,
+366,Lokalise,3: chosen by judgement,1,lokalise
 367,Looker,3: chosen by judgement,0,
 368,Loom,3: chosen by judgement,0,
 369,Lucid,3: chosen by judgement,0,

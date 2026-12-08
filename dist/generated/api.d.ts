@@ -5741,6 +5741,35 @@ export declare const api: {
         }];
         readonly credentialLabels: {};
     };
+    readonly "hashicorp-vault": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}/v1";
+            readonly accepts: readonly [{
+                readonly credential: "service_token";
+                readonly send: {
+                    readonly header: "X-Vault-Token";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /auth/token/lookup-self";
+                readonly response_fields: readonly ["data.policies"];
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Vault hostname";
+            readonly placeholder: "vault.example.com";
+            readonly host: {
+                readonly owner_named: true;
+            };
+            readonly help: "Enter the dedicated HTTPS hostname of the intended Vault deployment, without a path or port.";
+        }];
+        readonly credentialLabels: {
+            readonly service_token: "Vault service token";
+        };
+    };
     readonly "hcp-terraform": {
         readonly api: {
             readonly type: "actions";
@@ -6040,6 +6069,44 @@ export declare const api: {
             readonly configuration_key: "Honeycomb configuration API key";
         };
     };
+    readonly hotjar: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.hotjar.io/v1";
+            readonly accepts: readonly [{
+                readonly credential: "client";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {access_token}";
+                };
+            }, {
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /sites/{site_id}/surveys?limit=1&with_questions=false";
+                readonly response_fields: readonly ["results"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_site_surveys";
+                readonly request: "GET /sites/{site_id}/surveys?limit=20&with_questions=false";
+                readonly summary: "Read one page of survey metadata, including names, status, type, dates, API links, and the next cursor. Questions are omitted and survey responses are outside the operation.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "site_id";
+            readonly label: "Hotjar site ID";
+            readonly placeholder: "12345";
+            readonly pattern: "^[1-9][0-9]{0,19}$";
+            readonly help: "Copy the numeric ID from the Surveys page of the intended Hotjar site.";
+        }];
+        readonly credentialLabels: {
+            readonly access_token: "Short-lived Hotjar Responses API token";
+        };
+    };
     readonly hubspot: {
         readonly api: {
             readonly type: "openapi";
@@ -6297,6 +6364,44 @@ export declare const api: {
         readonly credentialLabels: {
             readonly api_token: "Invoice Ninja company API token";
         };
+    };
+    readonly jenkins: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{user}";
+                        readonly password: "{token}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /whoAmI/api/json?tree=name,authenticated,anonymous";
+                readonly account: "{name}";
+                readonly expect: {
+                    readonly authenticated: true;
+                    readonly anonymous: false;
+                };
+            };
+            readonly actions: readonly [{
+                readonly name: "get_current_user";
+                readonly request: "GET /whoAmI/api/json?tree=name,authenticated,anonymous";
+                readonly summary: "Read the current Jenkins username and authentication state from this controller.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Jenkins server hostname";
+            readonly placeholder: "ci.example.com";
+            readonly host: {
+                readonly owner_named: true;
+            };
+            readonly help: "Enter the hostname of a Jenkins installation served at the root of its own HTTPS address.";
+        }];
+        readonly credentialLabels: {};
     };
     readonly "jina-ai": {
         readonly api: {
@@ -6772,6 +6877,38 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly api_key: "LogRocket project API key";
+        };
+    };
+    readonly lokalise: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.lokalise.com/api2";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "X-Api-Token";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /projects/{project_id}";
+                readonly response_fields: readonly ["project_id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_project";
+                readonly request: "GET /projects/{project_id}";
+                readonly summary: "Read the selected project's name, settings, base language, statistics, team identifiers, and creator ID and email.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "project_id";
+            readonly label: "Lokalise project ID";
+            readonly placeholder: "1234567890.12345678";
+            readonly pattern: "^[A-Fa-f0-9]{1,64}\\.[0-9]{1,32}$";
+            readonly help: "Enter the identifier of one existing Lokalise project that this account can administer.";
+        }];
+        readonly credentialLabels: {
+            readonly api_token: "Lokalise personal API token";
         };
     };
     readonly loops: {
