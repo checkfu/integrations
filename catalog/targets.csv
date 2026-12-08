@@ -293,7 +293,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 292,ClickFunnels,3: chosen by judgement,1,
 293,ClickHouse,3: chosen by judgement,1,
 294,Close,3: chosen by judgement,1,
-295,CloudConvert,3: chosen by judgement,1,
+295,CloudConvert,3: chosen by judgement,1,cloudconvert
 296,Cloudinary,3: chosen by judgement,1,
 297,Coinbase,3: chosen by judgement,0,
 298,Constant Contact,3: chosen by judgement,1,
@@ -301,19 +301,19 @@ rank,service,group,directories_listing_it,catalog_id_today
 300,CrowdStrike,3: chosen by judgement,1,
 301,Crunchbase,3: chosen by judgement,1,
 302,Culture Amp,3: chosen by judgement,0,
-303,Dato CMS,3: chosen by judgement,1,
+303,Dato CMS,3: chosen by judgement,1,datocms
 304,dbt Cloud,3: chosen by judgement,0,
-305,Deel,3: chosen by judgement,0,
-306,Deepgram,3: chosen by judgement,1,
-307,Dialpad,3: chosen by judgement,0,
+305,Deel,3: chosen by judgement,0,deel
+306,Deepgram,3: chosen by judgement,1,deepgram
+307,Dialpad,3: chosen by judgement,0,dialpad
 308,DigitalOcean,3: chosen by judgement,1,digitalocean
 309,Docker Hub,3: chosen by judgement,0,
 310,Drata,3: chosen by judgement,0,
 311,Drift,3: chosen by judgement,1,
-312,Drip,3: chosen by judgement,1,
+312,Drip,3: chosen by judgement,1,drip
 313,Drupal,3: chosen by judgement,1,
 314,Dynatrace,3: chosen by judgement,1,
-315,EasyPost,3: chosen by judgement,0,
+315,EasyPost,3: chosen by judgement,0,easypost
 316,eBay,3: chosen by judgement,0,
 317,Etsy,3: chosen by judgement,0,
 318,Evernote,3: chosen by judgement,0,

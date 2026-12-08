@@ -2369,6 +2369,33 @@ export declare const api: {
             readonly api_key: "Clockify API key";
         };
     };
+    readonly cloudconvert: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://cloudconvert.com/docs/api-reference/users";
+            readonly base_url: "https://api.cloudconvert.com/v2";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /users/me";
+                readonly account: "{data.username}";
+                readonly response_fields: readonly ["data.username"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_current_user";
+                readonly request: "GET /users/me";
+                readonly summary: "Read the current user's account and remaining credits.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "CloudConvert API key";
+        };
+    };
     readonly cloudflare: {
         readonly api: {
             readonly type: "actions";
@@ -2631,6 +2658,89 @@ export declare const api: {
             readonly workspace_token: "Databricks workspace user access token";
         };
     };
+    readonly datocms: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://www.datocms.com/docs/content-management-api/resources/site/self?language=http";
+            readonly base_url: "https://site-api.datocms.com";
+            readonly headers: {
+                readonly Accept: "application/json";
+                readonly "X-Api-Version": "3";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /site?fields%5Bsite%5D=name";
+                readonly response_fields: readonly ["data.id", "data.attributes.name"];
+            };
+        };
+        readonly credentialLabels: {
+            readonly api_key: "DatoCMS Content Management API token";
+        };
+    };
+    readonly deel: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developer.deel.com/api/stable/reference/endpoints/organization-structure/get-organization-structures";
+            readonly base_url: "https://api.letsdeel.com/rest";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /hris/organization_structures?limit=1";
+                readonly response_fields: readonly ["data"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_organization_structures";
+                readonly request: "GET /hris/organization_structures";
+                readonly summary: "List organization structure records such as departments and teams.";
+                readonly input: {
+                    readonly limit: {
+                        readonly type: "integer";
+                        readonly description: "Requested page size.";
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Deel organization API token";
+        };
+    };
+    readonly deepgram: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.deepgram.com/reference/manage/projects/list";
+            readonly base_url: "https://api.deepgram.com/v1";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Token {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /projects";
+                readonly response_fields: readonly ["projects"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_projects";
+                readonly request: "GET /projects";
+                readonly summary: "List the projects visible to the Deepgram API key.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Deepgram API key";
+        };
+    };
     readonly deepl: {
         readonly api: {
             readonly type: "actions";
@@ -2686,6 +2796,32 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly api_key: "DeepL API key";
+        };
+    };
+    readonly dialpad: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.dialpad.com/reference/companyget";
+            readonly base_url: "https://dialpad.com/api/v2";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /company";
+                readonly response_fields: readonly ["id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_company";
+                readonly request: "GET /company";
+                readonly summary: "Read the company record associated with the Dialpad API key.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Dialpad company API key";
         };
     };
     readonly digitalocean: {
@@ -2819,6 +2955,34 @@ export declare const api: {
         }];
         readonly credentialLabels: {};
     };
+    readonly drip: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developer.drip.com/";
+            readonly base_url: "https://api.getdrip.com/v2";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{key}";
+                        readonly password: "";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /accounts";
+                readonly response_fields: readonly ["accounts"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_accounts";
+                readonly request: "GET /accounts";
+                readonly summary: "List the Drip accounts visible to the token.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Drip API token";
+        };
+    };
     readonly dropbox: {
         readonly api: {
             readonly type: "actions";
@@ -2891,6 +3055,40 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly api_key: "Dub workspace API key with Domains read access";
+        };
+    };
+    readonly easypost: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.easypost.com/docs/shipments";
+            readonly base_url: "https://api.easypost.com/v2";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{key}";
+                        readonly password: "";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /shipments?page_size=1";
+                readonly response_fields: readonly ["shipments"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_recent_shipments";
+                readonly request: "GET /shipments";
+                readonly summary: "List shipments from the default recent shipment window.";
+                readonly input: {
+                    readonly page_size: {
+                        readonly type: "integer";
+                        readonly description: "Number of shipments to return, up to 100.";
+                    };
+                };
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "EasyPost API key";
         };
     };
     readonly elasticsearch: {
