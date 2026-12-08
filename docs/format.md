@@ -87,6 +87,12 @@ are available as typed JavaScript objects through the per-definition exports.
   select a delivery type when exactly one declared key is present on that event.
   An optional `event_type_fallback` is used only when the primary `event_type`
   resolves to no value. Both templates must be authenticated by every verifier.
+  `event_shapes` classifies a signed JSON object in declaration order. Each
+  rule requires the listed top-level `objects` and checks that its `absent`
+  fields are missing. The optional `when` maps top-level fields to permitted
+  string values and compares each field exactly. The `value` can read signed
+  body fields. The verifier requires every proof to cover the raw body. A
+  separate event header can still be reported as a sender claim.
   The verifier reads the format from the signed bytes so an unsigned
   Content-Type cannot change how metadata is extracted. `field_formats` can
   constrain an `id` or `account` to a canonical `uuid` or an `opaque_id` of

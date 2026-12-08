@@ -233,6 +233,12 @@ export interface EventsSurface {
     readonly field_formats?: Readonly<Partial<Record<"account" | "id", WebhookFieldFormat>>>;
     readonly event_type?: string;
     readonly event_type_fallback?: string;
+    readonly event_shapes?: readonly {
+        readonly value: string;
+        readonly objects: readonly string[];
+        readonly absent?: readonly string[];
+        readonly when?: Readonly<Record<string, readonly string[]>>;
+    }[];
     readonly handshake?: {
         readonly capture?: JsonObject;
         readonly respond?: JsonObject;

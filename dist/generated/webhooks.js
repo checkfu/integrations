@@ -707,7 +707,106 @@ export const webhooks = {
         ],
         "fields": {
             "claimedEvent": "{header.X-GitHub-Event}",
-            "claimedId": "{header.X-GitHub-Delivery}"
+            "claimedId": "{header.X-GitHub-Delivery}",
+            "account": "{body.repository.id}"
+        },
+        "eventShapes": [
+            {
+                "value": "issue_comment.{body.action}",
+                "objects": [
+                    "issue",
+                    "comment"
+                ],
+                "absent": [
+                    "pull_request",
+                    "review",
+                    "thread"
+                ],
+                "when": {
+                    "action": [
+                        "created",
+                        "deleted",
+                        "edited",
+                        "pinned",
+                        "unpinned"
+                    ]
+                }
+            },
+            {
+                "value": "pull_request.{body.action}",
+                "objects": [
+                    "pull_request"
+                ],
+                "absent": [
+                    "comment",
+                    "review",
+                    "thread"
+                ],
+                "when": {
+                    "action": [
+                        "assigned",
+                        "auto_merge_disabled",
+                        "auto_merge_enabled",
+                        "closed",
+                        "converted_to_draft",
+                        "demilestoned",
+                        "dequeued",
+                        "edited",
+                        "enqueued",
+                        "labeled",
+                        "locked",
+                        "milestoned",
+                        "opened",
+                        "ready_for_review",
+                        "reopened",
+                        "review_request_removed",
+                        "review_requested",
+                        "stacked",
+                        "synchronize",
+                        "unassigned",
+                        "unlabeled",
+                        "unlocked"
+                    ]
+                }
+            },
+            {
+                "value": "issues.{body.action}",
+                "objects": [
+                    "issue"
+                ],
+                "absent": [
+                    "comment",
+                    "pull_request"
+                ],
+                "when": {
+                    "action": [
+                        "assigned",
+                        "closed",
+                        "deleted",
+                        "demilestoned",
+                        "edited",
+                        "field_added",
+                        "field_removed",
+                        "labeled",
+                        "locked",
+                        "milestoned",
+                        "opened",
+                        "pinned",
+                        "reopened",
+                        "status_changed",
+                        "transferred",
+                        "typed",
+                        "unassigned",
+                        "unlabeled",
+                        "unlocked",
+                        "unpinned",
+                        "untyped"
+                    ]
+                }
+            }
+        ],
+        "fieldFormats": {
+            "account": "positive_integer"
         },
         "instructions": [
             "In the repository or organization, open Settings, then Webhooks, and choose Add webhook.",
@@ -1039,8 +1138,12 @@ export const webhooks = {
             }
         ],
         "fields": {
-            "claimedEvent": "{header.Linear-Event}.{body.action}",
-            "claimedId": "{header.Linear-Delivery}"
+            "event": "{body.type}.{body.action}",
+            "claimedId": "{header.Linear-Delivery}",
+            "account": "{body.organizationId}"
+        },
+        "fieldFormats": {
+            "account": "uuid"
         },
         "instructions": [
             "In Linear, open Settings, then API, and choose New webhook.",

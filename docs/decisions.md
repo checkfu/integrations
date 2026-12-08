@@ -372,3 +372,11 @@ The protocol helper gives that exact empty request an empty acknowledgement.
 The host must establish callback ownership before it can use this response.
 The probe cannot supply a secret or event. Signed delivery tests continue to
 run on the raw payload and shared verifier for each catalog definition.
+
+## 2026-12-08 · Event types from signed JSON object shapes
+
+Catalog rules can infer an event from signed object fields and an exact
+string discriminator. GitHub issue relationships can omit the related issue,
+so the issue rule also requires an action documented for the ordinary issue
+family. The GitHub and Linear delivery receipts keep their existing IDs.
+Routing comment threads still needs a separate account and reply binding.

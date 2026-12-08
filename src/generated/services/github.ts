@@ -260,7 +260,106 @@ export default {
           "signed_content": "{body}"
         },
         "event_type": "{header.X-GitHub-Event}",
+        "event_shapes": [
+          {
+            "value": "issue_comment.{body.action}",
+            "objects": [
+              "issue",
+              "comment"
+            ],
+            "absent": [
+              "pull_request",
+              "review",
+              "thread"
+            ],
+            "when": {
+              "action": [
+                "created",
+                "deleted",
+                "edited",
+                "pinned",
+                "unpinned"
+              ]
+            }
+          },
+          {
+            "value": "pull_request.{body.action}",
+            "objects": [
+              "pull_request"
+            ],
+            "absent": [
+              "comment",
+              "review",
+              "thread"
+            ],
+            "when": {
+              "action": [
+                "assigned",
+                "auto_merge_disabled",
+                "auto_merge_enabled",
+                "closed",
+                "converted_to_draft",
+                "demilestoned",
+                "dequeued",
+                "edited",
+                "enqueued",
+                "labeled",
+                "locked",
+                "milestoned",
+                "opened",
+                "ready_for_review",
+                "reopened",
+                "review_request_removed",
+                "review_requested",
+                "stacked",
+                "synchronize",
+                "unassigned",
+                "unlabeled",
+                "unlocked"
+              ]
+            }
+          },
+          {
+            "value": "issues.{body.action}",
+            "objects": [
+              "issue"
+            ],
+            "absent": [
+              "comment",
+              "pull_request"
+            ],
+            "when": {
+              "action": [
+                "assigned",
+                "closed",
+                "deleted",
+                "demilestoned",
+                "edited",
+                "field_added",
+                "field_removed",
+                "labeled",
+                "locked",
+                "milestoned",
+                "opened",
+                "pinned",
+                "reopened",
+                "status_changed",
+                "transferred",
+                "typed",
+                "unassigned",
+                "unlabeled",
+                "unlocked",
+                "unpinned",
+                "untyped"
+              ]
+            }
+          }
+        ],
         "event_id": "{header.X-GitHub-Delivery}",
+        "event_account": "{body.repository.id}",
+        "field_formats": {
+          "account": "positive_integer"
+        },
         "ignore_types": [
           "ping"
         ],
@@ -703,10 +802,11 @@ export default {
         ]
       },
       "events": {
-        "read": "2026-11-29",
+        "read": "2026-12-08",
         "from": [
           "https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries",
           "https://docs.github.com/en/webhooks/webhook-events-and-payloads",
+          "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json",
           "https://docs.github.com/en/rest/repos/webhooks?apiVersion=2022-11-28"
         ]
       },

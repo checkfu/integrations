@@ -68,8 +68,12 @@ export default {
                         "tolerance_seconds": 60
                     }
                 },
-                "event_type": "{header.Linear-Event}.{body.action}",
-                "event_id": "{header.Linear-Delivery}"
+                "event_type": "{body.type}.{body.action}",
+                "event_id": "{header.Linear-Delivery}",
+                "event_account": "{body.organizationId}",
+                "field_formats": {
+                    "account": "uuid"
+                }
             }
         },
         "credentials": {

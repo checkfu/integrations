@@ -464,6 +464,32 @@ export declare const webhooks: {
         readonly fields: {
             readonly claimedEvent: "{header.X-GitHub-Event}";
             readonly claimedId: "{header.X-GitHub-Delivery}";
+            readonly account: "{body.repository.id}";
+        };
+        readonly eventShapes: readonly [{
+            readonly value: "issue_comment.{body.action}";
+            readonly objects: readonly ["issue", "comment"];
+            readonly absent: readonly ["pull_request", "review", "thread"];
+            readonly when: {
+                readonly action: readonly ["created", "deleted", "edited", "pinned", "unpinned"];
+            };
+        }, {
+            readonly value: "pull_request.{body.action}";
+            readonly objects: readonly ["pull_request"];
+            readonly absent: readonly ["comment", "review", "thread"];
+            readonly when: {
+                readonly action: readonly ["assigned", "auto_merge_disabled", "auto_merge_enabled", "closed", "converted_to_draft", "demilestoned", "dequeued", "edited", "enqueued", "labeled", "locked", "milestoned", "opened", "ready_for_review", "reopened", "review_request_removed", "review_requested", "stacked", "synchronize", "unassigned", "unlabeled", "unlocked"];
+            };
+        }, {
+            readonly value: "issues.{body.action}";
+            readonly objects: readonly ["issue"];
+            readonly absent: readonly ["comment", "pull_request"];
+            readonly when: {
+                readonly action: readonly ["assigned", "closed", "deleted", "demilestoned", "edited", "field_added", "field_removed", "labeled", "locked", "milestoned", "opened", "pinned", "reopened", "status_changed", "transferred", "typed", "unassigned", "unlabeled", "unlocked", "unpinned", "untyped"];
+            };
+        }];
+        readonly fieldFormats: {
+            readonly account: "positive_integer";
         };
         readonly instructions: readonly ["In the repository or organization, open Settings, then Webhooks, and choose Add webhook.", "Payload URL: {events_url}", "Set the content type to application/json.", "Enter the webhook secret, choose which events to send, and save."];
     };
@@ -704,8 +730,12 @@ export declare const webhooks: {
             };
         }];
         readonly fields: {
-            readonly claimedEvent: "{header.Linear-Event}.{body.action}";
+            readonly event: "{body.type}.{body.action}";
             readonly claimedId: "{header.Linear-Delivery}";
+            readonly account: "{body.organizationId}";
+        };
+        readonly fieldFormats: {
+            readonly account: "uuid";
         };
         readonly instructions: readonly ["In Linear, open Settings, then API, and choose New webhook.", "URL: {events_url}", "Give it a label, choose the teams and the kinds of data to send, and save.", "Open the new webhook and copy its signing secret into the box below."];
     };

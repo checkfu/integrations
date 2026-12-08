@@ -29,6 +29,32 @@ function isCovered(value: string, proof: ReadonlySet<string>): boolean {
 
 const proofField = /^\{(header\.[A-Za-z0-9_-]+|body\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)\}$/u
 
+function eventShapesPlan(
+  shapes: EventsSurface["event_shapes"], coverage: readonly ReadonlySet<string>[],
+): WebhookDefinition["eventShapes"] {
+  if (shapes === undefined) return undefined
+  const field = /^[A-Za-z][A-Za-z0-9_-]*$/u
+  const bodyField = /^body\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/u
+  const fields = (items: unknown): items is readonly string[] =>
+    Array.isArray(items) && Array.from(items).every(item => typeof item === "string" && field.test(item))
+  const allowedStrings = (value: unknown): boolean => isMapping(value) && Object.keys(value).length > 0 &&
+    Object.entries(value).every(([name, choices]) => field.test(name) && Array.isArray(choices) &&
+      choices.length > 0 && Array.from(choices).every(choice => typeof choice === "string" && choice.trim() !== ""))
+  if (!Array.isArray(shapes) || shapes.length === 0 || coverage.length === 0 ||
+    coverage.some(proof => !proof.has("body")) || Array.from(shapes).some(shape => {
+      if (!isMapping(shape)) return true
+      const { value, objects, absent, when } = shape
+      return typeof value !== "string" || value.trim() === "" || /[{}]/u.test(value.replace(references, "")) ||
+        Array.from(value.matchAll(references)).some(match => !bodyField.test(match[1] ?? "")) ||
+        !fields(objects) || objects.length === 0 ||
+        (absent !== undefined && (!fields(absent) || objects.some(name => absent.includes(name)))) ||
+        (when !== undefined && !allowedStrings(when))
+    })) {
+    throw new Error("Webhook event shapes require a signed JSON body and explicit field predicates")
+  }
+  return shapes
+}
+
 function equalityPlan(
   pairs: EventsSurface["require_equal"], coverage: readonly ReadonlySet<string>[],
 ): WebhookDefinition["equalFields"] {
@@ -283,7 +309,8 @@ export function webhookPlan(
     const events = reference.surfaces.events
     if (events === undefined) throw new Error("Expected an events definition")
     const {
-      verify: primary, more_verify = [], event_type, event_type_fallback, event_id, event_account, field_formats, body_formats,
+      verify: primary, more_verify = [], event_type, event_type_fallback, event_shapes,
+      event_id, event_account, field_formats, body_formats,
       batch: selector, handshake, require_equal, setup, type_from_key,
     } = events
     const sharedToken = primary.type === "token" ? sharedTokenPlan(primary) : undefined
@@ -303,7 +330,7 @@ export function webhookPlan(
         more_verify.length > 0 || handshake !== undefined) {
         throw new Error("Sorted form proof requires one HMAC verifier without a handshake")
       }
-      if ([event_type, event_type_fallback, event_id, event_account, events.occurred_at, type_from_key].some(value => value !== undefined)) {
+      if ([event_type, event_type_fallback, event_shapes, event_id, event_account, events.occurred_at, type_from_key].some(value => value !== undefined)) {
         throw new Error("Sorted form proof cannot route webhook metadata")
       }
     }
@@ -344,6 +371,10 @@ export function webhookPlan(
         if (field === "id") fields.claimedId = value
       }
     }
+    if (event_shapes !== undefined && (batch !== undefined || fields.event !== undefined || body_formats?.includes("form"))) {
+      throw new Error("Webhook event shapes require one JSON object without a separate signed event field")
+    }
+    const eventShapes = eventShapesPlan(event_shapes, coverage)
     if (fields.eventFallback !== undefined && fields.event === undefined) {
       throw new Error("Webhook event fallback requires a signed primary event field")
     }
@@ -398,6 +429,7 @@ export function webhookPlan(
     const challenge = handshakePlan(handshake)
     return {
       name, ...adapter, verify, fields,
+      ...(eventShapes === undefined ? {} : { eventShapes }),
       ...(batch === undefined ? {} : { batch }),
       ...(equalFields === undefined ? {} : { equalFields }),
       ...(field_formats === undefined ? {} : { fieldFormats: field_formats }),

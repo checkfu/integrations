@@ -107,8 +107,7 @@ Sources awaiting vendor evidence include notion.
 <!-- catalog-coverage:end -->
 
 The `webhookExceptions` export lists the two sources that need extra code to
-derive trusted metadata. GitHub infers issue and pull request events from signed
-payloads and uses the authenticated signature as the delivery ID. Linear hashes
+derive delivery IDs. GitHub uses the authenticated signature. Linear hashes
 the signed event without its send timestamp to recognize retries.
 
 ## Install
@@ -250,7 +249,16 @@ if (result.ok && result.event === "issues.opened") {
 }
 ```
 
-For GitHub, trusted event names are inferred from issue and pull-request payloads. Other event names come from the claimed header. Use the trusted fields to route and deduplicate deliveries. For Standard Webhooks, `verifyStandardWebhook` returns the signed ID. Use `generateWebhookSecret` to provision a key and `signStandardWebhook` to sign a delivery with the current and previous keys. In fixtures, `signedRequest` from `@checkfu/integrations/testing` builds the raw bytes and headers for a supported webhook. The [Discord channel](catalog/services/discord.yaml) uses signed interactions, and its reply builder returns a request with manual redirect handling. The host sends the reply.
+For GitHub, the catalog infers event names for issue, pull request, and issue
+comment payloads using documented signed fields. The event header remains
+available in `claimed.event`. Use the trusted fields to route and deduplicate
+deliveries. For Standard Webhooks, `verifyStandardWebhook` returns the signed ID.
+Use `generateWebhookSecret` to provision a key and `signStandardWebhook` to sign a
+delivery with the current and previous keys. In fixtures, `signedRequest` from
+`@checkfu/integrations/testing` builds the raw bytes and headers for a supported
+webhook. The [Discord channel](catalog/services/discord.yaml) uses signed
+interactions, and its reply builder returns a request with manual redirect
+handling. The host sends the reply.
 
 A definition whose signature covers the raw JSON body can select a batch with
 `batch: body`, `batch: body.events`, or a nested array path such as

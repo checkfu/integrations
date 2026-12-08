@@ -54,8 +54,12 @@ declare const _default: {
                         readonly tolerance_seconds: 60;
                     };
                 };
-                readonly event_type: "{header.Linear-Event}.{body.action}";
+                readonly event_type: "{body.type}.{body.action}";
                 readonly event_id: "{header.Linear-Delivery}";
+                readonly event_account: "{body.organizationId}";
+                readonly field_formats: {
+                    readonly account: "uuid";
+                };
             };
         };
         readonly credentials: {
