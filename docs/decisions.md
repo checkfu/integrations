@@ -276,3 +276,11 @@ attachment fields. LINE exercises a fixed profile address, nested reply
 JSON, and UTF-16 text limits. Host admission checks the signed account and
 the private conversation against the credential-bound coordinates.
 [LINE Messaging API](https://developers.line.biz/en/reference/messaging-api/) · [Character counting](https://developers.line.biz/en/docs/messaging-api/text-character-count/)
+
+## 2026-12-07 · Bounded reads for additional credential shapes
+
+Braintree uses fixed GraphQL queries because the API check planner cannot send
+a JSON body. Checkout.com's Workflows metadata proves access without declaring
+merchant identity. Circle's check returns only the community ID, following
+the production Bearer guide. Cloudinary explicitly selects the upload delivery
+type, and Constant Contact's manually acquired token leaves managed OAuth open.

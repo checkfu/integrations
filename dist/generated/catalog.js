@@ -1125,6 +1125,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "braintree",
+        "name": "Braintree",
+        "domain": "braintreepayments.com",
+        "categories": [
+            "payments"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "brandfetch",
         "name": "Brandfetch",
         "domain": "brandfetch.com",
@@ -1469,6 +1484,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "checkout-com",
+        "name": "Checkout.com",
+        "domain": "checkout.com",
+        "categories": [
+            "payments"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "checkr",
         "name": "Checkr",
         "domain": "checkr.com",
@@ -1505,6 +1535,21 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "circle",
+        "name": "Circle",
+        "domain": "circle.so",
+        "categories": [
+            "social"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
                 "supported": true
             }
         ]
@@ -1725,6 +1770,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "cloudinary",
+        "name": "Cloudinary",
+        "domain": "cloudinary.com",
+        "categories": [
+            "files",
+            "storage"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "coda",
         "name": "Coda",
         "domain": "coda.io",
@@ -1772,6 +1833,22 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "constant-contact",
+        "name": "Constant Contact",
+        "domain": "constantcontact.com",
+        "categories": [
+            "marketing"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
                 "supported": true
             }
         ]

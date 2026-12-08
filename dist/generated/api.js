@@ -1993,6 +1993,87 @@ export const api = {
             "dev_token": "Developer token"
         }
     },
+    "braintree": {
+        "api": {
+            "type": "graphql",
+            "url": "https://developer.paypal.com/braintree/graphql/guides/making_api_calls/",
+            "base_url": "https://{environment.api}",
+            "headers": {
+                "Braintree-Version": "2019-01-01"
+            },
+            "accepts": [
+                {
+                    "credential": "server_keys",
+                    "send": {
+                        "basic": {
+                            "username": "{public_key}",
+                            "password": "{private_key}"
+                        }
+                    }
+                }
+            ],
+            "actions": [
+                {
+                    "name": "ping",
+                    "request": "POST /graphql",
+                    "summary": "Run the fixed Braintree ping query. The documented result is data.ping equal to pong and carries no merchant identity.",
+                    "input": {
+                        "query": {
+                            "type": "string",
+                            "required": true,
+                            "enum": [
+                                "query { ping }"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "get_merchant_metadata",
+                    "request": "POST /graphql",
+                    "summary": "Read the authenticated merchant's GraphQL ID, country name, and time zone. The query reads no payments, customers, or user profile fields.",
+                    "input": {
+                        "query": {
+                            "type": "string",
+                            "required": true,
+                            "enum": [
+                                "query { viewer { merchant { id countryName timezone } } }"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "environment",
+                "label": "Braintree environment",
+                "help": "Choose the environment that issued the server API keys. Sandbox and production use separate keys.",
+                "choices": [
+                    {
+                        "value": "sandbox",
+                        "label": "Sandbox",
+                        "hosts": {
+                            "api": "payments.sandbox.braintree-api.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "production",
+                        "label": "Production",
+                        "hosts": {
+                            "api": "payments.braintree-api.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    }
+                ]
+            }
+        ],
+        "credentialLabels": {}
+    },
     "brandfetch": {
         "api": {
             "type": "actions",
@@ -2646,6 +2727,56 @@ export const api = {
             "api_key": "Checkly API key"
         }
     },
+    "checkout-com": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{host}",
+            "url": "https://api-reference.checkout.com/tag/workflows",
+            "accepts": [
+                {
+                    "credential": "secret_api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /workflows/event-types",
+                "response_fields": [
+                    "0.id",
+                    "0.display_name",
+                    "0.events"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_workflow_event_types",
+                    "request": "GET /workflows/event-types",
+                    "summary": "Read the catalog of workflow event sources and event types, including their identifiers, names, and descriptions.",
+                    "response_media_type": "application/json"
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "host",
+                "label": "Checkout.com merchant API hostname",
+                "placeholder": "abcdefgh.api.sandbox.checkout.com",
+                "pattern": "^[a-z0-9]{8}\\.api(?:\\.sandbox)?\\.checkout\\.com$",
+                "host": {
+                    "suffixes": [
+                        "api.checkout.com",
+                        "api.sandbox.checkout.com"
+                    ]
+                },
+                "help": "Copy the unique API hostname from Developer overview for the same merchant and environment as the secret key. Enter the hostname without a scheme, port, or path."
+            }
+        ],
+        "credentialLabels": {
+            "secret_api_key": "Checkout.com secret API key"
+        }
+    },
     "chroma": {
         "api": {
             "type": "actions",
@@ -2688,6 +2819,37 @@ export const api = {
         ],
         "credentialLabels": {
             "database_key": "Chroma Cloud database API key"
+        }
+    },
+    "circle": {
+        "api": {
+            "type": "actions",
+            "url": "https://api.circle.so/apis/admin-api/quick-start",
+            "base_url": "https://app.circle.so/api/admin/v2",
+            "headers": {
+                "Accept": "application/json"
+            },
+            "accepts": [
+                {
+                    "credential": "admin_v2_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /community",
+                "account": "{id}",
+                "response_fields": [
+                    "id",
+                    "name",
+                    "slug"
+                ]
+            }
+        },
+        "credentialLabels": {
+            "admin_v2_token": "Circle Admin API v2 token"
         }
     },
     "circleci": {
@@ -3006,6 +3168,77 @@ export const api = {
             "api_token": "API token"
         }
     },
+    "cloudinary": {
+        "api": {
+            "type": "actions",
+            "url": "https://cloudinary.com/documentation/admin_api",
+            "base_url": "https://{region.api}/v1_1/{cloud_name}",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "basic": {
+                            "username": "{key}",
+                            "password": "{secret}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /resources/image/upload?max_results=1",
+                "response_fields": [
+                    "resources"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "list_image_assets",
+                    "request": "GET /resources/image/upload?max_results=10",
+                    "response_media_type": "application/json",
+                    "summary": "Read up to ten uploaded image asset records in the selected product environment, including asset identifiers, delivery URLs, dimensions and the next-page cursor when present."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "cloud_name",
+                "label": "Cloud name",
+                "placeholder": "fixture-cloud",
+                "pattern": "^[A-Za-z][A-Za-z0-9-]{1,127}$",
+                "help": "Enter the cloud name shown for your Cloudinary product environment."
+            },
+            {
+                "id": "region",
+                "label": "Cloudinary data center",
+                "help": "Most product environments use US. Select EU or Asia Pacific if your Enterprise environment was provisioned there.",
+                "default": "us",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "US",
+                        "hosts": {
+                            "api": "api.cloudinary.com"
+                        }
+                    },
+                    {
+                        "value": "eu",
+                        "label": "EU",
+                        "hosts": {
+                            "api": "api-eu.cloudinary.com"
+                        }
+                    },
+                    {
+                        "value": "ap",
+                        "label": "Asia Pacific",
+                        "hosts": {
+                            "api": "api-ap.cloudinary.com"
+                        }
+                    }
+                ]
+            }
+        ],
+        "credentialLabels": {}
+    },
     "cohere": {
         "api": {
             "type": "actions",
@@ -3084,6 +3317,37 @@ export const api = {
             }
         ],
         "credentialLabels": {}
+    },
+    "constant-contact": {
+        "api": {
+            "type": "actions",
+            "url": "https://v3.developer.constantcontact.com/api_guide/account-services/account-get-details",
+            "base_url": "https://api.cc.email/v3",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /account/summary",
+                "account": "{encoded_account_id}"
+            },
+            "actions": [
+                {
+                    "name": "get_account_summary",
+                    "request": "GET /account/summary",
+                    "response_media_type": "application/json",
+                    "summary": "Read the organization, account identifier and location settings, and account contact details including the contact name, email, phone and website. The request omits extra fields."
+                }
+            ]
+        },
+        "credentialLabels": {
+            "access_token": "V3 OAuth access token"
+        }
     },
     "contentful": {
         "api": {
