@@ -2770,6 +2770,38 @@ export const api = {
       "secret_key": "Secret key"
     }
   },
+  "clickhouse": {
+    "api": {
+      "type": "actions",
+      "url": "https://clickhouse.com/docs/cloud/manage/api/swagger",
+      "base_url": "https://api.clickhouse.cloud/v1",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "basic": {
+              "username": "{key}",
+              "password": "{secret}"
+            }
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /organizations",
+        "response_fields": [
+          "result"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_organizations",
+          "request": "GET /organizations",
+          "summary": "List the organizations accessible to this Cloud API key."
+        }
+      ]
+    },
+    "credentialLabels": {}
+  },
   "clickup": {
     "api": {
       "type": "openapi",
@@ -2879,6 +2911,41 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Clockify API key"
+    }
+  },
+  "close": {
+    "api": {
+      "type": "actions",
+      "url": "https://developer.close.com/api/resources/users/get-me",
+      "base_url": "https://api.close.com/api/v1",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "basic": {
+              "username": "{key}",
+              "password": ""
+            }
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /me/",
+        "account": "{id}",
+        "response_fields": [
+          "id"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_current_user",
+          "request": "GET /me/",
+          "summary": "Read the signed-in Close user and their organization memberships."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "API key"
     }
   },
   "cloudconvert": {
@@ -4193,6 +4260,95 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Fireflies.ai API key"
+    }
+  },
+  "fivetran": {
+    "api": {
+      "type": "actions",
+      "url": "https://fivetran.com/docs/developer-resources/rest-api/api-reference/users/list-all-users",
+      "base_url": "https://api.fivetran.com/v1",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "basic": {
+              "username": "{key}",
+              "password": "{secret}"
+            }
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /users?limit=1",
+        "expect": {
+          "code": "Success"
+        },
+        "response_fields": [
+          "data.items"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_users",
+          "request": "GET /users",
+          "summary": "List the users the scoped key can read in the Fivetran account.",
+          "input": {
+            "limit": {
+              "type": "integer",
+              "description": "Maximum number of users in one page."
+            }
+          }
+        }
+      ]
+    },
+    "credentialLabels": {}
+  },
+  "fly-io": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.fly.io/machines/api/apps-resource/",
+      "base_url": "https://api.machines.dev/v1",
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /apps?org_slug={organization}",
+        "response_fields": [
+          "apps",
+          "total_apps"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_app",
+          "request": "GET /apps/{app_name}",
+          "summary": "Read the status and organization of a Fly App.",
+          "input": {
+            "app_name": {
+              "type": "string",
+              "description": "The name of the Fly App."
+            }
+          }
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "organization",
+        "label": "Fly organization slug",
+        "placeholder": "personal",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+        "help": "Use the slug shown for the Fly.io organization whose Apps this token can read."
+      }
+    ],
+    "credentialLabels": {
+      "api_key": "Machines API token"
     }
   },
   "form-io": {

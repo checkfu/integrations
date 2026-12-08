@@ -291,8 +291,8 @@ rank,service,group,directories_listing_it,catalog_id_today
 290,Clearbit,3: chosen by judgement,1,
 291,Clerk,3: chosen by judgement,1,clerk
 292,ClickFunnels,3: chosen by judgement,1,
-293,ClickHouse,3: chosen by judgement,1,
-294,Close,3: chosen by judgement,1,
+293,ClickHouse,3: chosen by judgement,1,clickhouse
+294,Close,3: chosen by judgement,1,close
 295,CloudConvert,3: chosen by judgement,1,cloudconvert
 296,Cloudinary,3: chosen by judgement,1,
 297,Coinbase,3: chosen by judgement,0,
@@ -320,8 +320,8 @@ rank,service,group,directories_listing_it,catalog_id_today
 319,Expensify,3: chosen by judgement,1,
 320,Facebook Messenger,3: chosen by judgement,0,facebook-messenger
 321,Fillout Forms,3: chosen by judgement,1,
-322,Fivetran,3: chosen by judgement,1,
-323,Fly.io,3: chosen by judgement,0,
+322,Fivetran,3: chosen by judgement,1,fivetran
+323,Fly.io,3: chosen by judgement,0,fly-io
 324,FreshBooks,3: chosen by judgement,0,
 325,Front,3: chosen by judgement,1,front
 326,FullStory,3: chosen by judgement,0,
