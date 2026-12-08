@@ -41,6 +41,10 @@ export interface WebhookDefinition extends WebhookAdapter {
         readonly type: "standard_webhooks";
     }))[];
     readonly fields: WebhookFields;
+    readonly batch?: {
+        readonly outer: string;
+        readonly inner?: string;
+    };
     readonly bodyFormats?: readonly ("json" | "form")[];
     readonly fieldFormats?: Readonly<Partial<Record<"account" | "id", WebhookFieldFormat>>>;
     readonly handshake?: HandshakePlan;
@@ -50,6 +54,12 @@ export interface WebhookDefinition extends WebhookAdapter {
     readonly claimedEventKeys?: readonly string[];
 }
 type AuthFailure = "secret" | "signature" | "timestamp";
+export interface VerifiedWebhookEvent {
+    readonly event: string | null;
+    readonly id: string | null;
+    readonly account: string | null;
+    readonly payload: Readonly<Record<string, unknown>>;
+}
 export type VerifiedWebhook = {
     readonly ok: true;
     readonly proof: "signature";
@@ -61,8 +71,10 @@ export type VerifiedWebhook = {
         readonly id: string | null;
     };
     readonly payload: unknown;
+    /** Present for a signed batch, including an empty delivery. */
+    readonly events?: readonly VerifiedWebhookEvent[];
 };
-export type SharedTokenWebhook = Omit<VerifiedWebhook, "proof" | "event" | "id" | "account"> & {
+export type SharedTokenWebhook = Omit<VerifiedWebhook, "proof" | "event" | "id" | "account" | "events"> & {
     readonly proof: "shared_token";
     readonly event: null;
     readonly id: null;

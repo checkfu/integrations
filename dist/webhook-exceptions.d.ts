@@ -11,6 +11,7 @@ export declare const webhookExceptions: {
         ok: true;
         proof: "signature";
         payload: unknown;
+        events?: readonly import("./webhooks.js").VerifiedWebhookEvent[];
     };
     linear(result: VerifiedWebhook, payload: Readonly<Record<string, unknown>>, _signature: string | null, _headers: Headers): Promise<{
         id: string;
@@ -23,5 +24,6 @@ export declare const webhookExceptions: {
         ok: true;
         proof: "signature";
         payload: unknown;
+        events?: readonly import("./webhooks.js").VerifiedWebhookEvent[];
     }>;
 };
