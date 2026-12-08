@@ -832,6 +832,17 @@ export declare const mcp_setup: {
             readonly clientSetup: readonly ["Open the Google Cloud console and select or create a project.", "Enable the Google Chat API (chat.googleapis.com) and the Chat MCP API (chatmcp.googleapis.com).", "To send messages, also configure a Chat app: on the Google Chat API Configuration page enter an app name, avatar URL and description, turn Enable interactive features off, and save.", "Under Google Auth Platform, configure the OAuth consent screen (Branding, Audience, Data Access). If the audience is External, add yourself as a test user.", "Under Data Access, add the scopes chat.spaces.readonly, chat.memberships.readonly, chat.messages.readonly, chat.messages.create, chat.users.readstate and chat.users.spacesettings (each under https://www.googleapis.com/auth/).", "Under Clients choose Create Client, select the Web application type, and select \"Use this client for an AI-powered agent\".", "Add this authorized redirect URI: {redirect_url}", "Copy the client ID and secret into the boxes below."];
         }];
     };
+    readonly "google-cloud-pubsub": {
+        readonly name: "Google Cloud Pub/Sub";
+        readonly url: "https://pubsub.googleapis.com/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in with your own Google OAuth client";
+            readonly permissions: "Allows tool calls with mcp.tools.call. Pub/Sub IAM permissions determine which calls can read or change topics, subscriptions and snapshots, or publish messages.";
+            readonly clientSetup: readonly ["Enable the Pub/Sub API in the project. Ask its administrator for MCP Tool User and only the Pub/Sub IAM permissions needed for the intended operations.", "Create a Web application OAuth client in Google Auth Platform and configure consent for the Google account and Pub/Sub scope.", "Register this authorized redirect URI: {redirect_url}", "Copy the client ID and client secret into the boxes below."];
+        }];
+    };
     readonly "google-cloud-storage": {
         readonly name: "Google Cloud Storage";
         readonly url: "https://storage.googleapis.com/storage/mcp";

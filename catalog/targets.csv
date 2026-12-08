@@ -327,11 +327,11 @@ rank,service,group,directories_listing_it,catalog_id_today
 326,FullStory,3: chosen by judgement,0,
 327,Gainsight,3: chosen by judgement,0,
 328,GoCardless,3: chosen by judgement,0,
-329,Google Cloud Pub/Sub,3: chosen by judgement,1,
-330,Google Groups,3: chosen by judgement,1,
-331,Google Maps,3: chosen by judgement,1,
-332,Google Meet,3: chosen by judgement,1,
-333,Google Search Console,3: chosen by judgement,1,
+329,Google Cloud Pub/Sub,3: chosen by judgement,1,google-cloud-pubsub
+330,Google Groups,3: chosen by judgement,1,google-groups
+331,Google Maps,3: chosen by judgement,1,google-maps
+332,Google Meet,3: chosen by judgement,1,google-meet
+333,Google Search Console,3: chosen by judgement,1,google-search-console
 334,Gorgias,3: chosen by judgement,1,
 335,GoToWebinar,3: chosen by judgement,1,
 336,Gumroad,3: chosen by judgement,1,

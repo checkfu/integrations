@@ -5704,6 +5704,55 @@ export const api = {
     },
     "credentialLabels": {}
   },
+  "google-cloud-pubsub": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://pubsub.googleapis.com",
+      "headers": {
+        "X-Goog-User-Project": "{project}"
+      },
+      "accepts": [
+        {
+          "credential": "api_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v1/projects/{project}/topics/{topic}",
+        "response_fields": [
+          "name"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_topic",
+          "request": "GET /v1/projects/{project}/topics/{topic}",
+          "summary": "Read the configured topic, including its labels, retention, key and schema references, and ingestion and transform settings."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "project",
+        "label": "Google Cloud project identifier",
+        "pattern": "^(?:[a-z][a-z0-9-]{4,28}[a-z0-9]|[0-9]{6,30})$",
+        "placeholder": "example-project"
+      },
+      {
+        "id": "topic",
+        "label": "Topic ID",
+        "pattern": "^(?!goog)[A-Za-z][A-Za-z0-9._~+-]{2,254}$",
+        "placeholder": "example-topic",
+        "help": "Enter one topic ID without the project or path prefix. This setup uses IDs without literal percent signs."
+      }
+    ],
+    "credentialLabels": {
+      "api_token": "Google Cloud OAuth access token"
+    }
+  },
   "google-cloud-storage": {
     "api": {
       "type": "actions",
@@ -5778,6 +5827,157 @@ export const api = {
       }
     },
     "credentialLabels": {}
+  },
+  "google-groups": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://admin.googleapis.com",
+      "accepts": [
+        {
+          "credential": "api_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /admin/directory/v1/groups/{group_id}",
+        "response_fields": [
+          "id"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_group",
+          "request": "GET /admin/directory/v1/groups/{group_id}",
+          "summary": "Read the configured group's properties, including its name, email, description, aliases and direct member count."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "group_id",
+        "label": "Google Workspace group ID",
+        "pattern": "^[A-Za-z0-9]{1,128}$",
+        "placeholder": "01a2b3c4d5",
+        "help": "Use the group's unique Directory API ID."
+      }
+    ],
+    "credentialLabels": {
+      "api_token": "Google Workspace OAuth access token"
+    }
+  },
+  "google-maps": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://places.googleapis.com",
+      "headers": {
+        "X-Goog-FieldMask": "id"
+      },
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "X-Goog-Api-Key",
+            "value": "{key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v1/places/{place_id}",
+        "response_fields": [
+          "id"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_place_id",
+          "request": "GET /v1/places/{place_id}",
+          "summary": "Read only the ID of the configured place from Places API (New)."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "place_id",
+        "label": "Place ID",
+        "pattern": "^[A-Za-z0-9_-]{1,256}$",
+        "placeholder": "ChIJj61dQgK6j4AR4GeTYWZsKWw",
+        "help": "Enter one place ID of up to 256 characters for this setup."
+      }
+    ],
+    "credentialLabels": {
+      "api_key": "Google Maps Platform API key"
+    }
+  },
+  "google-meet": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://meet.googleapis.com",
+      "accepts": [
+        {
+          "credential": "api_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v2/spaces/{space_id}",
+        "response_fields": [
+          "name"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_meeting_space",
+          "request": "GET /v2/spaces/{space_id}",
+          "summary": "Read the configured meeting space, including its join URL, phone and SIP access when available, settings and any active conference reference."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "space_id",
+        "label": "Meeting space ID",
+        "pattern": "^[A-Za-z0-9]{1,128}$",
+        "placeholder": "jQCFfuBOdN5z",
+        "help": "Enter the case-sensitive resource ID without the spaces prefix."
+      }
+    ],
+    "credentialLabels": {
+      "api_token": "Google Meet OAuth access token"
+    }
+  },
+  "google-search-console": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://www.googleapis.com",
+      "accepts": [
+        {
+          "credential": "api_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /webmasters/v3/sites"
+      },
+      "actions": [
+        {
+          "name": "list_accessible_sites",
+          "request": "GET /webmasters/v3/sites",
+          "summary": "Enumerate the caller's Search Console sites and permission levels."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_token": "Google Search Console OAuth access token"
+    }
   },
   "google-slides": {
     "api": {
