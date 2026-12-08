@@ -55,6 +55,7 @@ import connector_firecrawl from "./connectors/firecrawl.js";
 import connector_freshdesk from "./connectors/freshdesk.js";
 import connector_freshservice from "./connectors/freshservice.js";
 import connector_front from "./connectors/front.js";
+import connector_fullstory from "./connectors/fullstory.js";
 import connector_getresponse from "./connectors/getresponse.js";
 import connector_github from "./connectors/github.js";
 import connector_gitlab from "./connectors/gitlab.js";
@@ -193,6 +194,7 @@ export const connectors = {
     "freshdesk": connector_freshdesk,
     "freshservice": connector_freshservice,
     "front": connector_front,
+    "fullstory": connector_fullstory,
     "getresponse": connector_getresponse,
     "github": connector_github,
     "gitlab": connector_gitlab,

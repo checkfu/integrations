@@ -4856,6 +4856,74 @@ export const api = {
             "token": "Personal access token"
         }
     },
+    "fillout": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{region.api}/v1/api",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /forms/{form_id}",
+                "response_fields": [
+                    "id",
+                    "questions"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_form_metadata",
+                    "request": "GET /forms/{form_id}",
+                    "summary": "Read the selected form’s questions and configuration, including calculations, URL parameters, scheduling, payments, and quiz settings when present."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "Fillout data region",
+                "default": "us",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "US",
+                        "hosts": {
+                            "api": "api.fillout.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "eu",
+                        "label": "EU",
+                        "hosts": {
+                            "api": "eu-api.fillout.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "form_id",
+                "label": "Form ID",
+                "placeholder": "fixture-form",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                "help": "Use the public identifier of an existing form in this organization."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Fillout organization API key"
+        }
+    },
     "firebase": {
         "api": {
             "type": "discovery",
@@ -5339,6 +5407,67 @@ export const api = {
             "api_token": "Front API token"
         }
     },
+    "fullstory": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.fullstory.com",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /me",
+                "response_fields": [
+                    "role"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_key_role",
+                    "request": "GET /me",
+                    "summary": "Read the active API key’s identifying information and role. The role describes the key’s access level."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "Fullstory MCP data region",
+                "help": "Select the data region of the organization that issued your API key. The REST API uses its global host for both regions.",
+                "default": "us",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "US",
+                        "hosts": {
+                            "mcp": "api.fullstory.com"
+                        },
+                        "surfaces": [
+                            "mcp"
+                        ]
+                    },
+                    {
+                        "value": "eu",
+                        "label": "EU",
+                        "hosts": {
+                            "mcp": "api.eu1.fullstory.com"
+                        },
+                        "surfaces": [
+                            "mcp"
+                        ]
+                    }
+                ]
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Fullstory API key"
+        }
+    },
     "gamma": {
         "api": {
             "type": "actions",
@@ -5535,6 +5664,76 @@ export const api = {
             }
         },
         "credentialLabels": {}
+    },
+    "gocardless": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://{environment.api}",
+            "headers": {
+                "GoCardless-Version": "2015-07-06"
+            },
+            "accepts": [
+                {
+                    "credential": "token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /events/{event_id}",
+                "response_fields": [
+                    "events.id"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_event",
+                    "request": "GET /events/{event_id}",
+                    "summary": "Read one event with its cause, resource links, and metadata. Event content depends on the underlying payment, mandate, refund, or customer activity."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "environment",
+                "label": "GoCardless environment",
+                "default": "live",
+                "choices": [
+                    {
+                        "value": "live",
+                        "label": "Live",
+                        "hosts": {
+                            "api": "api.gocardless.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "sandbox",
+                        "label": "Sandbox",
+                        "hosts": {
+                            "api": "api-sandbox.gocardless.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "event_id",
+                "label": "GoCardless event ID",
+                "placeholder": "EV123",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                "help": "Select one existing event in this environment to check read access."
+            }
+        ],
+        "credentialLabels": {
+            "token": "GoCardless API access token"
+        }
     },
     "gong": {
         "api": {

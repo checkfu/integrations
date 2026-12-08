@@ -2626,6 +2626,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "fillout",
+        "name": "Fillout",
+        "domain": "fillout.com",
+        "categories": [
+            "forms"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "firebase",
         "name": "Firebase",
         "domain": "firebase.google.com",
@@ -2852,6 +2867,27 @@ export const catalog = [
         ]
     },
     {
+        "id": "fullstory",
+        "name": "Fullstory",
+        "domain": "fullstory.com",
+        "categories": [
+            "analytics"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "connector",
+                "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "gamma",
         "name": "Gamma",
         "domain": "gamma.app",
@@ -3000,6 +3036,26 @@ export const catalog = [
                 "kind": "trigger",
                 "surface": "webhook",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "gocardless",
+        "name": "GoCardless",
+        "domain": "gocardless.com",
+        "categories": [
+            "payments"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            },
+            {
+                "kind": "trigger",
+                "surface": "webhook",
+                "supported": true
             }
         ]
     },

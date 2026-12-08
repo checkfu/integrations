@@ -319,14 +319,14 @@ rank,service,group,directories_listing_it,catalog_id_today
 318,Evernote,3: chosen by judgement,0,
 319,Expensify,3: chosen by judgement,1,
 320,Facebook Messenger,3: chosen by judgement,0,facebook-messenger
-321,Fillout Forms,3: chosen by judgement,1,
+321,Fillout Forms,3: chosen by judgement,1,fillout
 322,Fivetran,3: chosen by judgement,1,fivetran
 323,Fly.io,3: chosen by judgement,0,fly-io
 324,FreshBooks,3: chosen by judgement,0,freshbooks
 325,Front,3: chosen by judgement,1,front
-326,FullStory,3: chosen by judgement,0,
+326,FullStory,3: chosen by judgement,0,fullstory
 327,Gainsight,3: chosen by judgement,0,
-328,GoCardless,3: chosen by judgement,0,
+328,GoCardless,3: chosen by judgement,0,gocardless
 329,Google Cloud Pub/Sub,3: chosen by judgement,1,google-cloud-pubsub
 330,Google Groups,3: chosen by judgement,1,google-groups
 331,Google Maps,3: chosen by judgement,1,google-maps

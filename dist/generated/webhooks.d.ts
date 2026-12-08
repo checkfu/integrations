@@ -511,6 +511,30 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In the project or group, select Settings, Webhooks, and Add new webhook.", "In URL, paste: {events_url}", "Generate a signing token, then copy it into the receiver’s signing secret field.", "Select the triggers that should send events and keep the standard JSON payload.", "Add the webhook."];
     };
+    readonly gocardless: {
+        readonly name: "GoCardless";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "Webhook-Signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{event.resource_type}.{event.action}";
+            readonly id: "{event.id}";
+            readonly account: "{event.links.organisation}";
+        };
+        readonly batch: {
+            readonly outer: "events";
+        };
+        readonly fieldFormats: {
+            readonly id: "opaque_id";
+            readonly account: "opaque_id";
+        };
+        readonly instructions: readonly ["In Developers, open Webhooks and add the HTTPS endpoint: {events_url}", "Open the endpoint and copy the endpoint secret."];
+    };
     readonly "goto-webinar": {
         readonly name: "GoTo Webinar";
         readonly setup: "import";

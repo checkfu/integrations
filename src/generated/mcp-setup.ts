@@ -957,6 +957,49 @@ export const mcp_setup = {
       }
     ]
   },
+  "fullstory": {
+    "name": "Fullstory",
+    "url": "https://{region.mcp}/mcp/fullstory",
+    "settings": [
+      {
+        "id": "region",
+        "label": "Fullstory MCP data region",
+        "help": "Select the data region of the organization that issued your API key. The REST API uses its global host for both regions.",
+        "default": "us",
+        "choices": [
+          {
+            "value": "us",
+            "label": "US",
+            "hosts": {
+              "mcp": "api.fullstory.com"
+            },
+            "surfaces": [
+              "mcp"
+            ]
+          },
+          {
+            "value": "eu",
+            "label": "EU",
+            "hosts": {
+              "mcp": "api.eu1.fullstory.com"
+            },
+            "surfaces": [
+              "mcp"
+            ]
+          }
+        ]
+      }
+    ],
+    "authentication": [
+      {
+        "kind": "header",
+        "label": "Fullstory API key",
+        "permissions": "Start with a Standard key. Broader roles can retrieve more user data or change privacy rules. MCP is available on every plan when StoryAI and Fullstory MCP are enabled for the organization. Some tools require additional plan features.",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
+  },
   "getresponse": {
     "name": "GetResponse",
     "url": "https://mcp.getresponse.com/",

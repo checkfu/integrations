@@ -4005,6 +4005,57 @@ export declare const api: {
             readonly token: "Personal access token";
         };
     };
+    readonly fillout: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{region.api}/v1/api";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /forms/{form_id}";
+                readonly response_fields: readonly ["id", "questions"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_form_metadata";
+                readonly request: "GET /forms/{form_id}";
+                readonly summary: "Read the selected form’s questions and configuration, including calculations, URL parameters, scheduling, payments, and quiz settings when present.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Fillout data region";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "US";
+                readonly hosts: {
+                    readonly api: "api.fillout.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }, {
+                readonly value: "eu";
+                readonly label: "EU";
+                readonly hosts: {
+                    readonly api: "eu-api.fillout.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }];
+        }, {
+            readonly id: "form_id";
+            readonly label: "Form ID";
+            readonly placeholder: "fixture-form";
+            readonly pattern: "^[A-Za-z0-9_-]{1,128}$";
+            readonly help: "Use the public identifier of an existing form in this organization.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Fillout organization API key";
+        };
+    };
     readonly firebase: {
         readonly api: {
             readonly type: "discovery";
@@ -4415,6 +4466,52 @@ export declare const api: {
             readonly api_token: "Front API token";
         };
     };
+    readonly fullstory: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.fullstory.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /me";
+                readonly response_fields: readonly ["role"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_key_role";
+                readonly request: "GET /me";
+                readonly summary: "Read the active API key’s identifying information and role. The role describes the key’s access level.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Fullstory MCP data region";
+            readonly help: "Select the data region of the organization that issued your API key. The REST API uses its global host for both regions.";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "US";
+                readonly hosts: {
+                    readonly mcp: "api.fullstory.com";
+                };
+                readonly surfaces: readonly ["mcp"];
+            }, {
+                readonly value: "eu";
+                readonly label: "EU";
+                readonly hosts: {
+                    readonly mcp: "api.eu1.fullstory.com";
+                };
+                readonly surfaces: readonly ["mcp"];
+            }];
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Fullstory API key";
+        };
+    };
     readonly gamma: {
         readonly api: {
             readonly type: "actions";
@@ -4583,6 +4680,60 @@ export declare const api: {
             };
         };
         readonly credentialLabels: {};
+    };
+    readonly gocardless: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{environment.api}";
+            readonly headers: {
+                readonly "GoCardless-Version": "2015-07-06";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /events/{event_id}";
+                readonly response_fields: readonly ["events.id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_event";
+                readonly request: "GET /events/{event_id}";
+                readonly summary: "Read one event with its cause, resource links, and metadata. Event content depends on the underlying payment, mandate, refund, or customer activity.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "environment";
+            readonly label: "GoCardless environment";
+            readonly default: "live";
+            readonly choices: readonly [{
+                readonly value: "live";
+                readonly label: "Live";
+                readonly hosts: {
+                    readonly api: "api.gocardless.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }, {
+                readonly value: "sandbox";
+                readonly label: "Sandbox";
+                readonly hosts: {
+                    readonly api: "api-sandbox.gocardless.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }];
+        }, {
+            readonly id: "event_id";
+            readonly label: "GoCardless event ID";
+            readonly placeholder: "EV123";
+            readonly pattern: "^[A-Za-z0-9_-]{1,128}$";
+            readonly help: "Select one existing event in this environment to check read access.";
+        }];
+        readonly credentialLabels: {
+            readonly token: "GoCardless API access token";
+        };
     };
     readonly gong: {
         readonly api: {

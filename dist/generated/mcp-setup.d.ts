@@ -747,6 +747,38 @@ export declare const mcp_setup: {
             readonly clientSetup: readonly ["In Front, open Settings, then Company, then Developer, and create an app.", "Add the Front MCP feature to the app and note its client ID and client secret.", "Add this redirect URL: {redirect_url}", "Request only the resource permissions the use needs.", "Copy the client ID and client secret into the boxes below."];
         }];
     };
+    readonly fullstory: {
+        readonly name: "Fullstory";
+        readonly url: "https://{region.mcp}/mcp/fullstory";
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "Fullstory MCP data region";
+            readonly help: "Select the data region of the organization that issued your API key. The REST API uses its global host for both regions.";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "US";
+                readonly hosts: {
+                    readonly mcp: "api.fullstory.com";
+                };
+                readonly surfaces: readonly ["mcp"];
+            }, {
+                readonly value: "eu";
+                readonly label: "EU";
+                readonly hosts: {
+                    readonly mcp: "api.eu1.fullstory.com";
+                };
+                readonly surfaces: readonly ["mcp"];
+            }];
+        }];
+        readonly authentication: readonly [{
+            readonly kind: "header";
+            readonly label: "Fullstory API key";
+            readonly permissions: "Start with a Standard key. Broader roles can retrieve more user data or change privacy rules. MCP is available on every plan when StoryAI and Fullstory MCP are enabled for the organization. Some tools require additional plan features.";
+            readonly header: "Authorization";
+            readonly format: "bearer";
+        }];
+    };
     readonly getresponse: {
         readonly name: "GetResponse";
         readonly url: "https://mcp.getresponse.com/";
