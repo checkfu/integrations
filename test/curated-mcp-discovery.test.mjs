@@ -155,6 +155,35 @@ test("the report observes public registration without credentials or tool calls 
   assert.equal(await readFile(join(directory, "curated-mcp-discovery.md"), "utf8"), summary)
 })
 
+test("curated declarations can match any advertised registration method while index preference stays stable", async () => {
+  const url = "https://vendor.com/mcp"
+  const resource = "https://vendor.com/discovery"
+  const issuer = "https://login.vendor.com"
+  const inputs = curatedMcpInputs([entry("vendor")], () => setup(url, [{ kind: "oauth" }]), {
+    vendor: { mcp: { registration: "dynamic" } },
+  })
+  const sendWith = registration => address => {
+    if (address === url) return response(401, "", { "www-authenticate": `Bearer resource_metadata="${resource}"` })
+    if (address === resource) return json({ resource: url, authorization_servers: [issuer] })
+    assert.equal(address, `${issuer}/.well-known/oauth-authorization-server`)
+    return json({
+      issuer, authorization_endpoint: `${issuer}/authorize`, token_endpoint: `${issuer}/token`,
+      client_id_metadata_document_supported: true, registration_endpoint: registration,
+    })
+  }
+  const valid = sendWith(`${issuer}/register`)
+  const report = await reportCuratedMcp(inputs, valid)
+  assert.equal(report.summary.mismatches, 0)
+  assert.equal(report.entries[0].observedRegistration, "client_id_document")
+  assert.deepEqual(report.entries[0].observedRegistrations, ["client_id_document", "dynamic"])
+  assert.match(formatCuratedMcpSummary(report), /client_id_document, dynamic/u)
+  assert.equal(await classifyMcp({ url, transport: "streamable-http", auth: "unknown" }, valid), "client_id_document")
+
+  const refused = await reportCuratedMcp(inputs, sendWith("http://login.vendor.com/register"))
+  assert.equal(refused.summary.mismatches, 1)
+  assert.deepEqual(refused.entries[0].observedRegistrations, ["client_id_document"])
+})
+
 test("strict discovery leaves blocked or malformed metadata inconclusive", async () => {
   const url = "https://vendor.com/mcp"
   const row = { url, auth: "key", transport: "streamable-http" }

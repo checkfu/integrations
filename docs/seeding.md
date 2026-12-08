@@ -52,6 +52,8 @@ The weekly curated MCP discovery artifact compares package declarations with
 anonymous observations from fixed public addresses and public MCP hosts named
 in catalog choices. Address templates with tenant inputs stay unprobed. The
 report keeps uncertain metadata checks separate from observed registration.
+If an issuer advertises several registration methods, the report checks the
+declaration against all of them. The index records its preferred method.
 Checkfu tests each protocol and credential family once. Use the dated package
 artifact for per-connector discovery evidence.
 
