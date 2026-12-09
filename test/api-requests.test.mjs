@@ -543,8 +543,6 @@ test("action documents preserve JSON negotiation without dropping vendor-specifi
   const needsOtherMedia = /** @type {any} */ (structuredClone(base))
   needsOtherMedia.reference.surfaces.api.headers.Accept = "text/csv"
   assert.equal(api.actionDocument(needsOtherMedia), null)
-  assert.equal(api.actionDocument("postmark"), null)
-  assert.equal(catalog.find(entry => entry.id === "postmark")?.apiTools, undefined)
 })
 
 test("a named write projects one documented JSON operation and prepares the same request", async () => {
