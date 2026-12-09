@@ -19,7 +19,8 @@ export {
 
 export {
   channelResourceIdentityRequest, channelResourceLifecycle, channelResourceMessageRequest, channelResourceReplyRequest, channelResourceRequests,
-  channelResourceSubscriptionLifetime, channelResourceSubscriptionListRequest, channelResourceValidation, createChannelResourceSubscription, maintainChannelResourceSubscription,
+  channelResourceSubscriptionDestinations, channelResourceSubscriptionLifetime, channelResourceSubscriptionListRequest,
+  channelResourceSubscriptionSetup, channelResourceValidation, createChannelResourceSubscription, maintainChannelResourceSubscription,
   readChannelResourceIdentity, readChannelResourceMessage, readChannelResourceReply, readChannelResourceSubscription, readChannelResourceSubscriptionPage,
 } from "./channel-resource-notifications.js"
 

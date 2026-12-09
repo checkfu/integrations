@@ -662,6 +662,9 @@ key, and allowed `cursor_query` keys for recovering an ambiguous create.
 A page returns only a unique matching receipt and a validated continuation
 on the exact subscription collection. The host bounds the number of pages
 and reconciles an attempt only after checking the full result.
+The optional `setup` supplies `tenant_label` and `input_labels`. Setup
+hosts use the same coordinate patterns and request plans to render the form
+and show the scoped identity, subscription, and message destinations.
 
 ## Providers and runtime records
 

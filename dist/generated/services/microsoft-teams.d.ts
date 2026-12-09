@@ -80,6 +80,13 @@ declare const _default: {
                         readonly min_lifetime_seconds: 2700;
                         readonly max_lifetime_seconds: 259200;
                         readonly validation_query: "validationToken";
+                        readonly setup: {
+                            readonly tenant_label: "Tenant ID";
+                            readonly input_labels: {
+                                readonly team: "Team ID";
+                                readonly channel: "Channel ID";
+                            };
+                        };
                         readonly list: {
                             readonly items: "value";
                             readonly next_link: "@odata.nextLink";

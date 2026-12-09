@@ -519,7 +519,7 @@ function validateSubscriptionActivation(subscribe: Record<string, unknown>, path
 function validateChannelResourceRegistration(registration: unknown, inputs: readonly string[], path: string) {
   if (!isMapping(registration) || !hasOnlyKeys(registration, [
     "collection", "resource", "min_lifetime_seconds", "max_lifetime_seconds", "validation_query",
-    "create", "renew", "receipt", "lifecycle", "list",
+    "create", "renew", "receipt", "lifecycle", "list", "setup",
   ]) || typeof registration.collection !== "string" ||
       !/^(?:\/[a-z0-9][a-z0-9_.-]*)+$/iu.test(registration.collection) ||
       typeof registration.resource !== "string" ||
@@ -532,6 +532,14 @@ function validateChannelResourceRegistration(registration: unknown, inputs: read
       registration.max_lifetime_seconds > 31_536_000 ||
       typeof registration.validation_query !== "string" || !/^[a-z][a-z0-9_-]{0,63}$/iu.test(registration.validation_query)) {
     throw new Error(`${path}: expected a fixed collection, scoped resource, lifetime and validation query`)
+  }
+
+  const setup = registration.setup
+  if (setup !== undefined && (!isMapping(setup) || !hasOnlyKeys(setup, ["tenant_label", "input_labels"]) ||
+      !nonempty(setup.tenant_label) || !isMapping(setup.input_labels) ||
+      JSON.stringify(Object.keys(setup.input_labels).sort()) !== JSON.stringify(inputs) ||
+      !Object.values(setup.input_labels).every(label => nonempty(label)))) {
+    throw new Error(`${path}.setup: expected labels for the tenant and every resource input`)
   }
 
   const list = registration.list

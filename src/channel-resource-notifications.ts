@@ -247,6 +247,31 @@ function subscriptionRequest(url: string, method: "POST" | "PATCH", body: JsonOb
   })
 }
 
+/** Compose the display fields from the same coordinates used by the interpreter. */
+export function channelResourceSubscriptionSetup(source: CatalogChannelSource) {
+  const rule = ruleFor(source)
+  const setup = rule?.registration?.setup
+  if (rule === undefined || setup === undefined) return null
+  const fields = Object.entries(rule.inputs).flatMap(([id, pattern]) => {
+    const label = Object.hasOwn(setup.input_labels, id) ? setup.input_labels[id] : undefined
+    return label === undefined ? [] : [{ id, label, pattern }]
+  })
+  return { credential: rule.credential, tenantLabel: setup.tenant_label, fields }
+}
+
+/** A setup credential needs the fixed identity read and two bounded path prefixes. */
+export function channelResourceSubscriptionDestinations(source: CatalogChannelSource, inputs: Values) {
+  const rule = ruleFor(source)
+  if (rule?.registration === undefined || rule.reply === undefined || !rule.request.endsWith("/{id}")) return null
+  const scope = scopeFor(rule, inputs)
+  if (scope === null) return null
+  const identity = fixedUrl(rule.base_url, rule.reply.identity.request)
+  const subscriptions = fixedUrl(rule.base_url, rule.registration.collection)
+  const messages = fixedUrl(rule.base_url, render(rule.request.slice(0, -"/{id}".length), scope, encodeURIComponent))
+  return identity === null || subscriptions === null || messages === null
+    ? null : { exact: [identity], prefixes: [subscriptions, messages] }
+}
+
 /** The host selects a lifetime within the vendor's registration limits. */
 export function channelResourceSubscriptionLifetime(source: CatalogChannelSource) {
   const registration = ruleFor(source)?.registration

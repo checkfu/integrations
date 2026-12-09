@@ -108,6 +108,7 @@ test("registration definitions reject drift before generation or custom setup", 
     registration => { registration.renew.clientState = "{secret}" },
     registration => { registration.receipt.creator = registration.receipt.id },
     registration => { registration.lifecycle.actions.off = "disable" },
+    registration => { delete registration.setup.input_labels.team },
   ]) {
     const custom = JSON.parse(JSON.stringify(teams))
     custom.id = "invalid-resource-registration"
@@ -151,5 +152,25 @@ test("finds a pending registration through the same fixed collection and bounded
         value: [receipt], "@odata.nextLink": next,
       }), input), null)
     }
+  }
+})
+
+test("describes managed resource setup and the exact credential path requirements from YAML", () => {
+  for (const definition of [source, defineService({ ...teams, id: "custom-resource-setup" })]) {
+    const setup = channels.channelResourceSubscriptionSetup(definition)
+    assert.equal(setup?.tenantLabel, "Tenant ID")
+    assert.equal(setup?.credential, "graph_channel")
+    assert.deepEqual(setup?.fields.map(({ id, label }) => [id, label]), [
+      ["team", "Team ID"], ["channel", "Channel ID"],
+    ])
+    assert.equal(setup?.fields.every(({ id, pattern }) => new RegExp(pattern, "u").test(input.inputs[id])), true)
+    assert.deepEqual(channels.channelResourceSubscriptionDestinations(definition, input.inputs), {
+      exact: ["https://graph.microsoft.com/v1.0/me"],
+      prefixes: [
+        "https://graph.microsoft.com/v1.0/subscriptions",
+        `https://graph.microsoft.com/v1.0/teams/${team}/channels/${encodeURIComponent(space)}/messages`,
+      ],
+    })
+    assert.equal(channels.channelResourceSubscriptionDestinations(definition, { team, channel: "../escape" }), null)
   }
 })

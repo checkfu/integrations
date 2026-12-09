@@ -97,6 +97,13 @@ export default {
                         "min_lifetime_seconds": 2700,
                         "max_lifetime_seconds": 259200,
                         "validation_query": "validationToken",
+                        "setup": {
+                            "tenant_label": "Tenant ID",
+                            "input_labels": {
+                                "team": "Team ID",
+                                "channel": "Channel ID"
+                            }
+                        },
                         "list": {
                             "items": "value",
                             "next_link": "@odata.nextLink",

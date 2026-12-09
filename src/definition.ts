@@ -518,6 +518,10 @@ export interface ChannelResourceRegistration {
   readonly min_lifetime_seconds: number
   readonly max_lifetime_seconds: number
   readonly validation_query: string
+  readonly setup?: {
+    readonly tenant_label: string
+    readonly input_labels: Readonly<Record<string, string>>
+  }
   readonly list?: {
     readonly items: string
     readonly next_link: string

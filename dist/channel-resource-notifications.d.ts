@@ -58,6 +58,21 @@ export interface ChannelResourceSubscriptionInput extends ResourceCallbacks {
     readonly nowMs: number;
     readonly expiresAt: string;
 }
+/** Compose the display fields from the same coordinates used by the interpreter. */
+export declare function channelResourceSubscriptionSetup(source: CatalogChannelSource): {
+    credential: string;
+    tenantLabel: string;
+    fields: {
+        id: string;
+        label: string;
+        pattern: string;
+    }[];
+} | null;
+/** A setup credential needs the fixed identity read and two bounded path prefixes. */
+export declare function channelResourceSubscriptionDestinations(source: CatalogChannelSource, inputs: Values): {
+    exact: string[];
+    prefixes: string[];
+} | null;
 /** The host selects a lifetime within the vendor's registration limits. */
 export declare function channelResourceSubscriptionLifetime(source: CatalogChannelSource): {
     minSeconds: number;
