@@ -5,8 +5,6 @@ import { defineService } from "@checkfu/integrations/validate"
 import * as subscriptions from "@checkfu/integrations/subscriptions"
 import agentmail from "@checkfu/integrations/services/agentmail"
 import airtable from "@checkfu/integrations/services/airtable"
-import copper from "@checkfu/integrations/services/copper"
-import resend from "@checkfu/integrations/services/resend"
 import github from "@checkfu/integrations/services/github"
 import typeform from "@checkfu/integrations/services/typeform"
 import onedrive from "@checkfu/integrations/services/onedrive"
@@ -178,6 +176,7 @@ test("registration request evidence requires exact HTTPS destinations and typed 
   const example = source.reference.surfaces.events.subscribe.response_example
   example.request_url = endpoint
   example.request_events = ["issues"]
+  delete example.cleanup_request
   const valid = {
     method: "POST", url: "https://api.github.com/repos/test-account/sample/hooks", inputs,
     secret: "fixture-secret", body: { config: { url: endpoint, secret: "fixture-secret" } },
@@ -187,11 +186,22 @@ test("registration request evidence requires exact HTTPS destinations and typed 
   for (const invalid of [
     { ...valid, url: "http://api.github.com/repos/test-account/sample/hooks" },
     { ...valid, method: "" }, { ...valid, inputs: { owner: 1 } }, { ...valid, settings: [] },
-    { ...valid, body: false },
+    { ...valid, body: false }, { ...valid, headers: { accept: true } },
   ]) {
     example.request = invalid
     assert.throws(() => defineService(source), /response_example\.request/u)
   }
+  example.request = valid
+  const cleanup = { method: "DELETE", url: `${valid.url}/fixture-id` }
+  example.cleanup_request = cleanup
+  assert.equal(defineService(source), source)
+  for (const invalid of [{ ...cleanup, inputs }, { ...cleanup, url: `${valid.url}/{unresolved}` }]) {
+    example.cleanup_request = invalid
+    assert.throws(() => defineService(source), /response_example\.cleanup_request/u)
+  }
+  example.cleanup_request = cleanup
+  delete example.request
+  assert.throws(() => defineService(source), /response_example\.cleanup_request/u)
 })
 
 test("a source can keep verified delivery events outside managed registration", async () => {
@@ -262,74 +272,6 @@ test("subscription headers preserve the HTTP transport and JSON media type", asy
     assert.equal(remove.headers.get("accept"), type)
     assert.equal(remove.body, null)
   }
-})
-
-test("Copper prepares the documented lead update webhook and returns only its receipt", async () => {
-  // https://developer.copper.com/webhooks/create-new-subscription.html
-  // https://developer.copper.com/webhooks/delete-subscription-unsubscribe.html
-  const { response_example } = copper.reference.surfaces.events.subscribe
-  const settings = { user_email: "owner@example.com" }
-  for (const source of ["copper", copper]) {
-    const options = { url: endpoint, events: ["lead.update"], secret: "receiver-fixture-token", settings }
-    const { request, credential, secret } = subscribeRequest(source, options)
-    assert.equal(request.method, "POST")
-    assert.equal(request.url, "https://api.copper.com/developer_api/v1/webhooks")
-    assert.deepEqual(await request.json(), {
-      target: endpoint, type: "lead", event: "update", secret: { secret: options.secret }, custom_field_computed_values: false,
-    })
-    assert.equal(credential, "api_key")
-    assert.equal(secret, "supplied")
-    assert.equal(subscriptions.subscriptionSetup(source).canRemove, true)
-    const receipt = await readSubscription(source, Response.json(response_example.body, { status: 201 }))
-    assert.deepEqual(receipt, { id: "17065", secret: null, expiresAt: null })
-    await assert.rejects(readSubscription(source, Response.json({ ...response_example.body, type: "person" })), /response/u)
-    const remove = unsubscribeRequest(source, { ...receipt, settings })
-    assert.equal(remove.method, "DELETE")
-    assert.equal(remove.url, "https://api.copper.com/developer_api/v1/webhooks/17065")
-    assert.equal(remove.body, null)
-    for (const outbound of [request, remove]) {
-      assert.equal(outbound.redirect, "manual")
-      assert.equal(outbound.headers.get("x-pw-application"), "developer_api")
-      assert.equal(outbound.headers.get("x-pw-useremail"), settings.user_email)
-      assert.equal(outbound.headers.get("content-type"), "application/json")
-      assert.equal(outbound.headers.has("x-pw-accesstoken"), false)
-      assert.equal(outbound.headers.has("authorization"), false)
-    }
-    assert.equal(renewRequest(source, { ...receipt, settings }), null)
-    assert.throws(() => subscribeRequest(source, { ...options, secret: undefined }), /secret/u)
-    assert.throws(() => subscribeRequest(source, { ...options, events: ["person.update"] }), /event/u)
-    assert.throws(() => unsubscribeRequest(source, { ...receipt, settings: { user_email: "invalid" } }), /Invalid setting: user_email/u)
-    assert.throws(() => unsubscribeRequest(source, { ...receipt, id: "../other", settings }), /input/u)
-  }
-})
-
-test("GitHub registration and removal use the same source, path and input values", async () => {
-  const prepared = subscribeRequest(github, {url:endpoint, inputs, events:["issue_comment"], secret:"sample-signing-secret", nowMs})
-  assert.equal(prepared.credential, "token")
-  assert.equal(prepared.secret, "supplied")
-  assert.equal(prepared.request.method, "POST")
-  assert.equal(prepared.request.url, "https://api.github.com/repos/test-account/sample/hooks")
-  assert.equal(prepared.request.headers.has("authorization"), false)
-  assert.equal(prepared.request.redirect, "manual")
-  assert.deepEqual(await prepared.request.json(), {
-    name:"web", active:true, events:["issue_comment"], config:{url:endpoint, content_type:"json", secret:"sample-signing-secret"},
-  })
-  const receipt = await readSubscription("github", Response.json({id:485}, {status:201}), {nowMs})
-  assert.deepEqual(receipt, {id:"485",secret:null,expiresAt:null})
-  const remove = unsubscribeRequest(github, {...receipt, inputs})
-  assert.equal(remove.method, "DELETE")
-  assert.equal(remove.url, "https://api.github.com/repos/test-account/sample/hooks/485")
-  assert.equal(renewRequest(github, {...receipt, inputs}), null)
-})
-
-test("Resend returns its secret and fails before issuing an unknown event request", async () => {
-  const prepared = subscribeRequest("resend", {url:endpoint, events:["email.received"], nowMs})
-  assert.equal(prepared.secret, "returned")
-  assert.deepEqual(await prepared.request.json(), {endpoint, events:["email.received"]})
-  assert.deepEqual(await readSubscription("resend", Response.json({id:"fixture-hook", signing_secret:"whsec_example"}), {nowMs}), {
-    id:"fixture-hook", secret:"whsec_example", expiresAt:null,
-  })
-  assert.throws(() => subscribeRequest("resend", {url:endpoint, events:["invalid"], nowMs}), /event/u)
 })
 
 const privateAgentMail = { ...agentmail, id: "private-agentmail" }
@@ -467,6 +409,27 @@ test("registration receipts require the documented active or typed resource", as
   }
 })
 
+/**
+ * @param {Request | null} request
+ * @param {{method: string, url: string, headers?: Readonly<Record<string, string>>, body?: unknown}} expected
+ * @param {string | undefined} credentialHeader
+ * @param {string} label
+ */
+async function assertRequestExample(request, expected, credentialHeader, label) {
+  assert.ok(request, label)
+  assert.equal(request.method, expected.method, label)
+  assert.equal(request.url, expected.url, label)
+  assert.equal(request.redirect, "manual", label)
+  assert.equal(request.headers.has("authorization"), false, label)
+  if (credentialHeader !== undefined) assert.equal(request.headers.has(credentialHeader), false, label)
+  for (const [name, value] of Object.entries(expected.headers ?? {})) {
+    assert.equal(request.headers.get(name), value, `${label}: ${name}`)
+  }
+  if (expected.body === undefined) assert.equal(request.body, null, label)
+  else if (typeof expected.body === "string") assert.equal(await request.text(), expected.body, label)
+  else assert.deepEqual(await request.json(), expected.body, label)
+}
+
 test("catalog registration fixtures parse with no API credential or transport", async () => {
   /** @type {Array<[string, import("@checkfu/integrations/subscriptions").SubscriptionDefinition]>} */
   const recipes = Object.entries(catalogRecipes)
@@ -506,21 +469,6 @@ test("catalog registration fixtures parse with no API credential or transport", 
       }
       verifiedAccount = selected
     }
-    const expectedRequest = example.request
-    if (expectedRequest !== undefined) {
-      for (const source of [id, definition]) {
-        const { request } = subscribeRequest(source, {
-          url: example.request_url, events: example.request_events,
-          inputs: expectedRequest.inputs, settings: expectedRequest.settings, secret: expectedRequest.secret,
-        }, verifiedAccount)
-        assert.equal(request.method, expectedRequest.method, id)
-        assert.equal(request.url, expectedRequest.url, id)
-        assert.equal(request.redirect, "manual", id)
-        if (expectedRequest.body === undefined) assert.equal(request.body, null, id)
-        else if (typeof expectedRequest.body === "string") assert.equal(await request.text(), expectedRequest.body, id)
-        else assert.deepEqual(await request.json(), expectedRequest.body, id)
-      }
-    }
     const readFixture = source => readSubscription(source, Response.json(body), {
       nowMs, verifiedAccount, expectedCallbackUrl: example.request_url, expectedEvents: example.request_events,
     })
@@ -528,6 +476,31 @@ test("catalog registration fixtures parse with no API credential or transport", 
     assert.deepEqual(await readFixture(definition), receipt, id)
     assert.equal(receipt.id !== null, subscribe.id !== undefined, id)
     assert.equal(receipt.secret !== null, subscribe.secret.from_response !== undefined, id)
+    const expectedRequest = example.request
+    if (expectedRequest === undefined) continue
+    for (const source of [id, definition]) {
+      const options = {
+        url: example.request_url, events: example.request_events,
+        inputs: expectedRequest.inputs, settings: expectedRequest.settings, secret: expectedRequest.secret,
+      }
+      const setup = subscriptions.subscriptionSetup(source)
+      assert.ok(setup, id)
+      const { request, credential, secret } = subscribeRequest(source, options, verifiedAccount)
+      assert.equal(credential, subscribe.credential, id)
+      assert.equal(secret, setup.secret, id)
+      const credentialHeader = "header" in setup.send ? setup.send.header : undefined
+      await assertRequestExample(request, expectedRequest, credentialHeader, id)
+      assert.throws(() => subscribeRequest(source, { ...options, events: ["unrecognized.fixture.event"] }, verifiedAccount),
+        /event/u, id)
+      if (expectedRequest.secret !== undefined) {
+        assert.throws(() => subscribeRequest(source, { ...options, secret: undefined }, verifiedAccount), /secret/u, id)
+      }
+      const binding = { ...receipt, inputs: options.inputs, settings: options.settings }
+      if (example.cleanup_request !== undefined) {
+        await assertRequestExample(unsubscribeRequest(source, binding), example.cleanup_request, credentialHeader, `${id} cleanup`)
+      }
+      if (subscribe.renew === undefined) assert.equal(renewRequest(source, binding), null, id)
+    }
   }
 })
 

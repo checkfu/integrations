@@ -110,6 +110,24 @@ export default {
           "unsubscribe": "DELETE /webhooks/{subscription_id}",
           "response_example": {
             "source": "https://resend.com/docs/api-reference/webhooks/create-webhook",
+            "request_url": "https://checks.example.com/received",
+            "request_events": [
+              "email.received"
+            ],
+            "request": {
+              "method": "POST",
+              "url": "https://api.resend.com/webhooks",
+              "body": {
+                "endpoint": "https://checks.example.com/received",
+                "events": [
+                  "email.received"
+                ]
+              }
+            },
+            "cleanup_request": {
+              "method": "DELETE",
+              "url": "https://api.resend.com/webhooks/4dd369bc-aa82-4ff3-97de-514ae3000ee0"
+            },
             "body": {
               "id": "4dd369bc-aa82-4ff3-97de-514ae3000ee0",
               "signing_secret": "whsec_xxxxxxxxxx"

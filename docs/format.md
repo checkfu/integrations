@@ -247,10 +247,12 @@ are available as typed JavaScript objects through the per-definition exports.
   can use `{subscription_id}`. A declared `lasts_seconds` supplies `{expires_at}`.
   Definition validation reports unavailable placeholders at their YAML field path.
   In `response_example`, an optional `request` records the exact provider URL,
-  `method`, and expected `body`. Give its fixture `inputs`, `settings`, and
-  placeholder `secret` as needed, plus the callback `request_url` and
-  `request_events` on the example. The shared check exercises both the generated
-  catalog entry and the loaded definition.
+  `method`, expected `body`, and any expected `headers`. Give its fixture
+  `inputs`, `settings`, and placeholder `secret` as needed, plus the callback
+  `request_url` and `request_events` on the example. Add `cleanup_request` with the expected method,
+  URL, headers and body when the example also covers removal. The check builds
+  cleanup from the parsed receipt and the same registration inputs and settings.
+  Both checks exercise the generated catalog entry and the loaded definition.
   Set an input's `body_type` to `integer` when a JSON field expects a number.
   Only an entire body placeholder becomes a number. Paths and interpolated text
   keep the original decimal, and values outside the safe integer range are rejected.

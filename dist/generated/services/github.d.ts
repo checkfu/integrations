@@ -326,6 +326,31 @@ declare const _default: {
                     readonly unsubscribe: "DELETE /repos/{owner}/{repo}/hooks/{subscription_id}";
                     readonly response_example: {
                         readonly source: "https://docs.github.com/en/rest/repos/webhooks?apiVersion=2022-11-28#create-a-repository-webhook";
+                        readonly request_url: "https://checks.example.com/received";
+                        readonly request_events: readonly ["issue_comment"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.github.com/repos/test-account/sample/hooks";
+                            readonly inputs: {
+                                readonly owner: "test-account";
+                                readonly repo: "sample";
+                            };
+                            readonly secret: "sample-signing-secret";
+                            readonly body: {
+                                readonly name: "web";
+                                readonly active: true;
+                                readonly events: readonly ["issue_comment"];
+                                readonly config: {
+                                    readonly url: "https://checks.example.com/received";
+                                    readonly content_type: "json";
+                                    readonly secret: "sample-signing-secret";
+                                };
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.github.com/repos/test-account/sample/hooks/12345678";
+                        };
                         readonly body: {
                             readonly id: 12345678;
                         };

@@ -83,6 +83,30 @@ reference:
         unsubscribe: DELETE /webhooks/{subscription_id}
         response_example:
           source: https://developer.copper.com/webhooks/create-new-subscription.html
+          request_url: https://checks.example.com/received
+          request_events: [lead.update]
+          request:
+            method: POST
+            url: https://api.copper.com/developer_api/v1/webhooks
+            settings: { user_email: owner@example.com }
+            secret: receiver-fixture-token
+            headers:
+              Content-Type: application/json
+              X-PW-Application: developer_api
+              X-PW-UserEmail: owner@example.com
+            body:
+              target: https://checks.example.com/received
+              type: lead
+              event: update
+              secret: { secret: receiver-fixture-token }
+              custom_field_computed_values: false
+          cleanup_request:
+            method: DELETE
+            url: https://api.copper.com/developer_api/v1/webhooks/17065
+            headers:
+              Content-Type: application/json
+              X-PW-Application: developer_api
+              X-PW-UserEmail: owner@example.com
           body:
             id: 17065
             target: https://your.endpoint.here

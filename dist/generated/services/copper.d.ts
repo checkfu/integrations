@@ -101,6 +101,39 @@ declare const _default: {
                     readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
                     readonly response_example: {
                         readonly source: "https://developer.copper.com/webhooks/create-new-subscription.html";
+                        readonly request_url: "https://checks.example.com/received";
+                        readonly request_events: readonly ["lead.update"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.copper.com/developer_api/v1/webhooks";
+                            readonly settings: {
+                                readonly user_email: "owner@example.com";
+                            };
+                            readonly secret: "receiver-fixture-token";
+                            readonly headers: {
+                                readonly "Content-Type": "application/json";
+                                readonly "X-PW-Application": "developer_api";
+                                readonly "X-PW-UserEmail": "owner@example.com";
+                            };
+                            readonly body: {
+                                readonly target: "https://checks.example.com/received";
+                                readonly type: "lead";
+                                readonly event: "update";
+                                readonly secret: {
+                                    readonly secret: "receiver-fixture-token";
+                                };
+                                readonly custom_field_computed_values: false;
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.copper.com/developer_api/v1/webhooks/17065";
+                            readonly headers: {
+                                readonly "Content-Type": "application/json";
+                                readonly "X-PW-Application": "developer_api";
+                                readonly "X-PW-UserEmail": "owner@example.com";
+                            };
+                        };
                         readonly body: {
                             readonly id: 17065;
                             readonly target: "https://your.endpoint.here";
