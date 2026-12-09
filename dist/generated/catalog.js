@@ -609,7 +609,7 @@ export const catalog = [
                 "kind": "trigger",
                 "surface": "webhook",
                 "supported": true,
-                "manualSetup": true
+                "manualSetupWithProvisioning": true
             }
         ]
     },

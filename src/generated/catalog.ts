@@ -612,7 +612,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
-        "manualSetup": true
+        "manualSetupWithProvisioning": true
       }
     ]
   },
