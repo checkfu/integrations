@@ -114,6 +114,7 @@ declare const _default: {
                     readonly secret: "whsec_Zml4dHVyZS1vbmx5LWJyYW5kZmV0Y2gtc2lnbmluZw==";
                     readonly headers: {
                         readonly "webhook-id": "msg_brandfetch_fixture";
+                        readonly "webhook-delivery-id": "attempt_brandfetch_fixture";
                         readonly "webhook-timestamp": "1796601600";
                         readonly "webhook-signature": "v1,I/UVpqDIF/28FQkXjKusUhDCXxQkAilvcJ8eASz8HtE=";
                     };
@@ -123,6 +124,10 @@ declare const _default: {
                         readonly event: "brand.updated";
                         readonly id: "msg_brandfetch_fixture";
                         readonly account: null;
+                        readonly claimed: {
+                            readonly event: null;
+                            readonly id: null;
+                        };
                     };
                 }];
                 readonly types: readonly [{

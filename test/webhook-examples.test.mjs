@@ -3,6 +3,7 @@ import { createHmac } from "node:crypto"
 import { readdirSync, readFileSync } from "node:fs"
 import { test } from "node:test"
 import { parse } from "yaml"
+import { Webhook } from "standardwebhooks"
 import { signedRequest } from "@checkfu/integrations/testing"
 import { verifyWebhook, webhooks } from "@checkfu/integrations/webhooks"
 
@@ -89,6 +90,40 @@ for (const { source, at, name, secret, headers: sampleHeaders, body: sampleBody,
         assert.deepEqual(await verifyWebhook(source, { headers: tamperedHeaders, body }, secret, timing), {
           ...result, claimed: { ...claimed, [field]: tamperedValue },
         })
+      }
+    }
+
+    if (spec?.type === "standard_webhooks") {
+      const id = headers.get("webhook-id")
+      assert.ok(id)
+      const reference = new Webhook(secret)
+      const recorded = headers.get(proofHeader)?.split(/\s+/u)
+      assert.ok(recorded?.includes(reference.sign(id, new Date(nowMs), body)))
+      const extra = new Headers(headers)
+      const usedHeaders = new Set(["webhook-id", "webhook-timestamp", proofHeader])
+      for (const template of Object.values(plan.fields)) {
+        const header = /\{header\.([a-z0-9_-]+)\}/iu.exec(template)?.[1]
+        if (header !== undefined) usedHeaders.add(header.toLowerCase())
+      }
+      for (const name of headers.keys()) {
+        if (!usedHeaders.has(name)) extra.set(name, "altered-unsigned-value")
+      }
+      extra.set("x-fixture-attempt", "retry")
+      assert.deepEqual(await verifyWebhook(source, { headers: extra, body }, secret, timing), result)
+      extra.set("webhook-id", "changed-delivery")
+      assert.deepEqual(await verifyWebhook(source, { headers: extra, body }, secret, timing), {
+        ok: false, reason: "signature",
+      })
+    }
+
+    if (spec !== undefined && "header_format" in spec && !("header_separator" in spec) &&
+        spec.header_format?.includes("{signature}")) {
+      const [prefix, suffix] = spec.header_format.split("{signature}")
+      const value = headers.get(proofHeader)
+      if ((prefix !== "" || suffix !== "") && value?.startsWith(prefix) && value.endsWith(suffix)) {
+        const unformatted = new Headers(headers)
+        unformatted.set(proofHeader, value.slice(prefix.length, value.length - suffix.length))
+        assert.equal((await verifyWebhook(source, { headers: unformatted, body }, secret, timing)).ok, false)
       }
     }
 

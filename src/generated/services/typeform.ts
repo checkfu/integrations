@@ -74,6 +74,36 @@ export default {
           "value": "{body.form_response.submitted_at}",
           "unit": "iso"
         },
+        "examples": [
+          {
+            "name": "Signed form response",
+            "source": "https://www.typeform.com/developers/webhooks/example-payload/",
+            "at": "2018-01-18T18:17:02Z",
+            "secret": "typeform-receiver-fixture",
+            "headers": {
+              "Typeform-Signature": "sha256=atB38bDTofDWabitD2M0OicqV4PlFqmfnCFzG0YmFyY="
+            },
+            "body": "{\n  \"event_id\": \"LtWXD3crgy\",\n  \"event_type\": \"form_response\",\n  \"form_response\": {\n    \"form_id\": \"lT4Z3j\",\n    \"submitted_at\": \"2018-01-18T18:17:02Z\"\n  }\n}\n",
+            "expected": {
+              "proof": "signature",
+              "event": "form_response",
+              "id": "LtWXD3crgy",
+              "account": "lT4Z3j",
+              "claimed": {
+                "event": null,
+                "id": null
+              },
+              "payload": {
+                "event_id": "LtWXD3crgy",
+                "event_type": "form_response",
+                "form_response": {
+                  "form_id": "lT4Z3j",
+                  "submitted_at": "2018-01-18T18:17:02Z"
+                }
+              }
+            }
+          }
+        ],
         "subscribe": {
           "credential": "token",
           "account_input": "form_id",
@@ -112,11 +142,37 @@ export default {
           "unsubscribe": "DELETE /forms/{form_id}/webhooks/{subscription_id}",
           "response_example": {
             "source": "https://www.typeform.com/developers/webhooks/reference/create-or-update-webhook/",
+            "request_url": "https://test.com/",
+            "request_events": [
+              "form_response"
+            ],
+            "request": {
+              "method": "PUT",
+              "url": "https://api.typeform.com/forms/abc123/webhooks/phoenix",
+              "inputs": {
+                "form_id": "abc123",
+                "tag": "phoenix"
+              },
+              "secret": "typeform-receiver-fixture",
+              "body": {
+                "url": "https://test.com/",
+                "enabled": true,
+                "secret": "typeform-receiver-fixture",
+                "event_types": {
+                  "form_response": true,
+                  "form_response_partial": false
+                }
+              }
+            },
             "body": {
               "id": "yRtagDm8AT",
               "tag": "phoenix",
               "enabled": true,
               "verify_ssl": true
+            },
+            "cleanup_request": {
+              "method": "DELETE",
+              "url": "https://api.typeform.com/forms/abc123/webhooks/phoenix"
             }
           }
         },
