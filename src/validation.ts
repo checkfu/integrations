@@ -386,6 +386,10 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
       if (surface[key] !== undefined) requireHttps(surface[key], `${path}.${key}`)
     }
     const check = isMapping(surface.check) ? surface.check : undefined
+    if (check?.body !== undefined &&
+      (!isMapping(check.body) || typeof check.request !== "string" || !check.request.startsWith("POST "))) {
+      throw new Error(`${path}.check.body: expected a JSON object on a POST request`)
+    }
     validateApiCheckExamples(surface, check?.examples, `${path}.check.examples`)
     if (Array.isArray(surface.actions)) {
       for (const [index, action] of surface.actions.entries()) {

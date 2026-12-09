@@ -149,7 +149,12 @@ export function checkRequest(source, credential, settings = {}) {
     const check = definition.api.check;
     if (check === undefined)
         throw new Error("This API does not describe a credential check.");
-    return apiRequest(source, checkParts(check.request, settings, definition.settings), settings);
+    const request = checkParts(check.request, settings, definition.settings);
+    if (check.body === undefined)
+        return buildApiRequest(definition, request, settings);
+    if (request.method !== "POST")
+        throw new Error("A credential check body requires POST.");
+    return buildApiRequest(definition, { ...request, body: check.body }, settings, "application/json");
 }
 function at(value, path) {
     let cursor = value;

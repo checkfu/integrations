@@ -9079,6 +9079,58 @@ export declare const api: {
         };
         readonly credentialLabels: {};
     };
+    readonly "new-relic": {
+        readonly api: {
+            readonly type: "graphql";
+            readonly base_url: "https://{region.api}";
+            readonly url: "https://api.newrelic.com/graphql";
+            readonly accepts: readonly [{
+                readonly credential: "user_key";
+                readonly send: {
+                    readonly header: "Api-Key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "POST /graphql";
+                readonly body: {
+                    readonly query: "{ actor { user { id } } }";
+                };
+                readonly account: "{data.actor.user.id}";
+                readonly response_fields: readonly ["data.actor.user.id"];
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "New Relic account region";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "US data center";
+                readonly hosts: {
+                    readonly api: "api.newrelic.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }, {
+                readonly value: "eu";
+                readonly label: "European data center";
+                readonly hosts: {
+                    readonly api: "api.eu.newrelic.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }, {
+                readonly value: "jp";
+                readonly label: "Japan data center";
+                readonly hosts: {
+                    readonly api: "api.jp.newrelic.com";
+                };
+                readonly surfaces: readonly ["api"];
+            }];
+        }];
+        readonly credentialLabels: {
+            readonly user_key: "New Relic user API key";
+        };
+    };
     readonly nocodb: {
         readonly api: {
             readonly type: "openapi";
@@ -10307,6 +10359,32 @@ export declare const api: {
             readonly api_token: "Pipedrive API token";
         };
     };
+    readonly plaid: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://production.plaid.com";
+            readonly accepts: readonly [{
+                readonly credential: "client";
+                readonly send: {
+                    readonly header: "PLAID-SECRET";
+                    readonly value: "{secret}";
+                    readonly headers: {
+                        readonly "PLAID-CLIENT-ID": "{client_id}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "POST /institutions/get";
+                readonly body: {
+                    readonly count: 1;
+                    readonly offset: 0;
+                    readonly country_codes: readonly ["US"];
+                };
+                readonly response_fields: readonly ["institutions", "request_id", "total"];
+            };
+        };
+        readonly credentialLabels: {};
+    };
     readonly plausible: {
         readonly api: {
             readonly type: "actions";
@@ -10792,6 +10870,30 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly api_key: "Quo workspace API key";
+        };
+    };
+    readonly railway: {
+        readonly api: {
+            readonly type: "graphql";
+            readonly base_url: "https://backboard.railway.com";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "POST /graphql/v2";
+                readonly body: {
+                    readonly query: "query { me { id } }";
+                };
+                readonly account: "{data.me.id}";
+                readonly response_fields: readonly ["data.me.id"];
+            };
+        };
+        readonly credentialLabels: {
+            readonly access_token: "Access token";
         };
     };
     readonly raindrop: {
@@ -13856,6 +13958,31 @@ export declare const api: {
             readonly campaigns_api_key: "Vero Campaigns API key";
         };
     };
+    readonly viber: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://chatapi.viber.com/pa";
+            readonly accepts: readonly [{
+                readonly credential: "bot_token";
+                readonly send: {
+                    readonly header: "X-Viber-Auth-Token";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "POST /get_account_info";
+                readonly body: {};
+                readonly account: "{id}";
+                readonly response_fields: readonly ["id"];
+                readonly expect: {
+                    readonly status: 0;
+                };
+            };
+        };
+        readonly credentialLabels: {
+            readonly bot_token: "Bot token";
+        };
+    };
     readonly vimeo: {
         readonly api: {
             readonly type: "actions";
@@ -13953,6 +14080,30 @@ export declare const api: {
             readonly help: "Enter an existing product ID readable by the application key.";
         }];
         readonly credentialLabels: {};
+    };
+    readonly wave: {
+        readonly api: {
+            readonly type: "graphql";
+            readonly url: "https://developer.waveapps.com/hc/en-us/articles/50682329964564-4-Making-API-calls";
+            readonly base_url: "https://gql.waveapps.com";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "POST /graphql/public";
+                readonly body: {
+                    readonly query: "query { businesses(page: 1, pageSize: 1) { edges { node { id } } } }";
+                };
+                readonly account: "{data.businesses.edges.0.node.id}";
+            };
+        };
+        readonly credentialLabels: {
+            readonly access_token: "Wave access token";
+        };
     };
     readonly wealthbox: {
         readonly api: {
@@ -14526,6 +14677,30 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly store_token: "Yotpo store access token";
+        };
+    };
+    readonly "you-com": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://ydc-index.io";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "X-API-Key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "POST /v1/search";
+                readonly body: {
+                    readonly query: "what is distributed tracing";
+                    readonly count: 1;
+                };
+                readonly response_fields: readonly ["results", "metadata.search_uuid"];
+            };
+        };
+        readonly credentialLabels: {
+            readonly api_key: "API key";
         };
     };
     readonly youtrack: {

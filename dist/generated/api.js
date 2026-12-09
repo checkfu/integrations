@@ -11071,6 +11071,74 @@ export const api = {
         },
         "credentialLabels": {}
     },
+    "new-relic": {
+        "api": {
+            "type": "graphql",
+            "base_url": "https://{region.api}",
+            "url": "https://api.newrelic.com/graphql",
+            "accepts": [
+                {
+                    "credential": "user_key",
+                    "send": {
+                        "header": "Api-Key",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "POST /graphql",
+                "body": {
+                    "query": "{ actor { user { id } } }"
+                },
+                "account": "{data.actor.user.id}",
+                "response_fields": [
+                    "data.actor.user.id"
+                ]
+            }
+        },
+        "settings": [
+            {
+                "id": "region",
+                "label": "New Relic account region",
+                "default": "us",
+                "choices": [
+                    {
+                        "value": "us",
+                        "label": "US data center",
+                        "hosts": {
+                            "api": "api.newrelic.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "eu",
+                        "label": "European data center",
+                        "hosts": {
+                            "api": "api.eu.newrelic.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    },
+                    {
+                        "value": "jp",
+                        "label": "Japan data center",
+                        "hosts": {
+                            "api": "api.jp.newrelic.com"
+                        },
+                        "surfaces": [
+                            "api"
+                        ]
+                    }
+                ]
+            }
+        ],
+        "credentialLabels": {
+            "user_key": "New Relic user API key"
+        }
+    },
     "nocodb": {
         "api": {
             "type": "openapi",
@@ -12608,6 +12676,40 @@ export const api = {
             "api_token": "Pipedrive API token"
         }
     },
+    "plaid": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://production.plaid.com",
+            "accepts": [
+                {
+                    "credential": "client",
+                    "send": {
+                        "header": "PLAID-SECRET",
+                        "value": "{secret}",
+                        "headers": {
+                            "PLAID-CLIENT-ID": "{client_id}"
+                        }
+                    }
+                }
+            ],
+            "check": {
+                "request": "POST /institutions/get",
+                "body": {
+                    "count": 1,
+                    "offset": 0,
+                    "country_codes": [
+                        "US"
+                    ]
+                },
+                "response_fields": [
+                    "institutions",
+                    "request_id",
+                    "total"
+                ]
+            }
+        },
+        "credentialLabels": {}
+    },
     "plausible": {
         "api": {
             "type": "actions",
@@ -13188,6 +13290,34 @@ export const api = {
         },
         "credentialLabels": {
             "api_key": "Quo workspace API key"
+        }
+    },
+    "railway": {
+        "api": {
+            "type": "graphql",
+            "base_url": "https://backboard.railway.com",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "POST /graphql/v2",
+                "body": {
+                    "query": "query { me { id } }"
+                },
+                "account": "{data.me.id}",
+                "response_fields": [
+                    "data.me.id"
+                ]
+            }
+        },
+        "credentialLabels": {
+            "access_token": "Access token"
         }
     },
     "raindrop": {
@@ -16902,6 +17032,35 @@ export const api = {
             "campaigns_api_key": "Vero Campaigns API key"
         }
     },
+    "viber": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://chatapi.viber.com/pa",
+            "accepts": [
+                {
+                    "credential": "bot_token",
+                    "send": {
+                        "header": "X-Viber-Auth-Token",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "POST /get_account_info",
+                "body": {},
+                "account": "{id}",
+                "response_fields": [
+                    "id"
+                ],
+                "expect": {
+                    "status": 0
+                }
+            }
+        },
+        "credentialLabels": {
+            "bot_token": "Bot token"
+        }
+    },
     "vimeo": {
         "api": {
             "type": "actions",
@@ -17020,6 +17179,32 @@ export const api = {
             }
         ],
         "credentialLabels": {}
+    },
+    "wave": {
+        "api": {
+            "type": "graphql",
+            "url": "https://developer.waveapps.com/hc/en-us/articles/50682329964564-4-Making-API-calls",
+            "base_url": "https://gql.waveapps.com",
+            "accepts": [
+                {
+                    "credential": "access_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "POST /graphql/public",
+                "body": {
+                    "query": "query { businesses(page: 1, pageSize: 1) { edges { node { id } } } }"
+                },
+                "account": "{data.businesses.edges.0.node.id}"
+            }
+        },
+        "credentialLabels": {
+            "access_token": "Wave access token"
+        }
     },
     "wealthbox": {
         "api": {
@@ -17699,6 +17884,35 @@ export const api = {
         ],
         "credentialLabels": {
             "store_token": "Yotpo store access token"
+        }
+    },
+    "you-com": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://ydc-index.io",
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "X-API-Key",
+                        "value": "{token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "POST /v1/search",
+                "body": {
+                    "query": "what is distributed tracing",
+                    "count": 1
+                },
+                "response_fields": [
+                    "results",
+                    "metadata.search_uuid"
+                ]
+            }
+        },
+        "credentialLabels": {
+            "api_key": "API key"
         }
     },
     "youtrack": {

@@ -55,6 +55,9 @@ are available as typed JavaScript objects through the per-definition exports.
   Null fields and blank strings do not satisfy this check. Use dotted paths for nested
   fields. Each segment may contain letters, digits, underscores, hyphens,
   dollar signs, or colons, as they appear in the original response.
+  A documented POST credential read can declare a fixed JSON `body`. The
+  interpreter sends its values literally. Settings and credential headers
+  are handled separately.
   In check `examples`, use sample `credential_values` and optional `settings`
   with an accepted `credential`. Record the expected public `request`,
   separate `auth_headers`, and the documented `response` body and account
