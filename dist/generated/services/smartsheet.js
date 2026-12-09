@@ -54,7 +54,7 @@ export default {
                     "Create the webhook with the Create webhook request (POST /webhooks) with callbackUrl set to: {events_url}",
                     "Set scope to sheet, scopeObjectId to the sheet's ID, version to 1 and events to the patterns to receive.",
                     "Copy the sharedSecret from the answer into the box below.",
-                    "Smartsheet answers the verification challenge it sends to the address, then you enable the webhook with Update webhook, setting enabled to true."
+                    "Set enabled to true with Update webhook. The receiver echoes the challenge before Smartsheet starts sending sheet events."
                 ],
                 "handshake": {
                     "when": {
@@ -78,19 +78,106 @@ export default {
                 "event_type": "{event.objectType}.{event.eventType}",
                 "subscribe": {
                     "credential": "api_token",
+                    "request": "POST /2.0/webhooks",
+                    "require_events": true,
                     "inputs": [
                         {
                             "id": "sheet_id",
                             "label": "Sheet ID",
                             "placeholder": "3285357287499652",
-                            "pattern": "^[0-9]+$",
+                            "pattern": "^[1-9][0-9]*$",
+                            "body_type": "integer",
                             "help": "The ID of the sheet to watch, shown in the sheet's properties under File, Properties."
+                        },
+                        {
+                            "id": "name",
+                            "label": "Webhook name",
+                            "placeholder": "Sheet row events"
                         }
                     ],
+                    "body": {
+                        "name": "{name}",
+                        "callbackUrl": "{events_url}",
+                        "scope": "sheet",
+                        "scopeObjectId": "{sheet_id}",
+                        "events": "{types}",
+                        "version": 1
+                    },
+                    "expect": {
+                        "resultCode": 0
+                    },
+                    "response_callback_url": "result.callbackUrl",
+                    "response_events": "result.events",
+                    "id": "{result.id}",
                     "secret": {
                         "from_response": "{result.sharedSecret}"
+                    },
+                    "activate": {
+                        "request": "PUT /2.0/webhooks/{subscription_id}",
+                        "body": {
+                            "enabled": true
+                        },
+                        "create_expect": {
+                            "result.enabled": false,
+                            "result.status": "NEW_NOT_VERIFIED"
+                        },
+                        "expect": {
+                            "resultCode": 0,
+                            "result.enabled": true,
+                            "result.status": "ENABLED"
+                        },
+                        "response_id": "result.id",
+                        "response_callback_url": "result.callbackUrl",
+                        "challenge": {
+                            "header": "Smartsheet-Hook-Challenge",
+                            "value_field": "challenge",
+                            "id_field": "webhookId",
+                            "reply_field": "smartsheetHookResponse"
+                        }
+                    },
+                    "unsubscribe": "DELETE /2.0/webhooks/{subscription_id}",
+                    "unsubscribe_expect": {
+                        "resultCode": 0
+                    },
+                    "response_example": {
+                        "source": "https://developers.smartsheet.com/api/smartsheet/guides/webhooks/launch-a-webhook",
+                        "request_url": "https://example.com/incoming",
+                        "request_events": [
+                            "*.*"
+                        ],
+                        "body": {
+                            "resultCode": 0,
+                            "result": {
+                                "id": 8444254503626628,
+                                "callbackUrl": "https://example.com/incoming",
+                                "events": [
+                                    "*.*"
+                                ],
+                                "enabled": false,
+                                "status": "NEW_NOT_VERIFIED",
+                                "sharedSecret": "fixture-shared-secret"
+                            }
+                        }
                     }
-                }
+                },
+                "types": [
+                    {
+                        "type": "*.*",
+                        "summary": "All supported changes on the selected sheet."
+                    },
+                    {
+                        "type": "row.created",
+                        "summary": "A row was created on the selected sheet."
+                    },
+                    {
+                        "type": "row.updated",
+                        "summary": "A row was updated on the selected sheet."
+                    },
+                    {
+                        "type": "row.deleted",
+                        "summary": "A row was deleted from the selected sheet."
+                    }
+                ]
             }
         },
         "credentials": {
@@ -169,7 +256,7 @@ export default {
                 ]
             },
             "events": {
-                "read": "2026-11-29",
+                "read": "2026-12-09",
                 "from": [
                     "https://developers.smartsheet.com/api/smartsheet/guides/webhooks/webhook-verification",
                     "https://developers.smartsheet.com/api/smartsheet/guides/webhooks/webhook-callbacks",
@@ -188,6 +275,13 @@ export default {
                     "https://developers.smartsheet.com/ai-mcp/smartsheet/install-the-smartsheet-mcp-server/manually-configure-the-mcp-server"
                 ]
             }
-        }
+        },
+        "gaps": [
+            {
+                "surface": "events",
+                "needs": "webhook.delivery_replay",
+                "detail": "Managed delivery still needs a signed sheet callback and an observed retry preserving the batch nonce and item identity."
+            }
+        ]
     }
 };

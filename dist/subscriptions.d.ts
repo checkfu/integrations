@@ -1,4 +1,4 @@
-import type { CredentialSend, FormField, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js";
+import type { CredentialSend, JsonObject, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js";
 import type { Values } from "./templates.js";
 export interface SubscriptionDefinition {
     readonly base: string;
@@ -35,7 +35,7 @@ export interface SubscriptionSetup {
     readonly send: CredentialSend | null;
     readonly secret: PreparedSubscription["secret"];
     readonly generatedSecretMaxLength?: number;
-    readonly inputs: readonly FormField[];
+    readonly inputs: NonNullable<WebhookSubscription["inputs"]>;
     readonly accountInput?: string;
     readonly requiresAccountCheck?: true;
     readonly endpointInput?: string;
@@ -44,6 +44,7 @@ export interface SubscriptionSetup {
     readonly expires: boolean;
     readonly canRenew: boolean;
     readonly canRemove: boolean;
+    readonly canActivate?: true;
 }
 export interface PreparedSubscription {
     readonly request: Request;
@@ -68,6 +69,17 @@ export declare function readSubscription(source: SubscriptionSource, response: R
 }): Promise<SubscriptionReceipt>;
 export declare const renewRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
 export declare const unsubscribeRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
+export declare const activateRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
+export declare function activationChallengeHeaders(source: SubscriptionSource): readonly string[];
+/** Echo a provisioning nonce. This acknowledgement carries no delivery or authorization. */
+export declare function answerActivationChallenge(source: SubscriptionSource, request: {
+    readonly headers: Headers;
+    readonly body: Uint8Array;
+}, storedId: string): JsonObject | null;
+export declare function readActivation(source: SubscriptionSource, response: Response, { expectedSubscriptionId, expectedCallbackUrl }: {
+    readonly expectedSubscriptionId: string;
+    readonly expectedCallbackUrl?: string;
+}): Promise<boolean>;
 export declare function readUnsubscribe(source: SubscriptionSource, response: Response, { expectedSubscriptionId }?: {
     readonly expectedSubscriptionId?: string;
 }): Promise<boolean>;

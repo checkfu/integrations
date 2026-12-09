@@ -39,7 +39,7 @@ declare const _default: {
                     readonly credential: "webhook_secret";
                 }];
                 readonly requires: "A webhook created through the Smartsheet API on a sheet, with a callback address that is HTTPS with a valid certificate on port 443, 8000, 8008, 8080 or 8443.";
-                readonly setup: readonly ["Create the webhook with the Create webhook request (POST /webhooks) with callbackUrl set to: {events_url}", "Set scope to sheet, scopeObjectId to the sheet's ID, version to 1 and events to the patterns to receive.", "Copy the sharedSecret from the answer into the box below.", "Smartsheet answers the verification challenge it sends to the address, then you enable the webhook with Update webhook, setting enabled to true."];
+                readonly setup: readonly ["Create the webhook with the Create webhook request (POST /webhooks) with callbackUrl set to: {events_url}", "Set scope to sheet, scopeObjectId to the sheet's ID, version to 1 and events to the patterns to receive.", "Copy the sharedSecret from the answer into the box below.", "Set enabled to true with Update webhook. The receiver echoes the challenge before Smartsheet starts sending sheet events."];
                 readonly handshake: {
                     readonly when: {
                         readonly header: "Smartsheet-Hook-Challenge";
@@ -62,17 +62,94 @@ declare const _default: {
                 readonly event_type: "{event.objectType}.{event.eventType}";
                 readonly subscribe: {
                     readonly credential: "api_token";
+                    readonly request: "POST /2.0/webhooks";
+                    readonly require_events: true;
                     readonly inputs: readonly [{
                         readonly id: "sheet_id";
                         readonly label: "Sheet ID";
                         readonly placeholder: "3285357287499652";
-                        readonly pattern: "^[0-9]+$";
+                        readonly pattern: "^[1-9][0-9]*$";
+                        readonly body_type: "integer";
                         readonly help: "The ID of the sheet to watch, shown in the sheet's properties under File, Properties.";
+                    }, {
+                        readonly id: "name";
+                        readonly label: "Webhook name";
+                        readonly placeholder: "Sheet row events";
                     }];
+                    readonly body: {
+                        readonly name: "{name}";
+                        readonly callbackUrl: "{events_url}";
+                        readonly scope: "sheet";
+                        readonly scopeObjectId: "{sheet_id}";
+                        readonly events: "{types}";
+                        readonly version: 1;
+                    };
+                    readonly expect: {
+                        readonly resultCode: 0;
+                    };
+                    readonly response_callback_url: "result.callbackUrl";
+                    readonly response_events: "result.events";
+                    readonly id: "{result.id}";
                     readonly secret: {
                         readonly from_response: "{result.sharedSecret}";
                     };
+                    readonly activate: {
+                        readonly request: "PUT /2.0/webhooks/{subscription_id}";
+                        readonly body: {
+                            readonly enabled: true;
+                        };
+                        readonly create_expect: {
+                            readonly "result.enabled": false;
+                            readonly "result.status": "NEW_NOT_VERIFIED";
+                        };
+                        readonly expect: {
+                            readonly resultCode: 0;
+                            readonly "result.enabled": true;
+                            readonly "result.status": "ENABLED";
+                        };
+                        readonly response_id: "result.id";
+                        readonly response_callback_url: "result.callbackUrl";
+                        readonly challenge: {
+                            readonly header: "Smartsheet-Hook-Challenge";
+                            readonly value_field: "challenge";
+                            readonly id_field: "webhookId";
+                            readonly reply_field: "smartsheetHookResponse";
+                        };
+                    };
+                    readonly unsubscribe: "DELETE /2.0/webhooks/{subscription_id}";
+                    readonly unsubscribe_expect: {
+                        readonly resultCode: 0;
+                    };
+                    readonly response_example: {
+                        readonly source: "https://developers.smartsheet.com/api/smartsheet/guides/webhooks/launch-a-webhook";
+                        readonly request_url: "https://example.com/incoming";
+                        readonly request_events: readonly ["*.*"];
+                        readonly body: {
+                            readonly resultCode: 0;
+                            readonly result: {
+                                readonly id: 8444254503626628;
+                                readonly callbackUrl: "https://example.com/incoming";
+                                readonly events: readonly ["*.*"];
+                                readonly enabled: false;
+                                readonly status: "NEW_NOT_VERIFIED";
+                                readonly sharedSecret: "fixture-shared-secret";
+                            };
+                        };
+                    };
                 };
+                readonly types: readonly [{
+                    readonly type: "*.*";
+                    readonly summary: "All supported changes on the selected sheet.";
+                }, {
+                    readonly type: "row.created";
+                    readonly summary: "A row was created on the selected sheet.";
+                }, {
+                    readonly type: "row.updated";
+                    readonly summary: "A row was updated on the selected sheet.";
+                }, {
+                    readonly type: "row.deleted";
+                    readonly summary: "A row was deleted from the selected sheet.";
+                }];
             };
         };
         readonly credentials: {
@@ -127,7 +204,7 @@ declare const _default: {
                 readonly from: readonly ["https://developers.smartsheet.com/api/smartsheet/openapi", "https://developers.smartsheet.com/api/smartsheet/openapi/users/get-current-user.md"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-09";
                 readonly from: readonly ["https://developers.smartsheet.com/api/smartsheet/guides/webhooks/webhook-verification", "https://developers.smartsheet.com/api/smartsheet/guides/webhooks/webhook-callbacks", "https://developers.smartsheet.com/api/smartsheet/guides/webhooks/launch-a-webhook.md", "https://developers.smartsheet.com/api/smartsheet/openapi/webhooks/createwebhook", "https://developers.smartsheet.com/api/smartsheet/openapi/webhooks/createwebhook.md", "https://developers.smartsheet.com/api/smartsheet/openapi/webhooks/updatewebhook.md", "https://developers.smartsheet.com/api/smartsheet/openapi/webhooks/deletewebhook.md", "https://developers.smartsheet.com/api/smartsheet/webhook-event-types.md", "https://developers.smartsheet.com/_bundle/api/smartsheet/openapi.yaml"];
             };
             readonly mcp: {
@@ -135,6 +212,11 @@ declare const _default: {
                 readonly from: readonly ["https://developers.smartsheet.com/ai-mcp/smartsheet/install-the-smartsheet-mcp-server/manually-configure-the-mcp-server"];
             };
         };
+        readonly gaps: readonly [{
+            readonly surface: "events";
+            readonly needs: "webhook.delivery_replay";
+            readonly detail: "Managed delivery still needs a signed sheet callback and an observed retry preserving the batch nonce and item identity.";
+        }];
     };
 };
 export default _default;

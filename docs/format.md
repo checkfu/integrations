@@ -246,6 +246,9 @@ are available as typed JavaScript objects through the per-definition exports.
   `{events_url}`, `{types}`, and `{secret}` when available. Renewal and removal
   can use `{subscription_id}`. A declared `lasts_seconds` supplies `{expires_at}`.
   Definition validation reports unavailable placeholders at their YAML field path.
+  Set an input's `body_type` to `integer` when a JSON field expects a number.
+  Only an entire body placeholder becomes a number. Paths and interpolated text
+  keep the original decimal, and values outside the safe integer range are rejected.
   For a vendor that selects the subscription account from the credential,
   `account_check` requires the host to send the credentialed GET from
   `subscriptionAccountRequest` and compare its account to the selected
@@ -270,6 +273,17 @@ are available as typed JavaScript objects through the per-definition exports.
   Declare `unsubscribe_response_id` when the response identifies the deleted
   registration. The caller passes the stored `expectedSubscriptionId`, and a
   missing or different receipt ID makes cleanup unconfirmed.
+  Use `activate` for a registration that the vendor creates disabled. The
+  create receipt must echo the callback URL and satisfy the `create_expect` fields.
+  `activateRequest` plans the next mutation against the stored subscription ID.
+  `readActivation` checks its `response_id`, each `expect` field, and the callback
+  when `response_callback_url` is declared. A host must keep delivery paused
+  while activation is pending, authorize any verification probe in that
+  phase, and keep the recorded ID and credential revision available for cleanup.
+  When provisioning sends a receipt-bound challenge, `challenge` declares its
+  `header`, the matching JSON `value_field`, the recorded receipt's `id_field`,
+  and the JSON `reply_field` for the echo. The host can use the same challenge
+  check for a registered receipt when the provider periodically verifies reachability.
   Use `{settings.name}` in create, renewal, and removal paths to reuse a
   declared non-secret setting, for example a tenant already used in the API
   hostname. Path substitution validates and encodes the setting once per request.

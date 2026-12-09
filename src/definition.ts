@@ -215,6 +215,10 @@ interface SubscriptionEventRecords {
   readonly item_field: string
 }
 
+interface SubscriptionInputField extends FormField {
+  readonly body_type?: "integer"
+}
+
 export interface WebhookSubscription {
   readonly credential: string
   readonly account_input?: string
@@ -235,7 +239,7 @@ export interface WebhookSubscription {
   readonly body?: JsonObject
   readonly body_encoding?: "form"
   readonly id?: string
-  readonly inputs?: readonly FormField[]
+  readonly inputs?: readonly SubscriptionInputField[]
   readonly lasts_seconds?: number
   readonly expires_at?: string
   readonly expect?: Readonly<Record<string, boolean | number | string>>
@@ -249,6 +253,20 @@ export interface WebhookSubscription {
     readonly request: string
     readonly body?: JsonObject
     readonly response_id?: string
+  }
+  readonly activate?: {
+    readonly create_expect: Readonly<Record<string, boolean | number | string>>
+    readonly request: string
+    readonly body?: JsonObject
+    readonly response_id: string
+    readonly response_callback_url?: string
+    readonly expect: Readonly<Record<string, boolean | number | string>>
+    readonly challenge?: {
+      readonly header: string
+      readonly value_field: string
+      readonly id_field: string
+      readonly reply_field: string
+    }
   }
   readonly event_types?: readonly string[]
   readonly require_events?: boolean

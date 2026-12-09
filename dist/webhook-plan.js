@@ -2,7 +2,7 @@ import { isHmacType, sortedFormSignedContent, timestampSuffixSignedContent } fro
 import { isMapping } from "./validation.js";
 import { ed25519Plan } from "./webhook-ed25519.js";
 import { jwtPlan } from "./webhook-jwt.js";
-import { subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./templates.js";
+import { hasExactValue, subscriptionPath, subscriptionResponseFieldPattern } from "./subscription-template.js";
 const references = /\{([^{}]+)\}/gu;
 function inputs(template) {
     return Array.from(template?.matchAll(references) ?? [], match => (match[1] ?? "").toLowerCase());
@@ -229,10 +229,6 @@ function sharedTokenPlan(spec) {
     }
     throw new Error("Expected one shared-token header or JSON field and a supported length");
 }
-function hasExactValue(value, template) {
-    return value === template || (value !== null && typeof value === "object" &&
-        Object.values(value).some(child => hasExactValue(child, template)));
-}
 function subscriptionInputTemplate(subscribe, kind) {
     const input = subscribe[kind];
     if (typeof input !== "string" || !/^[A-Za-z][A-Za-z0-9_]*$/u.test(input) ||
@@ -247,13 +243,6 @@ function subscriptionInputTemplate(subscribe, kind) {
         throw new Error(`subscribe.${kind} must identify one required non-secret subscription input`);
     }
     return `{${input}}`;
-}
-function subscriptionPath(template) {
-    const request = typeof template === "string" ? subscriptionRequestPattern.exec(template)?.[2] : undefined;
-    if (request === undefined || request.startsWith("//") || request.includes("#"))
-        return undefined;
-    const segments = request.split("?", 1)[0]?.split("/");
-    return segments?.some(segment => /^(?:\.|%2e){1,2}$/iu.test(segment)) ? undefined : segments;
 }
 function requireSubscriptionInputBindings(reference, account) {
     const { api, events } = reference.surfaces;

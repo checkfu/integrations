@@ -2003,6 +2003,83 @@ export declare const subscriptions: {
             readonly value: "Bearer {token}";
         };
     };
+    readonly smartsheet: {
+        readonly base: "https://api.smartsheet.com";
+        readonly types: readonly [{
+            readonly type: "*.*";
+        }, {
+            readonly type: "row.created";
+        }, {
+            readonly type: "row.updated";
+        }, {
+            readonly type: "row.deleted";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_token";
+            readonly request: "POST /2.0/webhooks";
+            readonly require_events: true;
+            readonly inputs: readonly [{
+                readonly id: "sheet_id";
+                readonly label: "Sheet ID";
+                readonly placeholder: "3285357287499652";
+                readonly pattern: "^[1-9][0-9]*$";
+                readonly body_type: "integer";
+                readonly help: "The ID of the sheet to watch, shown in the sheet's properties under File, Properties.";
+            }, {
+                readonly id: "name";
+                readonly label: "Webhook name";
+                readonly placeholder: "Sheet row events";
+            }];
+            readonly body: {
+                readonly name: "{name}";
+                readonly callbackUrl: "{events_url}";
+                readonly scope: "sheet";
+                readonly scopeObjectId: "{sheet_id}";
+                readonly events: "{types}";
+                readonly version: 1;
+            };
+            readonly expect: {
+                readonly resultCode: 0;
+            };
+            readonly response_callback_url: "result.callbackUrl";
+            readonly response_events: "result.events";
+            readonly id: "{result.id}";
+            readonly secret: {
+                readonly from_response: "{result.sharedSecret}";
+            };
+            readonly activate: {
+                readonly request: "PUT /2.0/webhooks/{subscription_id}";
+                readonly body: {
+                    readonly enabled: true;
+                };
+                readonly create_expect: {
+                    readonly "result.enabled": false;
+                    readonly "result.status": "NEW_NOT_VERIFIED";
+                };
+                readonly expect: {
+                    readonly resultCode: 0;
+                    readonly "result.enabled": true;
+                    readonly "result.status": "ENABLED";
+                };
+                readonly response_id: "result.id";
+                readonly response_callback_url: "result.callbackUrl";
+                readonly challenge: {
+                    readonly header: "Smartsheet-Hook-Challenge";
+                    readonly value_field: "challenge";
+                    readonly id_field: "webhookId";
+                    readonly reply_field: "smartsheetHookResponse";
+                };
+            };
+            readonly unsubscribe: "DELETE /2.0/webhooks/{subscription_id}";
+            readonly unsubscribe_expect: {
+                readonly resultCode: 0;
+            };
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
+    };
     readonly square: {
         readonly base: "https://connect.squareup.com";
         readonly types: readonly [{
