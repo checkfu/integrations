@@ -258,7 +258,10 @@ are available as typed JavaScript objects through the per-definition exports.
   A `pattern` can constrain the supplied secret. The optional `expect` maps
   response fields to the scalar values required for a successful registration.
   Its response `id`, `expires_at`, `lasts_seconds`, `renew`, and `unsubscribe` describe
-  the registration lifecycle. When the vendor reports expiry, `expires_at` reads
+  the registration lifecycle. When the renewal response includes the subscription
+  identity, set `renew.response_id` to its JSON field path. The host passes
+  the stored `expectedSubscriptionId` to `readSubscription` for that renewal.
+  Missing or mismatched IDs make the receipt invalid. When the vendor reports expiry, `expires_at` reads
   the receipt field and leaves an absent value unknown. `lasts_seconds` also
   supplies `{expires_at}` in outbound request bodies. A `response_example` records the vendor
   `source` and representative response `body` used to qualify the request.

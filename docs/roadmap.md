@@ -1036,6 +1036,8 @@ Other public directories of MCP servers exist, and one I measured lists 1,336 di
 
 AgentMail's organization-wide HTTP registration and removal are covered by the pure builders. Registration requires a selected event and returns the signing secret and webhook ID. Live registration, signed delivery, and removal still need an owner test with an organization-scoped key that grants `webhook_create` and `webhook_delete`.
 
+A renewal recipe can declare the response ID field. The decoder checks it against the stored subscription ID before reading expiry. The same rule covers the two Graph definitions and custom YAML. [Microsoft Graph renewal response](https://learn.microsoft.com/en-us/graph/api/subscription-update?view=graph-rest-1.0)
+
 **Steps, checkfu**
 
 1. When the workspace has a vault credential that the source's `subscribe.credential` accepts, the "Add endpoint" flow offers to set it up. Checkfu sends the request through `makeCredentialedFetch`, stores the subscription id beside the binding, and seals the returned secret the way it seals a pasted one.

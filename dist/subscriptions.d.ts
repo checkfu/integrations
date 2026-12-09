@@ -57,10 +57,11 @@ export declare function subscriptionAccountRequest(source: SubscriptionSource, o
     readonly expectedAccount: string;
 } | null;
 export declare function subscribeRequest(source: SubscriptionSource, options: SubscriptionInput, verifiedAccount?: string): PreparedSubscription;
-export declare function readSubscription(source: SubscriptionSource, response: Response, { nowMs, phase, verifiedAccount }?: {
+export declare function readSubscription(source: SubscriptionSource, response: Response, { nowMs, phase, verifiedAccount, expectedSubscriptionId }?: {
     readonly nowMs?: number;
     readonly phase?: "create" | "renew";
     readonly verifiedAccount?: string;
+    readonly expectedSubscriptionId?: string;
 }): Promise<SubscriptionReceipt>;
 export declare const renewRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
 export declare const unsubscribeRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;

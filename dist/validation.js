@@ -588,7 +588,12 @@ function validateSurface(name, surface, path, hasBatch = false) {
             throw new Error(`${path}.event_id_from: expected signed_body_without_timestamp or authenticated_signature`);
         }
         subscriptionEventSelection(surface, path);
-        const requireEvents = isMapping(surface.subscribe) ? surface.subscribe.require_events : undefined;
+        const subscribe = isMapping(surface.subscribe) ? surface.subscribe : undefined;
+        const renew = subscribe?.renew;
+        if (isMapping(renew) && renew.response_id !== undefined) {
+            requireJsonField(renew.response_id, `${path}.subscribe.renew.response_id`);
+        }
+        const requireEvents = subscribe?.require_events;
         if (requireEvents !== undefined && typeof requireEvents !== "boolean") {
             throw new Error(`${path}.subscribe.require_events: expected a boolean`);
         }

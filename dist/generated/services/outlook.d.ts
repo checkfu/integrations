@@ -183,6 +183,7 @@ declare const _default: {
                     readonly lasts_seconds: 604800;
                     readonly renew: {
                         readonly request: "PATCH /v1.0/subscriptions/{subscription_id}";
+                        readonly response_id: "id";
                         readonly body: {
                             readonly expirationDateTime: "{expires_at}";
                         };
