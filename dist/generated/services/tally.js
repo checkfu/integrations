@@ -32,6 +32,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://developers.tally.so/api-reference/openapi.json",
+                "document_operations": [
+                    "get_users_me"
+                ],
                 "base_url": "https://api.tally.so",
                 "accepts": [
                     {

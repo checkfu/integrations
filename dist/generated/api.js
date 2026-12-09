@@ -68,6 +68,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://developers.activecampaign.com/openapi/v3.json",
+            "document_operations": [
+                "retrieve_all_tags"
+            ],
             "base_url": "https://{api_host}/api/3",
             "accepts": [
                 {
@@ -1133,6 +1136,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://api.attio.com/openapi/api",
+            "document_operations": [
+                "get_v2_self"
+            ],
             "base_url": "https://api.attio.com",
             "accepts": [
                 {
@@ -1990,6 +1996,10 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://raw.githubusercontent.com/box/box-openapi/main/openapi.json",
+            "document_base_url": "https://api.box.com/2.0",
+            "document_operations": [
+                "get_users_me"
+            ],
             "base_url": "https://api.box.com",
             "accepts": [
                 {
@@ -2996,6 +3006,10 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://raw.githubusercontent.com/clerk/openapi-specs/main/bapi/2025-11-10.yml",
+            "document_base_url": "https://api.clerk.com/v1",
+            "document_operations": [
+                "GetInstance"
+            ],
             "base_url": "https://api.clerk.com",
             "accepts": [
                 {
@@ -4202,6 +4216,10 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://raw.githubusercontent.com/discord/discord-api-spec/main/specs/openapi.json",
+            "document_base_url": "https://discord.com/api/v10",
+            "document_operations": [
+                "get_my_user"
+            ],
             "base_url": "https://discord.com",
             "headers": {
                 "User-Agent": "DiscordBot ({host_url}, {host_version})"
@@ -5954,6 +5972,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml",
+            "document_operations": [
+                "getApiV4User"
+            ],
             "base_url": "https://{host}",
             "writes": [
                 "getApiV4ProjectsIdMergeRequestsMergeRequestIidMergeRef"
@@ -7920,6 +7941,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://huggingface.co/.well-known/openapi.json",
+            "document_operations": [
+                "get_api_models_namespace_repo_refs"
+            ],
             "base_url": "https://huggingface.co",
             "accepts": [
                 {
@@ -11461,6 +11485,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml",
+            "document_operations": [
+                "getOrgSettings"
+            ],
             "base_url": "https://{host}",
             "accepts": [
                 {
@@ -13277,6 +13304,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://raw.githubusercontent.com/qdrant/qdrant/v1.20.3/docs/redoc/master/openapi.json",
+            "document_operations": [
+                "collection_exists"
+            ],
             "base_url": "https://{cluster_host}",
             "accepts": [
                 {
@@ -13722,6 +13752,10 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://api-docs.render.com/openapi/render-public-api-1.json",
+            "document_base_url": "https://api.render.com/v1",
+            "document_operations": [
+                "list_owners"
+            ],
             "base_url": "https://api.render.com",
             "accepts": [
                 {
@@ -16208,6 +16242,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://developers.tally.so/api-reference/openapi.json",
+            "document_operations": [
+                "get_users_me"
+            ],
             "base_url": "https://api.tally.so",
             "accepts": [
                 {

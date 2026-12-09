@@ -33,6 +33,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/qdrant/qdrant/v1.20.3/docs/redoc/master/openapi.json";
+                readonly document_operations: readonly ["collection_exists"];
                 readonly base_url: "https://{cluster_host}";
                 readonly accepts: readonly [{
                     readonly credential: "database_key";

@@ -27,6 +27,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://developers.tally.so/api-reference/openapi.json";
+                readonly document_operations: readonly ["get_users_me"];
                 readonly base_url: "https://api.tally.so";
                 readonly accepts: readonly [{
                     readonly credential: "api_key";

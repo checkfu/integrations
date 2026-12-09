@@ -31,6 +31,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://developers.activecampaign.com/openapi/v3.json";
+                readonly document_operations: readonly ["retrieve_all_tags"];
                 readonly base_url: "https://{api_host}/api/3";
                 readonly accepts: readonly [{
                     readonly credential: "api_key";

@@ -26,6 +26,8 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://api-docs.render.com/openapi/render-public-api-1.json";
+                readonly document_base_url: "https://api.render.com/v1";
+                readonly document_operations: readonly ["list_owners"];
                 readonly base_url: "https://api.render.com";
                 readonly accepts: readonly [{
                     readonly credential: "api_key";

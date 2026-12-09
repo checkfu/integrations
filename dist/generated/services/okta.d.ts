@@ -14,6 +14,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml";
+                readonly document_operations: readonly ["getOrgSettings"];
                 readonly base_url: "https://{host}";
                 readonly accepts: readonly [{
                     readonly credential: "api_token";

@@ -23,6 +23,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://api.attio.com/openapi/api",
+        "document_operations": [
+          "get_v2_self"
+        ],
         "base_url": "https://api.attio.com",
         "accepts": [
           {

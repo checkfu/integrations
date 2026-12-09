@@ -36,6 +36,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://huggingface.co/.well-known/openapi.json";
+                readonly document_operations: readonly ["get_api_models_namespace_repo_refs"];
                 readonly base_url: "https://huggingface.co";
                 readonly accepts: readonly [{
                     readonly credential: "hub_token";

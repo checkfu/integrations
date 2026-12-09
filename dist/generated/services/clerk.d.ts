@@ -23,6 +23,8 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/clerk/openapi-specs/main/bapi/2025-11-10.yml";
+                readonly document_base_url: "https://api.clerk.com/v1";
+                readonly document_operations: readonly ["GetInstance"];
                 readonly base_url: "https://api.clerk.com";
                 readonly accepts: readonly [{
                     readonly credential: "secret_key";

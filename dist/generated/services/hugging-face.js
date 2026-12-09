@@ -43,6 +43,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://huggingface.co/.well-known/openapi.json",
+                "document_operations": [
+                    "get_api_models_namespace_repo_refs"
+                ],
                 "base_url": "https://huggingface.co",
                 "accepts": [
                     {

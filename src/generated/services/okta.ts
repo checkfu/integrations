@@ -19,6 +19,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml",
+        "document_operations": [
+          "getOrgSettings"
+        ],
         "base_url": "https://{host}",
         "accepts": [
           {

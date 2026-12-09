@@ -35,6 +35,10 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://api-docs.render.com/openapi/render-public-api-1.json",
+        "document_base_url": "https://api.render.com/v1",
+        "document_operations": [
+          "list_owners"
+        ],
         "base_url": "https://api.render.com",
         "accepts": [
           {

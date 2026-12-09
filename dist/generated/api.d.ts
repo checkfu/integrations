@@ -57,6 +57,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://developers.activecampaign.com/openapi/v3.json";
+            readonly document_operations: readonly ["retrieve_all_tags"];
             readonly base_url: "https://{api_host}/api/3";
             readonly accepts: readonly [{
                 readonly credential: "api_key";
@@ -918,6 +919,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://api.attio.com/openapi/api";
+            readonly document_operations: readonly ["get_v2_self"];
             readonly base_url: "https://api.attio.com";
             readonly accepts: readonly [{
                 readonly credential: "api_key";
@@ -1623,6 +1625,8 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/box/box-openapi/main/openapi.json";
+            readonly document_base_url: "https://api.box.com/2.0";
+            readonly document_operations: readonly ["get_users_me"];
             readonly base_url: "https://api.box.com";
             readonly accepts: readonly [{
                 readonly credential: "dev_token";
@@ -2443,6 +2447,8 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/clerk/openapi-specs/main/bapi/2025-11-10.yml";
+            readonly document_base_url: "https://api.clerk.com/v1";
+            readonly document_operations: readonly ["GetInstance"];
             readonly base_url: "https://api.clerk.com";
             readonly accepts: readonly [{
                 readonly credential: "secret_key";
@@ -3446,6 +3452,8 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/discord/discord-api-spec/main/specs/openapi.json";
+            readonly document_base_url: "https://discord.com/api/v10";
+            readonly document_operations: readonly ["get_my_user"];
             readonly base_url: "https://discord.com";
             readonly headers: {
                 readonly "User-Agent": "DiscordBot ({host_url}, {host_version})";
@@ -4910,6 +4918,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml";
+            readonly document_operations: readonly ["getApiV4User"];
             readonly base_url: "https://{host}";
             readonly writes: readonly ["getApiV4ProjectsIdMergeRequestsMergeRequestIidMergeRef"];
             readonly accepts: readonly [{
@@ -6483,6 +6492,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://huggingface.co/.well-known/openapi.json";
+            readonly document_operations: readonly ["get_api_models_namespace_repo_refs"];
             readonly base_url: "https://huggingface.co";
             readonly accepts: readonly [{
                 readonly credential: "hub_token";
@@ -9375,6 +9385,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml";
+            readonly document_operations: readonly ["getOrgSettings"];
             readonly base_url: "https://{host}";
             readonly accepts: readonly [{
                 readonly credential: "api_token";
@@ -10839,6 +10850,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/qdrant/qdrant/v1.20.3/docs/redoc/master/openapi.json";
+            readonly document_operations: readonly ["collection_exists"];
             readonly base_url: "https://{cluster_host}";
             readonly accepts: readonly [{
                 readonly credential: "database_key";
@@ -11204,6 +11216,8 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://api-docs.render.com/openapi/render-public-api-1.json";
+            readonly document_base_url: "https://api.render.com/v1";
+            readonly document_operations: readonly ["list_owners"];
             readonly base_url: "https://api.render.com";
             readonly accepts: readonly [{
                 readonly credential: "api_key";
@@ -13223,6 +13237,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://developers.tally.so/api-reference/openapi.json";
+            readonly document_operations: readonly ["get_users_me"];
             readonly base_url: "https://api.tally.so";
             readonly accepts: readonly [{
                 readonly credential: "api_key";
