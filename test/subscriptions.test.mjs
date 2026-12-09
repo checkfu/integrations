@@ -60,6 +60,25 @@ test("subscription header selection rejects credentials, undeclared inputs, and 
   }
 })
 
+test("subscription templates reject unresolved values during definition validation", () => {
+  const invalid = [
+    ["request", subscribe => { subscribe.request = "POST /teams/{undeclared}/hooks" }],
+    ["body.config.url", subscribe => { subscribe.body.config.url = "{callback_url}" }],
+    ["body.config.url", subscribe => { subscribe.body.config.url = "{settings.region}" }],
+    ["renew.body.next", subscribe => {
+      subscribe.renew = { request: "PATCH /hooks/{subscription_id}", body: { next: "{events_url}" } }
+    }],
+    ["unsubscribe_body.ids.0", subscribe => { subscribe.unsubscribe_body = { ids: ["{webhook_id}"] } }],
+  ]
+  for (const [field, mutate] of /** @type {Array<[string, (subscribe: any) => void]>} */ (invalid)) {
+    const source = /** @type {any} */ (structuredClone(github))
+    source.reference.settings = [{ id: "region", label: "Region" }]
+    mutate(source.reference.surfaces.events.subscribe)
+    assert.throws(() => defineService(source), error => error instanceof Error &&
+      error.message.startsWith(`reference.surfaces.events.subscribe.${field}:`), field)
+  }
+})
+
 test("a source can keep verified delivery events outside managed registration", async () => {
   const draft = /** @type {any} */ (structuredClone(github))
   const events = draft.reference.surfaces.events
@@ -621,6 +640,8 @@ test("registration account input rejects unverified accounts and inputs that can
     "overridden input": (_source, _events, subscribe) => {
       subscribe.account_input = "secret"
       subscribe.inputs[0].id = "secret"
+      subscribe.request = "PUT /forms/{secret}/webhooks/{tag}"
+      subscribe.unsubscribe = "DELETE /webhooks/{subscription_id}"
     },
     "missing create request": (_source, _events, subscribe) => { delete subscribe.request },
     "input used only for removal": (_source, _events, subscribe) => { subscribe.request = "PUT /webhooks/{tag}" },

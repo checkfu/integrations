@@ -122,6 +122,38 @@ function validateSubscriptionExample(subscribe: Record<string, unknown>, path: s
   }
 }
 
+function validateSubscriptionTemplate(
+  value: unknown, names: ReadonlySet<string>, path: string, requestPath = false,
+) {
+  if (typeof value === "string") {
+    for (const [, name] of value.matchAll(/\{([A-Za-z][A-Za-z0-9_.]*)\}/gu)) {
+      if (name !== undefined && !names.has(name) && !(requestPath && name.startsWith("settings."))) {
+        throw new Error(`${path}: unavailable subscription value {${name}}`)
+      }
+    }
+  } else if (value !== null && typeof value === "object") {
+    for (const [key, field] of Object.entries(value)) {
+      validateSubscriptionTemplate(field, names, `${path}.${key}`)
+    }
+  }
+}
+
+function validateSubscriptionTemplates(subscribe: Record<string, unknown>, path: string) {
+  const inputs = Array.isArray(subscribe.inputs) ? subscribe.inputs.flatMap(input =>
+    isMapping(input) && typeof input.id === "string" ? [input.id] : []) : []
+  const shared = subscribe.lasts_seconds === undefined ? inputs : [...inputs, "expires_at"]
+  const create = new Set([...shared, "events_url", "types", "secret"])
+  const followUp = new Set([...shared, "subscription_id"])
+  validateSubscriptionTemplate(subscribe.request, create, `${path}.request`, true)
+  validateSubscriptionTemplate(subscribe.body, create, `${path}.body`)
+  if (isMapping(subscribe.renew)) {
+    validateSubscriptionTemplate(subscribe.renew.request, followUp, `${path}.renew.request`, true)
+    validateSubscriptionTemplate(subscribe.renew.body, followUp, `${path}.renew.body`)
+  }
+  validateSubscriptionTemplate(subscribe.unsubscribe, followUp, `${path}.unsubscribe`, true)
+  validateSubscriptionTemplate(subscribe.unsubscribe_body, followUp, `${path}.unsubscribe_body`)
+}
+
 function validateCredential(credential: unknown, path: string) {
   if (!isMapping(credential) || typeof credential.type !== "string" || !credentialTypes.includes(credential.type)) {
     throw new Error(`${path}.type: expected a recognized credential type`)
@@ -619,6 +651,7 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
     }
     subscriptionEventSelection(surface, path)
     const subscribe = isMapping(surface.subscribe) ? surface.subscribe : undefined
+    if (typeof subscribe?.request === "string") validateSubscriptionTemplates(subscribe, `${path}.subscribe`)
     const generate = isMapping(subscribe?.secret) ? subscribe.secret.generate : undefined
     if (generate !== undefined && typeof generate !== "boolean" &&
         (!isMapping(generate) || typeof generate.max_length !== "number" ||
