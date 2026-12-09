@@ -9834,6 +9834,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml",
+      "document_operations": [
+        "GET_v3_domains_name_tracking"
+      ],
       "base_url": "https://{region.api}",
       "body": "form",
       "accepts": [
@@ -18711,6 +18714,10 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://developers.zoom.us/api/zoap/meetings/methods/",
+      "document_base_url": "https://{region.api}/v2",
+      "document_operations": [
+        "meetings"
+      ],
       "more_descriptions": [
         "https://developers.zoom.us/api/zoap/users/methods/",
         "https://developers.zoom.us/api/zoap/accounts/methods/",
