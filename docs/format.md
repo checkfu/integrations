@@ -281,7 +281,10 @@ are available as typed JavaScript objects through the per-definition exports.
   Missing or mismatched IDs make the receipt invalid. When the vendor reports expiry, `expires_at` reads
   the receipt field and leaves an absent value unknown. `lasts_seconds` also
   supplies `{expires_at}` in outbound request bodies. A `response_example` records the vendor
-  `source` and representative response `body` used to qualify the request.
+  `source` and representative response `body` used to qualify the request. Include
+  `request_url` for a declared callback receipt field and `request_events` for a
+  declared event receipt field. The catalog tests apply this original request context
+  to the receipt using the same reader as Checkfu.
 - The `poll` surface describes ordered lists. Each poll has an `id`,
   `summary`, credential, `request`, and optional `inputs` and `query`.
   An optional `page_size_parameter` names the numeric `query` value a host

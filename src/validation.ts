@@ -100,6 +100,28 @@ function requireHttps(value: unknown, path: string) {
   throw new Error(`${path}: expected an HTTPS URL or a balanced HTTPS template`)
 }
 
+function validateSubscriptionExample(subscribe: Record<string, unknown>, path: string) {
+  const example = subscribe.response_example
+  if (example === undefined) return
+  if (!isMapping(example)) throw new Error(`${path}: expected a registration receipt mapping`)
+  requireHttps(example.source, `${path}.source`)
+  if (!isMapping(example.body)) throw new Error(`${path}.body: expected a response mapping`)
+  if (subscribe.response_callback_url !== undefined || example.request_url !== undefined) {
+    const raw = example.request_url
+    const url = typeof raw === "string" && !raw.includes("#") ? URL.parse(raw) : null
+    if (url === null || url.protocol !== "https:" || url.username !== "" || url.password !== "") {
+      throw new Error(`${path}.request_url: expected the requested HTTPS callback URL`)
+    }
+  }
+  if (subscribe.response_events !== undefined || example.request_events !== undefined) {
+    const events = example.request_events
+    if (!Array.isArray(events) || events.some(event => typeof event !== "string" || !nonempty(event)) ||
+        new Set(events).size !== events.length || (subscribe.require_events === true && events.length === 0)) {
+      throw new Error(`${path}.request_events: expected distinct requested event names`)
+    }
+  }
+}
+
 function validateCredential(credential: unknown, path: string) {
   if (!isMapping(credential) || typeof credential.type !== "string" || !credentialTypes.includes(credential.type)) {
     throw new Error(`${path}.type: expected a recognized credential type`)
@@ -584,6 +606,7 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
     if (isMapping(renew) && renew.response_id !== undefined) {
       requireJsonField(renew.response_id, `${path}.subscribe.renew.response_id`)
     }
+    if (subscribe !== undefined) validateSubscriptionExample(subscribe, `${path}.subscribe.response_example`)
     const requireEvents = subscribe?.require_events
     if (requireEvents !== undefined && typeof requireEvents !== "boolean") {
       throw new Error(`${path}.subscribe.require_events: expected a boolean`)
