@@ -5096,12 +5096,19 @@ export const subscriptions = {
     ],
     "subscribe": {
       "credential": "api_token",
+      "account_input": "account_id",
+      "account_via_signing_key": true,
       "request": "POST /api/v2/webhooks",
       "require_events": true,
       "inputs": [
         {
           "id": "name",
           "label": "Webhook name"
+        },
+        {
+          "id": "account_id",
+          "label": "Zendesk account ID",
+          "pattern": "^[1-9][0-9]*$"
         }
       ],
       "body": {

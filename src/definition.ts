@@ -232,6 +232,7 @@ export interface WebhookSubscription {
   readonly credential: string
   readonly account_input?: string
   readonly account_check?: true
+  readonly account_via_signing_key?: true
   readonly response_account?: string
   readonly response_callback_url?: string
   readonly response_events?: string

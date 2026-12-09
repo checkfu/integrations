@@ -5,7 +5,7 @@ import type { SharedToken } from "./webhook-token.js"
 import { isMapping } from "./validation.ts"
 import { ed25519Plan } from "./webhook-ed25519.ts"
 import { jwtPlan } from "./webhook-jwt.ts"
-import { hasExactValue, subscriptionPath, subscriptionResponseFieldPattern } from "./subscription-template.ts"
+import { hasExactValue, isSubscriptionLookup, subscriptionPath, subscriptionResponseFieldPattern } from "./subscription-template.ts"
 
 type ExecutableVerifier = WebhookDefinition["verify"][number]
 type WebhookFields = { -readonly [K in keyof WebhookDefinition["fields"]]: WebhookDefinition["fields"][K] }
@@ -273,6 +273,17 @@ function requireSubscriptionInputBindings(reference: ServiceDefinition["referenc
     throw new Error("A subscription account check requires an account receipt, which must bind a declared account input")
   }
   const path = subscriptionPath(subscribe.request)
+  if (subscribe.account_via_signing_key !== undefined &&
+      (subscribe.account_via_signing_key !== true || subscribe.account_input === undefined ||
+        subscribe.account_check !== undefined || subscribe.response_account !== undefined ||
+        api?.base_url === undefined || path === undefined || events?.verify === undefined ||
+        !isHmacType(events.verify.type) || (events.more_verify ?? []).some(rule => !isHmacType(rule.type)) ||
+        !isSubscriptionLookup(subscribe.secret?.retrieve?.request) ||
+        typeof subscribe.id !== "string" || !subscriptionResponseFieldPattern.test(subscribe.id) ||
+        typeof subscribe.response_callback_url !== "string" || typeof subscribe.response_events !== "string" ||
+        subscribe.activate === undefined || !subscriptionPath(subscribe.unsubscribe)?.includes("{subscription_id}"))) {
+    throw new Error("subscribe.account_via_signing_key requires a removable staged HMAC registration with a key lookup by receipt ID")
+  }
   if (subscribe.account_input !== undefined) {
     if (account === undefined) throw new Error("subscribe.account_input requires a verified webhook account field")
     const template = subscriptionInputTemplate(subscribe, "account_input")
@@ -285,7 +296,8 @@ function requireSubscriptionInputBindings(reference: ServiceDefinition["referenc
           !subscriptionResponseFieldPattern.test(check.account) || !isMapping(send) || "body" in send) {
         throw new Error("subscribe.account_check requires a fixed credentialed GET with an account receipt")
       }
-    } else if (api?.base_url === undefined || path === undefined || (!path.includes(template) && !hasExactValue(subscribe.body, template))) {
+    } else if (subscribe.account_via_signing_key !== true &&
+        (api?.base_url === undefined || path === undefined || (!path.includes(template) && !hasExactValue(subscribe.body, template)))) {
       throw new Error("subscribe.account_input must be used directly in the create request path or body")
     }
   }

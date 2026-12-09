@@ -533,12 +533,18 @@ declare const _default: {
                 }];
                 readonly subscribe: {
                     readonly credential: "api_token";
+                    readonly account_input: "account_id";
+                    readonly account_via_signing_key: true;
                     readonly request: "POST /api/v2/webhooks";
                     readonly event_types: readonly ["zen:event-type:ticket.created", "zen:event-type:ticket.agent_assignment_changed"];
                     readonly require_events: true;
                     readonly inputs: readonly [{
                         readonly id: "name";
                         readonly label: "Webhook name";
+                    }, {
+                        readonly id: "account_id";
+                        readonly label: "Zendesk account ID";
+                        readonly pattern: "^[1-9][0-9]*$";
                     }];
                     readonly body: {
                         readonly webhook: {
@@ -596,6 +602,7 @@ declare const _default: {
                             };
                             readonly inputs: {
                                 readonly name: "New tickets";
+                                readonly account_id: "18763612";
                             };
                             readonly body: {
                                 readonly webhook: {

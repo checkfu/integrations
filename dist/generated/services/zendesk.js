@@ -701,6 +701,8 @@ export default {
                 ],
                 "subscribe": {
                     "credential": "api_token",
+                    "account_input": "account_id",
+                    "account_via_signing_key": true,
                     "request": "POST /api/v2/webhooks",
                     "event_types": [
                         "zen:event-type:ticket.created",
@@ -711,6 +713,11 @@ export default {
                         {
                             "id": "name",
                             "label": "Webhook name"
+                        },
+                        {
+                            "id": "account_id",
+                            "label": "Zendesk account ID",
+                            "pattern": "^[1-9][0-9]*$"
                         }
                     ],
                     "body": {
@@ -770,7 +777,8 @@ export default {
                                 "subdomain": "fixture-tenant"
                             },
                             "inputs": {
-                                "name": "New tickets"
+                                "name": "New tickets",
+                                "account_id": "18763612"
                             },
                             "body": {
                                 "webhook": {

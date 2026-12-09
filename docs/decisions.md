@@ -404,3 +404,15 @@ read that returns its organization, the thread, and the reply author.
 GraphQL documents stay fixed and address and text values use mapped JSON
 variables. The host checks the author before replying and ignores that
 author's signed messages to avoid reply loops.
+
+### Account filtering with keys issued per registration
+
+Some subscription APIs cannot take the account identifier that appears in signed
+events. A recipe can declare `account_via_signing_key: true` when the provider
+issues a distinct HMAC key for each registration. The recipe must require a
+selected signed account, an inactive create receipt bound to the callback and
+events, key lookup by the returned registration ID, staged activation and removal.
+The owner-entered account remains a filter on signed fields. Before any delivery
+can run, Checkfu must install the exact registration's key from the same credential
+route and confirm activation. Never use this field for a key shared across an app
+or tenant. [Zendesk signing-key lifecycle](https://developer.zendesk.com/documentation/webhooks/verifying/).
