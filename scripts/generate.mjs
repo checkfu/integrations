@@ -291,6 +291,8 @@ if (stale) {
         })),
       }
     }),
+    render(services, "services", "channel-form-lookup", "FormMessageLookup", ({ reference }) =>
+      reference.surfaces.channel?.form_message_lookup ?? null),
     render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces, reference }) =>
       surfaces?.channel === undefined ? null : {
         name,

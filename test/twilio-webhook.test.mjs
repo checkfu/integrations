@@ -35,6 +35,7 @@ function signatureForContent(content) {
 function customDefinition() {
   const source = /** @type {any} */ (structuredClone(twilio))
   source.id = "private-sorted-form"
+  delete source.reference.surfaces.channel.form_message_lookup
   return source
 }
 

@@ -503,7 +503,26 @@ export interface ChannelRequest {
     readonly id?: string;
     readonly request: string;
 }
+export interface FormMessageLookup {
+    readonly request: string;
+    readonly credential: string;
+    readonly form_id: string;
+    readonly id_pattern: string;
+    readonly account_pattern: string;
+    readonly address_pattern: string;
+    readonly response: {
+        readonly id: string;
+        readonly account: string;
+        readonly recipient: string;
+        readonly sender: string;
+        readonly text: string;
+        readonly occurred_at: string;
+        readonly timestamp_format: "rfc2822_utc";
+        readonly when: JsonObject;
+    };
+}
 export interface ChannelSurface {
+    readonly form_message_lookup?: FormMessageLookup;
     readonly base?: string;
     readonly credential_check?: ChannelInstallationFields & {
         readonly required: readonly string[];

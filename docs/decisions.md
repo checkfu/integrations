@@ -416,3 +416,15 @@ The owner-entered account remains a filter on signed fields. Before any delivery
 can run, Checkfu must install the exact registration's key from the same credential
 route and confirm activation. Never use this field for a key shared across an app
 or tenant. [Zendesk signing-key lifecycle](https://developer.zendesk.com/documentation/webhooks/verifying/).
+
+### Read message resources when signed form fields are ambiguous
+
+A signature over sorted form names and values without delimiters authenticates
+the canonical string. Different layouts can share that string. For channels
+that document a message read, a signature may permit a bounded resource lookup
+using one untrusted form locator. The host supplies the account and recipient
+and attaches its own scoped credential. Only the response supplies message
+content and identity after exact account, recipient, ID, direction and age
+checks. The form supplies no routing identity or text. This package change
+does not enable Checkfu channel setup; the host must wire custody, arrival
+deduplication and scoped replies first. [Documented message read](https://www.twilio.com/docs/messaging/api/message-resource#fetch-a-message-resource).

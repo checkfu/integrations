@@ -40,6 +40,22 @@ reference:
         signed_content: "{url}{form_sorted}"
         reject_url_query_parameter: bodySHA256
     channel:
+      form_message_lookup:
+        request: GET /2010-04-01/Accounts/{account}/Messages/{resource_id}.json
+        credential: basic
+        form_id: MessageSid
+        id_pattern: '^(SM|MM)[0-9a-fA-F]{32}$'
+        account_pattern: '^AC[0-9a-fA-F]{32}$'
+        address_pattern: '^\+[1-9][0-9]{1,14}$'
+        response:
+          id: sid
+          account: account_sid
+          recipient: to
+          sender: from
+          text: body
+          occurred_at: date_created
+          timestamp_format: rfc2822_utc
+          when: { direction: inbound }
       route: "{body.To}"
       messages:
         - event: incoming_message
@@ -133,11 +149,12 @@ reference:
         - https://www.twilio.com/docs/messaging/guides/webhook-request
         - https://www.twilio.com/docs/usage/webhooks/messaging-webhooks
         - https://www.twilio.com/docs/messaging/twiml
-        - https://www.twilio.com/docs/messaging/api/message-resource
+        - https://www.twilio.com/docs/messaging/api/message-resource#fetch-a-message-resource
+        - https://help.twilio.com/articles/46569585455003
   gaps:
     - surface: events
       needs: events.twilio_owner_delivery_and_variants
       detail: The published form signature example verifies offline. Form concatenation is ambiguous, so the verifier exposes no payload, event, or delivery ID. Shared keys, JSON bodySHA256, repeated form fields, and an owner-authorized delivery remain unqualified.
     - surface: channel
       needs: channel.twilio_message_admission
-      detail: Message routing, receipt handling, and replies require separate qualification. The form signature alone supplies no replay identity or routing metadata.
+      detail: The form callback can locate a message for an authenticated API read. Host admission, scoped replies, native transport and an owner-authorized delivery remain to be qualified.

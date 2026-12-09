@@ -516,6 +516,33 @@ function validateSubscriptionActivation(subscribe: Record<string, unknown>, path
   }
 }
 
+function validateFormMessageLookup(lookup: unknown, path: string) {
+  if (!isMapping(lookup) || !hasOnlyKeys(lookup, [
+    "request", "credential", "form_id", "id_pattern", "account_pattern", "address_pattern", "response",
+  ]) || typeof lookup.request !== "string" ||
+      !/^GET (?:\/[a-z0-9_-][a-z0-9_.-]*|\/\{account\}|\/\{resource_id\}(?:\.[a-z0-9]+)?)+$/iu.test(lookup.request) ||
+      lookup.request.split("{account}").length !== 2 || lookup.request.split("{resource_id}").length !== 2 ||
+      !nonempty(lookup.credential) || typeof lookup.form_id !== "string" || !/^[a-z][a-z0-9_.-]{0,127}$/iu.test(lookup.form_id)) {
+    throw new Error(`${path}: expected a credentialed GET using the account and one form resource ID`)
+  }
+  for (const key of ["id_pattern", "account_pattern", "address_pattern"]) {
+    const pattern = lookup[key]
+    if (typeof pattern !== "string" || pattern.length > 128 || !pattern.startsWith("^") || !pattern.endsWith("$")) {
+      throw new Error(`${path}.${key}: expected a bounded anchored pattern`)
+    }
+    new RegExp(pattern, "u")
+  }
+  const response = lookup.response
+  const fields = ["id", "account", "recipient", "sender", "text", "occurred_at"]
+  if (!isMapping(response) || !hasOnlyKeys(response, [...fields, "timestamp_format", "when"]) ||
+      new Set(fields.map(field => response[field])).size !== fields.length ||
+      response.timestamp_format !== "rfc2822_utc" || !isMapping(response.when) || Object.keys(response.when).length === 0) {
+    throw new Error(`${path}.response: expected distinct JSON fields, a UTC timestamp and conditions`)
+  }
+  for (const field of fields) requireJsonField(response[field], `${path}.response.${field}`)
+  validateJsonConditions(response.when, `${path}.response.when`)
+}
+
 function validateChannelFiles(files: unknown, path: string) {
   if (!isMapping(files)) throw new Error(`${path}: expected a file mapping`)
   for (const name of ["items", "id", "name", "media_type", "size"]) {
@@ -745,6 +772,9 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
     }
   }
   if (name === "channel") {
+    if (surface.form_message_lookup !== undefined) {
+      validateFormMessageLookup(surface.form_message_lookup, `${path}.form_message_lookup`)
+    }
     const shared = surface.shared_conversation
     const check = isMapping(shared) ? shared.check : undefined
     for (const [field, request] of [["reply", surface.reply], ["typing", surface.typing], ["shared_conversation.check", check]] as const) {
@@ -1118,6 +1148,19 @@ export function validateReference(
     }
   }
   const channel = reference.surfaces.channel
+  if (isMapping(channel) && isMapping(channel.form_message_lookup)) {
+    const rule = channel.form_message_lookup
+    const { api, events } = reference.surfaces
+    const verifier = isMapping(events) ? events.verify : undefined
+    const accepted = isMapping(api) && Array.isArray(api.accepts)
+      ? api.accepts.find(option => isMapping(option) && option.credential === rule.credential) : undefined
+    if (!isMapping(api) || typeof api.base_url !== "string" || api.base_url.includes("{") ||
+        !isMapping(accepted) || !isMapping(accepted.send) || "body" in accepted.send || "path" in accepted.send ||
+        !isMapping(verifier) || verifier.signed_content !== "{url}{form_sorted}" ||
+        !isMapping(channel.reply) || channel.reply.credential !== rule.credential) {
+      throw new Error("reference.surfaces.channel.form_message_lookup requires signed form notification and a fixed API origin accepting the reply credential")
+    }
+  }
   const signed = isMapping(channel) ? channel.signed_conversation : undefined
   if (isMapping(signed) && signed.request === undefined) {
     const api = reference.surfaces.api

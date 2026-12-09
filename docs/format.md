@@ -601,6 +601,19 @@ are available as typed JavaScript objects through the per-definition exports.
   `readChannelFile`. File metadata is descriptive and the byte limit applies
   to the actual response body.
 
+A form webhook with an ambiguous canonical signature can declare
+`form_message_lookup`. Its `form_id` is an untrusted locator. After signature
+verification, `prepareFormMessageLookup` produces a read-only `request` on
+the fixed API origin, bound to the configured account and one resource ID.
+The `credential` is the same credential as replies. The `id_pattern`,
+`account_pattern` and `address_pattern` bound the ID, account and addresses.
+The `response` declares the JSON fields `id`, `account`, `recipient`,
+`sender`, `text`, and `occurred_at`, with fixed conditions in `when`.
+Set `timestamp_format` to `rfc2822_utc` for RFC 2822 timestamps with a
+UTC offset. Send the request through the host's credential and egress policy.
+`readFormMessageLookup` checks the observed ID, account, recipient, conditions,
+and host-supplied freshness window before projecting any message.
+
 ## Providers and runtime records
 
 - A provider's `kind` identifies a direct provider or a gateway.
