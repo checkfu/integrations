@@ -16,6 +16,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://developer.todoist.com/openapi.json";
+                readonly document_operations: readonly ["user_info_api_v1_user_get"];
                 readonly base_url: "https://api.todoist.com";
                 readonly accepts: readonly [{
                     readonly credential: "token";

@@ -20,6 +20,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://cal.com/docs/api-reference/v2/openapi.json",
+                "document_operations": [
+                    "MeController_getMe"
+                ],
                 "base_url": "https://api.cal.com",
                 "accepts": [
                     {

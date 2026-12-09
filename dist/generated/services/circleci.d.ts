@@ -25,6 +25,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://circleci.com/docs/api/v2/openapi.json";
+                readonly document_operations: readonly ["getCurrentUser"];
                 readonly base_url: "https://circleci.com";
                 readonly accepts: readonly [{
                     readonly credential: "api_token";

@@ -27,6 +27,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://hunter.io/openapi.json";
+                readonly document_operations: readonly ["listTags"];
                 readonly base_url: "https://api.hunter.io/v2";
                 readonly accepts: readonly [{
                     readonly credential: "api_key";

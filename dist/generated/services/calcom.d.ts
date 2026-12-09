@@ -16,6 +16,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://cal.com/docs/api-reference/v2/openapi.json";
+                readonly document_operations: readonly ["MeController_getMe"];
                 readonly base_url: "https://api.cal.com";
                 readonly accepts: readonly [{
                     readonly credential: "api_key";

@@ -32,6 +32,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://hunter.io/openapi.json",
+                "document_operations": [
+                    "listTags"
+                ],
                 "base_url": "https://api.hunter.io/v2",
                 "accepts": [
                     {

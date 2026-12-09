@@ -14,6 +14,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://raw.githubusercontent.com/basecamp/basecamp-sdk/main/openapi.json",
+        "document_operations": [
+          "GetHome"
+        ],
         "base_url": "https://3.basecampapi.com",
         "accepts": [
           {
