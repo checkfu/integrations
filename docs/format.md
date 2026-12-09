@@ -242,6 +242,10 @@ are available as typed JavaScript objects through the per-definition exports.
   the probe. Deliveries still require the declared signature.
 - `subscribe` describes a vendor webhook registration. Its `credential`,
   `request`, `body`, `inputs`, and `types_as` build the initialization.
+  Request templates can use declared input IDs. Creation also supplies
+  `{events_url}`, `{types}`, and `{secret}` when available. Renewal and removal
+  can use `{subscription_id}`. A declared `lasts_seconds` supplies `{expires_at}`.
+  Definition validation reports unavailable placeholders at their YAML field path.
   For a vendor that selects the subscription account from the credential,
   `account_check` requires the host to send the credentialed GET from
   `subscriptionAccountRequest` and compare its account to the selected
