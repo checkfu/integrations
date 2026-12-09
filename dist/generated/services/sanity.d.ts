@@ -21,7 +21,7 @@ declare const _default: {
             };
             readonly api: {
                 readonly type: "actions";
-                readonly base_url: "https://{project_id}.api.sanity.io";
+                readonly base_url: "https://{settings.project_id}.api.sanity.io";
                 readonly accepts: readonly [{
                     readonly credential: "token";
                     readonly send: {
@@ -177,11 +177,9 @@ declare const _default: {
                 readonly setup: readonly ["In sanity.io/manage, open the project's settings, API, Webhooks, and create a webhook.", "Enter this as the URL: {events_url}, and choose the dataset and the triggers (create, update, delete).", "Set a secret on the webhook, and enter the same secret in the box below."];
                 readonly subscribe: {
                     readonly credential: "token";
-                    readonly request: "POST /v2025-02-19/hooks/projects/{project_id}";
+                    readonly request: "POST /v2025-02-19/hooks/projects/{settings.project_id}";
+                    readonly require_events: true;
                     readonly inputs: readonly [{
-                        readonly id: "project_id";
-                        readonly label: "Project ID";
-                    }, {
                         readonly id: "name";
                         readonly label: "Webhook name";
                         readonly help: "The name the webhook is shown under in the project. Names are unique in a project.";
@@ -205,7 +203,28 @@ declare const _default: {
                         readonly generate: true;
                     };
                     readonly id: "{id}";
-                    readonly unsubscribe: "DELETE /v2025-02-19/hooks/projects/{project_id}/{subscription_id}";
+                    readonly unsubscribe: "DELETE /v2025-02-19/hooks/projects/{settings.project_id}/{subscription_id}";
+                    readonly expect: {
+                        readonly type: "document";
+                    };
+                    readonly response_callback_url: "url";
+                    readonly response_events: "rule.on";
+                    readonly response_example: {
+                        readonly source: "https://www.sanity.io/docs/http-reference/webhooks#create-a-webhook";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["update"];
+                        readonly body: {
+                            readonly id: "hook-example-123";
+                            readonly type: "document";
+                            readonly name: "Publication update";
+                            readonly url: "https://example.com/webhooks";
+                            readonly dataset: "production";
+                            readonly rule: {
+                                readonly on: readonly ["update"];
+                            };
+                            readonly apiVersion: "v2025-02-19";
+                        };
+                    };
                 };
                 readonly verify: {
                     readonly type: "hmac_sha256";

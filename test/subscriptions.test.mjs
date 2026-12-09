@@ -841,3 +841,26 @@ test("registration setup exposes bounds for a generated signing secret", async (
     assert.throws(() => defineService(definition), /secret\.generate/u)
   }
 })
+
+test("registration and cleanup can reuse the same declared tenant setting in the host and path", () => {
+  const definition = /** @type {any} */ (structuredClone(github))
+  definition.reference.settings = [{ id: "tenant", label: "Tenant", pattern: "^[a-z0-9]+$" }]
+  const { api, events } = definition.reference.surfaces
+  api.base_url = "https://{settings.tenant}.example.com"
+  events.subscribe.inputs = []
+  events.subscribe.request = "POST /tenants/{settings.tenant}/hooks"
+  events.subscribe.renew = { request: "PATCH /tenants/{settings.tenant}/hooks/{subscription_id}" }
+  events.subscribe.unsubscribe = "DELETE /tenants/{settings.tenant}/hooks/{subscription_id}"
+  const source = defineService({ ...definition, id: "custom-tenant-registration" })
+  const settings = { tenant: "team23" }
+  const root = "https://team23.example.com/tenants/team23/hooks"
+  const options = { url: endpoint, events: ["push"], secret: "fixture-signing-secret", settings }
+  assert.equal(subscriptions.subscriptionSetup(source)?.inputs.length, 0)
+  assert.equal(subscribeRequest(source, { ...options, inputs: { tenant: "other" } }).request.url, root)
+  const binding = { id: "hook-5", settings }
+  assert.equal(renewRequest(source, binding)?.url, root + "/hook-5")
+  assert.equal(unsubscribeRequest(source, binding)?.url, root + "/hook-5")
+  assert.throws(() => subscribeRequest(source, { ...options, settings: { tenant: "../other" } }), /Invalid setting: tenant/u)
+  events.subscribe.request = "POST /tenants/{settings.undeclared}/hooks"
+  assert.throws(() => defineService(definition), /undeclared setting/u)
+})

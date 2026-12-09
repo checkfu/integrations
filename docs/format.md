@@ -257,6 +257,9 @@ are available as typed JavaScript objects through the per-definition exports.
   `{subscription_id}` segment in the unsubscribe path. Cite provider evidence
   that the receipt identifies the created registration and that unsubscribe uses
   that locator. The pure request builders accept a supplied input value.
+  Use `{settings.name}` in create, renewal, and removal paths to reuse a
+  declared non-secret setting, for example a tenant already used in the API
+  hostname. Path substitution validates and encodes the setting once per request.
   `api_headers` selects named API request headers for creation, renewal, and
   removal. Header names are case-insensitive and templates can reference only
   declared non-secret settings. The transport owns connection and framing

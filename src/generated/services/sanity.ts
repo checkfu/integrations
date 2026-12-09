@@ -29,7 +29,7 @@ export default {
       },
       "api": {
         "type": "actions",
-        "base_url": "https://{project_id}.api.sanity.io",
+        "base_url": "https://{settings.project_id}.api.sanity.io",
         "accepts": [
           {
             "credential": "token",
@@ -201,12 +201,9 @@ export default {
         ],
         "subscribe": {
           "credential": "token",
-          "request": "POST /v2025-02-19/hooks/projects/{project_id}",
+          "request": "POST /v2025-02-19/hooks/projects/{settings.project_id}",
+          "require_events": true,
           "inputs": [
-            {
-              "id": "project_id",
-              "label": "Project ID"
-            },
             {
               "id": "name",
               "label": "Webhook name",
@@ -233,7 +230,32 @@ export default {
             "generate": true
           },
           "id": "{id}",
-          "unsubscribe": "DELETE /v2025-02-19/hooks/projects/{project_id}/{subscription_id}"
+          "unsubscribe": "DELETE /v2025-02-19/hooks/projects/{settings.project_id}/{subscription_id}",
+          "expect": {
+            "type": "document"
+          },
+          "response_callback_url": "url",
+          "response_events": "rule.on",
+          "response_example": {
+            "source": "https://www.sanity.io/docs/http-reference/webhooks#create-a-webhook",
+            "request_url": "https://example.com/webhooks",
+            "request_events": [
+              "update"
+            ],
+            "body": {
+              "id": "hook-example-123",
+              "type": "document",
+              "name": "Publication update",
+              "url": "https://example.com/webhooks",
+              "dataset": "production",
+              "rule": {
+                "on": [
+                  "update"
+                ]
+              },
+              "apiVersion": "v2025-02-19"
+            }
+          }
         },
         "verify": {
           "type": "hmac_sha256",

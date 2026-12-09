@@ -11572,7 +11572,7 @@ export declare const api: {
     readonly sanity: {
         readonly api: {
             readonly type: "actions";
-            readonly base_url: "https://{project_id}.api.sanity.io";
+            readonly base_url: "https://{settings.project_id}.api.sanity.io";
             readonly accepts: readonly [{
                 readonly credential: "token";
                 readonly send: {

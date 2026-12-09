@@ -1844,6 +1844,62 @@ export declare const subscriptions: {
             readonly value: "Bearer {key}";
         };
     };
+    readonly sanity: {
+        readonly base: "https://{settings.project_id}.api.sanity.io";
+        readonly settings: readonly [{
+            readonly id: "project_id";
+            readonly label: "Sanity project ID";
+            readonly placeholder: "abc123xy";
+            readonly help: "The ID of the Sanity project, shown in the project's settings at sanity.io/manage. Webhooks are created per project, at an address that starts with this ID.";
+            readonly pattern: "^[A-Za-z0-9-]+$";
+        }];
+        readonly types: readonly [{
+            readonly type: "create";
+        }, {
+            readonly type: "update";
+        }, {
+            readonly type: "delete";
+        }];
+        readonly subscribe: {
+            readonly credential: "token";
+            readonly request: "POST /v2025-02-19/hooks/projects/{settings.project_id}";
+            readonly require_events: true;
+            readonly inputs: readonly [{
+                readonly id: "name";
+                readonly label: "Webhook name";
+                readonly help: "The name the webhook is shown under in the project. Names are unique in a project.";
+            }, {
+                readonly id: "dataset";
+                readonly label: "Dataset";
+                readonly help: "A dataset name, or * for all datasets in the project.";
+            }];
+            readonly body: {
+                readonly type: "document";
+                readonly name: "{name}";
+                readonly url: "{events_url}";
+                readonly dataset: "{dataset}";
+                readonly apiVersion: "v2025-02-19";
+                readonly rule: {
+                    readonly on: "{types}";
+                };
+                readonly secret: "{secret}";
+            };
+            readonly secret: {
+                readonly generate: true;
+            };
+            readonly id: "{id}";
+            readonly unsubscribe: "DELETE /v2025-02-19/hooks/projects/{settings.project_id}/{subscription_id}";
+            readonly expect: {
+                readonly type: "document";
+            };
+            readonly response_callback_url: "url";
+            readonly response_events: "rule.on";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
+    };
     readonly square: {
         readonly base: "https://connect.squareup.com";
         readonly types: readonly [{

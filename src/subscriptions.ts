@@ -4,7 +4,7 @@ import { requestBody } from "./request-body.js"
 import type { CredentialSend, FormField, JsonObject, JsonValue, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js"
 import { subscriptions as subscriptionDefinitions } from "./generated/subscriptions.js"
 import { configuredSubscription } from "./subscription-plan.js"
-import { headersForSettings, integrationUrl, subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./templates.js"
+import { checkedSetting, headersForSettings, integrationUrl, subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./templates.js"
 import type { Values } from "./templates.js"
 
 export interface SubscriptionDefinition {
@@ -170,8 +170,16 @@ function requestOf(
   if (templatePath === undefined || templatePath.startsWith("//") || templatePath.includes("#")) {
     throw new Error("Invalid subscription request path.")
   }
-  const path = templatePath.replace(placeholder, (_, name: string) => {
-    const value = Object.hasOwn(values, name) ? values[name] : undefined
+  const path = templatePath.replace(/\{(?:(settings)\.)?([A-Za-z][A-Za-z0-9_]*)\}/gu, (
+    _, namespace: string | undefined, name: string,
+  ) => {
+    let value = Object.hasOwn(values, name) ? values[name] : undefined
+    if (namespace !== undefined) {
+      const field = definition.settings?.find(({ id, secret }) => id === name && secret !== true)
+      if (field === undefined) throw new Error(`Unknown setting in subscription request: ${name}`)
+      const input = settings !== undefined && Object.hasOwn(settings, name) ? settings[name] : field.default
+      value = checkedSetting(field, input, 253)
+    }
     if (typeof value !== "string" || value === "" || value.trim() !== value || value === "." || value === ".." ||
       /[\u0000-\u0020\\/%?#]/u.test(value)) throw new Error(`Invalid subscription input: ${name}`)
     return encodeURIComponent(value)
