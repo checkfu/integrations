@@ -6,10 +6,14 @@ import type { ManualWebhookSetup, WebhookSetup } from "./webhook-setup-plan.js"
 
 export type { ManualWebhookSetup, WebhookSetup } from "./webhook-setup-plan.js"
 
+type SetupOptions = Pick<SignedWebhookOptions, "timestampToleranceSeconds"> & {
+  readonly acknowledgeProvisioning?: true
+}
+
 /** Setup for direct deliveries and managed change notifications. */
 export function webhookSetup(
   source: string | ServiceDefinition,
-  { timestampToleranceSeconds }: Pick<SignedWebhookOptions, "timestampToleranceSeconds"> = {},
+  { timestampToleranceSeconds, acknowledgeProvisioning }: SetupOptions = {},
 ): WebhookSetup | null {
   let setup: WebhookSetup | null
   try {
@@ -19,6 +23,7 @@ export function webhookSetup(
   } catch {
     return null
   }
+  if (setup?.requiresProvisioningAcknowledgement && acknowledgeProvisioning !== true) return null
   if (setup?.requiresTimestampTolerance && (timestampToleranceSeconds === undefined ||
     !Number.isSafeInteger(timestampToleranceSeconds) || timestampToleranceSeconds < 0)) return null
   return setup
@@ -27,7 +32,7 @@ export function webhookSetup(
 /** Manual setup for an authenticated event and ID. Pass the same receiver policy to delivery verification. */
 export function manualWebhookSetup(
   source: string | ServiceDefinition,
-  options?: Pick<SignedWebhookOptions, "timestampToleranceSeconds">,
+  options?: SetupOptions,
 ): ManualWebhookSetup | null {
   const setup = webhookSetup(source, options)
   return setup?.managedOnly === true ? null : setup

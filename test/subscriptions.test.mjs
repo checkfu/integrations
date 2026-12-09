@@ -3,6 +3,7 @@ import { test } from "node:test"
 import { readCheck } from "@checkfu/integrations/api"
 import { defineService } from "@checkfu/integrations/validate"
 import * as subscriptions from "@checkfu/integrations/subscriptions"
+import { manualWebhookSetup } from "@checkfu/integrations/webhook-setup"
 import agentmail from "@checkfu/integrations/services/agentmail"
 import airtable from "@checkfu/integrations/services/airtable"
 import github from "@checkfu/integrations/services/github"
@@ -620,6 +621,8 @@ test("catalog registration fixtures parse with no API credential or transport", 
     if (provisioningAcknowledgement) {
       assert.equal(subscriptions.subscriptionSetup(id), null, id)
       assert.equal(subscriptions.subscriptionSetup(id, capabilities)?.requiresProvisioningAcknowledgement, true, id)
+      assert.equal(manualWebhookSetup(id), null, id)
+      assert.ok(manualWebhookSetup(id, capabilities)?.events.length > 0, id)
     }
     const { body } = example
     let verifiedAccount

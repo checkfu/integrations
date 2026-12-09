@@ -236,7 +236,8 @@ are available as typed JavaScript objects through the per-definition exports.
   The host can acknowledge a matching probe without treating it as a delivery.
   If the definition also declares `subscribe`, it supplies the signing key
   when creating the registration. `subscriptionSetup` requires the host
-  option `acknowledgeProvisioning` and reports
+  option `acknowledgeProvisioning`. Manual setup also requires that option.
+  The subscription setup reports
   `requiresProvisioningAcknowledgement` so the host can fence ordinary
   deliveries while the receipt is pending.
   GET activation declares a challenge parameter in `when.query` and a separate

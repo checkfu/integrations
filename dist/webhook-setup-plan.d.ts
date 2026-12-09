@@ -8,5 +8,6 @@ export interface ManualWebhookSetup {
 }
 export interface WebhookSetup extends ManualWebhookSetup {
     readonly managedOnly?: true;
+    readonly requiresProvisioningAcknowledgement?: true;
 }
 export declare function configuredWebhookSetup(id: string, service: Omit<ServiceDefinition, "format" | "id">): WebhookSetup | null;

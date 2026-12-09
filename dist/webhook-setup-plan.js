@@ -2,7 +2,9 @@ import { webhookPlan } from "./webhook-plan.js";
 export function configuredWebhookSetup(id, service) {
     const plan = webhookPlan(id, service);
     const events = service.reference.surfaces.events;
-    if (plan === null || plan.handshake !== undefined || plan.verify.length === 0 || plan.verify.some(spec => spec.type === "ed25519" || spec.signed_content?.includes("{url}")))
+    const handshake = plan?.handshake;
+    const provisioningAcknowledgement = handshake?.kind === "response" && handshake.field === undefined;
+    if (plan === null || (handshake !== undefined && !provisioningAcknowledgement) || plan.verify.length === 0 || plan.verify.some(spec => spec.type === "ed25519" || spec.signed_content?.includes("{url}")))
         return null;
     const notification = plan.notificationPoll;
     if (notification === undefined && (plan.setup !== "import" ||
@@ -18,6 +20,7 @@ export function configuredWebhookSetup(id, service) {
         name: plan.name,
         requiresAccount: notification === undefined && plan.fields.account !== undefined,
         ...(notification === undefined ? {} : { managedOnly: true }),
+        ...(provisioningAcknowledgement ? { requiresProvisioningAcknowledgement: true } : {}),
         ...(requiresTimestampTolerance ? { requiresTimestampTolerance: true } : {}),
         events: choices,
         ...(events?.requires === undefined ? {} : { requires: events.requires }),
