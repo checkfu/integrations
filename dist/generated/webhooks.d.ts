@@ -462,10 +462,12 @@ export declare const webhooks: {
             readonly signed_content: "{body}";
         }];
         readonly fields: {
-            readonly claimedEvent: "{header.X-GitHub-Event}";
+            readonly claimedEvent: "{header.X-GitHub-Event}.{body.action}";
+            readonly claimedEventFallback: "{header.X-GitHub-Event}";
             readonly claimedId: "{header.X-GitHub-Delivery}";
             readonly account: "{body.repository.id}";
         };
+        readonly idFromSignature: true;
         readonly eventShapes: readonly [{
             readonly value: "issue_comment.{body.action}";
             readonly objects: readonly ["issue", "comment"];

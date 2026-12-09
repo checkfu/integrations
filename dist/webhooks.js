@@ -1,7 +1,6 @@
 import { webhooks } from "./generated/webhooks.js";
 import { decodeStandardSigningSecret, encodeBase64, signHmacSha256, signedBytes, standardSignatureLimit, verifyStandardDelivery } from "./signatures.js";
 import { webhookPlan } from "./webhook-plan.js";
-import { webhookExceptions } from "./webhook-exceptions.js";
 import { hmacKeyBytes, isHmacType, sortedFormSignedContent, verifyHmac } from "./webhook-hmac.js";
 import { verifyEd25519 } from "./webhook-ed25519.js";
 import { verifySharedToken, verifyToken } from "./webhook-token.js";
@@ -252,7 +251,8 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
             ok: true, proof: "jwt", payload, event: null, id: null, account: null,
             claimed: {
                 id: claimedValue(definition, "claimedId", request.headers, payload),
-                event: claimedValue(definition, "claimedEvent", request.headers, payload),
+                event: claimedValue(definition, "claimedEvent", request.headers, payload)
+                    ?? claimedValue(definition, "claimedEventFallback", request.headers, payload),
             },
         };
     }
@@ -272,7 +272,8 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
             claimed: {
                 id: claimedValue(definition, "claimedId", request.headers, cleanPayload),
                 event: eventFromKeys(cleanPayload, definition.claimedEventKeys)
-                    ?? claimedValue(definition, "claimedEvent", request.headers, cleanPayload),
+                    ?? claimedValue(definition, "claimedEvent", request.headers, cleanPayload)
+                    ?? claimedValue(definition, "claimedEventFallback", request.headers, cleanPayload),
             },
         };
     }
@@ -324,7 +325,7 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
         return {
             ok: true, proof: "signature", payload, event: null, id: null,
             account: read("account"),
-            claimed: { event: read("claimedEvent"), id: read("claimedId") },
+            claimed: { event: read("claimedEvent") ?? read("claimedEventFallback"), id: read("claimedId") },
             events: items.map(item => ({
                 payload: item,
                 id: read("id", item),
@@ -343,16 +344,18 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
         }));
     const event = shape === undefined ? readEvent() :
         renderValue(shape.value, name => nonempty(readValue(name, request.headers, payload)));
-    const result = {
+    let id = read("id");
+    if (definition.idFromSignature === true)
+        id = authenticated.signature;
+    else if (definition.idBodyTimestamp !== undefined)
+        id = await digestWebhookBody(payload, definition.idBodyTimestamp);
+    return {
         ok: true, proof: "signature", payload,
-        id: definition.idBodyTimestamp === undefined ? read("id") : await digestWebhookBody(payload, definition.idBodyTimestamp),
+        id,
         account: read("account"),
         event,
-        claimed: { event: read("claimedEvent"), id: read("claimedId") },
+        claimed: { event: read("claimedEvent") ?? read("claimedEventFallback"), id: read("claimedId") },
     };
-    if (definition.idBodyTimestamp !== undefined || typeof source !== "string" || !Object.hasOwn(webhookExceptions, source))
-        return result;
-    return webhookExceptions[source](result, payload, authenticated.signature, request.headers);
 }
 /** Describe what verification considers without returning the contents of any request field. */
 export async function explain(source, request, secrets, options = {}) {

@@ -531,8 +531,9 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
   }
   if (name === "events") {
     validateVerifier(surface.verify, `${path}.verify`)
-    if (surface.event_id_from !== undefined && surface.event_id_from !== "signed_body_without_timestamp") {
-      throw new Error(`${path}.event_id_from: expected signed_body_without_timestamp`)
+    if (surface.event_id_from !== undefined && surface.event_id_from !== "signed_body_without_timestamp" &&
+        surface.event_id_from !== "authenticated_signature") {
+      throw new Error(`${path}.event_id_from: expected signed_body_without_timestamp or authenticated_signature`)
     }
     subscriptionEventSelection(surface, path)
     const requireEvents = isMapping(surface.subscribe) ? surface.subscribe.require_events : undefined

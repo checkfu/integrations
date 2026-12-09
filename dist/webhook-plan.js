@@ -357,7 +357,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
             }
             else {
                 if (field === "eventFallback")
-                    throw new Error("Webhook event fallback must be signed by every verifier");
+                    fields.claimedEventFallback = value;
                 if (field === "event")
                     fields.claimedEvent = value;
                 if (field === "id")
@@ -368,8 +368,9 @@ export function webhookPlan(id, { name, reference, surfaces }) {
             throw new Error("Webhook event shapes require one JSON object without a separate signed event field");
         }
         const eventShapes = eventShapesPlan(event_shapes, coverage);
-        if (fields.eventFallback !== undefined && fields.event === undefined) {
-            throw new Error("Webhook event fallback requires a signed primary event field");
+        if ((fields.eventFallback !== undefined && fields.event === undefined) ||
+            (fields.claimedEventFallback !== undefined && fields.claimedEvent === undefined)) {
+            throw new Error("Webhook event fallback must have the same proof coverage as the primary field");
         }
         for (const field of ["id", "account"]) {
             const format = field_formats?.[field];
@@ -381,11 +382,19 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         }
         let idBodyTimestamp;
         if (event_id_from !== undefined) {
-            if (event_id_from !== "signed_body_without_timestamp")
-                throw new Error("Unknown delivery ID derivation");
             if (fields.id !== undefined || field_formats?.id !== undefined) {
-                throw new Error("Body-derived delivery ID conflicts with a signed delivery ID or ID format");
+                throw new Error("Delivery ID derivation conflicts with a signed delivery ID or ID format");
             }
+            if (event_id_from !== "signed_body_without_timestamp" && event_id_from !== "authenticated_signature") {
+                throw new Error("Unknown delivery ID derivation");
+            }
+        }
+        if (event_id_from === "authenticated_signature" &&
+            (verify.length !== 1 || !isHmacType(verify[0]?.type) || verify[0]?.signed_content !== "{body}" ||
+                batch !== undefined || body_formats?.includes("form"))) {
+            throw new Error("A signature-derived delivery ID requires one raw JSON body HMAC verifier");
+        }
+        if (event_id_from === "signed_body_without_timestamp") {
             const timestamp = verify[0]?.timestamp?.value;
             idBodyTimestamp = /^\{body\.([A-Za-z0-9_-]+)\}$/u.exec(timestamp ?? "")?.[1];
             if (idBodyTimestamp === undefined || batch !== undefined || body_formats?.includes("form") ||
@@ -437,6 +446,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         const challenge = handshakePlan(handshake);
         return {
             name, ...adapter, verify, fields,
+            ...(event_id_from === "authenticated_signature" ? { idFromSignature: true } : {}),
             ...(idBodyTimestamp === undefined ? {} : { idBodyTimestamp }),
             ...(eventShapes === undefined ? {} : { eventShapes }),
             ...(batch === undefined ? {} : { batch }),

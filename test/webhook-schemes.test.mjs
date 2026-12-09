@@ -22,7 +22,8 @@ test("compiled HMAC plans come from each source's verification definition", asyn
 })
 
 test("compiled metadata classifies unsigned headers as claims", () => {
-  assert.equal(webhooks.github.fields.claimedEvent, "{header.X-GitHub-Event}")
+  assert.equal(webhooks.github.fields.claimedEvent, "{header.X-GitHub-Event}.{body.action}")
+  assert.equal(webhooks.github.fields.claimedEventFallback, "{header.X-GitHub-Event}")
   // @ts-expect-error -- GitHub's event header is unsigned, so the plan must not declare a signed event field
   assert.equal(webhooks.github.fields.event, undefined)
   assert.equal(webhooks.github.fields.claimedId, "{header.X-GitHub-Delivery}")
@@ -279,4 +280,48 @@ test("derived delivery IDs omit only the timestamp authenticated by the body pro
   assert.throws(compile, /requires the same top-level body timestamp/u)
   delete events.verify.timestamp
   assert.throws(compile, /requires the same top-level body timestamp/u)
+})
+
+test("a verified MAC can identify a delivery while an event fallback stays a claim", async () => {
+  const definition = /** @type {any} */ ({
+    format: 1, id: "mac-example", name: "MAC example",
+    surfaces: { webhook: { setup: "import" } },
+    reference: { surfaces: { events: {
+      event_id_from: "authenticated_signature",
+      event_id: "{header.X-Delivery}",
+      event_type: "{header.X-Event}.{body.action}",
+      event_type_fallback: "{header.X-Event}",
+      verify: {
+        type: "hmac_sha256", encoding: "hex", header: "X-Signature",
+        header_format: "sha256={signature}", signed_content: "{body}",
+      },
+    } } },
+  })
+  const secret = "fixture-key"
+  const request = (payload, type) => {
+    const body = Buffer.from(JSON.stringify(payload))
+    const mac = createHmac("sha256", secret).update(body).digest("hex")
+    const headers = new Headers({ "X-Signature": "sha256=" + mac.toUpperCase(), "X-Delivery": "claimed-id" })
+    if (type !== null) headers.set("X-Event", type)
+    return { body, headers, mac }
+  }
+  for (const [body, header, claim] of [
+    [{ action: "opened" }, "issue", "issue.opened"],
+    [{ action: 7 }, "issue", "issue"],
+    [{}, "issue", "issue"],
+    [{ action: "opened" }, null, null],
+  ]) {
+    const input = request(body, header)
+    assert.deepEqual(await verifyWebhook(definition, input, secret), {
+      ok: true, proof: "signature", payload: body, id: input.mac,
+      account: null, event: null, claimed: { id: "claimed-id", event: claim },
+    })
+    assert.deepEqual(await verifyWebhook(definition, input, "wrong-key"),
+      { ok: false, reason: "signature" })
+  }
+
+  const events = definition.reference.surfaces.events
+  events.verify = { type: "standard_webhooks" }
+  assert.deepEqual(await verifyWebhook(definition, request({}, "issue"), secret),
+    { ok: false, reason: "unknown_source" })
 })

@@ -214,7 +214,8 @@ declare const _default: {
                     readonly header_format: "sha256={signature}";
                     readonly signed_content: "{body}";
                 };
-                readonly event_type: "{header.X-GitHub-Event}";
+                readonly event_type: "{header.X-GitHub-Event}.{body.action}";
+                readonly event_type_fallback: "{header.X-GitHub-Event}";
                 readonly event_shapes: readonly [{
                     readonly value: "issue_comment.{body.action}";
                     readonly objects: readonly ["issue", "comment"];
@@ -238,6 +239,7 @@ declare const _default: {
                     };
                 }];
                 readonly event_id: "{header.X-GitHub-Delivery}";
+                readonly event_id_from: "authenticated_signature";
                 readonly event_account: "{body.repository.id}";
                 readonly field_formats: {
                     readonly account: "positive_integer";

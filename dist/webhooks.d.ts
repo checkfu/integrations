@@ -21,7 +21,7 @@ export interface WebhookAdapter {
     readonly secretPrefixes?: readonly string[];
 }
 export type WebhookFieldFormat = "uuid" | "opaque_id" | "positive_integer" | "positive_int64" | "positive_int64_or_string";
-type WebhookFields = Readonly<Partial<Record<"event" | "eventFallback" | "id" | "account" | "claimedEvent" | "claimedId", string>>>;
+type WebhookFields = Readonly<Partial<Record<"event" | "eventFallback" | "id" | "account" | "claimedEvent" | "claimedEventFallback" | "claimedId", string>>>;
 type HandshakeResponse = {
     readonly status: number;
     readonly headers: Readonly<Record<string, string>>;
@@ -50,6 +50,7 @@ export interface WebhookDefinition extends WebhookAdapter {
     }))[];
     readonly fields: WebhookFields;
     readonly idBodyTimestamp?: string;
+    readonly idFromSignature?: true;
     readonly eventShapes?: EventsSurface["event_shapes"];
     readonly batch?: {
         readonly outer: string;
