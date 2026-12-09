@@ -26,6 +26,9 @@ reference:
             header: Authorization
             value: Bearer {token}
         - credential: app
+          send:
+            header: Authorization
+            value: Bearer {token}
       check:
         request: GET /v2/sites
     events:
@@ -37,6 +40,9 @@ reference:
         request: POST /v2/sites/{site_id}/webhooks
         types_as: single
         require_events: true
+        event_types: [form_submission]
+        account_input: site_id
+        response_account: siteId
         inputs:
           - id: site_id
             label: Site ID
@@ -61,6 +67,7 @@ reference:
             body: { triggerType: form_submission, url: "https://example.com/webhooks" }
           body:
             id: 582266e0cd48de0f0e3c6d8b
+            siteId: 580e63e98c9a982ac9b8b741
             triggerType: form_submission
             url: https://example.com/webhooks
           cleanup_request:
@@ -88,6 +95,9 @@ reference:
           unit: ms
           tolerance_seconds: 300
       event_type: "{body.triggerType}"
+      event_account: "{body.payload.siteId}"
+      event_id: "{body.payload.id}"
+      delivery_types: [form_submission]
       examples:
         - name: API form submission with the documented millisecond signature
           source: https://developers.webflow.com/data/docs/working-with-webhooks
@@ -97,7 +107,7 @@ reference:
             x-webflow-timestamp: "1796698800000"
             x-webflow-signature: "4581b90a1baaffe6899c91ac16879d74ca11bc1084f93cd03122abfd241f57e7"
           body: '{"triggerType":"form_submission","payload":{"name":"Support Form","siteId":"fixture-site","data":{"Contact":"example@example.com"},"submittedAt":"2026-12-08T03:00:00Z","id":"fixture-submission","formId":"fixture-form"}}'
-          expected: { proof: signature, event: form_submission, id: null, account: null }
+          expected: { proof: signature, event: form_submission, id: fixture-submission, account: fixture-site }
       types:
         - type: form_submission
           summary: Details about a form submission.
@@ -210,4 +220,5 @@ reference:
       needs: events.webflow_scoped_delivery
       detail: Verify live site-token and OAuth app registration, including retry timestamps and
         the sender's JSON byte formatting. The documented fixture covers compact JSON.
-        Confirm a signed site and delivery identity before enabling account-scoped setup.
+        Form submissions have documented site and submission IDs. Other event types still need
+        a verified per-delivery identity before they are offered for setup.

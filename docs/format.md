@@ -137,6 +137,8 @@ are available as typed JavaScript objects through the per-definition exports.
   The source can record `requires`, `setup`, `by_hand`, `body`, `batch`,
   `deliveries_repeat`, `event_id`, `event_type`, `event_account`, and `type_from_key` with
   `in` and `keys`. `occurred_at` records a `value` and `unit`.
+  Set `delivery_types` when only some documented events have qualified
+  identity and routing fields. The direct setup form offers that subset.
   With `event_id_from` set to `signed_body_without_timestamp`, the verifier derives a delivery ID from the
   signed JSON object after removing its top-level send timestamp. Every
   configured verifier must check that field. An unsigned `event_id` remains
@@ -365,6 +367,9 @@ are available as typed JavaScript objects through the per-definition exports.
   JSON encoder. The host attaches the separate credential.
   Set `body_encoding` to `form` when the create endpoint expects URL-encoded fields.
   The shared encoder uses bracketed object keys and indexed array values.
+  A create request that addresses the selected account directly can
+  declare `response_account` to confirm that same account in its receipt.
+  Pass the original public inputs as `expectedInputs` to the receipt reader.
   Set `event_types` when the registration endpoint accepts only some delivery
   events. List the supported delivery event names. The request uses each
   event's `subscribe_as` value when declared.

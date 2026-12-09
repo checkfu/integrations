@@ -203,6 +203,12 @@ export declare const webhook_setup: {
         readonly events: readonly ["deployment.canceled", "deployment.check-rerequested", "deployment.cleanup", "deployment.created", "deployment.error", "deployment.integration.action.cancel", "deployment.integration.action.cleanup", "deployment.integration.action.start", "deployment.promoted", "deployment.rollback", "deployment.ready", "deployment.succeeded", "domain.created", "domain.auto-renew.changed", "domain.certificate.add", "domain.certificate.add.failed", "domain.certificate.deleted", "domain.certificate.renew", "domain.certificate.renew.failed", "domain.dns.records.changed", "domain.renewal", "domain.renewal.failed", "domain.transfer-in.completed", "domain.transfer-in.failed", "domain.transfer-in.started", "project.domain.created", "project.domain.deleted", "project.domain.moved", "project.domain.unverified", "project.domain.updated", "project.domain.verified", "integration-configuration.permission-upgraded", "integration-configuration.removed", "integration-configuration.scope-change-confirmed", "integration-configuration.transferred", "integration-resource.project-connected", "integration-resource.project-disconnected", "marketplace.invoice.created", "marketplace.invoice.notpaid", "marketplace.invoice.paid", "marketplace.invoice.overdue", "marketplace.invoice.refunded", "marketplace.member.changed", "alerts.triggered", "project.created", "project.env-variable.created", "project.env-variable.updated", "project.env-variable.deleted", "project.removed", "project.renamed", "project.rolling-release.approved", "project.rolling-release.completed", "project.rolling-release.aborted", "project.rolling-release.started", "flag.created", "flag.updated", "flag.deleted", "flag.segment.created", "flag.segment.updated", "flag.segment.deleted", "sandbox.session.started", "sandbox.session.expiring", "sandbox.session.stopped"];
         readonly requires: "A team on a Pro or Enterprise plan, which is where Vercel offers account webhooks, and permission to configure that team's webhooks. A team can have up to 20 custom webhooks.";
     };
+    readonly webflow: {
+        readonly name: "Webflow";
+        readonly requiresAccount: true;
+        readonly events: readonly ["form_submission"];
+        readonly requires: "An app token allowed to write sites, to create the webhook.";
+    };
     readonly zendesk: {
         readonly name: "Zendesk";
         readonly requiresAccount: true;

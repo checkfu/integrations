@@ -41,7 +41,11 @@ export default {
             }
           },
           {
-            "credential": "app"
+            "credential": "app",
+            "send": {
+              "header": "Authorization",
+              "value": "Bearer {token}"
+            }
           }
         ],
         "check": {
@@ -60,6 +64,11 @@ export default {
           "request": "POST /v2/sites/{site_id}/webhooks",
           "types_as": "single",
           "require_events": true,
+          "event_types": [
+            "form_submission"
+          ],
+          "account_input": "site_id",
+          "response_account": "siteId",
           "inputs": [
             {
               "id": "site_id",
@@ -99,6 +108,7 @@ export default {
             },
             "body": {
               "id": "582266e0cd48de0f0e3c6d8b",
+              "siteId": "580e63e98c9a982ac9b8b741",
               "triggerType": "form_submission",
               "url": "https://example.com/webhooks"
             },
@@ -131,6 +141,11 @@ export default {
           }
         },
         "event_type": "{body.triggerType}",
+        "event_account": "{body.payload.siteId}",
+        "event_id": "{body.payload.id}",
+        "delivery_types": [
+          "form_submission"
+        ],
         "examples": [
           {
             "name": "API form submission with the documented millisecond signature",
@@ -145,8 +160,8 @@ export default {
             "expected": {
               "proof": "signature",
               "event": "form_submission",
-              "id": null,
-              "account": null
+              "id": "fixture-submission",
+              "account": "fixture-site"
             }
           }
         ],
@@ -316,7 +331,7 @@ export default {
       {
         "surface": "events",
         "needs": "events.webflow_scoped_delivery",
-        "detail": "Verify live site-token and OAuth app registration, including retry timestamps and the sender's JSON byte formatting. The documented fixture covers compact JSON. Confirm a signed site and delivery identity before enabling account-scoped setup."
+        "detail": "Verify live site-token and OAuth app registration, including retry timestamps and the sender's JSON byte formatting. The documented fixture covers compact JSON. Form submissions have documented site and submission IDs. Other event types still need a verified per-delivery identity before they are offered for setup."
       }
     ]
   }

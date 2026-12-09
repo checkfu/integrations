@@ -266,11 +266,11 @@ function requireSubscriptionInputBindings(reference: ServiceDefinition["referenc
   const { api, events } = reference.surfaces
   const subscribe = events?.subscribe
   if (subscribe === undefined) return
-  if ((subscribe.account_check !== undefined || subscribe.response_account !== undefined) &&
-      (subscribe.account_check !== true || subscribe.account_input === undefined ||
+  if ((subscribe.account_check !== undefined && (subscribe.account_check !== true || subscribe.response_account === undefined)) ||
+      (subscribe.response_account !== undefined && (subscribe.account_input === undefined ||
         typeof subscribe.response_account !== "string" ||
-        !subscriptionResponseFieldPattern.test(`{${subscribe.response_account}}`))) {
-    throw new Error("subscribe.account_check requires a verified subscription account input and response account field")
+        !subscriptionResponseFieldPattern.test(`{${subscribe.response_account}}`)))) {
+    throw new Error("A subscription account check requires an account receipt, which must bind a declared account input")
   }
   const path = subscriptionPath(subscribe.request)
   if (subscribe.account_input !== undefined) {

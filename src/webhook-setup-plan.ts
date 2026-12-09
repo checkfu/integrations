@@ -34,7 +34,9 @@ export function configuredWebhookSetup(
   if (requiresTimestampTolerance && plan.verify.some(spec =>
     spec.type === "standard_webhooks" || spec.timestamp?.tolerance_seconds !== "host")) return null
 
-  const choices = notification === undefined ? events?.types?.map(({ type }) => type) : [notification.event]
+  const choices = notification === undefined
+    ? events?.delivery_types ?? events?.types?.map(({ type }) => type)
+    : [notification.event]
   if (choices === undefined || choices.length === 0) return null
   return {
     name: plan.name,

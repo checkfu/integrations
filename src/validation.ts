@@ -931,6 +931,14 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
     if (requireEvents !== undefined && typeof requireEvents !== "boolean") {
       throw new Error(`${path}.subscribe.require_events: expected a boolean`)
     }
+    if (surface.delivery_types !== undefined) {
+      const types = Array.isArray(surface.types) ? surface.types.filter(isMapping).map(item => item.type) : []
+      const verified = surface.delivery_types
+      if (!Array.isArray(verified) || verified.length === 0 || new Set(verified).size !== verified.length ||
+          !verified.every(type => typeof type === "string" && types.includes(type))) {
+        throw new Error(`${path}.delivery_types: expected unique names from the declared event types`)
+      }
+    }
     if (surface.body_formats !== undefined && (!Array.isArray(surface.body_formats) || surface.body_formats.length === 0 ||
         surface.body_formats.some(format => format !== "json" && format !== "form"))) {
       throw new Error(`${path}.body_formats: expected json or form`)

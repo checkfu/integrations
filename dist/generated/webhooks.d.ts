@@ -1406,6 +1406,8 @@ export declare const webhooks: {
         }];
         readonly fields: {
             readonly event: "{body.triggerType}";
+            readonly id: "{body.payload.id}";
+            readonly account: "{body.payload.siteId}";
         };
         readonly instructions: readonly ["Create the webhook with POST https://api.webflow.com/v2/sites/SITE_ID/webhooks, with a body holding triggerType and url.", "url: {events_url}", "Do not create it in the Webflow dashboard; those webhooks do not carry the signature headers.", "Enter the signing secret that applies (the app's client secret, or the webhook's own secret) and save."];
     };

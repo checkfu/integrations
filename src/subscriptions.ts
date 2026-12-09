@@ -129,7 +129,7 @@ export function subscriptionSetup(
     ...(subscribe.account_check === true ? { requiresAccountCheck: true } : {}),
     ...(subscribe.endpoint_input === undefined ? {} : { endpointInput: subscribe.endpoint_input }),
     settings: settings ?? [],
-    events: types?.map(({ type }) => type) ?? [],
+    events: subscribe.event_types ?? types?.map(({ type }) => type) ?? [],
     expires: subscribe.expires_at !== undefined || subscribe.lasts_seconds !== undefined,
     canRenew: subscribe.renew !== undefined,
     canRemove: subscribe.unsubscribe !== undefined,
@@ -362,13 +362,14 @@ function responseEventList(value: unknown, format: WebhookSubscription["response
 export async function readSubscription(
   source: SubscriptionSource,
   response: Response,
-  { nowMs, phase = "create", verifiedAccount, expectedSubscriptionId, expectedCallbackUrl, expectedEvents }: {
+  { nowMs, phase = "create", verifiedAccount, expectedSubscriptionId, expectedCallbackUrl, expectedEvents, expectedInputs }: {
     readonly nowMs?: number
     readonly phase?: "create" | "renew"
     readonly verifiedAccount?: string
     readonly expectedSubscriptionId?: string
     readonly expectedCallbackUrl?: string
     readonly expectedEvents?: readonly string[]
+    readonly expectedInputs?: Values
   } = {},
 ): Promise<SubscriptionReceipt> {
   const definition = get(source)
@@ -385,9 +386,12 @@ export async function readSubscription(
   if (creating && !matchesReceipt(body, subscribe.activate?.create_expect)) {
     throw new Error("Invalid subscription response.")
   }
-  if (creating && subscribe.account_check === true &&
-      (verifiedAccount === undefined || responseValue(body, `{${subscribe.response_account}}`) !== verifiedAccount)) {
-    throw new Error("Subscription response did not confirm the verified account.")
+  if (creating && subscribe.response_account !== undefined) {
+    const expected = subscribe.account_check === true ? verifiedAccount :
+      valuesOf(subscribe.inputs, expectedInputs)[subscribe.account_input ?? ""]
+    if (typeof expected !== "string" || responseValue(body, `{${subscribe.response_account}}`) !== expected) {
+      throw new Error("Subscription response did not confirm the verified account.")
+    }
   }
   if (creating && subscribe.response_callback_url !== undefined) {
     const reportedUrl = responseValue(body, `{${subscribe.response_callback_url}}`)

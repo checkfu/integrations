@@ -390,6 +390,7 @@ export interface EventsSurface {
     readonly body?: string;
     readonly by_hand?: boolean;
     readonly deliveries_repeat?: boolean;
+    readonly delivery_types?: readonly string[];
     readonly event_id?: string;
     readonly event_id_from?: "signed_body_without_timestamp" | "authenticated_signature";
     readonly event_account?: string;

@@ -657,8 +657,9 @@ test("catalog registration fixtures parse with no API credential or transport", 
       verifiedAccount = selected
     }
     const createdAt = example.request?.at === undefined ? nowMs : Date.parse(example.request.at)
-    const readFixture = source => readSubscription(source, Response.json(body), {
+    const readFixture = (source, payload = body) => readSubscription(source, Response.json(payload), {
       nowMs: createdAt, verifiedAccount, expectedCallbackUrl: example.request_url, expectedEvents: example.request_events,
+      expectedInputs: example.request?.inputs,
     })
     const receipt = await readFixture(id)
     const field = expression => expression?.slice(1, -1).split(".")
@@ -674,6 +675,15 @@ test("catalog registration fixtures parse with no API credential or transport", 
     }
     assert.deepEqual(receipt, expected, id)
     assert.deepEqual(await readFixture(definition), expected, id)
+    if (subscribe.response_account !== undefined && subscribe.account_check !== true) {
+      const wrong = structuredClone(body)
+      const fields = subscribe.response_account.split(".")
+      const owner = fields.slice(0, -1).reduce((parent, field) => parent[field], wrong)
+      owner[fields.at(-1)] = "wrong-account"
+      for (const source of [id, definition]) {
+        await assert.rejects(readFixture(source, wrong), /did not confirm/iu, id)
+      }
+    }
     const expectedRequest = example.request
     if (expectedRequest === undefined) continue
     for (const source of [id, definition]) {
