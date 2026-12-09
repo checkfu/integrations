@@ -43,6 +43,42 @@ declare const _default: {
                     };
                     readonly response_fields: readonly ["data.id"];
                     readonly account: "{data.id}";
+                    readonly examples: readonly [{
+                        readonly credential: "api_key";
+                        readonly credential_values: {
+                            readonly token: "fixture";
+                        };
+                        readonly settings: {
+                            readonly org: "fixture-org";
+                        };
+                        readonly request: {
+                            readonly method: "GET";
+                            readonly url: "https://fixture-org.api.kustomerapp.com/v1/users/current";
+                        };
+                        readonly auth_headers: {
+                            readonly Authorization: "Bearer fixture";
+                        };
+                        readonly action: "get_current_user";
+                        readonly response: {
+                            readonly body: {
+                                readonly data: {
+                                    readonly type: "user";
+                                    readonly id: "fixture";
+                                };
+                            };
+                            readonly account: "fixture";
+                        };
+                        readonly rejected_settings: readonly [{
+                            readonly setting: "org";
+                            readonly value: "different.example";
+                        }];
+                        readonly refused_responses: readonly [{
+                            readonly data: {
+                                readonly type: "token";
+                                readonly id: "fixture";
+                            };
+                        }];
+                    }];
                 };
                 readonly actions: readonly [{
                     readonly name: "get_current_user";

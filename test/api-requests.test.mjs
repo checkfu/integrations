@@ -5,6 +5,8 @@ import { parse } from "yaml"
 import * as api from "@checkfu/integrations/api"
 import * as mcp from "@checkfu/integrations/connectors"
 import { catalog } from "@checkfu/integrations/catalog"
+import { defineService } from "@checkfu/integrations/validate"
+import { api as apiPlans } from "../dist/generated/api.js"
 
 /** @typedef {import("@checkfu/integrations/validate").ServiceDefinition} ServiceDefinition */
 
@@ -1185,31 +1187,111 @@ test("account and profile checks verify their receipts and index stats stay scop
   assert.throws(() => api.checkRequest("meilisearch", "api_key", settings), /credential check/u)
 })
 
-test("operator reads stay scoped to the current or selected user", async () => {
-  const organization = { org: "fixture-org" }
-  const kustomer = api.checkRequest("kustomer", "api_key", organization)
-  assert.equal(kustomer.url, "https://fixture-org.api.kustomerapp.com/v1/users/current")
-  assert.equal(kustomer.redirect, "manual")
-  assert.throws(() => api.checkRequest("kustomer", "api_key", { org: "different.example" }), /org/u)
-  assert.deepEqual(await api.readCheck("kustomer", Response.json({ data: { type: "user", id: "fixture" } })),
-    { ok: true, account: "fixture" })
-  assert.deepEqual(await api.readCheck("kustomer", Response.json({ data: { type: "token", id: "fixture" } })),
-    { ok: false, account: null })
-
-  const user = { user_id: "00000000-0000-4000-8000-000000000000" }
-  assert.equal(api.checkRequest("lever", "api_key", user).url, `https://api.lever.co/v1/users/${user.user_id}`)
-  assert.equal(api.credentialHeaders("lever", "api_key", { token: "fixture" }).get("Authorization"), "Basic Zml4dHVyZTo=")
-  assert.throws(() => api.checkRequest("lever", "api_key", { user_id: "../users" }), /user_id/u)
-  assert.deepEqual(await api.readCheck("lever", Response.json({ data: { id: user.user_id } })),
-    { ok: true, account: null })
-
-  const agent = { id: "agent@example.com" }
-  const livechat = api.actionRequest("livechat", "get_agent", agent)
-  assert.equal(livechat.url, "https://api.livechatinc.com/v3.5/configuration/action/get_agent")
-  assert.equal(livechat.method, "POST")
-  assert.deepEqual(await livechat.json(), agent)
-  assert.throws(() => api.actionRequest("livechat", "get_agent", { ...agent, fields: ["mobile"] }), /Unexpected API action input/u)
+test("action-only credentials do not gain an automatic check", () => {
   assert.equal(api.credentialHeaders("livechat", "agent_pat", { account_id: "account", token: "fixture" }).get("Authorization"),
     "Basic YWNjb3VudDpmaXh0dXJl")
   assert.throws(() => api.checkRequest("livechat", "agent_pat"), /credential check/u)
+})
+
+test("API credential checks follow their YAML examples", async () => {
+  const examples = services.flatMap(definition =>
+    (definition.reference.surfaces.api?.check?.examples ?? []).map(example => ({ definition, example })))
+  assert.ok(examples.length > 0, "No API credential check examples were loaded")
+  for (const { definition, example } of examples) {
+    const { credential, settings, credential_values, request, auth_headers, setup_credentials,
+      response, action, denied_status = 401, refused_responses = [], rejected_settings = [] } = example
+    const { id } = definition
+    assert.equal(Object.hasOwn(apiPlans[id].api.check, "examples"), false, id)
+    for (const source of [id, definition]) {
+      assert.deepEqual(api.apiSetup(source).credentials.map(({ id: option }) => option),
+        setup_credentials ?? [credential], id)
+      for (const { setting, value } of rejected_settings) {
+        assert.throws(() => api.checkRequest(source, credential, { ...settings, [setting]: value }),
+          error => error instanceof Error && error.message.includes(setting), `${id}.${setting}: expected to reject ${value}`)
+      }
+      const check = api.checkRequest(source, credential, settings)
+      assert.equal(check.url, request.url, id)
+      assert.equal(check.method, request.method, id)
+      assert.equal(check.redirect, "manual", id)
+      const expectedAuthHeaders = new Headers(auth_headers)
+      assert.deepEqual([...api.credentialHeaders(source, credential, credential_values)], [...expectedAuthHeaders], id)
+      assert.equal(check.headers.has("Authorization"), false, id)
+      for (const header of expectedAuthHeaders.keys()) assert.equal(check.headers.has(header), false, id)
+      for (const [header, value] of Object.entries(request.headers ?? {})) {
+        assert.equal(check.headers.get(header), value, id)
+      }
+      if (request.body === undefined) assert.equal(check.body, null, id)
+      else assert.deepEqual(await check.json(), request.body, id)
+
+      if (action !== undefined) {
+        const named = api.actionRequest(source, action, {}, settings)
+        assert.equal(named.url, request.url, id)
+        assert.equal(named.method, request.method, id)
+        assert.equal(named.redirect, "manual", id)
+        for (const header of expectedAuthHeaders.keys()) assert.equal(named.headers.has(header), false, id)
+        assert.throws(() => api.actionRequest(source, action, { url: "https://other.example/" }, settings),
+          /Unexpected API action input/u, id)
+      }
+      assert.deepEqual(await api.readCheck(source, Response.json(response.body)), {
+        ok: true, account: response.account,
+      }, id)
+      for (const body of [Response.json({}), Response.json(response.body, { status: denied_status }),
+        ...refused_responses.map(payload => Response.json(payload))]) {
+        assert.deepEqual(await api.readCheck(source, body), { ok: false, account: null }, id)
+      }
+    }
+  }
+})
+
+test("named API actions follow their YAML examples", async () => {
+  const examples = services.flatMap(definition =>
+    (definition.reference.surfaces.api?.actions ?? []).flatMap(action =>
+      (action.examples ?? []).map(example => ({ definition, action, example }))))
+  assert.ok(examples.length > 0, "No named API action examples were loaded")
+  for (const { definition, action: { name }, example } of examples) {
+    const { input, settings, request, rejected_inputs = [], operation } = example
+    const { id } = definition
+    const label = `${id}.${name}`
+    const compiled = apiPlans[id].api.actions.find(action => action.name === name)
+    assert.equal(Object.hasOwn(compiled, "examples"), false, label)
+    for (const source of [id, definition]) {
+      const actual = api.actionRequest(source, name, input, settings)
+      assert.equal(actual.url, request.url, label)
+      assert.equal(actual.method, request.method, label)
+      assert.equal(actual.redirect, "manual", label)
+      assert.deepEqual([...actual.headers], [...new Headers(request.headers)], label)
+      if (request.body === undefined) assert.equal(actual.body, null, label)
+      else if (typeof request.body === "string") assert.equal(await actual.text(), request.body, label)
+      else assert.deepEqual(await actual.json(), request.body, label)
+      for (const denied of [{ ...input, fixture_undeclared: "unexpected" }, ...rejected_inputs]) {
+        assert.throws(() => api.actionRequest(source, name, denied, settings), /API (?:action|path) input/u, label)
+      }
+      if (operation !== undefined) {
+        const selected = api.actionDocument(source, settings, { action: name })
+        assert.ok(selected, label)
+        assert.deepEqual(Object.keys(selected.paths), [operation.path], label)
+        const projected = selected.paths[operation.path][request.method.toLowerCase()]
+        assert.equal(projected.operationId, name, label)
+        assert.deepEqual(projected.responses[operation.status].content, { [operation.media_type]: {} }, label)
+      }
+    }
+  }
+})
+
+test("the YAML schema rejects misconfigured API check evidence", () => {
+  const fixture = services.find(service => service.reference.surfaces.api?.check?.examples?.length)
+  assert.ok(fixture)
+  for (const [edit, expected] of [
+    /** @type {const} */ ([example => { example.credential = "fixture-unknown" }, /examples\.0\.credential/u]),
+    /** @type {const} */ ([example => { example.request.url = "https://user:password@example.com/" }, /examples\.0\.request/u]),
+    /** @type {const} */ ([example => { delete example.response.account }, /examples\.0\.response/u]),
+    /** @type {const} */ ([example => { example.denied_status = 200 }, /examples\.0\.response/u]),
+    /** @type {const} */ ([example => { example.action = "missing-action" }, /examples\.0\.action/u]),
+    /** @type {const} */ ([example => { example.rejected_settings = [{ setting: "host" }] },
+      /examples\.0\.rejected_settings/u]),
+  ]) {
+    const draft = structuredClone(fixture)
+    edit(draft.reference.surfaces.api.check.examples[0])
+    assert.throws(() => defineService(draft), expected)
+  }
 })

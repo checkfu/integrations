@@ -95,6 +95,22 @@ interface VendorReference {
         readonly detail: string;
     }[];
 }
+export interface ApiActionExample {
+    readonly input: JsonObject;
+    readonly settings?: Readonly<Record<string, string>>;
+    readonly request: {
+        readonly method: string;
+        readonly url: string;
+        readonly headers?: Readonly<Record<string, string>>;
+        readonly body?: JsonObject | string;
+    };
+    readonly rejected_inputs?: readonly JsonObject[];
+    readonly operation?: {
+        readonly path: string;
+        readonly status: 200 | 201;
+        readonly media_type: "application/json" | `application/${string}+json`;
+    };
+}
 export interface ApiAction {
     readonly name: string;
     readonly request: string;
@@ -102,6 +118,7 @@ export interface ApiAction {
     readonly request_media_type?: "application/json";
     readonly response_media_type?: "application/json" | `application/${string}+json`;
     readonly success_status?: 200 | 201;
+    readonly examples?: readonly ApiActionExample[];
     readonly input?: Readonly<Record<string, {
         readonly type: string;
         readonly description?: string;
@@ -109,6 +126,30 @@ export interface ApiAction {
         readonly enum?: readonly JsonValue[];
         readonly in?: string;
     }>>;
+}
+export interface ApiCheckExample {
+    readonly credential: string;
+    readonly settings?: Readonly<Record<string, string>>;
+    readonly credential_values: Readonly<Record<string, string>>;
+    readonly request: {
+        readonly method: "GET" | "POST";
+        readonly url: string;
+        readonly headers?: Readonly<Record<string, string>>;
+        readonly body?: JsonObject;
+    };
+    readonly auth_headers: Readonly<Record<string, string>>;
+    readonly setup_credentials?: readonly string[];
+    readonly response: {
+        readonly body: JsonObject | readonly JsonValue[];
+        readonly account: string | null;
+    };
+    readonly action?: string;
+    readonly denied_status?: number;
+    readonly refused_responses?: readonly (JsonObject | readonly JsonValue[])[];
+    readonly rejected_settings?: readonly {
+        readonly setting: string;
+        readonly value: string;
+    }[];
 }
 export interface ApiSurface {
     readonly type: "openapi" | "actions" | "discovery" | "graphql";
@@ -122,6 +163,7 @@ export interface ApiSurface {
         readonly expect?: JsonObject;
         readonly name?: string;
         readonly response_fields?: readonly string[];
+        readonly examples?: readonly ApiCheckExample[];
     };
     readonly description?: string;
     readonly document_base_url?: string;

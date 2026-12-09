@@ -55,7 +55,49 @@ export default {
           "response_fields": [
             "data.id"
           ],
-          "account": "{data.id}"
+          "account": "{data.id}",
+          "examples": [
+            {
+              "credential": "api_key",
+              "credential_values": {
+                "token": "fixture"
+              },
+              "settings": {
+                "org": "fixture-org"
+              },
+              "request": {
+                "method": "GET",
+                "url": "https://fixture-org.api.kustomerapp.com/v1/users/current"
+              },
+              "auth_headers": {
+                "Authorization": "Bearer fixture"
+              },
+              "action": "get_current_user",
+              "response": {
+                "body": {
+                  "data": {
+                    "type": "user",
+                    "id": "fixture"
+                  }
+                },
+                "account": "fixture"
+              },
+              "rejected_settings": [
+                {
+                  "setting": "org",
+                  "value": "different.example"
+                }
+              ],
+              "refused_responses": [
+                {
+                  "data": {
+                    "type": "token",
+                    "id": "fixture"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "actions": [
           {
