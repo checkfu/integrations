@@ -45,6 +45,11 @@ export function webhookPoll(source, binding) {
 export function webhookPollEvent(source) {
     return getWebhook(source)?.notificationPoll?.event ?? null;
 }
+/** The maximum time to keep checking an idle feed after an authenticated wake. */
+export function webhookPollCatchUpSeconds(source) {
+    const plan = getWebhook(source)?.notificationPoll;
+    return plan?.registrationToken === true ? plan.catchUpSeconds ?? null : null;
+}
 /** Authenticate a wake for the saved registration. Only the poll supplies delivery data. */
 export async function verifyWebhookPoll(source, request, secrets, binding, options = {}) {
     const definition = getWebhook(source);

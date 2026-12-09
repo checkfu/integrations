@@ -130,6 +130,10 @@ are available as typed JavaScript objects through the per-definition exports.
   Link stream through the same credential. The interpreter ignores
   callback bytes. Any poll path inputs must come from public inputs used
   in registration. The returned API rows supply all events and IDs.
+  Set `catch_up_seconds` to an integer from 1 to 300 when API rows may
+  appear after the notification. A host can check the same saved stream
+  through that deadline even after an empty page. Each authenticated wake
+  sets a new deadline.
   The source can record `requires`, `setup`, `by_hand`, `body`, `batch`,
   `deliveries_repeat`, `event_id`, `event_type`, `event_account`, and `type_from_key` with
   `in` and `keys`. `occurred_at` records a `value` and `unit`.

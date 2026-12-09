@@ -58,7 +58,8 @@ export interface WebhookDefinition extends WebhookAdapter {
   readonly idFromSignature?: true
   readonly eventShapes?: EventsSurface["event_shapes"]
   readonly notificationPoll?: { readonly event: string; readonly poll: string } & (
-    { readonly registrationToken: true; readonly inputs: readonly { readonly input: string; readonly pattern?: string }[] } |
+    { readonly registrationToken: true; readonly catchUpSeconds?: number;
+      readonly inputs: readonly { readonly input: string; readonly pattern?: string }[] } |
     { readonly registrationToken?: never; readonly inputs: readonly {
       readonly input: string; readonly field: string; readonly fromReceipt?: true; readonly pattern?: string
     }[] }
@@ -167,6 +168,12 @@ export function webhookPoll(source: WebhookSource, binding: WebhookPollBinding):
 /** The event name exposed to authors for this managed notification's payload stream. */
 export function webhookPollEvent(source: WebhookSource): string | null {
   return getWebhook(source)?.notificationPoll?.event ?? null
+}
+
+/** The maximum time to keep checking an idle feed after an authenticated wake. */
+export function webhookPollCatchUpSeconds(source: WebhookSource): number | null {
+  const plan = getWebhook(source)?.notificationPoll
+  return plan?.registrationToken === true ? plan.catchUpSeconds ?? null : null
 }
 
 /** Authenticate a wake for the saved registration. Only the poll supplies delivery data. */

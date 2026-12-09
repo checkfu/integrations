@@ -926,6 +926,7 @@ export declare const webhooks: {
             readonly event: "group.user_membership.add";
             readonly poll: "group_membership_additions";
             readonly registrationToken: true;
+            readonly catchUpSeconds: 60;
             readonly inputs: readonly [];
         };
         readonly instructions: readonly ["Connect an Okta Management API credential that can manage event hooks and read the System Log.", "Event hooks require one-time verification of the callback endpoint.", "Incoming notifications wake the polling recipe for additions to groups."];

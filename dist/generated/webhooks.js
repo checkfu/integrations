@@ -1397,6 +1397,7 @@ export const webhooks = {
             "event": "group.user_membership.add",
             "poll": "group_membership_additions",
             "registrationToken": true,
+            "catchUpSeconds": 60,
             "inputs": []
         },
         "instructions": [

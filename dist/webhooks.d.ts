@@ -57,6 +57,7 @@ export interface WebhookDefinition extends WebhookAdapter {
         readonly poll: string;
     } & ({
         readonly registrationToken: true;
+        readonly catchUpSeconds?: number;
         readonly inputs: readonly {
             readonly input: string;
             readonly pattern?: string;
@@ -144,6 +145,8 @@ export interface WebhookPoll {
 export declare function webhookPoll(source: WebhookSource, binding: WebhookPollBinding): WebhookPoll | null;
 /** The event name exposed to authors for this managed notification's payload stream. */
 export declare function webhookPollEvent(source: WebhookSource): string | null;
+/** The maximum time to keep checking an idle feed after an authenticated wake. */
+export declare function webhookPollCatchUpSeconds(source: WebhookSource): number | null;
 /** Authenticate a wake for the saved registration. Only the poll supplies delivery data. */
 export declare function verifyWebhookPoll(source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, binding: WebhookPollBinding, options?: SignedWebhookOptions): Promise<WebhookPoll | null>;
 export declare function webhookHeaders(source: WebhookSource): readonly string[];

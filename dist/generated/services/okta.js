@@ -269,7 +269,8 @@ export default {
                 },
                 "notification_poll": {
                     "auth": "registration_token",
-                    "poll": "group_membership_additions"
+                    "poll": "group_membership_additions",
+                    "catch_up_seconds": 60
                 },
                 "examples": [
                     {

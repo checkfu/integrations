@@ -158,6 +158,7 @@ reference:
       notification_poll:
         auth: registration_token
         poll: group_membership_additions
+        catch_up_seconds: 60
       examples:
         - name: Header-authenticated notification with a fixture-only token
           source: https://developer.okta.com/docs/concepts/event-hooks/

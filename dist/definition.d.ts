@@ -414,11 +414,13 @@ export interface EventsSurface {
         readonly poll: string;
     } & ({
         readonly auth: "registration_token";
+        readonly catch_up_seconds?: number;
         readonly subscription_input?: never;
         readonly subscription_field?: never;
         readonly input_fields?: never;
     } | {
         readonly auth?: never;
+        readonly catch_up_seconds?: never;
         readonly subscription_input: string;
         readonly subscription_field: string;
         readonly input_fields: Readonly<Record<string, string>>;

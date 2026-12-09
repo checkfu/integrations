@@ -320,15 +320,19 @@ function notificationPollPlan(reference, coverage, sharedToken) {
         (createPath?.includes(template) === true || hasExactValue(registration.body, template));
     if (rule.auth === "registration_token") {
         const generate = registration.secret.generate;
-        if (Object.keys(rule).some(key => key !== "poll" && key !== "auth") || sharedToken?.header === undefined ||
+        const catchUpSeconds = rule.catch_up_seconds;
+        if (Object.keys(rule).some(key => !["poll", "auth", "catch_up_seconds"].includes(key)) ||
+            (catchUpSeconds !== undefined && (!Number.isSafeInteger(catchUpSeconds) || catchUpSeconds < 1 || catchUpSeconds > 300)) ||
+            sharedToken?.header === undefined ||
             (generate !== true && !isMapping(generate)) ||
             typeof registration.response_callback_url !== "string" || !hasExactValue(registration.body, "{secret}") ||
             events?.event_type_fallback !== undefined || events?.event_account !== undefined || events?.occurred_at !== undefined ||
             poll.cursor.kind !== "opaque" || poll.cursor.stream_link_header !== "link") {
-            throw new Error("A registration-token notification poll requires a generated callback key and a bound stream");
+            throw new Error("A registration-token notification poll requires a generated callback key and a bound stream with at most 300 seconds of catch-up");
         }
         return {
             event, poll: poll.id, registrationToken: true,
+            ...(catchUpSeconds === undefined ? {} : { catchUpSeconds }),
             inputs: inputs.map(({ id, pattern }) => {
                 const template = `{${id}}`;
                 if (!pollPath?.includes(template) || !boundInput(id, template)) {
@@ -338,7 +342,7 @@ function notificationPollPlan(reference, coverage, sharedToken) {
             }),
         };
     }
-    if (rule.auth !== undefined || poll.cursor.kind !== "sequence" || coverage.length === 0 ||
+    if (rule.auth !== undefined || Object.hasOwn(rule, "catch_up_seconds") || poll.cursor.kind !== "sequence" || coverage.length === 0 ||
         coverage.some(proof => !proof.has("body"))) {
         throw new Error("A notification poll requires a signed JSON notification and a sequence poll");
     }

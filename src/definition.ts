@@ -402,9 +402,9 @@ export interface EventsSurface {
   readonly ignore_types?: readonly string[]
   readonly more_verify?: readonly EventVerifier[]
   readonly notification_poll?: { readonly poll: string } & (
-    { readonly auth: "registration_token"; readonly subscription_input?: never;
+    { readonly auth: "registration_token"; readonly catch_up_seconds?: number; readonly subscription_input?: never;
       readonly subscription_field?: never; readonly input_fields?: never } |
-    { readonly auth?: never; readonly subscription_input: string;
+    { readonly auth?: never; readonly catch_up_seconds?: never; readonly subscription_input: string;
       readonly subscription_field: string; readonly input_fields: Readonly<Record<string, string>> }
   )
   readonly occurred_at?: { readonly unit: "s" | "ms" | "iso"; readonly value: string }

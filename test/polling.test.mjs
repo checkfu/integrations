@@ -8,7 +8,7 @@ import { defineService } from "@checkfu/integrations/validate"
 import airtable from "@checkfu/integrations/services/airtable"
 import { manualWebhookSetup } from "@checkfu/integrations/webhook-setup"
 import * as webhook from "@checkfu/integrations/webhooks"
-const { verifyWebhook, verifyWebhookPoll, webhookPoll, webhookPollEvent } = webhook
+const { verifyWebhook, verifyWebhookPoll, webhookPoll, webhookPollCatchUpSeconds, webhookPollEvent } = webhook
 
 const folder = new URL("../catalog/services/", import.meta.url)
 const polls = readdirSync(folder).filter(name => name.endsWith(".yaml")).flatMap(name => {
@@ -519,6 +519,9 @@ test("a registration token can only wake its bound stream without interpreting c
   })
   assert.equal(manualWebhookSetup(source), null)
   assert.equal(webhookPollEvent(source), "group.user_membership.add")
+  assert.equal(webhookPollCatchUpSeconds(source), null)
+  assert.equal(webhookPollCatchUpSeconds("airtable"), null)
+  assert.equal(webhookPollCatchUpSeconds("okta"), 60)
   const planned = { poll: "group_membership_additions", inputs: {} }
   assert.deepEqual(webhookPoll(source, binding), planned)
   assert.deepEqual(await verifyWebhookPoll(source, request(key), key, binding), planned)
@@ -533,6 +536,8 @@ test("a registration token can only wake its bound stream without interpreting c
   assert.equal(proof.ok && proof.event, null)
   for (const change of [
     { notification_poll: { ...events.notification_poll, subscription_field: "untrusted" } },
+    { notification_poll: { ...events.notification_poll, catch_up_seconds: 0 } },
+    { notification_poll: { ...events.notification_poll, catch_up_seconds: 301 } },
     { verify: { type: "token", body_field: "token" } },
     { subscribe: { ...events.subscribe, secret: { from_response: "{token}" } } },
     { event_id: "{body.eventId}" },

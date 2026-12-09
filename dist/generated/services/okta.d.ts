@@ -243,6 +243,7 @@ declare const _default: {
                 readonly notification_poll: {
                     readonly auth: "registration_token";
                     readonly poll: "group_membership_additions";
+                    readonly catch_up_seconds: 60;
                 };
                 readonly examples: readonly [{
                     readonly name: "Header-authenticated notification with a fixture-only token";
