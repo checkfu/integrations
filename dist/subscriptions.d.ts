@@ -88,7 +88,8 @@ export declare function readActivationAcknowledgement(source: SubscriptionSource
 /** A host authorizes this read with the same account that created the subscription. */
 export declare function subscriptionSecretRequest(source: SubscriptionSource, binding: SubscriptionBinding): Request | null;
 export declare function readSubscriptionSecret(source: SubscriptionSource, response: Response): Promise<string | null>;
-export declare function activationChallengeHeaders(source: SubscriptionSource): readonly string[];
+/** The host forwards only the headers declared for this callback method. */
+export declare function activationChallengeHeaders(source: SubscriptionSource, method?: "GET" | "POST"): readonly string[];
 /** Echo a provisioning nonce. This acknowledgement carries no delivery or authorization. */
 export declare function answerActivationChallenge(source: SubscriptionSource, request: {
     readonly headers: Headers;

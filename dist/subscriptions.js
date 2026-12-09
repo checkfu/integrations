@@ -395,8 +395,14 @@ export async function readSubscriptionSecret(source, response) {
     const secret = responseText(responseValue(body, `{${retrieve.field}}`));
     return secret === null || secret.trim() === "" ? null : secret;
 }
-export function activationChallengeHeaders(source) {
-    const challenge = definitionOf(source)?.subscribe.activate?.challenge;
+/** The host forwards only the headers declared for this callback method. */
+export function activationChallengeHeaders(source, method = "POST") {
+    const activation = definitionOf(source)?.subscribe.activate;
+    if (method === "GET") {
+        const challenge = activation?.get_challenge;
+        return challenge === undefined ? [] : [challenge.header.toLowerCase(), challenge.auth_header.toLowerCase()];
+    }
+    const challenge = activation?.challenge;
     return challenge === undefined ? [] : [challenge.header.toLowerCase()];
 }
 /** Echo a provisioning nonce. This acknowledgement carries no delivery or authorization. */

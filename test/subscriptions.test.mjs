@@ -112,6 +112,9 @@ test("a pending GET challenge requires the registration secret and removal requi
   assert.equal(subscriptions.subscriptionSetup(source, { deactivateBeforeRemoval: true }), null)
   assert.equal(subscriptions.subscriptionSetup(source, supported)?.requiresDeactivation, true)
   assert.equal(subscriptions.subscriptionSetup(source, supported)?.requiresActivationGet, true)
+  assert.deepEqual(subscriptions.activationChallengeHeaders(source, "GET"), ["x-challenge", "authorization"])
+  assert.deepEqual(subscriptions.activationChallengeHeaders(source), [])
+  assert.deepEqual(subscriptions.activationChallengeHeaders("github", "GET"), [])
   const pending = { method: "GET", headers: new Headers({ "X-Challenge": "nonce", Authorization: "bound-key" }), body: new Uint8Array() }
   assert.deepEqual(await subscriptions.answerActivationGetChallenge(source, pending, "bound-key"), { echo: "nonce" })
   assert.equal(await subscriptions.answerActivationGetChallenge(source, pending, "wrong-key"), null)

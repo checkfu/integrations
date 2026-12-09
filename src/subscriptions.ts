@@ -495,8 +495,14 @@ export async function readSubscriptionSecret(source: SubscriptionSource, respons
   return secret === null || secret.trim() === "" ? null : secret
 }
 
-export function activationChallengeHeaders(source: SubscriptionSource): readonly string[] {
-  const challenge = definitionOf(source)?.subscribe.activate?.challenge
+/** The host forwards only the headers declared for this callback method. */
+export function activationChallengeHeaders(source: SubscriptionSource, method: "GET" | "POST" = "POST"): readonly string[] {
+  const activation = definitionOf(source)?.subscribe.activate
+  if (method === "GET") {
+    const challenge = activation?.get_challenge
+    return challenge === undefined ? [] : [challenge.header.toLowerCase(), challenge.auth_header.toLowerCase()]
+  }
+  const challenge = activation?.challenge
   return challenge === undefined ? [] : [challenge.header.toLowerCase()]
 }
 
