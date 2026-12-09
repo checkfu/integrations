@@ -126,6 +126,137 @@ export const subscriptions = {
       "value": "Bearer {token}"
     }
   },
+  "ashby": {
+    "base": "https://api.ashbyhq.com",
+    "types": [
+      {
+        "type": "applicationSubmit"
+      },
+      {
+        "type": "applicationUpdate"
+      },
+      {
+        "type": "candidateHire"
+      },
+      {
+        "type": "candidateStageChange"
+      },
+      {
+        "type": "candidateDelete"
+      },
+      {
+        "type": "candidateMerge"
+      },
+      {
+        "type": "candidateRecentEmailMessagesUpdated"
+      },
+      {
+        "type": "interviewPlanTransition"
+      },
+      {
+        "type": "interviewScheduleCreate"
+      },
+      {
+        "type": "interviewScheduleUpdate"
+      },
+      {
+        "type": "jobCreate"
+      },
+      {
+        "type": "jobUpdate"
+      },
+      {
+        "type": "jobPostingUpdate"
+      },
+      {
+        "type": "jobPostingPublish"
+      },
+      {
+        "type": "jobPostingUnpublish"
+      },
+      {
+        "type": "jobPostingDelete"
+      },
+      {
+        "type": "openingCreate"
+      },
+      {
+        "type": "openingUpdate"
+      },
+      {
+        "type": "openingDelete"
+      },
+      {
+        "type": "offerCreate"
+      },
+      {
+        "type": "offerUpdate"
+      },
+      {
+        "type": "offerDelete"
+      },
+      {
+        "type": "pushToHRIS"
+      },
+      {
+        "type": "surveySubmit"
+      },
+      {
+        "type": "signatureRequestUpdate"
+      },
+      {
+        "type": "takeHomeAssignmentAssigned"
+      },
+      {
+        "type": "takeHomeAssignmentCancelled"
+      },
+      {
+        "type": "takeHomeAssignmentCompleted"
+      },
+      {
+        "type": "takeHomeAssignmentSubmitted"
+      }
+    ],
+    "subscribe": {
+      "credential": "api_key",
+      "request": "POST /webhook.create",
+      "require_events": true,
+      "types_as": "single",
+      "body": {
+        "webhookType": "{types}",
+        "requestUrl": "{events_url}",
+        "secretToken": "{secret}"
+      },
+      "id": "{results.id}",
+      "expect": {
+        "success": true,
+        "results.enabled": true
+      },
+      "response_callback_url": "results.requestUrl",
+      "response_events": "results.webhookType",
+      "response_events_format": "single",
+      "secret": {
+        "generate": true
+      },
+      "unsubscribe": "POST /webhook.delete",
+      "unsubscribe_body": {
+        "webhookId": "{subscription_id}"
+      },
+      "unsubscribe_response_id": "results.webhookId",
+      "unsubscribe_expect": {
+        "success": true
+      }
+    },
+    "send": {
+      "basic": {
+        "username": "{key}",
+        "password": ""
+      }
+    },
+    "headers": {
+      "ashby-version": "2026-01-01"
+    }
+  },
   "attio": {
     "base": "https://api.attio.com",
     "types": [

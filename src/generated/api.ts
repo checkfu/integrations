@@ -1006,6 +1006,9 @@ export const api = {
     "api": {
       "type": "actions",
       "base_url": "https://api.ashbyhq.com",
+      "headers": {
+        "Ashby-Version": "2026-01-01"
+      },
       "accepts": [
         {
           "credential": "api_key",

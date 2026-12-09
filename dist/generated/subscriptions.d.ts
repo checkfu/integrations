@@ -99,6 +99,107 @@ export declare const subscriptions: {
             readonly value: "Bearer {token}";
         };
     };
+    readonly ashby: {
+        readonly base: "https://api.ashbyhq.com";
+        readonly types: readonly [{
+            readonly type: "applicationSubmit";
+        }, {
+            readonly type: "applicationUpdate";
+        }, {
+            readonly type: "candidateHire";
+        }, {
+            readonly type: "candidateStageChange";
+        }, {
+            readonly type: "candidateDelete";
+        }, {
+            readonly type: "candidateMerge";
+        }, {
+            readonly type: "candidateRecentEmailMessagesUpdated";
+        }, {
+            readonly type: "interviewPlanTransition";
+        }, {
+            readonly type: "interviewScheduleCreate";
+        }, {
+            readonly type: "interviewScheduleUpdate";
+        }, {
+            readonly type: "jobCreate";
+        }, {
+            readonly type: "jobUpdate";
+        }, {
+            readonly type: "jobPostingUpdate";
+        }, {
+            readonly type: "jobPostingPublish";
+        }, {
+            readonly type: "jobPostingUnpublish";
+        }, {
+            readonly type: "jobPostingDelete";
+        }, {
+            readonly type: "openingCreate";
+        }, {
+            readonly type: "openingUpdate";
+        }, {
+            readonly type: "openingDelete";
+        }, {
+            readonly type: "offerCreate";
+        }, {
+            readonly type: "offerUpdate";
+        }, {
+            readonly type: "offerDelete";
+        }, {
+            readonly type: "pushToHRIS";
+        }, {
+            readonly type: "surveySubmit";
+        }, {
+            readonly type: "signatureRequestUpdate";
+        }, {
+            readonly type: "takeHomeAssignmentAssigned";
+        }, {
+            readonly type: "takeHomeAssignmentCancelled";
+        }, {
+            readonly type: "takeHomeAssignmentCompleted";
+        }, {
+            readonly type: "takeHomeAssignmentSubmitted";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /webhook.create";
+            readonly require_events: true;
+            readonly types_as: "single";
+            readonly body: {
+                readonly webhookType: "{types}";
+                readonly requestUrl: "{events_url}";
+                readonly secretToken: "{secret}";
+            };
+            readonly id: "{results.id}";
+            readonly expect: {
+                readonly success: true;
+                readonly "results.enabled": true;
+            };
+            readonly response_callback_url: "results.requestUrl";
+            readonly response_events: "results.webhookType";
+            readonly response_events_format: "single";
+            readonly secret: {
+                readonly generate: true;
+            };
+            readonly unsubscribe: "POST /webhook.delete";
+            readonly unsubscribe_body: {
+                readonly webhookId: "{subscription_id}";
+            };
+            readonly unsubscribe_response_id: "results.webhookId";
+            readonly unsubscribe_expect: {
+                readonly success: true;
+            };
+        };
+        readonly send: {
+            readonly basic: {
+                readonly username: "{key}";
+                readonly password: "";
+            };
+        };
+        readonly headers: {
+            readonly "ashby-version": "2026-01-01";
+        };
+    };
     readonly attio: {
         readonly base: "https://api.attio.com";
         readonly types: readonly [{

@@ -829,6 +829,9 @@ export declare const api: {
         readonly api: {
             readonly type: "actions";
             readonly base_url: "https://api.ashbyhq.com";
+            readonly headers: {
+                readonly "Ashby-Version": "2026-01-01";
+            };
             readonly accepts: readonly [{
                 readonly credential: "api_key";
                 readonly send: {
