@@ -18,16 +18,17 @@ const idsIn = folder => readdirSync(new URL(`../catalog/${folder}/`, import.meta
 
 const serviceDefinition = id => parse(readFileSync(new URL(`../catalog/services/${id}.yaml`, import.meta.url), "utf8"))
 
+/** @type {(...args: Parameters<typeof actionDocument>) => boolean} */
+const hasProjection = (...args) => {
+  try {
+    return actionDocument(...args) !== null
+  } catch {
+    return false
+  }
+}
+
 test("the catalog advertises tools from linked documents and shared YAML action rules", () => {
   const serviceIds = new Set(idsIn("services"))
-  /** @type {(...args: Parameters<typeof actionDocument>) => boolean} */
-  const hasProjection = (source, settings) => {
-    try {
-      return actionDocument(source, settings) !== null
-    } catch {
-      return false
-    }
-  }
   let projected = 0
   let linked = 0
   for (const entry of catalog) {
@@ -48,30 +49,46 @@ test("the catalog advertises tools from linked documents and shared YAML action 
   assert.ok(projected > 0)
 })
 
-test("configured catalog actions carry public settings backed by existing YAML examples", () => {
-  const example = catalog.find(({ id }) => id === "typesense")
-  assert.deepEqual(example?.configuredApiActions, [{ name: "get_collection", settings: ["host", "collection"] }])
+test("the catalog includes every action that its YAML examples configure using public settings", () => {
+  const serviceIds = new Set(idsIn("services"))
+  let configured = 0
+  for (const { id, configuredApiActions = [] } of catalog) {
+    const indexed = new Map(configuredApiActions.map(({ name, settings }) => [name, settings]))
+    assert.equal(indexed.size, configuredApiActions.length, id)
+    const setup = apiSetup(id)
+    const api = serviceIds.has(id) && setup !== null ? serviceDefinition(id).reference.surfaces.api : undefined
+    for (const action of api?.actions ?? []) {
+      const name = action.name
+      const selection = { action: name }
+      const examples = [
+        ...(action.examples ?? []),
+        ...(api.check?.examples ?? []).filter(example => example.action === name),
+      ]
+      const example = hasProjection(id, {}, selection) ? undefined : examples.find(({ settings }) =>
+        settings !== undefined && hasProjection(id, settings, selection),
+      )
+      const fields = indexed.get(name)
+      assert.equal(fields !== undefined, example !== undefined, `${id}.${name}`)
+      if (fields === undefined) continue
 
-  for (const entry of catalog) {
-    for (const { name, settings } of entry.configuredApiActions ?? []) {
-      const source = serviceDefinition(entry.id)
-      const api = source.reference.surfaces.api
-      const action = api.actions.find(candidate => candidate.name === name)
-      assert.ok(action, `${entry.id}.${name}`)
-      const setup = apiSetup(entry.id)
-      assert.ok(setup, entry.id)
-      assert.ok(settings.length > 0)
-      assert.equal(new Set(settings).size, settings.length)
-      for (const id of settings) {
-        assert.ok(setup.settings.some(field => field.id === id && field.secret !== true), `${entry.id}.${id}`)
+      configured++
+      indexed.delete(name)
+      assert.ok(fields.length > 0)
+      assert.equal(new Set(fields).size, fields.length)
+      for (const field of fields) {
+        assert.ok(setup.settings.some(({ id, secret }) => id === field && secret !== true), `${id}.${field}`)
       }
-      const examples = [...(action.examples ?? []), ...(api.check?.examples ?? []).filter(item => item.action === name)]
-      assert.ok(examples.some(({ settings: values }) => {
-        if (values === undefined) return false
-        return actionDocument(entry.id, values, { action: name }) !== null
-      }), `${entry.id}.${name}`)
+      assert.ok(examples.some(({ settings }) => {
+        if (settings === undefined) return false
+        const publicValues = Object.fromEntries(fields
+          .filter(field => Object.hasOwn(settings, field))
+          .map(field => [field, settings[field]]))
+        return hasProjection(id, publicValues, selection)
+      }), `${id}.${name} must project with only the advertised public settings`)
     }
+    assert.equal(indexed.size, 0, id)
   }
+  assert.ok(configured > 0)
 })
 
 test("the directory covers every YAML entry and indexes each capability", () => {
