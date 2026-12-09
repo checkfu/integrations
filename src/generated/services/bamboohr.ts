@@ -102,20 +102,70 @@ export default {
           "In BambooHR, open Account Settings and then Webhooks, and add a webhook.",
           "Choose Event-Based, which BambooHR recommends over Field-Based, and choose JSON.",
           "Enter this as the address to send to: {events_url}",
-          "Copy the private key BambooHR generates into the box below."
+          "Copy the private key BambooHR generates into the box below.",
+          "For employee.updated, choose the fields to monitor in the webhook configuration."
         ],
         "subscribe": {
           "credential": "api_key",
+          "request": "POST /api/v1/webhooks",
+          "event_types": [
+            "employee.created",
+            "employee.deleted"
+          ],
+          "require_events": true,
           "inputs": [
             {
-              "id": "monitor_fields",
-              "label": "Monitored fields",
-              "placeholder": "firstName, lastName",
-              "help": "The employee field names (or ids) whose change sends employee.updated, separated by commas. Used only when employee.updated is chosen. BambooHR lists the fields it accepts under List Monitor Fields."
+              "id": "name",
+              "label": "Webhook name"
             }
           ],
+          "body": {
+            "name": "{name}",
+            "url": "{events_url}",
+            "format": "json",
+            "events": "{types}"
+          },
+          "id": "{id}",
+          "response_callback_url": "url",
           "secret": {
             "from_response": "{privateKey}"
+          },
+          "unsubscribe": "DELETE /api/v1/webhooks/{subscription_id}",
+          "response_example": {
+            "source": "https://documentation.bamboohr.com/docs/permissioned-webhooks",
+            "request_url": "https://example.com/webhooks",
+            "request_events": [
+              "employee.created",
+              "employee.deleted"
+            ],
+            "request": {
+              "method": "POST",
+              "url": "https://fixture-company.bamboohr.com/api/v1/webhooks",
+              "settings": {
+                "subdomain": "fixture-company"
+              },
+              "inputs": {
+                "name": "Employee lifecycle"
+              },
+              "body": {
+                "name": "Employee lifecycle",
+                "url": "https://example.com/webhooks",
+                "format": "json",
+                "events": [
+                  "employee.created",
+                  "employee.deleted"
+                ]
+              }
+            },
+            "body": {
+              "id": "123",
+              "url": "https://example.com/webhooks",
+              "privateKey": "fixture-signing-key"
+            },
+            "cleanup_request": {
+              "method": "DELETE",
+              "url": "https://fixture-company.bamboohr.com/api/v1/webhooks/123"
+            }
           }
         },
         "verify": {

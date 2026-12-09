@@ -80,17 +80,57 @@ declare const _default: {
                     readonly credential: "webhook_key";
                 }];
                 readonly requires: "A webhook sent to an HTTPS address, either created by an administrator in Account Settings or through the API.";
-                readonly setup: readonly ["In BambooHR, open Account Settings and then Webhooks, and add a webhook.", "Choose Event-Based, which BambooHR recommends over Field-Based, and choose JSON.", "Enter this as the address to send to: {events_url}", "Copy the private key BambooHR generates into the box below."];
+                readonly setup: readonly ["In BambooHR, open Account Settings and then Webhooks, and add a webhook.", "Choose Event-Based, which BambooHR recommends over Field-Based, and choose JSON.", "Enter this as the address to send to: {events_url}", "Copy the private key BambooHR generates into the box below.", "For employee.updated, choose the fields to monitor in the webhook configuration."];
                 readonly subscribe: {
                     readonly credential: "api_key";
+                    readonly request: "POST /api/v1/webhooks";
+                    readonly event_types: readonly ["employee.created", "employee.deleted"];
+                    readonly require_events: true;
                     readonly inputs: readonly [{
-                        readonly id: "monitor_fields";
-                        readonly label: "Monitored fields";
-                        readonly placeholder: "firstName, lastName";
-                        readonly help: "The employee field names (or ids) whose change sends employee.updated, separated by commas. Used only when employee.updated is chosen. BambooHR lists the fields it accepts under List Monitor Fields.";
+                        readonly id: "name";
+                        readonly label: "Webhook name";
                     }];
+                    readonly body: {
+                        readonly name: "{name}";
+                        readonly url: "{events_url}";
+                        readonly format: "json";
+                        readonly events: "{types}";
+                    };
+                    readonly id: "{id}";
+                    readonly response_callback_url: "url";
                     readonly secret: {
                         readonly from_response: "{privateKey}";
+                    };
+                    readonly unsubscribe: "DELETE /api/v1/webhooks/{subscription_id}";
+                    readonly response_example: {
+                        readonly source: "https://documentation.bamboohr.com/docs/permissioned-webhooks";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["employee.created", "employee.deleted"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://fixture-company.bamboohr.com/api/v1/webhooks";
+                            readonly settings: {
+                                readonly subdomain: "fixture-company";
+                            };
+                            readonly inputs: {
+                                readonly name: "Employee lifecycle";
+                            };
+                            readonly body: {
+                                readonly name: "Employee lifecycle";
+                                readonly url: "https://example.com/webhooks";
+                                readonly format: "json";
+                                readonly events: readonly ["employee.created", "employee.deleted"];
+                            };
+                        };
+                        readonly body: {
+                            readonly id: "123";
+                            readonly url: "https://example.com/webhooks";
+                            readonly privateKey: "fixture-signing-key";
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://fixture-company.bamboohr.com/api/v1/webhooks/123";
+                        };
                     };
                 };
                 readonly verify: {

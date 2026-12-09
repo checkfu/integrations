@@ -17,6 +17,10 @@ export default {
                 "type": "openapi",
                 "description": "https://raw.githubusercontent.com/persona-id/persona-openapi/main/2026-09-29/openapi-bundled.yaml",
                 "base_url": "https://api.withpersona.com",
+                "headers": {
+                    "Persona-Version": "2026-09-29",
+                    "Key-Inflection": "kebab"
+                },
                 "accepts": [
                     {
                         "credential": "api_key",
@@ -55,10 +59,153 @@ export default {
                 },
                 "event_type": "{body.data.attributes.name}",
                 "event_id": "{body.data.id}",
+                "types": [
+                    {
+                        "type": "account.created",
+                        "summary": "An account is created."
+                    },
+                    {
+                        "type": "verification.created",
+                        "summary": "A verification is created."
+                    }
+                ],
                 "subscribe": {
                     "credential": "api_key",
+                    "api_headers": [
+                        "Persona-Version",
+                        "Key-Inflection"
+                    ],
+                    "request": "POST /api/v1/webhooks",
+                    "require_events": true,
+                    "inputs": [
+                        {
+                            "id": "name",
+                            "label": "Webhook name"
+                        }
+                    ],
+                    "body": {
+                        "data": {
+                            "attributes": {
+                                "name": "{name}",
+                                "url": "{events_url}",
+                                "enabled-events": "{types}"
+                            }
+                        }
+                    },
+                    "id": "{data.id}",
+                    "response_callback_url": "data.attributes.url",
+                    "response_events": "data.attributes.enabled-events",
                     "secret": {
                         "from_response": "{data.attributes.secrets.0.value}"
+                    },
+                    "activate": {
+                        "request": "POST /api/v1/webhooks/{subscription_id}/enable",
+                        "create_expect": {
+                            "data.attributes.status": "disabled"
+                        },
+                        "response_id": "data.id",
+                        "response_callback_url": "data.attributes.url",
+                        "expect": {
+                            "data.attributes.status": "enabled"
+                        }
+                    },
+                    "unsubscribe": "POST /api/v1/webhooks/{subscription_id}/archive",
+                    "unsubscribe_response_id": "data.id",
+                    "unsubscribe_expect": {
+                        "data.attributes.status": "archived"
+                    },
+                    "response_example": {
+                        "source": "https://docs.withpersona.com/api-reference/webhooks/create-a-webhook",
+                        "request_url": "https://example.com/webhooks",
+                        "request_events": [
+                            "account.created",
+                            "verification.created"
+                        ],
+                        "request": {
+                            "method": "POST",
+                            "url": "https://api.withpersona.com/api/v1/webhooks",
+                            "headers": {
+                                "Persona-Version": "2026-09-29",
+                                "Key-Inflection": "kebab"
+                            },
+                            "inputs": {
+                                "name": "Account and verification events"
+                            },
+                            "body": {
+                                "data": {
+                                    "attributes": {
+                                        "name": "Account and verification events",
+                                        "url": "https://example.com/webhooks",
+                                        "enabled-events": [
+                                            "account.created",
+                                            "verification.created"
+                                        ]
+                                    }
+                                }
+                            }
+                        },
+                        "body": {
+                            "data": {
+                                "id": "wbh_fixture",
+                                "type": "webhook",
+                                "attributes": {
+                                    "status": "disabled",
+                                    "url": "https://example.com/webhooks",
+                                    "enabled-events": [
+                                        "account.created",
+                                        "verification.created"
+                                    ],
+                                    "secrets": [
+                                        {
+                                            "value": "fixture-signing-key",
+                                            "expires-at": null
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "activation": {
+                            "source": "https://docs.withpersona.com/api-reference/webhooks/enable-a-webhook",
+                            "request": {
+                                "method": "POST",
+                                "url": "https://api.withpersona.com/api/v1/webhooks/wbh_fixture/enable",
+                                "headers": {
+                                    "Persona-Version": "2026-09-29",
+                                    "Key-Inflection": "kebab"
+                                }
+                            },
+                            "body": {
+                                "data": {
+                                    "id": "wbh_fixture",
+                                    "type": "webhook",
+                                    "attributes": {
+                                        "status": "enabled",
+                                        "url": "https://example.com/webhooks"
+                                    }
+                                }
+                            }
+                        },
+                        "cleanup_request": {
+                            "method": "POST",
+                            "url": "https://api.withpersona.com/api/v1/webhooks/wbh_fixture/archive",
+                            "headers": {
+                                "Persona-Version": "2026-09-29",
+                                "Key-Inflection": "kebab"
+                            }
+                        },
+                        "cleanup_response": {
+                            "source": "https://docs.withpersona.com/api-reference/webhooks/archive-a-webhook",
+                            "status": 200,
+                            "body": {
+                                "data": {
+                                    "id": "wbh_fixture",
+                                    "type": "webhook",
+                                    "attributes": {
+                                        "status": "archived"
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

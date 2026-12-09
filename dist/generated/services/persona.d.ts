@@ -15,6 +15,10 @@ declare const _default: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/persona-id/persona-openapi/main/2026-09-29/openapi-bundled.yaml";
                 readonly base_url: "https://api.withpersona.com";
+                readonly headers: {
+                    readonly "Persona-Version": "2026-09-29";
+                    readonly "Key-Inflection": "kebab";
+                };
                 readonly accepts: readonly [{
                     readonly credential: "api_key";
                     readonly send: {
@@ -45,10 +49,134 @@ declare const _default: {
                 };
                 readonly event_type: "{body.data.attributes.name}";
                 readonly event_id: "{body.data.id}";
+                readonly types: readonly [{
+                    readonly type: "account.created";
+                    readonly summary: "An account is created.";
+                }, {
+                    readonly type: "verification.created";
+                    readonly summary: "A verification is created.";
+                }];
                 readonly subscribe: {
                     readonly credential: "api_key";
+                    readonly api_headers: readonly ["Persona-Version", "Key-Inflection"];
+                    readonly request: "POST /api/v1/webhooks";
+                    readonly require_events: true;
+                    readonly inputs: readonly [{
+                        readonly id: "name";
+                        readonly label: "Webhook name";
+                    }];
+                    readonly body: {
+                        readonly data: {
+                            readonly attributes: {
+                                readonly name: "{name}";
+                                readonly url: "{events_url}";
+                                readonly "enabled-events": "{types}";
+                            };
+                        };
+                    };
+                    readonly id: "{data.id}";
+                    readonly response_callback_url: "data.attributes.url";
+                    readonly response_events: "data.attributes.enabled-events";
                     readonly secret: {
                         readonly from_response: "{data.attributes.secrets.0.value}";
+                    };
+                    readonly activate: {
+                        readonly request: "POST /api/v1/webhooks/{subscription_id}/enable";
+                        readonly create_expect: {
+                            readonly "data.attributes.status": "disabled";
+                        };
+                        readonly response_id: "data.id";
+                        readonly response_callback_url: "data.attributes.url";
+                        readonly expect: {
+                            readonly "data.attributes.status": "enabled";
+                        };
+                    };
+                    readonly unsubscribe: "POST /api/v1/webhooks/{subscription_id}/archive";
+                    readonly unsubscribe_response_id: "data.id";
+                    readonly unsubscribe_expect: {
+                        readonly "data.attributes.status": "archived";
+                    };
+                    readonly response_example: {
+                        readonly source: "https://docs.withpersona.com/api-reference/webhooks/create-a-webhook";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["account.created", "verification.created"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.withpersona.com/api/v1/webhooks";
+                            readonly headers: {
+                                readonly "Persona-Version": "2026-09-29";
+                                readonly "Key-Inflection": "kebab";
+                            };
+                            readonly inputs: {
+                                readonly name: "Account and verification events";
+                            };
+                            readonly body: {
+                                readonly data: {
+                                    readonly attributes: {
+                                        readonly name: "Account and verification events";
+                                        readonly url: "https://example.com/webhooks";
+                                        readonly "enabled-events": readonly ["account.created", "verification.created"];
+                                    };
+                                };
+                            };
+                        };
+                        readonly body: {
+                            readonly data: {
+                                readonly id: "wbh_fixture";
+                                readonly type: "webhook";
+                                readonly attributes: {
+                                    readonly status: "disabled";
+                                    readonly url: "https://example.com/webhooks";
+                                    readonly "enabled-events": readonly ["account.created", "verification.created"];
+                                    readonly secrets: readonly [{
+                                        readonly value: "fixture-signing-key";
+                                        readonly "expires-at": null;
+                                    }];
+                                };
+                            };
+                        };
+                        readonly activation: {
+                            readonly source: "https://docs.withpersona.com/api-reference/webhooks/enable-a-webhook";
+                            readonly request: {
+                                readonly method: "POST";
+                                readonly url: "https://api.withpersona.com/api/v1/webhooks/wbh_fixture/enable";
+                                readonly headers: {
+                                    readonly "Persona-Version": "2026-09-29";
+                                    readonly "Key-Inflection": "kebab";
+                                };
+                            };
+                            readonly body: {
+                                readonly data: {
+                                    readonly id: "wbh_fixture";
+                                    readonly type: "webhook";
+                                    readonly attributes: {
+                                        readonly status: "enabled";
+                                        readonly url: "https://example.com/webhooks";
+                                    };
+                                };
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.withpersona.com/api/v1/webhooks/wbh_fixture/archive";
+                            readonly headers: {
+                                readonly "Persona-Version": "2026-09-29";
+                                readonly "Key-Inflection": "kebab";
+                            };
+                        };
+                        readonly cleanup_response: {
+                            readonly source: "https://docs.withpersona.com/api-reference/webhooks/archive-a-webhook";
+                            readonly status: 200;
+                            readonly body: {
+                                readonly data: {
+                                    readonly id: "wbh_fixture";
+                                    readonly type: "webhook";
+                                    readonly attributes: {
+                                        readonly status: "archived";
+                                    };
+                                };
+                            };
+                        };
                     };
                 };
             };

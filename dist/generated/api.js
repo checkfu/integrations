@@ -12585,6 +12585,10 @@ export const api = {
             "type": "openapi",
             "description": "https://raw.githubusercontent.com/persona-id/persona-openapi/main/2026-09-29/openapi-bundled.yaml",
             "base_url": "https://api.withpersona.com",
+            "headers": {
+                "Persona-Version": "2026-09-29",
+                "Key-Inflection": "kebab"
+            },
             "accepts": [
                 {
                     "credential": "api_key",
