@@ -5,6 +5,7 @@ import { subscriptions as subscriptionDefinitions } from "./generated/subscripti
 import { configuredSubscription } from "./subscription-plan.js";
 import { subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./subscription-template.js";
 import { checkedSetting, headersForSettings, integrationUrl } from "./templates.js";
+import { isRecord, parsePayload } from "./webhook-values.js";
 const placeholder = /\{([A-Za-z][A-Za-z0-9_]*)\}/gu;
 const maxResponse = 64 * 1024;
 function definitionOf(source) {
@@ -334,6 +335,25 @@ function followUp(source, binding, action) {
 export const renewRequest = (source, binding) => followUp(source, binding, "renew");
 export const unsubscribeRequest = (source, binding) => followUp(source, binding, "unsubscribe");
 export const activateRequest = (source, binding) => typeof binding.id === "string" && binding.id !== "" ? followUp(source, binding, "activate") : null;
+export function activationChallengeHeaders(source) {
+    const challenge = definitionOf(source)?.subscribe.activate?.challenge;
+    return challenge === undefined ? [] : [challenge.header.toLowerCase()];
+}
+/** Echo a provisioning nonce. This acknowledgement carries no delivery or authorization. */
+export function answerActivationChallenge(source, request, storedId) {
+    const challenge = definitionOf(source)?.subscribe.activate?.challenge;
+    if (challenge === undefined || storedId === "" || request.body.byteLength > 4096)
+        return null;
+    const nonce = request.headers.get(challenge.header);
+    if (nonce === null || !/^[\x21-\x2b\x2d-\x7e]{1,256}$/u.test(nonce))
+        return null;
+    const body = parsePayload(request.body);
+    if (!isRecord(body) || Object.keys(body).length !== 2 ||
+        !Object.hasOwn(body, challenge.value_field) || body[challenge.value_field] !== nonce ||
+        !Object.hasOwn(body, challenge.id_field) || responseId(body[challenge.id_field]) !== storedId)
+        return null;
+    return { [challenge.reply_field]: nonce };
+}
 function matchesReceipt(body, conditions) {
     return Object.entries(conditions ?? {}).every(([field, value]) => responseValue(body, `{${field}}`) === value);
 }

@@ -7,6 +7,7 @@ import { configuredSubscription } from "./subscription-plan.js"
 import { subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./subscription-template.js"
 import { checkedSetting, headersForSettings, integrationUrl } from "./templates.js"
 import type { Values } from "./templates.js"
+import { isRecord, parsePayload } from "./webhook-values.js"
 
 export interface SubscriptionDefinition {
   readonly base: string
@@ -410,6 +411,26 @@ export const unsubscribeRequest = (source: SubscriptionSource, binding: Subscrip
 
 export const activateRequest = (source: SubscriptionSource, binding: SubscriptionBinding): Request | null =>
   typeof binding.id === "string" && binding.id !== "" ? followUp(source, binding, "activate") : null
+
+export function activationChallengeHeaders(source: SubscriptionSource): readonly string[] {
+  const challenge = definitionOf(source)?.subscribe.activate?.challenge
+  return challenge === undefined ? [] : [challenge.header.toLowerCase()]
+}
+
+/** Echo a provisioning nonce. This acknowledgement carries no delivery or authorization. */
+export function answerActivationChallenge(
+  source: SubscriptionSource, request: { readonly headers: Headers; readonly body: Uint8Array }, storedId: string,
+): JsonObject | null {
+  const challenge = definitionOf(source)?.subscribe.activate?.challenge
+  if (challenge === undefined || storedId === "" || request.body.byteLength > 4096) return null
+  const nonce = request.headers.get(challenge.header)
+  if (nonce === null || !/^[\x21-\x2b\x2d-\x7e]{1,256}$/u.test(nonce)) return null
+  const body = parsePayload(request.body)
+  if (!isRecord(body) || Object.keys(body).length !== 2 ||
+      !Object.hasOwn(body, challenge.value_field) || body[challenge.value_field] !== nonce ||
+      !Object.hasOwn(body, challenge.id_field) || responseId(body[challenge.id_field]) !== storedId) return null
+  return { [challenge.reply_field]: nonce }
+}
 
 function matchesReceipt(body: unknown, conditions: WebhookSubscription["expect"]): boolean {
   return Object.entries(conditions ?? {}).every(([field, value]) => responseValue(body, `{${field}}`) === value)

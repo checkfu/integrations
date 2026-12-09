@@ -62,6 +62,34 @@ test("staged registration requires a disabled create receipt and an exact succes
   }
 })
 
+test("a registration challenge echoes only the nonce bound to its stored receipt", () => {
+  const definition = /** @type {any} */ (structuredClone(github))
+  const { subscribe } = definition.reference.surfaces.events
+  subscribe.body.active = false
+  subscribe.response_callback_url = "config.url"
+  delete subscribe.response_example
+  subscribe.activate = {
+    create_expect: { active: false }, request: "PATCH /hooks/{subscription_id}",
+    expect: { active: true }, response_id: "id",
+    challenge: { header: "X-Challenge", value_field: "challenge", id_field: "hookId", reply_field: "echo" },
+  }
+  const source = defineService(definition)
+  const header = { "X-Challenge": "nonce-1234" }
+  const body = { challenge: "nonce-1234", hookId: 1234 }
+  /** @param {unknown} json @param {Record<string, string>} [headers] @param {string} [id] */
+  const respond = (json, headers = header, id = "1234") => subscriptions.answerActivationChallenge(source, {
+    headers: new Headers(headers), body: new TextEncoder().encode(JSON.stringify(json)),
+  }, id)
+  assert.deepEqual(subscriptions.activationChallengeHeaders(source), ["x-challenge"])
+  assert.deepEqual(respond(body), { echo: "nonce-1234" })
+  assert.equal(respond(body, {}, "1234"), null)
+  assert.equal(respond(body, header, "5678"), null)
+  assert.equal(respond({ ...body, challenge: "different" }), null)
+  assert.equal(respond({ ...body, event: "issued" }), null)
+  assert.equal(respond(body, { "X-Challenge": "nonce-1234,nonce-1234" }), null)
+  assert.equal(respond({ ...body, challenge: "a".repeat(4097) }), null)
+})
+
 test("subscription headers opt in to checked API settings for every request", () => {
   const source = /** @type {any} */ (structuredClone(github))
   source.reference.settings = [{ id: "team", label: "Team", pattern: "^[a-z]+$", default: "default" }]

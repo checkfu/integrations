@@ -277,6 +277,10 @@ are available as typed JavaScript objects through the per-definition exports.
   when `response_callback_url` is declared. A host must keep delivery paused
   while activation is pending, authorize any verification probe in that
   phase, and keep the recorded ID and credential revision available for cleanup.
+  When provisioning sends a receipt-bound challenge, `challenge` declares its
+  `header`, the matching JSON `value_field`, the recorded receipt's `id_field`,
+  and the JSON `reply_field` for the echo. The host can use the same challenge
+  check for a registered receipt when the provider periodically verifies reachability.
   Use `{settings.name}` in create, renewal, and removal paths to reuse a
   declared non-secret setting, for example a tenant already used in the API
   hostname. Path substitution validates and encodes the setting once per request.

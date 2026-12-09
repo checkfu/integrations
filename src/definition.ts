@@ -257,6 +257,12 @@ export interface WebhookSubscription {
     readonly response_id: string
     readonly response_callback_url?: string
     readonly expect: Readonly<Record<string, boolean | number | string>>
+    readonly challenge?: {
+      readonly header: string
+      readonly value_field: string
+      readonly id_field: string
+      readonly reply_field: string
+    }
   }
   readonly event_types?: readonly string[]
   readonly require_events?: boolean

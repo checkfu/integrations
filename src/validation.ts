@@ -328,6 +328,14 @@ function validateSubscriptionActivation(subscribe: Record<string, unknown>, path
     }
     validateJsonConditions(conditions, `${path}.${name}`)
   }
+  const challenge = activate.challenge
+  if (challenge !== undefined && (!isMapping(challenge) ||
+      typeof challenge.header !== "string" || !/^[a-z][a-z0-9-]{0,63}$/iu.test(challenge.header) ||
+      ![challenge.value_field, challenge.id_field, challenge.reply_field].every(field =>
+        typeof field === "string" && /^[a-z][a-z0-9_]{0,63}$/iu.test(field)) ||
+      challenge.value_field === challenge.id_field)) {
+    throw new Error(`${path}.challenge: expected a header and distinct top-level challenge and ID fields with a reply field`)
+  }
 }
 
 function validateChannelFiles(files: unknown, path: string) {
