@@ -311,7 +311,8 @@ export function webhookPlan(
   id: string, { name, reference, surfaces }: Omit<ServiceDefinition, "format" | "id">,
 ): WebhookDefinition | null {
   const adapter = surfaces?.webhook
-  const resourceConversation = reference.surfaces.channel?.signed_conversation?.request !== undefined
+  const resourceConversation = reference.surfaces.channel?.signed_conversation?.request !== undefined ||
+    reference.surfaces.channel?.shared_conversation !== undefined
   try {
     if (adapter === undefined) {
       if (resourceConversation) throw new Error("A resource conversation requires a signature over the raw JSON body")

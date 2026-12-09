@@ -384,6 +384,9 @@ are available as typed JavaScript objects through the per-definition exports.
 - A reply describes the `credential`, `request`, and `body`. It can record
   matching response `expect` fields and templates for `id` and `error`.
   The interpreter resolves templates in nested JSON objects and arrays.
+  A request can put fixed fields such as a GraphQL document in `static_body`.
+  Those fields stay literal and their keys must be distinct from the templated
+  `body`.
   Set `replyCharacterUnit: utf16` on the channel adapter to count UTF-16
   code units toward `maxReplyCharacters`. Catalog channels count Unicode
   code points by default.
@@ -413,6 +416,12 @@ are available as typed JavaScript objects through the per-definition exports.
   `response_id` after matching the required scalar `response_when` conditions.
   The host checks that the returned ID matches the bound chat before admitting
   messages and replying. `retry_seconds` covers automatic redelivery.
+- A `shared_conversation` rule requires a signature over the raw JSON body.
+  The configured `check` reads a conversation with the same credential used
+  to reply. Both requests bind the selected space as a path segment or JSON
+  value. The response maps `organization`, `viewer`, and `space`. The host
+  checks the organization and space and passes the receipt when planning a
+  reply to that conversation.
 - The `catalog` channel adapter exposes authenticated message parsing in
   `/channel-messages`. It reads message fields from the body and reports the
   delivery proof separately. Shared-token message fields remain unsigned claims.

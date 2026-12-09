@@ -300,7 +300,8 @@ function requireSubscriptionInputBindings(reference, account) {
 }
 export function webhookPlan(id, { name, reference, surfaces }) {
     const adapter = surfaces?.webhook;
-    const resourceConversation = reference.surfaces.channel?.signed_conversation?.request !== undefined;
+    const resourceConversation = reference.surfaces.channel?.signed_conversation?.request !== undefined ||
+        reference.surfaces.channel?.shared_conversation !== undefined;
     try {
         if (adapter === undefined) {
             if (resourceConversation)

@@ -16,6 +16,9 @@ export interface ChannelMessage extends ChannelAddress {
     readonly text: string;
     readonly files?: readonly ChannelFile[];
 }
+export interface SharedChannelConversation extends ChannelInstallation {
+    readonly space: string;
+}
 export interface ChannelDelivery {
     readonly proof: "signature" | "shared_token";
     readonly account?: string;
@@ -51,12 +54,19 @@ export declare function readChannelPrivateIdentity(source: CatalogChannelSource,
 export declare function readChannelSignedConversationIdentity(source: CatalogChannelSource, response: Response): Promise<string | null>;
 /** Read the address from a successful private conversation check. */
 export declare function readChannelPrivateConversation(source: CatalogChannelSource, response: Response): Promise<string | null>;
+/** Prepare a read of the shared conversation with its configured reply credential. */
+export declare function channelSharedConversationCheck(source: CatalogChannelSource, space: string): {
+    credential: string;
+    request: Request;
+} | null;
+/** Read the exact checked organization, space and reply author. */
+export declare function readChannelSharedConversation(source: CatalogChannelSource, response: Response, organization: string, space: string): Promise<SharedChannelConversation | null>;
 /** Accept a direct file response. The host decides how many bytes to consume. */
 export declare function readChannelFile(response: Response): Promise<ReadableStream<Uint8Array> | null>;
 /** Split a reply at the channel's length limit, preferring paragraph and line breaks. */
 export declare function splitText(source: CatalogChannelSource, text: string): readonly string[];
 /** Prepare a reply and report the credential that the host must attach when sending it. */
-export declare function channelReplyRequest(source: CatalogChannelSource, address: ChannelAddress, text: string): {
+export declare function channelReplyRequest(source: CatalogChannelSource, address: ChannelAddress, text: string, verified?: SharedChannelConversation): {
     credential: string;
     request: Request;
 };
