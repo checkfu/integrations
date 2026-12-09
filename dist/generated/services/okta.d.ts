@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "okta";
     readonly name: "Okta";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "generate";
+        };
+    };
     readonly reference: {
         readonly domain: "okta.com";
         readonly categories: readonly ["authentication"];
@@ -71,7 +76,7 @@ declare const _default: {
                     readonly credential: "events_authorization";
                 }];
                 readonly requires: "An Okta org and a public HTTPS endpoint. Okta limits an org to 25 active, verified event hooks, each subscribed to at most 300 event types.";
-                readonly setup: readonly ["In the Okta Admin Console, go to Workflow, Event Hooks and add an event hook.", "Enter this as the endpoint URL: {events_url}", "Choose the event types to deliver.", "Enter a secret string of your choice as the authorization value, and copy the same string into the box below. Okta sends it in the Authorization header of every request.", "Choose Verify. Okta sends one GET request with an x-okta-verification-challenge header and expects the value back in a JSON object named verification."];
+                readonly setup: readonly ["Connect an Okta Management API credential that can manage event hooks and read the System Log.", "Event hooks require one-time verification of the callback endpoint.", "Incoming notifications wake the polling recipe for additions to groups."];
                 readonly types: readonly [{
                     readonly type: "group.user_membership.add";
                     readonly summary: "A user is added to a group.";
@@ -231,30 +236,30 @@ declare const _default: {
                         };
                     };
                 };
-                readonly handshake: {
-                    readonly when: {
-                        readonly method: "GET";
-                        readonly header: "x-okta-verification-challenge";
-                    };
-                    readonly respond: {
-                        readonly status: 200;
-                        readonly headers: {
-                            readonly "Content-Type": "application/json";
-                        };
-                        readonly body: "{\"verification\":\"{header.x-okta-verification-challenge}\"}";
-                    };
-                };
                 readonly verify: {
                     readonly type: "token";
                     readonly header: "Authorization";
                 };
-                readonly batch: "body.data.events";
-                readonly event_type: "{event.eventType}";
-                readonly event_id: "{event.uuid}";
-                readonly occurred_at: {
-                    readonly value: "{event.published}";
-                    readonly unit: "iso";
+                readonly notification_poll: {
+                    readonly auth: "registration_token";
+                    readonly poll: "group_membership_additions";
                 };
+                readonly examples: readonly [{
+                    readonly name: "Header-authenticated notification with a fixture-only token";
+                    readonly source: "https://developer.okta.com/docs/concepts/event-hooks/";
+                    readonly at: "2026-12-07T12:00:00Z";
+                    readonly secret: "fixture-registration-key";
+                    readonly headers: {
+                        readonly Authorization: "fixture-registration-key";
+                    };
+                    readonly body: "{\"data\":{\"events\":[{\"eventType\":\"group.user_membership.add\",\"uuid\":\"fixture-notification-id\"}]}}";
+                    readonly expected: {
+                        readonly proof: "shared_token";
+                        readonly event: null;
+                        readonly id: null;
+                        readonly account: null;
+                    };
+                }];
             };
         };
         readonly settings: readonly [{

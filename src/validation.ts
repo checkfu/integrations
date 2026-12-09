@@ -942,9 +942,12 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
       for (const [index, example] of surface.examples.entries()) {
         const at = `${path}.examples.${index}`
         const expected = isMapping(example) && isMapping(example.expected) ? example.expected : null
+        const wakeExample = isMapping(surface.notification_poll) && surface.notification_poll.auth === "registration_token" &&
+          expected?.proof === "shared_token" && expected.event === null && expected.id === null && expected.account === null &&
+          expected.events === undefined
         if (!isMapping(example) || !isMapping(example.headers) ||
           Object.keys(example.headers).length === 0 || Object.values(example.headers).some(value => typeof value !== "string") ||
-          expected === null || expected.proof !== "signature" || !hasMetadata(expected) ||
+          expected === null || (expected.proof !== "signature" && !wakeExample) || !hasMetadata(expected) ||
           (expected.events !== undefined && (!Array.isArray(expected.events) || !expected.events.every(hasMetadata))) ||
           typeof example.at !== "string" || !Number.isFinite(Date.parse(example.at))) {
           throw new Error(`${at}: expected dated request bytes, headers and an expected verification result`)

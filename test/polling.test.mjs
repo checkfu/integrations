@@ -504,6 +504,45 @@ test("a signed notification wakes only its registered poll and never supplies a 
   assert.equal(webhookPoll("typeform", binding), null)
 })
 
+test("a registration token can only wake its bound stream without interpreting callback bytes", async () => {
+  const definition = parse(readFileSync(new URL("okta.yaml", folder), "utf8"))
+  definition.surfaces = { webhook: { setup: "generate" } }
+  const events = definition.reference.surfaces.events
+  for (const key of ["handshake", "batch", "event_type", "event_id", "occurred_at"]) delete events[key]
+  events.notification_poll = { poll: "group_membership_additions", auth: "registration_token" }
+  const source = defineService({ ...definition, id: "private-registration-wake" })
+  const binding = { id: "bound-registration", inputs: {} }
+  const key = "whsec_fixture_registration_key"
+  const request = (token, body = '{"eventId":"untrusted","tenant":"untrusted"}') => ({
+    headers: new Headers({ authorization: token }),
+    body: new TextEncoder().encode(body),
+  })
+  assert.equal(manualWebhookSetup(source), null)
+  assert.equal(webhookPollEvent(source), "group.user_membership.add")
+  const planned = { poll: "group_membership_additions", inputs: {} }
+  assert.deepEqual(webhookPoll(source, binding), planned)
+  assert.deepEqual(await verifyWebhookPoll(source, request(key), key, binding), planned)
+  assert.deepEqual(await verifyWebhookPoll(source, request(key, "ignored body"), key, binding), planned)
+  for (const token of ["wrong", `${key}, ${key}`]) {
+    assert.equal(await verifyWebhookPoll(source, request(token), key, binding), null)
+  }
+  assert.equal(await verifyWebhookPoll(source, request(key), key, { ...binding, id: "" }), null)
+  const proof = await verifyWebhook(source, request(key), key)
+  assert.equal(proof.ok, true)
+  assert.equal(proof.ok && proof.id, null)
+  assert.equal(proof.ok && proof.event, null)
+  for (const change of [
+    { notification_poll: { ...events.notification_poll, subscription_field: "untrusted" } },
+    { verify: { type: "token", body_field: "token" } },
+    { subscribe: { ...events.subscribe, secret: { from_response: "{token}" } } },
+    { event_id: "{body.eventId}" },
+  ]) {
+    const invalid = structuredClone(definition)
+    Object.assign(invalid.reference.surfaces.events, change)
+    assert.throws(() => defineService(invalid), /notification poll|secret/iu)
+  }
+})
+
 test("notification poll definitions require a signed and fully bound subscription", () => {
   const { reference } = airtable
   const events = reference.surfaces.events

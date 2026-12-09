@@ -917,6 +917,23 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["Open your integration at app.notion.com/developers/connections and go to the Webhooks tab.", "Choose Create a subscription and enter this URL: {events_url}", "Select the event types and create the subscription.", "Notion sends a one-time verification token here. Copy it from this page.", "Back in Notion, choose Verify, paste the token, and confirm."];
     };
+    readonly okta: {
+        readonly name: "Okta";
+        readonly setup: "generate";
+        readonly verify: readonly [];
+        readonly fields: {};
+        readonly notificationPoll: {
+            readonly event: "group.user_membership.add";
+            readonly poll: "group_membership_additions";
+            readonly registrationToken: true;
+            readonly inputs: readonly [];
+        };
+        readonly instructions: readonly ["Connect an Okta Management API credential that can manage event hooks and read the System Log.", "Event hooks require one-time verification of the callback endpoint.", "Incoming notifications wake the polling recipe for additions to groups."];
+        readonly sharedToken: {
+            readonly header: "Authorization";
+            readonly maxLength: 512;
+        };
+    };
     readonly paddle: {
         readonly name: "Paddle";
         readonly protocol: "paddle-hmac";

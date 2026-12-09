@@ -304,6 +304,7 @@ function requireSubscriptionInputBindings(reference: ServiceDefinition["referenc
 
 function notificationPollPlan(
   reference: ServiceDefinition["reference"], coverage: readonly ReadonlySet<string>[],
+  sharedToken: SharedToken | undefined,
 ): WebhookDefinition["notificationPoll"] {
   const { api, events, poll: polls } = reference.surfaces
   const rule = events?.notification_poll
@@ -311,23 +312,50 @@ function notificationPollPlan(
   const registration = events?.subscribe
   const poll = isMapping(rule) ? polls?.find(entry => entry.id === rule.poll) : undefined
   const event = events?.types?.length === 1 ? events.types[0]?.type : undefined
-  if (api?.base_url === undefined || poll?.cursor.kind !== "sequence" || registration === undefined ||
+  if (api?.base_url === undefined || poll === undefined || registration === undefined ||
     poll.credential !== registration.credential || typeof registration.id !== "string" ||
     !subscriptionResponseFieldPattern.test(registration.id) ||
     !subscriptionPath(registration.unsubscribe)?.includes("{subscription_id}") ||
     typeof event !== "string" || event.length === 0 ||
-    coverage.length === 0 || coverage.some(proof => !proof.has("body")) || events?.batch !== undefined ||
+    events?.batch !== undefined ||
     events?.body_formats?.includes("form") || events?.event_type !== undefined || events?.event_id !== undefined ||
     events?.event_id_from !== undefined ||
     events?.event_shapes !== undefined || events?.handshake !== undefined || events?.type_from_key !== undefined) {
-    throw new Error("A notification poll requires a signed JSON notification and a removable registration using the poll credential")
+    throw new Error("A notification poll requires a removable registration, one event, and the same poll credential without callback event claims")
+  }
+  const inputs = poll.inputs ?? []
+  const pollPath = poll.request.split(" ", 2)[1]?.split("?", 1)[0]?.split("/")
+  const createPath = subscriptionPath(registration.request)
+  const boundInput = (id: string, template: string) =>
+    registration.inputs?.some(input => input.id === id && input.secret !== true) === true &&
+      (createPath?.includes(template) === true || hasExactValue(registration.body, template))
+  if (rule.auth === "registration_token") {
+    const generate = registration.secret.generate
+    if (Object.keys(rule).some(key => key !== "poll" && key !== "auth") || sharedToken?.header === undefined ||
+        (generate !== true && !isMapping(generate)) ||
+        typeof registration.response_callback_url !== "string" || !hasExactValue(registration.body, "{secret}") ||
+        events?.event_type_fallback !== undefined || events?.event_account !== undefined || events?.occurred_at !== undefined ||
+        poll.cursor.kind !== "opaque" || poll.cursor.stream_link_header !== "link") {
+      throw new Error("A registration-token notification poll requires a generated callback key and a bound stream")
+    }
+    return {
+      event, poll: poll.id, registrationToken: true,
+      inputs: inputs.map(({ id, pattern }) => {
+        const template = `{${id}}`
+        if (!pollPath?.includes(template) || !boundInput(id, template)) {
+          throw new Error("A notification poll must use saved public registration inputs in the request path")
+        }
+        return { input: id, ...(pattern === undefined ? {} : { pattern }) }
+      }),
+    }
+  }
+  if (rule.auth !== undefined || poll.cursor.kind !== "sequence" || coverage.length === 0 ||
+      coverage.some(proof => !proof.has("body"))) {
+    throw new Error("A notification poll requires a signed JSON notification and a sequence poll")
   }
   const { subscription_input: receiptInput, subscription_field: receiptField, input_fields: fieldMap } = rule
   const path = (value: unknown): value is string => typeof value === "string" && value.length <= 128 &&
     /^[a-z0-9_-]+(?:\.[a-z0-9_-]+)*$/iu.test(value)
-  const inputs = poll.inputs ?? []
-  const pollPath = poll.request.split(" ", 2)[1]?.split("?", 1)[0]?.split("/")
-  const createPath = subscriptionPath(registration.request)
   if (typeof receiptInput !== "string" || !path(receiptField) || !isMapping(fieldMap) ||
     !inputs.some(input => input.id === receiptInput) || Object.hasOwn(fieldMap, receiptInput) ||
     Object.keys(fieldMap).length + 1 !== inputs.length ||
@@ -341,12 +369,10 @@ function notificationPollPlan(
       const fromReceipt = id === receiptInput
       const field = fromReceipt ? receiptField : fieldMap[id]
       const template = `{${id}}`
-      if (!path(field) || !pollPath?.includes(template) || (!fromReceipt &&
-        (!registration.inputs?.some(input => input.id === id && input.secret !== true) ||
-          (!createPath?.includes(template) && !hasExactValue(registration.body, template))))) {
+      if (!path(field) || !pollPath?.includes(template) || (!fromReceipt && !boundInput(id, template))) {
         throw new Error("A notification poll must use the registration ID and its bound public inputs in the request path")
       }
-      return { input: id, field, ...(fromReceipt ? { fromReceipt: true } : {}), ...(pattern === undefined ? {} : { pattern }) }
+      return { input: id, field, ...(fromReceipt ? { fromReceipt: true as const } : {}), ...(pattern === undefined ? {} : { pattern }) }
     }),
   }
 }
@@ -402,7 +428,7 @@ export function webhookPlan(
     const verify = tokenProof ? [] : definitions.map(executableVerifier)
     const fields: WebhookFields = {}
     const coverage = verify.map(signedInputs)
-    const notificationPoll = notificationPollPlan(reference, coverage)
+    const notificationPoll = notificationPollPlan(reference, coverage, sharedToken)
     const batch = batchPlan(selector)
     const equalFields = equalityPlan(require_equal, coverage)
     if (resourceConversation && (tokenProof || coverage.some(proof => !proof.has("body")) || body_formats?.includes("form"))) {

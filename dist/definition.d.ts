@@ -374,9 +374,15 @@ export interface EventsSurface {
         readonly secret: string;
         readonly headers: Readonly<Record<string, string>>;
         readonly body: string;
-        readonly expected: WebhookExampleMetadata & {
+        readonly expected: (WebhookExampleMetadata & {
             readonly proof: "signature";
             readonly events?: readonly WebhookExampleMetadata[];
+        }) | {
+            readonly proof: "shared_token";
+            readonly event: null;
+            readonly id: null;
+            readonly account: null;
+            readonly events?: never;
         };
     }[];
     readonly accepts?: readonly CredentialAcceptance[];
@@ -406,10 +412,17 @@ export interface EventsSurface {
     readonly more_verify?: readonly EventVerifier[];
     readonly notification_poll?: {
         readonly poll: string;
+    } & ({
+        readonly auth: "registration_token";
+        readonly subscription_input?: never;
+        readonly subscription_field?: never;
+        readonly input_fields?: never;
+    } | {
+        readonly auth?: never;
         readonly subscription_input: string;
         readonly subscription_field: string;
         readonly input_fields: Readonly<Record<string, string>>;
-    };
+    });
     readonly occurred_at?: {
         readonly unit: "s" | "ms" | "iso";
         readonly value: string;

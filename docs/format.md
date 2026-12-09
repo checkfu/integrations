@@ -124,6 +124,12 @@ are available as typed JavaScript objects through the per-definition exports.
   The catalog marks this source for managed setup. The `webhookSetup` export
   describes the source for endpoint creation. Setup requires a scoped credential
   to register the feed and obtain its signing secret.
+  For a header-only wake, set `auth` to `registration_token`. The host
+  generates a key for that registration and supplies it as a whole
+  value in the create body. Use a header-based token verifier and an opaque
+  Link stream through the same credential. The interpreter ignores
+  callback bytes. Any poll path inputs must come from public inputs used
+  in registration. The returned API rows supply all events and IDs.
   The source can record `requires`, `setup`, `by_hand`, `body`, `batch`,
   `deliveries_repeat`, `event_id`, `event_type`, `event_account`, and `type_from_key` with
   `in` and `keys`. `occurred_at` records a `value` and `unit`.
