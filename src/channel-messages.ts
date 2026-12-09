@@ -11,7 +11,10 @@ import { bodyValue, isRecord, nonempty, readValue, renderValue } from "./webhook
 import { verifyWebhook } from "./webhooks.js"
 import type { SignedWebhookOptions, WebhookRequest, WebhookSecrets } from "./webhooks.js"
 
-export { prepareFormMessageLookup, readFormMessageLookup } from "./channel-form-lookup.js"
+export {
+  formMessageInstallationRequest, formMessageReplyRequest, formMessageTransport, prepareFormMessageLookup,
+  readFormMessageInstallation, readFormMessageLookup, readFormMessageReply,
+} from "./channel-form-lookup.js"
 
 export type { ChannelFile } from "./channel-files.js"
 export type { ChannelAdmission, ChannelInstallation } from "./channel-admission.js"

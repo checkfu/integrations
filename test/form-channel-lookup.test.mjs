@@ -70,3 +70,27 @@ test("aliases of a signed form never establish a resource ID or a routable messa
     assert.throws(() => defineService(definition), /form_message_lookup/u)
   }
 })
+
+test("the owned recipient and reply transport use one account and the configured addresses", async () => {
+  const address = { account, recipient }
+  const install = channel.formMessageInstallationRequest(sample.id, address)
+  assert.equal(install?.url, `https://api.twilio.com/2010-04-01/Accounts/${account}/IncomingPhoneNumbers.json?PhoneNumber=%2B18005551212`)
+  const entry = { account_sid: account, phone_number: recipient, capabilities: { sms: true } }
+  assert.ok(await channel.readFormMessageInstallation(sample.id, Response.json({
+    next_page_uri: null, incoming_phone_numbers: [entry],
+  }), address))
+  for (const body of [
+    { next_page_uri: "/another", incoming_phone_numbers: [entry] },
+    { next_page_uri: null, incoming_phone_numbers: [entry, entry] },
+    { next_page_uri: null, incoming_phone_numbers: [{ ...entry, capabilities: { sms: false } }] },
+  ]) assert.equal(await channel.readFormMessageInstallation(sample.id, Response.json(body), address), false)
+  const reply = channel.formMessageReplyRequest(sample.id, address, sender, "Reply")
+  assert.equal(reply?.method, "POST")
+  assert.equal(reply?.url, `https://api.twilio.com/2010-04-01/Accounts/${account}/Messages.json`)
+  assert.deepEqual(Object.fromEntries(new URLSearchParams(await reply?.text())), { From: recipient, To: sender, Body: "Reply" })
+  assert.equal(channel.formMessageReplyRequest(sample.id, address, recipient, "Reply"), null)
+  const answer = { account_sid: account, sid: id, from: recipient, to: sender }
+  assert.ok(await channel.readFormMessageReply(sample.id, Response.json(answer, { status: 201 }), address, sender))
+  assert.equal(await channel.readFormMessageReply(sample.id, Response.json({ ...answer, to: recipient }, { status: 201 }), address, sender), false)
+  assert.equal(channel.formMessageTransport(sample.id)?.acknowledgement.text, "<Response></Response>")
+})

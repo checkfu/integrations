@@ -1,6 +1,10 @@
 import type { CatalogChannelSource, ChannelMessage } from "./channel-messages.js";
+import type { ChannelRequest, FormMessageLookup } from "./definition.js";
 import type { WebhookRequest, WebhookSecrets } from "./webhooks.js";
-export type { FormMessageLookup } from "./definition.js";
+export interface FormMessageChannel {
+    readonly lookup: FormMessageLookup;
+    readonly reply: ChannelRequest;
+}
 type Recipient = {
     readonly account: string;
     readonly recipient: string;
@@ -20,3 +24,18 @@ export declare function readFormMessageLookup(source: CatalogChannelSource, resp
     readonly nowMs: number;
     readonly maxAgeMs: number;
 }): Promise<ChannelMessage | null>;
+export declare function formMessageTransport(source: CatalogChannelSource): {
+    acknowledgement: {
+        status: number;
+        text: string;
+        headers: {
+            "content-type": string;
+        };
+    };
+    maxReplyCharacters: number;
+} | null;
+export declare function formMessageInstallationRequest(source: CatalogChannelSource, { account, recipient }: Recipient): Request | null;
+export declare function readFormMessageInstallation(source: CatalogChannelSource, response: Response, { account, recipient }: Recipient): Promise<boolean>;
+export declare function formMessageReplyRequest(source: CatalogChannelSource, { account, recipient }: Recipient, sender: string, text: string): Request | null;
+export declare function readFormMessageReply(source: CatalogChannelSource, response: Response, { account, recipient }: Recipient, sender: string): Promise<boolean>;
+export {};

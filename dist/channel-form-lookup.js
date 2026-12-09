@@ -2,13 +2,14 @@ import { apiRequest } from "./api.js";
 import { matchesJsonFields } from "./channel-admission.js";
 import { channel_form_lookup } from "./generated/channel-form-lookup.js";
 import { readJson } from "./json-response.js";
-import { bodyValue, nonempty } from "./webhook-values.js";
+import { bodyValue, isRecord, nonempty, renderValue } from "./webhook-values.js";
 import { verifyWebhook } from "./webhooks.js";
 const lookupDefinitions = channel_form_lookup;
-function ruleFor(source) {
-    return typeof source === "string"
-        ? Object.hasOwn(lookupDefinitions, source) ? lookupDefinitions[source] : undefined
-        : source.reference.surfaces.channel?.form_message_lookup;
+function channelFor(source) {
+    if (typeof source === "string")
+        return Object.hasOwn(lookupDefinitions, source) ? lookupDefinitions[source] : undefined;
+    const channel = source.reference.surfaces.channel;
+    return channel?.form_message_lookup === undefined ? undefined : { lookup: channel.form_message_lookup, reply: channel.reply };
 }
 function matching(value, pattern) {
     if (typeof value !== "string" || value.length === 0 || value.length > 128)
@@ -18,7 +19,7 @@ function matching(value, pattern) {
 }
 /** Verify the callback and prepare a bounded read using only the form's resource locator. */
 export async function prepareFormMessageLookup(source, delivery, secret, { account, recipient, receiverUrl }) {
-    const rule = ruleFor(source);
+    const rule = channelFor(source)?.lookup;
     if (rule === undefined || delivery.body.byteLength > 32 * 1024 ||
         !matching(account, rule.account_pattern) || !matching(recipient, rule.address_pattern))
         return null;
@@ -42,7 +43,7 @@ function utcReceiptTime(value) {
 }
 /** Read the host's response from that request. No message fields come from the callback. */
 export async function readFormMessageLookup(source, response, lookup, { account, recipient, nowMs, maxAgeMs }) {
-    const rule = ruleFor(source);
+    const rule = channelFor(source)?.lookup;
     if (rule === undefined || response.status !== 200 || response.redirected ||
         lookup.account !== account || lookup.recipient !== recipient ||
         !matching(account, rule.account_pattern) || !matching(recipient, rule.address_pattern) ||
@@ -63,4 +64,59 @@ export async function readFormMessageLookup(source, response, lookup, { account,
         time > nowMs || nowMs - time > maxAgeMs)
         return null;
     return { kind: "direct", id, route: recipient, space: sender, sender, text, thread: null };
+}
+export function formMessageTransport(source) {
+    const transport = channelFor(source)?.lookup.transport;
+    return transport === undefined ? null : {
+        acknowledgement: { status: 200, text: transport.acknowledge.body, headers: { "content-type": transport.acknowledge.content_type } },
+        maxReplyCharacters: transport.reply_max_characters,
+    };
+}
+export function formMessageInstallationRequest(source, { account, recipient }) {
+    const rule = channelFor(source)?.lookup;
+    const check = rule?.transport?.installation;
+    if (rule === undefined || check === undefined || !matching(account, rule.account_pattern) ||
+        !matching(recipient, rule.address_pattern) || !/^[a-z0-9_-]+$/iu.test(account))
+        return null;
+    const path = check.request.slice("GET ".length).replace("{account}", account);
+    return apiRequest(source, { method: "GET", path, query: { [check.recipient_parameter]: recipient } });
+}
+export async function readFormMessageInstallation(source, response, { account, recipient }) {
+    const check = channelFor(source)?.lookup.transport?.installation;
+    if (check === undefined || response.status !== 200 || response.redirected) {
+        await response.body?.cancel().catch(() => undefined);
+        return false;
+    }
+    const body = await readJson(response, 16 * 1024);
+    const list = bodyValue(body, check.items);
+    return bodyValue(body, check.next) === null && Array.isArray(list) && list.length === 1 &&
+        bodyValue(list[0], check.account) === account && bodyValue(list[0], check.recipient) === recipient &&
+        matchesJsonFields(list[0], check.when, false);
+}
+export function formMessageReplyRequest(source, { account, recipient }, sender, text) {
+    const channel = channelFor(source);
+    const rule = channel?.lookup;
+    const max = rule?.transport?.reply_max_characters;
+    if (channel === undefined || rule === undefined || max === undefined ||
+        !matching(account, rule.account_pattern) || !/^[a-z0-9_-]+$/iu.test(account) ||
+        !matching(recipient, rule.address_pattern) || !matching(sender, rule.address_pattern) ||
+        sender === recipient || text === "" || text.length > max)
+        return null;
+    const path = channel.reply.request.slice("POST ".length).replace("{account}", account);
+    const values = { "address.space": sender, "address.route": recipient, text };
+    const body = Object.fromEntries(Object.entries(channel.reply.body).map(([key, template]) => [key, typeof template === "string" ? renderValue(template, name => Object.hasOwn(values, name) ? values[name] : null) : null]));
+    if (Object.values(body).some(value => value === null))
+        return null;
+    return apiRequest(source, { method: "POST", path, body });
+}
+export async function readFormMessageReply(source, response, { account, recipient }, sender) {
+    const fields = channelFor(source)?.lookup.response;
+    if (fields === undefined || !response.ok || response.redirected) {
+        await response.body?.cancel().catch(() => undefined);
+        return false;
+    }
+    const body = await readJson(response, 16 * 1024);
+    return isRecord(body) && nonempty(bodyValue(body, fields.id)) !== null &&
+        bodyValue(body, fields.account) === account && bodyValue(body, fields.recipient) === sender &&
+        bodyValue(body, fields.sender) === recipient;
 }

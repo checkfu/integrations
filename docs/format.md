@@ -613,6 +613,12 @@ Set `timestamp_format` to `rfc2822_utc` for RFC 2822 timestamps with a
 UTC offset. Send the request through the host's credential and egress policy.
 `readFormMessageLookup` checks the observed ID, account, recipient, conditions,
 and host-supplied freshness window before projecting any message.
+A `transport` may also prove an `installation` with a filtered, complete list
+of one matching recipient. Define a `recipient_parameter` and the response
+`items`, account, recipient and `next` fields, with fixed capability conditions.
+The `acknowledge` block sets the static response body and `content_type`.
+The same account and addresses constrain replies, with a
+`reply_max_characters` limit.
 
 ## Providers and runtime records
 

@@ -58,6 +58,24 @@ export default {
             },
             "channel": {
                 "form_message_lookup": {
+                    "transport": {
+                        "installation": {
+                            "request": "GET /2010-04-01/Accounts/{account}/IncomingPhoneNumbers.json",
+                            "recipient_parameter": "PhoneNumber",
+                            "items": "incoming_phone_numbers",
+                            "next": "next_page_uri",
+                            "account": "account_sid",
+                            "recipient": "phone_number",
+                            "when": {
+                                "capabilities.sms": true
+                            }
+                        },
+                        "acknowledge": {
+                            "content_type": "text/xml",
+                            "body": "<Response></Response>"
+                        },
+                        "reply_max_characters": 1600
+                    },
                     "request": "GET /2010-04-01/Accounts/{account}/Messages/{resource_id}.json",
                     "credential": "basic",
                     "form_id": "MessageSid",
@@ -97,7 +115,7 @@ export default {
                 ],
                 "reply": {
                     "credential": "basic",
-                    "request": "POST /2010-04-01/Accounts/{settings.account_sid}/Messages.json",
+                    "request": "POST /2010-04-01/Accounts/{account}/Messages.json",
                     "body": {
                         "To": "{address.space}",
                         "From": "{address.route}",
@@ -195,7 +213,8 @@ export default {
                     "https://www.twilio.com/docs/usage/webhooks/messaging-webhooks",
                     "https://www.twilio.com/docs/messaging/twiml",
                     "https://www.twilio.com/docs/messaging/api/message-resource#fetch-a-message-resource",
-                    "https://help.twilio.com/articles/46569585455003"
+                    "https://help.twilio.com/articles/46569585455003",
+                    "https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource"
                 ]
             }
         },

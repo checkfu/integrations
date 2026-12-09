@@ -291,8 +291,10 @@ if (stale) {
         })),
       }
     }),
-    render(services, "services", "channel-form-lookup", "FormMessageLookup", ({ reference }) =>
-      reference.surfaces.channel?.form_message_lookup ?? null),
+    render(services, "services", "channel-form-lookup", "FormMessageChannel", ({ reference }) => {
+      const channel = reference.surfaces.channel
+      return channel?.form_message_lookup === undefined ? null : { lookup: channel.form_message_lookup, reply: channel.reply }
+    }),
     render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces, reference }) =>
       surfaces?.channel === undefined ? null : {
         name,

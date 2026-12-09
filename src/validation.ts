@@ -518,7 +518,7 @@ function validateSubscriptionActivation(subscribe: Record<string, unknown>, path
 
 function validateFormMessageLookup(lookup: unknown, path: string) {
   if (!isMapping(lookup) || !hasOnlyKeys(lookup, [
-    "request", "credential", "form_id", "id_pattern", "account_pattern", "address_pattern", "response",
+    "request", "credential", "form_id", "id_pattern", "account_pattern", "address_pattern", "response", "transport",
   ]) || typeof lookup.request !== "string" ||
       !/^GET (?:\/[a-z0-9_-][a-z0-9_.-]*|\/\{account\}|\/\{resource_id\}(?:\.[a-z0-9]+)?)+$/iu.test(lookup.request) ||
       lookup.request.split("{account}").length !== 2 || lookup.request.split("{resource_id}").length !== 2 ||
@@ -541,6 +541,28 @@ function validateFormMessageLookup(lookup: unknown, path: string) {
   }
   for (const field of fields) requireJsonField(response[field], `${path}.response.${field}`)
   validateJsonConditions(response.when, `${path}.response.when`)
+}
+
+function validateFormMessageTransport(transport: unknown, reply: unknown, path: string) {
+  const installation = isMapping(transport) ? transport.installation : undefined
+  const ack = isMapping(transport) ? transport.acknowledge : undefined
+  if (!isMapping(transport) || !isMapping(installation) || !isMapping(installation.when) ||
+      Object.keys(installation.when).length === 0 || typeof installation.request !== "string" ||
+      !/^GET (?:\/[a-z0-9_][a-z0-9_.-]*|\/\{account\})+$/iu.test(installation.request) ||
+      installation.request.split("{account}").length !== 2 ||
+      typeof installation.recipient_parameter !== "string" || !/^[a-z][a-z0-9_]*$/iu.test(installation.recipient_parameter) ||
+      !isMapping(ack) || typeof ack.content_type !== "string" || !/^[a-z]+\/[a-z0-9+.-]+$/iu.test(ack.content_type) ||
+      typeof ack.body !== "string" || ack.body.length > 1024 ||
+      typeof transport.reply_max_characters !== "number" || !Number.isSafeInteger(transport.reply_max_characters) ||
+      transport.reply_max_characters <= 0 || !isMapping(reply) || typeof reply.request !== "string" ||
+      !/^POST (?:\/[a-z0-9_][a-z0-9_.-]*|\/\{account\})+$/iu.test(reply.request) ||
+      reply.request.split("{account}").length !== 2 || !isMapping(reply.body) ||
+      Object.keys(reply.body).length !== 3 || !hasExactValue(reply.body, "{address.space}") ||
+      !hasExactValue(reply.body, "{address.route}") || !hasExactValue(reply.body, "{text}")) {
+    throw new Error(`${path}: expected a scoped installation read, fixed acknowledgement and addressed reply`)
+  }
+  for (const field of ["items", "next", "account", "recipient"]) requireJsonField(installation[field], `${path}.installation.${field}`)
+  validateJsonConditions(installation.when, `${path}.installation.when`)
 }
 
 function validateChannelFiles(files: unknown, path: string) {
@@ -774,6 +796,9 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
   if (name === "channel") {
     if (surface.form_message_lookup !== undefined) {
       validateFormMessageLookup(surface.form_message_lookup, `${path}.form_message_lookup`)
+      if (isMapping(surface.form_message_lookup) && surface.form_message_lookup.transport !== undefined) {
+        validateFormMessageTransport(surface.form_message_lookup.transport, surface.reply, `${path}.form_message_lookup.transport`)
+      }
     }
     const shared = surface.shared_conversation
     const check = isMapping(shared) ? shared.check : undefined

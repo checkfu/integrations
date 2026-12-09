@@ -504,6 +504,22 @@ export interface ChannelRequest {
     readonly request: string;
 }
 export interface FormMessageLookup {
+    readonly transport?: {
+        readonly installation: {
+            readonly request: string;
+            readonly recipient_parameter: string;
+            readonly items: string;
+            readonly next: string;
+            readonly account: string;
+            readonly recipient: string;
+            readonly when: JsonObject;
+        };
+        readonly acknowledge: {
+            readonly content_type: string;
+            readonly body: string;
+        };
+        readonly reply_max_characters: number;
+    };
     readonly request: string;
     readonly credential: string;
     readonly form_id: string;

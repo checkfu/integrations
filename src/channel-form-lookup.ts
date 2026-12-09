@@ -1,14 +1,17 @@
 import { apiRequest } from "./api.js"
 import { matchesJsonFields } from "./channel-admission.js"
 import type { CatalogChannelSource, ChannelMessage } from "./channel-messages.js"
-import type { FormMessageLookup } from "./definition.js"
+import type { ChannelRequest, FormMessageLookup } from "./definition.js"
 import { channel_form_lookup } from "./generated/channel-form-lookup.js"
 import { readJson } from "./json-response.js"
-import { bodyValue, nonempty } from "./webhook-values.js"
+import { bodyValue, isRecord, nonempty, renderValue } from "./webhook-values.js"
 import { verifyWebhook } from "./webhooks.js"
 import type { WebhookRequest, WebhookSecrets } from "./webhooks.js"
 
-export type { FormMessageLookup } from "./definition.js"
+export interface FormMessageChannel {
+  readonly lookup: FormMessageLookup
+  readonly reply: ChannelRequest
+}
 
 type Recipient = { readonly account: string; readonly recipient: string }
 
@@ -19,12 +22,12 @@ interface PreparedFormMessageLookup extends Recipient {
   readonly request: Request
 }
 
-const lookupDefinitions: Readonly<Record<string, FormMessageLookup | undefined>> = channel_form_lookup
+const lookupDefinitions: Readonly<Record<string, FormMessageChannel | undefined>> = channel_form_lookup
 
-function ruleFor(source: CatalogChannelSource) {
-  return typeof source === "string"
-    ? Object.hasOwn(lookupDefinitions, source) ? lookupDefinitions[source] : undefined
-    : source.reference.surfaces.channel?.form_message_lookup
+function channelFor(source: CatalogChannelSource): FormMessageChannel | undefined {
+  if (typeof source === "string") return Object.hasOwn(lookupDefinitions, source) ? lookupDefinitions[source] : undefined
+  const channel = source.reference.surfaces.channel
+  return channel?.form_message_lookup === undefined ? undefined : { lookup: channel.form_message_lookup, reply: channel.reply }
 }
 
 function matching(value: unknown, pattern: string): value is string {
@@ -38,7 +41,7 @@ export async function prepareFormMessageLookup(
   source: CatalogChannelSource, delivery: WebhookRequest, secret: WebhookSecrets,
   { account, recipient, receiverUrl }: Recipient & { readonly receiverUrl: string },
 ): Promise<PreparedFormMessageLookup | null> {
-  const rule = ruleFor(source)
+  const rule = channelFor(source)?.lookup
   if (rule === undefined || delivery.body.byteLength > 32 * 1024 ||
       !matching(account, rule.account_pattern) || !matching(recipient, rule.address_pattern)) return null
   const verified = await verifyWebhook(source, delivery, secret, { receiverUrl })
@@ -64,7 +67,7 @@ export async function readFormMessageLookup(
   lookup: Pick<PreparedFormMessageLookup, "account" | "recipient" | "resourceId">,
   { account, recipient, nowMs, maxAgeMs }: Recipient & { readonly nowMs: number; readonly maxAgeMs: number },
 ): Promise<ChannelMessage | null> {
-  const rule = ruleFor(source)
+  const rule = channelFor(source)?.lookup
   if (rule === undefined || response.status !== 200 || response.redirected ||
       lookup.account !== account || lookup.recipient !== recipient ||
       !matching(account, rule.account_pattern) || !matching(recipient, rule.address_pattern) ||
@@ -84,4 +87,62 @@ export async function readFormMessageLookup(
       !matchesJsonFields(body, fields.when, false) || !Number.isFinite(time) ||
       time > nowMs || nowMs - time > maxAgeMs) return null
   return { kind: "direct", id, route: recipient, space: sender, sender, text, thread: null }
+}
+
+export function formMessageTransport(source: CatalogChannelSource) {
+  const transport = channelFor(source)?.lookup.transport
+  return transport === undefined ? null : {
+    acknowledgement: { status: 200, text: transport.acknowledge.body, headers: { "content-type": transport.acknowledge.content_type } },
+    maxReplyCharacters: transport.reply_max_characters,
+  }
+}
+
+export function formMessageInstallationRequest(source: CatalogChannelSource, { account, recipient }: Recipient) {
+  const rule = channelFor(source)?.lookup
+  const check = rule?.transport?.installation
+  if (rule === undefined || check === undefined || !matching(account, rule.account_pattern) ||
+      !matching(recipient, rule.address_pattern) || !/^[a-z0-9_-]+$/iu.test(account)) return null
+  const path = check.request.slice("GET ".length).replace("{account}", account)
+  return apiRequest(source, { method: "GET", path, query: { [check.recipient_parameter]: recipient } })
+}
+
+export async function readFormMessageInstallation(source: CatalogChannelSource, response: Response, { account, recipient }: Recipient) {
+  const check = channelFor(source)?.lookup.transport?.installation
+  if (check === undefined || response.status !== 200 || response.redirected) {
+    await response.body?.cancel().catch(() => undefined)
+    return false
+  }
+  const body = await readJson(response, 16 * 1024)
+  const list = bodyValue(body, check.items)
+  return bodyValue(body, check.next) === null && Array.isArray(list) && list.length === 1 &&
+    bodyValue(list[0], check.account) === account && bodyValue(list[0], check.recipient) === recipient &&
+    matchesJsonFields(list[0], check.when, false)
+}
+
+export function formMessageReplyRequest(source: CatalogChannelSource, { account, recipient }: Recipient, sender: string, text: string) {
+  const channel = channelFor(source)
+  const rule = channel?.lookup
+  const max = rule?.transport?.reply_max_characters
+  if (channel === undefined || rule === undefined || max === undefined ||
+      !matching(account, rule.account_pattern) || !/^[a-z0-9_-]+$/iu.test(account) ||
+      !matching(recipient, rule.address_pattern) || !matching(sender, rule.address_pattern) ||
+      sender === recipient || text === "" || text.length > max) return null
+  const path = channel.reply.request.slice("POST ".length).replace("{account}", account)
+  const values = { "address.space": sender, "address.route": recipient, text }
+  const body = Object.fromEntries(Object.entries(channel.reply.body).map(([key, template]) =>
+    [key, typeof template === "string" ? renderValue(template, name => Object.hasOwn(values, name) ? values[name as keyof typeof values] : null) : null]))
+  if (Object.values(body).some(value => value === null)) return null
+  return apiRequest(source, { method: "POST", path, body })
+}
+
+export async function readFormMessageReply(source: CatalogChannelSource, response: Response, { account, recipient }: Recipient, sender: string) {
+  const fields = channelFor(source)?.lookup.response
+  if (fields === undefined || !response.ok || response.redirected) {
+    await response.body?.cancel().catch(() => undefined)
+    return false
+  }
+  const body = await readJson(response, 16 * 1024)
+  return isRecord(body) && nonempty(bodyValue(body, fields.id)) !== null &&
+    bodyValue(body, fields.account) === account && bodyValue(body, fields.recipient) === sender &&
+    bodyValue(body, fields.sender) === recipient
 }
