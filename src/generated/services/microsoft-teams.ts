@@ -94,6 +94,44 @@ export default {
           "id_pattern": "^[0-9]{1,24}$",
           "request": "/v1.0/teams/{team}/channels/{channel}/messages/{id}",
           "resource_template": "teams('{team}')/channels('{channel}')/messages('{id}')",
+          "registration": {
+            "collection": "/v1.0/subscriptions",
+            "resource": "/teams/{team}/channels/{channel}/messages",
+            "min_lifetime_seconds": 2700,
+            "max_lifetime_seconds": 259200,
+            "validation_query": "validationToken",
+            "create": {
+              "resource": "{resource}",
+              "changeType": "created",
+              "notificationUrl": "{callback}",
+              "lifecycleNotificationUrl": "{lifecycle_callback}",
+              "includeResourceData": false,
+              "expirationDateTime": "{expires_at}",
+              "clientState": "{secret}"
+            },
+            "renew": {
+              "expirationDateTime": "{expires_at}"
+            },
+            "receipt": {
+              "id": "id",
+              "resource": "resource",
+              "callback": "notificationUrl",
+              "lifecycle_callback": "lifecycleNotificationUrl",
+              "creator": "creatorId",
+              "expires_at": "expirationDateTime",
+              "token": "clientState",
+              "when": {
+                "changeType": "created"
+              }
+            },
+            "lifecycle": {
+              "event": "lifecycleEvent",
+              "actions": {
+                "reauthorizationRequired": "renew",
+                "subscriptionRemoved": "recreate"
+              }
+            }
+          },
           "notification": {
             "items": "value",
             "token": "clientState",
@@ -302,6 +340,9 @@ export default {
         "read": "2026-12-09",
         "from": [
           "https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage",
+          "https://learn.microsoft.com/en-us/graph/api/resources/subscription",
+          "https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks",
+          "https://learn.microsoft.com/en-us/graph/change-notifications-lifecycle-events",
           "https://learn.microsoft.com/en-us/graph/api/chatmessage-get?view=graph-rest-1.0",
           "https://learn.microsoft.com/en-us/graph/api/chatmessage-post-replies?view=graph-rest-1.0",
           "https://learn.microsoft.com/en-us/graph/api/user-get?view=graph-rest-1.0",

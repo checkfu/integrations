@@ -516,9 +516,53 @@ function validateSubscriptionActivation(subscribe: Record<string, unknown>, path
   }
 }
 
+function validateChannelResourceRegistration(registration: unknown, inputs: readonly string[], path: string) {
+  if (!isMapping(registration) || !hasOnlyKeys(registration, [
+    "collection", "resource", "min_lifetime_seconds", "max_lifetime_seconds", "validation_query",
+    "create", "renew", "receipt", "lifecycle",
+  ]) || typeof registration.collection !== "string" ||
+      !/^(?:\/[a-z0-9][a-z0-9_.-]*)+$/iu.test(registration.collection) ||
+      typeof registration.resource !== "string" ||
+      !/^(?:\/(?:[a-z0-9][a-z0-9_.-]*|\{[a-z][a-z0-9_]*\}))+$/iu.test(registration.resource) ||
+      JSON.stringify(Array.from(registration.resource.matchAll(/\{([a-z][a-z0-9_]*)\}/gu), match => match[1]).sort()) !==
+        JSON.stringify(inputs) ||
+      typeof registration.max_lifetime_seconds !== "number" || !Number.isSafeInteger(registration.max_lifetime_seconds) ||
+      typeof registration.min_lifetime_seconds !== "number" || !Number.isSafeInteger(registration.min_lifetime_seconds) ||
+      registration.min_lifetime_seconds <= 0 || registration.min_lifetime_seconds > registration.max_lifetime_seconds ||
+      registration.max_lifetime_seconds > 31_536_000 ||
+      typeof registration.validation_query !== "string" || !/^[a-z][a-z0-9_-]{0,63}$/iu.test(registration.validation_query)) {
+    throw new Error(`${path}: expected a fixed collection, scoped resource, lifetime and validation query`)
+  }
+
+  const createValues = ["resource", "callback", "lifecycle_callback", "expires_at", "secret"]
+  if (!isMapping(registration.create) || !createValues.every(key => hasExactValue(registration.create, `{${key}}`)) ||
+      !isMapping(registration.renew) || !hasExactValue(registration.renew, "{expires_at}")) {
+    throw new Error(`${path}: expected all registration values in create and an expiry in renew`)
+  }
+  validateSubscriptionTemplate(registration.create, new Set(createValues), `${path}.create`)
+  validateSubscriptionTemplate(registration.renew, new Set(["expires_at"]), `${path}.renew`)
+
+  const { receipt, lifecycle } = registration
+  const fields = ["id", "resource", "callback", "lifecycle_callback", "creator", "expires_at", "token"]
+  if (!isMapping(receipt) || !hasOnlyKeys(receipt, [...fields, "when"]) ||
+      new Set(fields.map(field => receipt[field])).size !== fields.length ||
+      !isMapping(receipt.when) || Object.keys(receipt.when).length === 0) {
+    throw new Error(`${path}.receipt: expected distinct JSON field paths and receipt conditions`)
+  }
+  for (const field of fields) requireJsonField(receipt[field], `${path}.receipt.${field}`)
+  validateJsonConditions(receipt.when, `${path}.receipt.when`)
+  if (!isMapping(lifecycle) || !hasOnlyKeys(lifecycle, ["event", "actions"]) ||
+      !isMapping(lifecycle.actions) || Object.keys(lifecycle.actions).length === 0 ||
+      Object.entries(lifecycle.actions).some(([key, action]) =>
+        !/^[a-z][a-z0-9_-]{0,63}$/iu.test(key) || !["renew", "recreate", "resync"].some(value => action === value))) {
+    throw new Error(`${path}.lifecycle: expected an event field and supported maintenance actions`)
+  }
+  requireJsonField(lifecycle.event, `${path}.lifecycle.event`)
+}
+
 function validateChannelResourceNotification(rule: unknown, path: string) {
   if (!isMapping(rule) || !hasOnlyKeys(rule, [
-    "base_url", "credential", "inputs", "id_pattern", "request", "resource_template", "notification", "response", "reply",
+    "base_url", "credential", "inputs", "id_pattern", "request", "resource_template", "notification", "response", "reply", "registration",
   ]) || typeof rule.base_url !== "string" || !/^https:\/\/[a-z0-9-]+(?:[.][a-z0-9-]+)+$/iu.test(rule.base_url) ||
       !nonempty(rule.credential) || !isMapping(rule.inputs) || Object.keys(rule.inputs).length === 0 ||
       Object.keys(rule.inputs).length > 8 || Object.keys(rule.inputs).some(key => key === "id" || !/^[a-z][a-z0-9_]*$/u.test(key))) {
@@ -559,6 +603,9 @@ function validateChannelResourceNotification(rule: unknown, path: string) {
     validateJsonConditions(entry.when, `${path}.${group}.when`)
   }
   for (const [key, field] of Object.entries(response.inputs)) requireJsonField(field, `${path}.response.inputs.${key}`)
+  if (rule.registration !== undefined) {
+    validateChannelResourceRegistration(rule.registration, names.filter(name => name !== "id"), `${path}.registration`)
+  }
   const { reply } = rule
   if (reply !== undefined) {
     const at = `${path}.reply`

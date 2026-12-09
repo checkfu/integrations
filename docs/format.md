@@ -643,6 +643,19 @@ only for the same root that the host read and admitted. The reply receipt
 must name its new `id`, the original `parent`, and the pinned `sender`
 and `tenant`.
 
+The optional `registration` declares the fixed `collection` path, scoped
+`resource`, `min_lifetime_seconds`, `max_lifetime_seconds`, and POST
+`validation_query`. The
+`create` body uses the resource, delivery and lifecycle callbacks, expiry,
+and token. The `renew` body uses the new expiry. The `receipt` maps the
+provider's `id`, `resource`, `callback`, `lifecycle_callback`, `creator`,
+`expires_at`, optional echoed `token`, and fixed `when` conditions.
+The host supplies distinct HTTPS paths ending in the same pending
+registration nonce, plus a separate notification secret. The `lifecycle`
+maps the `event` field to `actions` for renewal, recreation or resync.
+Lifecycle rows must match the same subscription, tenant, and secret as
+message rows. The host owns authenticated requests and durable scheduling.
+
 ## Providers and runtime records
 
 - A provider's `kind` identifies a direct provider or a gateway.

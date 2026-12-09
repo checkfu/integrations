@@ -512,6 +512,30 @@ export interface FormMessageLookup {
   }
 }
 
+export interface ChannelResourceRegistration {
+  readonly collection: string
+  readonly resource: string
+  readonly min_lifetime_seconds: number
+  readonly max_lifetime_seconds: number
+  readonly validation_query: string
+  readonly create: JsonObject
+  readonly renew: JsonObject
+  readonly receipt: {
+    readonly id: string
+    readonly resource: string
+    readonly callback: string
+    readonly lifecycle_callback: string
+    readonly creator: string
+    readonly expires_at: string
+    readonly token: string
+    readonly when: JsonObject
+  }
+  readonly lifecycle: {
+    readonly event: string
+    readonly actions: Readonly<Record<string, "renew" | "recreate" | "resync">>
+  }
+}
+
 export interface ChannelResourceNotification {
   readonly base_url: string
   readonly credential: string
@@ -519,6 +543,7 @@ export interface ChannelResourceNotification {
   readonly id_pattern: string
   readonly request: string
   readonly resource_template: string
+  readonly registration?: ChannelResourceRegistration
   readonly notification: {
     readonly items: string
     readonly token: string

@@ -18,10 +18,12 @@ export {
 } from "./channel-form-lookup.js"
 
 export {
-  channelResourceIdentityRequest, channelResourceReplyRequest, channelResourceRequests,
-  readChannelResourceIdentity, readChannelResourceMessage, readChannelResourceReply,
+  channelResourceIdentityRequest, channelResourceLifecycle, channelResourceReplyRequest, channelResourceRequests,
+  channelResourceValidation, createChannelResourceSubscription, maintainChannelResourceSubscription,
+  readChannelResourceIdentity, readChannelResourceMessage, readChannelResourceReply, readChannelResourceSubscription,
 } from "./channel-resource-notifications.js"
 
+export type { ChannelResourceSubscriptionInput } from "./channel-resource-notifications.js"
 export type { ChannelFile } from "./channel-files.js"
 export type { ChannelAdmission, ChannelInstallation } from "./channel-admission.js"
 

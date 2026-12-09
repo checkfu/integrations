@@ -1,5 +1,5 @@
 import type { CatalogChannelSource } from "./channel-messages.js";
-export type { ChannelResourceNotification } from "./definition.js";
+export type { ChannelResourceNotification, ChannelResourceRegistration } from "./definition.js";
 type Values = Readonly<Record<string, string>>;
 interface NotificationBinding {
     readonly inputs: Values;
@@ -44,3 +44,46 @@ export declare function readChannelResourceReply(source: CatalogChannelSource, r
     readonly sender: string;
     readonly tenant: string;
 }): Promise<string | null>;
+interface ResourceCallbacks {
+    readonly callback: string;
+    readonly lifecycleCallback: string;
+    readonly nonce: string;
+}
+export interface ChannelResourceSubscriptionInput extends ResourceCallbacks {
+    readonly inputs: Values;
+    readonly token: string;
+    readonly sender: string;
+    readonly nowMs: number;
+    readonly expiresAt: string;
+}
+export declare function createChannelResourceSubscription(source: CatalogChannelSource, input: ChannelResourceSubscriptionInput): {
+    credential: string;
+    request: Request;
+} | null;
+/** A follow-up receipt must retain the already claimed ID and all immutable registration coordinates. */
+export declare function readChannelResourceSubscription(source: CatalogChannelSource, response: Response, input: ChannelResourceSubscriptionInput, expectedId?: string): Promise<{
+    id: string;
+    expiresAt: string;
+} | null>;
+export declare function maintainChannelResourceSubscription(source: CatalogChannelSource, subscription: string, input: ChannelResourceSubscriptionInput): {
+    credential: string;
+    confirm: Request;
+    renew: Request;
+    remove: Request;
+} | null;
+/** Call only for a pending registration whose callback URLs contain the host's fresh nonce. */
+export declare function channelResourceValidation(source: CatalogChannelSource, request: {
+    readonly url: string;
+    readonly method: string;
+    readonly body: Uint8Array;
+}, pending: ResourceCallbacks): {
+    readonly status: 200;
+    readonly headers: {
+        readonly "content-type": "text/plain; charset=utf-8";
+        readonly "cache-control": "no-store";
+        readonly "x-content-type-options": "nosniff";
+    };
+    readonly body: string;
+} | null;
+/** Translate authenticated lifecycle rows into actions. The host owns scheduling and side effects. */
+export declare function channelResourceLifecycle(source: CatalogChannelSource, raw: Uint8Array, binding: NotificationBinding): Promise<("recreate" | "renew" | "resync")[]>;

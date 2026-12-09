@@ -74,6 +74,44 @@ declare const _default: {
                     readonly id_pattern: "^[0-9]{1,24}$";
                     readonly request: "/v1.0/teams/{team}/channels/{channel}/messages/{id}";
                     readonly resource_template: "teams('{team}')/channels('{channel}')/messages('{id}')";
+                    readonly registration: {
+                        readonly collection: "/v1.0/subscriptions";
+                        readonly resource: "/teams/{team}/channels/{channel}/messages";
+                        readonly min_lifetime_seconds: 2700;
+                        readonly max_lifetime_seconds: 259200;
+                        readonly validation_query: "validationToken";
+                        readonly create: {
+                            readonly resource: "{resource}";
+                            readonly changeType: "created";
+                            readonly notificationUrl: "{callback}";
+                            readonly lifecycleNotificationUrl: "{lifecycle_callback}";
+                            readonly includeResourceData: false;
+                            readonly expirationDateTime: "{expires_at}";
+                            readonly clientState: "{secret}";
+                        };
+                        readonly renew: {
+                            readonly expirationDateTime: "{expires_at}";
+                        };
+                        readonly receipt: {
+                            readonly id: "id";
+                            readonly resource: "resource";
+                            readonly callback: "notificationUrl";
+                            readonly lifecycle_callback: "lifecycleNotificationUrl";
+                            readonly creator: "creatorId";
+                            readonly expires_at: "expirationDateTime";
+                            readonly token: "clientState";
+                            readonly when: {
+                                readonly changeType: "created";
+                            };
+                        };
+                        readonly lifecycle: {
+                            readonly event: "lifecycleEvent";
+                            readonly actions: {
+                                readonly reauthorizationRequired: "renew";
+                                readonly subscriptionRemoved: "recreate";
+                            };
+                        };
+                    };
                     readonly notification: {
                         readonly items: "value";
                         readonly token: "clientState";
@@ -235,7 +273,7 @@ declare const _default: {
             };
             readonly channel: {
                 readonly read: "2026-12-09";
-                readonly from: readonly ["https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage", "https://learn.microsoft.com/en-us/graph/api/chatmessage-get?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/chatmessage-post-replies?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/user-get?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/build-conversational-capability", "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/channel-and-group-conversations", "https://learn.microsoft.com/en-us/previous-versions/microsoftteams/platform/resources/bot-v3/bot-conversations/bots-conv-channel", "https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-send-and-receive-messages"];
+                readonly from: readonly ["https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage", "https://learn.microsoft.com/en-us/graph/api/resources/subscription", "https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks", "https://learn.microsoft.com/en-us/graph/change-notifications-lifecycle-events", "https://learn.microsoft.com/en-us/graph/api/chatmessage-get?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/chatmessage-post-replies?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/user-get?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/build-conversational-capability", "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/channel-and-group-conversations", "https://learn.microsoft.com/en-us/previous-versions/microsoftteams/platform/resources/bot-v3/bot-conversations/bots-conv-channel", "https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-send-and-receive-messages"];
             };
         };
     };

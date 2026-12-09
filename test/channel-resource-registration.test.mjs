@@ -1,0 +1,113 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import * as channels from "@checkfu/integrations/channel-messages"
+import teams from "@checkfu/integrations/services/microsoft-teams"
+import { defineService } from "@checkfu/integrations/validate"
+
+const tenant = "2432b57b-0abd-43db-aa7b-16eadd115d34"
+const team = "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b"
+const space = "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2"
+const sender = "8c0a1a67-50ce-4114-bb6c-da9c5dbcf6ca"
+const subscription = "9f9d1ed0-c9cc-42e7-8d80-a7fc4b0cda3c"
+const token = "fixture-client-state-used-only-for-notifications"
+const nonce = "fixture_validation_".padEnd(48, "x")
+const callback = `https://receiver.example.test/notify/${nonce}`
+const lifecycleCallback = `https://receiver.example.test/lifecycle/${nonce}`
+const nowMs = Date.parse("2026-12-09T12:00:00Z")
+const expiresAt = "2026-12-10T12:00:00.000Z"
+const input = { inputs: { team, channel: space }, callback, lifecycleCallback, nonce, token, nowMs, sender, expiresAt }
+const resource = `/teams/${team}/channels/${space}/messages`
+const source = teams.id
+
+test("resource subscription creation and renewal verify the same delegated channel and exact callback URLs", async () => {
+  // https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage#example-3-subscribe-to-messages-and-replies-in-a-channel-without-resource-data
+  for (const definition of [source, defineService({ ...teams, id: "private-managed-resource" })]) {
+    const planned = channels.createChannelResourceSubscription(definition, input)
+    assert.equal(planned?.request.url, "https://graph.microsoft.com/v1.0/subscriptions")
+    assert.equal(planned?.request.method, "POST")
+    assert.equal(planned?.request.redirect, "manual")
+    assert.equal(planned?.request.headers.has("authorization"), false)
+    const payload = await planned?.request.json()
+    assert.deepEqual(payload, {
+      resource, changeType: "created", notificationUrl: callback, lifecycleNotificationUrl: lifecycleCallback,
+      includeResourceData: false, expirationDateTime: expiresAt, clientState: token,
+    })
+    const receipt = { ...payload, id: subscription, creatorId: sender }
+    assert.deepEqual(await channels.readChannelResourceSubscription(definition, Response.json(receipt, { status: 201 }), input),
+      { id: subscription, expiresAt })
+    for (const patch of [
+      { resource: "/teams/another/channels/else/messages" }, { notificationUrl: callback + "/another" },
+      { lifecycleNotificationUrl: callback }, { creatorId: team }, { clientState: "not-our-token" },
+      { expirationDateTime: "2026-12-11T12:00:00Z" }, { changeType: "deleted" },
+    ]) assert.equal(await channels.readChannelResourceSubscription(definition, Response.json({ ...receipt, ...patch }, { status: 201 }), input), null)
+    assert.deepEqual(await channels.readChannelResourceSubscription(definition, Response.json({ ...receipt, clientState: null }), input, subscription),
+      { id: subscription, expiresAt })
+    assert.equal(await channels.readChannelResourceSubscription(definition, Response.json(receipt), input, team), null)
+    assert.equal(channels.createChannelResourceSubscription(definition, { ...input, expiresAt: "2026-12-09T12:30:00Z" }), null)
+    assert.equal(channels.createChannelResourceSubscription(definition, { ...input, expiresAt: "2026-12-13T12:00:00Z" }), null)
+    assert.equal(channels.createChannelResourceSubscription(definition, { ...input, callback: "https://receiver.example.test/unguarded" }), null)
+    const maintenance = channels.maintainChannelResourceSubscription(definition, subscription, input)
+    assert.equal(maintenance?.confirm.url, `https://graph.microsoft.com/v1.0/subscriptions/${subscription}`)
+    assert.equal(maintenance?.renew.method, "PATCH")
+    assert.deepEqual(await maintenance?.renew.json(), { expirationDateTime: expiresAt })
+    assert.equal(maintenance?.remove.method, "DELETE")
+    assert.equal(maintenance?.remove.url, maintenance?.confirm.url)
+  }
+})
+
+test("POST validation only reflects a single plain token on either exact pending path", () => {
+  const request = (url, method = "POST", body = new Uint8Array()) => ({ url, method, body })
+  for (const url of [callback, lifecycleCallback]) {
+    assert.deepEqual(channels.channelResourceValidation(source, request(url + "?validationToken=test%20token%2B"), input), {
+      status: 200, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
+      body: "test token+",
+    })
+  }
+  for (const rejected of [
+    request(callback + "?validationToken=x", "GET"), request(callback + "?validationToken=x", "POST", new Uint8Array([1])),
+    request(callback + "?validationToken=x&validationToken=y"), request(callback + "?validationToken=%3Cscript%3E"),
+    request(callback + "/other?validationToken=x"), request(callback.replace("receiver.example.test", "different.example.test") + "?validationToken=x"),
+  ]) assert.equal(channels.channelResourceValidation(source, rejected, input), null)
+})
+
+test("lifecycle notices expose only authenticated deduplicated maintenance intents", async () => {
+  // https://learn.microsoft.com/en-us/graph/change-notifications-lifecycle-events#structure-of-a-lifecycle-notification
+  const row = { subscriptionId: subscription, clientState: token, tenantId: tenant }
+  /** @param {unknown[]} rows @param {import("@checkfu/integrations/channel-messages").CatalogChannelSource} [definition] */
+  const verify = (rows, definition = source) => channels.channelResourceLifecycle(definition, new TextEncoder().encode(JSON.stringify({ value: rows })), {
+    subscription, tenant, secret: token, inputs: input.inputs,
+  })
+  for (const change of [
+    { ...row, clientState: "wrong", lifecycleEvent: "subscriptionRemoved" },
+    { ...row, tenantId: team, lifecycleEvent: "subscriptionRemoved" },
+    { ...row, subscriptionId: team, lifecycleEvent: "subscriptionRemoved" },
+    { ...row, lifecycleEvent: "made-up" },
+  ]) assert.deepEqual(await verify([change]), [])
+  assert.deepEqual(await verify([
+    { ...row, lifecycleEvent: "missed" }, { ...row, lifecycleEvent: "reauthorizationRequired" },
+    { ...row, lifecycleEvent: "subscriptionRemoved" }, { ...row, lifecycleEvent: "subscriptionRemoved" },
+  ]), ["renew", "recreate"])
+
+  // A custom definition reuses the same interpreter with an alternate lifecycle mapping.
+  const custom = JSON.parse(JSON.stringify(teams))
+  custom.id = "custom-resource-registration"
+  const rule = custom.reference.surfaces.channel.resource_notification
+  rule.registration.lifecycle.actions.missed = "resync"
+  assert.deepEqual(await verify([{ ...row, lifecycleEvent: "missed" }], defineService(custom)), ["resync"])
+})
+
+test("registration definitions reject drift before generation or custom setup", () => {
+  for (const change of [
+    registration => { registration.resource = "/teams/{team}/messages" },
+    registration => { registration.create.strict = "{sender}" },
+    registration => { delete registration.create.clientState },
+    registration => { registration.renew.clientState = "{secret}" },
+    registration => { registration.receipt.creator = registration.receipt.id },
+    registration => { registration.lifecycle.actions.off = "disable" },
+  ]) {
+    const custom = JSON.parse(JSON.stringify(teams))
+    custom.id = "invalid-resource-registration"
+    change(custom.reference.surfaces.channel.resource_notification.registration)
+    assert.throws(() => defineService(custom), /resource_notification[.]registration/u)
+  }
+})

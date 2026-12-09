@@ -1146,7 +1146,9 @@ A renewal recipe can declare the response ID field. The decoder checks it agains
 
 **Why.** The owner's minimum is the channel list of a current agent framework (*reported*, B5): Slack, Discord, Telegram, Microsoft Teams, Linq (iMessage and SMS), Photon (iMessage), Twilio (SMS, and voice transcribed to text), web chat, GitHub and Linear comment threads, a task board of its own, Recall.ai meetings (experimental), and through adapters WhatsApp, email, Google Chat and Messenger.
 
-**Repos.** checkfu/integrations, then checkfu/checkfu. One small pull request per channel.
+**Repos.** checkfu/integrations, then checkfu/checkfu. Group YAML additions
+by shared capability and verify each protocol with a representative fixture.
+Extend an interpreter when a new protocol cannot be expressed in the format.
 
 **Order, easiest first**
 
@@ -1154,7 +1156,7 @@ A renewal recipe can declare the response ID field. The decoder checks it agains
 | --- | --- | --- |
 | WhatsApp | channel block, HMAC, handshake | `supports` and files filled in; batched deliveries (PR 11, step 7) |
 | Twilio SMS | channel block, HMAC-SHA1 over URL and form | the harder HMAC shape from PR 11; form-encoded bodies, not JSON |
-| Microsoft Teams | channel block, JWT | PR 11's `jwt` scheme; replies go to `{body.serviceUrl}`, a per-conversation base address, so `allowedHosts` (PR 19) must cover it |
+| Microsoft Teams | channel block, JWT and basic Graph notifications | The Graph YAML covers scoped registrations, callback challenges, lifecycle events, authoritative reads, and delegated replies. Checkfu still needs durable registration and delivery, one representative runtime journey, and a tenant check. |
 | GitHub comment threads | events only | a `channel` block: an issue or pull request comment is a message, the issue is the thread, a reply creates a comment through the API |
 | Linear comment threads | events only | the same, over Linear's comment events |
 | Linq | not in the catalog | a new definition written from Linq's documentation: verify, messages, reply, sources |

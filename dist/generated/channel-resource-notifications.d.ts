@@ -9,6 +9,44 @@ export declare const channel_resource_notifications: {
         readonly id_pattern: "^[0-9]{1,24}$";
         readonly request: "/v1.0/teams/{team}/channels/{channel}/messages/{id}";
         readonly resource_template: "teams('{team}')/channels('{channel}')/messages('{id}')";
+        readonly registration: {
+            readonly collection: "/v1.0/subscriptions";
+            readonly resource: "/teams/{team}/channels/{channel}/messages";
+            readonly min_lifetime_seconds: 2700;
+            readonly max_lifetime_seconds: 259200;
+            readonly validation_query: "validationToken";
+            readonly create: {
+                readonly resource: "{resource}";
+                readonly changeType: "created";
+                readonly notificationUrl: "{callback}";
+                readonly lifecycleNotificationUrl: "{lifecycle_callback}";
+                readonly includeResourceData: false;
+                readonly expirationDateTime: "{expires_at}";
+                readonly clientState: "{secret}";
+            };
+            readonly renew: {
+                readonly expirationDateTime: "{expires_at}";
+            };
+            readonly receipt: {
+                readonly id: "id";
+                readonly resource: "resource";
+                readonly callback: "notificationUrl";
+                readonly lifecycle_callback: "lifecycleNotificationUrl";
+                readonly creator: "creatorId";
+                readonly expires_at: "expirationDateTime";
+                readonly token: "clientState";
+                readonly when: {
+                    readonly changeType: "created";
+                };
+            };
+            readonly lifecycle: {
+                readonly event: "lifecycleEvent";
+                readonly actions: {
+                    readonly reauthorizationRequired: "renew";
+                    readonly subscriptionRemoved: "recreate";
+                };
+            };
+        };
         readonly notification: {
             readonly items: "value";
             readonly token: "clientState";

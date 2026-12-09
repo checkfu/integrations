@@ -443,3 +443,18 @@ pinned Vault credential, handle the subscription lifecycle and demonstrate the
 owner's selected channel before the catalog advertises channel setup.
 [Basic Graph notifications](https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage#notifications-without-resource-data).
 [Graph message resource](https://learn.microsoft.com/en-us/graph/api/chatmessage-get?view=graph-rest-1.0).
+
+### Resource notification registration and lifecycle
+
+A resource-backed channel may declare its subscription collection, create and
+renew bodies, receipt fields, and lifecycle events in YAML. The package
+prepares requests and checks receipts. The host creates a pending nonce before
+calling the provider and binds the receipt to the selected resource, delegated
+identity, and both callbacks before admitting delivery. The provider's POST
+challenge is an echo on those exact pending paths. Notification and lifecycle
+rows use a separate registration secret. Teams emits reauthorization and
+removal events for channel messages. The format also accepts resync events
+for resources that document them.
+[Subscription resource](https://learn.microsoft.com/en-us/graph/api/resources/subscription).
+[Validation callbacks](https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks).
+[Lifecycle event coverage](https://learn.microsoft.com/en-us/graph/change-notifications-lifecycle-events).
