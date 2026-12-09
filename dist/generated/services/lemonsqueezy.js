@@ -101,6 +101,11 @@ export default {
                 "subscribe": {
                     "credential": "api_key",
                     "request": "POST /v1/webhooks",
+                    "api_headers": [
+                        "Accept",
+                        "Content-Type"
+                    ],
+                    "require_events": true,
                     "inputs": [
                         {
                             "id": "store_id",
@@ -132,7 +137,32 @@ export default {
                         }
                     },
                     "id": "{data.id}",
-                    "unsubscribe": "DELETE /v1/webhooks/{subscription_id}"
+                    "unsubscribe": "DELETE /v1/webhooks/{subscription_id}",
+                    "expect": {
+                        "data.type": "webhooks"
+                    },
+                    "response_callback_url": "data.attributes.url",
+                    "response_events": "data.attributes.events",
+                    "response_example": {
+                        "source": "https://docs.lemonsqueezy.com/api/webhooks/create-webhook",
+                        "request_url": "https://example.com/webhooks",
+                        "request_events": [
+                            "order_created"
+                        ],
+                        "body": {
+                            "data": {
+                                "id": "1",
+                                "type": "webhooks",
+                                "attributes": {
+                                    "store_id": 1,
+                                    "url": "https://example.com/webhooks",
+                                    "events": [
+                                        "order_created"
+                                    ]
+                                }
+                            }
+                        }
+                    }
                 },
                 "types": [
                     {

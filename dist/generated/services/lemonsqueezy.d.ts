@@ -83,6 +83,8 @@ declare const _default: {
                 readonly subscribe: {
                     readonly credential: "api_key";
                     readonly request: "POST /v1/webhooks";
+                    readonly api_headers: readonly ["Accept", "Content-Type"];
+                    readonly require_events: true;
                     readonly inputs: readonly [{
                         readonly id: "store_id";
                         readonly label: "Store ID";
@@ -113,6 +115,27 @@ declare const _default: {
                     };
                     readonly id: "{data.id}";
                     readonly unsubscribe: "DELETE /v1/webhooks/{subscription_id}";
+                    readonly expect: {
+                        readonly "data.type": "webhooks";
+                    };
+                    readonly response_callback_url: "data.attributes.url";
+                    readonly response_events: "data.attributes.events";
+                    readonly response_example: {
+                        readonly source: "https://docs.lemonsqueezy.com/api/webhooks/create-webhook";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["order_created"];
+                        readonly body: {
+                            readonly data: {
+                                readonly id: "1";
+                                readonly type: "webhooks";
+                                readonly attributes: {
+                                    readonly store_id: 1;
+                                    readonly url: "https://example.com/webhooks";
+                                    readonly events: readonly ["order_created"];
+                                };
+                            };
+                        };
+                    };
                 };
                 readonly types: readonly [{
                     readonly type: "order_created";

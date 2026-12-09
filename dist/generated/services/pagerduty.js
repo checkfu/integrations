@@ -155,6 +155,10 @@ export default {
                 "subscribe": {
                     "credential": "api_key",
                     "request": "POST /webhook_subscriptions",
+                    "api_headers": [
+                        "Accept"
+                    ],
+                    "require_events": true,
                     "body": {
                         "webhook_subscription": {
                             "type": "webhook_subscription",
@@ -172,7 +176,35 @@ export default {
                         "from_response": "{webhook_subscription.delivery_method.secret}"
                     },
                     "id": "{webhook_subscription.id}",
-                    "unsubscribe": "DELETE /webhook_subscriptions/{subscription_id}"
+                    "unsubscribe": "DELETE /webhook_subscriptions/{subscription_id}",
+                    "expect": {
+                        "webhook_subscription.active": true,
+                        "webhook_subscription.delivery_method.type": "http_delivery_method"
+                    },
+                    "response_callback_url": "webhook_subscription.delivery_method.url",
+                    "response_events": "webhook_subscription.events",
+                    "response_example": {
+                        "source": "https://docs.pagerduty.com/developer/api/reference/rest/webhooks/create-webhook-subscription",
+                        "request_url": "https://example.com/webhooks",
+                        "request_events": [
+                            "incident.acknowledged"
+                        ],
+                        "body": {
+                            "webhook_subscription": {
+                                "id": "PY1OL64",
+                                "type": "webhook_subscription",
+                                "active": true,
+                                "events": [
+                                    "incident.acknowledged"
+                                ],
+                                "delivery_method": {
+                                    "type": "http_delivery_method",
+                                    "url": "https://example.com/webhooks",
+                                    "secret": "fixture-one-time-signing-secret"
+                                }
+                            }
+                        }
+                    }
                 },
                 "types": [
                     {
@@ -432,6 +464,8 @@ export default {
                     "https://docs.pagerduty.com/developer/verifying-webhook-signatures",
                     "https://docs.pagerduty.com/developer/webhooks-overview",
                     "https://docs.pagerduty.com/integrations/webhooks",
+                    "https://github.com/PagerDuty/terraform-provider-pagerduty/blob/960ed279bba2b96608bd04e9abedc140c98e782b/pagerduty/resource_pagerduty_webhook_subscription.go#L134-L155",
+                    "https://github.com/PagerDuty/terraform-provider-pagerduty/blob/960ed279bba2b96608bd04e9abedc140c98e782b/website/docs/r/webhook_subscription.html.markdown",
                     "https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json"
                 ]
             }
