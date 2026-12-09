@@ -143,7 +143,8 @@ export function apiSetup(source: ApiInput) {
         : (Object.hasOwn(source.reference.credentials, id) ? source.reference.credentials[id] : undefined)
       const label = option?.type === "secret" && option.fields.length === 1 && option.fields[0]?.secret !== false
         ? option.label : credentialLabels?.[id]
-      return typeof label !== "string" || !singleSecret(send) ? [] : [{ id, label }]
+      const eligible = singleSecret(send) || api.check?.body_credential?.credential === id
+      return typeof label !== "string" || !eligible ? [] : [{ id, label }]
     }),
   }
 }
@@ -164,12 +165,27 @@ function checkParts(template: string, values: Values, settings: readonly Setting
   return { method, path: pathWith(path, read), query: parsed }
 }
 
-export function checkRequest(source: ApiInput, credential: string, settings: Values = {}): Request {
-  credentialSend(source, credential)
+export function bodyCredentialCheckField(source: ApiInput, credential: string): string | null {
+  const attachment = apiOf(source).api.check?.body_credential
+  return attachment?.credential === credential ? attachment.field : null
+}
+
+export function checkRequest(source: ApiInput, credential: string, settings: Values = {}, bodyToken?: string): Request {
+  const send = credentialSend(source, credential)
   const definition = apiOf(source)
   const check = definition.api.check
   if (check === undefined) throw new Error("This API does not describe a credential check.")
   const request = checkParts(check.request, settings, definition.settings)
+  const field = bodyCredentialCheckField(source, credential)
+  if (field !== null) {
+    if (request.method !== "POST" || send !== undefined ||
+        !/^(?!(?:__proto__|constructor|prototype)$)[A-Za-z_][A-Za-z0-9_-]{0,127}$/u.test(field) || Object.hasOwn(check.body ?? {}, field) ||
+        typeof bodyToken !== "string" || bodyToken.length === 0) {
+      throw new Error("A body credential check requires a POST with a valid token and an unused JSON field.")
+    }
+    return buildApiRequest(definition, { ...request, body: { ...check.body, [field]: bodyToken } }, settings, "application/json")
+  }
+  if (bodyToken !== undefined) throw new Error("This check does not accept a body credential.")
   if (check.body === undefined) return buildApiRequest(definition, request, settings)
   if (request.method !== "POST") throw new Error("A credential check body requires POST.")
   return buildApiRequest(definition, { ...request, body: check.body }, settings, "application/json")

@@ -161,6 +161,10 @@ export interface ApiSurface {
         readonly request: string;
         readonly account?: string;
         readonly body?: JsonObject;
+        readonly body_credential?: {
+            readonly credential: string;
+            readonly field: string;
+        };
         readonly expect?: JsonObject;
         readonly name?: string;
         readonly response_fields?: readonly string[];

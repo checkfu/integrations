@@ -24,7 +24,8 @@ export declare function apiSetup(source: ApiInput): {
         label: string;
     }[];
 } | null;
-export declare function checkRequest(source: ApiInput, credential: string, settings?: Values): Request;
+export declare function bodyCredentialCheckField(source: ApiInput, credential: string): string | null;
+export declare function checkRequest(source: ApiInput, credential: string, settings?: Values, bodyToken?: string): Request;
 export declare function readCheck(source: ApiInput, response: Response): Promise<{
     readonly ok: boolean;
     readonly account: string | null;

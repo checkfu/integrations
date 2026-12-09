@@ -3607,6 +3607,30 @@ export declare const api: {
             readonly api_key: "Drata API key";
         };
     };
+    readonly drift: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://driftapi.com";
+            readonly url: "https://devdocs.drift.com/docs/get-token-information";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+            }];
+            readonly check: {
+                readonly body_credential: {
+                    readonly credential: "access_token";
+                    readonly field: "access_token";
+                };
+                readonly request: "POST /app/token_info";
+                readonly expect: {
+                    readonly token_type: "bearer";
+                };
+                readonly account: "{authenticated_userid}";
+            };
+        };
+        readonly credentialLabels: {
+            readonly access_token: "Installed Drift app access token";
+        };
+    };
     readonly drip: {
         readonly api: {
             readonly type: "actions";
@@ -7849,6 +7873,29 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly customer_token: "Magento customer access token";
+        };
+    };
+    readonly "mailchimp-transactional": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://mailchimp.com/developer/transactional/api/users/ping-2/";
+            readonly base_url: "https://mandrillapp.com/api/1.4";
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+            }];
+            readonly check: {
+                readonly body_credential: {
+                    readonly credential: "api_key";
+                    readonly field: "key";
+                };
+                readonly request: "POST /users/ping2";
+                readonly expect: {
+                    readonly PING: "PONG!";
+                };
+            };
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Mailchimp Transactional API key";
         };
     };
     readonly mailchimp: {

@@ -2384,6 +2384,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "drift",
+        "name": "Drift",
+        "domain": "drift.com",
+        "categories": [
+            "sales",
+            "customer-support"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "drip",
         "name": "Drip",
         "domain": "drip.com",
@@ -5002,6 +5018,21 @@ export const catalog = [
             "email"
         ],
         "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "mailchimp-transactional",
+        "name": "Mailchimp Transactional",
+        "domain": "mandrillapp.com",
+        "categories": [
+            "email"
+        ],
         "capabilities": [
             {
                 "kind": "connector",
