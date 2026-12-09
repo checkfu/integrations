@@ -13,7 +13,7 @@ const { verifyWebhook, verifyWebhookPoll, webhookPoll, webhookPollCatchUpSeconds
 const folder = new URL("../catalog/services/", import.meta.url)
 const polls = readdirSync(folder).filter(name => name.endsWith(".yaml")).flatMap(name => {
   const definition = parse(readFileSync(new URL(name, folder), "utf8"))
-  return (definition.reference.surfaces.poll ?? []).map(poll => [definition.id, poll])
+  return (definition.reference.surfaces.poll ?? []).map(poll => [definition, poll])
 })
 
 test("opaque Link streams bind continuation to the initial route and checkpoint empty pages", async () => {
@@ -78,9 +78,11 @@ test("opaque Link streams bind continuation to the initial route and checkpoint 
   }
 })
 
-test("vendor examples bootstrap without replaying existing items", async () => {
+test("catalog and custom poll examples make the same requests and suppress existing items", async () => {
   assert.ok(polls.length >= 2)
-  for (const [service, poll] of polls) {
+  for (const [definition, poll] of polls) {
+    const service = definition.id
+    const custom = defineService({ ...definition, format: 1, id: "custom-poll-example" })
     for (const example of poll.examples) {
       const nowMs = Date.parse(example.start)
       const options = { inputs: example.inputs, settings: example.settings, cursor: null, nowMs, maxPageSize: example.max_page_size }
@@ -89,17 +91,28 @@ test("vendor examples bootstrap without replaying existing items", async () => {
       assert.equal(request.redirect, "manual", service)
       assert.equal(request.headers.has("authorization"), false, service)
       assert.equal(new URL(request.url).hostname, example.host, service)
-      const start = await readPoll(service, poll.id, Response.json(example.body, { headers: example.headers }), options)
+      const customRequest = pollRequest(custom, poll.id, options)
+      assert.equal(customRequest.url, request.url, service)
+      assert.equal(customRequest.method, request.method, service)
+      assert.equal(customRequest.redirect, request.redirect, service)
+      assert.deepEqual([...customRequest.headers], [...request.headers], service)
+      const readExample = (source, requestOptions, body = example.body) =>
+        readPoll(source, poll.id, Response.json(body, { headers: example.headers }), requestOptions)
+      const start = await readExample(service, options)
+      assert.deepEqual(await readExample(custom, options), start, service)
       assert.deepEqual(start.items, [], service)
       assert.ok(start.cursor, service)
       if (poll.cursor.kind === "sequence") {
         // A retry of the first request must reproduce the same activation checkpoint.
-        assert.deepEqual(await readPoll(service, poll.id, Response.json(example.body, { headers: example.headers }), options), start, service)
+        assert.deepEqual(await readExample(service, options), start, service)
         continue
       }
       const streaming = poll.cursor.stream_link_header === "link"
-      const followup = Response.json(streaming ? [] : example.body, { headers: example.headers })
-      const replay = await readPoll(service, poll.id, followup, { ...options, cursor: start.cursor })
+      const nextOptions = { ...options, cursor: start.cursor }
+      const followup = streaming ? [] : example.body
+      const replay = await readExample(service, nextOptions, followup)
+      assert.equal(pollRequest(custom, poll.id, nextOptions).url, pollRequest(service, poll.id, nextOptions).url, service)
+      assert.deepEqual(await readExample(custom, nextOptions, followup), replay, service)
       if (streaming) assert.equal(replay.hasMore, false, service)
       assert.deepEqual(replay.items, [], service)
       if (poll.cursor.kind === "watermark" && replay.cursor !== start.cursor) {
