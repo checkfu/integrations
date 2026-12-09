@@ -382,6 +382,17 @@ function validateApiCheckExamples(surface, examples, path) {
         }
     }
 }
+function containsAddressSpace(value) {
+    if (value === "{address.space}")
+        return true;
+    if (Array.isArray(value))
+        return value.some(containsAddressSpace);
+    return isMapping(value) && Object.values(value).some(containsAddressSpace);
+}
+function targetsSharedSpace(request) {
+    return typeof request.request === "string" && (request.request.split("/").includes("{address.space}") ||
+        containsAddressSpace(request.body));
+}
 function validateSurface(name, surface, path, hasBatch = false) {
     validateAccepts(surface.accepts, `${path}.accepts`);
     if (name === "mcp")
@@ -445,6 +456,32 @@ function validateSurface(name, surface, path, hasBatch = false) {
                 validateChannelFiles(rule.files, `${at}.files`);
             if (rule.admission !== undefined)
                 validateChannelAdmission(rule.admission, `${at}.admission`);
+        }
+    }
+    if (name === "channel") {
+        const shared = surface.shared_conversation;
+        const check = isMapping(shared) ? shared.check : undefined;
+        for (const [field, request] of [["reply", surface.reply], ["typing", surface.typing], ["shared_conversation.check", check]]) {
+            if (!isMapping(request) || request.static_body === undefined)
+                continue;
+            const body = request.body;
+            if (!isMapping(request.static_body) || !isMapping(body) ||
+                Object.keys(request.static_body).some(key => Object.hasOwn(body, key))) {
+                throw new Error(`${path}.${field}.static_body: expected fields distinct from the templated body`);
+            }
+        }
+        if (shared !== undefined) {
+            const at = `${path}.shared_conversation`;
+            if (!isMapping(shared) || !isMapping(check) || !isMapping(surface.reply) ||
+                !nonempty(check.credential) || check.credential !== surface.reply.credential ||
+                typeof check.request !== "string" || !/^(?:GET|POST) \/[^\s]+$/u.test(check.request) ||
+                !isMapping(check.body) || (check.request.startsWith("GET ") &&
+                (Object.keys(check.body).length !== 0 || check.static_body !== undefined)) ||
+                !targetsSharedSpace(check) || !targetsSharedSpace(surface.reply)) {
+                throw new Error(`${at}: expected a read and reply bound to the shared conversation with the same credential`);
+            }
+            for (const field of ["organization", "viewer", "space"])
+                requireJsonField(shared[field], `${at}.${field}`);
         }
     }
     if (name === "channel" && surface.typing !== undefined) {
@@ -731,13 +768,15 @@ export function validateReference(reference, folder, { requireSources = true } =
             throw new Error("reference.surfaces.channel.signed_conversation.identity_setting: expected a setting used in the API credential check");
         }
     }
-    if (isMapping(channel) && isMapping(signed) && signed.request !== undefined) {
+    const resourceConversation = isMapping(signed) && signed.request !== undefined;
+    if (isMapping(channel) && (resourceConversation || channel.shared_conversation !== undefined)) {
         const api = reference.surfaces.api;
         const reply = channel.reply;
         const accepted = isMapping(api) && Array.isArray(api.accepts) && isMapping(reply)
             ? api.accepts.find(credential => isMapping(credential) && credential.credential === reply.credential) : undefined;
         if (!isMapping(api) || !nonempty(api.base_url) || !isMapping(accepted) || !isMapping(accepted.send)) {
-            throw new Error("reference.surfaces.channel.signed_conversation.request: expected an API accepting the reply credential");
+            const path = resourceConversation ? "signed_conversation.request" : "shared_conversation.check";
+            throw new Error(`reference.surfaces.channel.${path}: expected an API accepting the reply credential`);
         }
     }
     for (const [name, surface] of Object.entries(reference.surfaces)) {

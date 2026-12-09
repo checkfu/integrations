@@ -343,6 +343,7 @@ export interface ChannelAdmissionRule {
 
 export interface ChannelRequest {
   readonly body: JsonObject
+  readonly static_body?: JsonObject
   readonly credential: string
   readonly error?: string
   readonly expect?: JsonObject
@@ -354,6 +355,12 @@ export interface ChannelSurface {
   readonly base?: string
   readonly credential_check?: ChannelInstallationFields & { readonly required: readonly string[] }
   readonly private_conversation_check?: ChannelPrivateConversationCheck
+  readonly shared_conversation?: {
+    readonly check: ChannelRequest
+    readonly organization: string
+    readonly viewer: string
+    readonly space: string
+  }
   readonly signed_conversation?: {
     readonly response_id: string
     readonly retry_seconds: number

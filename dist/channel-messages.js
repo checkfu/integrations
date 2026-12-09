@@ -192,6 +192,31 @@ export function readChannelSignedConversationIdentity(source, response) {
 export function readChannelPrivateConversation(source, response) {
     return readPrivateCoordinate(definition(source)?.rules.private_conversation_check?.conversation, response);
 }
+function sharedCoordinate(value) {
+    return typeof value === "string" && value.length <= 256 && /^[A-Za-z0-9][A-Za-z0-9._-]*(?:={1,2})?$/u.test(value);
+}
+/** Prepare a read of the shared conversation with its configured reply credential. */
+export function channelSharedConversationCheck(source, space) {
+    const rules = definition(source)?.rules;
+    const check = rules?.shared_conversation;
+    if (rules === undefined || check === undefined || !sharedCoordinate(space))
+        return null;
+    return prepareChannelRequest(source, check.check, { space, thread: null }, null, rules.route_format);
+}
+/** Read the exact checked organization, space and reply author. */
+export async function readChannelSharedConversation(source, response, organization, space) {
+    const check = definition(source)?.rules.shared_conversation;
+    if (check === undefined || !sharedCoordinate(organization) || !sharedCoordinate(space) ||
+        response.status !== 200 || response.redirected) {
+        await response.body?.cancel().catch(() => undefined);
+        return null;
+    }
+    const body = await readJson(response, 16 * 1024);
+    if (bodyValue(body, check.space) !== space || bodyValue(body, check.organization) !== organization)
+        return null;
+    const botUser = bodyValue(body, check.viewer);
+    return sharedCoordinate(botUser) ? { team: organization, space, botUser } : null;
+}
 /** Accept a direct file response. The host decides how many bytes to consume. */
 export async function readChannelFile(response) {
     if (response.status === 200 && !response.redirected)
@@ -250,8 +275,11 @@ function renderChannelBody(value, read) {
         return renderValue(value, read);
     if (Array.isArray(value))
         return value.map(item => renderChannelBody(item, read));
-    if (value === null || typeof value !== "object")
+    if (!isRecord(value))
         return value;
+    return renderChannelFields(value, read);
+}
+function renderChannelFields(value, read) {
     return Object.fromEntries(Object.entries(value).flatMap(([key, field]) => {
         const rendered = renderChannelBody(field, read);
         return rendered === null ? [] : [[key, rendered]];
@@ -264,7 +292,15 @@ function prepareChannelRequest(source, rule, address, text, routeFormat) {
     const values = {
         "address.space": address.space, "address.thread": address.thread, text,
     };
-    const body = renderChannelBody(rule.body, name => Object.hasOwn(values, name) ? values[name] ?? null : null);
+    if (Object.keys(rule.static_body ?? {}).some(key => Object.hasOwn(rule.body, key))) {
+        throw new Error("Static and templated channel fields must be distinct.");
+    }
+    const body = {
+        ...rule.static_body,
+        ...renderChannelFields(rule.body, name => Object.hasOwn(values, name) ? values[name] ?? null : null),
+    };
+    if (method === "GET" && Object.keys(body).length !== 0)
+        throw new Error("A channel read cannot send a body.");
     const segments = path.split("/");
     const routed = segments.includes("{address.route}");
     const route = routed ? channelCoordinate(address.route) : null;
@@ -279,13 +315,21 @@ function prepareChannelRequest(source, rule, address, text, routeFormat) {
         }
         return segment === "{address.route}" && route !== null ? route : segment;
     }).join("/");
-    return { credential: rule.credential, request: apiRequest(source, { method, path: addressedPath, body }) };
+    return { credential: rule.credential, request: apiRequest(source, {
+            method, path: addressedPath, ...(method === "GET" ? {} : { body }),
+        }) };
 }
 /** Prepare a reply and report the credential that the host must attach when sending it. */
-export function channelReplyRequest(source, address, text) {
+export function channelReplyRequest(source, address, text, verified) {
     const channel = definition(source);
     if (channel === null)
         throw new Error("Unknown catalog channel.");
+    if (channel.rules.shared_conversation !== undefined &&
+        (verified === undefined || !sharedCoordinate(verified.botUser) ||
+            !sharedCoordinate(address.route) || !sharedCoordinate(address.space) ||
+            verified.team !== address.route || verified.space !== address.space)) {
+        throw new Error("A reply requires the verified shared conversation.");
+    }
     const utf16 = channel.replyCharacterUnit === "utf16";
     if (!validAddress(address) || text === "" || text.length > channel.maxReplyCharacters * (utf16 ? 1 : 2) ||
         (!utf16 && [...text].length > channel.maxReplyCharacters))

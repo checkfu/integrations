@@ -291,3 +291,78 @@ test("a signed page envelope admits text from its own sender and binds the crede
     recipient: { id: person }, messaging_type: "RESPONSE", message: { text: "Reply" },
   })
 })
+
+test("shared conversation replies require the exact thread and organization verified by the reply credential", async () => {
+  const source = /** @type {any} */ ({
+    format: 1, id: "discussion", name: "Discussion",
+    surfaces: { webhook: { setup: "import" }, channel: { protocol: "catalog", maxReplyCharacters: 3000 } },
+    reference: {
+      domain: "issues.example.com", categories: ["communications"], sources: {},
+      credentials: { key: { type: "secret", label: "Reply token", fields: [{ id: "token", label: "Token", secret: true }] } },
+      surfaces: {
+        api: { type: "graphql", base_url: "https://issues.example.com",
+          accepts: [{ credential: "key", send: { header: "Authorization", value: "Bearer {token}" } }] },
+        events: {
+          verify: { type: "hmac_sha256", encoding: "hex", header: "X-Signature", header_format: "{signature}", signed_content: "{body}" },
+          event_type: "{body.event}", event_id: "{body.id}", event_account: "{body.organization}",
+        },
+        channel: {
+          shared_conversation: {
+            organization: "data.thread.organization", viewer: "data.viewer.id", space: "data.thread.id",
+            check: {
+              credential: "key", request: "POST /graphql",
+              static_body: { query: "query($id: ID!) { viewer { id } thread(id: $id) { id organization } }" },
+              body: { variables: { id: "{address.space}" } },
+            },
+          },
+          messages: [{
+            event: "comment.created", kind: "shared", id: "{body.id}", space: "{body.thread}",
+            sender: "{body.actor}", text: "{body.text}",
+          }],
+          reply: {
+            credential: "key", request: "POST /graphql",
+            static_body: { query: "mutation($id: ID!, $text: String!) { reply(id: $id, text: $text) { id } }" },
+            body: { variables: { id: "{address.space}", text: "{text}" } },
+          },
+        },
+      },
+    },
+  })
+  const { defineService } = await import("@checkfu/integrations/validate")
+  const checked = defineService(source)
+  const space = "encoded-thread=="
+  const team = "configured-org"
+  const { credential, request } = channelMessages.channelSharedConversationCheck(checked, space)
+  assert.equal(credential, "key")
+  assert.equal(request.url, "https://issues.example.com/graphql")
+  assert.equal(request.redirect, "manual")
+  assert.equal(request.headers.has("authorization"), false)
+  assert.deepEqual(await request.json(), {
+    query: checked.reference.surfaces.channel.shared_conversation.check.static_body.query,
+    variables: { id: space },
+  })
+
+  const receipt = { viewer: { id: "reply-author" }, thread: { id: space, organization: team } }
+  const grant = await channelMessages.readChannelSharedConversation(checked, Response.json({data: receipt}), team, space)
+  assert.deepEqual(grant, { team, space, botUser: "reply-author" })
+  for (const data of [
+    { ...receipt, viewer: null },
+    { ...receipt, thread: { id: "other-thread", organization: team } },
+    { ...receipt, thread: { id: space, organization: "other-org" } },
+  ]) {
+    assert.equal(await channelMessages.readChannelSharedConversation(checked, Response.json({data}), team, space), null)
+  }
+  const address = { route: team, space, thread: null }
+  assert.throws(() => channelReplyRequest(checked, address, "hello"), /verified shared conversation/u)
+  assert.throws(() => channelReplyRequest(checked, { ...address, route: "other-org" }, "hello", grant), /verified shared conversation/u)
+  assert.throws(() => channelReplyRequest(checked, { ...address, space: "other-thread" }, "hello", grant), /verified shared conversation/u)
+  const reply = channelReplyRequest(checked, address, "hello {literal}", grant)
+  assert.deepEqual(await reply.request.json(), {
+    query: checked.reference.surfaces.channel.reply.static_body.query,
+    variables: { id: space, text: "hello {literal}" },
+  })
+
+  const unbounded = structuredClone(source)
+  unbounded.reference.surfaces.channel.shared_conversation.check.body.variables.id = "unscoped"
+  assert.throws(() => defineService(unbounded), /bound to the shared conversation/u)
+})
