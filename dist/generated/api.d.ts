@@ -10280,6 +10280,10 @@ export declare const api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/persona-id/persona-openapi/main/2026-09-29/openapi-bundled.yaml";
             readonly base_url: "https://api.withpersona.com";
+            readonly headers: {
+                readonly "Persona-Version": "2026-09-29";
+                readonly "Key-Inflection": "kebab";
+            };
             readonly accepts: readonly [{
                 readonly credential: "api_key";
                 readonly send: {

@@ -202,6 +202,48 @@ export declare const subscriptions: {
             readonly value: "Bearer {token}";
         };
     };
+    readonly bamboohr: {
+        readonly base: "https://{subdomain}.bamboohr.com";
+        readonly settings: readonly [{
+            readonly id: "subdomain";
+            readonly label: "BambooHR company domain";
+            readonly placeholder: "mycompany";
+            readonly help: "The text before .bamboohr.com in your company's BambooHR address. If the address is https://mycompany.bamboohr.com, enter mycompany.";
+            readonly pattern: "^[A-Za-z0-9-]+$";
+        }];
+        readonly types: readonly [{
+            readonly type: "employee.created";
+        }, {
+            readonly type: "employee.deleted";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /api/v1/webhooks";
+            readonly require_events: true;
+            readonly inputs: readonly [{
+                readonly id: "name";
+                readonly label: "Webhook name";
+            }];
+            readonly body: {
+                readonly name: "{name}";
+                readonly url: "{events_url}";
+                readonly format: "json";
+                readonly events: "{types}";
+            };
+            readonly id: "{id}";
+            readonly response_callback_url: "url";
+            readonly secret: {
+                readonly from_response: "{privateKey}";
+            };
+            readonly unsubscribe: "DELETE /api/v1/webhooks/{subscription_id}";
+        };
+        readonly send: {
+            readonly basic: {
+                readonly username: "{key}";
+                readonly password: "x";
+            };
+        };
+    };
     readonly bitbucket: {
         readonly base: "https://api.bitbucket.org";
         readonly types: readonly [{
@@ -1666,6 +1708,62 @@ export declare const subscriptions: {
         };
         readonly headers: {
             readonly accept: "application/vnd.pagerduty+json;version=2";
+        };
+    };
+    readonly persona: {
+        readonly base: "https://api.withpersona.com";
+        readonly types: readonly [{
+            readonly type: "account.created";
+        }, {
+            readonly type: "verification.created";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /api/v1/webhooks";
+            readonly require_events: true;
+            readonly inputs: readonly [{
+                readonly id: "name";
+                readonly label: "Webhook name";
+            }];
+            readonly body: {
+                readonly data: {
+                    readonly attributes: {
+                        readonly name: "{name}";
+                        readonly url: "{events_url}";
+                        readonly "enabled-events": "{types}";
+                    };
+                };
+            };
+            readonly id: "{data.id}";
+            readonly response_callback_url: "data.attributes.url";
+            readonly response_events: "data.attributes.enabled-events";
+            readonly secret: {
+                readonly from_response: "{data.attributes.secrets.0.value}";
+            };
+            readonly activate: {
+                readonly request: "POST /api/v1/webhooks/{subscription_id}/enable";
+                readonly create_expect: {
+                    readonly "data.attributes.status": "disabled";
+                };
+                readonly response_id: "data.id";
+                readonly response_callback_url: "data.attributes.url";
+                readonly expect: {
+                    readonly "data.attributes.status": "enabled";
+                };
+            };
+            readonly unsubscribe: "POST /api/v1/webhooks/{subscription_id}/archive";
+            readonly unsubscribe_response_id: "data.id";
+            readonly unsubscribe_expect: {
+                readonly "data.attributes.status": "archived";
+            };
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {key}";
+        };
+        readonly headers: {
+            readonly "persona-version": "2026-09-29";
+            readonly "key-inflection": "kebab";
         };
     };
     readonly polar: {

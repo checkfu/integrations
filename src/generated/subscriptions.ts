@@ -264,6 +264,55 @@ export const subscriptions = {
       "value": "Bearer {token}"
     }
   },
+  "bamboohr": {
+    "base": "https://{subdomain}.bamboohr.com",
+    "settings": [
+      {
+        "id": "subdomain",
+        "label": "BambooHR company domain",
+        "placeholder": "mycompany",
+        "help": "The text before .bamboohr.com in your company's BambooHR address. If the address is https://mycompany.bamboohr.com, enter mycompany.",
+        "pattern": "^[A-Za-z0-9-]+$"
+      }
+    ],
+    "types": [
+      {
+        "type": "employee.created"
+      },
+      {
+        "type": "employee.deleted"
+      }
+    ],
+    "subscribe": {
+      "credential": "api_key",
+      "request": "POST /api/v1/webhooks",
+      "require_events": true,
+      "inputs": [
+        {
+          "id": "name",
+          "label": "Webhook name"
+        }
+      ],
+      "body": {
+        "name": "{name}",
+        "url": "{events_url}",
+        "format": "json",
+        "events": "{types}"
+      },
+      "id": "{id}",
+      "response_callback_url": "url",
+      "secret": {
+        "from_response": "{privateKey}"
+      },
+      "unsubscribe": "DELETE /api/v1/webhooks/{subscription_id}"
+    },
+    "send": {
+      "basic": {
+        "username": "{key}",
+        "password": "x"
+      }
+    }
+  },
   "bitbucket": {
     "base": "https://api.bitbucket.org",
     "types": [
@@ -2141,6 +2190,67 @@ export const subscriptions = {
     },
     "headers": {
       "accept": "application/vnd.pagerduty+json;version=2"
+    }
+  },
+  "persona": {
+    "base": "https://api.withpersona.com",
+    "types": [
+      {
+        "type": "account.created"
+      },
+      {
+        "type": "verification.created"
+      }
+    ],
+    "subscribe": {
+      "credential": "api_key",
+      "request": "POST /api/v1/webhooks",
+      "require_events": true,
+      "inputs": [
+        {
+          "id": "name",
+          "label": "Webhook name"
+        }
+      ],
+      "body": {
+        "data": {
+          "attributes": {
+            "name": "{name}",
+            "url": "{events_url}",
+            "enabled-events": "{types}"
+          }
+        }
+      },
+      "id": "{data.id}",
+      "response_callback_url": "data.attributes.url",
+      "response_events": "data.attributes.enabled-events",
+      "secret": {
+        "from_response": "{data.attributes.secrets.0.value}"
+      },
+      "activate": {
+        "request": "POST /api/v1/webhooks/{subscription_id}/enable",
+        "create_expect": {
+          "data.attributes.status": "disabled"
+        },
+        "response_id": "data.id",
+        "response_callback_url": "data.attributes.url",
+        "expect": {
+          "data.attributes.status": "enabled"
+        }
+      },
+      "unsubscribe": "POST /api/v1/webhooks/{subscription_id}/archive",
+      "unsubscribe_response_id": "data.id",
+      "unsubscribe_expect": {
+        "data.attributes.status": "archived"
+      }
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "Bearer {key}"
+    },
+    "headers": {
+      "persona-version": "2026-09-29",
+      "key-inflection": "kebab"
     }
   },
   "polar": {
