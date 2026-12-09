@@ -16,6 +16,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://app.launchdarkly.com/api/v2/openapi.json";
+                readonly document_operations: readonly ["getCallerIdentity"];
                 readonly base_url: "https://{host}";
                 readonly accepts: readonly [{
                     readonly credential: "api_token";

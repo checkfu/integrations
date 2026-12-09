@@ -21,6 +21,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://developer.calendly.com/openapi/calendly-api.yaml";
+                readonly document_operations: readonly ["users_get_current_user"];
                 readonly base_url: "https://api.calendly.com";
                 readonly accepts: readonly [{
                     readonly credential: "token";

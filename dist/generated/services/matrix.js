@@ -37,6 +37,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://spec.matrix.org/v1.18/client-server-api/api.json",
+                "document_operations": [
+                    "getTokenOwner"
+                ],
                 "base_url": "https://{host}",
                 "accepts": [
                     {

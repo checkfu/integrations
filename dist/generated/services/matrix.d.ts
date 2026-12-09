@@ -31,6 +31,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://spec.matrix.org/v1.18/client-server-api/api.json";
+                readonly document_operations: readonly ["getTokenOwner"];
                 readonly base_url: "https://{host}";
                 readonly accepts: readonly [{
                     readonly credential: "access_token";

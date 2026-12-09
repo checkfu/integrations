@@ -25,6 +25,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json",
+                "document_operations": [
+                    "ListLocations"
+                ],
                 "base_url": "https://connect.squareup.com",
                 "headers": {
                     "Square-Version": "2026-11-18"

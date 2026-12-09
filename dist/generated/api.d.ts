@@ -1350,6 +1350,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://api.baserow.io/api/schema.json";
+            readonly document_operations: readonly ["list_database_table_rows"];
             readonly base_url: "https://api.baserow.io";
             readonly accepts: readonly [{
                 readonly credential: "api_key";
@@ -2096,6 +2097,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://developer.calendly.com/openapi/calendly-api.yaml";
+            readonly document_operations: readonly ["users_get_current_user"];
             readonly base_url: "https://api.calendly.com";
             readonly accepts: readonly [{
                 readonly credential: "token";
@@ -3416,6 +3418,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://api-engineering.nyc3.digitaloceanspaces.com/spec-ci/DigitalOcean-public.v2.yaml";
+            readonly document_operations: readonly ["account_get"];
             readonly base_url: "https://api.digitalocean.com";
             readonly accepts: readonly [{
                 readonly credential: "token";
@@ -4658,6 +4661,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/frontapp/front-api-specs/main/core-api/core-api.json";
+            readonly document_operations: readonly ["api_token_details"];
             readonly base_url: "https://api2.frontapp.com";
             readonly accepts: readonly [{
                 readonly credential: "api_token";
@@ -7363,6 +7367,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://app.launchdarkly.com/api/v2/openapi.json";
+            readonly document_operations: readonly ["getCallerIdentity"];
             readonly base_url: "https://{host}";
             readonly accepts: readonly [{
                 readonly credential: "api_token";
@@ -8213,6 +8218,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://spec.matrix.org/v1.18/client-server-api/api.json";
+            readonly document_operations: readonly ["getTokenOwner"];
             readonly base_url: "https://{host}";
             readonly accepts: readonly [{
                 readonly credential: "access_token";
@@ -9220,6 +9226,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://nocodb.com/apis/v3/swagger-v3.json";
+            readonly document_operations: readonly ["db_data_table_row_list"];
             readonly base_url: "https://app.nocodb.com";
             readonly accepts: readonly [{
                 readonly credential: "api_key";
@@ -9843,6 +9850,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/PaddleHQ/paddle-openapi/main/v1/openapi.yaml";
+            readonly document_operations: readonly ["get_api_root"];
             readonly base_url: "https://api.paddle.com";
             readonly accepts: readonly [{
                 readonly credential: "api_key";
@@ -10571,6 +10579,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://polar.sh/docs/openapi/2026-10.openapi.json";
+            readonly document_operations: readonly ["organizations_list"];
             readonly base_url: "https://api.polar.sh";
             readonly headers: {
                 readonly "Polar-Version": "2026-10";
@@ -11245,6 +11254,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml";
+            readonly document_operations: readonly ["domains_list"];
             readonly base_url: "https://api.resend.com";
             readonly accepts: readonly [{
                 readonly credential: "api_key";
@@ -12683,6 +12693,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json";
+            readonly document_operations: readonly ["ListLocations"];
             readonly base_url: "https://connect.squareup.com";
             readonly headers: {
                 readonly "Square-Version": "2026-11-18";
@@ -14087,6 +14098,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://vercel.com/openapi.json";
+            readonly document_operations: readonly ["getDeployments"];
             readonly base_url: "https://api.vercel.com";
             readonly accepts: readonly [{
                 readonly credential: "access_token";
@@ -14724,6 +14736,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://developers.wrike.com/openapi/wrike_api_v4_ver154.yaml";
+            readonly document_operations: readonly ["GET_account_empty"];
             readonly base_url: "https://{api_host}/api/v4";
             readonly headers: {
                 readonly Accept: "application/json";

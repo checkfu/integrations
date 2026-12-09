@@ -42,6 +42,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://api.baserow.io/api/schema.json",
+                "document_operations": [
+                    "list_database_table_rows"
+                ],
                 "base_url": "https://api.baserow.io",
                 "accepts": [
                     {

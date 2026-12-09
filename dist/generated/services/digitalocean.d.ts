@@ -20,6 +20,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://api-engineering.nyc3.digitaloceanspaces.com/spec-ci/DigitalOcean-public.v2.yaml";
+                readonly document_operations: readonly ["account_get"];
                 readonly base_url: "https://api.digitalocean.com";
                 readonly accepts: readonly [{
                     readonly credential: "token";

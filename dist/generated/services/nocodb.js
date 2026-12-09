@@ -49,6 +49,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://nocodb.com/apis/v3/swagger-v3.json",
+                "document_operations": [
+                    "db_data_table_row_list"
+                ],
                 "base_url": "https://app.nocodb.com",
                 "accepts": [
                     {

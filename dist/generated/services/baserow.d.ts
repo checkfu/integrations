@@ -36,6 +36,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://api.baserow.io/api/schema.json";
+                readonly document_operations: readonly ["list_database_table_rows"];
                 readonly base_url: "https://api.baserow.io";
                 readonly accepts: readonly [{
                     readonly credential: "api_key";

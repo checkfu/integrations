@@ -28,6 +28,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://developer.calendly.com/openapi/calendly-api.yaml",
+        "document_operations": [
+          "users_get_current_user"
+        ],
         "base_url": "https://api.calendly.com",
         "accepts": [
           {

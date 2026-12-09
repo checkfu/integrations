@@ -26,6 +26,8 @@ reference:
     api:
       type: openapi
       description: https://developers.wrike.com/openapi/wrike_api_v4_ver154.yaml
+      document_operations:
+        - GET_account_empty
       base_url: https://{api_host}/api/v4
       headers:
         Accept: application/json

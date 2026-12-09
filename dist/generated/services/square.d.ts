@@ -21,6 +21,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json";
+                readonly document_operations: readonly ["ListLocations"];
                 readonly base_url: "https://connect.squareup.com";
                 readonly headers: {
                     readonly "Square-Version": "2026-11-18";

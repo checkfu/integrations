@@ -40,6 +40,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://polar.sh/docs/openapi/2026-10.openapi.json",
+        "document_operations": [
+          "organizations_list"
+        ],
         "base_url": "https://api.polar.sh",
         "headers": {
           "Polar-Version": "2026-10"

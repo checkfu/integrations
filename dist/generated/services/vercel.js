@@ -25,6 +25,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://vercel.com/openapi.json",
+                "document_operations": [
+                    "getDeployments"
+                ],
                 "base_url": "https://api.vercel.com",
                 "accepts": [
                     {
