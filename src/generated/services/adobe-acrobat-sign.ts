@@ -42,6 +42,45 @@ export default {
             }
           }
         ],
+        "check": {
+          "request": "GET /baseUris",
+          "response_fields": [
+            "apiAccessPoint",
+            "webAccessPoint"
+          ],
+          "examples": [
+            {
+              "credential": "access_token",
+              "credential_values": {
+                "token": "fixture-token"
+              },
+              "request": {
+                "method": "GET",
+                "url": "https://api.adobesign.com/api/rest/v6/baseUris",
+                "headers": {
+                  "Accept": "application/json"
+                }
+              },
+              "auth_headers": {
+                "Authorization": "Bearer fixture-token"
+              },
+              "action": "read_access_points",
+              "response": {
+                "body": {
+                  "apiAccessPoint": "https://api.na1.adobesign.com/",
+                  "webAccessPoint": "https://secure.na1.adobesign.com/"
+                },
+                "account": null
+              },
+              "refused_responses": [
+                {
+                  "code": "NO_AUTHORIZATION_HEADER",
+                  "message": "Authorization header not provided"
+                }
+              ]
+            }
+          ]
+        },
         "actions": [
           {
             "name": "read_access_points",

@@ -79,6 +79,68 @@ export default {
             }
           }
         ],
+        "check": {
+          "request": "POST /graphql",
+          "body": {
+            "query": "query { ping }"
+          },
+          "expect": {
+            "data.ping": "pong"
+          },
+          "examples": [
+            {
+              "credential": "server_keys",
+              "setup_credentials": [],
+              "credential_values": {
+                "public_key": "fixture_public",
+                "private_key": "fixture_private"
+              },
+              "settings": {
+                "environment": "sandbox"
+              },
+              "request": {
+                "method": "POST",
+                "url": "https://payments.sandbox.braintree-api.com/graphql",
+                "headers": {
+                  "Content-Type": "application/json",
+                  "Braintree-Version": "2019-01-01"
+                },
+                "body": {
+                  "query": "query { ping }"
+                }
+              },
+              "auth_headers": {
+                "Authorization": "Basic Zml4dHVyZV9wdWJsaWM6Zml4dHVyZV9wcml2YXRl"
+              },
+              "response": {
+                "body": {
+                  "data": {
+                    "ping": "pong"
+                  }
+                },
+                "account": null
+              },
+              "refused_responses": [
+                {
+                  "data": null,
+                  "errors": [
+                    {
+                      "extensions": {
+                        "errorClass": "AUTHENTICATION"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "rejected_settings": [
+                {
+                  "setting": "environment",
+                  "value": "another.example"
+                }
+              ]
+            }
+          ]
+        },
         "actions": [
           {
             "name": "ping",
@@ -158,7 +220,7 @@ export default {
       {
         "surface": "api",
         "needs": "api.braintree_graphql_check",
-        "detail": "Both actions require a fixed JSON POST body, which the credential-check planner does not support. The vendor documents pong for several credential types. It confirms connectivity and carries no account identity. A future server-key identity check can use the viewer query and require a nonempty data.viewer.merchant.id with no GraphQL errors. HTTP 200 alone is insufficient. A real owner-key receipt remains unverified. The package plans the fixed actions but does not project them to OpenAPI."
+        "detail": "The fixed ping query requires a credential. The sandbox returned HTTP 200 with a GraphQL authentication error without one. A successful pong carries no merchant identity. An owner-issued server key pair is still needed for a live success receipt. The package plans the fixed actions but does not project them to OpenAPI."
       },
       {
         "surface": "sign-in",

@@ -33,6 +33,38 @@ declare const _default: {
                         readonly value: "Bearer {token}";
                     };
                 }];
+                readonly check: {
+                    readonly request: "GET /baseUris";
+                    readonly response_fields: readonly ["apiAccessPoint", "webAccessPoint"];
+                    readonly examples: readonly [{
+                        readonly credential: "access_token";
+                        readonly credential_values: {
+                            readonly token: "fixture-token";
+                        };
+                        readonly request: {
+                            readonly method: "GET";
+                            readonly url: "https://api.adobesign.com/api/rest/v6/baseUris";
+                            readonly headers: {
+                                readonly Accept: "application/json";
+                            };
+                        };
+                        readonly auth_headers: {
+                            readonly Authorization: "Bearer fixture-token";
+                        };
+                        readonly action: "read_access_points";
+                        readonly response: {
+                            readonly body: {
+                                readonly apiAccessPoint: "https://api.na1.adobesign.com/";
+                                readonly webAccessPoint: "https://secure.na1.adobesign.com/";
+                            };
+                            readonly account: null;
+                        };
+                        readonly refused_responses: readonly [{
+                            readonly code: "NO_AUTHORIZATION_HEADER";
+                            readonly message: "Authorization header not provided";
+                        }];
+                    }];
+                };
                 readonly actions: readonly [{
                     readonly name: "read_access_points";
                     readonly request: "GET /baseUris";

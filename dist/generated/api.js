@@ -178,6 +178,13 @@ export const api = {
                     }
                 }
             ],
+            "check": {
+                "request": "GET /baseUris",
+                "response_fields": [
+                    "apiAccessPoint",
+                    "webAccessPoint"
+                ]
+            },
             "actions": [
                 {
                     "name": "read_access_points",
@@ -2012,6 +2019,15 @@ export const api = {
                     }
                 }
             ],
+            "check": {
+                "request": "POST /graphql",
+                "body": {
+                    "query": "query { ping }"
+                },
+                "expect": {
+                    "data.ping": "pong"
+                }
+            },
             "actions": [
                 {
                     "name": "ping",
