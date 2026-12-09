@@ -14868,6 +14868,7 @@ export const api = {
             ],
             "check": {
                 "request": "GET /api/domains?limit=1",
+                "response_type": "array",
                 "response_fields": [
                     "0.id",
                     "0.hostname"
@@ -15183,6 +15184,15 @@ export const api = {
                     }
                 }
             ],
+            "refused": [
+                {
+                    "status": 202
+                }
+            ],
+            "check": {
+                "request": "GET /api/v2/databases?showLimit=1",
+                "response_type": "array"
+            },
             "actions": [
                 {
                     "name": "list_databases",

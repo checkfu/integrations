@@ -34,6 +34,7 @@ declare const _default: {
                 }];
                 readonly check: {
                     readonly request: "GET /api/domains?limit=1";
+                    readonly response_type: "array";
                     readonly response_fields: readonly ["0.id", "0.hostname"];
                     readonly examples: readonly [{
                         readonly credential: "api_key";
@@ -58,7 +59,12 @@ declare const _default: {
                             }];
                             readonly account: null;
                         };
-                        readonly refused_responses: readonly [readonly []];
+                        readonly refused_responses: readonly [readonly [], {
+                            readonly "0": {
+                                readonly id: 12345;
+                                readonly hostname: "links.example.com";
+                            };
+                        }];
                     }];
                 };
                 readonly actions: readonly [{

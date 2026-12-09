@@ -36,6 +36,40 @@ declare const _default: {
                         readonly value: "Bearer {token}";
                     };
                 }];
+                readonly refused: readonly [{
+                    readonly status: 202;
+                }];
+                readonly check: {
+                    readonly request: "GET /api/v2/databases?showLimit=1";
+                    readonly response_type: "array";
+                    readonly examples: readonly [{
+                        readonly credential: "pat";
+                        readonly settings: {
+                            readonly host: "example-account.snowflakecomputing.com";
+                        };
+                        readonly credential_values: {
+                            readonly token: "fixture-programmatic-access-token";
+                        };
+                        readonly request: {
+                            readonly method: "GET";
+                            readonly url: "https://example-account.snowflakecomputing.com/api/v2/databases?showLimit=1";
+                        };
+                        readonly auth_headers: {
+                            readonly Authorization: "Bearer fixture-programmatic-access-token";
+                        };
+                        readonly response: {
+                            readonly body: readonly [];
+                            readonly account: null;
+                        };
+                        readonly refused_responses: readonly [{
+                            readonly status: "accepted";
+                        }];
+                        readonly rejected_settings: readonly [{
+                            readonly setting: "host";
+                            readonly value: "unrelated.example.com";
+                        }];
+                    }];
+                };
                 readonly actions: readonly [{
                     readonly name: "list_databases";
                     readonly request: "GET /api/v2/databases?showLimit=1";
@@ -61,7 +95,7 @@ declare const _default: {
         readonly gaps: readonly [{
             readonly surface: "api";
             readonly needs: "api.account_verification";
-            readonly detail: "The database list describes resources visible to the role and may return an asynchronous response. A credential check needs a verified account or role response.";
+            readonly detail: "The credential check confirms access to a bounded database list on the chosen account host. Confirm the active role and access to a specific database separately.";
         }, {
             readonly surface: "mcp";
             readonly needs: "mcp.account_provisioning";

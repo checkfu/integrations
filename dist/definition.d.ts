@@ -168,6 +168,7 @@ export interface ApiSurface {
         readonly expect?: JsonObject;
         readonly name?: string;
         readonly response_fields?: readonly string[];
+        readonly response_type?: "array" | "object";
         readonly examples?: readonly ApiCheckExample[];
     };
     readonly description?: string;

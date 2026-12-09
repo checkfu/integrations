@@ -23,6 +23,7 @@ reference:
             value: "{token}"
       check:
         request: GET /api/domains?limit=1
+        response_type: array
         response_fields: ["0.id", "0.hostname"]
         examples:
           - credential: api_key
@@ -36,7 +37,9 @@ reference:
             response:
               body: [{"id": 12345, "hostname": "links.example.com"}]
               account: null
-            refused_responses: [[]]
+            refused_responses:
+              - []
+              - {"0": {"id": 12345, "hostname": "links.example.com"}}
       actions:
         - name: list_first_domain
           request: GET /api/domains?limit=1

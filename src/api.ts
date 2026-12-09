@@ -209,6 +209,7 @@ export async function readCheck(source: ApiInput, response: Response): Promise<{
   }
   const json = await readJson(response, 128 * 1024)
   if (json === null || typeof json !== "object" ||
+    (check.response_type !== undefined && (Array.isArray(json) ? "array" : "object") !== check.response_type) ||
     (check.expect !== undefined && !matches(json, check.expect)) ||
     check.response_fields?.some(field => {
       const value = at(json, field)

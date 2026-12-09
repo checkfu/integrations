@@ -40,6 +40,7 @@ export default {
                 ],
                 "check": {
                     "request": "GET /api/domains?limit=1",
+                    "response_type": "array",
                     "response_fields": [
                         "0.id",
                         "0.hostname"
@@ -71,7 +72,13 @@ export default {
                                 "account": null
                             },
                             "refused_responses": [
-                                []
+                                [],
+                                {
+                                    "0": {
+                                        "id": 12345,
+                                        "hostname": "links.example.com"
+                                    }
+                                }
                             ]
                         }
                     ]
