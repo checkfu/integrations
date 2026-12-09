@@ -235,6 +235,14 @@ export default {
             "request_events": [
               "created"
             ],
+            "cleanup_request": {
+              "method": "DELETE",
+              "url": "https://graph.microsoft.com/v1.0/subscriptions/7f105c7d-2dc5-4530-97cd-4e7ae6534c07"
+            },
+            "cleanup_response": {
+              "source": "https://learn.microsoft.com/en-us/graph/api/subscription-delete?view=graph-rest-1.0",
+              "status": 204
+            },
             "request": {
               "method": "POST",
               "url": "https://graph.microsoft.com/v1.0/subscriptions",

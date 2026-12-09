@@ -141,6 +141,40 @@ declare const _default: {
                         readonly source: "https://docs.lemonsqueezy.com/api/webhooks/create-webhook";
                         readonly request_url: "https://example.com/webhooks";
                         readonly request_events: readonly ["order_created"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.lemonsqueezy.com/v1/webhooks";
+                            readonly inputs: {
+                                readonly store_id: "1";
+                            };
+                            readonly secret: "fixture-signing-secret";
+                            readonly headers: {
+                                readonly Accept: "application/vnd.api+json";
+                                readonly "Content-Type": "application/vnd.api+json";
+                            };
+                            readonly body: {
+                                readonly data: {
+                                    readonly type: "webhooks";
+                                    readonly attributes: {
+                                        readonly url: "https://example.com/webhooks";
+                                        readonly events: readonly ["order_created"];
+                                        readonly secret: "fixture-signing-secret";
+                                    };
+                                    readonly relationships: {
+                                        readonly store: {
+                                            readonly data: {
+                                                readonly type: "stores";
+                                                readonly id: "1";
+                                            };
+                                        };
+                                    };
+                                };
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.lemonsqueezy.com/v1/webhooks/1";
+                        };
                         readonly body: {
                             readonly data: {
                                 readonly id: "1";

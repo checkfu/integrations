@@ -99,6 +99,31 @@ export default {
           "unsubscribe": "DELETE /v1/webhooks/{subscription_id}",
           "response_example": {
             "source": "https://api-docs.render.com/reference/create-webhook.md",
+            "request_url": "https://example.test/callback",
+            "request_events": [
+              "deploy_ended"
+            ],
+            "request": {
+              "method": "POST",
+              "url": "https://api.render.com/v1/webhooks",
+              "inputs": {
+                "ownerId": "tea-exampleworkspace",
+                "name": "Fixture webhook"
+              },
+              "body": {
+                "ownerId": "tea-exampleworkspace",
+                "url": "https://example.test/callback",
+                "name": "Fixture webhook",
+                "enabled": true,
+                "eventFilter": [
+                  "deploy_ended"
+                ]
+              }
+            },
+            "cleanup_request": {
+              "method": "DELETE",
+              "url": "https://api.render.com/v1/webhooks/whk-00000000000000000001"
+            },
             "body": {
               "id": "whk-00000000000000000001",
               "name": "Fixture webhook",

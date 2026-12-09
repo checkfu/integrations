@@ -139,6 +139,24 @@ export default {
           "unsubscribe": "DELETE /webhook-subscriptions/{subscription_id}",
           "response_example": {
             "source": "https://docs.linqapp.com/channel/imessage/api/python/resources/webhook_subscriptions/methods/create/",
+            "request_url": "https://receiver.example.test/linq",
+            "request_events": [
+              "message.received"
+            ],
+            "request": {
+              "method": "POST",
+              "url": "https://api.linqapp.com/api/partner/v3/webhook-subscriptions",
+              "body": {
+                "target_url": "https://receiver.example.test/linq",
+                "subscribed_events": [
+                  "message.received"
+                ]
+              }
+            },
+            "cleanup_request": {
+              "method": "DELETE",
+              "url": "https://api.linqapp.com/api/partner/v3/webhook-subscriptions/webhook-fixture"
+            },
             "body": {
               "id": "webhook-fixture",
               "is_active": true,

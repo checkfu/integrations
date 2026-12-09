@@ -180,6 +180,40 @@ export default {
                     "unsubscribe": "DELETE /api/v2/webhooks/outgoing/endpoints/{subscription_id}",
                     "response_example": {
                         "source": "https://developers.myclickfunnels.com/reference/createwebhooksoutgoingendpoints",
+                        "request_url": "https://receiver.example.test/clickfunnels",
+                        "request_events": [
+                            "survey_workflow_run.completed"
+                        ],
+                        "request": {
+                            "method": "POST",
+                            "url": "https://exampleteam.myclickfunnels.com/api/v2/workspaces/42/webhooks/outgoing/endpoints",
+                            "inputs": {
+                                "workspace_id": "42",
+                                "name": "Survey workflow"
+                            },
+                            "settings": {
+                                "subdomain": "exampleteam"
+                            },
+                            "headers": {
+                                "User-Agent": "integrations-client"
+                            },
+                            "body": {
+                                "webhooks_outgoing_endpoint": {
+                                    "url": "https://receiver.example.test/clickfunnels",
+                                    "name": "Survey workflow",
+                                    "event_type_ids": [
+                                        "survey_workflow_run.completed"
+                                    ]
+                                }
+                            }
+                        },
+                        "cleanup_request": {
+                            "method": "DELETE",
+                            "url": "https://exampleteam.myclickfunnels.com/api/v2/webhooks/outgoing/endpoints/5",
+                            "headers": {
+                                "User-Agent": "integrations-client"
+                            }
+                        },
                         "body": {
                             "id": 5,
                             "api_version": 2,

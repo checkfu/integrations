@@ -50,6 +50,24 @@ declare const _default: {
                     readonly unsubscribe: "DELETE /api/v2/webhooks/{subscription_id}";
                     readonly response_example: {
                         readonly source: "https://launchdarkly.com/docs/api/webhooks/creates-a-webhook";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly [];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://app.launchdarkly.com/api/v2/webhooks";
+                            readonly settings: {
+                                readonly host: "app.launchdarkly.com";
+                            };
+                            readonly body: {
+                                readonly url: "https://example.com/webhooks";
+                                readonly sign: true;
+                                readonly on: true;
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://app.launchdarkly.com/api/v2/webhooks/57be1db38b75bf0772d11384";
+                        };
                         readonly body: {
                             readonly _id: "57be1db38b75bf0772d11384";
                             readonly url: "http://www.example.com";

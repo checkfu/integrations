@@ -85,6 +85,20 @@ declare const _default: {
                     readonly unsubscribe: "DELETE /v1/webhooks/{subscription_id}";
                     readonly response_example: {
                         readonly source: "https://vercel.com/docs/rest-api/webhooks/creates-a-webhook";
+                        readonly request_url: "https://example.com/hooks/vercel";
+                        readonly request_events: readonly ["deployment.created"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.vercel.com/v1/webhooks";
+                            readonly body: {
+                                readonly url: "https://example.com/hooks/vercel";
+                                readonly events: readonly ["deployment.created"];
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.vercel.com/v1/webhooks/account_hook_GflD6EYyo7F4ViYS";
+                        };
                         readonly body: {
                             readonly id: "account_hook_GflD6EYyo7F4ViYS";
                             readonly secret: "fixture-returned-vercel-secret";

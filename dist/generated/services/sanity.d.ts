@@ -213,6 +213,33 @@ declare const _default: {
                         readonly source: "https://www.sanity.io/docs/http-reference/webhooks#create-a-webhook";
                         readonly request_url: "https://example.com/webhooks";
                         readonly request_events: readonly ["update"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://abc123xy.api.sanity.io/v2025-02-19/hooks/projects/abc123xy";
+                            readonly settings: {
+                                readonly project_id: "abc123xy";
+                            };
+                            readonly inputs: {
+                                readonly name: "Publication update";
+                                readonly dataset: "production";
+                            };
+                            readonly secret: "fixture-signing-secret";
+                            readonly body: {
+                                readonly type: "document";
+                                readonly name: "Publication update";
+                                readonly url: "https://example.com/webhooks";
+                                readonly dataset: "production";
+                                readonly apiVersion: "v2025-02-19";
+                                readonly rule: {
+                                    readonly on: readonly ["update"];
+                                };
+                                readonly secret: "fixture-signing-secret";
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://abc123xy.api.sanity.io/v2025-02-19/hooks/projects/abc123xy/hook-example-123";
+                        };
                         readonly body: {
                             readonly id: "hook-example-123";
                             readonly type: "document";

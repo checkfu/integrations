@@ -79,6 +79,22 @@ declare const _default: {
                         readonly source: "https://docs.attio.com/rest-api/endpoint-reference/webhooks/create-a-webhook";
                         readonly request_url: "https://example.com/webhooks";
                         readonly request_events: readonly ["note.created"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.attio.com/v2/webhooks";
+                            readonly body: {
+                                readonly data: {
+                                    readonly target_url: "https://example.com/webhooks";
+                                    readonly subscriptions: readonly [{
+                                        readonly event_type: "note.created";
+                                    }];
+                                };
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.attio.com/v2/webhooks/23e42eaf-323a-41da-b5bb-fd67eebda553";
+                        };
                         readonly body: {
                             readonly data: {
                                 readonly id: {

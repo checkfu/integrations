@@ -87,6 +87,23 @@ export default {
             "request_events": [
               "BOOKING_CREATED"
             ],
+            "request": {
+              "method": "POST",
+              "url": "https://api.cal.com/v2/webhooks",
+              "secret": "fixture-signing-secret",
+              "body": {
+                "active": true,
+                "subscriberUrl": "https://example.com/webhooks",
+                "triggers": [
+                  "BOOKING_CREATED"
+                ],
+                "secret": "fixture-signing-secret"
+              }
+            },
+            "cleanup_request": {
+              "method": "DELETE",
+              "url": "https://api.cal.com/v2/webhooks/123"
+            },
             "body": {
               "status": "success",
               "data": {

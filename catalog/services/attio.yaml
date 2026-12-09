@@ -60,6 +60,16 @@ reference:
           source: https://docs.attio.com/rest-api/endpoint-reference/webhooks/create-a-webhook
           request_url: https://example.com/webhooks
           request_events: [note.created]
+          request:
+            method: POST
+            url: https://api.attio.com/v2/webhooks
+            body:
+              data:
+                target_url: https://example.com/webhooks
+                subscriptions: [{ event_type: note.created }]
+          cleanup_request:
+            method: DELETE
+            url: https://api.attio.com/v2/webhooks/23e42eaf-323a-41da-b5bb-fd67eebda553
           body:
             data:
               id:

@@ -203,6 +203,14 @@ declare const _default: {
                         readonly source: "https://learn.microsoft.com/en-us/graph/api/subscription-post-subscriptions?view=graph-rest-1.0";
                         readonly request_url: "https://example.com/webhooks";
                         readonly request_events: readonly ["created"];
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://graph.microsoft.com/v1.0/subscriptions/7f105c7d-2dc5-4530-97cd-4e7ae6534c07";
+                        };
+                        readonly cleanup_response: {
+                            readonly source: "https://learn.microsoft.com/en-us/graph/api/subscription-delete?view=graph-rest-1.0";
+                            readonly status: 204;
+                        };
                         readonly request: {
                             readonly method: "POST";
                             readonly url: "https://graph.microsoft.com/v1.0/subscriptions";

@@ -194,6 +194,32 @@ declare const _default: {
                     readonly unsubscribe: "DELETE /1.0/webhook_subscriptions/{subscription_id}";
                     readonly response_example: {
                         readonly source: "https://developers.squarespace.com/commerce-apis/v1/webhooksubscriptions";
+                        readonly request_url: "https://checks.example.com/received";
+                        readonly request_events: readonly ["order.create"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.squarespace.com/1.0/webhook_subscriptions";
+                            readonly settings: {
+                                readonly user_agent: "ExampleApp/1.0";
+                            };
+                            readonly inputs: {
+                                readonly website_id: "5f3c3d55ac435e1a051f77b3";
+                            };
+                            readonly headers: {
+                                readonly "User-Agent": "ExampleApp/1.0";
+                            };
+                            readonly body: {
+                                readonly endpointUrl: "https://checks.example.com/received";
+                                readonly topics: readonly ["order.create"];
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.squarespace.com/1.0/webhook_subscriptions/7aff04bb-90e0-4002-96c2-69d8162c8dae";
+                            readonly headers: {
+                                readonly "User-Agent": "ExampleApp/1.0";
+                            };
+                        };
                         readonly body: {
                             readonly id: "7aff04bb-90e0-4002-96c2-69d8162c8dae";
                             readonly endpointUrl: "https://checks.example.com/received";

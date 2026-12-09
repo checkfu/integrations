@@ -76,6 +76,27 @@ declare const _default: {
                     readonly unsubscribe: "DELETE /v1/webhooks/{subscription_id}";
                     readonly response_example: {
                         readonly source: "https://api-docs.render.com/reference/create-webhook.md";
+                        readonly request_url: "https://example.test/callback";
+                        readonly request_events: readonly ["deploy_ended"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.render.com/v1/webhooks";
+                            readonly inputs: {
+                                readonly ownerId: "tea-exampleworkspace";
+                                readonly name: "Fixture webhook";
+                            };
+                            readonly body: {
+                                readonly ownerId: "tea-exampleworkspace";
+                                readonly url: "https://example.test/callback";
+                                readonly name: "Fixture webhook";
+                                readonly enabled: true;
+                                readonly eventFilter: readonly ["deploy_ended"];
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.render.com/v1/webhooks/whk-00000000000000000001";
+                        };
                         readonly body: {
                             readonly id: "whk-00000000000000000001";
                             readonly name: "Fixture webhook";

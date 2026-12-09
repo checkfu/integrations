@@ -67,6 +67,21 @@ declare const _default: {
                         readonly source: "https://cal.com/docs/api-reference/v2/webhooks/create-a-webhook.md";
                         readonly request_url: "https://example.com/webhooks";
                         readonly request_events: readonly ["BOOKING_CREATED"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.cal.com/v2/webhooks";
+                            readonly secret: "fixture-signing-secret";
+                            readonly body: {
+                                readonly active: true;
+                                readonly subscriberUrl: "https://example.com/webhooks";
+                                readonly triggers: readonly ["BOOKING_CREATED"];
+                                readonly secret: "fixture-signing-secret";
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.cal.com/v2/webhooks/123";
+                        };
                         readonly body: {
                             readonly status: "success";
                             readonly data: {

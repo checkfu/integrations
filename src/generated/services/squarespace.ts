@@ -242,6 +242,36 @@ export default {
           "unsubscribe": "DELETE /1.0/webhook_subscriptions/{subscription_id}",
           "response_example": {
             "source": "https://developers.squarespace.com/commerce-apis/v1/webhooksubscriptions",
+            "request_url": "https://checks.example.com/received",
+            "request_events": [
+              "order.create"
+            ],
+            "request": {
+              "method": "POST",
+              "url": "https://api.squarespace.com/1.0/webhook_subscriptions",
+              "settings": {
+                "user_agent": "ExampleApp/1.0"
+              },
+              "inputs": {
+                "website_id": "5f3c3d55ac435e1a051f77b3"
+              },
+              "headers": {
+                "User-Agent": "ExampleApp/1.0"
+              },
+              "body": {
+                "endpointUrl": "https://checks.example.com/received",
+                "topics": [
+                  "order.create"
+                ]
+              }
+            },
+            "cleanup_request": {
+              "method": "DELETE",
+              "url": "https://api.squarespace.com/1.0/webhook_subscriptions/7aff04bb-90e0-4002-96c2-69d8162c8dae",
+              "headers": {
+                "User-Agent": "ExampleApp/1.0"
+              }
+            },
             "body": {
               "id": "7aff04bb-90e0-4002-96c2-69d8162c8dae",
               "endpointUrl": "https://checks.example.com/received",

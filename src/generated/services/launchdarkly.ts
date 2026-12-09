@@ -70,6 +70,24 @@ export default {
           "unsubscribe": "DELETE /api/v2/webhooks/{subscription_id}",
           "response_example": {
             "source": "https://launchdarkly.com/docs/api/webhooks/creates-a-webhook",
+            "request_url": "https://example.com/webhooks",
+            "request_events": [],
+            "request": {
+              "method": "POST",
+              "url": "https://app.launchdarkly.com/api/v2/webhooks",
+              "settings": {
+                "host": "app.launchdarkly.com"
+              },
+              "body": {
+                "url": "https://example.com/webhooks",
+                "sign": true,
+                "on": true
+              }
+            },
+            "cleanup_request": {
+              "method": "DELETE",
+              "url": "https://app.launchdarkly.com/api/v2/webhooks/57be1db38b75bf0772d11384"
+            },
             "body": {
               "_id": "57be1db38b75bf0772d11384",
               "url": "http://www.example.com",

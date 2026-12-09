@@ -105,6 +105,24 @@ export default {
                     "unsubscribe": "DELETE /v1/webhooks/{subscription_id}",
                     "response_example": {
                         "source": "https://vercel.com/docs/rest-api/webhooks/creates-a-webhook",
+                        "request_url": "https://example.com/hooks/vercel",
+                        "request_events": [
+                            "deployment.created"
+                        ],
+                        "request": {
+                            "method": "POST",
+                            "url": "https://api.vercel.com/v1/webhooks",
+                            "body": {
+                                "url": "https://example.com/hooks/vercel",
+                                "events": [
+                                    "deployment.created"
+                                ]
+                            }
+                        },
+                        "cleanup_request": {
+                            "method": "DELETE",
+                            "url": "https://api.vercel.com/v1/webhooks/account_hook_GflD6EYyo7F4ViYS"
+                        },
                         "body": {
                             "id": "account_hook_GflD6EYyo7F4ViYS",
                             "secret": "fixture-returned-vercel-secret",

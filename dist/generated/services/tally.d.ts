@@ -96,6 +96,26 @@ declare const _default: {
                     readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
                     readonly response_example: {
                         readonly source: "https://developers.tally.so/api-reference/endpoint/webhooks/post.md";
+                        readonly request_url: "https://example.com/hooks/tally";
+                        readonly request_events: readonly ["FORM_RESPONSE"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.tally.so/webhooks";
+                            readonly inputs: {
+                                readonly form_id: "abc123";
+                            };
+                            readonly secret: "fixture-signing-secret";
+                            readonly body: {
+                                readonly formId: "abc123";
+                                readonly url: "https://example.com/hooks/tally";
+                                readonly eventTypes: readonly ["FORM_RESPONSE"];
+                                readonly signingSecret: "fixture-signing-secret";
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.tally.so/webhooks/fixture-hook";
+                        };
                         readonly body: {
                             readonly id: "fixture-hook";
                             readonly url: "https://example.com/hooks/tally";
