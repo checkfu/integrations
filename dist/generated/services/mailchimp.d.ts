@@ -73,6 +73,11 @@ declare const _default: {
                 readonly from: readonly ["https://mailchimp.com/developer/marketing/api-concepts/webhooks.md", "https://mailchimp.com/developer/marketing/api/lists/webhooks/create-webhook.md", "https://mailchimp.com/developer/marketing/api/lists/webhooks/delete-webhook.md"];
             };
         };
+        readonly gaps: readonly [{
+            readonly surface: "api";
+            readonly needs: "api.bounded_openapi_document";
+            readonly detail: "The primary query-free document refers to other documents. The expanded document exceeds the 16 MiB selected-import limit. Use an explicitly bundled operation document to import tools.";
+        }];
     };
 };
 export default _default;

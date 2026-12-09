@@ -7983,7 +7983,7 @@ export declare const api: {
     readonly mailgun: {
         readonly api: {
             readonly type: "openapi";
-            readonly description: "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml?download";
+            readonly description: "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml";
             readonly base_url: "https://{region.api}";
             readonly body: "form";
             readonly accepts: readonly [{

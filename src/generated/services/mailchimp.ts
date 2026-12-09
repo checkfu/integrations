@@ -111,6 +111,13 @@ export default {
           "https://mailchimp.com/developer/marketing/api/lists/webhooks/delete-webhook.md"
         ]
       }
-    }
+    },
+    "gaps": [
+      {
+        "surface": "api",
+        "needs": "api.bounded_openapi_document",
+        "detail": "The primary query-free document refers to other documents. The expanded document exceeds the 16 MiB selected-import limit. Use an explicitly bundled operation document to import tools."
+      }
+    ]
   }
 } as const satisfies ServiceDefinition

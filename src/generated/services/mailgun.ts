@@ -13,7 +13,7 @@ export default {
     "surfaces": {
       "api": {
         "type": "openapi",
-        "description": "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml?download",
+        "description": "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml",
         "base_url": "https://{region.api}",
         "body": "form",
         "accepts": [
@@ -168,12 +168,12 @@ export default {
         ]
       },
       "api": {
-        "read": "2026-11-29",
+        "read": "2026-12-09",
         "from": [
           "https://documentation.mailgun.com/docs/mailgun/api-reference/mg-auth.md",
           "https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview.md",
           "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun",
-          "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml?download",
+          "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml",
           "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/domains/get-v4-domains.md"
         ]
       },
