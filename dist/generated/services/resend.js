@@ -36,6 +36,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml",
+                "document_operations": [
+                    "domains_list"
+                ],
                 "base_url": "https://api.resend.com",
                 "accepts": [
                     {

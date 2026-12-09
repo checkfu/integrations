@@ -29,6 +29,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://polar.sh/docs/openapi/2026-10.openapi.json";
+                readonly document_operations: readonly ["organizations_list"];
                 readonly base_url: "https://api.polar.sh";
                 readonly headers: {
                     readonly "Polar-Version": "2026-10";

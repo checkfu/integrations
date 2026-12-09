@@ -42,6 +42,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://nocodb.com/apis/v3/swagger-v3.json";
+                readonly document_operations: readonly ["db_data_table_row_list"];
                 readonly base_url: "https://app.nocodb.com";
                 readonly accepts: readonly [{
                     readonly credential: "api_key";

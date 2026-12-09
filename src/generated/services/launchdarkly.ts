@@ -23,6 +23,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://app.launchdarkly.com/api/v2/openapi.json",
+        "document_operations": [
+          "getCallerIdentity"
+        ],
         "base_url": "https://{host}",
         "accepts": [
           {

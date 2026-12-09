@@ -27,6 +27,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://api-engineering.nyc3.digitaloceanspaces.com/spec-ci/DigitalOcean-public.v2.yaml",
+        "document_operations": [
+          "account_get"
+        ],
         "base_url": "https://api.digitalocean.com",
         "accepts": [
           {

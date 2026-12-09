@@ -16,6 +16,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/frontapp/front-api-specs/main/core-api/core-api.json";
+                readonly document_operations: readonly ["api_token_details"];
                 readonly base_url: "https://api2.frontapp.com";
                 readonly accepts: readonly [{
                     readonly credential: "api_token";

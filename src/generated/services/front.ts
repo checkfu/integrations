@@ -23,6 +23,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://raw.githubusercontent.com/frontapp/front-api-specs/main/core-api/core-api.json",
+        "document_operations": [
+          "api_token_details"
+        ],
         "base_url": "https://api2.frontapp.com",
         "accepts": [
           {

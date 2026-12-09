@@ -21,6 +21,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://vercel.com/openapi.json";
+                readonly document_operations: readonly ["getDeployments"];
                 readonly base_url: "https://api.vercel.com";
                 readonly accepts: readonly [{
                     readonly credential: "access_token";

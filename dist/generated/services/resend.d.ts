@@ -29,6 +29,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml";
+                readonly document_operations: readonly ["domains_list"];
                 readonly base_url: "https://api.resend.com";
                 readonly accepts: readonly [{
                     readonly credential: "api_key";

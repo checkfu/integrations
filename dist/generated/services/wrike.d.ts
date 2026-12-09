@@ -32,6 +32,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://developers.wrike.com/openapi/wrike_api_v4_ver154.yaml";
+                readonly document_operations: readonly ["GET_account_empty"];
                 readonly base_url: "https://{api_host}/api/v4";
                 readonly headers: {
                     readonly Accept: "application/json";

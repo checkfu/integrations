@@ -1659,6 +1659,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://api.baserow.io/api/schema.json",
+            "document_operations": [
+                "list_database_table_rows"
+            ],
             "base_url": "https://api.baserow.io",
             "accepts": [
                 {
@@ -2564,6 +2567,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://developer.calendly.com/openapi/calendly-api.yaml",
+            "document_operations": [
+                "users_get_current_user"
+            ],
             "base_url": "https://api.calendly.com",
             "accepts": [
                 {
@@ -4163,6 +4169,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://api-engineering.nyc3.digitaloceanspaces.com/spec-ci/DigitalOcean-public.v2.yaml",
+            "document_operations": [
+                "account_get"
+            ],
             "base_url": "https://api.digitalocean.com",
             "accepts": [
                 {
@@ -5640,6 +5649,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://raw.githubusercontent.com/frontapp/front-api-specs/main/core-api/core-api.json",
+            "document_operations": [
+                "api_token_details"
+            ],
             "base_url": "https://api2.frontapp.com",
             "accepts": [
                 {
@@ -9018,6 +9030,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://app.launchdarkly.com/api/v2/openapi.json",
+            "document_operations": [
+                "getCallerIdentity"
+            ],
             "base_url": "https://{host}",
             "accepts": [
                 {
@@ -10043,6 +10058,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://spec.matrix.org/v1.18/client-server-api/api.json",
+            "document_operations": [
+                "getTokenOwner"
+            ],
             "base_url": "https://{host}",
             "accepts": [
                 {
@@ -11263,6 +11281,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://nocodb.com/apis/v3/swagger-v3.json",
+            "document_operations": [
+                "db_data_table_row_list"
+            ],
             "base_url": "https://app.nocodb.com",
             "accepts": [
                 {
@@ -12006,6 +12027,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://raw.githubusercontent.com/PaddleHQ/paddle-openapi/main/v1/openapi.yaml",
+            "document_operations": [
+                "get_api_root"
+            ],
             "base_url": "https://api.paddle.com",
             "accepts": [
                 {
@@ -12954,6 +12978,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://polar.sh/docs/openapi/2026-10.openapi.json",
+            "document_operations": [
+                "organizations_list"
+            ],
             "base_url": "https://api.polar.sh",
             "headers": {
                 "Polar-Version": "2026-10"
@@ -13755,6 +13782,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml",
+            "document_operations": [
+                "domains_list"
+            ],
             "base_url": "https://api.resend.com",
             "accepts": [
                 {
@@ -15544,6 +15574,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json",
+            "document_operations": [
+                "ListLocations"
+            ],
             "base_url": "https://connect.squareup.com",
             "headers": {
                 "Square-Version": "2026-11-18"
@@ -17212,6 +17245,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://vercel.com/openapi.json",
+            "document_operations": [
+                "getDeployments"
+            ],
             "base_url": "https://api.vercel.com",
             "accepts": [
                 {
@@ -17967,6 +18003,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://developers.wrike.com/openapi/wrike_api_v4_ver154.yaml",
+            "document_operations": [
+                "GET_account_empty"
+            ],
             "base_url": "https://{api_host}/api/v4",
             "headers": {
                 "Accept": "application/json"

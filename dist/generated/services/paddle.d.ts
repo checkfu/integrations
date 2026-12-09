@@ -27,6 +27,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/PaddleHQ/paddle-openapi/main/v1/openapi.yaml";
+                readonly document_operations: readonly ["get_api_root"];
                 readonly base_url: "https://api.paddle.com";
                 readonly accepts: readonly [{
                     readonly credential: "api_key";

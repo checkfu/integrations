@@ -33,6 +33,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://raw.githubusercontent.com/PaddleHQ/paddle-openapi/main/v1/openapi.yaml",
+                "document_operations": [
+                    "get_api_root"
+                ],
                 "base_url": "https://api.paddle.com",
                 "accepts": [
                     {
