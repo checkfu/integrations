@@ -4843,6 +4843,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json";
+            readonly document_operations: readonly ["issues_list_for_repo"];
             readonly base_url: "https://api.github.com";
             readonly headers: {
                 readonly Accept: "application/vnd.github+json";
@@ -12910,6 +12911,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json";
+            readonly document_operations: readonly ["GetBalance"];
             readonly base_url: "https://api.stripe.com";
             readonly body: "form";
             readonly reads: readonly ["PostInvoicesCreatePreview"];

@@ -5860,6 +5860,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json",
+            "document_operations": [
+                "issues_list_for_repo"
+            ],
             "base_url": "https://api.github.com",
             "headers": {
                 "Accept": "application/vnd.github+json"
@@ -15778,6 +15781,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json",
+            "document_operations": [
+                "GetBalance"
+            ],
             "base_url": "https://api.stripe.com",
             "body": "form",
             "reads": [

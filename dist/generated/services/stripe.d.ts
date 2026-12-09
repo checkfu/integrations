@@ -29,6 +29,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json";
+                readonly document_operations: readonly ["GetBalance"];
                 readonly base_url: "https://api.stripe.com";
                 readonly body: "form";
                 readonly reads: readonly ["PostInvoicesCreatePreview"];

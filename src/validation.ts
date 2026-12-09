@@ -418,6 +418,18 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
     for (const key of ["base_url", "document_base_url", "url", "description"]) {
       if (surface[key] !== undefined) requireHttps(surface[key], `${path}.${key}`)
     }
+    const operations = surface.document_operations
+    if (operations !== undefined) {
+      const address = typeof surface.description === "string" && !/[?#{}]/u.test(surface.description)
+        ? URL.parse(surface.description) : null
+      if (surface.type !== "openapi" || address?.protocol !== "https:" ||
+          address.username !== "" || address.password !== "" ||
+          !Array.isArray(operations) || operations.length === 0 || operations.length > 256 ||
+          operations.some(name => typeof name !== "string" || !/^[A-Za-z_][A-Za-z0-9_]{0,63}$/u.test(name)) ||
+          new Set(operations).size !== operations.length) {
+        throw new Error(`${path}.document_operations: expected 1 to 256 distinct tool names and an HTTPS OpenAPI document URL without a query or fragment`)
+      }
+    }
     const check = isMapping(surface.check) ? surface.check : undefined
     if (check?.body !== undefined &&
       (!isMapping(check.body) || typeof check.request !== "string" || !check.request.startsWith("POST "))) {
