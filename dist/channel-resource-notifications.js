@@ -200,6 +200,14 @@ function subscriptionRequest(url, method, body) {
         method, redirect: "manual", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
     });
 }
+/** The host selects a lifetime within the vendor's registration limits. */
+export function channelResourceSubscriptionLifetime(source) {
+    const registration = ruleFor(source)?.registration;
+    return registration === undefined ? null : {
+        minSeconds: registration.min_lifetime_seconds,
+        maxSeconds: registration.max_lifetime_seconds,
+    };
+}
 export function createChannelResourceSubscription(source, input) {
     const plan = resourceSubscription(source, input);
     if (plan === null)

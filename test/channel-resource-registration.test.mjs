@@ -22,6 +22,10 @@ const source = teams.id
 test("resource subscription creation and renewal verify the same delegated channel and exact callback URLs", async () => {
   // https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage#example-3-subscribe-to-messages-and-replies-in-a-channel-without-resource-data
   for (const definition of [source, defineService({ ...teams, id: "private-managed-resource" })]) {
+    assert.deepEqual(channels.channelResourceSubscriptionLifetime(definition), {
+      minSeconds: 2700, maxSeconds: 259200,
+    })
+    assert.equal(channels.channelResourceSubscriptionLifetime("unlisted-fixture"), null)
     const planned = channels.createChannelResourceSubscription(definition, input)
     assert.equal(planned?.request.url, "https://graph.microsoft.com/v1.0/subscriptions")
     assert.equal(planned?.request.method, "POST")

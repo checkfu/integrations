@@ -58,6 +58,11 @@ export interface ChannelResourceSubscriptionInput extends ResourceCallbacks {
     readonly nowMs: number;
     readonly expiresAt: string;
 }
+/** The host selects a lifetime within the vendor's registration limits. */
+export declare function channelResourceSubscriptionLifetime(source: CatalogChannelSource): {
+    minSeconds: number;
+    maxSeconds: number;
+} | null;
 export declare function createChannelResourceSubscription(source: CatalogChannelSource, input: ChannelResourceSubscriptionInput): {
     credential: string;
     request: Request;

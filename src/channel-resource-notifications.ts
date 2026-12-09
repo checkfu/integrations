@@ -247,6 +247,15 @@ function subscriptionRequest(url: string, method: "POST" | "PATCH", body: JsonOb
   })
 }
 
+/** The host selects a lifetime within the vendor's registration limits. */
+export function channelResourceSubscriptionLifetime(source: CatalogChannelSource) {
+  const registration = ruleFor(source)?.registration
+  return registration === undefined ? null : {
+    minSeconds: registration.min_lifetime_seconds,
+    maxSeconds: registration.max_lifetime_seconds,
+  }
+}
+
 export function createChannelResourceSubscription(source: CatalogChannelSource, input: ChannelResourceSubscriptionInput) {
   const plan = resourceSubscription(source, input)
   if (plan === null) return null
