@@ -108,19 +108,29 @@ function validateSubscriptionExample(subscribe: Record<string, unknown>, path: s
   if (!isMapping(example)) throw new Error(`${path}: expected a registration receipt mapping`)
   requireHttps(example.source, `${path}.source`)
   if (!isMapping(example.body)) throw new Error(`${path}.body: expected a response mapping`)
-  if (subscribe.response_callback_url !== undefined || example.request_url !== undefined) {
+  if (subscribe.response_callback_url !== undefined || example.request_url !== undefined || example.request !== undefined) {
     const raw = example.request_url
     const url = typeof raw === "string" && !raw.includes("#") ? URL.parse(raw) : null
     if (url === null || url.protocol !== "https:" || url.username !== "" || url.password !== "") {
       throw new Error(`${path}.request_url: expected the requested HTTPS callback URL`)
     }
   }
-  if (subscribe.response_events !== undefined || example.request_events !== undefined) {
+  if (subscribe.response_events !== undefined || example.request_events !== undefined || example.request !== undefined) {
     const events = example.request_events
     if (!Array.isArray(events) || events.some(event => typeof event !== "string" || !nonempty(event)) ||
         new Set(events).size !== events.length || (subscribe.require_events === true && events.length === 0)) {
       throw new Error(`${path}.request_events: expected distinct requested event names`)
     }
+  }
+  const request = example.request
+  if (request !== undefined && (!isMapping(request) ||
+      !hasOnlyKeys(request, ["method", "url", "inputs", "settings", "secret", "body"]) ||
+      typeof request.method !== "string" || !/^(?:POST|PUT|PATCH|DELETE)$/u.test(request.method) || !resolvedHttps(request.url) ||
+      (request.inputs !== undefined && !stringMap(request.inputs)) ||
+      (request.settings !== undefined && !stringMap(request.settings)) ||
+      (request.secret !== undefined && !nonempty(request.secret)) ||
+      (request.body !== undefined && !isMapping(request.body) && typeof request.body !== "string"))) {
+    throw new Error(`${path}.request: expected a resolved HTTPS request and its fixture inputs`)
   }
 }
 

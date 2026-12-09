@@ -970,6 +970,109 @@ export const subscriptions = {
       "x-pw-useremail": "{user_email}"
     }
   },
+  "figma": {
+    "base": "https://{version.api}",
+    "settings": [
+      {
+        "id": "version",
+        "label": "Version",
+        "choices": [
+          {
+            "value": "common",
+            "label": "Figma",
+            "hosts": {
+              "api": "api.figma.com",
+              "mcp": "mcp.figma.com"
+            }
+          },
+          {
+            "value": "government",
+            "label": "Figma for Government",
+            "hosts": {
+              "api": "api.figma-gov.com",
+              "mcp": "mcp.figma-gov.com"
+            }
+          }
+        ]
+      }
+    ],
+    "types": [
+      {
+        "type": "FILE_UPDATE"
+      },
+      {
+        "type": "FILE_DELETE"
+      },
+      {
+        "type": "FILE_VERSION_UPDATE"
+      },
+      {
+        "type": "LIBRARY_PUBLISH"
+      },
+      {
+        "type": "FILE_COMMENT"
+      },
+      {
+        "type": "DEV_MODE_STATUS_UPDATE"
+      }
+    ],
+    "subscribe": {
+      "credential": "token",
+      "request": "POST /v2/webhooks",
+      "types_as": "single",
+      "require_events": true,
+      "inputs": [
+        {
+          "id": "context",
+          "label": "Where the webhook is attached",
+          "help": "One of team, project (Figma's word for a folder) or file.",
+          "placeholder": "team",
+          "pattern": "^(team|project|file)$"
+        },
+        {
+          "id": "context_id",
+          "label": "Id of that team, folder or file"
+        }
+      ],
+      "secret": {
+        "generate": {
+          "max_length": 100
+        }
+      },
+      "body": {
+        "context": "{context}",
+        "context_id": "{context_id}",
+        "endpoint": "{events_url}",
+        "event_type": "{types}",
+        "passcode": "{secret}",
+        "status": "PAUSED"
+      },
+      "id": "{id}",
+      "response_callback_url": "endpoint",
+      "response_events": "event_type",
+      "response_events_format": "single",
+      "activate": {
+        "request": "PUT /v2/webhooks/{subscription_id}",
+        "body": {
+          "status": "ACTIVE"
+        },
+        "create_expect": {
+          "status": "PAUSED"
+        },
+        "expect": {
+          "status": "ACTIVE"
+        },
+        "response_id": "id",
+        "response_callback_url": "endpoint"
+      },
+      "unsubscribe": "DELETE /v2/webhooks/{subscription_id}",
+      "unsubscribe_response_id": "id"
+    },
+    "send": {
+      "header": "X-Figma-Token",
+      "value": "{token}"
+    }
+  },
   "github": {
     "base": "https://api.github.com",
     "types": [
@@ -2193,6 +2296,75 @@ export const subscriptions = {
     "send": {
       "header": "Authorization",
       "value": "Bearer {token}"
+    }
+  },
+  "postmark": {
+    "base": "https://api.postmarkapp.com",
+    "types": [
+      {
+        "type": "Delivery",
+        "subscribe_as": "Triggers.Delivery.Enabled"
+      },
+      {
+        "type": "Bounce",
+        "subscribe_as": "Triggers.Bounce.Enabled"
+      },
+      {
+        "type": "SpamComplaint",
+        "subscribe_as": "Triggers.SpamComplaint.Enabled"
+      },
+      {
+        "type": "Open",
+        "subscribe_as": "Triggers.Open.Enabled"
+      },
+      {
+        "type": "Click",
+        "subscribe_as": "Triggers.Click.Enabled"
+      },
+      {
+        "type": "SubscriptionChange",
+        "subscribe_as": "Triggers.SubscriptionChange.Enabled"
+      }
+    ],
+    "subscribe": {
+      "credential": "server_token",
+      "request": "POST /webhooks",
+      "types_as": "flags",
+      "require_events": true,
+      "body": {
+        "Url": "{events_url}",
+        "Verify": false,
+        "HttpHeaders": [
+          {
+            "Name": "X-Webhook-Token",
+            "Value": "{secret}"
+          }
+        ]
+      },
+      "secret": {
+        "generate": true
+      },
+      "id": "{ID}",
+      "response_callback_url": "Url",
+      "activate": {
+        "request": "POST /webhooks/{subscription_id}/verify",
+        "create_expect": {
+          "Status": "unverified"
+        },
+        "expect": {
+          "Success": true
+        },
+        "response_id": "Id",
+        "response_callback_url": "Url"
+      },
+      "unsubscribe": "DELETE /webhooks/{subscription_id}",
+      "unsubscribe_expect": {
+        "ErrorCode": 0
+      }
+    },
+    "send": {
+      "header": "X-Postmark-Server-Token",
+      "value": "{token}"
     }
   },
   "render": {

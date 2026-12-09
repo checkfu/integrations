@@ -57,6 +57,9 @@ export default {
                 ],
                 "subscribe": {
                     "credential": "token",
+                    "request": "POST /v2/webhooks",
+                    "types_as": "single",
+                    "require_events": true,
                     "inputs": [
                         {
                             "id": "context",
@@ -73,6 +76,74 @@ export default {
                     "secret": {
                         "generate": {
                             "max_length": 100
+                        }
+                    },
+                    "body": {
+                        "context": "{context}",
+                        "context_id": "{context_id}",
+                        "endpoint": "{events_url}",
+                        "event_type": "{types}",
+                        "passcode": "{secret}",
+                        "status": "PAUSED"
+                    },
+                    "id": "{id}",
+                    "response_callback_url": "endpoint",
+                    "response_events": "event_type",
+                    "response_events_format": "single",
+                    "activate": {
+                        "request": "PUT /v2/webhooks/{subscription_id}",
+                        "body": {
+                            "status": "ACTIVE"
+                        },
+                        "create_expect": {
+                            "status": "PAUSED"
+                        },
+                        "expect": {
+                            "status": "ACTIVE"
+                        },
+                        "response_id": "id",
+                        "response_callback_url": "endpoint"
+                    },
+                    "unsubscribe": "DELETE /v2/webhooks/{subscription_id}",
+                    "unsubscribe_response_id": "id",
+                    "response_example": {
+                        "source": "https://raw.githubusercontent.com/figma/rest-api-spec/refs/heads/main/openapi/openapi.yaml",
+                        "request_url": "https://example.com/incoming",
+                        "request_events": [
+                            "FILE_UPDATE"
+                        ],
+                        "request": {
+                            "method": "POST",
+                            "url": "https://api.figma.com/v2/webhooks",
+                            "settings": {
+                                "version": "common"
+                            },
+                            "inputs": {
+                                "context": "file",
+                                "context_id": "file-fixture"
+                            },
+                            "secret": "fixture-passcode",
+                            "body": {
+                                "context": "file",
+                                "context_id": "file-fixture",
+                                "endpoint": "https://example.com/incoming",
+                                "event_type": "FILE_UPDATE",
+                                "passcode": "fixture-passcode",
+                                "status": "PAUSED"
+                            }
+                        },
+                        "body": {
+                            "id": "22",
+                            "event_type": "FILE_UPDATE",
+                            "context": "FILE",
+                            "context_id": "file-fixture",
+                            "team_id": "",
+                            "plan_api_id": "organization-fixture",
+                            "status": "PAUSED",
+                            "client_id": null,
+                            "passcode": "fixture-passcode",
+                            "endpoint": "https://example.com/incoming",
+                            "description": null
                         }
                     }
                 },
@@ -159,6 +230,11 @@ export default {
                 "surface": "settings",
                 "needs": "settings.choices",
                 "detail": "Figma for Government gives no sign-in page address for an OAuth app, only the API and MCP addresses, so with that version chosen the own-app sign-in still sends people to www.figma.com/oauth. The event setup steps and the Code Connect command-line tool also still name api.figma.com."
+            },
+            {
+                "surface": "events",
+                "needs": "webhook.activation_delivery",
+                "detail": "Managed delivery needs the vendor PING and retry contract and a credential-scoped test of activating a paused registration."
             }
         ],
         "credentials": {
@@ -275,13 +351,14 @@ export default {
                 ]
             },
             "events": {
-                "read": "2026-11-29",
+                "read": "2026-12-09",
                 "from": [
                     "https://developers.figma.com/docs/rest-api/webhooks-security/",
                     "https://developers.figma.com/docs/rest-api/webhooks-events/",
                     "https://developers.figma.com/docs/rest-api/webhooks/",
                     "https://developers.figma.com/docs/rest-api/webhooks-endpoints/",
-                    "https://developers.figma.com/docs/rest-api/webhooks-types/"
+                    "https://developers.figma.com/docs/rest-api/webhooks-types/",
+                    "https://raw.githubusercontent.com/figma/rest-api-spec/refs/heads/main/openapi/openapi.yaml"
                 ]
             },
             "settings": {

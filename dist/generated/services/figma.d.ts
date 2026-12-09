@@ -39,6 +39,9 @@ declare const _default: {
                 readonly setup: readonly ["Choose a passcode of up to 100 characters and enter it in the box below.", "Figma has no interface for webhooks. Create one through its API: send POST https://api.figma.com/v2/webhooks with a JSON body, using a personal access token or OAuth sign-in that has the webhooks:write scope.", "In the body set event_type to one of FILE_UPDATE, FILE_DELETE, FILE_VERSION_UPDATE, LIBRARY_PUBLISH, FILE_COMMENT or DEV_MODE_STATUS_UPDATE; context to team, project (Figma's word here for a folder) or file; context_id to the id of that team, folder or file; and passcode to the passcode you chose.", "Set endpoint in the same body to: {events_url}", "A webhook triggers on one event type, so create one for each type you want. A FILE_UPDATE webhook also receives FILE_DELETE.", "Figma sends a PING to the address as soon as a webhook is created. If nothing arrives, the webhook requests operation (GET /v2/webhooks/:webhook_id/requests) lists the deliveries of the last week and the answers they got."];
                 readonly subscribe: {
                     readonly credential: "token";
+                    readonly request: "POST /v2/webhooks";
+                    readonly types_as: "single";
+                    readonly require_events: true;
                     readonly inputs: readonly [{
                         readonly id: "context";
                         readonly label: "Where the webhook is attached";
@@ -52,6 +55,72 @@ declare const _default: {
                     readonly secret: {
                         readonly generate: {
                             readonly max_length: 100;
+                        };
+                    };
+                    readonly body: {
+                        readonly context: "{context}";
+                        readonly context_id: "{context_id}";
+                        readonly endpoint: "{events_url}";
+                        readonly event_type: "{types}";
+                        readonly passcode: "{secret}";
+                        readonly status: "PAUSED";
+                    };
+                    readonly id: "{id}";
+                    readonly response_callback_url: "endpoint";
+                    readonly response_events: "event_type";
+                    readonly response_events_format: "single";
+                    readonly activate: {
+                        readonly request: "PUT /v2/webhooks/{subscription_id}";
+                        readonly body: {
+                            readonly status: "ACTIVE";
+                        };
+                        readonly create_expect: {
+                            readonly status: "PAUSED";
+                        };
+                        readonly expect: {
+                            readonly status: "ACTIVE";
+                        };
+                        readonly response_id: "id";
+                        readonly response_callback_url: "endpoint";
+                    };
+                    readonly unsubscribe: "DELETE /v2/webhooks/{subscription_id}";
+                    readonly unsubscribe_response_id: "id";
+                    readonly response_example: {
+                        readonly source: "https://raw.githubusercontent.com/figma/rest-api-spec/refs/heads/main/openapi/openapi.yaml";
+                        readonly request_url: "https://example.com/incoming";
+                        readonly request_events: readonly ["FILE_UPDATE"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.figma.com/v2/webhooks";
+                            readonly settings: {
+                                readonly version: "common";
+                            };
+                            readonly inputs: {
+                                readonly context: "file";
+                                readonly context_id: "file-fixture";
+                            };
+                            readonly secret: "fixture-passcode";
+                            readonly body: {
+                                readonly context: "file";
+                                readonly context_id: "file-fixture";
+                                readonly endpoint: "https://example.com/incoming";
+                                readonly event_type: "FILE_UPDATE";
+                                readonly passcode: "fixture-passcode";
+                                readonly status: "PAUSED";
+                            };
+                        };
+                        readonly body: {
+                            readonly id: "22";
+                            readonly event_type: "FILE_UPDATE";
+                            readonly context: "FILE";
+                            readonly context_id: "file-fixture";
+                            readonly team_id: "";
+                            readonly plan_api_id: "organization-fixture";
+                            readonly status: "PAUSED";
+                            readonly client_id: null;
+                            readonly passcode: "fixture-passcode";
+                            readonly endpoint: "https://example.com/incoming";
+                            readonly description: null;
                         };
                     };
                 };
@@ -117,6 +186,10 @@ declare const _default: {
             readonly surface: "settings";
             readonly needs: "settings.choices";
             readonly detail: "Figma for Government gives no sign-in page address for an OAuth app, only the API and MCP addresses, so with that version chosen the own-app sign-in still sends people to www.figma.com/oauth. The event setup steps and the Code Connect command-line tool also still name api.figma.com.";
+        }, {
+            readonly surface: "events";
+            readonly needs: "webhook.activation_delivery";
+            readonly detail: "Managed delivery needs the vendor PING and retry contract and a credential-scoped test of activating a paused registration.";
         }];
         readonly credentials: {
             readonly sign_in: {
@@ -184,8 +257,8 @@ declare const _default: {
                 readonly from: readonly ["https://developers.figma.com/docs/rest-api/personal-access-tokens/", "https://developers.figma.com/docs/rest-api/authentication/", "https://developers.figma.com/docs/rest-api/scopes/", "https://developers.figma.com/docs/rest-api/oauth-apps/", "https://developers.figma.com/docs/rest-api/folders-endpoints/"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://developers.figma.com/docs/rest-api/webhooks-security/", "https://developers.figma.com/docs/rest-api/webhooks-events/", "https://developers.figma.com/docs/rest-api/webhooks/", "https://developers.figma.com/docs/rest-api/webhooks-endpoints/", "https://developers.figma.com/docs/rest-api/webhooks-types/"];
+                readonly read: "2026-12-09";
+                readonly from: readonly ["https://developers.figma.com/docs/rest-api/webhooks-security/", "https://developers.figma.com/docs/rest-api/webhooks-events/", "https://developers.figma.com/docs/rest-api/webhooks/", "https://developers.figma.com/docs/rest-api/webhooks-endpoints/", "https://developers.figma.com/docs/rest-api/webhooks-types/", "https://raw.githubusercontent.com/figma/rest-api-spec/refs/heads/main/openapi/openapi.yaml"];
             };
             readonly settings: {
                 readonly read: "2026-11-30";

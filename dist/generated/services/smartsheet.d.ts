@@ -124,6 +124,22 @@ declare const _default: {
                         readonly source: "https://developers.smartsheet.com/api/smartsheet/guides/webhooks/launch-a-webhook";
                         readonly request_url: "https://example.com/incoming";
                         readonly request_events: readonly ["*.*"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.smartsheet.com/2.0/webhooks";
+                            readonly inputs: {
+                                readonly sheet_id: "3285357287499652";
+                                readonly name: "Sheet row events";
+                            };
+                            readonly body: {
+                                readonly name: "Sheet row events";
+                                readonly callbackUrl: "https://example.com/incoming";
+                                readonly scope: "sheet";
+                                readonly scopeObjectId: 3285357287499652;
+                                readonly events: readonly ["*.*"];
+                                readonly version: 1;
+                            };
+                        };
                         readonly body: {
                             readonly resultCode: 0;
                             readonly result: {
