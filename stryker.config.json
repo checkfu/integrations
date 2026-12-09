@@ -1,0 +1,33 @@
+{
+	"$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+	"mutate": [
+		"dist/webhook-hmac.js",
+		"dist/webhook-jwt.js",
+		"dist/webhook-ed25519.js",
+		"dist/webhook-token.js",
+		"dist/signatures.js"
+	],
+	"testRunner": "command",
+	"commandRunner": {
+		"command": "node --test test/webhook-*.test.mjs test/*-webhook.test.mjs test/webhooks.test.mjs test/standard-webhooks-ids.test.mjs"
+	},
+	"coverageAnalysis": "off",
+	"tsconfigFile": "stryker-none.json",
+	"ignorePatterns": [
+		"src",
+		"docs",
+		"scripts",
+		".git"
+	],
+	"reporters": [
+		"clear-text",
+		"json"
+	],
+	"tempDirName": ".stryker-tmp",
+	"concurrency": 3,
+	"thresholds": {
+		"high": 95,
+		"low": 90,
+		"break": 70
+	}
+}
