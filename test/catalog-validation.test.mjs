@@ -26,6 +26,21 @@ test("reading YAML with a parser warning preserves the parsed value", () => {
   assert.equal(parsed.notes, "fixture-value")
 })
 
+test("a signed delivery example requires an executable webhook declaration", () => {
+  const signedDelivery = `
+reference:
+  surfaces:
+    events:
+      examples:
+        - name: Signed delivery
+`
+  assert.doesNotThrow(() => readDefinition("example.yaml", definition))
+  assert.doesNotThrow(() => readDefinition("example.yaml",
+    definition + "surfaces: { webhook: { setup: import } }\n" + signedDelivery))
+  assert.throws(() => readDefinition("example.yaml", definition + signedDelivery),
+    /reference\.surfaces\.events\.examples requires surfaces\.webhook/u)
+})
+
 for (const [invalidDocument, invalidSuffix] of [
   ["invalid syntax", "notes: [\n"],
   ["duplicate keys", "name: Duplicate\n"],

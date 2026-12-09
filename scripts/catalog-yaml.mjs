@@ -18,6 +18,12 @@ export function readDefinition(file, source) {
   ) {
     throw new Error(`${file}: Expected format 1, a name, and an id matching the filename`)
   }
+  const referenceSurfaces = isMapping(document.reference) ? document.reference.surfaces : undefined
+  const events = isMapping(referenceSurfaces) ? referenceSurfaces.events : undefined
+  if (isMapping(events) && events.examples !== undefined &&
+      (!isMapping(document.surfaces) || document.surfaces.webhook === undefined)) {
+    throw new Error(`${file}: reference.surfaces.events.examples requires surfaces.webhook`)
+  }
   return document
 }
 

@@ -105,7 +105,9 @@ are available as typed JavaScript objects through the per-definition exports.
   `in` and `keys`. `occurred_at` records a `value` and `unit`.
   The source may list event `types`, their `subscribe_as` values, and
   `ignore_types`. `body_formats` can allow signed URL-encoded `form` bodies
-  alongside `json`. Published request `examples` supply the vendor `source`,
+  alongside `json`. Adding delivery `examples` requires `surfaces.webhook` in
+  the same YAML so the shared suite can run them against the compiled verifier.
+  Published request `examples` supply the vendor `source`,
   published fixture `secret`, exact `body`, `headers`, signing time `at`,
   and the `expected` `proof` and metadata. A signed batch includes an ordered
   `expected.events` array of event names, IDs, and accounts. These fields contain
