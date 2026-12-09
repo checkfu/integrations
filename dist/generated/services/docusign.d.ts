@@ -20,6 +20,8 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/docusign/OpenAPI-Specifications/master/esignature.rest.swagger-v2.1.json";
+                readonly document_base_url: "https://{environment.api}/restapi";
+                readonly document_operations: readonly ["PasswordRules_GetPasswordRules"];
                 readonly base_url: "https://{environment.api}";
                 readonly accepts: readonly [{
                     readonly credential: "oauth_app";
