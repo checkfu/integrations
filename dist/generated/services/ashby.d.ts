@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "ashby";
     readonly name: "Ashby";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "ashbyhq.com";
         readonly categories: readonly ["recruiting"];
@@ -156,7 +161,39 @@ declare const _default: {
                     readonly header_format: "sha256={signature}";
                     readonly signed_content: "{body}";
                 };
+                readonly handshake: {
+                    readonly when: {
+                        readonly method: "POST";
+                        readonly values: {
+                            readonly "{body.action}": "ping";
+                        };
+                    };
+                    readonly verify: true;
+                    readonly respond: {
+                        readonly status: 200;
+                    };
+                };
                 readonly event_type: "{body.action}";
+                readonly event_id: "{body.webhookActionId}";
+                readonly field_formats: {
+                    readonly id: "uuid";
+                };
+                readonly examples: readonly [{
+                    readonly name: "Documented HMAC recipe with a synthetic event";
+                    readonly source: "https://developers.ashbyhq.com/docs/authenticating-webhooks";
+                    readonly at: "2026-12-09T00:00:00Z";
+                    readonly secret: "fixture-rpc-hook-signing-key";
+                    readonly headers: {
+                        readonly "Ashby-Signature": "sha256=6ad112137023e0b73d85209764fed5f87528f7cf454c12c56a2495437b4a7106";
+                    };
+                    readonly body: "{\"webhookActionId\":\"75395d87-4044-4dc4-bc29-0cec185e5f06\",\"action\":\"candidateStageChange\",\"data\":{}}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "candidateStageChange";
+                        readonly id: "75395d87-4044-4dc4-bc29-0cec185e5f06";
+                        readonly account: null;
+                    };
+                }];
                 readonly ignore_types: readonly ["ping"];
                 readonly types: readonly [{
                     readonly type: "applicationSubmit";

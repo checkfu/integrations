@@ -244,6 +244,7 @@ export const subscriptions = {
                 "success": true
             }
         },
+        "provisioningAcknowledgement": true,
         "send": {
             "basic": {
                 "username": "{key}",

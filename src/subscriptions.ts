@@ -15,6 +15,7 @@ export interface SubscriptionDefinition {
   readonly settings?: readonly SettingField[]
   readonly types?: readonly { readonly type: string; readonly subscribe_as?: string }[]
   readonly subscribe: WebhookSubscription
+  readonly provisioningAcknowledgement?: true
   readonly send?: CredentialSend
   readonly headers?: Readonly<Record<string, string>>
 }
@@ -56,6 +57,7 @@ export interface SubscriptionSetup {
   readonly canRenew: boolean
   readonly canRemove: boolean
   readonly canActivate?: true
+  readonly requiresProvisioningAcknowledgement?: true
   readonly requiresActivationConfirmation?: true
   readonly requiresActivationGet?: true
   readonly requiresDeactivation?: true
@@ -99,11 +101,12 @@ interface SubscriptionSetupOptions {
   readonly deactivateBeforeRemoval?: true
   readonly verifyActivationGet?: true
   readonly retrieveSecret?: true
+  readonly acknowledgeProvisioning?: true
 }
 
 export function subscriptionSetup(
   source: SubscriptionSource, {
-    retrieveSecret, confirmActivation, deactivateBeforeRemoval, verifyActivationGet,
+    retrieveSecret, confirmActivation, deactivateBeforeRemoval, verifyActivationGet, acknowledgeProvisioning,
   }: SubscriptionSetupOptions = {},
 ): SubscriptionSetup | null {
   const definition = definitionOf(source)
@@ -114,6 +117,7 @@ export function subscriptionSetup(
   if (subscribe.activate?.confirm !== undefined && confirmActivation !== true) return null
   if (subscribe.activate?.get_challenge !== undefined && verifyActivationGet !== true) return null
   if (subscribe.deactivate !== undefined && deactivateBeforeRemoval !== true) return null
+  if (definition.provisioningAcknowledgement === true && acknowledgeProvisioning !== true) return null
   const generate = subscribe.secret.generate
   return {
     credential: subscribe.credential,
@@ -130,6 +134,7 @@ export function subscriptionSetup(
     canRenew: subscribe.renew !== undefined,
     canRemove: subscribe.unsubscribe !== undefined,
     ...(subscribe.activate === undefined ? {} : { canActivate: true }),
+    ...(definition.provisioningAcknowledgement ? { requiresProvisioningAcknowledgement: true } : {}),
     ...(subscribe.activate?.confirm === undefined ? {} : { requiresActivationConfirmation: true }),
     ...(subscribe.activate?.get_challenge === undefined ? {} : { requiresActivationGet: true }),
     ...(subscribe.deactivate === undefined ? {} : { requiresDeactivation: true }),

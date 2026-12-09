@@ -234,6 +234,11 @@ are available as typed JavaScript objects through the per-definition exports.
   empty acknowledgement, omit `body_field`, require one or more fixed body
   `values`, set `verify: true`, and declare `respond: { status: 200 }`.
   The host can acknowledge a matching probe without treating it as a delivery.
+  If the definition also declares `subscribe`, it supplies the signing key
+  when creating the registration. `subscriptionSetup` requires the host
+  option `acknowledgeProvisioning` and reports
+  `requiresProvisioningAcknowledgement` so the host can fence ordinary
+  deliveries while the receipt is pending.
   GET activation declares a challenge parameter in `when.query` and a separate
   token parameter in `when.token_query`. The host supplies the request's parsed
   `query` and its configured `challengeToken` to `webhookHandshake`.

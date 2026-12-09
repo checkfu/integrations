@@ -32,7 +32,7 @@ function secretMode(subscribe) {
         return "returned";
     return subscribe.secret.generate === true || typeof subscribe.secret.generate === "object" ? "supplied" : "held";
 }
-export function subscriptionSetup(source, { retrieveSecret, confirmActivation, deactivateBeforeRemoval, verifyActivationGet, } = {}) {
+export function subscriptionSetup(source, { retrieveSecret, confirmActivation, deactivateBeforeRemoval, verifyActivationGet, acknowledgeProvisioning, } = {}) {
     const definition = definitionOf(source);
     if (definition === null || definition.subscribe.request === undefined)
         return null;
@@ -45,6 +45,8 @@ export function subscriptionSetup(source, { retrieveSecret, confirmActivation, d
     if (subscribe.activate?.get_challenge !== undefined && verifyActivationGet !== true)
         return null;
     if (subscribe.deactivate !== undefined && deactivateBeforeRemoval !== true)
+        return null;
+    if (definition.provisioningAcknowledgement === true && acknowledgeProvisioning !== true)
         return null;
     const generate = subscribe.secret.generate;
     return {
@@ -62,6 +64,7 @@ export function subscriptionSetup(source, { retrieveSecret, confirmActivation, d
         canRenew: subscribe.renew !== undefined,
         canRemove: subscribe.unsubscribe !== undefined,
         ...(subscribe.activate === undefined ? {} : { canActivate: true }),
+        ...(definition.provisioningAcknowledgement ? { requiresProvisioningAcknowledgement: true } : {}),
         ...(subscribe.activate?.confirm === undefined ? {} : { requiresActivationConfirmation: true }),
         ...(subscribe.activate?.get_challenge === undefined ? {} : { requiresActivationGet: true }),
         ...(subscribe.deactivate === undefined ? {} : { requiresDeactivation: true }),

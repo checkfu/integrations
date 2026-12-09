@@ -60,6 +60,35 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["Create a webhook with the Create a webhook request for your base, and send this address as its notificationUrl.", "Notification address: {events_url}", "Copy the macSecretBase64 from the answer into the box below, because it cannot be retrieved later.", "Airtable sends only a ping, so fetch the changes with List webhook payloads and keep the webhook alive by calling it or Refresh webhook within 7 days."];
     };
+    readonly ashby: {
+        readonly name: "Ashby";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "Ashby-Signature";
+            readonly header_format: "sha256={signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{body.action}";
+            readonly id: "{body.webhookActionId}";
+        };
+        readonly fieldFormats: {
+            readonly id: "uuid";
+        };
+        readonly handshake: {
+            readonly kind: "response";
+            readonly values: {
+                readonly "{body.action}": "ping";
+            };
+            readonly response: {
+                readonly status: 200;
+                readonly headers: {};
+            };
+        };
+        readonly instructions: readonly ["In Ashby, go to Admin, Integrations, Webhooks and click New.", "Set the request URL to {events_url} and choose the webhook event type from the dropdown.", "Enter a secret token and paste the same value into the box below. Create one webhook for each event type you want.", "Ashby sends a ping when a webhook is created or edited. If the address does not answer, or answers with an error code above 400, the webhook is created but disabled; fix the address, check the enabled box and click Update."];
+    };
     readonly beehiiv: {
         readonly name: "Beehiiv";
         readonly setup: "import";

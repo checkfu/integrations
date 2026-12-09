@@ -78,6 +78,42 @@ export const webhooks = {
             "Airtable sends only a ping, so fetch the changes with List webhook payloads and keep the webhook alive by calling it or Refresh webhook within 7 days."
         ]
     },
+    "ashby": {
+        "name": "Ashby",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "hex",
+                "header": "Ashby-Signature",
+                "header_format": "sha256={signature}",
+                "signed_content": "{body}"
+            }
+        ],
+        "fields": {
+            "event": "{body.action}",
+            "id": "{body.webhookActionId}"
+        },
+        "fieldFormats": {
+            "id": "uuid"
+        },
+        "handshake": {
+            "kind": "response",
+            "values": {
+                "{body.action}": "ping"
+            },
+            "response": {
+                "status": 200,
+                "headers": {}
+            }
+        },
+        "instructions": [
+            "In Ashby, go to Admin, Integrations, Webhooks and click New.",
+            "Set the request URL to {events_url} and choose the webhook event type from the dropdown.",
+            "Enter a secret token and paste the same value into the box below. Create one webhook for each event type you want.",
+            "Ashby sends a ping when a webhook is created or edited. If the address does not answer, or answers with an error code above 400, the webhook is created but disabled; fix the address, check the enabled box and click Update."
+        ]
+    },
     "beehiiv": {
         "name": "Beehiiv",
         "setup": "import",
