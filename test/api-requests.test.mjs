@@ -1370,6 +1370,37 @@ test("a linked document can declare the default operations used for import", () 
   const spec = definition.reference.surfaces.api
   const grant = defineService(definition)
   assert.deepEqual(api.apiSetup(grant)?.documentOperations, spec.document_operations)
+  assert.equal(api.apiSetup(grant)?.documentResponseSchemas, undefined)
+  const withoutResponses = structuredClone(definition)
+  Object.assign(withoutResponses.reference.surfaces.api, { document_response_schemas: false })
+  assert.equal(api.apiSetup(defineService(withoutResponses))?.documentResponseSchemas, false)
+  const pathItem = { path: "/items", openapi: "3.1.1" }
+  const declared = structuredClone(definition)
+  Object.assign(declared.reference.surfaces.api, {
+    document_path_item: pathItem, document_omit_query_parameters: ["legacy"],
+  })
+  const setup = api.apiSetup(defineService(declared))
+  assert.deepEqual(setup?.documentPathItem, pathItem)
+  assert.deepEqual(setup?.documentOmitQueryParameters, ["legacy"])
+  for (const options of [
+    { document_path_item: { path: "/items?bad", openapi: "3.1.1" } },
+    { document_path_item: { path: "/items", openapi: "2.0" } },
+    { document_path_item: pathItem, document_operations: undefined },
+    { document_omit_query_parameters: ["legacy", "legacy"] },
+    { document_omit_query_parameters: ["legacy"], document_operations: undefined },
+  ]) {
+    const copy = structuredClone(definition)
+    Object.assign(copy.reference.surfaces.api, options)
+    assert.throws(() => defineService(copy), /document_(path_item|omit_query_parameters)/u)
+  }
+  for (const options of [
+    { document_response_schemas: true },
+    { document_response_schemas: false, document_operations: undefined },
+  ]) {
+    const copy = structuredClone(definition)
+    Object.assign(copy.reference.surfaces.api, options)
+    assert.throws(() => defineService(copy), /document_response_schemas/u)
+  }
   for (const options of [
     { document_operations: [] },
     { document_operations: ["list_items", "list_items"] },

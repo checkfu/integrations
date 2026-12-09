@@ -6296,6 +6296,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/GoHighLevel/highlevel-api-docs/main/apps/locations.json";
+            readonly document_operations: readonly ["get_location"];
             readonly base_url: "https://services.leadconnectorhq.com";
             readonly accepts: readonly [{
                 readonly credential: "private_token";
@@ -7960,7 +7961,14 @@ export declare const api: {
     readonly mailchimp: {
         readonly api: {
             readonly type: "openapi";
-            readonly description: "https://api.mailchimp.com/schema/openapi/OpenAPI.json?expand";
+            readonly description: "https://api.mailchimp.com/schema/openapi/Paths/Ping/Namespace.json";
+            readonly more_descriptions: readonly ["https://api.mailchimp.com/schema/openapi/OpenAPI.json"];
+            readonly document_operations: readonly ["getPing"];
+            readonly document_path_item: {
+                readonly path: "/3.0/ping";
+                readonly openapi: "3.1.1";
+            };
+            readonly document_response_schemas: false;
             readonly base_url: "https://api.mailchimp.com";
             readonly accepts: readonly [{
                 readonly credential: "api_key";
@@ -12261,6 +12269,9 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json";
+            readonly document_base_url: "https://slack.com/api";
+            readonly document_operations: readonly ["conversations_list"];
+            readonly document_omit_query_parameters: readonly ["token"];
             readonly base_url: "https://slack.com";
             readonly body: "form";
             readonly writes: readonly ["apps_permissions_request", "apps_permissions_users_request", "apps_uninstall", "auth_revoke", "dialog_open", "files_remote_share", "oauth_access", "oauth_token", "oauth_v2_access", "rtm_connect", "views_open", "views_publish", "views_push", "views_update", "workflows_stepCompleted", "workflows_stepFailed", "workflows_updateStep"];
@@ -14853,6 +14864,8 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://docs.x.com/openapi.json";
+            readonly document_operations: readonly ["getUsersMe"];
+            readonly document_response_schemas: false;
             readonly base_url: "https://api.x.com";
             readonly accepts: readonly [{
                 readonly credential: "oauth_app";
@@ -15020,6 +15033,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://developer.zendesk.com/zendesk/oas.yaml";
+            readonly document_operations: readonly ["ShowCurrentUser"];
             readonly base_url: "https://{subdomain}.zendesk.com";
             readonly reads: readonly ["ValidateTrigger"];
             readonly accepts: readonly [{

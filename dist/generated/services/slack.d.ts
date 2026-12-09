@@ -25,6 +25,9 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json";
+                readonly document_base_url: "https://slack.com/api";
+                readonly document_operations: readonly ["conversations_list"];
+                readonly document_omit_query_parameters: readonly ["token"];
                 readonly base_url: "https://slack.com";
                 readonly body: "form";
                 readonly writes: readonly ["apps_permissions_request", "apps_permissions_users_request", "apps_uninstall", "auth_revoke", "dialog_open", "files_remote_share", "oauth_access", "oauth_token", "oauth_v2_access", "rtm_connect", "views_open", "views_publish", "views_push", "views_update", "workflows_stepCompleted", "workflows_stepFailed", "workflows_updateStep"];

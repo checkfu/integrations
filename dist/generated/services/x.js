@@ -27,6 +27,10 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://docs.x.com/openapi.json",
+                "document_operations": [
+                    "getUsersMe"
+                ],
+                "document_response_schemas": false,
                 "base_url": "https://api.x.com",
                 "accepts": [
                     {
@@ -258,6 +262,7 @@ export default {
                 "read": "2026-11-29",
                 "from": [
                     "https://docs.x.com/openapi.json",
+                    "https://docs.x.com/x-api/users/get-my-user",
                     "https://docs.x.com/x-api/users/get-my-user.md",
                     "https://docs.x.com/x-api/webhooks/create-webhook.md"
                 ]

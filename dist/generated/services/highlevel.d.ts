@@ -32,6 +32,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/GoHighLevel/highlevel-api-docs/main/apps/locations.json";
+                readonly document_operations: readonly ["get_location"];
                 readonly base_url: "https://services.leadconnectorhq.com";
                 readonly accepts: readonly [{
                     readonly credential: "private_token";

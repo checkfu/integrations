@@ -22,6 +22,8 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://docs.x.com/openapi.json";
+                readonly document_operations: readonly ["getUsersMe"];
+                readonly document_response_schemas: false;
                 readonly base_url: "https://api.x.com";
                 readonly accepts: readonly [{
                     readonly credential: "oauth_app";
@@ -160,7 +162,7 @@ declare const _default: {
             };
             readonly api: {
                 readonly read: "2026-11-29";
-                readonly from: readonly ["https://docs.x.com/openapi.json", "https://docs.x.com/x-api/users/get-my-user.md", "https://docs.x.com/x-api/webhooks/create-webhook.md"];
+                readonly from: readonly ["https://docs.x.com/openapi.json", "https://docs.x.com/x-api/users/get-my-user", "https://docs.x.com/x-api/users/get-my-user.md", "https://docs.x.com/x-api/webhooks/create-webhook.md"];
             };
             readonly events: {
                 readonly read: "2026-11-29";

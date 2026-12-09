@@ -42,6 +42,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://raw.githubusercontent.com/GoHighLevel/highlevel-api-docs/main/apps/locations.json",
+        "document_operations": [
+          "get_location"
+        ],
         "base_url": "https://services.leadconnectorhq.com",
         "accepts": [
           {

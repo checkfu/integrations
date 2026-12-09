@@ -20,6 +20,12 @@ export declare function apiSetup(source: ApiInput): {
     settings: readonly SettingField[];
     documentUrl: string | null;
     documentOperations?: readonly string[];
+    documentPathItem?: {
+        readonly path: string;
+        readonly openapi: string;
+    };
+    documentOmitQueryParameters?: readonly string[];
+    documentResponseSchemas?: false;
     credentials: {
         id: string;
         label: string;

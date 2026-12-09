@@ -20,6 +20,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://developer.zendesk.com/zendesk/oas.yaml";
+                readonly document_operations: readonly ["ShowCurrentUser"];
                 readonly base_url: "https://{subdomain}.zendesk.com";
                 readonly reads: readonly ["ValidateTrigger"];
                 readonly accepts: readonly [{

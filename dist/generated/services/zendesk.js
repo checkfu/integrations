@@ -24,6 +24,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://developer.zendesk.com/zendesk/oas.yaml",
+                "document_operations": [
+                    "ShowCurrentUser"
+                ],
                 "base_url": "https://{subdomain}.zendesk.com",
                 "reads": [
                     "ValidateTrigger"

@@ -7662,6 +7662,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://raw.githubusercontent.com/GoHighLevel/highlevel-api-docs/main/apps/locations.json",
+      "document_operations": [
+        "get_location"
+      ],
       "base_url": "https://services.leadconnectorhq.com",
       "accepts": [
         {
@@ -9768,7 +9771,18 @@ export const api = {
   "mailchimp": {
     "api": {
       "type": "openapi",
-      "description": "https://api.mailchimp.com/schema/openapi/OpenAPI.json?expand",
+      "description": "https://api.mailchimp.com/schema/openapi/Paths/Ping/Namespace.json",
+      "more_descriptions": [
+        "https://api.mailchimp.com/schema/openapi/OpenAPI.json"
+      ],
+      "document_operations": [
+        "getPing"
+      ],
+      "document_path_item": {
+        "path": "/3.0/ping",
+        "openapi": "3.1.1"
+      },
+      "document_response_schemas": false,
       "base_url": "https://api.mailchimp.com",
       "accepts": [
         {
@@ -15057,6 +15071,13 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json",
+      "document_base_url": "https://slack.com/api",
+      "document_operations": [
+        "conversations_list"
+      ],
+      "document_omit_query_parameters": [
+        "token"
+      ],
       "base_url": "https://slack.com",
       "body": "form",
       "writes": [
@@ -18183,6 +18204,10 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://docs.x.com/openapi.json",
+      "document_operations": [
+        "getUsersMe"
+      ],
+      "document_response_schemas": false,
       "base_url": "https://api.x.com",
       "accepts": [
         {
@@ -18387,6 +18412,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://developer.zendesk.com/zendesk/oas.yaml",
+      "document_operations": [
+        "ShowCurrentUser"
+      ],
       "base_url": "https://{subdomain}.zendesk.com",
       "reads": [
         "ValidateTrigger"
