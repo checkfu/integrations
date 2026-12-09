@@ -3,27 +3,6 @@ import { readdirSync, readFileSync } from "node:fs"
 import { test } from "node:test"
 import { catalog, catalogByKind } from "@checkfu/integrations/catalog"
 import { actionDocument, apiSetup } from "@checkfu/integrations/api"
-
-test("the lightweight catalog only advertises APIs with a tool source", () => {
-  for (const entry of catalog) {
-    const setup = apiSetup(entry.id)
-    let available = false
-    if (setup !== null) {
-      const settings = Object.fromEntries(setup.settings.flatMap(({ id, default: value }) =>
-        value === undefined ? [] : [[id, value]]))
-      available = setup.documentUrl !== null
-      if (!available) {
-        try {
-          available = actionDocument(entry.id, settings) !== null
-        } catch {
-          // An account-specific base can be configured manually.
-        }
-      }
-    }
-    assert.equal(entry.apiTools ?? false, available, entry.id)
-  }
-  assert.equal(catalog.find(({ id }) => id === "stripe")?.apiTools, true)
-})
 import { channels } from "@checkfu/integrations/channels"
 import { connectors } from "@checkfu/integrations/connectors"
 import { providers } from "@checkfu/integrations/providers"
@@ -38,6 +17,36 @@ const idsIn = folder => readdirSync(new URL(`../catalog/${folder}/`, import.meta
   .sort()
 
 const serviceDefinition = id => parse(readFileSync(new URL(`../catalog/services/${id}.yaml`, import.meta.url), "utf8"))
+
+test("the catalog advertises tools from linked documents and shared YAML action rules", () => {
+  const serviceIds = new Set(idsIn("services"))
+  /** @type {(...args: Parameters<typeof actionDocument>) => boolean} */
+  const hasProjection = (source, settings) => {
+    try {
+      return actionDocument(source, settings) !== null
+    } catch {
+      return false
+    }
+  }
+  let projected = 0
+  let linked = 0
+  for (const entry of catalog) {
+    const setup = apiSetup(entry.id)
+    const settings = Object.fromEntries((setup?.settings ?? []).flatMap(({ id, default: value }) =>
+      value === undefined ? [] : [[id, value]]))
+    const availableAction = hasProjection(entry.id, settings)
+    if (serviceIds.has(entry.id)) {
+      const definition = serviceDefinition(entry.id)
+      assert.equal(hasProjection(definition, settings), availableAction, entry.id)
+    }
+    const linkedDocument = setup != null && setup.documentUrl !== null
+    if (linkedDocument) linked++
+    if (availableAction) projected++
+    assert.equal(entry.apiTools === true, linkedDocument || availableAction, entry.id)
+  }
+  assert.ok(linked > 0)
+  assert.ok(projected > 0)
+})
 
 test("the directory covers every YAML entry and indexes each capability", () => {
   assert.deepEqual(catalog.map(entry => entry.id).sort(), [
