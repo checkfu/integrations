@@ -99,6 +99,19 @@ declare const _default: {
                         readonly source: "https://polar.sh/docs/api-reference/2026-10/webhooks/create-webhook-endpoint.md";
                         readonly request_url: "https://example.com/webhooks";
                         readonly request_events: readonly ["checkout.created"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.polar.sh/v1/webhooks/endpoints";
+                            readonly body: {
+                                readonly url: "https://example.com/webhooks";
+                                readonly format: "raw";
+                                readonly events: readonly ["checkout.created"];
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.polar.sh/v1/webhooks/endpoints/1dbfc517-0bbf-4301-9ba8-555ca42b9737";
+                        };
                         readonly body: {
                             readonly id: "1dbfc517-0bbf-4301-9ba8-555ca42b9737";
                             readonly url: "https://example.com/webhooks";

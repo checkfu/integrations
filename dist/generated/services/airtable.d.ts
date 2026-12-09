@@ -178,6 +178,10 @@ declare const _default: {
                         readonly source: "https://airtable.com/developers/web/api/create-a-webhook";
                         readonly request_url: "https://example.com/webhooks";
                         readonly request_events: readonly ["changes"];
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.airtable.com/v0/bases/app00000000000000/webhooks/ach00000000000000";
+                        };
                         readonly request: {
                             readonly method: "POST";
                             readonly url: "https://api.airtable.com/v0/bases/app00000000000000/webhooks";

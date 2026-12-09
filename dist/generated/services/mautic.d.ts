@@ -108,6 +108,30 @@ declare const _default: {
                     readonly unsubscribe: "DELETE /api/hooks/{subscription_id}/delete";
                     readonly response_example: {
                         readonly source: "https://devdocs.mautic.org/en/7.3/rest_api/webhooks.html";
+                        readonly request_url: "https://example.com/hooks/mautic";
+                        readonly request_events: readonly ["mautic.lead_post_save_new"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://mautic.example.com/api/hooks/new";
+                            readonly settings: {
+                                readonly host: "mautic.example.com";
+                            };
+                            readonly inputs: {
+                                readonly name: "Contact updates";
+                            };
+                            readonly secret: "fixture-signing-secret";
+                            readonly body: {
+                                readonly name: "Contact updates";
+                                readonly webhookUrl: "https://example.com/hooks/mautic";
+                                readonly triggers: readonly ["mautic.lead_post_save_new"];
+                                readonly secret: "fixture-signing-secret";
+                                readonly isPublished: true;
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://mautic.example.com/api/hooks/2/delete";
+                        };
                         readonly body: {
                             readonly hook: {
                                 readonly id: 2;

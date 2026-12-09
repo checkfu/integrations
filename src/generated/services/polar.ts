@@ -127,6 +127,21 @@ export default {
             "request_events": [
               "checkout.created"
             ],
+            "request": {
+              "method": "POST",
+              "url": "https://api.polar.sh/v1/webhooks/endpoints",
+              "body": {
+                "url": "https://example.com/webhooks",
+                "format": "raw",
+                "events": [
+                  "checkout.created"
+                ]
+              }
+            },
+            "cleanup_request": {
+              "method": "DELETE",
+              "url": "https://api.polar.sh/v1/webhooks/endpoints/1dbfc517-0bbf-4301-9ba8-555ca42b9737"
+            },
             "body": {
               "id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737",
               "url": "https://example.com/webhooks",

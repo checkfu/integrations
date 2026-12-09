@@ -151,6 +151,36 @@ declare const _default: {
                     readonly unsubscribe: "DELETE /api/v2/webhooks/outgoing/endpoints/{subscription_id}";
                     readonly response_example: {
                         readonly source: "https://developers.myclickfunnels.com/reference/createwebhooksoutgoingendpoints";
+                        readonly request_url: "https://receiver.example.test/clickfunnels";
+                        readonly request_events: readonly ["survey_workflow_run.completed"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://exampleteam.myclickfunnels.com/api/v2/workspaces/42/webhooks/outgoing/endpoints";
+                            readonly inputs: {
+                                readonly workspace_id: "42";
+                                readonly name: "Survey workflow";
+                            };
+                            readonly settings: {
+                                readonly subdomain: "exampleteam";
+                            };
+                            readonly headers: {
+                                readonly "User-Agent": "integrations-client";
+                            };
+                            readonly body: {
+                                readonly webhooks_outgoing_endpoint: {
+                                    readonly url: "https://receiver.example.test/clickfunnels";
+                                    readonly name: "Survey workflow";
+                                    readonly event_type_ids: readonly ["survey_workflow_run.completed"];
+                                };
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://exampleteam.myclickfunnels.com/api/v2/webhooks/outgoing/endpoints/5";
+                            readonly headers: {
+                                readonly "User-Agent": "integrations-client";
+                            };
+                        };
                         readonly body: {
                             readonly id: 5;
                             readonly api_version: 2;

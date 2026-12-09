@@ -77,6 +77,21 @@ reference:
         unsubscribe: DELETE /webhooks/{subscription_id}
         response_example:
           source: https://developers.tally.so/api-reference/endpoint/webhooks/post.md
+          request_url: https://example.com/hooks/tally
+          request_events: [FORM_RESPONSE]
+          request:
+            method: POST
+            url: https://api.tally.so/webhooks
+            inputs: { form_id: abc123 }
+            secret: fixture-signing-secret
+            body:
+              formId: abc123
+              url: https://example.com/hooks/tally
+              eventTypes: [FORM_RESPONSE]
+              signingSecret: fixture-signing-secret
+          cleanup_request:
+            method: DELETE
+            url: https://api.tally.so/webhooks/fixture-hook
           body:
             id: fixture-hook
             url: https://example.com/hooks/tally

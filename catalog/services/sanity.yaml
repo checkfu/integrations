@@ -177,6 +177,23 @@ reference:
           source: https://www.sanity.io/docs/http-reference/webhooks#create-a-webhook
           request_url: https://example.com/webhooks
           request_events: [update]
+          request:
+            method: POST
+            url: https://abc123xy.api.sanity.io/v2025-02-19/hooks/projects/abc123xy
+            settings: { project_id: abc123xy }
+            inputs: { name: Publication update, dataset: production }
+            secret: fixture-signing-secret
+            body:
+              type: document
+              name: Publication update
+              url: https://example.com/webhooks
+              dataset: production
+              apiVersion: v2025-02-19
+              rule: { "on": [update] }
+              secret: fixture-signing-secret
+          cleanup_request:
+            method: DELETE
+            url: https://abc123xy.api.sanity.io/v2025-02-19/hooks/projects/abc123xy/hook-example-123
           body:
             id: hook-example-123
             type: document

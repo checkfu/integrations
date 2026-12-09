@@ -97,6 +97,24 @@ export default {
             "request_events": [
               "note.created"
             ],
+            "request": {
+              "method": "POST",
+              "url": "https://api.attio.com/v2/webhooks",
+              "body": {
+                "data": {
+                  "target_url": "https://example.com/webhooks",
+                  "subscriptions": [
+                    {
+                      "event_type": "note.created"
+                    }
+                  ]
+                }
+              }
+            },
+            "cleanup_request": {
+              "method": "DELETE",
+              "url": "https://api.attio.com/v2/webhooks/23e42eaf-323a-41da-b5bb-fd67eebda553"
+            },
             "body": {
               "data": {
                 "id": {

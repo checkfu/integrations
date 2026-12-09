@@ -171,6 +171,42 @@ export default {
             "request_events": [
               "order_created"
             ],
+            "request": {
+              "method": "POST",
+              "url": "https://api.lemonsqueezy.com/v1/webhooks",
+              "inputs": {
+                "store_id": "1"
+              },
+              "secret": "fixture-signing-secret",
+              "headers": {
+                "Accept": "application/vnd.api+json",
+                "Content-Type": "application/vnd.api+json"
+              },
+              "body": {
+                "data": {
+                  "type": "webhooks",
+                  "attributes": {
+                    "url": "https://example.com/webhooks",
+                    "events": [
+                      "order_created"
+                    ],
+                    "secret": "fixture-signing-secret"
+                  },
+                  "relationships": {
+                    "store": {
+                      "data": {
+                        "type": "stores",
+                        "id": "1"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "cleanup_request": {
+              "method": "DELETE",
+              "url": "https://api.lemonsqueezy.com/v1/webhooks/1"
+            },
             "body": {
               "data": {
                 "id": "1",

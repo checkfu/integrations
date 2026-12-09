@@ -114,6 +114,20 @@ declare const _default: {
                     readonly unsubscribe: "DELETE /webhook-subscriptions/{subscription_id}";
                     readonly response_example: {
                         readonly source: "https://docs.linqapp.com/channel/imessage/api/python/resources/webhook_subscriptions/methods/create/";
+                        readonly request_url: "https://receiver.example.test/linq";
+                        readonly request_events: readonly ["message.received"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.linqapp.com/api/partner/v3/webhook-subscriptions";
+                            readonly body: {
+                                readonly target_url: "https://receiver.example.test/linq";
+                                readonly subscribed_events: readonly ["message.received"];
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.linqapp.com/api/partner/v3/webhook-subscriptions/webhook-fixture";
+                        };
                         readonly body: {
                             readonly id: "webhook-fixture";
                             readonly is_active: true;

@@ -192,6 +192,38 @@ export default {
             "request_events": [
               "incident.acknowledged"
             ],
+            "request": {
+              "method": "POST",
+              "url": "https://api.pagerduty.com/webhook_subscriptions",
+              "settings": {
+                "host": "pagerduty.com"
+              },
+              "headers": {
+                "Accept": "application/vnd.pagerduty+json;version=2"
+              },
+              "body": {
+                "webhook_subscription": {
+                  "type": "webhook_subscription",
+                  "delivery_method": {
+                    "type": "http_delivery_method",
+                    "url": "https://example.com/webhooks"
+                  },
+                  "events": [
+                    "incident.acknowledged"
+                  ],
+                  "filter": {
+                    "type": "account_reference"
+                  }
+                }
+              }
+            },
+            "cleanup_request": {
+              "method": "DELETE",
+              "url": "https://api.pagerduty.com/webhook_subscriptions/PY1OL64",
+              "headers": {
+                "Accept": "application/vnd.pagerduty+json;version=2"
+              }
+            },
             "body": {
               "webhook_subscription": {
                 "id": "PY1OL64",

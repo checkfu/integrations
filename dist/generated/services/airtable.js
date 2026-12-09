@@ -215,6 +215,10 @@ export default {
                         "request_events": [
                             "changes"
                         ],
+                        "cleanup_request": {
+                            "method": "DELETE",
+                            "url": "https://api.airtable.com/v0/bases/app00000000000000/webhooks/ach00000000000000"
+                        },
                         "request": {
                             "method": "POST",
                             "url": "https://api.airtable.com/v0/bases/app00000000000000/webhooks",

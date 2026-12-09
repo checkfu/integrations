@@ -163,6 +163,36 @@ declare const _default: {
                         readonly source: "https://docs.pagerduty.com/developer/api/reference/rest/webhooks/create-webhook-subscription";
                         readonly request_url: "https://example.com/webhooks";
                         readonly request_events: readonly ["incident.acknowledged"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.pagerduty.com/webhook_subscriptions";
+                            readonly settings: {
+                                readonly host: "pagerduty.com";
+                            };
+                            readonly headers: {
+                                readonly Accept: "application/vnd.pagerduty+json;version=2";
+                            };
+                            readonly body: {
+                                readonly webhook_subscription: {
+                                    readonly type: "webhook_subscription";
+                                    readonly delivery_method: {
+                                        readonly type: "http_delivery_method";
+                                        readonly url: "https://example.com/webhooks";
+                                    };
+                                    readonly events: readonly ["incident.acknowledged"];
+                                    readonly filter: {
+                                        readonly type: "account_reference";
+                                    };
+                                };
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.pagerduty.com/webhook_subscriptions/PY1OL64";
+                            readonly headers: {
+                                readonly Accept: "application/vnd.pagerduty+json;version=2";
+                            };
+                        };
                         readonly body: {
                             readonly webhook_subscription: {
                                 readonly id: "PY1OL64";

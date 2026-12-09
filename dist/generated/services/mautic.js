@@ -133,6 +133,34 @@ export default {
                     "unsubscribe": "DELETE /api/hooks/{subscription_id}/delete",
                     "response_example": {
                         "source": "https://devdocs.mautic.org/en/7.3/rest_api/webhooks.html",
+                        "request_url": "https://example.com/hooks/mautic",
+                        "request_events": [
+                            "mautic.lead_post_save_new"
+                        ],
+                        "request": {
+                            "method": "POST",
+                            "url": "https://mautic.example.com/api/hooks/new",
+                            "settings": {
+                                "host": "mautic.example.com"
+                            },
+                            "inputs": {
+                                "name": "Contact updates"
+                            },
+                            "secret": "fixture-signing-secret",
+                            "body": {
+                                "name": "Contact updates",
+                                "webhookUrl": "https://example.com/hooks/mautic",
+                                "triggers": [
+                                    "mautic.lead_post_save_new"
+                                ],
+                                "secret": "fixture-signing-secret",
+                                "isPublished": true
+                            }
+                        },
+                        "cleanup_request": {
+                            "method": "DELETE",
+                            "url": "https://mautic.example.com/api/hooks/2/delete"
+                        },
                         "body": {
                             "hook": {
                                 "id": 2,
