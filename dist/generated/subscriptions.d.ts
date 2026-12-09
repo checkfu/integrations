@@ -1917,6 +1917,584 @@ export declare const subscriptions: {
             readonly "user-agent": "{user_agent}";
         };
     };
+    readonly stripe: {
+        readonly base: "https://api.stripe.com";
+        readonly types: readonly [{
+            readonly type: "account.application.authorized";
+        }, {
+            readonly type: "account.application.deauthorized";
+        }, {
+            readonly type: "account.external_account.created";
+        }, {
+            readonly type: "account.external_account.deleted";
+        }, {
+            readonly type: "account.external_account.updated";
+        }, {
+            readonly type: "account.updated";
+        }, {
+            readonly type: "application_fee.created";
+        }, {
+            readonly type: "application_fee.refund.updated";
+        }, {
+            readonly type: "application_fee.refunded";
+        }, {
+            readonly type: "apps.install.created";
+        }, {
+            readonly type: "apps.install.deleted";
+        }, {
+            readonly type: "apps.install.updated";
+        }, {
+            readonly type: "balance.available";
+        }, {
+            readonly type: "balance_settings.updated";
+        }, {
+            readonly type: "billing.alert.triggered";
+        }, {
+            readonly type: "billing.credit_balance_transaction.created";
+        }, {
+            readonly type: "billing.credit_grant.created";
+        }, {
+            readonly type: "billing.credit_grant.updated";
+        }, {
+            readonly type: "billing.meter.created";
+        }, {
+            readonly type: "billing.meter.deactivated";
+        }, {
+            readonly type: "billing.meter.reactivated";
+        }, {
+            readonly type: "billing.meter.updated";
+        }, {
+            readonly type: "billing_portal.configuration.created";
+        }, {
+            readonly type: "billing_portal.configuration.updated";
+        }, {
+            readonly type: "billing_portal.session.created";
+        }, {
+            readonly type: "capability.updated";
+        }, {
+            readonly type: "cash_balance.funds_available";
+        }, {
+            readonly type: "charge.captured";
+        }, {
+            readonly type: "charge.dispute.closed";
+        }, {
+            readonly type: "charge.dispute.created";
+        }, {
+            readonly type: "charge.dispute.funds_reinstated";
+        }, {
+            readonly type: "charge.dispute.funds_withdrawn";
+        }, {
+            readonly type: "charge.dispute.updated";
+        }, {
+            readonly type: "charge.expired";
+        }, {
+            readonly type: "charge.failed";
+        }, {
+            readonly type: "charge.pending";
+        }, {
+            readonly type: "charge.refund.updated";
+        }, {
+            readonly type: "charge.refunded";
+        }, {
+            readonly type: "charge.succeeded";
+        }, {
+            readonly type: "charge.updated";
+        }, {
+            readonly type: "checkout.session.async_payment_failed";
+        }, {
+            readonly type: "checkout.session.async_payment_succeeded";
+        }, {
+            readonly type: "checkout.session.completed";
+        }, {
+            readonly type: "checkout.session.expired";
+        }, {
+            readonly type: "climate.order.canceled";
+        }, {
+            readonly type: "climate.order.created";
+        }, {
+            readonly type: "climate.order.delayed";
+        }, {
+            readonly type: "climate.order.delivered";
+        }, {
+            readonly type: "climate.order.product_substituted";
+        }, {
+            readonly type: "climate.product.created";
+        }, {
+            readonly type: "climate.product.pricing_updated";
+        }, {
+            readonly type: "coupon.created";
+        }, {
+            readonly type: "coupon.deleted";
+        }, {
+            readonly type: "coupon.updated";
+        }, {
+            readonly type: "credit_note.created";
+        }, {
+            readonly type: "credit_note.updated";
+        }, {
+            readonly type: "credit_note.voided";
+        }, {
+            readonly type: "customer.created";
+        }, {
+            readonly type: "customer.deleted";
+        }, {
+            readonly type: "customer.discount.created";
+        }, {
+            readonly type: "customer.discount.deleted";
+        }, {
+            readonly type: "customer.discount.updated";
+        }, {
+            readonly type: "customer.source.created";
+        }, {
+            readonly type: "customer.source.deleted";
+        }, {
+            readonly type: "customer.source.expiring";
+        }, {
+            readonly type: "customer.source.updated";
+        }, {
+            readonly type: "customer.subscription.created";
+        }, {
+            readonly type: "customer.subscription.deleted";
+        }, {
+            readonly type: "customer.subscription.paused";
+        }, {
+            readonly type: "customer.subscription.pending_update_applied";
+        }, {
+            readonly type: "customer.subscription.pending_update_expired";
+        }, {
+            readonly type: "customer.subscription.resumed";
+        }, {
+            readonly type: "customer.subscription.trial_will_end";
+        }, {
+            readonly type: "customer.subscription.updated";
+        }, {
+            readonly type: "customer.tax_id.created";
+        }, {
+            readonly type: "customer.tax_id.deleted";
+        }, {
+            readonly type: "customer.tax_id.updated";
+        }, {
+            readonly type: "customer.updated";
+        }, {
+            readonly type: "customer_cash_balance_transaction.created";
+        }, {
+            readonly type: "entitlements.active_entitlement_summary.updated";
+        }, {
+            readonly type: "file.created";
+        }, {
+            readonly type: "financial_connections.account.account_numbers_updated";
+        }, {
+            readonly type: "financial_connections.account.created";
+        }, {
+            readonly type: "financial_connections.account.deactivated";
+        }, {
+            readonly type: "financial_connections.account.disconnected";
+        }, {
+            readonly type: "financial_connections.account.expected_deactivation_date_updated";
+        }, {
+            readonly type: "financial_connections.account.reactivated";
+        }, {
+            readonly type: "financial_connections.account.refreshed_balance";
+        }, {
+            readonly type: "financial_connections.account.refreshed_ownership";
+        }, {
+            readonly type: "financial_connections.account.refreshed_transactions";
+        }, {
+            readonly type: "financial_connections.account.supported_payment_method_types_updated";
+        }, {
+            readonly type: "financial_connections.account.upcoming_account_number_expiry";
+        }, {
+            readonly type: "financial_connections.account.upcoming_deactivation";
+        }, {
+            readonly type: "financial_connections.authorization.expected_deactivation_date_updated";
+        }, {
+            readonly type: "financial_connections.authorization.upcoming_deactivation";
+        }, {
+            readonly type: "identity.verification_session.canceled";
+        }, {
+            readonly type: "identity.verification_session.created";
+        }, {
+            readonly type: "identity.verification_session.processing";
+        }, {
+            readonly type: "identity.verification_session.redacted";
+        }, {
+            readonly type: "identity.verification_session.requires_input";
+        }, {
+            readonly type: "identity.verification_session.verified";
+        }, {
+            readonly type: "invoice.created";
+        }, {
+            readonly type: "invoice.deleted";
+        }, {
+            readonly type: "invoice.finalization_failed";
+        }, {
+            readonly type: "invoice.finalized";
+        }, {
+            readonly type: "invoice.marked_uncollectible";
+        }, {
+            readonly type: "invoice.overdue";
+        }, {
+            readonly type: "invoice.overpaid";
+        }, {
+            readonly type: "invoice.paid";
+        }, {
+            readonly type: "invoice.payment_action_required";
+        }, {
+            readonly type: "invoice.payment_attempt_required";
+        }, {
+            readonly type: "invoice.payment_failed";
+        }, {
+            readonly type: "invoice.payment_succeeded";
+        }, {
+            readonly type: "invoice.sent";
+        }, {
+            readonly type: "invoice.upcoming";
+        }, {
+            readonly type: "invoice.updated";
+        }, {
+            readonly type: "invoice.voided";
+        }, {
+            readonly type: "invoice.will_be_due";
+        }, {
+            readonly type: "invoice_payment.paid";
+        }, {
+            readonly type: "invoiceitem.created";
+        }, {
+            readonly type: "invoiceitem.deleted";
+        }, {
+            readonly type: "issuing_authorization.created";
+        }, {
+            readonly type: "issuing_authorization.request";
+        }, {
+            readonly type: "issuing_authorization.updated";
+        }, {
+            readonly type: "issuing_card.created";
+        }, {
+            readonly type: "issuing_card.updated";
+        }, {
+            readonly type: "issuing_cardholder.created";
+        }, {
+            readonly type: "issuing_cardholder.updated";
+        }, {
+            readonly type: "issuing_dispute.closed";
+        }, {
+            readonly type: "issuing_dispute.created";
+        }, {
+            readonly type: "issuing_dispute.funds_reinstated";
+        }, {
+            readonly type: "issuing_dispute.funds_rescinded";
+        }, {
+            readonly type: "issuing_dispute.submitted";
+        }, {
+            readonly type: "issuing_dispute.updated";
+        }, {
+            readonly type: "issuing_personalization_design.activated";
+        }, {
+            readonly type: "issuing_personalization_design.deactivated";
+        }, {
+            readonly type: "issuing_personalization_design.rejected";
+        }, {
+            readonly type: "issuing_personalization_design.updated";
+        }, {
+            readonly type: "issuing_token.created";
+        }, {
+            readonly type: "issuing_token.updated";
+        }, {
+            readonly type: "issuing_transaction.created";
+        }, {
+            readonly type: "issuing_transaction.purchase_details_receipt_updated";
+        }, {
+            readonly type: "issuing_transaction.updated";
+        }, {
+            readonly type: "mandate.updated";
+        }, {
+            readonly type: "payment_intent.amount_capturable_updated";
+        }, {
+            readonly type: "payment_intent.canceled";
+        }, {
+            readonly type: "payment_intent.created";
+        }, {
+            readonly type: "payment_intent.partially_funded";
+        }, {
+            readonly type: "payment_intent.payment_failed";
+        }, {
+            readonly type: "payment_intent.processing";
+        }, {
+            readonly type: "payment_intent.requires_action";
+        }, {
+            readonly type: "payment_intent.succeeded";
+        }, {
+            readonly type: "payment_link.created";
+        }, {
+            readonly type: "payment_link.updated";
+        }, {
+            readonly type: "payment_method.attached";
+        }, {
+            readonly type: "payment_method.automatically_updated";
+        }, {
+            readonly type: "payment_method.detached";
+        }, {
+            readonly type: "payment_method.updated";
+        }, {
+            readonly type: "payout.canceled";
+        }, {
+            readonly type: "payout.created";
+        }, {
+            readonly type: "payout.failed";
+        }, {
+            readonly type: "payout.paid";
+        }, {
+            readonly type: "payout.reconciliation_completed";
+        }, {
+            readonly type: "payout.updated";
+        }, {
+            readonly type: "person.created";
+        }, {
+            readonly type: "person.deleted";
+        }, {
+            readonly type: "person.updated";
+        }, {
+            readonly type: "plan.created";
+        }, {
+            readonly type: "plan.deleted";
+        }, {
+            readonly type: "plan.updated";
+        }, {
+            readonly type: "price.created";
+        }, {
+            readonly type: "price.deleted";
+        }, {
+            readonly type: "price.updated";
+        }, {
+            readonly type: "product.created";
+        }, {
+            readonly type: "product.deleted";
+        }, {
+            readonly type: "product.updated";
+        }, {
+            readonly type: "promotion_code.created";
+        }, {
+            readonly type: "promotion_code.updated";
+        }, {
+            readonly type: "quote.accepted";
+        }, {
+            readonly type: "quote.canceled";
+        }, {
+            readonly type: "quote.created";
+        }, {
+            readonly type: "quote.finalized";
+        }, {
+            readonly type: "radar.early_fraud_warning.created";
+        }, {
+            readonly type: "radar.early_fraud_warning.updated";
+        }, {
+            readonly type: "refund.created";
+        }, {
+            readonly type: "refund.failed";
+        }, {
+            readonly type: "refund.updated";
+        }, {
+            readonly type: "reporting.report_run.failed";
+        }, {
+            readonly type: "reporting.report_run.succeeded";
+        }, {
+            readonly type: "reporting.report_type.updated";
+        }, {
+            readonly type: "reserve.hold.created";
+        }, {
+            readonly type: "reserve.hold.updated";
+        }, {
+            readonly type: "reserve.plan.created";
+        }, {
+            readonly type: "reserve.plan.disabled";
+        }, {
+            readonly type: "reserve.plan.expired";
+        }, {
+            readonly type: "reserve.plan.updated";
+        }, {
+            readonly type: "reserve.release.created";
+        }, {
+            readonly type: "review.closed";
+        }, {
+            readonly type: "review.opened";
+        }, {
+            readonly type: "setup_intent.canceled";
+        }, {
+            readonly type: "setup_intent.created";
+        }, {
+            readonly type: "setup_intent.requires_action";
+        }, {
+            readonly type: "setup_intent.setup_failed";
+        }, {
+            readonly type: "setup_intent.succeeded";
+        }, {
+            readonly type: "sigma.scheduled_query_run.created";
+        }, {
+            readonly type: "source.canceled";
+        }, {
+            readonly type: "source.chargeable";
+        }, {
+            readonly type: "source.failed";
+        }, {
+            readonly type: "source.mandate_notification";
+        }, {
+            readonly type: "source.refund_attributes_required";
+        }, {
+            readonly type: "source.transaction.created";
+        }, {
+            readonly type: "source.transaction.updated";
+        }, {
+            readonly type: "subscription_schedule.aborted";
+        }, {
+            readonly type: "subscription_schedule.canceled";
+        }, {
+            readonly type: "subscription_schedule.completed";
+        }, {
+            readonly type: "subscription_schedule.created";
+        }, {
+            readonly type: "subscription_schedule.expiring";
+        }, {
+            readonly type: "subscription_schedule.released";
+        }, {
+            readonly type: "subscription_schedule.updated";
+        }, {
+            readonly type: "tax.settings.updated";
+        }, {
+            readonly type: "tax_rate.created";
+        }, {
+            readonly type: "tax_rate.updated";
+        }, {
+            readonly type: "terminal.reader.action_failed";
+        }, {
+            readonly type: "terminal.reader.action_succeeded";
+        }, {
+            readonly type: "terminal.reader.action_updated";
+        }, {
+            readonly type: "test_helpers.test_clock.advancing";
+        }, {
+            readonly type: "test_helpers.test_clock.created";
+        }, {
+            readonly type: "test_helpers.test_clock.deleted";
+        }, {
+            readonly type: "test_helpers.test_clock.internal_failure";
+        }, {
+            readonly type: "test_helpers.test_clock.ready";
+        }, {
+            readonly type: "three_d_secure.authentication.canceled";
+        }, {
+            readonly type: "three_d_secure.authentication.challenge_started";
+        }, {
+            readonly type: "three_d_secure.authentication.errored";
+        }, {
+            readonly type: "three_d_secure.authentication.failed";
+        }, {
+            readonly type: "three_d_secure.authentication.requires_challenge";
+        }, {
+            readonly type: "three_d_secure.authentication.requires_submission";
+        }, {
+            readonly type: "three_d_secure.authentication.succeeded";
+        }, {
+            readonly type: "topup.canceled";
+        }, {
+            readonly type: "topup.created";
+        }, {
+            readonly type: "topup.failed";
+        }, {
+            readonly type: "topup.reversed";
+        }, {
+            readonly type: "topup.succeeded";
+        }, {
+            readonly type: "transfer.created";
+        }, {
+            readonly type: "transfer.reversed";
+        }, {
+            readonly type: "transfer.updated";
+        }, {
+            readonly type: "treasury.credit_reversal.created";
+        }, {
+            readonly type: "treasury.credit_reversal.posted";
+        }, {
+            readonly type: "treasury.debit_reversal.completed";
+        }, {
+            readonly type: "treasury.debit_reversal.created";
+        }, {
+            readonly type: "treasury.debit_reversal.initial_credit_granted";
+        }, {
+            readonly type: "treasury.financial_account.closed";
+        }, {
+            readonly type: "treasury.financial_account.created";
+        }, {
+            readonly type: "treasury.financial_account.features_status_updated";
+        }, {
+            readonly type: "treasury.inbound_transfer.canceled";
+        }, {
+            readonly type: "treasury.inbound_transfer.created";
+        }, {
+            readonly type: "treasury.inbound_transfer.failed";
+        }, {
+            readonly type: "treasury.inbound_transfer.succeeded";
+        }, {
+            readonly type: "treasury.outbound_payment.canceled";
+        }, {
+            readonly type: "treasury.outbound_payment.created";
+        }, {
+            readonly type: "treasury.outbound_payment.expected_arrival_date_updated";
+        }, {
+            readonly type: "treasury.outbound_payment.failed";
+        }, {
+            readonly type: "treasury.outbound_payment.posted";
+        }, {
+            readonly type: "treasury.outbound_payment.returned";
+        }, {
+            readonly type: "treasury.outbound_payment.tracking_details_updated";
+        }, {
+            readonly type: "treasury.outbound_transfer.canceled";
+        }, {
+            readonly type: "treasury.outbound_transfer.created";
+        }, {
+            readonly type: "treasury.outbound_transfer.expected_arrival_date_updated";
+        }, {
+            readonly type: "treasury.outbound_transfer.failed";
+        }, {
+            readonly type: "treasury.outbound_transfer.posted";
+        }, {
+            readonly type: "treasury.outbound_transfer.returned";
+        }, {
+            readonly type: "treasury.outbound_transfer.tracking_details_updated";
+        }, {
+            readonly type: "treasury.received_credit.created";
+        }, {
+            readonly type: "treasury.received_credit.failed";
+        }, {
+            readonly type: "treasury.received_credit.succeeded";
+        }, {
+            readonly type: "treasury.received_debit.created";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /v1/webhook_endpoints";
+            readonly body_encoding: "form";
+            readonly body: {
+                readonly url: "{events_url}";
+                readonly enabled_events: "{types}";
+            };
+            readonly secret: {
+                readonly from_response: "{secret}";
+            };
+            readonly id: "{id}";
+            readonly unsubscribe: "DELETE /v1/webhook_endpoints/{subscription_id}";
+            readonly response_callback_url: "url";
+            readonly response_events: "enabled_events";
+            readonly expect: {
+                readonly object: "webhook_endpoint";
+                readonly status: "enabled";
+            };
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {key}";
+        };
+    };
     readonly tally: {
         readonly base: "https://api.tally.so";
         readonly types: readonly [{

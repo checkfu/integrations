@@ -1,5 +1,6 @@
 import { checkRequest } from "./api.js"
 import { readJson } from "./json-response.js"
+import { requestBody } from "./request-body.js"
 import type { CredentialSend, FormField, JsonObject, JsonValue, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js"
 import { subscriptions as subscriptionDefinitions } from "./generated/subscriptions.js"
 import { configuredSubscription } from "./subscription-plan.js"
@@ -157,6 +158,7 @@ function requestOf(
   values: TemplateValues,
   settings: Values | undefined,
   body: JsonObject | undefined,
+  encoding?: WebhookSubscription["body_encoding"],
 ): Request {
   const rule = subscriptionRequestPattern.exec(template)
   if (rule === null) throw new Error("Invalid subscription request.")
@@ -176,10 +178,11 @@ function requestOf(
   const headers = new Headers({ accept: "application/json" })
   if (body !== undefined) headers.set("content-type", "application/json")
   headersForSettings(definition.headers, definition.settings, settings, headers)
+  if (body !== undefined && encoding === "form") headers.set("content-type", "application/x-www-form-urlencoded")
   return new Request(url, {
     ...(method === undefined ? {} : { method }), redirect: "manual",
     headers,
-    ...(body === undefined ? {} : { body: JSON.stringify(bodyFrom(body, values)) }),
+    ...(body === undefined ? {} : { body: requestBody(bodyFrom(body, values), encoding === "form", headers) }),
   })
 }
 
@@ -259,7 +262,7 @@ export function subscribeRequest(
     ...(until === null ? {} : { expires_at: until }),
   }
   return {
-    request: requestOf(definition, subscribe.request, values, options.settings, body),
+    request: requestOf(definition, subscribe.request, values, options.settings, body, subscribe.body_encoding),
     credential: subscribe.credential,
     secret,
   }

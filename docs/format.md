@@ -262,6 +262,8 @@ are available as typed JavaScript objects through the per-definition exports.
   declared non-secret settings. The transport owns connection and framing
   headers. A selected Content-Type must be `application/json`. The host
   attaches the separate credential.
+  Set `body_encoding` to `form` when the create endpoint expects URL-encoded fields.
+  The shared encoder uses bracketed object keys and indexed array values.
   Set `event_types` when the registration endpoint accepts only some delivery
   events. List the supported delivery event names. The request uses each
   event's `subscribe_as` value when declared.

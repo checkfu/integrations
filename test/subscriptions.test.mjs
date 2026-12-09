@@ -548,7 +548,7 @@ test("registration setup exposes the credential, inputs, events and lifecycle wi
       },
     },
   }).send, null)
-  assert.equal(subscriptionSetup("stripe"), null)
+  assert.equal(subscriptionSetup("webhook"), null)
   assert.equal(subscriptionSetup("unknown"), null)
   assert.equal(subscriptionSetup({
     ...github,
@@ -782,4 +782,24 @@ test("a declared comma-separated receipt confirms the exact chosen event names",
   }
   delete subscribe.response_events
   assert.throws(() => defineService(definition), /response_events_format/u)
+})
+
+test("private registration definitions can encode nested form fields and event arrays", async () => {
+  const definition = /** @type {any} */ (structuredClone(github))
+  const { subscribe } = definition.reference.surfaces.events
+  subscribe.body_encoding = "form"
+  subscribe.body = { callback: "{events_url}", events: "{types}", settings: { active: true } }
+  const source = defineService({ ...definition, id: "custom-registration-form" })
+  const options = { url: endpoint, events: ["issue_comment", "push"], secret: "sample", inputs }
+  const { request } = subscribeRequest(source, options)
+  assert.match(request.headers.get("content-type") ?? "", /^application\/x-www-form-urlencoded\b/u)
+  assert.equal(request.headers.has("authorization"), false)
+  assert.deepEqual(Object.fromEntries(new URLSearchParams(await request.text())), {
+    callback: endpoint, "events[0]": "issue_comment", "events[1]": "push", "settings[active]": "true",
+  })
+  const remove = unsubscribeRequest(source, { id: "5", inputs })
+  assert.equal(remove.headers.has("content-type"), false)
+  assert.equal(remove.body, null)
+  subscribe.body_encoding = "multipart"
+  assert.throws(() => defineService(definition), /body_encoding/u)
 })

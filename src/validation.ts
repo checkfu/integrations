@@ -610,6 +610,11 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
     }
     subscriptionEventSelection(surface, path)
     const subscribe = isMapping(surface.subscribe) ? surface.subscribe : undefined
+    if (subscribe?.body_encoding !== undefined &&
+        (subscribe.body_encoding !== "form" || !isMapping(subscribe.body) ||
+          typeof subscribe.request !== "string")) {
+      throw new Error(`${path}.subscribe.body_encoding: expected form on a registration request with a body`)
+    }
     for (const field of ["response_callback_url", "response_events"]) {
       const value = subscribe?.[field]
       if (value !== undefined) requireJsonField(value, `${path}.subscribe.${field}`)

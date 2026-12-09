@@ -117,6 +117,7 @@ export default {
         "subscribe": {
           "credential": "api_key",
           "request": "POST /v1/webhook_endpoints",
+          "body_encoding": "form",
           "body": {
             "url": "{events_url}",
             "enabled_events": "{types}"
@@ -125,7 +126,32 @@ export default {
             "from_response": "{secret}"
           },
           "id": "{id}",
-          "unsubscribe": "DELETE /v1/webhook_endpoints/{subscription_id}"
+          "unsubscribe": "DELETE /v1/webhook_endpoints/{subscription_id}",
+          "response_callback_url": "url",
+          "response_events": "enabled_events",
+          "expect": {
+            "object": "webhook_endpoint",
+            "status": "enabled"
+          },
+          "response_example": {
+            "source": "https://docs.stripe.com/api/webhook_endpoints/create?lang=curl",
+            "request_url": "https://example.com/webhooks",
+            "request_events": [
+              "charge.succeeded",
+              "charge.failed"
+            ],
+            "body": {
+              "id": "we_example",
+              "object": "webhook_endpoint",
+              "enabled_events": [
+                "charge.succeeded",
+                "charge.failed"
+              ],
+              "secret": "whsec_ZXhhbXBsZS1zaWduaW5nLWtleQ==",
+              "status": "enabled",
+              "url": "https://example.com/webhooks"
+            }
+          }
         },
         "types": [
           {

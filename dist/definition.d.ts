@@ -238,6 +238,7 @@ export interface WebhookSubscription {
     };
     readonly request?: string;
     readonly body?: JsonObject;
+    readonly body_encoding?: "form";
     readonly id?: string;
     readonly inputs?: readonly FormField[];
     readonly lasts_seconds?: number;

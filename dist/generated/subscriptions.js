@@ -2569,6 +2569,860 @@ export const subscriptions = {
             "user-agent": "{user_agent}"
         }
     },
+    "stripe": {
+        "base": "https://api.stripe.com",
+        "types": [
+            {
+                "type": "account.application.authorized"
+            },
+            {
+                "type": "account.application.deauthorized"
+            },
+            {
+                "type": "account.external_account.created"
+            },
+            {
+                "type": "account.external_account.deleted"
+            },
+            {
+                "type": "account.external_account.updated"
+            },
+            {
+                "type": "account.updated"
+            },
+            {
+                "type": "application_fee.created"
+            },
+            {
+                "type": "application_fee.refund.updated"
+            },
+            {
+                "type": "application_fee.refunded"
+            },
+            {
+                "type": "apps.install.created"
+            },
+            {
+                "type": "apps.install.deleted"
+            },
+            {
+                "type": "apps.install.updated"
+            },
+            {
+                "type": "balance.available"
+            },
+            {
+                "type": "balance_settings.updated"
+            },
+            {
+                "type": "billing.alert.triggered"
+            },
+            {
+                "type": "billing.credit_balance_transaction.created"
+            },
+            {
+                "type": "billing.credit_grant.created"
+            },
+            {
+                "type": "billing.credit_grant.updated"
+            },
+            {
+                "type": "billing.meter.created"
+            },
+            {
+                "type": "billing.meter.deactivated"
+            },
+            {
+                "type": "billing.meter.reactivated"
+            },
+            {
+                "type": "billing.meter.updated"
+            },
+            {
+                "type": "billing_portal.configuration.created"
+            },
+            {
+                "type": "billing_portal.configuration.updated"
+            },
+            {
+                "type": "billing_portal.session.created"
+            },
+            {
+                "type": "capability.updated"
+            },
+            {
+                "type": "cash_balance.funds_available"
+            },
+            {
+                "type": "charge.captured"
+            },
+            {
+                "type": "charge.dispute.closed"
+            },
+            {
+                "type": "charge.dispute.created"
+            },
+            {
+                "type": "charge.dispute.funds_reinstated"
+            },
+            {
+                "type": "charge.dispute.funds_withdrawn"
+            },
+            {
+                "type": "charge.dispute.updated"
+            },
+            {
+                "type": "charge.expired"
+            },
+            {
+                "type": "charge.failed"
+            },
+            {
+                "type": "charge.pending"
+            },
+            {
+                "type": "charge.refund.updated"
+            },
+            {
+                "type": "charge.refunded"
+            },
+            {
+                "type": "charge.succeeded"
+            },
+            {
+                "type": "charge.updated"
+            },
+            {
+                "type": "checkout.session.async_payment_failed"
+            },
+            {
+                "type": "checkout.session.async_payment_succeeded"
+            },
+            {
+                "type": "checkout.session.completed"
+            },
+            {
+                "type": "checkout.session.expired"
+            },
+            {
+                "type": "climate.order.canceled"
+            },
+            {
+                "type": "climate.order.created"
+            },
+            {
+                "type": "climate.order.delayed"
+            },
+            {
+                "type": "climate.order.delivered"
+            },
+            {
+                "type": "climate.order.product_substituted"
+            },
+            {
+                "type": "climate.product.created"
+            },
+            {
+                "type": "climate.product.pricing_updated"
+            },
+            {
+                "type": "coupon.created"
+            },
+            {
+                "type": "coupon.deleted"
+            },
+            {
+                "type": "coupon.updated"
+            },
+            {
+                "type": "credit_note.created"
+            },
+            {
+                "type": "credit_note.updated"
+            },
+            {
+                "type": "credit_note.voided"
+            },
+            {
+                "type": "customer.created"
+            },
+            {
+                "type": "customer.deleted"
+            },
+            {
+                "type": "customer.discount.created"
+            },
+            {
+                "type": "customer.discount.deleted"
+            },
+            {
+                "type": "customer.discount.updated"
+            },
+            {
+                "type": "customer.source.created"
+            },
+            {
+                "type": "customer.source.deleted"
+            },
+            {
+                "type": "customer.source.expiring"
+            },
+            {
+                "type": "customer.source.updated"
+            },
+            {
+                "type": "customer.subscription.created"
+            },
+            {
+                "type": "customer.subscription.deleted"
+            },
+            {
+                "type": "customer.subscription.paused"
+            },
+            {
+                "type": "customer.subscription.pending_update_applied"
+            },
+            {
+                "type": "customer.subscription.pending_update_expired"
+            },
+            {
+                "type": "customer.subscription.resumed"
+            },
+            {
+                "type": "customer.subscription.trial_will_end"
+            },
+            {
+                "type": "customer.subscription.updated"
+            },
+            {
+                "type": "customer.tax_id.created"
+            },
+            {
+                "type": "customer.tax_id.deleted"
+            },
+            {
+                "type": "customer.tax_id.updated"
+            },
+            {
+                "type": "customer.updated"
+            },
+            {
+                "type": "customer_cash_balance_transaction.created"
+            },
+            {
+                "type": "entitlements.active_entitlement_summary.updated"
+            },
+            {
+                "type": "file.created"
+            },
+            {
+                "type": "financial_connections.account.account_numbers_updated"
+            },
+            {
+                "type": "financial_connections.account.created"
+            },
+            {
+                "type": "financial_connections.account.deactivated"
+            },
+            {
+                "type": "financial_connections.account.disconnected"
+            },
+            {
+                "type": "financial_connections.account.expected_deactivation_date_updated"
+            },
+            {
+                "type": "financial_connections.account.reactivated"
+            },
+            {
+                "type": "financial_connections.account.refreshed_balance"
+            },
+            {
+                "type": "financial_connections.account.refreshed_ownership"
+            },
+            {
+                "type": "financial_connections.account.refreshed_transactions"
+            },
+            {
+                "type": "financial_connections.account.supported_payment_method_types_updated"
+            },
+            {
+                "type": "financial_connections.account.upcoming_account_number_expiry"
+            },
+            {
+                "type": "financial_connections.account.upcoming_deactivation"
+            },
+            {
+                "type": "financial_connections.authorization.expected_deactivation_date_updated"
+            },
+            {
+                "type": "financial_connections.authorization.upcoming_deactivation"
+            },
+            {
+                "type": "identity.verification_session.canceled"
+            },
+            {
+                "type": "identity.verification_session.created"
+            },
+            {
+                "type": "identity.verification_session.processing"
+            },
+            {
+                "type": "identity.verification_session.redacted"
+            },
+            {
+                "type": "identity.verification_session.requires_input"
+            },
+            {
+                "type": "identity.verification_session.verified"
+            },
+            {
+                "type": "invoice.created"
+            },
+            {
+                "type": "invoice.deleted"
+            },
+            {
+                "type": "invoice.finalization_failed"
+            },
+            {
+                "type": "invoice.finalized"
+            },
+            {
+                "type": "invoice.marked_uncollectible"
+            },
+            {
+                "type": "invoice.overdue"
+            },
+            {
+                "type": "invoice.overpaid"
+            },
+            {
+                "type": "invoice.paid"
+            },
+            {
+                "type": "invoice.payment_action_required"
+            },
+            {
+                "type": "invoice.payment_attempt_required"
+            },
+            {
+                "type": "invoice.payment_failed"
+            },
+            {
+                "type": "invoice.payment_succeeded"
+            },
+            {
+                "type": "invoice.sent"
+            },
+            {
+                "type": "invoice.upcoming"
+            },
+            {
+                "type": "invoice.updated"
+            },
+            {
+                "type": "invoice.voided"
+            },
+            {
+                "type": "invoice.will_be_due"
+            },
+            {
+                "type": "invoice_payment.paid"
+            },
+            {
+                "type": "invoiceitem.created"
+            },
+            {
+                "type": "invoiceitem.deleted"
+            },
+            {
+                "type": "issuing_authorization.created"
+            },
+            {
+                "type": "issuing_authorization.request"
+            },
+            {
+                "type": "issuing_authorization.updated"
+            },
+            {
+                "type": "issuing_card.created"
+            },
+            {
+                "type": "issuing_card.updated"
+            },
+            {
+                "type": "issuing_cardholder.created"
+            },
+            {
+                "type": "issuing_cardholder.updated"
+            },
+            {
+                "type": "issuing_dispute.closed"
+            },
+            {
+                "type": "issuing_dispute.created"
+            },
+            {
+                "type": "issuing_dispute.funds_reinstated"
+            },
+            {
+                "type": "issuing_dispute.funds_rescinded"
+            },
+            {
+                "type": "issuing_dispute.submitted"
+            },
+            {
+                "type": "issuing_dispute.updated"
+            },
+            {
+                "type": "issuing_personalization_design.activated"
+            },
+            {
+                "type": "issuing_personalization_design.deactivated"
+            },
+            {
+                "type": "issuing_personalization_design.rejected"
+            },
+            {
+                "type": "issuing_personalization_design.updated"
+            },
+            {
+                "type": "issuing_token.created"
+            },
+            {
+                "type": "issuing_token.updated"
+            },
+            {
+                "type": "issuing_transaction.created"
+            },
+            {
+                "type": "issuing_transaction.purchase_details_receipt_updated"
+            },
+            {
+                "type": "issuing_transaction.updated"
+            },
+            {
+                "type": "mandate.updated"
+            },
+            {
+                "type": "payment_intent.amount_capturable_updated"
+            },
+            {
+                "type": "payment_intent.canceled"
+            },
+            {
+                "type": "payment_intent.created"
+            },
+            {
+                "type": "payment_intent.partially_funded"
+            },
+            {
+                "type": "payment_intent.payment_failed"
+            },
+            {
+                "type": "payment_intent.processing"
+            },
+            {
+                "type": "payment_intent.requires_action"
+            },
+            {
+                "type": "payment_intent.succeeded"
+            },
+            {
+                "type": "payment_link.created"
+            },
+            {
+                "type": "payment_link.updated"
+            },
+            {
+                "type": "payment_method.attached"
+            },
+            {
+                "type": "payment_method.automatically_updated"
+            },
+            {
+                "type": "payment_method.detached"
+            },
+            {
+                "type": "payment_method.updated"
+            },
+            {
+                "type": "payout.canceled"
+            },
+            {
+                "type": "payout.created"
+            },
+            {
+                "type": "payout.failed"
+            },
+            {
+                "type": "payout.paid"
+            },
+            {
+                "type": "payout.reconciliation_completed"
+            },
+            {
+                "type": "payout.updated"
+            },
+            {
+                "type": "person.created"
+            },
+            {
+                "type": "person.deleted"
+            },
+            {
+                "type": "person.updated"
+            },
+            {
+                "type": "plan.created"
+            },
+            {
+                "type": "plan.deleted"
+            },
+            {
+                "type": "plan.updated"
+            },
+            {
+                "type": "price.created"
+            },
+            {
+                "type": "price.deleted"
+            },
+            {
+                "type": "price.updated"
+            },
+            {
+                "type": "product.created"
+            },
+            {
+                "type": "product.deleted"
+            },
+            {
+                "type": "product.updated"
+            },
+            {
+                "type": "promotion_code.created"
+            },
+            {
+                "type": "promotion_code.updated"
+            },
+            {
+                "type": "quote.accepted"
+            },
+            {
+                "type": "quote.canceled"
+            },
+            {
+                "type": "quote.created"
+            },
+            {
+                "type": "quote.finalized"
+            },
+            {
+                "type": "radar.early_fraud_warning.created"
+            },
+            {
+                "type": "radar.early_fraud_warning.updated"
+            },
+            {
+                "type": "refund.created"
+            },
+            {
+                "type": "refund.failed"
+            },
+            {
+                "type": "refund.updated"
+            },
+            {
+                "type": "reporting.report_run.failed"
+            },
+            {
+                "type": "reporting.report_run.succeeded"
+            },
+            {
+                "type": "reporting.report_type.updated"
+            },
+            {
+                "type": "reserve.hold.created"
+            },
+            {
+                "type": "reserve.hold.updated"
+            },
+            {
+                "type": "reserve.plan.created"
+            },
+            {
+                "type": "reserve.plan.disabled"
+            },
+            {
+                "type": "reserve.plan.expired"
+            },
+            {
+                "type": "reserve.plan.updated"
+            },
+            {
+                "type": "reserve.release.created"
+            },
+            {
+                "type": "review.closed"
+            },
+            {
+                "type": "review.opened"
+            },
+            {
+                "type": "setup_intent.canceled"
+            },
+            {
+                "type": "setup_intent.created"
+            },
+            {
+                "type": "setup_intent.requires_action"
+            },
+            {
+                "type": "setup_intent.setup_failed"
+            },
+            {
+                "type": "setup_intent.succeeded"
+            },
+            {
+                "type": "sigma.scheduled_query_run.created"
+            },
+            {
+                "type": "source.canceled"
+            },
+            {
+                "type": "source.chargeable"
+            },
+            {
+                "type": "source.failed"
+            },
+            {
+                "type": "source.mandate_notification"
+            },
+            {
+                "type": "source.refund_attributes_required"
+            },
+            {
+                "type": "source.transaction.created"
+            },
+            {
+                "type": "source.transaction.updated"
+            },
+            {
+                "type": "subscription_schedule.aborted"
+            },
+            {
+                "type": "subscription_schedule.canceled"
+            },
+            {
+                "type": "subscription_schedule.completed"
+            },
+            {
+                "type": "subscription_schedule.created"
+            },
+            {
+                "type": "subscription_schedule.expiring"
+            },
+            {
+                "type": "subscription_schedule.released"
+            },
+            {
+                "type": "subscription_schedule.updated"
+            },
+            {
+                "type": "tax.settings.updated"
+            },
+            {
+                "type": "tax_rate.created"
+            },
+            {
+                "type": "tax_rate.updated"
+            },
+            {
+                "type": "terminal.reader.action_failed"
+            },
+            {
+                "type": "terminal.reader.action_succeeded"
+            },
+            {
+                "type": "terminal.reader.action_updated"
+            },
+            {
+                "type": "test_helpers.test_clock.advancing"
+            },
+            {
+                "type": "test_helpers.test_clock.created"
+            },
+            {
+                "type": "test_helpers.test_clock.deleted"
+            },
+            {
+                "type": "test_helpers.test_clock.internal_failure"
+            },
+            {
+                "type": "test_helpers.test_clock.ready"
+            },
+            {
+                "type": "three_d_secure.authentication.canceled"
+            },
+            {
+                "type": "three_d_secure.authentication.challenge_started"
+            },
+            {
+                "type": "three_d_secure.authentication.errored"
+            },
+            {
+                "type": "three_d_secure.authentication.failed"
+            },
+            {
+                "type": "three_d_secure.authentication.requires_challenge"
+            },
+            {
+                "type": "three_d_secure.authentication.requires_submission"
+            },
+            {
+                "type": "three_d_secure.authentication.succeeded"
+            },
+            {
+                "type": "topup.canceled"
+            },
+            {
+                "type": "topup.created"
+            },
+            {
+                "type": "topup.failed"
+            },
+            {
+                "type": "topup.reversed"
+            },
+            {
+                "type": "topup.succeeded"
+            },
+            {
+                "type": "transfer.created"
+            },
+            {
+                "type": "transfer.reversed"
+            },
+            {
+                "type": "transfer.updated"
+            },
+            {
+                "type": "treasury.credit_reversal.created"
+            },
+            {
+                "type": "treasury.credit_reversal.posted"
+            },
+            {
+                "type": "treasury.debit_reversal.completed"
+            },
+            {
+                "type": "treasury.debit_reversal.created"
+            },
+            {
+                "type": "treasury.debit_reversal.initial_credit_granted"
+            },
+            {
+                "type": "treasury.financial_account.closed"
+            },
+            {
+                "type": "treasury.financial_account.created"
+            },
+            {
+                "type": "treasury.financial_account.features_status_updated"
+            },
+            {
+                "type": "treasury.inbound_transfer.canceled"
+            },
+            {
+                "type": "treasury.inbound_transfer.created"
+            },
+            {
+                "type": "treasury.inbound_transfer.failed"
+            },
+            {
+                "type": "treasury.inbound_transfer.succeeded"
+            },
+            {
+                "type": "treasury.outbound_payment.canceled"
+            },
+            {
+                "type": "treasury.outbound_payment.created"
+            },
+            {
+                "type": "treasury.outbound_payment.expected_arrival_date_updated"
+            },
+            {
+                "type": "treasury.outbound_payment.failed"
+            },
+            {
+                "type": "treasury.outbound_payment.posted"
+            },
+            {
+                "type": "treasury.outbound_payment.returned"
+            },
+            {
+                "type": "treasury.outbound_payment.tracking_details_updated"
+            },
+            {
+                "type": "treasury.outbound_transfer.canceled"
+            },
+            {
+                "type": "treasury.outbound_transfer.created"
+            },
+            {
+                "type": "treasury.outbound_transfer.expected_arrival_date_updated"
+            },
+            {
+                "type": "treasury.outbound_transfer.failed"
+            },
+            {
+                "type": "treasury.outbound_transfer.posted"
+            },
+            {
+                "type": "treasury.outbound_transfer.returned"
+            },
+            {
+                "type": "treasury.outbound_transfer.tracking_details_updated"
+            },
+            {
+                "type": "treasury.received_credit.created"
+            },
+            {
+                "type": "treasury.received_credit.failed"
+            },
+            {
+                "type": "treasury.received_credit.succeeded"
+            },
+            {
+                "type": "treasury.received_debit.created"
+            }
+        ],
+        "subscribe": {
+            "credential": "api_key",
+            "request": "POST /v1/webhook_endpoints",
+            "body_encoding": "form",
+            "body": {
+                "url": "{events_url}",
+                "enabled_events": "{types}"
+            },
+            "secret": {
+                "from_response": "{secret}"
+            },
+            "id": "{id}",
+            "unsubscribe": "DELETE /v1/webhook_endpoints/{subscription_id}",
+            "response_callback_url": "url",
+            "response_events": "enabled_events",
+            "expect": {
+                "object": "webhook_endpoint",
+                "status": "enabled"
+            }
+        },
+        "send": {
+            "header": "Authorization",
+            "value": "Bearer {key}"
+        }
+    },
     "tally": {
         "base": "https://api.tally.so",
         "types": [
