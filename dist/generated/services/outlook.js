@@ -210,6 +210,7 @@ export default {
                     "lasts_seconds": 604800,
                     "renew": {
                         "request": "PATCH /v1.0/subscriptions/{subscription_id}",
+                        "response_id": "id",
                         "body": {
                             "expirationDateTime": "{expires_at}"
                         }

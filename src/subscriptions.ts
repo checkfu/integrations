@@ -271,14 +271,17 @@ function responseValue(payload: unknown, template: string | undefined): unknown 
 }
 
 const responseText = (value: unknown) => typeof value === "string" && value.length > 0 ? value : null
+const responseId = (value: unknown) =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? String(value) : responseText(value)
 
 export async function readSubscription(
   source: SubscriptionSource,
   response: Response,
-  { nowMs, phase = "create", verifiedAccount }: {
+  { nowMs, phase = "create", verifiedAccount, expectedSubscriptionId }: {
     readonly nowMs?: number
     readonly phase?: "create" | "renew"
     readonly verifiedAccount?: string
+    readonly expectedSubscriptionId?: string
   } = {},
 ): Promise<SubscriptionReceipt> {
   const { subscribe } = get(source)
@@ -294,8 +297,13 @@ export async function readSubscription(
       (verifiedAccount === undefined || responseValue(body, `{${subscribe.response_account}}`) !== verifiedAccount)) {
     throw new Error("Subscription response did not confirm the verified account.")
   }
-  const identity = creating ? responseValue(body, subscribe.id) : null
-  const id = typeof identity === "number" && Number.isSafeInteger(identity) && identity >= 0 ? String(identity) : responseText(identity)
+  const renewalId = subscribe.renew?.response_id
+  if (!creating && renewalId !== undefined &&
+      (typeof expectedSubscriptionId !== "string" ||
+        responseId(responseValue(body, `{${renewalId}}`)) !== expectedSubscriptionId)) {
+    throw new Error("Invalid subscription response.")
+  }
+  const id = creating ? responseId(responseValue(body, subscribe.id)) : null
   const secret = creating ? responseText(responseValue(body, subscribe.secret.from_response)) : null
   const expires = responseValue(body, subscribe.expires_at)
   const date = typeof expires === "string" ? Date.parse(expires) : NaN

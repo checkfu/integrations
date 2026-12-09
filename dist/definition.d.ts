@@ -246,6 +246,7 @@ export interface WebhookSubscription {
     readonly renew?: {
         readonly request: string;
         readonly body?: JsonObject;
+        readonly response_id?: string;
     };
     readonly event_types?: readonly string[];
     readonly require_events?: boolean;

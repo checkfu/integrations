@@ -380,16 +380,40 @@ test("renewable subscriptions use the expiry returned by the vendor, including s
       id: "fixture-hook", expirationDateTime: "2026-12-07T17:30:00.9825275+00:00",
     }, { status: 201 }), { nowMs })
     assert.deepEqual(created, { id: "fixture-hook", secret: null, expiresAt: returnedExpiry })
+    const renewalOptions = { phase: /** @type {const} */ ("renew"), nowMs, expectedSubscriptionId: "fixture-hook" }
     assert.equal((await readSubscription(source, Response.json({
       id: "fixture-hook", expirationDateTime: returnedExpiry,
-    }), { phase: "renew", nowMs })).expiresAt, returnedExpiry)
-    assert.equal((await readSubscription(source, Response.json({ id: "fixture-hook" }), {
-      phase: "renew", nowMs,
-    })).expiresAt, null)
+    }), renewalOptions)).expiresAt, returnedExpiry)
+    assert.equal((await readSubscription(source, Response.json({ id: "fixture-hook" }), renewalOptions)).expiresAt, null)
     await assert.rejects(readSubscription(source, Response.json({
       id: "fixture-hook", expirationDateTime: "unknown",
-    }), { phase: "renew", nowMs }), /subscription response/u)
+    }), renewalOptions), /subscription response/u)
   }
+})
+
+// https://learn.microsoft.com/en-us/graph/api/subscription-update?view=graph-rest-1.0
+test("a declared renewal receipt confirms the original subscription ID", async () => {
+  const definition = /** @type {any} */ (structuredClone(onedrive))
+  definition.reference.surfaces.events.subscribe.renew.response_id = "id"
+  const source = defineService({ ...definition, id: "custom-renewable" })
+  const expiry = "2026-12-14T10:00:00.000Z"
+  const original = { id: "fixture-original-hook", expirationDateTime: expiry }
+  const options = { phase: /** @type {const} */ ("renew"), nowMs, expectedSubscriptionId: original.id }
+  assert.equal((await readSubscription(source, Response.json(original), options)).expiresAt, expiry)
+  for (const receipt of [
+    { ...original, id: "fixture-different-hook" },
+    { expirationDateTime: expiry },
+  ]) {
+    await assert.rejects(readSubscription(source, Response.json(receipt), options), /invalid subscription response/iu)
+  }
+  await assert.rejects(readSubscription(source, Response.json(original), { phase: "renew", nowMs }),
+    /invalid subscription response/iu)
+  await assert.rejects(readSubscription(source, Response.json({ expirationDateTime: expiry }), {
+    ...options, expectedSubscriptionId: /** @type {any} */ (null),
+  }), /invalid subscription response/iu)
+
+  definition.reference.surfaces.events.subscribe.renew.response_id = "invalid..path"
+  assert.throws(() => defineService(definition), /renew.response_id/u)
 })
 
 // The Bot API uses one webhook per bot and returns true in the result envelope.
