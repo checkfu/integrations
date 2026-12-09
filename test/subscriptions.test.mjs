@@ -90,7 +90,7 @@ test("subscription API header names must be valid HTTP field names", () => {
   assert.throws(() => subscribeRequest(source, options), /Invalid subscription API header: X-Bad Header/u)
 })
 
-test("subscription headers preserve the HTTP transport and JSON media type", () => {
+test("subscription headers preserve the HTTP transport and JSON media type", async () => {
   const source = /** @type {any} */ (structuredClone(github))
   source.reference.settings = [{ id: "content_type", label: "Content type" }]
   const { api, events } = source.reference.surfaces
@@ -105,12 +105,29 @@ test("subscription headers preserve the HTTP transport and JSON media type", () 
   }
 
   events.subscribe.api_headers = ["Content-Type"]
-  for (const type of ["text/plain", "application/x-www-form-urlencoded", "{content_type}"]) {
+  for (const type of [
+    "text/plain", "application/x-www-form-urlencoded", "{content_type}",
+    "application/+json", "text/example+json", "application/example+json; charset=utf-8",
+  ]) {
     api.headers = { "Content-Type": type }
     assert.throws(() => subscribeRequest(source, options), /Invalid subscription API header/u, type)
   }
-  api.headers = { "Content-Type": "application/json" }
-  assert.equal(subscribeRequest(source, options).request.headers.get("content-type"), "application/json")
+  for (const type of ["application/json", "application/vnd.api+json", "application/vnd.example+json"]) {
+    api.headers = { "Content-Type": type, Accept: type }
+    events.subscribe.api_headers = ["Content-Type", "Accept"]
+    const request = subscribeRequest(source, options).request
+    assert.equal(request.headers.get("content-type"), type)
+    assert.equal(request.headers.get("accept"), type)
+    assert.equal(request.headers.has("authorization"), false)
+    assert.equal(request.redirect, "manual")
+    assert.deepEqual(await request.json(), {
+      name: "web", active: true, events: ["issue_comment"],
+      config: { url: endpoint, content_type: "json", secret: options.secret },
+    })
+    const remove = unsubscribeRequest(source, { id: "5", inputs, settings: options.settings })
+    assert.equal(remove.headers.get("accept"), type)
+    assert.equal(remove.body, null)
+  }
 })
 
 test("Copper prepares the documented lead update webhook and returns only its receipt", async () => {
