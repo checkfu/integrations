@@ -1,2 +1,4 @@
 /node_modules/
 /*.tgz
+/.stryker-tmp/
+/reports/

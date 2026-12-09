@@ -15,7 +15,7 @@ Anything read from an unsigned header is reported as `claimed`.
 Ask the owner before changing either of the two rules above.
 
 Start each change with a failing test that agrees with the vendor's SDK or a documented example.
-After the test passes, break the behavior once, see the test fail, and restore it. Use sample
+A change to a webhook verifier must keep `bun run mutation` at or above its threshold. Use sample
 credentials in tests.
 
 Before a design change read `docs/principles.md`. The plan is `docs/roadmap.md`; record

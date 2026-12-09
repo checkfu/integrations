@@ -107,3 +107,21 @@ test("Hugging Face proves receiver token possession and marks event metadata as 
     })
   }
 })
+
+test("a shared token is visible ASCII within its length limit, on both sides", async () => {
+  const proof = { header: "x-token", maxLength: 8 }
+  const check = (value, token = value) => verifySharedToken(proof, new Headers({ "x-token": token }), {}, value)
+  assert.deepEqual(await check("abcdefgh"), { signature: null })
+  assert.equal(await check("abcdefghi"), "secret")
+  assert.equal(await check("abcdefgh", "abcdefghi"), "signature")
+  for (const outside of ["éabc", "abcé"]) {
+    assert.equal(await verifySharedToken(proof, new Headers(), {}, outside), "secret")
+  }
+  assert.equal(await verifySharedToken({ bodyField: "token", maxLength: 8 }, new Headers(), { token: "abcé" }, "abcdefgh"),
+    "signature")
+})
+
+test("a missing token never matches, whatever the secret spells", async () => {
+  assert.equal(await verifySharedToken({ header: "x-token", maxLength: 8 }, new Headers(), {}, "null"), "signature")
+  assert.equal(await verifySharedToken({ bodyField: "token", maxLength: 16 }, new Headers(), {}, "undefined"), "signature")
+})
