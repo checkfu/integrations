@@ -21,6 +21,8 @@ reference:
     api:
       type: openapi
       description: https://raw.githubusercontent.com/pinecone-io/pinecone-api/refs/heads/main/2026-07/db_control_2026-07.oas.yaml
+      document_operations:
+        - list_indexes
       base_url: https://api.pinecone.io
       headers:
         X-Pinecone-Api-Version: "2026-07"

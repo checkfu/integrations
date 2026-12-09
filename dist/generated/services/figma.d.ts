@@ -15,6 +15,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/figma/rest-api-spec/refs/heads/main/openapi/openapi.yaml";
+                readonly document_operations: readonly ["getMe"];
                 readonly base_url: "https://{version.api}";
                 readonly accepts: readonly [{
                     readonly credential: "token";

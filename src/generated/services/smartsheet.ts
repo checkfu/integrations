@@ -26,6 +26,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://developers.smartsheet.com/_bundle/api/smartsheet/openapi.yaml",
+        "document_operations": [
+          "list_users"
+        ],
         "base_url": "https://api.smartsheet.com",
         "accepts": [
           {

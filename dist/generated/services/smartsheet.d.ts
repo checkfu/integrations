@@ -19,6 +19,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://developers.smartsheet.com/_bundle/api/smartsheet/openapi.yaml";
+                readonly document_operations: readonly ["list_users"];
                 readonly base_url: "https://api.smartsheet.com";
                 readonly accepts: readonly [{
                     readonly credential: "sign_in";

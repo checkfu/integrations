@@ -34,6 +34,9 @@ export default {
                 "type": "openapi",
                 "url": "https://docs.goshippo.com/api-reference/overview",
                 "description": "https://docs.goshippo.com/spec/shippoapi/public-api.yaml",
+                "document_operations": [
+                    "ListOrders"
+                ],
                 "base_url": "https://api.goshippo.com",
                 "headers": {
                     "Accept": "application/json"

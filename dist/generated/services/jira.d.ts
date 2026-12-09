@@ -30,6 +30,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json";
+                readonly document_operations: readonly ["getAllProjectRoles"];
                 readonly base_url: "https://{site}.atlassian.net";
                 readonly accepts: readonly [{
                     readonly credential: "api_token";

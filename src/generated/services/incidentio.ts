@@ -38,6 +38,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://api.incident.io/v1/openapiV3.json",
+        "document_operations": [
+          "Users_V2_List"
+        ],
         "base_url": "https://api.incident.io",
         "accepts": [
           {

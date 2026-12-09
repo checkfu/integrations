@@ -20,6 +20,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json";
+                readonly document_operations: readonly ["listTags"];
                 readonly base_url: "https://api.{host}";
                 readonly headers: {
                     readonly Accept: "application/vnd.pagerduty+json;version=2";

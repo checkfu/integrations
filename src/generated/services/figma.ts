@@ -22,6 +22,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://raw.githubusercontent.com/figma/rest-api-spec/refs/heads/main/openapi/openapi.yaml",
+        "document_operations": [
+          "getMe"
+        ],
         "base_url": "https://{version.api}",
         "accepts": [
           {

@@ -28,6 +28,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://api.incident.io/v1/openapiV3.json";
+                readonly document_operations: readonly ["Users_V2_List"];
                 readonly base_url: "https://api.incident.io";
                 readonly accepts: readonly [{
                     readonly credential: "api_key";

@@ -26,6 +26,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/pinecone-io/pinecone-api/refs/heads/main/2026-07/db_control_2026-07.oas.yaml";
+                readonly document_operations: readonly ["list_indexes"];
                 readonly base_url: "https://api.pinecone.io";
                 readonly headers: {
                     readonly "X-Pinecone-Api-Version": "2026-07";

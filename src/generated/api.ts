@@ -977,6 +977,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://raw.githubusercontent.com/Asana/openapi/master/defs/asana_oas.yaml",
+      "document_operations": [
+        "getTags"
+      ],
       "base_url": "https://app.asana.com",
       "accepts": [
         {
@@ -3082,6 +3085,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://developer.clickup.com/openapi/clickup-api-v2-reference.json",
+      "document_operations": [
+        "GetAuthorizedUser"
+      ],
       "base_url": "https://api.clickup.com",
       "accepts": [
         {
@@ -5047,6 +5053,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://raw.githubusercontent.com/figma/rest-api-spec/refs/heads/main/openapi/openapi.yaml",
+      "document_operations": [
+        "getMe"
+      ],
       "base_url": "https://{version.api}",
       "accepts": [
         {
@@ -7953,6 +7962,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://api.incident.io/v1/openapiV3.json",
+      "document_operations": [
+        "Users_V2_List"
+      ],
       "base_url": "https://api.incident.io",
       "accepts": [
         {
@@ -8413,6 +8425,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json",
+      "document_operations": [
+        "getAllProjectRoles"
+      ],
       "base_url": "https://{site}.atlassian.net",
       "accepts": [
         {
@@ -8736,6 +8751,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/stable.json",
+      "document_operations": [
+        "get_tags"
+      ],
       "base_url": "https://a.klaviyo.com",
       "headers": {
         "revision": "2026-10-15",
@@ -11995,6 +12013,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json",
+      "document_operations": [
+        "listTags"
+      ],
       "base_url": "https://api.{host}",
       "headers": {
         "Accept": "application/vnd.pagerduty+json;version=2"
@@ -12652,6 +12673,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://raw.githubusercontent.com/pinecone-io/pinecone-api/refs/heads/main/2026-07/db_control_2026-07.oas.yaml",
+      "document_operations": [
+        "list_indexes"
+      ],
       "base_url": "https://api.pinecone.io",
       "headers": {
         "X-Pinecone-Api-Version": "2026-07"
@@ -14724,6 +14748,9 @@ export const api = {
       "type": "openapi",
       "url": "https://docs.goshippo.com/api-reference/overview",
       "description": "https://docs.goshippo.com/spec/shippoapi/public-api.yaml",
+      "document_operations": [
+        "ListOrders"
+      ],
       "base_url": "https://api.goshippo.com",
       "headers": {
         "Accept": "application/json"
@@ -15031,6 +15058,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://developers.smartsheet.com/_bundle/api/smartsheet/openapi.yaml",
+      "document_operations": [
+        "list_users"
+      ],
       "base_url": "https://api.smartsheet.com",
       "accepts": [
         {
@@ -17476,6 +17506,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://raw.githubusercontent.com/webflow/openapi-spec/main/openapi/v2.yml",
+      "document_operations": [
+        "list_sites"
+      ],
       "base_url": "https://api.webflow.com",
       "accepts": [
         {
