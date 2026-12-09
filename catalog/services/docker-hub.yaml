@@ -57,7 +57,7 @@ reference:
       needs: mcp.docker_hub_remote_endpoint
       detail: Docker provides a local stdio server and an MCP Toolkit deployment. The published setup does not provide a hosted remote endpoint.
     - surface: api
-      needs: api.docker_hub_authenticated_check
+      needs: api.credential_check
       detail: The metadata API also serves public repositories anonymously. Verify a credential through a confirmed private repository or a narrower protected metadata endpoint.
     - surface: sign-in
       needs: oauth.docker_hub_token_exchange

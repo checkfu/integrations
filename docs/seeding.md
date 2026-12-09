@@ -39,9 +39,12 @@ check to validate document contents, exact quotes, and OpenAPI files.
 
 For a credential check, verify that the operation requires the intended
 credential. When public access is possible, check an appropriate public
-example without the credential. Return an account identity only if the vendor
-defines the response field as that identity. Record the exact fields or
-resources a named read can expose, including any personalization returned
+example without the credential. For a protected API base without a qualified
+check, add a gap under `reference.gaps` with `surface: api` and
+`needs: api.credential_check`. Describe the missing permission, protected
+resource, or non-billable read needed to qualify the check. Return an account
+identity only if the vendor defines the response field as that identity. Record
+the exact fields or resources a named read can expose, including personalization
 when a request carries the user's credential.
 
 For MCP, verify the authorization server and resource metadata together.

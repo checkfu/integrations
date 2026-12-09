@@ -102,7 +102,7 @@ export default {
         "gaps": [
             {
                 "surface": "api",
-                "needs": "api.serpapi_private_account_check",
+                "needs": "api.credential_check",
                 "detail": "The free GET /account.json endpoint takes the api_key in the query and returns it in the response body. Credential checking needs protected query placement and a receipt limited to documented account fields."
             },
             {

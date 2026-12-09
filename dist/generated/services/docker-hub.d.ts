@@ -71,7 +71,7 @@ declare const _default: {
             readonly detail: "Docker provides a local stdio server and an MCP Toolkit deployment. The published setup does not provide a hosted remote endpoint.";
         }, {
             readonly surface: "api";
-            readonly needs: "api.docker_hub_authenticated_check";
+            readonly needs: "api.credential_check";
             readonly detail: "The metadata API also serves public repositories anonymously. Verify a credential through a confirmed private repository or a narrower protected metadata endpoint.";
         }, {
             readonly surface: "sign-in";

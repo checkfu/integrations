@@ -96,7 +96,7 @@ export default {
     "gaps": [
       {
         "surface": "api",
-        "needs": "api.non_billable_credential_check",
+        "needs": "api.credential_check",
         "detail": "The Search API charges per successful query. Search is an explicit action and is never used as an automatic key check."
       }
     ]

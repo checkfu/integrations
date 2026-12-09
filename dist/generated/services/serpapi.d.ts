@@ -75,7 +75,7 @@ declare const _default: {
         };
         readonly gaps: readonly [{
             readonly surface: "api";
-            readonly needs: "api.serpapi_private_account_check";
+            readonly needs: "api.credential_check";
             readonly detail: "The free GET /account.json endpoint takes the api_key in the query and returns it in the response body. Credential checking needs protected query placement and a receipt limited to documented account fields.";
         }, {
             readonly surface: "api";

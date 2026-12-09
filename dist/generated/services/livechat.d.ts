@@ -83,7 +83,7 @@ declare const _default: {
         };
         readonly gaps: readonly [{
             readonly surface: "api";
-            readonly needs: "api.livechat_owner_agent_token";
+            readonly needs: "api.credential_check";
             readonly detail: "Verify the selected agent with an owner-issued agents--my:ro credential. The documented read uses POST with an agent ID. It remains an explicit action pending a qualified automatic credential check.";
         }];
     };

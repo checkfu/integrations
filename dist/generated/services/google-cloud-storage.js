@@ -169,7 +169,7 @@ export default {
         "gaps": [
             {
                 "surface": "api",
-                "needs": "api.google_storage_credential_check",
+                "needs": "api.credential_check",
                 "detail": "A public bucket can return metadata and affirm storage.buckets.get through the IAM test without an OAuth token. The bounded metadata action is available, and the catalog does not treat its response as evidence of OAuth credential acceptance."
             },
             {
