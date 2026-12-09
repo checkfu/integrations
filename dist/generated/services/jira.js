@@ -36,6 +36,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json",
+                "document_operations": [
+                    "getAllProjectRoles"
+                ],
                 "base_url": "https://{site}.atlassian.net",
                 "accepts": [
                     {

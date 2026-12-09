@@ -16,6 +16,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/stable.json";
+                readonly document_operations: readonly ["get_tags"];
                 readonly base_url: "https://a.klaviyo.com";
                 readonly headers: {
                     readonly revision: "2026-10-15";

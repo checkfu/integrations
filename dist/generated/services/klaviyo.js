@@ -20,6 +20,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/stable.json",
+                "document_operations": [
+                    "get_tags"
+                ],
                 "base_url": "https://a.klaviyo.com",
                 "headers": {
                     "revision": "2026-10-15",

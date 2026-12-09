@@ -30,6 +30,7 @@ declare const _default: {
                 readonly type: "openapi";
                 readonly url: "https://docs.goshippo.com/api-reference/overview";
                 readonly description: "https://docs.goshippo.com/spec/shippoapi/public-api.yaml";
+                readonly document_operations: readonly ["ListOrders"];
                 readonly base_url: "https://api.goshippo.com";
                 readonly headers: {
                     readonly Accept: "application/json";

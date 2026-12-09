@@ -23,6 +23,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://developer.clickup.com/openapi/clickup-api-v2-reference.json",
+        "document_operations": [
+          "GetAuthorizedUser"
+        ],
         "base_url": "https://api.clickup.com",
         "accepts": [
           {

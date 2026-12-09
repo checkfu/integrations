@@ -805,6 +805,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/Asana/openapi/master/defs/asana_oas.yaml";
+            readonly document_operations: readonly ["getTags"];
             readonly base_url: "https://app.asana.com";
             readonly accepts: readonly [{
                 readonly credential: "token";
@@ -2523,6 +2524,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://developer.clickup.com/openapi/clickup-api-v2-reference.json";
+            readonly document_operations: readonly ["GetAuthorizedUser"];
             readonly base_url: "https://api.clickup.com";
             readonly accepts: readonly [{
                 readonly credential: "token";
@@ -4169,6 +4171,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/figma/rest-api-spec/refs/heads/main/openapi/openapi.yaml";
+            readonly document_operations: readonly ["getMe"];
             readonly base_url: "https://{version.api}";
             readonly accepts: readonly [{
                 readonly credential: "token";
@@ -6525,6 +6528,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://api.incident.io/v1/openapiV3.json";
+            readonly document_operations: readonly ["Users_V2_List"];
             readonly base_url: "https://api.incident.io";
             readonly accepts: readonly [{
                 readonly credential: "api_key";
@@ -6898,6 +6902,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json";
+            readonly document_operations: readonly ["getAllProjectRoles"];
             readonly base_url: "https://{site}.atlassian.net";
             readonly accepts: readonly [{
                 readonly credential: "api_token";
@@ -7150,6 +7155,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/stable.json";
+            readonly document_operations: readonly ["get_tags"];
             readonly base_url: "https://a.klaviyo.com";
             readonly headers: {
                 readonly revision: "2026-10-15";
@@ -9851,6 +9857,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json";
+            readonly document_operations: readonly ["listTags"];
             readonly base_url: "https://api.{host}";
             readonly headers: {
                 readonly Accept: "application/vnd.pagerduty+json;version=2";
@@ -10343,6 +10350,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/pinecone-io/pinecone-api/refs/heads/main/2026-07/db_control_2026-07.oas.yaml";
+            readonly document_operations: readonly ["list_indexes"];
             readonly base_url: "https://api.pinecone.io";
             readonly headers: {
                 readonly "X-Pinecone-Api-Version": "2026-07";
@@ -12046,6 +12054,7 @@ export declare const api: {
             readonly type: "openapi";
             readonly url: "https://docs.goshippo.com/api-reference/overview";
             readonly description: "https://docs.goshippo.com/spec/shippoapi/public-api.yaml";
+            readonly document_operations: readonly ["ListOrders"];
             readonly base_url: "https://api.goshippo.com";
             readonly headers: {
                 readonly Accept: "application/json";
@@ -12287,6 +12296,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://developers.smartsheet.com/_bundle/api/smartsheet/openapi.yaml";
+            readonly document_operations: readonly ["list_users"];
             readonly base_url: "https://api.smartsheet.com";
             readonly accepts: readonly [{
                 readonly credential: "sign_in";
@@ -14332,6 +14342,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/webflow/openapi-spec/main/openapi/v2.yml";
+            readonly document_operations: readonly ["list_sites"];
             readonly base_url: "https://api.webflow.com";
             readonly accepts: readonly [{
                 readonly credential: "token";

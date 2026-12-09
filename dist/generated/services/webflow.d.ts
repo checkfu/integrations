@@ -21,6 +21,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/webflow/openapi-spec/main/openapi/v2.yml";
+                readonly document_operations: readonly ["list_sites"];
                 readonly base_url: "https://api.webflow.com";
                 readonly accepts: readonly [{
                     readonly credential: "token";

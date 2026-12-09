@@ -28,6 +28,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://raw.githubusercontent.com/webflow/openapi-spec/main/openapi/v2.yml",
+        "document_operations": [
+          "list_sites"
+        ],
         "base_url": "https://api.webflow.com",
         "accepts": [
           {

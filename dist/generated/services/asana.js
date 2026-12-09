@@ -20,6 +20,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://raw.githubusercontent.com/Asana/openapi/master/defs/asana_oas.yaml",
+                "document_operations": [
+                    "getTags"
+                ],
                 "base_url": "https://app.asana.com",
                 "accepts": [
                     {

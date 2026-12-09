@@ -16,6 +16,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://developer.clickup.com/openapi/clickup-api-v2-reference.json";
+                readonly document_operations: readonly ["GetAuthorizedUser"];
                 readonly base_url: "https://api.clickup.com";
                 readonly accepts: readonly [{
                     readonly credential: "token";

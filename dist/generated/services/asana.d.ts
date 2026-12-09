@@ -16,6 +16,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/Asana/openapi/master/defs/asana_oas.yaml";
+                readonly document_operations: readonly ["getTags"];
                 readonly base_url: "https://app.asana.com";
                 readonly accepts: readonly [{
                     readonly credential: "token";

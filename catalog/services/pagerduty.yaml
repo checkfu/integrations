@@ -16,6 +16,8 @@ reference:
     api:
       type: openapi
       description: https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json
+      document_operations:
+        - listTags
       base_url: https://api.{host}
       headers:
         Accept: application/vnd.pagerduty+json;version=2
