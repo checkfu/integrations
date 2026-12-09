@@ -97,6 +97,8 @@ are available as typed JavaScript objects through the per-definition exports.
   It can represent a POST with explicit JSON request and response media types,
   declared scalar inputs, and a `success_status` of 200 (the default) or 201.
   Path placeholders, fields with `in: query`, and body fields remain separate.
+  A selected action can bind a public path setting supplied by the host or its
+  catalog default. The resulting document exposes the remaining path inputs.
   A named action can describe an `application/*+json` response type. An explicit
   `request_media_type` of `application/json` also applies to `actionRequest`, including
   when the service's general API request format is form encoding.

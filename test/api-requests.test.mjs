@@ -637,6 +637,40 @@ test("explicit action selection preserves path, query and body placement and rej
   }
 })
 
+test("selected action documents bind only declared public path settings", () => {
+  /** @type {ServiceDefinition} */
+  const source = {
+    format: 1, id: "fixture", name: "Fixture",
+    reference: {
+      domain: "example.test", categories: [], sources: {}, credentials: {},
+      settings: [{ id: "collection", label: "Collection", default: "a b" }],
+      surfaces: { api: {
+        type: "actions", base_url: "https://api.example.test",
+        actions: [{ name: "read", request: "GET /{collection}/items/{id}", summary: "Read an item." }],
+      } },
+    },
+  }
+  const selected = { action: "read" }
+  const document = api.actionDocument(source, {}, selected)
+  assert.deepEqual(Object.keys(document?.paths ?? {}), ["/a%20b/items/{id}"])
+  assert.deepEqual(document?.paths["/a%20b/items/{id}"]?.get?.parameters, [
+    { name: "id", in: "path", required: true, schema: { type: "string" } },
+  ])
+  assert.equal(new URL(api.actionRequest(source, "read", { id: "entry" }).url).pathname, "/a%20b/items/entry")
+  assert.equal(api.actionDocument(source), null)
+  for (const collection of [".", "..", "other/path", "%2E", "line\nbreak"]) {
+    assert.equal(api.actionDocument(source, { collection }, selected), null, collection)
+  }
+  const secret = {
+    ...source, reference: { ...source.reference, settings: [{ id: "collection", label: "Secret", secret: true }] },
+  }
+  assert.equal(api.actionDocument(secret, { collection: "example-secret" }, selected), null)
+  const missing = {
+    ...source, reference: { ...source.reference, settings: [{ id: "collection", label: "Collection" }] },
+  }
+  assert.equal(api.actionDocument(missing, {}, selected), null)
+})
+
 test("Hacker News prepares an anonymous read of one public Firebase item", () => {
   const request = api.actionRequest("hacker-news", "get_item", { item_id: 8863 })
   assert.equal(request.url, "https://hacker-news.firebaseio.com/v0/item/8863.json")

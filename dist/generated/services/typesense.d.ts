@@ -81,6 +81,25 @@ declare const _default: {
                     readonly request: "GET /collections/{collection}";
                     readonly response_media_type: "application/json";
                     readonly summary: "Read the selected collection's schema and metadata.";
+                    readonly examples: readonly [{
+                        readonly settings: {
+                            readonly host: "cluster.a1.typesense.net";
+                            readonly collection: "products";
+                        };
+                        readonly input: {};
+                        readonly request: {
+                            readonly method: "GET";
+                            readonly url: "https://cluster.a1.typesense.net/collections/products";
+                            readonly headers: {
+                                readonly Accept: "application/json";
+                            };
+                        };
+                        readonly operation: {
+                            readonly path: "/collections/products";
+                            readonly status: 200;
+                            readonly media_type: "application/json";
+                        };
+                    }];
                 }];
             };
         };
