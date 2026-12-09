@@ -14150,7 +14150,7 @@ export const api = {
   "sanity": {
     "api": {
       "type": "actions",
-      "base_url": "https://{project_id}.api.sanity.io",
+      "base_url": "https://{settings.project_id}.api.sanity.io",
       "accepts": [
         {
           "credential": "token",

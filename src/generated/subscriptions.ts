@@ -2416,6 +2416,71 @@ export const subscriptions = {
       "value": "Bearer {key}"
     }
   },
+  "sanity": {
+    "base": "https://{settings.project_id}.api.sanity.io",
+    "settings": [
+      {
+        "id": "project_id",
+        "label": "Sanity project ID",
+        "placeholder": "abc123xy",
+        "help": "The ID of the Sanity project, shown in the project's settings at sanity.io/manage. Webhooks are created per project, at an address that starts with this ID.",
+        "pattern": "^[A-Za-z0-9-]+$"
+      }
+    ],
+    "types": [
+      {
+        "type": "create"
+      },
+      {
+        "type": "update"
+      },
+      {
+        "type": "delete"
+      }
+    ],
+    "subscribe": {
+      "credential": "token",
+      "request": "POST /v2025-02-19/hooks/projects/{settings.project_id}",
+      "require_events": true,
+      "inputs": [
+        {
+          "id": "name",
+          "label": "Webhook name",
+          "help": "The name the webhook is shown under in the project. Names are unique in a project."
+        },
+        {
+          "id": "dataset",
+          "label": "Dataset",
+          "help": "A dataset name, or * for all datasets in the project."
+        }
+      ],
+      "body": {
+        "type": "document",
+        "name": "{name}",
+        "url": "{events_url}",
+        "dataset": "{dataset}",
+        "apiVersion": "v2025-02-19",
+        "rule": {
+          "on": "{types}"
+        },
+        "secret": "{secret}"
+      },
+      "secret": {
+        "generate": true
+      },
+      "id": "{id}",
+      "unsubscribe": "DELETE /v2025-02-19/hooks/projects/{settings.project_id}/{subscription_id}",
+      "expect": {
+        "type": "document"
+      },
+      "response_callback_url": "url",
+      "response_events": "rule.on"
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "Bearer {token}"
+    }
+  },
   "square": {
     "base": "https://connect.squareup.com",
     "types": [
