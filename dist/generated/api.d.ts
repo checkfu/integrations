@@ -2736,6 +2736,27 @@ export declare const api: {
             readonly api_key: "Cohere Platform API key";
         };
     };
+    readonly coingecko: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://pro-api.coingecko.com/api/v3";
+            readonly url: "https://docs.coingecko.com/reference/api-usage";
+            readonly accepts: readonly [{
+                readonly credential: "pro_api_key";
+                readonly send: {
+                    readonly header: "x-cg-pro-api-key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /key";
+                readonly response_fields: readonly ["plan"];
+            };
+        };
+        readonly credentialLabels: {
+            readonly pro_api_key: "CoinGecko Pro API key";
+        };
+    };
     readonly confluence: {
         readonly api: {
             readonly type: "openapi";
@@ -4555,6 +4576,45 @@ export declare const api: {
             readonly api_key: "Fullstory API key";
         };
     };
+    readonly gainsight: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://support.gainsight.com/docs/data-management-apis-1#get-lite-api-call-omd";
+            readonly base_url: "https://{host}";
+            readonly accepts: readonly [{
+                readonly credential: "access_key";
+                readonly send: {
+                    readonly header: "accesskey";
+                    readonly value: "{key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /v1/meta/services/objects/list?po=company&em=false";
+                readonly expect: {
+                    readonly result: true;
+                };
+                readonly response_fields: readonly ["requestId", "data.0.objectName"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_company_object_metadata";
+                readonly request: "GET /v1/meta/services/objects/list?po=company&em=false";
+                readonly summary: "Read the metadata list for the Company parent marker, including related objects. It can expose standard, system, and custom object names, labels, types, key prefixes, and schema capability flags.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Gainsight CS tenant hostname";
+            readonly placeholder: "your-org.gainsightcloud.com";
+            readonly host: {
+                readonly suffixes: readonly ["gainsightcloud.com"];
+            };
+            readonly pattern: "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.gainsightcloud\\.com$";
+            readonly help: "Enter the Gainsight CS tenant hostname under gainsightcloud.com, without a scheme, port, or path.";
+        }];
+        readonly credentialLabels: {
+            readonly access_key: "Gainsight CS REST Access Key";
+        };
+    };
     readonly gamma: {
         readonly api: {
             readonly type: "actions";
@@ -5675,6 +5735,40 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly api_key: "Grist API key";
+        };
+    };
+    readonly gumroad: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://gumroad.com/api#user";
+            readonly base_url: "https://api.gumroad.com/v2";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "profile_access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /user";
+                readonly expect: {
+                    readonly success: true;
+                };
+                readonly account: "{user.id}";
+                readonly name: "{user.name}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_profile";
+                readonly request: "GET /user";
+                readonly summary: "Read the authenticated Gumroad profile, including identifiers, email, profile and store images and URLs, currency, bio, social handle, product links, and storefront search metadata when present.";
+                readonly response_media_type: "application/json";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly profile_access_token: "Gumroad profile OAuth access token";
         };
     };
     readonly gusto: {
@@ -7456,6 +7550,43 @@ export declare const api: {
             readonly api_token: "Lokalise personal API token";
         };
     };
+    readonly looker: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{endpoint}/api/4.0";
+            readonly url: "https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/User/me";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "token {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /user?fields=id";
+                readonly account: "{id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_current_user_id";
+                readonly request: "GET /user?fields=id";
+                readonly response_media_type: "application/json";
+                readonly summary: "Get the current Looker API user's ID.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "endpoint";
+            readonly label: "Hosted Looker API hostname";
+            readonly host: {
+                readonly suffixes: readonly ["looker.com", "looker.app"];
+            };
+            readonly pattern: "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+looker\\.(?:com|app)$";
+            readonly placeholder: "fixture.looker.app";
+            readonly help: "In the Looker instance, find the API host URL and copy only its hostname. This setup uses HTTPS on the default port.";
+        }];
+        readonly credentialLabels: {
+            readonly access_token: "Short-lived Looker API access token";
+        };
+    };
     readonly loops: {
         readonly api: {
             readonly type: "actions";
@@ -7772,6 +7903,43 @@ export declare const api: {
             readonly api_key: "Manychat account API key";
         };
     };
+    readonly marketo: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://{instance_id}.mktorest.com";
+            readonly url: "https://experienceleague.adobe.com/en/docs/marketo-developer/marketo/rest/lead-database/activities";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /rest/v1/activities/types.json";
+                readonly expect: {
+                    readonly success: true;
+                };
+                readonly response_fields: readonly ["result"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_activity_types";
+                readonly request: "GET /rest/v1/activities/types.json";
+                readonly response_media_type: "application/json";
+                readonly summary: "Read activity type names, IDs and attribute definitions for the Marketo instance.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "instance_id";
+            readonly label: "Marketo Munchkin ID";
+            readonly pattern: "^[0-9]{3}-[A-Za-z]{3}-[0-9]{3}$";
+            readonly placeholder: "123-ABC-456";
+            readonly help: "Enter the Munchkin ID from the REST Endpoint in Admin, Web Services. Use the ID by itself.";
+        }];
+        readonly credentialLabels: {
+            readonly access_token: "Short-lived Marketo REST access token";
+        };
+    };
     readonly mastodon: {
         readonly api: {
             readonly type: "actions";
@@ -8024,6 +8192,40 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly api_key: "Meilisearch index stats key";
+        };
+    };
+    readonly "meta-ads": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.facebook.com/docs/graph-api/reference/ad-account/";
+            readonly base_url: "https://graph.facebook.com/v27.0";
+            readonly accepts: readonly [{
+                readonly credential: "ads_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /act_{ad_account_id}?fields=id,account_id";
+                readonly account: "{account_id}";
+                readonly response_fields: readonly ["id", "account_id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_ad_account_identity";
+                readonly request: "GET /act_{ad_account_id}?fields=id,account_id";
+                readonly summary: "Read the selected ad account's Graph object ID and its decimal ad account ID.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "ad_account_id";
+            readonly label: "Meta ad account ID";
+            readonly placeholder: "123456789";
+            readonly pattern: "^[1-9][0-9]{0,28}$";
+            readonly help: "Enter the digits of the selected account's ID from Ads Manager. The request adds the act_ prefix.";
+        }];
+        readonly credentialLabels: {
+            readonly ads_token: "Meta Marketing API access token";
         };
     };
     readonly metabase: {
@@ -8853,6 +9055,32 @@ export declare const api: {
             readonly api_token: "Okta API token";
         };
     };
+    readonly ollama: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.ollama.com/api/balance";
+            readonly base_url: "https://ollama.com/api";
+            readonly accepts: readonly [{
+                readonly credential: "cloud_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {key}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /balance";
+                readonly response_fields: readonly ["included", "purchased.balance_usd"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_cloud_balance";
+                readonly request: "GET /balance";
+                readonly summary: "Read the current cloud credit balances for the authorized account or team.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly cloud_key: "Ollama Cloud API key";
+        };
+    };
     readonly omnisend: {
         readonly api: {
             readonly type: "actions";
@@ -8980,6 +9208,42 @@ export declare const api: {
             readonly url: "https://www.1password.dev/connect/api-reference";
         };
         readonly credentialLabels: {};
+    };
+    readonly onesignal: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://documentation.onesignal.com/reference/view-templates";
+            readonly base_url: "https://api.onesignal.com";
+            readonly headers: {
+                readonly "Content-Type": "application/json; charset=utf-8";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "app_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Key {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /templates?app_id={app_id}&limit=1";
+                readonly response_fields: readonly ["templates", "limit", "offset", "total_count"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_first_template";
+                readonly request: "GET /templates?app_id={app_id}&limit=1";
+                readonly summary: "Read the first template's ID, name and timestamps for the selected app.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "app_id";
+            readonly label: "OneSignal App ID";
+            readonly help: "Copy the App ID from Settings, then Keys & IDs in the same app as the key.";
+            readonly placeholder: "00000000-0000-4000-8000-000000000000";
+            readonly pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-4[A-Fa-f0-9]{3}-[89AaBb][A-Fa-f0-9]{3}-[A-Fa-f0-9]{12}$";
+        }];
+        readonly credentialLabels: {
+            readonly app_key: "OneSignal App API key";
+        };
     };
     readonly onfleet: {
         readonly api: {
@@ -9284,6 +9548,47 @@ export declare const api: {
             }];
         };
         readonly credentialLabels: {};
+    };
+    readonly pardot: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://pi.pardot.com/api/v5";
+            readonly headers: {
+                readonly "Pardot-Business-Unit-Id": "{business_unit_id}";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /objects/campaigns/{campaign_id}?fields=id,name";
+                readonly response_fields: readonly ["id", "name"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_campaign";
+                readonly request: "GET /objects/campaigns/{campaign_id}?fields=id,name";
+                readonly summary: "Get the ID and name of the selected Account Engagement campaign.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "business_unit_id";
+            readonly label: "Account Engagement business unit ID";
+            readonly placeholder: "0Uv000000000001AAA";
+            readonly pattern: "^[A-Za-z0-9]{18}$";
+            readonly help: "Copy the business unit ID from Salesforce Setup in the intended production org.";
+        }, {
+            readonly id: "campaign_id";
+            readonly label: "Account Engagement campaign ID";
+            readonly placeholder: "123";
+            readonly pattern: "^[0-9]{1,20}$";
+            readonly help: "Enter the numeric campaign ID from the selected Account Engagement business unit.";
+        }];
+        readonly credentialLabels: {
+            readonly access_token: "Salesforce OAuth access token";
+        };
     };
     readonly patreon: {
         readonly api: {
@@ -9640,6 +9945,65 @@ export declare const api: {
             readonly api_token: "Pipedrive API token";
         };
     };
+    readonly plausible: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://plausible.io/docs/sites-api";
+            readonly base_url: "https://plausible.io/api/v1";
+            readonly accepts: readonly [{
+                readonly credential: "sites_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /sites?limit=1";
+                readonly response_fields: readonly ["sites", "meta.limit"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_first_site";
+                readonly request: "GET /sites?limit=1";
+                readonly summary: "Read the first accessible site domain and timezone with the page metadata.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly sites_key: "Plausible Sites API key";
+        };
+    };
+    readonly plivo: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.plivo.com/v1";
+            readonly accepts: readonly [{
+                readonly credential: "account";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{auth_id}";
+                        readonly password: "{token}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /Account/{auth_id}/";
+                readonly account: "{auth_id}";
+                readonly response_fields: readonly ["auth_id"];
+            };
+            readonly actions: readonly [{
+                readonly name: "read_account";
+                readonly request: "GET /Account/{auth_id}/";
+                readonly summary: "Read details of the configured Plivo account.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "auth_id";
+            readonly label: "Account Auth ID";
+            readonly placeholder: "fixtureAccount";
+            readonly pattern: "^[A-Za-z0-9]{1,64}$";
+            readonly help: "Use the Auth ID used as the credential username.";
+        }];
+        readonly credentialLabels: {};
+    };
     readonly podio: {
         readonly api: {
             readonly type: "actions";
@@ -9824,6 +10188,75 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly server_token: "Postmark server API token";
+        };
+    };
+    readonly printful: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.printful.com/docs/";
+            readonly base_url: "https://api.printful.com";
+            readonly accepts: readonly [{
+                readonly credential: "private_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /stores/{store_id}";
+                readonly expect: {
+                    readonly code: 200;
+                };
+                readonly response_fields: readonly ["result.id", "result.type", "result.name"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_store";
+                readonly request: "GET /stores/{store_id}";
+                readonly summary: "Read the selected store's ID, type and name.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "store_id";
+            readonly label: "Printful store ID";
+            readonly help: "Enter the numeric ID of the Printful store authorized by the token.";
+            readonly placeholder: "123";
+            readonly pattern: "^[1-9][0-9]{0,19}$";
+        }];
+        readonly credentialLabels: {
+            readonly private_token: "Printful private token";
+        };
+    };
+    readonly productboard: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developer.productboard.com/reference/getnoteconfiguration";
+            readonly base_url: "https://api.productboard.com/v2";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "workspace_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /notes/configurations/textNote";
+                readonly expect: {
+                    readonly "data.type": "textNote";
+                };
+                readonly response_fields: readonly ["data.fields"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_text_note_configuration";
+                readonly request: "GET /notes/configurations/textNote";
+                readonly summary: "Read the selected workspace's field and validation metadata for text notes.";
+                readonly response_media_type: "application/json";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly workspace_token: "Productboard workspace API token";
         };
     };
     readonly pushbullet: {
@@ -10103,6 +10536,39 @@ export declare const api: {
             readonly api_key: "Resend API key";
         };
     };
+    readonly "retell-ai": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.retellai.com/api-references/get-voice";
+            readonly base_url: "https://api.retellai.com";
+            readonly accepts: readonly [{
+                readonly credential: "private_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /get-voice/{voice_id}";
+                readonly response_fields: readonly ["voice_id", "voice_name", "provider", "gender"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_voice";
+                readonly request: "GET /get-voice/{voice_id}";
+                readonly summary: "Read metadata for one selected Retell voice, including its provider and any preview URL.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "voice_id";
+            readonly label: "Retell voice ID";
+            readonly help: "Enter the identifier of a voice available in your Retell account, such as retell-Cimo.";
+            readonly placeholder: "retell-Cimo";
+            readonly pattern: "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$";
+        }];
+        readonly credentialLabels: {
+            readonly private_key: "Retell private API key";
+        };
+    };
     readonly retool: {
         readonly api: {
             readonly type: "actions";
@@ -10135,6 +10601,35 @@ export declare const api: {
             readonly access_token: "Retool API token";
         };
     };
+    readonly revenuecat: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://www.revenuecat.com/docs/api-v2/project";
+            readonly base_url: "https://api.revenuecat.com/v2";
+            readonly accepts: readonly [{
+                readonly credential: "developer_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /projects?limit=1";
+                readonly expect: {
+                    readonly object: "list";
+                };
+                readonly response_fields: readonly ["items", "url"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_first_project";
+                readonly request: "GET /projects?limit=1";
+                readonly summary: "Read the first accessible project's ID, name, creation time and icon URLs.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly developer_key: "RevenueCat v2 developer API key";
+        };
+    };
     readonly ringcentral: {
         readonly api: {
             readonly type: "actions";
@@ -10157,6 +10652,33 @@ export declare const api: {
             }];
         };
         readonly credentialLabels: {};
+    };
+    readonly rippling: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://rest.ripplingapis.com";
+            readonly accepts: readonly [{
+                readonly credential: "api_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /companies/?limit=1";
+                readonly response_fields: readonly ["results.0.id"];
+                readonly account: "{results.0.id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "list_first_company";
+                readonly request: "GET /companies/?limit=1";
+                readonly summary: "Read at most one company record visible to this token without expanding legal entities.";
+                readonly response_media_type: "application/json";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_token: "Rippling API token";
+        };
     };
     readonly "rocket-chat": {
         readonly api: {
@@ -10193,6 +10715,121 @@ export declare const api: {
             };
         }];
         readonly credentialLabels: {};
+    };
+    readonly rollbar: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.rollbar.com/reference/get-a-project";
+            readonly base_url: "https://api.rollbar.com/api/1";
+            readonly accepts: readonly [{
+                readonly credential: "account_read";
+                readonly send: {
+                    readonly header: "X-Rollbar-Access-Token";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /project/{project_id}";
+                readonly expect: {
+                    readonly err: 0;
+                };
+                readonly response_fields: readonly ["result.id", "result.name"];
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "project_id";
+            readonly label: "Rollbar project ID";
+            readonly help: "Enter the numeric ID of the project you want to check under the selected Rollbar account.";
+            readonly placeholder: "123456";
+            readonly pattern: "^[1-9][0-9]{0,9}$";
+        }];
+        readonly credentialLabels: {
+            readonly account_read: "Rollbar Account Access Token";
+        };
+    };
+    readonly rootly: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.rootly.com/api-reference/services/list-services";
+            readonly base_url: "https://api.rootly.com/v1";
+            readonly headers: {
+                readonly Accept: "application/vnd.api+json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /services?page%5Bsize%5D=1";
+                readonly response_fields: readonly ["data", "links", "meta"];
+            };
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Rootly API key";
+        };
+    };
+    readonly "sage-accounting": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.accounting.sage.com/v3.1";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /contact_allocations?items_per_page=1";
+                readonly response_fields: readonly ["$items", "$total"];
+            };
+            readonly actions: readonly [{
+                readonly name: "read_first_contact_allocation";
+                readonly request: "GET /contact_allocations?items_per_page=1";
+                readonly summary: "Read one allocation for the lead business of the Sage Accounting user.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly access_token: "Access token";
+        };
+    };
+    readonly "sage-intacct": {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.intacct.com/ia/api/v1";
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /objects/company-config/sandbox/{sandbox_key}";
+                readonly response_fields: readonly ["ia::result.key", "ia::meta.totalSuccess"];
+                readonly expect: {
+                    readonly "ia::meta.totalSuccess": 1;
+                };
+            };
+            readonly actions: readonly [{
+                readonly name: "get_sandbox";
+                readonly request: "GET /objects/company-config/sandbox/{sandbox_key}";
+                readonly summary: "Read the status and details of the configured Intacct sandbox.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "sandbox_key";
+            readonly label: "Sandbox key";
+            readonly placeholder: "10";
+            readonly pattern: "^[0-9]{1,32}$";
+            readonly help: "Use the system-assigned key of an existing Intacct sandbox.";
+        }];
+        readonly credentialLabels: {
+            readonly access_token: "Access token";
+        };
     };
     readonly sanity: {
         readonly api: {
@@ -10605,6 +11242,36 @@ export declare const api: {
             readonly api_key: "seven balance API key";
         };
     };
+    readonly shipstation: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.shipstation.com/apis/openapi/carriers/list_carriers.md";
+            readonly base_url: "https://api.shipstation.com/v2";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "API-Key";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /carriers?page_size=1&include_extended_details=false";
+                readonly response_fields: readonly ["carriers"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_first_carrier";
+                readonly request: "GET /carriers?page_size=1&include_extended_details=false";
+                readonly summary: "Read the first connected carrier without the extended package or option lists.";
+                readonly response_media_type: "application/json";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "ShipStation V2 API key";
+        };
+    };
     readonly shopify: {
         readonly api: {
             readonly type: "graphql";
@@ -10632,6 +11299,31 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly access_token: "Admin API access token";
+        };
+    };
+    readonly signnow: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.signnow.com/docs/user/operations/get-user-info.md";
+            readonly base_url: "https://api.signnow.com";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "user_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /user";
+                readonly response_fields: readonly ["id"];
+                readonly account: "{id}";
+            };
+        };
+        readonly credentialLabels: {
+            readonly user_token: "SignNow OAuth access token";
         };
     };
     readonly slack: {
@@ -10781,6 +11473,56 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly pat: "Snowflake programmatic access token";
+        };
+    };
+    readonly sparkpost: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.sparkpost.com/api/account/";
+            readonly base_url: "https://{region.api}/api/v1";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "account_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /account";
+                readonly account: "{results.customer_id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_account";
+                readonly request: "GET /account";
+                readonly summary: "Read the selected SparkPost account without requesting quota usage.";
+                readonly response_media_type: "application/json";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "SparkPost account region";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "United States";
+                readonly hosts: {
+                    readonly api: "api.sparkpost.com";
+                    readonly mcp: "mcp.sparkpost.com";
+                };
+            }, {
+                readonly value: "eu";
+                readonly label: "European Union";
+                readonly hosts: {
+                    readonly api: "api.eu.sparkpost.com";
+                    readonly mcp: "mcp.eu.sparkpost.com";
+                };
+            }];
+        }];
+        readonly credentialLabels: {
+            readonly account_key: "SparkPost API key";
         };
     };
     readonly splunk: {
@@ -11008,6 +11750,39 @@ export declare const api: {
             readonly personal_token: "Storyblok personal access token";
         };
     };
+    readonly strapi: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://docs.strapi.io/cms/features/users-permissions/rest-api";
+            readonly base_url: "https://{host}/api";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "user_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /users/me";
+                readonly account: "{id}";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Strapi instance host";
+            readonly placeholder: "cms.example.com";
+            readonly help: "Enter the public hostname of your Strapi installation.";
+            readonly host: {
+                readonly owner_named: true;
+            };
+        }];
+        readonly credentialLabels: {
+            readonly user_token: "Strapi end-user JWT";
+        };
+    };
     readonly strava: {
         readonly api: {
             readonly type: "actions";
@@ -11080,6 +11855,54 @@ export declare const api: {
             readonly api_key: "Restricted or secret API key";
         };
     };
+    readonly stytch: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://stytch.com/docs/api-reference/consumer/api/users/get-user";
+            readonly base_url: "https://{environment.api}/v1";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "project_secret";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{project_id}";
+                        readonly password: "{secret}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /users/{user_id}";
+                readonly account: "{user_id}";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "environment";
+            readonly label: "Stytch project environment";
+            readonly default: "test";
+            readonly choices: readonly [{
+                readonly value: "test";
+                readonly label: "Test";
+                readonly hosts: {
+                    readonly api: "test.stytch.com";
+                };
+            }, {
+                readonly value: "live";
+                readonly label: "Live";
+                readonly hosts: {
+                    readonly api: "api.stytch.com";
+                };
+            }];
+        }, {
+            readonly id: "user_id";
+            readonly label: "Consumer user ID";
+            readonly placeholder: "user-test-00000000-0000-4000-8000-000000000000";
+            readonly pattern: "^user-(test|live)-[A-Za-z0-9-]{8,80}$";
+            readonly help: "Copy a Stytch Consumer user ID from the same project environment.";
+        }];
+        readonly credentialLabels: {};
+    };
     readonly supabase: {
         readonly api: {
             readonly type: "openapi";
@@ -11142,6 +11965,36 @@ export declare const api: {
         }];
         readonly credentialLabels: {
             readonly access_token: "SurveyMonkey access token";
+        };
+    };
+    readonly synthesia: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.synthesia.io/docs/video-api-reference/videos/list-videos";
+            readonly base_url: "https://api.synthesia.io/v2";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "{token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /videos?limit=1";
+                readonly response_fields: readonly ["videos"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_first_video";
+                readonly request: "GET /videos?limit=1";
+                readonly response_media_type: "application/json";
+                readonly summary: "Read metadata for up to one accessible video.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly api_key: "Synthesia Video API key";
         };
     };
     readonly tableau: {
@@ -11325,6 +12178,45 @@ export declare const api: {
         };
         readonly credentialLabels: {
             readonly api_key: "Teachable school API key";
+        };
+    };
+    readonly teamwork: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://apidocs.teamwork.com/docs/teamwork/v3/people/get-projects-api-v3-me-json";
+            readonly base_url: "https://{host}/projects/api/v3";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "access_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /me.json";
+                readonly account: "{person.id}";
+            };
+            readonly actions: readonly [{
+                readonly name: "get_current_person";
+                readonly request: "GET /me.json";
+                readonly response_media_type: "application/json";
+                readonly summary: "Read the authenticated Teamwork user's profile and site settings.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Teamwork site hostname";
+            readonly placeholder: "example.teamwork.com";
+            readonly host: {
+                readonly suffixes: readonly ["teamwork.com"];
+            };
+            readonly help: "Use the Teamwork hostname of the site that authorized the REST token.";
+        }];
+        readonly credentialLabels: {
+            readonly access_token: "Teamwork API OAuth access token";
         };
     };
     readonly telegram: {
@@ -11597,6 +12489,36 @@ export declare const api: {
             }];
         };
         readonly credentialLabels: {};
+    };
+    readonly "trigger-dev": {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://trigger.dev/docs/management/runs/list";
+            readonly base_url: "https://api.trigger.dev";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "environment_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/v1/runs?page[size]=10";
+                readonly response_fields: readonly ["data", "pagination"];
+            };
+            readonly actions: readonly [{
+                readonly name: "list_recent_runs";
+                readonly request: "GET /api/v1/runs?page[size]=10";
+                readonly response_media_type: "application/json";
+                readonly summary: "Read the first page of up to ten recent runs in the selected environment.";
+            }];
+        };
+        readonly credentialLabels: {
+            readonly environment_key: "Trigger.dev environment key";
+        };
     };
     readonly trustpilot: {
         readonly api: {
@@ -12045,6 +12967,75 @@ export declare const api: {
         readonly credentialLabels: {
             readonly access_token: "Vimeo authenticated access token";
         };
+    };
+    readonly vonage: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://rest.nexmo.com";
+            readonly accepts: readonly [{
+                readonly credential: "account";
+                readonly send: {
+                    readonly basic: {
+                        readonly username: "{api_key}";
+                        readonly password: "{api_secret}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /account/get-balance";
+                readonly response_fields: readonly ["value", "autoReload"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_balance";
+                readonly request: "GET /account/get-balance";
+                readonly summary: "Read the account balance and auto-reload setting.";
+            }];
+        };
+        readonly credentialLabels: {};
+    };
+    readonly vtex: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.vtex.com/docs/api-reference/catalog-api#product";
+            readonly base_url: "https://{store}.vtexcommercestable.com.br";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "app_key_pair";
+                readonly send: {
+                    readonly header: "X-VTEX-API-AppToken";
+                    readonly value: "{app_token}";
+                    readonly headers: {
+                        readonly "X-VTEX-API-AppKey": "{app_key}";
+                    };
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /api/catalog/pvt/product/{product_id}";
+                readonly response_fields: readonly ["Id", "Name"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_product";
+                readonly request: "GET /api/catalog/pvt/product/{product_id}";
+                readonly response_media_type: "application/json";
+                readonly summary: "Read one product in the selected account's private catalog.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "store";
+            readonly label: "VTEX account name";
+            readonly placeholder: "example";
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$";
+            readonly help: "Enter the account name from the production VTEX hostname.";
+        }, {
+            readonly id: "product_id";
+            readonly label: "Catalog product ID";
+            readonly placeholder: "42";
+            readonly pattern: "^[1-9][0-9]{0,9}$";
+            readonly help: "Enter an existing product ID readable by the application key.";
+        }];
+        readonly credentialLabels: {};
     };
     readonly wealthbox: {
         readonly api: {

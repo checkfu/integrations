@@ -401,7 +401,7 @@ function validateSurface(name, surface, path, hasBatch = false) {
         }
         const required = check?.response_fields;
         if (required !== undefined && (!Array.isArray(required) || required.length === 0 ||
-            required.some(field => typeof field !== "string" || !/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/u.test(field)))) {
+            required.some(field => typeof field !== "string" || !/^[A-Za-z0-9_$:-]+(?:\.[A-Za-z0-9_$:-]+)*$/u.test(field)))) {
             throw new Error(`${path}.check.response_fields: expected JSON field paths`);
         }
     }

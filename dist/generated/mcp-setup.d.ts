@@ -1453,6 +1453,16 @@ export declare const mcp_setup: {
             readonly permissions: "Whatever the Pipedrive user who signs in is allowed to do: the support page says access follows the user's existing permissions in Pipedrive.";
         }];
     };
+    readonly planetscale: {
+        readonly name: "PlanetScale";
+        readonly url: "https://mcp.pscale.dev/mcp/planetscale-insights-only";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to PlanetScale Insights";
+            readonly permissions: "Sign in to PlanetScale and grant access only to the organizations, databases, and branches needed for Insights or schema recommendations. A member can grant only what their role allows. Insights can reveal database metadata and query patterns.";
+        }];
+    };
     readonly polar: {
         readonly name: "Polar";
         readonly url: "https://mcp.polar.sh/mcp/polar-mcp";
@@ -1477,6 +1487,22 @@ export declare const mcp_setup: {
             readonly kind: "header";
             readonly label: "Personal API key";
             readonly permissions: "Whatever the scopes chosen when the key was created allow, for its owner's account (the MCP Server preset limits it to the tools of the MCP server and one project).";
+            readonly header: "Authorization";
+            readonly format: "bearer";
+        }];
+    };
+    readonly prismic: {
+        readonly name: "Prismic";
+        readonly url: "https://mcp.prismic.io/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Prismic";
+            readonly permissions: "Access follows the signed-in user's repository memberships and roles.";
+        }, {
+            readonly kind: "header";
+            readonly label: "Prismic machine user token";
+            readonly permissions: "Access follows the machine user's role in the repository for which support has been enabled.";
             readonly header: "Authorization";
             readonly format: "bearer";
         }];
@@ -1517,6 +1543,16 @@ export declare const mcp_setup: {
             readonly kind: "oauth";
             readonly label: "Sign in to RingEX Phone MCP";
             readonly permissions: "The preview server advertises read permissions and SMS. Review the granted permissions before using the connection.";
+        }];
+    };
+    readonly rudderstack: {
+        readonly name: "RudderStack";
+        readonly url: "https://mcp.rudderstack.com/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to RudderStack";
+            readonly permissions: "Access follows the signed-in user's role and workspace permissions. Some available tools write configuration or execute warehouse work.";
         }];
     };
     readonly salesforce: {
@@ -1584,6 +1620,22 @@ export declare const mcp_setup: {
             readonly permissions: "The hosted MCP can use the seven account scopes approved during sign-in.";
         }];
     };
+    readonly signnow: {
+        readonly name: "SignNow";
+        readonly url: "https://mcp-server.signnow.com/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to SignNow MCP";
+            readonly permissions: "The hosted tools act within the authorized SignNow account and include reading documents and sending invites. Review the consent before connecting.";
+        }];
+    };
+    readonly sinch: {
+        readonly name: "Sinch";
+        readonly url: "https://developers.sinch.com/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [];
+    };
     readonly slack: {
         readonly name: "Slack";
         readonly url: "https://mcp.slack.com/mcp";
@@ -1624,6 +1676,35 @@ export declare const mcp_setup: {
             readonly format: "bearer";
         }];
     };
+    readonly sparkpost: {
+        readonly name: "SparkPost";
+        readonly url: "https://{region.mcp}/mcp";
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "SparkPost account region";
+            readonly default: "us";
+            readonly choices: readonly [{
+                readonly value: "us";
+                readonly label: "United States";
+                readonly hosts: {
+                    readonly api: "api.sparkpost.com";
+                    readonly mcp: "mcp.sparkpost.com";
+                };
+            }, {
+                readonly value: "eu";
+                readonly label: "European Union";
+                readonly hosts: {
+                    readonly api: "api.eu.sparkpost.com";
+                    readonly mcp: "mcp.eu.sparkpost.com";
+                };
+            }];
+        }];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to SparkPost MCP";
+            readonly permissions: "Select the permissions to grant during SparkPost consent. The vendor limits those permissions to the capabilities of the signed-in user.";
+        }];
+    };
     readonly square: {
         readonly name: "Square";
         readonly url: "https://mcp.squareup.com/mcp";
@@ -1632,6 +1713,16 @@ export declare const mcp_setup: {
             readonly kind: "oauth";
             readonly label: "Sign in with Square";
             readonly permissions: "The Square permissions you approve on Square's sign-in page, for the seller account you sign in to. This sign-in works on the MCP server only, not on the API. Square's hosted server reaches production data only, never the sandbox.";
+        }];
+    };
+    readonly strapi: {
+        readonly name: "Strapi";
+        readonly url: "https://strapi-docs.mcp.kapa.ai/";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Strapi Docs MCP";
+            readonly permissions: "Grants access to the hosted documentation search and carries no permission to your Strapi instance.";
         }];
     };
     readonly stripe: {
@@ -1666,6 +1757,16 @@ export declare const mcp_setup: {
             readonly format: "bearer";
         }];
     };
+    readonly synthesia: {
+        readonly name: "Synthesia";
+        readonly url: "https://mcp.synthesia.io/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Synthesia MCP";
+            readonly permissions: "The hosted tools can act on videos in your authorized workspace. Review the consent before connecting.";
+        }];
+    };
     readonly tally: {
         readonly name: "Tally";
         readonly url: "https://api.tally.so/mcp";
@@ -1698,6 +1799,16 @@ export declare const mcp_setup: {
             readonly format: "bearer";
         }];
     };
+    readonly teamwork: {
+        readonly name: "Teamwork";
+        readonly url: "https://mcp.ai.teamwork.com/project-manager";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Teamwork Project Manager";
+            readonly permissions: "Acts as the signed-in user on Projects. Review the requested permissions before connecting.";
+        }];
+    };
     readonly todoist: {
         readonly name: "Todoist";
         readonly url: "https://ai.todoist.net/mcp";
@@ -1706,6 +1817,22 @@ export declare const mcp_setup: {
             readonly kind: "oauth";
             readonly label: "Sign in with Todoist";
             readonly permissions: "What the signed-in person can see and do in Todoist, through any tool the MCP server offers. This sign-in works on the MCP server only, not on the API.";
+        }];
+    };
+    readonly "trigger-dev": {
+        readonly name: "Trigger.dev";
+        readonly url: "https://mcp.trigger.dev/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "oauth";
+            readonly label: "Sign in to Trigger.dev";
+            readonly permissions: "Reads or manages project resources with the signed-in user's access and organization policy.";
+        }, {
+            readonly kind: "header";
+            readonly label: "Trigger.dev personal access token";
+            readonly permissions: "The hosted MCP server uses the account's organization and project grants. Review tool permissions before connecting.";
+            readonly header: "Authorization";
+            readonly format: "bearer";
         }];
     };
     readonly typeform: {

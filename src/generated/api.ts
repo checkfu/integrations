@@ -3334,6 +3334,31 @@ export const api = {
       "api_key": "Cohere Platform API key"
     }
   },
+  "coingecko": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://pro-api.coingecko.com/api/v3",
+      "url": "https://docs.coingecko.com/reference/api-usage",
+      "accepts": [
+        {
+          "credential": "pro_api_key",
+          "send": {
+            "header": "x-cg-pro-api-key",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /key",
+        "response_fields": [
+          "plan"
+        ]
+      }
+    },
+    "credentialLabels": {
+      "pro_api_key": "CoinGecko Pro API key"
+    }
+  },
   "confluence": {
     "api": {
       "type": "openapi",
@@ -5522,6 +5547,56 @@ export const api = {
       "api_key": "Fullstory API key"
     }
   },
+  "gainsight": {
+    "api": {
+      "type": "actions",
+      "url": "https://support.gainsight.com/docs/data-management-apis-1#get-lite-api-call-omd",
+      "base_url": "https://{host}",
+      "accepts": [
+        {
+          "credential": "access_key",
+          "send": {
+            "header": "accesskey",
+            "value": "{key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v1/meta/services/objects/list?po=company&em=false",
+        "expect": {
+          "result": true
+        },
+        "response_fields": [
+          "requestId",
+          "data.0.objectName"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_company_object_metadata",
+          "request": "GET /v1/meta/services/objects/list?po=company&em=false",
+          "summary": "Read the metadata list for the Company parent marker, including related objects. It can expose standard, system, and custom object names, labels, types, key prefixes, and schema capability flags."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "Gainsight CS tenant hostname",
+        "placeholder": "your-org.gainsightcloud.com",
+        "host": {
+          "suffixes": [
+            "gainsightcloud.com"
+          ]
+        },
+        "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.gainsightcloud\\.com$",
+        "help": "Enter the Gainsight CS tenant hostname under gainsightcloud.com, without a scheme, port, or path."
+      }
+    ],
+    "credentialLabels": {
+      "access_key": "Gainsight CS REST Access Key"
+    }
+  },
   "gamma": {
     "api": {
       "type": "actions",
@@ -6893,6 +6968,44 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Grist API key"
+    }
+  },
+  "gumroad": {
+    "api": {
+      "type": "actions",
+      "url": "https://gumroad.com/api#user",
+      "base_url": "https://api.gumroad.com/v2",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "profile_access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /user",
+        "expect": {
+          "success": true
+        },
+        "account": "{user.id}",
+        "name": "{user.name}"
+      },
+      "actions": [
+        {
+          "name": "get_profile",
+          "request": "GET /user",
+          "summary": "Read the authenticated Gumroad profile, including identifiers, email, profile and store images and URLs, currency, bio, social handle, product links, and storefront search metadata when present.",
+          "response_media_type": "application/json"
+        }
+      ]
+    },
+    "credentialLabels": {
+      "profile_access_token": "Gumroad profile OAuth access token"
     }
   },
   "gusto": {
@@ -9121,6 +9234,52 @@ export const api = {
       "api_token": "Lokalise personal API token"
     }
   },
+  "looker": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{endpoint}/api/4.0",
+      "url": "https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/User/me",
+      "accepts": [
+        {
+          "credential": "access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "token {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /user?fields=id",
+        "account": "{id}"
+      },
+      "actions": [
+        {
+          "name": "get_current_user_id",
+          "request": "GET /user?fields=id",
+          "response_media_type": "application/json",
+          "summary": "Get the current Looker API user's ID."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "endpoint",
+        "label": "Hosted Looker API hostname",
+        "host": {
+          "suffixes": [
+            "looker.com",
+            "looker.app"
+          ]
+        },
+        "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+looker\\.(?:com|app)$",
+        "placeholder": "fixture.looker.app",
+        "help": "In the Looker instance, find the API host URL and copy only its hostname. This setup uses HTTPS on the default port."
+      }
+    ],
+    "credentialLabels": {
+      "access_token": "Short-lived Looker API access token"
+    }
+  },
   "loops": {
     "api": {
       "type": "actions",
@@ -9504,6 +9663,51 @@ export const api = {
       "api_key": "Manychat account API key"
     }
   },
+  "marketo": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://{instance_id}.mktorest.com",
+      "url": "https://experienceleague.adobe.com/en/docs/marketo-developer/marketo/rest/lead-database/activities",
+      "accepts": [
+        {
+          "credential": "access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /rest/v1/activities/types.json",
+        "expect": {
+          "success": true
+        },
+        "response_fields": [
+          "result"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_activity_types",
+          "request": "GET /rest/v1/activities/types.json",
+          "response_media_type": "application/json",
+          "summary": "Read activity type names, IDs and attribute definitions for the Marketo instance."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "instance_id",
+        "label": "Marketo Munchkin ID",
+        "pattern": "^[0-9]{3}-[A-Za-z]{3}-[0-9]{3}$",
+        "placeholder": "123-ABC-456",
+        "help": "Enter the Munchkin ID from the REST Endpoint in Admin, Web Services. Use the ID by itself."
+      }
+    ],
+    "credentialLabels": {
+      "access_token": "Short-lived Marketo REST access token"
+    }
+  },
   "mastodon": {
     "api": {
       "type": "actions",
@@ -9799,6 +10003,49 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Meilisearch index stats key"
+    }
+  },
+  "meta-ads": {
+    "api": {
+      "type": "actions",
+      "url": "https://developers.facebook.com/docs/graph-api/reference/ad-account/",
+      "base_url": "https://graph.facebook.com/v27.0",
+      "accepts": [
+        {
+          "credential": "ads_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /act_{ad_account_id}?fields=id,account_id",
+        "account": "{account_id}",
+        "response_fields": [
+          "id",
+          "account_id"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_ad_account_identity",
+          "request": "GET /act_{ad_account_id}?fields=id,account_id",
+          "summary": "Read the selected ad account's Graph object ID and its decimal ad account ID."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "ad_account_id",
+        "label": "Meta ad account ID",
+        "placeholder": "123456789",
+        "pattern": "^[1-9][0-9]{0,28}$",
+        "help": "Enter the digits of the selected account's ID from Ads Manager. The request adds the act_ prefix."
+      }
+    ],
+    "credentialLabels": {
+      "ads_token": "Meta Marketing API access token"
     }
   },
   "metabase": {
@@ -10809,6 +11056,39 @@ export const api = {
       "api_token": "Okta API token"
     }
   },
+  "ollama": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.ollama.com/api/balance",
+      "base_url": "https://ollama.com/api",
+      "accepts": [
+        {
+          "credential": "cloud_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {key}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /balance",
+        "response_fields": [
+          "included",
+          "purchased.balance_usd"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_cloud_balance",
+          "request": "GET /balance",
+          "summary": "Read the current cloud credit balances for the authorized account or team."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "cloud_key": "Ollama Cloud API key"
+    }
+  },
   "omnisend": {
     "api": {
       "type": "actions",
@@ -10962,6 +11242,53 @@ export const api = {
       "url": "https://www.1password.dev/connect/api-reference"
     },
     "credentialLabels": {}
+  },
+  "onesignal": {
+    "api": {
+      "type": "actions",
+      "url": "https://documentation.onesignal.com/reference/view-templates",
+      "base_url": "https://api.onesignal.com",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8"
+      },
+      "accepts": [
+        {
+          "credential": "app_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Key {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /templates?app_id={app_id}&limit=1",
+        "response_fields": [
+          "templates",
+          "limit",
+          "offset",
+          "total_count"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_first_template",
+          "request": "GET /templates?app_id={app_id}&limit=1",
+          "summary": "Read the first template's ID, name and timestamps for the selected app."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "app_id",
+        "label": "OneSignal App ID",
+        "help": "Copy the App ID from Settings, then Keys & IDs in the same app as the key.",
+        "placeholder": "00000000-0000-4000-8000-000000000000",
+        "pattern": "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-4[A-Fa-f0-9]{3}-[89AaBb][A-Fa-f0-9]{3}-[A-Fa-f0-9]{12}$"
+      }
+    ],
+    "credentialLabels": {
+      "app_key": "OneSignal App API key"
+    }
   },
   "onfleet": {
     "api": {
@@ -11317,6 +11644,57 @@ export const api = {
       ]
     },
     "credentialLabels": {}
+  },
+  "pardot": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://pi.pardot.com/api/v5",
+      "headers": {
+        "Pardot-Business-Unit-Id": "{business_unit_id}"
+      },
+      "accepts": [
+        {
+          "credential": "access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /objects/campaigns/{campaign_id}?fields=id,name",
+        "response_fields": [
+          "id",
+          "name"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_campaign",
+          "request": "GET /objects/campaigns/{campaign_id}?fields=id,name",
+          "summary": "Get the ID and name of the selected Account Engagement campaign."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "business_unit_id",
+        "label": "Account Engagement business unit ID",
+        "placeholder": "0Uv000000000001AAA",
+        "pattern": "^[A-Za-z0-9]{18}$",
+        "help": "Copy the business unit ID from Salesforce Setup in the intended production org."
+      },
+      {
+        "id": "campaign_id",
+        "label": "Account Engagement campaign ID",
+        "placeholder": "123",
+        "pattern": "^[0-9]{1,20}$",
+        "help": "Enter the numeric campaign ID from the selected Account Engagement business unit."
+      }
+    ],
+    "credentialLabels": {
+      "access_token": "Salesforce OAuth access token"
+    }
   },
   "patreon": {
     "api": {
@@ -11791,6 +12169,80 @@ export const api = {
       "api_token": "Pipedrive API token"
     }
   },
+  "plausible": {
+    "api": {
+      "type": "actions",
+      "url": "https://plausible.io/docs/sites-api",
+      "base_url": "https://plausible.io/api/v1",
+      "accepts": [
+        {
+          "credential": "sites_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /sites?limit=1",
+        "response_fields": [
+          "sites",
+          "meta.limit"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_first_site",
+          "request": "GET /sites?limit=1",
+          "summary": "Read the first accessible site domain and timezone with the page metadata."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "sites_key": "Plausible Sites API key"
+    }
+  },
+  "plivo": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.plivo.com/v1",
+      "accepts": [
+        {
+          "credential": "account",
+          "send": {
+            "basic": {
+              "username": "{auth_id}",
+              "password": "{token}"
+            }
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /Account/{auth_id}/",
+        "account": "{auth_id}",
+        "response_fields": [
+          "auth_id"
+        ]
+      },
+      "actions": [
+        {
+          "name": "read_account",
+          "request": "GET /Account/{auth_id}/",
+          "summary": "Read details of the configured Plivo account."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "auth_id",
+        "label": "Account Auth ID",
+        "placeholder": "fixtureAccount",
+        "pattern": "^[A-Za-z0-9]{1,64}$",
+        "help": "Use the Auth ID used as the credential username."
+      }
+    ],
+    "credentialLabels": {}
+  },
   "podio": {
     "api": {
       "type": "actions",
@@ -11996,6 +12448,91 @@ export const api = {
     },
     "credentialLabels": {
       "server_token": "Postmark server API token"
+    }
+  },
+  "printful": {
+    "api": {
+      "type": "actions",
+      "url": "https://developers.printful.com/docs/",
+      "base_url": "https://api.printful.com",
+      "accepts": [
+        {
+          "credential": "private_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /stores/{store_id}",
+        "expect": {
+          "code": 200
+        },
+        "response_fields": [
+          "result.id",
+          "result.type",
+          "result.name"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_store",
+          "request": "GET /stores/{store_id}",
+          "summary": "Read the selected store's ID, type and name."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "store_id",
+        "label": "Printful store ID",
+        "help": "Enter the numeric ID of the Printful store authorized by the token.",
+        "placeholder": "123",
+        "pattern": "^[1-9][0-9]{0,19}$"
+      }
+    ],
+    "credentialLabels": {
+      "private_token": "Printful private token"
+    }
+  },
+  "productboard": {
+    "api": {
+      "type": "actions",
+      "url": "https://developer.productboard.com/reference/getnoteconfiguration",
+      "base_url": "https://api.productboard.com/v2",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "workspace_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /notes/configurations/textNote",
+        "expect": {
+          "data.type": "textNote"
+        },
+        "response_fields": [
+          "data.fields"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_text_note_configuration",
+          "request": "GET /notes/configurations/textNote",
+          "summary": "Read the selected workspace's field and validation metadata for text notes.",
+          "response_media_type": "application/json"
+        }
+      ]
+    },
+    "credentialLabels": {
+      "workspace_token": "Productboard workspace API token"
     }
   },
   "pushbullet": {
@@ -12327,6 +12864,50 @@ export const api = {
       "api_key": "Resend API key"
     }
   },
+  "retell-ai": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.retellai.com/api-references/get-voice",
+      "base_url": "https://api.retellai.com",
+      "accepts": [
+        {
+          "credential": "private_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /get-voice/{voice_id}",
+        "response_fields": [
+          "voice_id",
+          "voice_name",
+          "provider",
+          "gender"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_voice",
+          "request": "GET /get-voice/{voice_id}",
+          "summary": "Read metadata for one selected Retell voice, including its provider and any preview URL."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "voice_id",
+        "label": "Retell voice ID",
+        "help": "Enter the identifier of a voice available in your Retell account, such as retell-Cimo.",
+        "placeholder": "retell-Cimo",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+      }
+    ],
+    "credentialLabels": {
+      "private_key": "Retell private API key"
+    }
+  },
   "retool": {
     "api": {
       "type": "actions",
@@ -12367,6 +12948,42 @@ export const api = {
       "access_token": "Retool API token"
     }
   },
+  "revenuecat": {
+    "api": {
+      "type": "actions",
+      "url": "https://www.revenuecat.com/docs/api-v2/project",
+      "base_url": "https://api.revenuecat.com/v2",
+      "accepts": [
+        {
+          "credential": "developer_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /projects?limit=1",
+        "expect": {
+          "object": "list"
+        },
+        "response_fields": [
+          "items",
+          "url"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_first_project",
+          "request": "GET /projects?limit=1",
+          "summary": "Read the first accessible project's ID, name, creation time and icon URLs."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "developer_key": "RevenueCat v2 developer API key"
+    }
+  },
   "ringcentral": {
     "api": {
       "type": "actions",
@@ -12393,6 +13010,39 @@ export const api = {
       ]
     },
     "credentialLabels": {}
+  },
+  "rippling": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://rest.ripplingapis.com",
+      "accepts": [
+        {
+          "credential": "api_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /companies/?limit=1",
+        "response_fields": [
+          "results.0.id"
+        ],
+        "account": "{results.0.id}"
+      },
+      "actions": [
+        {
+          "name": "list_first_company",
+          "request": "GET /companies/?limit=1",
+          "summary": "Read at most one company record visible to this token without expanding legal entities.",
+          "response_media_type": "application/json"
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_token": "Rippling API token"
+    }
   },
   "rocket-chat": {
     "api": {
@@ -12435,6 +13085,150 @@ export const api = {
       }
     ],
     "credentialLabels": {}
+  },
+  "rollbar": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.rollbar.com/reference/get-a-project",
+      "base_url": "https://api.rollbar.com/api/1",
+      "accepts": [
+        {
+          "credential": "account_read",
+          "send": {
+            "header": "X-Rollbar-Access-Token",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /project/{project_id}",
+        "expect": {
+          "err": 0
+        },
+        "response_fields": [
+          "result.id",
+          "result.name"
+        ]
+      }
+    },
+    "settings": [
+      {
+        "id": "project_id",
+        "label": "Rollbar project ID",
+        "help": "Enter the numeric ID of the project you want to check under the selected Rollbar account.",
+        "placeholder": "123456",
+        "pattern": "^[1-9][0-9]{0,9}$"
+      }
+    ],
+    "credentialLabels": {
+      "account_read": "Rollbar Account Access Token"
+    }
+  },
+  "rootly": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.rootly.com/api-reference/services/list-services",
+      "base_url": "https://api.rootly.com/v1",
+      "headers": {
+        "Accept": "application/vnd.api+json"
+      },
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /services?page%5Bsize%5D=1",
+        "response_fields": [
+          "data",
+          "links",
+          "meta"
+        ]
+      }
+    },
+    "credentialLabels": {
+      "api_key": "Rootly API key"
+    }
+  },
+  "sage-accounting": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.accounting.sage.com/v3.1",
+      "accepts": [
+        {
+          "credential": "access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /contact_allocations?items_per_page=1",
+        "response_fields": [
+          "$items",
+          "$total"
+        ]
+      },
+      "actions": [
+        {
+          "name": "read_first_contact_allocation",
+          "request": "GET /contact_allocations?items_per_page=1",
+          "summary": "Read one allocation for the lead business of the Sage Accounting user."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "access_token": "Access token"
+    }
+  },
+  "sage-intacct": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://api.intacct.com/ia/api/v1",
+      "accepts": [
+        {
+          "credential": "access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /objects/company-config/sandbox/{sandbox_key}",
+        "response_fields": [
+          "ia::result.key",
+          "ia::meta.totalSuccess"
+        ],
+        "expect": {
+          "ia::meta.totalSuccess": 1
+        }
+      },
+      "actions": [
+        {
+          "name": "get_sandbox",
+          "request": "GET /objects/company-config/sandbox/{sandbox_key}",
+          "summary": "Read the status and details of the configured Intacct sandbox."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "sandbox_key",
+        "label": "Sandbox key",
+        "placeholder": "10",
+        "pattern": "^[0-9]{1,32}$",
+        "help": "Use the system-assigned key of an existing Intacct sandbox."
+      }
+    ],
+    "credentialLabels": {
+      "access_token": "Access token"
+    }
   },
   "sanity": {
     "api": {
@@ -12953,6 +13747,42 @@ export const api = {
       "api_key": "seven balance API key"
     }
   },
+  "shipstation": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.shipstation.com/apis/openapi/carriers/list_carriers.md",
+      "base_url": "https://api.shipstation.com/v2",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "API-Key",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /carriers?page_size=1&include_extended_details=false",
+        "response_fields": [
+          "carriers"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_first_carrier",
+          "request": "GET /carriers?page_size=1&include_extended_details=false",
+          "summary": "Read the first connected carrier without the extended package or option lists.",
+          "response_media_type": "application/json"
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "ShipStation V2 API key"
+    }
+  },
   "shopify": {
     "api": {
       "type": "graphql",
@@ -12985,6 +13815,35 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Admin API access token"
+    }
+  },
+  "signnow": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.signnow.com/docs/user/operations/get-user-info.md",
+      "base_url": "https://api.signnow.com",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "user_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /user",
+        "response_fields": [
+          "id"
+        ],
+        "account": "{id}"
+      }
+    },
+    "credentialLabels": {
+      "user_token": "SignNow OAuth access token"
     }
   },
   "slack": {
@@ -13183,6 +14042,65 @@ export const api = {
     ],
     "credentialLabels": {
       "pat": "Snowflake programmatic access token"
+    }
+  },
+  "sparkpost": {
+    "api": {
+      "type": "actions",
+      "url": "https://developers.sparkpost.com/api/account/",
+      "base_url": "https://{region.api}/api/v1",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "account_key",
+          "send": {
+            "header": "Authorization",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /account",
+        "account": "{results.customer_id}"
+      },
+      "actions": [
+        {
+          "name": "get_account",
+          "request": "GET /account",
+          "summary": "Read the selected SparkPost account without requesting quota usage.",
+          "response_media_type": "application/json"
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "region",
+        "label": "SparkPost account region",
+        "default": "us",
+        "choices": [
+          {
+            "value": "us",
+            "label": "United States",
+            "hosts": {
+              "api": "api.sparkpost.com",
+              "mcp": "mcp.sparkpost.com"
+            }
+          },
+          {
+            "value": "eu",
+            "label": "European Union",
+            "hosts": {
+              "api": "api.eu.sparkpost.com",
+              "mcp": "mcp.eu.sparkpost.com"
+            }
+          }
+        ]
+      }
+    ],
+    "credentialLabels": {
+      "account_key": "SparkPost API key"
     }
   },
   "splunk": {
@@ -13450,6 +14368,43 @@ export const api = {
       "personal_token": "Storyblok personal access token"
     }
   },
+  "strapi": {
+    "api": {
+      "type": "actions",
+      "url": "https://docs.strapi.io/cms/features/users-permissions/rest-api",
+      "base_url": "https://{host}/api",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "user_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /users/me",
+        "account": "{id}"
+      }
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "Strapi instance host",
+        "placeholder": "cms.example.com",
+        "help": "Enter the public hostname of your Strapi installation.",
+        "host": {
+          "owner_named": true
+        }
+      }
+    ],
+    "credentialLabels": {
+      "user_token": "Strapi end-user JWT"
+    }
+  },
   "strava": {
     "api": {
       "type": "actions",
@@ -13534,6 +14489,62 @@ export const api = {
       "api_key": "Restricted or secret API key"
     }
   },
+  "stytch": {
+    "api": {
+      "type": "actions",
+      "url": "https://stytch.com/docs/api-reference/consumer/api/users/get-user",
+      "base_url": "https://{environment.api}/v1",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "project_secret",
+          "send": {
+            "basic": {
+              "username": "{project_id}",
+              "password": "{secret}"
+            }
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /users/{user_id}",
+        "account": "{user_id}"
+      }
+    },
+    "settings": [
+      {
+        "id": "environment",
+        "label": "Stytch project environment",
+        "default": "test",
+        "choices": [
+          {
+            "value": "test",
+            "label": "Test",
+            "hosts": {
+              "api": "test.stytch.com"
+            }
+          },
+          {
+            "value": "live",
+            "label": "Live",
+            "hosts": {
+              "api": "api.stytch.com"
+            }
+          }
+        ]
+      },
+      {
+        "id": "user_id",
+        "label": "Consumer user ID",
+        "placeholder": "user-test-00000000-0000-4000-8000-000000000000",
+        "pattern": "^user-(test|live)-[A-Za-z0-9-]{8,80}$",
+        "help": "Copy a Stytch Consumer user ID from the same project environment."
+      }
+    ],
+    "credentialLabels": {}
+  },
   "supabase": {
     "api": {
       "type": "openapi",
@@ -13609,6 +14620,42 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "SurveyMonkey access token"
+    }
+  },
+  "synthesia": {
+    "api": {
+      "type": "actions",
+      "url": "https://developers.synthesia.io/docs/video-api-reference/videos/list-videos",
+      "base_url": "https://api.synthesia.io/v2",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "api_key",
+          "send": {
+            "header": "Authorization",
+            "value": "{token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /videos?limit=1",
+        "response_fields": [
+          "videos"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_first_video",
+          "request": "GET /videos?limit=1",
+          "response_media_type": "application/json",
+          "summary": "Read metadata for up to one accessible video."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "api_key": "Synthesia Video API key"
     }
   },
   "tableau": {
@@ -13834,6 +14881,53 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Teachable school API key"
+    }
+  },
+  "teamwork": {
+    "api": {
+      "type": "actions",
+      "url": "https://apidocs.teamwork.com/docs/teamwork/v3/people/get-projects-api-v3-me-json",
+      "base_url": "https://{host}/projects/api/v3",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /me.json",
+        "account": "{person.id}"
+      },
+      "actions": [
+        {
+          "name": "get_current_person",
+          "request": "GET /me.json",
+          "response_media_type": "application/json",
+          "summary": "Read the authenticated Teamwork user's profile and site settings."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "host",
+        "label": "Teamwork site hostname",
+        "placeholder": "example.teamwork.com",
+        "host": {
+          "suffixes": [
+            "teamwork.com"
+          ]
+        },
+        "help": "Use the Teamwork hostname of the site that authorized the REST token."
+      }
+    ],
+    "credentialLabels": {
+      "access_token": "Teamwork API OAuth access token"
     }
   },
   "telegram": {
@@ -14148,6 +15242,43 @@ export const api = {
       ]
     },
     "credentialLabels": {}
+  },
+  "trigger-dev": {
+    "api": {
+      "type": "actions",
+      "url": "https://trigger.dev/docs/management/runs/list",
+      "base_url": "https://api.trigger.dev",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "environment_key",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /api/v1/runs?page[size]=10",
+        "response_fields": [
+          "data",
+          "pagination"
+        ]
+      },
+      "actions": [
+        {
+          "name": "list_recent_runs",
+          "request": "GET /api/v1/runs?page[size]=10",
+          "response_media_type": "application/json",
+          "summary": "Read the first page of up to ten recent runs in the selected environment."
+        }
+      ]
+    },
+    "credentialLabels": {
+      "environment_key": "Trigger.dev environment key"
+    }
   },
   "trustpilot": {
     "api": {
@@ -14680,6 +15811,92 @@ export const api = {
     "credentialLabels": {
       "access_token": "Vimeo authenticated access token"
     }
+  },
+  "vonage": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://rest.nexmo.com",
+      "accepts": [
+        {
+          "credential": "account",
+          "send": {
+            "basic": {
+              "username": "{api_key}",
+              "password": "{api_secret}"
+            }
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /account/get-balance",
+        "response_fields": [
+          "value",
+          "autoReload"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_balance",
+          "request": "GET /account/get-balance",
+          "summary": "Read the account balance and auto-reload setting."
+        }
+      ]
+    },
+    "credentialLabels": {}
+  },
+  "vtex": {
+    "api": {
+      "type": "actions",
+      "url": "https://developers.vtex.com/docs/api-reference/catalog-api#product",
+      "base_url": "https://{store}.vtexcommercestable.com.br",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "accepts": [
+        {
+          "credential": "app_key_pair",
+          "send": {
+            "header": "X-VTEX-API-AppToken",
+            "value": "{app_token}",
+            "headers": {
+              "X-VTEX-API-AppKey": "{app_key}"
+            }
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /api/catalog/pvt/product/{product_id}",
+        "response_fields": [
+          "Id",
+          "Name"
+        ]
+      },
+      "actions": [
+        {
+          "name": "get_product",
+          "request": "GET /api/catalog/pvt/product/{product_id}",
+          "response_media_type": "application/json",
+          "summary": "Read one product in the selected account's private catalog."
+        }
+      ]
+    },
+    "settings": [
+      {
+        "id": "store",
+        "label": "VTEX account name",
+        "placeholder": "example",
+        "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+        "help": "Enter the account name from the production VTEX hostname."
+      },
+      {
+        "id": "product_id",
+        "label": "Catalog product ID",
+        "placeholder": "42",
+        "pattern": "^[1-9][0-9]{0,9}$",
+        "help": "Enter an existing product ID readable by the application key."
+      }
+    ],
+    "credentialLabels": {}
   },
   "wealthbox": {
     "api": {

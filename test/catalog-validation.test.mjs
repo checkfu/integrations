@@ -56,6 +56,16 @@ function referenceFixture() {
   }
 }
 
+test("credential check response paths accept literal JSON keys and reject expressions", () => {
+  const reference = /** @type {any} */ (referenceFixture())
+  reference.surfaces.api.check = { request: "GET /identity", response_fields: ["$rows", "ns::receipt.code"] }
+  validateReference(reference, "services")
+  for (const field of ["$rows[0]", "ns::receipt..code"]) {
+    reference.surfaces.api.check.response_fields = [field]
+    assert.throws(() => validateReference(reference, "services"), /check\.response_fields: expected JSON field paths/u)
+  }
+})
+
 /** @type {Array<[string, unknown]>} */
 const wrongFields = [
   ["credentials.oauth.label", ""],
