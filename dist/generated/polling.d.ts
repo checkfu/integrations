@@ -1,4 +1,67 @@
 export declare const polling: {
+    readonly airtable: {
+        readonly polls: readonly [{
+            readonly id: "webhook_payloads";
+            readonly summary: "Read the ordered payloads for an existing Airtable webhook. Reading extends an active webhook.";
+            readonly credential: "token";
+            readonly request: "GET /v0/bases/{baseId}/webhooks/{webhookId}/payloads";
+            readonly inputs: readonly [{
+                readonly id: "baseId";
+                readonly label: "Base ID";
+                readonly pattern: "^app[A-Za-z0-9]{14}$";
+            }, {
+                readonly id: "webhookId";
+                readonly label: "Webhook ID";
+                readonly pattern: "^ach[A-Za-z0-9]{14}$";
+            }];
+            readonly query: {
+                readonly limit: 10;
+            };
+            readonly page_size_parameter: "limit";
+            readonly items: "payloads";
+            readonly item_id: "baseTransactionNumber";
+            readonly occurred_at: {
+                readonly unit: "iso";
+                readonly value: "timestamp";
+            };
+            readonly cursor: {
+                readonly kind: "sequence";
+                readonly parameter: "cursor";
+                readonly initial: 1;
+                readonly next_field: "cursor";
+                readonly more_field: "mightHaveMore";
+            };
+            readonly examples: readonly [{
+                readonly source: "https://airtable.com/developers/web/api/list-webhook-payloads";
+                readonly host: "api.airtable.com";
+                readonly start: "2022-02-02T00:00:00Z";
+                readonly inputs: {
+                    readonly baseId: "app00000000000000";
+                    readonly webhookId: "ach00000000000000";
+                };
+                readonly body: {
+                    readonly cursor: 5;
+                    readonly mightHaveMore: false;
+                    readonly payloads: readonly [{
+                        readonly actionMetadata: {
+                            readonly source: "client";
+                            readonly sourceMetadata: {
+                                readonly user: {
+                                    readonly email: "foo@bar.com";
+                                    readonly id: "usr00000000000000";
+                                    readonly permissionLevel: "create";
+                                };
+                            };
+                        };
+                        readonly baseTransactionNumber: 4;
+                        readonly payloadFormat: "v0";
+                        readonly timestamp: "2022-02-01T21:25:05.663Z";
+                    }];
+                };
+            }];
+        }];
+        readonly settings: readonly [];
+    };
     readonly "azure-devops": {
         readonly polls: readonly [{
             readonly id: "work_item_revisions";

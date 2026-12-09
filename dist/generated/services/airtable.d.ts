@@ -43,6 +43,66 @@ declare const _default: {
                     readonly summary: "List the changes recorded by a webhook, from a cursor. Also extends the webhook by 7 days.";
                 }];
             };
+            readonly poll: readonly [{
+                readonly id: "webhook_payloads";
+                readonly summary: "Read the ordered payloads for an existing Airtable webhook. Reading extends an active webhook.";
+                readonly credential: "token";
+                readonly request: "GET /v0/bases/{baseId}/webhooks/{webhookId}/payloads";
+                readonly inputs: readonly [{
+                    readonly id: "baseId";
+                    readonly label: "Base ID";
+                    readonly pattern: "^app[A-Za-z0-9]{14}$";
+                }, {
+                    readonly id: "webhookId";
+                    readonly label: "Webhook ID";
+                    readonly pattern: "^ach[A-Za-z0-9]{14}$";
+                }];
+                readonly query: {
+                    readonly limit: 10;
+                };
+                readonly page_size_parameter: "limit";
+                readonly items: "payloads";
+                readonly item_id: "baseTransactionNumber";
+                readonly occurred_at: {
+                    readonly unit: "iso";
+                    readonly value: "timestamp";
+                };
+                readonly cursor: {
+                    readonly kind: "sequence";
+                    readonly parameter: "cursor";
+                    readonly initial: 1;
+                    readonly next_field: "cursor";
+                    readonly more_field: "mightHaveMore";
+                };
+                readonly examples: readonly [{
+                    readonly source: "https://airtable.com/developers/web/api/list-webhook-payloads";
+                    readonly host: "api.airtable.com";
+                    readonly start: "2022-02-02T00:00:00Z";
+                    readonly inputs: {
+                        readonly baseId: "app00000000000000";
+                        readonly webhookId: "ach00000000000000";
+                    };
+                    readonly body: {
+                        readonly cursor: 5;
+                        readonly mightHaveMore: false;
+                        readonly payloads: readonly [{
+                            readonly actionMetadata: {
+                                readonly source: "client";
+                                readonly sourceMetadata: {
+                                    readonly user: {
+                                        readonly email: "foo@bar.com";
+                                        readonly id: "usr00000000000000";
+                                        readonly permissionLevel: "create";
+                                    };
+                                };
+                            };
+                            readonly baseTransactionNumber: 4;
+                            readonly payloadFormat: "v0";
+                            readonly timestamp: "2022-02-01T21:25:05.663Z";
+                        }];
+                    };
+                }];
+            }];
             readonly events: {
                 readonly accepts: readonly [{
                     readonly credential: "webhook_mac";
@@ -161,6 +221,10 @@ declare const _default: {
             readonly credentials: {
                 readonly read: "2026-11-29";
                 readonly from: readonly ["https://airtable.com/developers/web/guides/personal-access-tokens", "https://airtable.com/developers/web/api/oauth-reference", "https://airtable.com/developers/web/api/scopes"];
+            };
+            readonly poll: {
+                readonly read: "2026-12-08";
+                readonly from: readonly ["https://airtable.com/developers/web/api/list-webhook-payloads", "https://airtable.com/developers/web/api/model/webhooks-payload"];
             };
             readonly events: {
                 readonly read: "2026-11-29";

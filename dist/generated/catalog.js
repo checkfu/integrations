@@ -263,6 +263,11 @@ export const catalog = [
             },
             {
                 "kind": "trigger",
+                "surface": "poll",
+                "supported": true
+            },
+            {
+                "kind": "trigger",
                 "surface": "webhook",
                 "supported": false
             }

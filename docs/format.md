@@ -287,6 +287,15 @@ are available as typed JavaScript objects through the per-definition exports.
   page size. Once a pass finishes it clears the vendor token and advances the
   watermark. Items after the current time, optionally reduced by
   `settle_seconds`, are deferred. A bounded page size is required.
+  Use `kind: sequence` when a vendor returns a numeric cursor one position
+  past the last record in an ordered page. Declare its query `parameter`,
+  first `initial` position, numeric `next_field`, and boolean `more_field`.
+  A bounded page size is required. Each item's stable ID is its numeric
+  position in the stream. The declared `item_id` remains a required source
+  field and can be shared by several records. A first read suppresses older
+  items and preserves any new items for the next read. A resumed cursor
+  rejects overlapping or missing positions. `hasMore` indicates that the
+  caller can read another page from the new checkpoint.
   A vendor-issued cursor that also serves as the next pass's checkpoint
   uses `kind: opaque` and declares its query `parameter` and an
   `initial_parameter`. Read the checkpoint from the dotted `token_field`,

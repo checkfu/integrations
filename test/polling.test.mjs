@@ -3,6 +3,7 @@ import { test } from "node:test"
 import { readdirSync, readFileSync } from "node:fs"
 import { parse } from "yaml"
 import { pollRequest, readPoll } from "@checkfu/integrations/polling"
+import { defineService } from "@checkfu/integrations/validate"
 
 const folder = new URL("../catalog/services/", import.meta.url)
 const polls = readdirSync(folder).filter(name => name.endsWith(".yaml")).flatMap(name => {
@@ -24,6 +25,11 @@ test("vendor examples bootstrap without replaying existing items", async () => {
       const start = await readPoll(service, poll.id, Response.json(example.body), options)
       assert.deepEqual(start.items, [], service)
       assert.ok(start.cursor, service)
+      if (poll.cursor.kind === "sequence") {
+        // A retry of the first request must reproduce the same activation checkpoint.
+        assert.deepEqual(await readPoll(service, poll.id, Response.json(example.body), options), start, service)
+        continue
+      }
       const replay = await readPoll(service, poll.id, Response.json(example.body), { ...options, cursor: start.cursor })
       assert.deepEqual(replay.items, [], service)
       if (poll.cursor.kind === "watermark" && replay.cursor !== start.cursor) {
@@ -34,6 +40,54 @@ test("vendor examples bootstrap without replaying existing items", async () => {
         assert.equal(replay.cursor, start.cursor, service)
       }
     }
+  }
+})
+
+test("numeric continuation positions distinguish split changes and reject lost history", async () => {
+  // https://airtable.com/developers/web/api/list-webhook-payloads
+  // https://airtable.com/developers/web/api/model/webhooks-payload
+  const definition = parse(readFileSync(new URL("airtable.yaml", folder), "utf8"))
+  const sources = [definition.id, defineService({ ...definition, id: "custom-ordered-poll" })]
+  for (const source of sources) {
+    const poll = "webhook_payloads"
+    const nowMs = Date.parse("2022-02-02T00:00:00Z")
+    const inputs = { baseId: "app00000000000000", webhookId: "ach00000000000000" }
+    const initial = { cursor: null, nowMs, inputs, maxPageSize: 2 }
+    const request = pollRequest(source, poll, initial)
+    assert.equal(request.url,
+      "https://api.airtable.com/v0/bases/app00000000000000/webhooks/ach00000000000000/payloads?limit=2&cursor=1")
+    assert.equal(request.headers.has("authorization"), false)
+    assert.throws(() => pollRequest(source, poll, { ...initial, inputs: { ...inputs, webhookId: "../foreign" } }), /input/u)
+
+    const old = { timestamp: "2022-02-01T21:25:05.663Z", baseTransactionNumber: 4, payloadFormat: "v0" }
+    /** @param {number|string} cursor @param {readonly object[]} payloads */
+    const page = (cursor, payloads, mightHaveMore = false) => Response.json({ cursor, payloads, mightHaveMore })
+    const boot = await readPoll(source, poll, page(5, [old]), initial)
+    assert.deepEqual(boot.items, [])
+    assert.equal(new URL(pollRequest(source, poll, { ...initial, cursor: boot.cursor }).url).searchParams.get("cursor"), "5")
+
+    const change = { ...old, timestamp: "2022-02-02T00:00:00.001Z", baseTransactionNumber: 42 }
+    const split = [{ ...change, destroyedTableIds: ["tblFixture1"] }, { ...change, destroyedTableIds: ["tblFixture2"] }]
+    const next = await readPoll(source, poll, page(7, split, true), { ...initial, cursor: boot.cursor })
+    assert.deepEqual(next.items.map(item => [item.id, item.payload]), [["5", split[0]], ["6", split[1]]])
+    assert.equal(next.hasMore, true)
+
+    const resumed = { ...initial, cursor: next.cursor }
+    const aboveDefault = Array.from({ length: 11 }, () => split[0])
+    await assert.rejects(readPoll(source, poll, page(18, aboveDefault), {
+      cursor: resumed.cursor, inputs, nowMs,
+    }), /invalid catalog poll page/iu)
+    assert.equal(new URL(pollRequest(source, poll, resumed).url).searchParams.get("cursor"), "7")
+    assert.deepEqual(await readPoll(source, poll, page(7, []), resumed), { items: [], cursor: next.cursor, hasMore: false })
+    for (const invalid of [page(7, split), page(8, []), page(7, [], true), page(9, [split[0]]), page("8", [split[0]])]) {
+      await assert.rejects(readPoll(source, poll, invalid, resumed), /sequence/u)
+    }
+
+    const racing = await readPoll(source, poll, page(8, [old, split[0]]), initial)
+    assert.deepEqual(racing.items, [])
+    assert.equal(racing.hasMore, true)
+    const catchUp = await readPoll(source, poll, page(8, [old, split[0]]), { ...initial, cursor: racing.cursor })
+    assert.deepEqual(catchUp.items.map(({ id }) => id), ["7"])
   }
 })
 

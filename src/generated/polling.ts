@@ -2,6 +2,78 @@
 import type { PollService } from "../polling.js"
 
 export const polling = {
+  "airtable": {
+    "polls": [
+      {
+        "id": "webhook_payloads",
+        "summary": "Read the ordered payloads for an existing Airtable webhook. Reading extends an active webhook.",
+        "credential": "token",
+        "request": "GET /v0/bases/{baseId}/webhooks/{webhookId}/payloads",
+        "inputs": [
+          {
+            "id": "baseId",
+            "label": "Base ID",
+            "pattern": "^app[A-Za-z0-9]{14}$"
+          },
+          {
+            "id": "webhookId",
+            "label": "Webhook ID",
+            "pattern": "^ach[A-Za-z0-9]{14}$"
+          }
+        ],
+        "query": {
+          "limit": 10
+        },
+        "page_size_parameter": "limit",
+        "items": "payloads",
+        "item_id": "baseTransactionNumber",
+        "occurred_at": {
+          "unit": "iso",
+          "value": "timestamp"
+        },
+        "cursor": {
+          "kind": "sequence",
+          "parameter": "cursor",
+          "initial": 1,
+          "next_field": "cursor",
+          "more_field": "mightHaveMore"
+        },
+        "examples": [
+          {
+            "source": "https://airtable.com/developers/web/api/list-webhook-payloads",
+            "host": "api.airtable.com",
+            "start": "2022-02-02T00:00:00Z",
+            "inputs": {
+              "baseId": "app00000000000000",
+              "webhookId": "ach00000000000000"
+            },
+            "body": {
+              "cursor": 5,
+              "mightHaveMore": false,
+              "payloads": [
+                {
+                  "actionMetadata": {
+                    "source": "client",
+                    "sourceMetadata": {
+                      "user": {
+                        "email": "foo@bar.com",
+                        "id": "usr00000000000000",
+                        "permissionLevel": "create"
+                      }
+                    }
+                  },
+                  "baseTransactionNumber": 4,
+                  "payloadFormat": "v0",
+                  "timestamp": "2022-02-01T21:25:05.663Z"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "settings": []
+  },
   "azure-devops": {
     "polls": [
       {

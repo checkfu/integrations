@@ -29,6 +29,7 @@ export interface PollItem {
 export interface PollPage {
     readonly items: readonly PollItem[];
     readonly cursor: string;
+    readonly hasMore?: boolean;
 }
 export declare function pollSetups(source: PollSource): readonly PollSetup[];
 export declare function pollRequest(source: PollSource, id: string, options: PollOptions): Request;
