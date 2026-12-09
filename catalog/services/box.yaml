@@ -186,6 +186,19 @@ reference:
         unsubscribe: DELETE /2.0/webhooks/{subscription_id}
         response_example:
           source: https://developer.box.com/reference/post-webhooks
+          request_url: https://example.com/webhooks
+          request_events: [FILE.UPLOADED]
+          request:
+            method: POST
+            url: https://api.box.com/2.0/webhooks
+            inputs: { target_id: "1231232", target_type: file }
+            body:
+              target: { id: "1231232", type: file }
+              address: https://example.com/webhooks
+              triggers: [FILE.UPLOADED]
+          cleanup_request:
+            method: DELETE
+            url: https://api.box.com/2.0/webhooks/11446498
           body:
             id: "11446498"
             type: webhook

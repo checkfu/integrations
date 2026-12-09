@@ -531,52 +531,6 @@ test("URL template arguments cannot change the destination or resource path", as
 })
 
 
-test("registration receipts require the documented active or typed resource", async () => {
-  const examples = {
-    mux: {
-      inputs: {},
-      events: [],
-      path: "/system/v1/webhooks",
-      receiptId: "fixture-mux-hook",
-      badReceipt: { data: { id: "fixture-mux-hook", enabled: false, signing_secret: "fixture-secret" } },
-    },
-    paddle: {
-      inputs: {},
-      events: ["transaction.completed"],
-      path: "/notification-settings",
-      receiptId: "ntfset_0123456789abcdefghijklmnop",
-      badReceipt: { data: { id: "ntfset_0123456789abcdefghijklmnop", active: false, type: "url", endpoint_secret_key: "pdl_ntfset_fixture-signing-secret" } },
-    },
-  }
-  const { default: box } = await import("@checkfu/integrations/services/box")
-  const folder = { target_id: "73835521473", target_type: "folder" }
-  const boxRequest = subscribeRequest(box, { url: endpoint, inputs: folder, events: ["FILE.UPLOADED"] })
-  assert.equal(boxRequest.secret, "held")
-  assert.deepEqual(/** @type {any} */ (await boxRequest.request.json()).target, { type: "folder", id: folder.target_id })
-  assert.throws(() => subscribeRequest(box, {
-    url: endpoint, inputs: { ...folder, target_id: "0" }, events: ["FILE.UPLOADED"],
-  }), /target_id/u)
-  await assert.rejects(readSubscription(box, Response.json({ id: "53", type: "file" })), /subscription response/u)
-  assert.equal((await readSubscription(box, Response.json({ id: "53", type: "webhook" }))).id, "53")
-  await assert.rejects(readSubscription("paddle", Response.json({
-    data: { id: "ntfset_0123456789abcdefghijklmnop", active: true, type: "email", endpoint_secret_key: "pdl_ntfset_fixture-signing-secret" },
-  })), /subscription response/u)
-  for (const [id, { inputs, events, path, receiptId, badReceipt }] of Object.entries(examples)) {
-    const { default: source } = await import(`@checkfu/integrations/services/${id}`)
-    await assert.rejects(readSubscription(source, Response.json(badReceipt)), /subscription response/u, id)
-    const create = subscribeRequest(id, { url: endpoint, inputs, events }).request
-    assert.equal(create.method, "POST", id)
-    assert.equal(new URL(create.url).pathname, path, id)
-    assert.equal(create.headers.has("Authorization"), false, id)
-    const example = source.reference.surfaces.events.subscribe.response_example
-    const receipt = await readSubscription(id, Response.json(example.body))
-    assert.equal(receipt.id, receiptId, id)
-    const remove = unsubscribeRequest(id, { id: receipt.id, inputs })
-    assert.equal(remove.method, "DELETE", id)
-    assert.equal(remove.url, `${create.url}/${receiptId}`, id)
-  }
-})
-
 /**
  * @param {Request | null} request
  * @param {{method: string, url: string, headers?: Readonly<Record<string, string>>, body?: unknown}} expected
@@ -601,7 +555,7 @@ async function assertRequestExample(request, expected, credentialHeader, label) 
 test("catalog registration fixtures parse with no API credential or transport", async () => {
   /** @type {Array<[string, import("@checkfu/integrations/subscriptions").SubscriptionDefinition]>} */
   const recipes = Object.entries(catalogRecipes)
-  for (const [id, { subscribe, provisioningAcknowledgement }] of recipes) {
+  for (const [id, { subscribe, types, provisioningAcknowledgement }] of recipes) {
     const { default: definition } = await import(`@checkfu/integrations/services/${id}`)
     const example = definition.reference.surfaces.events.subscribe.response_example
     assert.ok(example, id)
@@ -675,6 +629,15 @@ test("catalog registration fixtures parse with no API credential or transport", 
     }
     assert.deepEqual(receipt, expected, id)
     assert.deepEqual(await readFixture(definition), expected, id)
+    for (const [path, expectedValue] of Object.entries(subscribe.expect ?? {})) {
+      const wrong = structuredClone(body)
+      const fields = path.split(".")
+      const owner = fields.slice(0, -1).reduce((parent, field) => parent[field], wrong)
+      owner[fields.at(-1)] = expectedValue === false
+      for (const source of [id, definition]) {
+        await assert.rejects(readFixture(source, wrong), /invalid subscription response/iu, `${id}: ${path}`)
+      }
+    }
     if (subscribe.response_account !== undefined && subscribe.account_check !== true) {
       const wrong = structuredClone(body)
       const fields = subscribe.response_account.split(".")
@@ -695,13 +658,23 @@ test("catalog registration fixtures parse with no API credential or transport", 
       assert.ok(setup, id)
       const { request, credential, secret } = subscribeRequest(source, options, verifiedAccount)
       assert.equal(credential, subscribe.credential, id)
-      assert.equal(secret, setup.secret, id)
+      assert.equal(secret, subscribe.secret.held ? "held" : setup.secret, id)
       const credentialHeader = setup.send !== null && "header" in setup.send ? setup.send.header : undefined
       await assertRequestExample(request, expectedRequest, credentialHeader, id)
-      assert.throws(() => subscribeRequest(source, { ...options, events: ["unrecognized.fixture.event"] }, verifiedAccount),
-        /event/u, id)
+      if (types !== undefined) {
+        assert.throws(() => subscribeRequest(source, { ...options, events: ["unrecognized.fixture.event"] }, verifiedAccount),
+          /event/u, id)
+      }
       if (expectedRequest.secret !== undefined) {
         assert.throws(() => subscribeRequest(source, { ...options, secret: undefined }, verifiedAccount), /secret/u, id)
+      }
+      for (const { id: field, pattern } of setup.inputs) {
+        if (pattern === undefined) continue
+        const constraint = new RegExp(pattern, "u")
+        if (!constraint.test("0")) {
+          const inputs = { ...options.inputs, [field]: "0" }
+          assert.throws(() => subscribeRequest(source, { ...options, inputs }, verifiedAccount), /input/iu, `${id}: ${field}`)
+        }
       }
       const binding = { ...receipt, inputs: options.inputs, settings: options.settings }
       const retrieval = example.secret_retrieval

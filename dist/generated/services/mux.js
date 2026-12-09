@@ -146,6 +146,19 @@ export default {
                     },
                     "response_example": {
                         "source": "https://www.mux.com/docs/api-reference/system/webhooks/create-webhook",
+                        "request_url": "https://checks.example.com/received",
+                        "request_events": [],
+                        "request": {
+                            "method": "POST",
+                            "url": "https://api.mux.com/system/v1/webhooks",
+                            "body": {
+                                "address": "https://checks.example.com/received"
+                            }
+                        },
+                        "cleanup_request": {
+                            "method": "DELETE",
+                            "url": "https://api.mux.com/system/v1/webhooks/fixture-mux-hook"
+                        },
                         "body": {
                             "data": {
                                 "id": "fixture-mux-hook",

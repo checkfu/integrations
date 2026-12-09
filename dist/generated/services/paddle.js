@@ -170,6 +170,26 @@ export default {
                     ],
                     "response_example": {
                         "source": "https://developer.paddle.com/api-reference/notification-settings/create-notification-setting/",
+                        "request_url": "https://checks.example.com/received",
+                        "request_events": [
+                            "transaction.completed"
+                        ],
+                        "request": {
+                            "method": "POST",
+                            "url": "https://api.paddle.com/notification-settings",
+                            "body": {
+                                "description": "Agent events",
+                                "type": "url",
+                                "destination": "https://checks.example.com/received",
+                                "subscribed_events": [
+                                    "transaction.completed"
+                                ]
+                            }
+                        },
+                        "cleanup_request": {
+                            "method": "DELETE",
+                            "url": "https://api.paddle.com/notification-settings/ntfset_0123456789abcdefghijklmnop"
+                        },
                         "body": {
                             "data": {
                                 "id": "ntfset_0123456789abcdefghijklmnop",
