@@ -657,8 +657,9 @@ test("catalog registration fixtures parse with no API credential or transport", 
       verifiedAccount = selected
     }
     const createdAt = example.request?.at === undefined ? nowMs : Date.parse(example.request.at)
-    const readFixture = source => readSubscription(source, Response.json(body), {
+    const readFixture = (source, payload = body) => readSubscription(source, Response.json(payload), {
       nowMs: createdAt, verifiedAccount, expectedCallbackUrl: example.request_url, expectedEvents: example.request_events,
+      expectedInputs: example.request?.inputs,
     })
     const receipt = await readFixture(id)
     const field = expression => expression?.slice(1, -1).split(".")
@@ -674,6 +675,15 @@ test("catalog registration fixtures parse with no API credential or transport", 
     }
     assert.deepEqual(receipt, expected, id)
     assert.deepEqual(await readFixture(definition), expected, id)
+    if (subscribe.response_account !== undefined && subscribe.account_check !== true) {
+      const wrong = structuredClone(body)
+      const fields = subscribe.response_account.split(".")
+      const owner = fields.slice(0, -1).reduce((parent, field) => parent[field], wrong)
+      owner[fields.at(-1)] = "wrong-account"
+      for (const source of [id, definition]) {
+        await assert.rejects(readFixture(source, wrong), /did not confirm/iu, id)
+      }
+    }
     const expectedRequest = example.request
     if (expectedRequest === undefined) continue
     for (const source of [id, definition]) {
@@ -1014,6 +1024,48 @@ test("registration account input rejects unverified accounts and inputs that can
     mutate(source, events, events.subscribe)
     assert.throws(() => defineService(source), /account_input/u, label)
     assert.throws(() => subscriptions.subscriptionSetup(source), /account_input/u, label)
+  }
+})
+
+test("a registration-specific signing key can bind the selected signed account", async () => {
+  const example = Object.entries(catalogRecipes).find(([, recipe]) =>
+    /** @type {import("../dist/definition.js").WebhookSubscription} */ (recipe.subscribe)
+      .account_via_signing_key === true)
+  assert.ok(example)
+  const [id] = example
+  const { default: catalogDefinition } = await import(`@checkfu/integrations/services/${id}`)
+  const source = structuredClone(catalogDefinition)
+  const { subscribe } = source.reference.surfaces.events
+  const capabilities = /** @type {const} */ ({ confirmActivation: true, retrieveSecret: true })
+  const definition = defineService(source)
+  const setup = subscriptions.subscriptionSetup(definition, capabilities)
+  assert.equal(setup?.accountInput, subscribe.account_input)
+  assert.equal(setup?.secret, "retrieved")
+  const fixture = subscribe.response_example
+  const inputs = { ...fixture.request.inputs }
+  const options = {
+    url: fixture.request_url, events: fixture.request_events, settings: fixture.request.settings, inputs,
+  }
+  assert.deepEqual(await subscribeRequest(definition, options).request.json(), fixture.request.body)
+  delete inputs[subscribe.account_input]
+  assert.throws(() => subscribeRequest(definition, options), /Invalid subscription input/u)
+
+  for (const [field, mutate] of Object.entries({
+    "a manual signing key": (events) => { events.subscribe.secret = { held: true } },
+    "an unsigned account": (events) => {
+      delete events.field_formats.account
+      events.event_account = "{header.x-account}"
+    },
+    "a receipt without its callback": (events) => { delete events.subscribe.response_callback_url },
+    "a receipt without its events": (events) => { delete events.subscribe.response_events },
+    "no disabled activation": (events) => { delete events.subscribe.activate },
+    "a key lookup without a receipt ID": (events) => { events.subscribe.secret.retrieve.request = "GET /keys" },
+    "a shared report value": (events) => { events.subscribe.response_account = "data.account" },
+  })) {
+    const invalid = structuredClone(source)
+    delete invalid.reference.surfaces.events.subscribe.response_example
+    mutate(invalid.reference.surfaces.events)
+    assert.throws(() => defineService(invalid), /account_(?:input|via_signing_key)|secret\.retrieve|create_callback_url|fully signed JSON field/u, field)
   }
 })
 

@@ -2101,7 +2101,9 @@ export const webhooks = {
             }
         ],
         "fields": {
-            "event": "{body.triggerType}"
+            "event": "{body.triggerType}",
+            "id": "{body.payload.id}",
+            "account": "{body.payload.siteId}"
         },
         "instructions": [
             "Create the webhook with POST https://api.webflow.com/v2/sites/SITE_ID/webhooks, with a body holding triggerType and url.",

@@ -5040,54 +5040,6 @@ export const subscriptions = {
     "types": [
       {
         "type": "form_submission"
-      },
-      {
-        "type": "site_publish"
-      },
-      {
-        "type": "page_created"
-      },
-      {
-        "type": "page_metadata_updated"
-      },
-      {
-        "type": "page_deleted"
-      },
-      {
-        "type": "ecomm_new_order"
-      },
-      {
-        "type": "ecomm_order_changed"
-      },
-      {
-        "type": "ecomm_inventory_changed"
-      },
-      {
-        "type": "collection_item_created"
-      },
-      {
-        "type": "collection_item_changed"
-      },
-      {
-        "type": "collection_item_deleted"
-      },
-      {
-        "type": "collection_item_published"
-      },
-      {
-        "type": "collection_item_unpublished"
-      },
-      {
-        "type": "comment_created"
-      },
-      {
-        "type": "branch_created"
-      },
-      {
-        "type": "branch_merged"
-      },
-      {
-        "type": "branch_deleted"
       }
     ],
     "subscribe": {
@@ -5095,6 +5047,8 @@ export const subscriptions = {
       "request": "POST /v2/sites/{site_id}/webhooks",
       "types_as": "single",
       "require_events": true,
+      "account_input": "site_id",
+      "response_account": "siteId",
       "inputs": [
         {
           "id": "site_id",
@@ -5115,6 +5069,10 @@ export const subscriptions = {
         "held": true
       },
       "unsubscribe": "DELETE /v2/webhooks/{subscription_id}"
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "Bearer {token}"
     }
   },
   "zendesk": {
@@ -5138,12 +5096,19 @@ export const subscriptions = {
     ],
     "subscribe": {
       "credential": "api_token",
+      "account_input": "account_id",
+      "account_via_signing_key": true,
       "request": "POST /api/v2/webhooks",
       "require_events": true,
       "inputs": [
         {
           "id": "name",
           "label": "Webhook name"
+        },
+        {
+          "id": "account_id",
+          "label": "Zendesk account ID",
+          "pattern": "^[1-9][0-9]*$"
         }
       ],
       "body": {

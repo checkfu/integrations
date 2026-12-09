@@ -1132,6 +1132,14 @@ export const webhook_setup = {
         ],
         "requires": "A team on a Pro or Enterprise plan, which is where Vercel offers account webhooks, and permission to configure that team's webhooks. A team can have up to 20 custom webhooks."
     },
+    "webflow": {
+        "name": "Webflow",
+        "requiresAccount": true,
+        "events": [
+            "form_submission"
+        ],
+        "requires": "An app token allowed to write sites, to create the webhook."
+    },
     "zendesk": {
         "name": "Zendesk",
         "requiresAccount": true,

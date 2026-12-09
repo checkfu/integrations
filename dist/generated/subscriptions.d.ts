@@ -3807,44 +3807,14 @@ export declare const subscriptions: {
         readonly base: "https://api.webflow.com";
         readonly types: readonly [{
             readonly type: "form_submission";
-        }, {
-            readonly type: "site_publish";
-        }, {
-            readonly type: "page_created";
-        }, {
-            readonly type: "page_metadata_updated";
-        }, {
-            readonly type: "page_deleted";
-        }, {
-            readonly type: "ecomm_new_order";
-        }, {
-            readonly type: "ecomm_order_changed";
-        }, {
-            readonly type: "ecomm_inventory_changed";
-        }, {
-            readonly type: "collection_item_created";
-        }, {
-            readonly type: "collection_item_changed";
-        }, {
-            readonly type: "collection_item_deleted";
-        }, {
-            readonly type: "collection_item_published";
-        }, {
-            readonly type: "collection_item_unpublished";
-        }, {
-            readonly type: "comment_created";
-        }, {
-            readonly type: "branch_created";
-        }, {
-            readonly type: "branch_merged";
-        }, {
-            readonly type: "branch_deleted";
         }];
         readonly subscribe: {
             readonly credential: "app";
             readonly request: "POST /v2/sites/{site_id}/webhooks";
             readonly types_as: "single";
             readonly require_events: true;
+            readonly account_input: "site_id";
+            readonly response_account: "siteId";
             readonly inputs: readonly [{
                 readonly id: "site_id";
                 readonly label: "Site ID";
@@ -3864,6 +3834,10 @@ export declare const subscriptions: {
             };
             readonly unsubscribe: "DELETE /v2/webhooks/{subscription_id}";
         };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
     };
     readonly zendesk: {
         readonly base: "https://{subdomain}.zendesk.com";
@@ -3881,11 +3855,17 @@ export declare const subscriptions: {
         }];
         readonly subscribe: {
             readonly credential: "api_token";
+            readonly account_input: "account_id";
+            readonly account_via_signing_key: true;
             readonly request: "POST /api/v2/webhooks";
             readonly require_events: true;
             readonly inputs: readonly [{
                 readonly id: "name";
                 readonly label: "Webhook name";
+            }, {
+                readonly id: "account_id";
+                readonly label: "Zendesk account ID";
+                readonly pattern: "^[1-9][0-9]*$";
             }];
             readonly body: {
                 readonly webhook: {

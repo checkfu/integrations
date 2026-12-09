@@ -137,6 +137,8 @@ are available as typed JavaScript objects through the per-definition exports.
   The source can record `requires`, `setup`, `by_hand`, `body`, `batch`,
   `deliveries_repeat`, `event_id`, `event_type`, `event_account`, and `type_from_key` with
   `in` and `keys`. `occurred_at` records a `value` and `unit`.
+  Set `delivery_types` when only some documented events have qualified
+  identity and routing fields. The direct setup form offers that subset.
   With `event_id_from` set to `signed_body_without_timestamp`, the verifier derives a delivery ID from the
   signed JSON object after removing its top-level send timestamp. Every
   configured verifier must check that field. An unsigned `event_id` remains
@@ -319,6 +321,13 @@ are available as typed JavaScript objects through the per-definition exports.
   Set an input's `body_type` to `integer` when a JSON field expects a number.
   Only an entire body placeholder becomes a number. Paths and interpolated text
   keep the original decimal, and values outside the safe integer range are rejected.
+  Set `account_via_signing_key` to `true` for recipes whose vendor issues a
+  distinct HMAC key for each registration. The required account input filters
+  the signed delivery account. It need not appear in the create request.
+  This mode requires a staged create receipt bound to the callback and events,
+  key retrieval by the returned registration ID, activation, and removal.
+  Install only the key retrieved for that registration and confirm activation
+  before accepting deliveries.
   For a vendor that selects the subscription account from the credential,
   `account_check` requires the host to send the credentialed GET from
   `subscriptionAccountRequest` and compare its account to the selected
@@ -326,8 +335,9 @@ are available as typed JavaScript objects through the per-definition exports.
   response reader. `response_account` names the field the vendor returns
   in the create receipt. A mismatched or missing account fails the check.
   `account_input` names the required non-secret input carrying the same
-  identifier as the verified `event_account`. It must appear as an entire
-  create request path segment or JSON value. `subscriptionSetup` exposes it
+  identifier as the verified `event_account`. It appears as an entire create
+  request path segment or JSON value unless account verification uses one of
+  the modes above. `subscriptionSetup` exposes it
   as `accountInput` so the host can require an exact match before dispatch.
   `endpoint_input` names a different required non-secret input that occupies
   an entire create request path segment. `subscriptionSetup` exposes it as
@@ -365,6 +375,9 @@ are available as typed JavaScript objects through the per-definition exports.
   JSON encoder. The host attaches the separate credential.
   Set `body_encoding` to `form` when the create endpoint expects URL-encoded fields.
   The shared encoder uses bracketed object keys and indexed array values.
+  A create request that addresses the selected account directly can
+  declare `response_account` to confirm that same account in its receipt.
+  Pass the original public inputs as `expectedInputs` to the receipt reader.
   Set `event_types` when the registration endpoint accepts only some delivery
   events. List the supported delivery event names. The request uses each
   event's `subscribe_as` value when declared.

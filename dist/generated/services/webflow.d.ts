@@ -31,6 +31,10 @@ declare const _default: {
                     };
                 }, {
                     readonly credential: "app";
+                    readonly send: {
+                        readonly header: "Authorization";
+                        readonly value: "Bearer {token}";
+                    };
                 }];
                 readonly check: {
                     readonly request: "GET /v2/sites";
@@ -46,6 +50,9 @@ declare const _default: {
                     readonly request: "POST /v2/sites/{site_id}/webhooks";
                     readonly types_as: "single";
                     readonly require_events: true;
+                    readonly event_types: readonly ["form_submission"];
+                    readonly account_input: "site_id";
+                    readonly response_account: "siteId";
                     readonly inputs: readonly [{
                         readonly id: "site_id";
                         readonly label: "Site ID";
@@ -81,6 +88,7 @@ declare const _default: {
                         };
                         readonly body: {
                             readonly id: "582266e0cd48de0f0e3c6d8b";
+                            readonly siteId: "580e63e98c9a982ac9b8b741";
                             readonly triggerType: "form_submission";
                             readonly url: "https://example.com/webhooks";
                         };
@@ -108,6 +116,9 @@ declare const _default: {
                     };
                 };
                 readonly event_type: "{body.triggerType}";
+                readonly event_account: "{body.payload.siteId}";
+                readonly event_id: "{body.payload.id}";
+                readonly delivery_types: readonly ["form_submission"];
                 readonly examples: readonly [{
                     readonly name: "API form submission with the documented millisecond signature";
                     readonly source: "https://developers.webflow.com/data/docs/working-with-webhooks";
@@ -121,8 +132,8 @@ declare const _default: {
                     readonly expected: {
                         readonly proof: "signature";
                         readonly event: "form_submission";
-                        readonly id: null;
-                        readonly account: null;
+                        readonly id: "fixture-submission";
+                        readonly account: "fixture-site";
                     };
                 }];
                 readonly types: readonly [{
@@ -240,7 +251,7 @@ declare const _default: {
         readonly gaps: readonly [{
             readonly surface: "events";
             readonly needs: "events.webflow_scoped_delivery";
-            readonly detail: "Verify live site-token and OAuth app registration, including retry timestamps and the sender's JSON byte formatting. The documented fixture covers compact JSON. Confirm a signed site and delivery identity before enabling account-scoped setup.";
+            readonly detail: "Verify live site-token and OAuth app registration, including retry timestamps and the sender's JSON byte formatting. The documented fixture covers compact JSON. Form submissions have documented site and submission IDs. Other event types still need a verified per-delivery identity before they are offered for setup.";
         }];
     };
 };

@@ -14375,6 +14375,10 @@ export declare const api: {
                 };
             }, {
                 readonly credential: "app";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
             }];
             readonly check: {
                 readonly request: "GET /v2/sites";

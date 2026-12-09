@@ -17541,7 +17541,11 @@ export const api = {
                     }
                 },
                 {
-                    "credential": "app"
+                    "credential": "app",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
                 }
             ],
             "check": {
