@@ -2433,6 +2433,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "ebay",
+        "name": "eBay",
+        "domain": "ebay.com",
+        "categories": [
+            "commerce"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "elasticsearch",
         "name": "Elasticsearch",
         "domain": "elastic.co",
@@ -2464,6 +2479,21 @@ export const catalog = [
             {
                 "kind": "trigger",
                 "surface": "webhook",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "etsy",
+        "name": "Etsy",
+        "domain": "etsy.com",
+        "categories": [
+            "commerce"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
                 "supported": true
             }
         ]
@@ -4129,6 +4159,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "iterable",
+        "name": "Iterable",
+        "domain": "iterable.com",
+        "categories": [
+            "marketing"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "jamf",
         "name": "Jamf Pro",
         "domain": "jamf.com",
@@ -4698,6 +4744,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "lusha",
+        "name": "Lusha",
+        "domain": "lusha.com",
+        "categories": [
+            "sales"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "magento",
         "name": "Magento",
         "domain": "adobe.com",
@@ -4791,6 +4853,38 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "manychat",
+        "name": "Manychat",
+        "domain": "manychat.com",
+        "categories": [
+            "marketing",
+            "messaging"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "mastodon",
+        "name": "Mastodon",
+        "domain": "joinmastodon.org",
+        "categories": [
+            "social"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
                 "supported": true
             }
         ]
@@ -4927,6 +5021,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "microsoft-onenote",
+        "name": "Microsoft OneNote",
+        "domain": "onenote.com",
+        "categories": [
+            "documents",
+            "productivity"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "microsoft-planner",
         "name": "Microsoft Planner",
         "domain": "microsoft.com",
@@ -5015,6 +5125,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "microsoft-word",
+        "name": "Microsoft Word",
+        "domain": "microsoft.com",
+        "categories": [
+            "documents"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "millionverifier",
         "name": "MillionVerifier",
         "domain": "millionverifier.com",
@@ -5071,6 +5196,22 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "missive",
+        "name": "Missive",
+        "domain": "missiveapp.com",
+        "categories": [
+            "email",
+            "messaging"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
                 "supported": true
             }
         ]
@@ -5133,6 +5274,22 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "mural",
+        "name": "Mural",
+        "domain": "mural.co",
+        "categories": [
+            "design",
+            "whiteboards"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
                 "supported": true
             }
         ]
@@ -5268,6 +5425,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "npm",
+        "name": "npm",
+        "domain": "npmjs.com",
+        "categories": [
+            "infrastructure"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "odoo",
         "name": "Odoo",
         "domain": "odoo.com",
@@ -5301,6 +5474,21 @@ export const catalog = [
                 "kind": "trigger",
                 "surface": "webhook",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "omnisend",
+        "name": "Omnisend",
+        "domain": "omnisend.com",
+        "categories": [
+            "marketing"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
             }
         ]
     },
@@ -5386,6 +5574,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "opsgenie",
+        "name": "Opsgenie",
+        "domain": "opsgenie.com",
+        "categories": [
+            "incident-management"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "oracle-fusion-cloud",
         "name": "Oracle Fusion Cloud",
         "domain": "oracle.com",
@@ -5397,6 +5601,22 @@ export const catalog = [
                 "kind": "connector",
                 "surface": "api",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "otter",
+        "name": "Otter",
+        "domain": "otter.ai",
+        "categories": [
+            "productivity"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
             }
         ]
     },
@@ -5496,6 +5716,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "patreon",
+        "name": "Patreon",
+        "domain": "patreon.com",
+        "categories": [
+            "commerce"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "paypal",
         "name": "PayPal",
         "domain": "paypal.com",
@@ -5503,6 +5739,52 @@ export const catalog = [
             "payments"
         ],
         "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "pdfco",
+        "name": "PDF.co",
+        "domain": "pdf.co",
+        "categories": [
+            "documents"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "pendo",
+        "name": "Pendo",
+        "domain": "pendo.io",
+        "categories": [
+            "analytics"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "people-data-labs",
+        "name": "People Data Labs",
+        "domain": "peopledatalabs.com",
+        "categories": [
+            "analytics"
+        ],
         "capabilities": [
             {
                 "kind": "connector",
@@ -5553,6 +5835,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "personio",
+        "name": "Personio",
+        "domain": "personio.com",
+        "categories": [
+            "hr"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "phantombuster",
         "name": "PhantomBuster",
         "domain": "phantombuster.com",
@@ -5597,6 +5894,22 @@ export const catalog = [
         "categories": [
             "databases",
             "infrastructure"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "pinterest",
+        "name": "Pinterest",
+        "domain": "pinterest.com",
+        "categories": [
+            "social"
         ],
         "apiTools": true,
         "capabilities": [
@@ -5831,6 +6144,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "recurly",
+        "name": "Recurly",
+        "domain": "recurly.com",
+        "categories": [
+            "payments"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "reddit",
         "name": "Reddit",
         "domain": "reddit.com",
@@ -5896,6 +6224,21 @@ export const catalog = [
                 "surface": "webhook",
                 "supported": true,
                 "manualSetup": true
+            }
+        ]
+    },
+    {
+        "id": "retool",
+        "name": "Retool",
+        "domain": "retool.com",
+        "categories": [
+            "infrastructure"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
             }
         ]
     },
@@ -6304,6 +6647,68 @@ export const catalog = [
         ]
     },
     {
+        "id": "stability-ai",
+        "name": "Stability AI",
+        "domain": "stability.ai",
+        "categories": [
+            "design"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "statuspage",
+        "name": "Statuspage",
+        "domain": "statuspage.io",
+        "categories": [
+            "incident-management"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "storyblok",
+        "name": "Storyblok",
+        "domain": "storyblok.com",
+        "categories": [
+            "cms"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "strava",
+        "name": "Strava",
+        "domain": "strava.com",
+        "categories": [
+            "analytics"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "stripe",
         "name": "Stripe",
         "domain": "stripe.com",
@@ -6364,6 +6769,37 @@ export const catalog = [
             "forms",
             "analytics"
         ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "tableau",
+        "name": "Tableau",
+        "domain": "tableau.com",
+        "categories": [
+            "analytics"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "tailscale",
+        "name": "Tailscale",
+        "domain": "tailscale.com",
+        "categories": [
+            "infrastructure"
+        ],
+        "apiTools": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6436,6 +6872,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "teachable",
+        "name": "Teachable",
+        "domain": "teachable.com",
+        "categories": [
+            "cms",
+            "commerce"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "telegram",
         "name": "Telegram",
         "domain": "telegram.org",
@@ -6457,6 +6909,69 @@ export const catalog = [
             {
                 "kind": "channel",
                 "surface": "channel",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "temporal",
+        "name": "Temporal",
+        "domain": "temporal.io",
+        "categories": [
+            "infrastructure"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "thinkific",
+        "name": "Thinkific",
+        "domain": "thinkific.com",
+        "categories": [
+            "cms",
+            "commerce"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "ticktick",
+        "name": "TickTick",
+        "domain": "ticktick.com",
+        "categories": [
+            "productivity",
+            "project-management"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "tiktok",
+        "name": "TikTok",
+        "domain": "tiktok.com",
+        "categories": [
+            "social",
+            "video"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
                 "supported": true
             }
         ]
@@ -6543,6 +7058,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "trustpilot",
+        "name": "Trustpilot",
+        "domain": "trustpilot.com",
+        "categories": [
+            "customer-support",
+            "marketing"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "twilio",
         "name": "Twilio",
         "domain": "twilio.com",
@@ -6616,6 +7147,38 @@ export const catalog = [
         ]
     },
     {
+        "id": "typesense",
+        "name": "Typesense",
+        "domain": "typesense.org",
+        "categories": [
+            "databases",
+            "infrastructure"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "unbounce",
+        "name": "Unbounce",
+        "domain": "unbounce.com",
+        "categories": [
+            "marketing",
+            "website-builder"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "uptimerobot",
         "name": "UptimeRobot",
         "domain": "uptimerobot.com",
@@ -6632,6 +7195,37 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "mcp",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "vanta",
+        "name": "Vanta",
+        "domain": "vanta.com",
+        "categories": [
+            "infrastructure",
+            "monitoring"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "vapi",
+        "name": "Vapi",
+        "domain": "vapi.ai",
+        "categories": [
+            "communications"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
                 "supported": true
             }
         ]
@@ -6703,6 +7297,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "vimeo",
+        "name": "Vimeo",
+        "domain": "vimeo.com",
+        "categories": [
+            "video"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "wealthbox",
         "name": "Wealthbox",
         "domain": "wealthbox.com",
@@ -6714,6 +7323,22 @@ export const catalog = [
                 "kind": "connector",
                 "surface": "api",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "weaviate",
+        "name": "Weaviate",
+        "domain": "weaviate.io",
+        "categories": [
+            "databases",
+            "infrastructure"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
             }
         ]
     },
@@ -6807,6 +7432,51 @@ export const catalog = [
         "domain": "wikipedia.org",
         "categories": [
             "documentation"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "wise",
+        "name": "Wise",
+        "domain": "wise.com",
+        "categories": [
+            "payments"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "wistia",
+        "name": "Wistia",
+        "domain": "wistia.com",
+        "categories": [
+            "video"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "wix",
+        "name": "Wix",
+        "domain": "wix.com",
+        "categories": [
+            "website-builder"
         ],
         "capabilities": [
             {
@@ -7024,6 +7694,21 @@ export const catalog = [
         ]
     },
     {
+        "id": "youtrack",
+        "name": "YouTrack",
+        "domain": "jetbrains.com",
+        "categories": [
+            "issue-tracking"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "youtube",
         "name": "YouTube",
         "domain": "youtube.com",
@@ -7066,6 +7751,22 @@ export const catalog = [
         ]
     },
     {
+        "id": "zendesk-sell",
+        "name": "Zendesk Sell",
+        "domain": "zendesk.com",
+        "categories": [
+            "crm"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "zep",
         "name": "Zep",
         "domain": "getzep.com",
@@ -7093,6 +7794,37 @@ export const catalog = [
                 "kind": "connector",
                 "surface": "api",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "zoho-books",
+        "name": "Zoho Books",
+        "domain": "zoho.com",
+        "categories": [
+            "accounting"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "zoho-campaigns",
+        "name": "Zoho Campaigns",
+        "domain": "zoho.com",
+        "categories": [
+            "marketing"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
             }
         ]
     },
@@ -7132,6 +7864,70 @@ export const catalog = [
         ]
     },
     {
+        "id": "zoho-invoice",
+        "name": "Zoho Invoice",
+        "domain": "zoho.com",
+        "categories": [
+            "accounting"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "zoho-mail",
+        "name": "Zoho Mail",
+        "domain": "zoho.com",
+        "categories": [
+            "email"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "zoho-people",
+        "name": "Zoho People",
+        "domain": "zoho.com",
+        "categories": [
+            "hr"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
+        "id": "zoho-projects",
+        "name": "Zoho Projects",
+        "domain": "zoho.com",
+        "categories": [
+            "project-management"
+        ],
+        "apiTools": true,
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
+            }
+        ]
+    },
+    {
         "id": "zoom",
         "name": "Zoom",
         "domain": "zoom.us",
@@ -7154,6 +7950,21 @@ export const catalog = [
                 "kind": "trigger",
                 "surface": "webhook",
                 "supported": false
+            }
+        ]
+    },
+    {
+        "id": "zuora",
+        "name": "Zuora",
+        "domain": "zuora.com",
+        "categories": [
+            "commerce"
+        ],
+        "capabilities": [
+            {
+                "kind": "connector",
+                "surface": "api",
+                "supported": true
             }
         ]
     }
