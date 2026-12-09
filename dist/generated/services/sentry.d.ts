@@ -16,6 +16,8 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/getsentry/sentry-api-schema/main/openapi-derefed.json";
+                readonly document_base_url: "https://sentry.io/api/0";
+                readonly document_operations: readonly ["retrieveApiIndex"];
                 readonly base_url: "https://sentry.io";
                 readonly accepts: readonly [{
                     readonly credential: "auth_token";

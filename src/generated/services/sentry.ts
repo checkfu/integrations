@@ -23,6 +23,10 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://raw.githubusercontent.com/getsentry/sentry-api-schema/main/openapi-derefed.json",
+        "document_base_url": "https://sentry.io/api/0",
+        "document_operations": [
+          "retrieveApiIndex"
+        ],
         "base_url": "https://sentry.io",
         "accepts": [
           {

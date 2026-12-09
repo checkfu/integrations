@@ -122,9 +122,9 @@ export function makeProbeRequest({ waitMs = 200 } = {}) {
   })
 }
 
-export function makeSourceRequest({ timeoutMs = 12_000 } = {}) {
+export function makeSourceRequest({ timeoutMs = 12_000, maximumBytes = 12 * 1024 * 1024 } = {}) {
   return publicRequest({
-    waitMs: 200, allowQuery: true, timeoutMs, maximumBytes: 12 * 1024 * 1024,
+    waitMs: 200, allowQuery: true, timeoutMs, maximumBytes,
     userAgent: "checkfu-integrations-source-review/1 " + repository,
   })
 }

@@ -956,6 +956,8 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://auth0.com/docs/oas/management/v2/management-api-oas.json";
+            readonly document_base_url: "https://{tenant_domain}/api/v2";
+            readonly document_operations: readonly ["tenant_settings_route"];
             readonly base_url: "https://{tenant_domain}";
             readonly accepts: readonly [{
                 readonly credential: "management_token";
@@ -11915,6 +11917,8 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/getsentry/sentry-api-schema/main/openapi-derefed.json";
+            readonly document_base_url: "https://sentry.io/api/0";
+            readonly document_operations: readonly ["retrieveApiIndex"];
             readonly base_url: "https://sentry.io";
             readonly accepts: readonly [{
                 readonly credential: "auth_token";

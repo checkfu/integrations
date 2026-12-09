@@ -1183,6 +1183,10 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://auth0.com/docs/oas/management/v2/management-api-oas.json",
+      "document_base_url": "https://{tenant_domain}/api/v2",
+      "document_operations": [
+        "tenant_settings_route"
+      ],
       "base_url": "https://{tenant_domain}",
       "accepts": [
         {
@@ -14630,6 +14634,10 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://raw.githubusercontent.com/getsentry/sentry-api-schema/main/openapi-derefed.json",
+      "document_base_url": "https://sentry.io/api/0",
+      "document_operations": [
+        "retrieveApiIndex"
+      ],
       "base_url": "https://sentry.io",
       "accepts": [
         {
