@@ -22,6 +22,10 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://developers.zoom.us/api/zoap/meetings/methods/",
+        "document_base_url": "https://{region.api}/v2",
+        "document_operations": [
+          "meetings"
+        ],
         "more_descriptions": [
           "https://developers.zoom.us/api/zoap/users/methods/",
           "https://developers.zoom.us/api/zoap/accounts/methods/",
@@ -227,8 +231,9 @@ export default {
         ]
       },
       "api": {
-        "read": "2026-11-29",
+        "read": "2026-12-09",
         "from": [
+          "https://developers.zoom.us/docs/api/meetings/",
           "https://developers.zoom.us/.well-known/api-catalog.json",
           "https://developers.zoom.us/api/zoap/meetings/methods/",
           "https://developers.zoom.us/api/zoap/users/methods/",

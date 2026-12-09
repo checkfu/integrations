@@ -9,6 +9,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml";
+                readonly document_operations: readonly ["GET_v3_domains_name_tracking"];
                 readonly base_url: "https://{region.api}";
                 readonly body: "form";
                 readonly accepts: readonly [{
@@ -125,7 +126,7 @@ declare const _default: {
             };
             readonly api: {
                 readonly read: "2026-12-09";
-                readonly from: readonly ["https://documentation.mailgun.com/docs/mailgun/api-reference/mg-auth.md", "https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview.md", "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun", "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml", "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/domains/get-v4-domains.md"];
+                readonly from: readonly ["https://documentation.mailgun.com/docs/mailgun/api-reference/mg-auth.md", "https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview.md", "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun", "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml", "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/domains/get-v4-domains.md", "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/domain-tracking"];
             };
             readonly settings: {
                 readonly read: "2026-11-30";

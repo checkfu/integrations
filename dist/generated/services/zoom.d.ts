@@ -15,6 +15,8 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://developers.zoom.us/api/zoap/meetings/methods/";
+                readonly document_base_url: "https://{region.api}/v2";
+                readonly document_operations: readonly ["meetings"];
                 readonly more_descriptions: readonly ["https://developers.zoom.us/api/zoap/users/methods/", "https://developers.zoom.us/api/zoap/accounts/methods/", "https://developers.zoom.us/api/zoap/chat/methods/", "https://developers.zoom.us/api/zoap/phone/methods/", "https://developers.zoom.us/api/zoap/calendar/methods/", "https://developers.zoom.us/api/zoap/mail/methods/", "https://developers.zoom.us/api/zoap/scheduler/methods/", "https://developers.zoom.us/api/zoap/whiteboard/methods/", "https://developers.zoom.us/api/zoap/tasks/methods/"];
                 readonly base_url: "https://{region.api}";
                 readonly accepts: readonly [{
@@ -159,8 +161,8 @@ declare const _default: {
                 readonly from: readonly ["https://developers.zoom.us/docs/mcp.md", "https://developers.zoom.us/docs/mcp/servers/connect-to-zoom-mcp-servers.md", "https://developers.zoom.us/.well-known/mcp/server-card.json"];
             };
             readonly api: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://developers.zoom.us/.well-known/api-catalog.json", "https://developers.zoom.us/api/zoap/meetings/methods/", "https://developers.zoom.us/api/zoap/users/methods/", "https://developers.zoom.us/api/zoap/accounts/methods/", "https://developers.zoom.us/api/zoap/chat/methods/", "https://developers.zoom.us/api/zoap/phone/methods/", "https://developers.zoom.us/api/zoap/calendar/methods/", "https://developers.zoom.us/api/zoap/mail/methods/", "https://developers.zoom.us/api/zoap/scheduler/methods/", "https://developers.zoom.us/api/zoap/whiteboard/methods/", "https://developers.zoom.us/api/zoap/tasks/methods/", "https://developers.zoom.us/docs/api/using-zoom-apis/", "https://developers.zoom.us/docs/integrations/oauth.md"];
+                readonly read: "2026-12-09";
+                readonly from: readonly ["https://developers.zoom.us/docs/api/meetings/", "https://developers.zoom.us/.well-known/api-catalog.json", "https://developers.zoom.us/api/zoap/meetings/methods/", "https://developers.zoom.us/api/zoap/users/methods/", "https://developers.zoom.us/api/zoap/accounts/methods/", "https://developers.zoom.us/api/zoap/chat/methods/", "https://developers.zoom.us/api/zoap/phone/methods/", "https://developers.zoom.us/api/zoap/calendar/methods/", "https://developers.zoom.us/api/zoap/mail/methods/", "https://developers.zoom.us/api/zoap/scheduler/methods/", "https://developers.zoom.us/api/zoap/whiteboard/methods/", "https://developers.zoom.us/api/zoap/tasks/methods/", "https://developers.zoom.us/docs/api/using-zoom-apis/", "https://developers.zoom.us/docs/integrations/oauth.md"];
             };
             readonly settings: {
                 readonly read: "2026-11-30";

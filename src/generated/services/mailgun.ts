@@ -14,6 +14,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml",
+        "document_operations": [
+          "GET_v3_domains_name_tracking"
+        ],
         "base_url": "https://{region.api}",
         "body": "form",
         "accepts": [
@@ -174,7 +177,8 @@ export default {
           "https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview.md",
           "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun",
           "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml",
-          "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/domains/get-v4-domains.md"
+          "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/domains/get-v4-domains.md",
+          "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/domain-tracking"
         ]
       },
       "settings": {

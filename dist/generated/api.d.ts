@@ -8018,6 +8018,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml";
+            readonly document_operations: readonly ["GET_v3_domains_name_tracking"];
             readonly base_url: "https://{region.api}";
             readonly body: "form";
             readonly accepts: readonly [{
@@ -15285,6 +15286,8 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://developers.zoom.us/api/zoap/meetings/methods/";
+            readonly document_base_url: "https://{region.api}/v2";
+            readonly document_operations: readonly ["meetings"];
             readonly more_descriptions: readonly ["https://developers.zoom.us/api/zoap/users/methods/", "https://developers.zoom.us/api/zoap/accounts/methods/", "https://developers.zoom.us/api/zoap/chat/methods/", "https://developers.zoom.us/api/zoap/phone/methods/", "https://developers.zoom.us/api/zoap/calendar/methods/", "https://developers.zoom.us/api/zoap/mail/methods/", "https://developers.zoom.us/api/zoap/scheduler/methods/", "https://developers.zoom.us/api/zoap/whiteboard/methods/", "https://developers.zoom.us/api/zoap/tasks/methods/"];
             readonly base_url: "https://{region.api}";
             readonly accepts: readonly [{
