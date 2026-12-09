@@ -355,7 +355,9 @@ test("catalog registration fixtures parse with no API credential or transport", 
       }
       verifiedAccount = selected
     }
-    const readFixture = source => readSubscription(source, Response.json(body), { nowMs, verifiedAccount })
+    const readFixture = source => readSubscription(source, Response.json(body), {
+      nowMs, verifiedAccount, expectedCallbackUrl: example.request_url, expectedEvents: example.request_events,
+    })
     const receipt = await readFixture(id)
     assert.deepEqual(await readFixture(definition), receipt, id)
     assert.equal(receipt.id !== null, subscribe.id !== undefined, id)
@@ -714,12 +716,25 @@ test("declared create receipts confirm exactly the requested callback and event 
   events.types.find(option => option.type === "issue_comment").subscribe_as = "comments"
   events.subscribe.response_callback_url = "config.url"
   events.subscribe.response_events = "events"
-  const source = defineService({ ...definition, id: "custom-registration-receipt" })
   const expectedEvents = ["issue_comment", "push"]
   const options = { expectedCallbackUrl: endpoint, expectedEvents }
+  const receipt = { id: 42, config: { url: "https://checks.example.com:443/received" }, events: ["push", "comments"] }
+  const { source: citation } = events.subscribe.response_example
+  events.subscribe.response_example = { source: citation, request_url: endpoint, request_events: expectedEvents, body: receipt }
+  for (const { field, invalid } of [
+    { field: "request_url", invalid: undefined },
+    { field: "request_url", invalid: "https://someone@checks.example.com/received" },
+    { field: "request_events", invalid: undefined },
+    { field: "request_events", invalid: ["issue_comment", "issue_comment"] },
+    { field: "body", invalid: [] },
+  ]) {
+    const copy = structuredClone(definition)
+    copy.reference.surfaces.events.subscribe.response_example[field] = invalid
+    assert.throws(() => defineService(copy), { message: new RegExp(`response_example.${field}`, "u") })
+  }
+  const source = defineService({ ...definition, id: "custom-registration-receipt" })
   const request = subscribeRequest(source, { url: endpoint, events: expectedEvents, secret: "fixture-secret", inputs })
   assert.deepEqual(/** @type {any} */ (await request.request.json()).events, ["comments", "push"])
-  const receipt = { id: 42, config: { url: "https://checks.example.com:443/received" }, events: ["push", "comments"] }
   assert.equal((await readSubscription(source, Response.json(receipt), options)).id, "42")
   for (const body of [
     { ...receipt, config: { url: "https://checks.example.com/different" } },
