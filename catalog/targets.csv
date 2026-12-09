@@ -288,14 +288,14 @@ rank,service,group,directories_listing_it,catalog_id_today
 287,Chroma,3: chosen by judgement,1,chroma
 288,Circle,3: chosen by judgement,1,circle
 289,CircleCI,3: chosen by judgement,1,circleci
-290,Clearbit,3: chosen by judgement,1,
+290,Clearbit,3: chosen by judgement,1,clearbit
 291,Clerk,3: chosen by judgement,1,clerk
 292,ClickFunnels,3: chosen by judgement,1,clickfunnels
 293,ClickHouse,3: chosen by judgement,1,clickhouse
 294,Close,3: chosen by judgement,1,close
 295,CloudConvert,3: chosen by judgement,1,cloudconvert
 296,Cloudinary,3: chosen by judgement,1,cloudinary
-297,Coinbase,3: chosen by judgement,0,
+297,Coinbase,3: chosen by judgement,0,coinbase
 298,Constant Contact,3: chosen by judgement,1,constant-contact
 299,Crisp,3: chosen by judgement,1,crisp
 300,CrowdStrike,3: chosen by judgement,1,crowdstrike
@@ -311,13 +311,13 @@ rank,service,group,directories_listing_it,catalog_id_today
 310,Drata,3: chosen by judgement,0,drata
 311,Drift,3: chosen by judgement,1,
 312,Drip,3: chosen by judgement,1,drip
-313,Drupal,3: chosen by judgement,1,
+313,Drupal,3: chosen by judgement,1,drupal
 314,Dynatrace,3: chosen by judgement,1,dynatrace
 315,EasyPost,3: chosen by judgement,0,easypost
 316,eBay,3: chosen by judgement,0,ebay
 317,Etsy,3: chosen by judgement,0,etsy
-318,Evernote,3: chosen by judgement,0,
-319,Expensify,3: chosen by judgement,1,
+318,Evernote,3: chosen by judgement,0,evernote
+319,Expensify,3: chosen by judgement,1,expensify
 320,Facebook Messenger,3: chosen by judgement,0,facebook-messenger
 321,Fillout Forms,3: chosen by judgement,1,fillout
 322,Fivetran,3: chosen by judgement,1,fivetran
@@ -338,7 +338,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 337,Gusto,3: chosen by judgement,0,gusto
 338,HashiCorp Vault,3: chosen by judgement,1,hashicorp-vault
 339,HCP Terraform,3: chosen by judgement,0,hcp-terraform
-340,Heap,3: chosen by judgement,0,
+340,Heap,3: chosen by judgement,0,heap
 341,Heroku,3: chosen by judgement,0,heroku
 342,HeyGen,3: chosen by judgement,1,heygen
 343,HiBob,3: chosen by judgement,0,hibob
@@ -366,21 +366,21 @@ rank,service,group,directories_listing_it,catalog_id_today
 365,LiveChat,3: chosen by judgement,0,livechat
 366,Lokalise,3: chosen by judgement,1,lokalise
 367,Looker,3: chosen by judgement,0,looker
-368,Loom,3: chosen by judgement,0,
+368,Loom,3: chosen by judgement,0,loom
 369,Lucid,3: chosen by judgement,0,lucid
 370,Lusha,3: chosen by judgement,1,lusha
 371,Mailchimp Transactional,3: chosen by judgement,1,
 372,Manychat,3: chosen by judgement,1,manychat
 373,Marketo,3: chosen by judgement,1,marketo
 374,Mastodon,3: chosen by judgement,1,mastodon
-375,Matomo,3: chosen by judgement,1,
-376,Medium,3: chosen by judgement,1,
+375,Matomo,3: chosen by judgement,1,matomo
+376,Medium,3: chosen by judgement,1,medium
 377,Meilisearch,3: chosen by judgement,0,meilisearch
 378,Meta Ads,3: chosen by judgement,0,meta-ads
-379,Microsoft Advertising,3: chosen by judgement,0,
+379,Microsoft Advertising,3: chosen by judgement,0,microsoft-advertising
 380,Microsoft OneNote,3: chosen by judgement,1,microsoft-onenote
 381,Microsoft Word,3: chosen by judgement,1,microsoft-word
-382,Mindbody,3: chosen by judgement,1,
+382,Mindbody,3: chosen by judgement,1,mindbody
 383,Miro,3: chosen by judgement,0,miro
 384,Missive,3: chosen by judgement,1,missive
 385,Mollie,3: chosen by judgement,1,mollie
@@ -388,17 +388,17 @@ rank,service,group,directories_listing_it,catalog_id_today
 387,Mux,3: chosen by judgement,0,mux
 388,New Relic,3: chosen by judgement,1,
 389,npm,3: chosen by judgement,1,npm
-390,Obsidian,3: chosen by judgement,1,
+390,CoinGecko,3: chosen by judgement,1,coingecko
 391,Ollama,3: chosen by judgement,1,ollama
 392,Omnisend,3: chosen by judgement,1,omnisend
-393,OneLogin,3: chosen by judgement,0,
+393,OneLogin,3: chosen by judgement,0,onelogin
 394,OneSignal,3: chosen by judgement,0,onesignal
-395,OpenPhone,3: chosen by judgement,1,
+395,OpenPhone,3: chosen by judgement,1,quo
 396,Opsgenie,3: chosen by judgement,0,opsgenie
 397,Otter,3: chosen by judgement,1,otter
-398,Outreach,3: chosen by judgement,0,
-399,PandaDoc,3: chosen by judgement,1,
-400,Paperform,3: chosen by judgement,1,
+398,Outreach,3: chosen by judgement,0,outreach
+399,PandaDoc,3: chosen by judgement,1,pandadoc
+400,Paperform,3: chosen by judgement,1,paperform
 401,Pardot,3: chosen by judgement,1,pardot
 402,Patreon,3: chosen by judgement,0,patreon
 403,PDF.co,3: chosen by judgement,1,pdfco
@@ -415,15 +415,15 @@ rank,service,group,directories_listing_it,catalog_id_today
 414,Printful,3: chosen by judgement,0,printful
 415,Prismic,3: chosen by judgement,0,prismic
 416,Productboard,3: chosen by judgement,1,productboard
-417,Pusher,3: chosen by judgement,0,
+417,Pusher,3: chosen by judgement,0,pusher
 418,Railway,3: chosen by judgement,1,
-419,Ramp,3: chosen by judgement,1,
+419,Ramp,3: chosen by judgement,1,ramp
 420,Razorpay,3: chosen by judgement,1,razorpay
-421,Recall.ai,3: chosen by judgement,1,
+421,Recall.ai,3: chosen by judgement,1,recall-ai
 422,Recurly,3: chosen by judgement,1,recurly
 423,Render,3: chosen by judgement,0,render
-424,Reply.io,3: chosen by judgement,1,
-425,Respond.io,3: chosen by judgement,1,
+424,Reply.io,3: chosen by judgement,1,reply-io
+425,Respond.io,3: chosen by judgement,1,respond-io
 426,Retell AI,3: chosen by judgement,1,retell-ai
 427,Retool,3: chosen by judgement,0,retool
 428,RevenueCat,3: chosen by judgement,1,revenuecat
@@ -433,21 +433,21 @@ rank,service,group,directories_listing_it,catalog_id_today
 432,RudderStack,3: chosen by judgement,0,rudderstack
 433,Sage Accounting,3: chosen by judgement,1,sage-accounting
 434,Sage Intacct,3: chosen by judgement,1,sage-intacct
-435,Salesloft,3: chosen by judgement,1,
+435,Salesloft,3: chosen by judgement,1,salesloft
 436,Sanity,3: chosen by judgement,0,sanity
-437,SAP Concur,3: chosen by judgement,1,
-438,SAP S/4HANA,3: chosen by judgement,1,
-439,SAP SuccessFactors,3: chosen by judgement,0,
-440,Semrush,3: chosen by judgement,1,
-441,Serper,3: chosen by judgement,1,
-442,Shippo,3: chosen by judgement,1,
+437,SAP Concur,3: chosen by judgement,1,sap-concur
+438,SAP S/4HANA,3: chosen by judgement,1,sap-s4hana
+439,SAP SuccessFactors,3: chosen by judgement,0,sap-successfactors
+440,Semrush,3: chosen by judgement,1,semrush
+441,Serper,3: chosen by judgement,1,serper
+442,Shippo,3: chosen by judgement,1,shippo
 443,ShipStation,3: chosen by judgement,0,shipstation
 444,SignNow,3: chosen by judgement,1,signnow
 445,Sinch,3: chosen by judgement,0,sinch
-446,SmartSuite,3: chosen by judgement,1,
-447,Snapchat Ads,3: chosen by judgement,0,
-448,Snyk,3: chosen by judgement,0,
-449,SonarQube Cloud,3: chosen by judgement,0,
+446,SmartSuite,3: chosen by judgement,1,smartsuite
+447,Snapchat Ads,3: chosen by judgement,0,snapchat-ads
+448,Snyk,3: chosen by judgement,0,snyk
+449,SonarQube Cloud,3: chosen by judgement,0,sonarqube-cloud
 450,SparkPost,3: chosen by judgement,0,sparkpost
 451,Squarespace,3: chosen by judgement,0,
 452,Stability AI,3: chosen by judgement,1,stability-ai
@@ -471,7 +471,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 470,Trustpilot,3: chosen by judgement,0,trustpilot
 471,Typesense,3: chosen by judgement,0,typesense
 472,Unbounce,3: chosen by judgement,1,unbounce
-473,Upstash,3: chosen by judgement,1,
+473,Upstash,3: chosen by judgement,1,upstash
 474,Vanta,3: chosen by judgement,1,vanta
 475,Vapi,3: chosen by judgement,1,vapi
 476,Viber,3: chosen by judgement,0,
@@ -480,14 +480,14 @@ rank,service,group,directories_listing_it,catalog_id_today
 479,VTEX,3: chosen by judgement,1,vtex
 480,Wave,3: chosen by judgement,0,
 481,Weaviate,3: chosen by judgement,1,weaviate
-482,WeChat,3: chosen by judgement,0,
+482,WeChat,3: chosen by judgement,0,wechat
 483,Wise,3: chosen by judgement,1,wise
 484,Wistia,3: chosen by judgement,1,wistia
 485,Wix,3: chosen by judgement,0,wix
-486,Wiz,3: chosen by judgement,0,
+486,Wiz,3: chosen by judgement,0,wiz
 487,Wordpress Site,3: chosen by judgement,0,wordpress-site
 488,WorkOS,3: chosen by judgement,0,workos
-489,Yotpo,3: chosen by judgement,0,
+489,Yotpo,3: chosen by judgement,0,yotpo
 490,You.com,3: chosen by judgement,1,
 491,YouTrack,3: chosen by judgement,1,youtrack
 492,Zendesk Sell,3: chosen by judgement,1,zendesk-sell
@@ -497,7 +497,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 496,Zoho Mail,3: chosen by judgement,1,zoho-mail
 497,Zoho People,3: chosen by judgement,0,zoho-people
 498,Zoho Projects,3: chosen by judgement,0,zoho-projects
-499,ZoomInfo,3: chosen by judgement,1,
+499,ZoomInfo,3: chosen by judgement,1,zoominfo
 500,Zuora,3: chosen by judgement,1,zuora
 ,Adalo,reserve,1,
 ,Agile CRM,reserve,1,
@@ -523,7 +523,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 ,Bland AI,reserve,1,
 ,Bloomerang,reserve,1,
 ,Browse AI,reserve,1,
-,Buttondown,reserve,1,
+,Buttondown,reserve,1,buttondown
 ,Capsule CRM,reserve,1,
 ,CB Insights,reserve,1,
 ,Chatbase,reserve,1,
@@ -533,7 +533,6 @@ rank,service,group,directories_listing_it,catalog_id_today
 ,ClickSend SMS,reserve,1,
 ,Codecov,reserve,0,
 ,Cognito Forms,reserve,1,
-,CoinGecko,reserve,1,
 ,Convex,reserve,1,
 ,Copy.ai,reserve,1,
 ,Coupa,reserve,1,
@@ -547,13 +546,13 @@ rank,service,group,directories_listing_it,catalog_id_today
 ,EmailOctopus,reserve,1,
 ,ERPNext,reserve,1,
 ,Everhour,reserve,1,
-,Fathom Analytics,reserve,1,
+,Fathom Analytics,reserve,1,fathom-analytics
 ,Findymail,reserve,1,
 ,Folk,reserve,1,
 ,Formbricks,reserve,1,
 ,FreeAgent,reserve,1,
 ,G2,reserve,0,
-,Gitea,reserve,1,
+,Gitea,reserve,1,gitea
 ,Glide,reserve,1,
 ,Google AppSheet,reserve,1,
 ,Google Cloud Natural Language,reserve,1,
@@ -619,7 +618,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 ,Pylon,reserve,1,
 ,Quaderno,reserve,1,
 ,QuickChart,reserve,1,
-,Readwise,reserve,1,
+,Readwise,reserve,1,readwise
 ,Reducto,reserve,1,
 ,Rocketlane,reserve,1,
 ,Rundeck,reserve,1,
@@ -634,7 +633,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 ,SecurityScorecard,reserve,1,
 ,Sendblue,reserve,1,
 ,SendPulse,reserve,1,
-,Short.io,reserve,1,
+,Short.io,reserve,1,short-io
 ,Similarweb,reserve,1,
 ,SimplyBook.me,reserve,1,
 ,Slite,reserve,1,
@@ -670,4 +669,4 @@ rank,service,group,directories_listing_it,catalog_id_today
 ,Zoho Bookings,reserve,1,
 ,Zoho Inventory,reserve,0,
 ,Zoho Sign,reserve,0,
-,Zulip,reserve,1,
+,Zulip,reserve,1,zulip

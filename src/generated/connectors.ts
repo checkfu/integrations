@@ -73,6 +73,7 @@ import connector_google_slides from "./connectors/google-slides.js"
 import connector_google_tasks from "./connectors/google-tasks.js"
 import connector_grafana from "./connectors/grafana.js"
 import connector_gravity_forms from "./connectors/gravity-forms.js"
+import connector_heap from "./connectors/heap.js"
 import connector_helpscout from "./connectors/helpscout.js"
 import connector_highlevel from "./connectors/highlevel.js"
 import connector_honeycomb from "./connectors/honeycomb.js"
@@ -101,8 +102,10 @@ import connector_monday from "./connectors/monday.js"
 import connector_netlify from "./connectors/netlify.js"
 import connector_nocodb from "./connectors/nocodb.js"
 import connector_notion from "./connectors/notion.js"
+import connector_outreach from "./connectors/outreach.js"
 import connector_paddle from "./connectors/paddle.js"
 import connector_pagerduty from "./connectors/pagerduty.js"
+import connector_pandadoc from "./connectors/pandadoc.js"
 import connector_persona from "./connectors/persona.js"
 import connector_phantombuster from "./connectors/phantombuster.js"
 import connector_pipedrive from "./connectors/pipedrive.js"
@@ -110,20 +113,25 @@ import connector_planetscale from "./connectors/planetscale.js"
 import connector_polar from "./connectors/polar.js"
 import connector_posthog from "./connectors/posthog.js"
 import connector_prismic from "./connectors/prismic.js"
+import connector_readwise from "./connectors/readwise.js"
 import connector_render from "./connectors/render.js"
 import connector_resend from "./connectors/resend.js"
+import connector_respond_io from "./connectors/respond-io.js"
 import connector_ringcentral from "./connectors/ringcentral.js"
 import connector_rudderstack from "./connectors/rudderstack.js"
 import connector_salesforce from "./connectors/salesforce.js"
+import connector_salesloft from "./connectors/salesloft.js"
 import connector_sanity from "./connectors/sanity.js"
 import connector_sentry from "./connectors/sentry.js"
 import connector_serpapi from "./connectors/serpapi.js"
 import connector_seven from "./connectors/seven.js"
+import connector_shippo from "./connectors/shippo.js"
 import connector_signnow from "./connectors/signnow.js"
 import connector_sinch from "./connectors/sinch.js"
 import connector_slack from "./connectors/slack.js"
 import connector_smartlead from "./connectors/smartlead.js"
 import connector_smartsheet from "./connectors/smartsheet.js"
+import connector_smartsuite from "./connectors/smartsuite.js"
 import connector_sparkpost from "./connectors/sparkpost.js"
 import connector_square from "./connectors/square.js"
 import connector_strapi from "./connectors/strapi.js"
@@ -136,6 +144,7 @@ import connector_teamwork from "./connectors/teamwork.js"
 import connector_todoist from "./connectors/todoist.js"
 import connector_trigger_dev from "./connectors/trigger-dev.js"
 import connector_typeform from "./connectors/typeform.js"
+import connector_upstash from "./connectors/upstash.js"
 import connector_uptimerobot from "./connectors/uptimerobot.js"
 import connector_vercel from "./connectors/vercel.js"
 import connector_vero from "./connectors/vero.js"
@@ -147,6 +156,7 @@ import connector_wrike from "./connectors/wrike.js"
 import connector_x from "./connectors/x.js"
 import connector_zendesk from "./connectors/zendesk.js"
 import connector_zoom from "./connectors/zoom.js"
+import connector_zoominfo from "./connectors/zoominfo.js"
 
 export const connectors = {
   "affinity": connector_affinity,
@@ -223,6 +233,7 @@ export const connectors = {
   "google-tasks": connector_google_tasks,
   "grafana": connector_grafana,
   "gravity-forms": connector_gravity_forms,
+  "heap": connector_heap,
   "helpscout": connector_helpscout,
   "highlevel": connector_highlevel,
   "honeycomb": connector_honeycomb,
@@ -251,8 +262,10 @@ export const connectors = {
   "netlify": connector_netlify,
   "nocodb": connector_nocodb,
   "notion": connector_notion,
+  "outreach": connector_outreach,
   "paddle": connector_paddle,
   "pagerduty": connector_pagerduty,
+  "pandadoc": connector_pandadoc,
   "persona": connector_persona,
   "phantombuster": connector_phantombuster,
   "pipedrive": connector_pipedrive,
@@ -260,20 +273,25 @@ export const connectors = {
   "polar": connector_polar,
   "posthog": connector_posthog,
   "prismic": connector_prismic,
+  "readwise": connector_readwise,
   "render": connector_render,
   "resend": connector_resend,
+  "respond-io": connector_respond_io,
   "ringcentral": connector_ringcentral,
   "rudderstack": connector_rudderstack,
   "salesforce": connector_salesforce,
+  "salesloft": connector_salesloft,
   "sanity": connector_sanity,
   "sentry": connector_sentry,
   "serpapi": connector_serpapi,
   "seven": connector_seven,
+  "shippo": connector_shippo,
   "signnow": connector_signnow,
   "sinch": connector_sinch,
   "slack": connector_slack,
   "smartlead": connector_smartlead,
   "smartsheet": connector_smartsheet,
+  "smartsuite": connector_smartsuite,
   "sparkpost": connector_sparkpost,
   "square": connector_square,
   "strapi": connector_strapi,
@@ -286,6 +304,7 @@ export const connectors = {
   "todoist": connector_todoist,
   "trigger-dev": connector_trigger_dev,
   "typeform": connector_typeform,
+  "upstash": connector_upstash,
   "uptimerobot": connector_uptimerobot,
   "vercel": connector_vercel,
   "vero": connector_vero,
@@ -297,4 +316,5 @@ export const connectors = {
   "x": connector_x,
   "zendesk": connector_zendesk,
   "zoom": connector_zoom,
+  "zoominfo": connector_zoominfo,
 } as const

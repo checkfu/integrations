@@ -950,6 +950,29 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In Polar, open Settings, Webhooks and click Add Endpoint.", "Enter this as the URL: {events_url}", "Leave the delivery format on Raw, which sends JSON.", "Select the events you want to receive and click Create webhook.", "Open the endpoint and click Copy Secret. Polar generates the secret when it creates the endpoint; you cannot set your own. Secrets generated on or after 8 September 2026, 00:00 UTC follow Standard Webhooks; the endpoint page in the dashboard shows which scheme applies.", "Paste the secret into the box below."];
     };
+    readonly pusher: {
+        readonly name: "Pusher Channels";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "X-Pusher-Signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{body}";
+            readonly timestamp: {
+                readonly unit: "ms";
+                readonly value: "{body.time_ms}";
+                readonly tolerance_seconds: 300;
+            };
+        }];
+        readonly fields: {
+            readonly event: "{event.name}";
+        };
+        readonly batch: {
+            readonly outer: "events";
+        };
+        readonly instructions: readonly ["In the Channels app dashboard, open Webhooks and add the URL {events_url}.", "Choose the event types to deliver. Use the secret of the app token that signs the deliveries."];
+    };
     readonly quickbooks: {
         readonly name: "QuickBooks Online";
         readonly setup: "import";
