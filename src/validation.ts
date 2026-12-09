@@ -247,6 +247,11 @@ function jsonField(value: unknown): value is string {
   return typeof value === "string" && bodyPath.test(value)
 }
 
+function subscriptionEventRecords(value: unknown): boolean {
+  return isMapping(value) && Object.keys(value).length === 1 && typeof value.item_field === "string" &&
+    /^(?!(?:constructor|prototype)$)[A-Za-z][A-Za-z0-9_-]{0,127}$/u.test(value.item_field)
+}
+
 function requireJsonField(value: unknown, path: string) {
   if (!jsonField(value)) throw new Error(`${path}: expected a JSON field path`)
 }
@@ -625,9 +630,14 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
       const value = subscribe?.[field]
       if (value !== undefined) requireJsonField(value, `${path}.subscribe.${field}`)
     }
-    if (subscribe?.response_events_format !== undefined &&
-        (subscribe.response_events === undefined || subscribe.response_events_format !== "comma")) {
-      throw new Error(`${path}.subscribe.response_events_format: expected comma and a response_events field`)
+    if (typeof subscribe?.types_as === "object" && !subscriptionEventRecords(subscribe.types_as)) {
+      throw new Error(`${path}.subscribe.types_as: expected a safe item_field name`)
+    }
+    const responseFormat = subscribe?.response_events_format
+    if (responseFormat !== undefined && (
+      subscribe?.response_events === undefined || (responseFormat !== "comma" && !subscriptionEventRecords(responseFormat))
+    )) {
+      throw new Error(`${path}.subscribe.response_events_format: expected comma or item_field and a response_events field`)
     }
     const renew = subscribe?.renew
     if (isMapping(renew) && renew.response_id !== undefined) {

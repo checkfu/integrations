@@ -270,9 +270,13 @@ export function subscribeRequest(
       (verifiedAccount === undefined || inputs[subscribe.account_input ?? ""] !== verifiedAccount)) {
     throw new Error("Verify the selected account with the subscription credential before creating the subscription.")
   }
+  const encoding = subscribe.types_as
+  let eventValues: JsonValue = events
+  if (encoding === "comma") eventValues = events.join(",")
+  else if (typeof encoding === "object") eventValues = events.map(event => ({ [encoding.item_field]: event }))
   const values = {
     ...inputs,
-    events_url: callback(options.url), types: subscribe.types_as === "comma" ? events.join(",") : events,
+    events_url: callback(options.url), types: eventValues,
     ...(options.secret === undefined ? {} : { secret: options.secret }),
     ...(until === null ? {} : { expires_at: until }),
   }
@@ -299,6 +303,9 @@ const responseId = (value: unknown) =>
   typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? String(value) : responseText(value)
 
 function responseEventList(value: unknown, format: WebhookSubscription["response_events_format"]): readonly unknown[] | null {
+  if (typeof format === "object") {
+    return Array.isArray(value) ? value.map(item => responseValue(item, `{${format.item_field}}`)) : null
+  }
   if (format !== "comma") return Array.isArray(value) ? value : null
   if (typeof value !== "string") return null
   return value === "" ? [] : value.split(",").map(event => event.trim())

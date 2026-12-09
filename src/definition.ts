@@ -210,6 +210,10 @@ export interface EventVerifier {
   readonly tolerance_seconds?: number | "host"
 }
 
+interface SubscriptionEventRecords {
+  readonly item_field: string
+}
+
 export interface WebhookSubscription {
   readonly credential: string
   readonly account_input?: string
@@ -217,7 +221,7 @@ export interface WebhookSubscription {
   readonly response_account?: string
   readonly response_callback_url?: string
   readonly response_events?: string
-  readonly response_events_format?: "comma"
+  readonly response_events_format?: "comma" | SubscriptionEventRecords
   readonly endpoint_input?: string
   readonly api_headers?: readonly string[]
   readonly secret: {
@@ -247,7 +251,7 @@ export interface WebhookSubscription {
   }
   readonly event_types?: readonly string[]
   readonly require_events?: boolean
-  readonly types_as?: string
+  readonly types_as?: string | SubscriptionEventRecords
   readonly unsubscribe?: string
 }
 

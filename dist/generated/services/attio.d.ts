@@ -50,8 +50,49 @@ declare const _default: {
                 }];
                 readonly subscribe: {
                     readonly credential: "api_key";
+                    readonly request: "POST /v2/webhooks";
+                    readonly require_events: true;
+                    readonly types_as: {
+                        readonly item_field: "event_type";
+                    };
+                    readonly body: {
+                        readonly data: {
+                            readonly target_url: "{events_url}";
+                            readonly subscriptions: "{types}";
+                        };
+                    };
                     readonly secret: {
-                        readonly from_response: "{signing_secret}";
+                        readonly from_response: "{data.secret}";
+                    };
+                    readonly id: "{data.id.webhook_id}";
+                    readonly unsubscribe: "DELETE /v2/webhooks/{subscription_id}";
+                    readonly expect: {
+                        readonly "data.status": "active";
+                    };
+                    readonly response_callback_url: "data.target_url";
+                    readonly response_events: "data.subscriptions";
+                    readonly response_events_format: {
+                        readonly item_field: "event_type";
+                    };
+                    readonly response_example: {
+                        readonly source: "https://docs.attio.com/rest-api/endpoint-reference/webhooks/create-a-webhook";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["note.created"];
+                        readonly body: {
+                            readonly data: {
+                                readonly id: {
+                                    readonly workspace_id: "14beef7a-99f7-4534-a87e-70b564330a4c";
+                                    readonly webhook_id: "23e42eaf-323a-41da-b5bb-fd67eebda553";
+                                };
+                                readonly target_url: "https://example.com/webhooks";
+                                readonly subscriptions: readonly [{
+                                    readonly event_type: "note.created";
+                                    readonly filter: null;
+                                }];
+                                readonly status: "active";
+                                readonly secret: "fixture-webhook-signing-secret";
+                            };
+                        };
                     };
                 };
                 readonly setup: readonly ["In the developer settings page of your Attio workspace, open an integration and create a webhook.", "Target URL: {events_url}", "Choose the event types to send.", "Copy the webhook's secret into the box below. Attio shows it in the developer settings page and in the response when the webhook is created."];

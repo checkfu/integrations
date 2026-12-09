@@ -61,8 +61,53 @@ export default {
                 ],
                 "subscribe": {
                     "credential": "api_key",
+                    "request": "POST /v2/webhooks",
+                    "require_events": true,
+                    "types_as": {
+                        "item_field": "event_type"
+                    },
+                    "body": {
+                        "data": {
+                            "target_url": "{events_url}",
+                            "subscriptions": "{types}"
+                        }
+                    },
                     "secret": {
-                        "from_response": "{signing_secret}"
+                        "from_response": "{data.secret}"
+                    },
+                    "id": "{data.id.webhook_id}",
+                    "unsubscribe": "DELETE /v2/webhooks/{subscription_id}",
+                    "expect": {
+                        "data.status": "active"
+                    },
+                    "response_callback_url": "data.target_url",
+                    "response_events": "data.subscriptions",
+                    "response_events_format": {
+                        "item_field": "event_type"
+                    },
+                    "response_example": {
+                        "source": "https://docs.attio.com/rest-api/endpoint-reference/webhooks/create-a-webhook",
+                        "request_url": "https://example.com/webhooks",
+                        "request_events": [
+                            "note.created"
+                        ],
+                        "body": {
+                            "data": {
+                                "id": {
+                                    "workspace_id": "14beef7a-99f7-4534-a87e-70b564330a4c",
+                                    "webhook_id": "23e42eaf-323a-41da-b5bb-fd67eebda553"
+                                },
+                                "target_url": "https://example.com/webhooks",
+                                "subscriptions": [
+                                    {
+                                        "event_type": "note.created",
+                                        "filter": null
+                                    }
+                                ],
+                                "status": "active",
+                                "secret": "fixture-webhook-signing-secret"
+                            }
+                        }
                     }
                 },
                 "setup": [

@@ -99,6 +99,109 @@ export declare const subscriptions: {
             readonly value: "Bearer {token}";
         };
     };
+    readonly attio: {
+        readonly base: "https://api.attio.com";
+        readonly types: readonly [{
+            readonly type: "activity.created";
+        }, {
+            readonly type: "activity.updated";
+        }, {
+            readonly type: "activity.deleted";
+        }, {
+            readonly type: "activity-attribute.created";
+        }, {
+            readonly type: "activity-attribute.updated";
+        }, {
+            readonly type: "activity-record.created";
+        }, {
+            readonly type: "activity-record.deleted";
+        }, {
+            readonly type: "call-recording.created";
+        }, {
+            readonly type: "comment.created";
+        }, {
+            readonly type: "comment.resolved";
+        }, {
+            readonly type: "comment.unresolved";
+        }, {
+            readonly type: "comment.deleted";
+        }, {
+            readonly type: "list.created";
+        }, {
+            readonly type: "list.updated";
+        }, {
+            readonly type: "list.deleted";
+        }, {
+            readonly type: "list-attribute.created";
+        }, {
+            readonly type: "list-attribute.updated";
+        }, {
+            readonly type: "list-entry.created";
+        }, {
+            readonly type: "list-entry.updated";
+        }, {
+            readonly type: "list-entry.deleted";
+        }, {
+            readonly type: "object-attribute.created";
+        }, {
+            readonly type: "object-attribute.updated";
+        }, {
+            readonly type: "note.created";
+        }, {
+            readonly type: "note.updated";
+        }, {
+            readonly type: "note.deleted";
+        }, {
+            readonly type: "note-content.updated";
+        }, {
+            readonly type: "record.created";
+        }, {
+            readonly type: "record.merged";
+        }, {
+            readonly type: "record.updated";
+        }, {
+            readonly type: "record.deleted";
+        }, {
+            readonly type: "task.created";
+        }, {
+            readonly type: "task.updated";
+        }, {
+            readonly type: "task.deleted";
+        }, {
+            readonly type: "workspace-member.created";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /v2/webhooks";
+            readonly require_events: true;
+            readonly types_as: {
+                readonly item_field: "event_type";
+            };
+            readonly body: {
+                readonly data: {
+                    readonly target_url: "{events_url}";
+                    readonly subscriptions: "{types}";
+                };
+            };
+            readonly secret: {
+                readonly from_response: "{data.secret}";
+            };
+            readonly id: "{data.id.webhook_id}";
+            readonly unsubscribe: "DELETE /v2/webhooks/{subscription_id}";
+            readonly expect: {
+                readonly "data.status": "active";
+            };
+            readonly response_callback_url: "data.target_url";
+            readonly response_events: "data.subscriptions";
+            readonly response_events_format: {
+                readonly item_field: "event_type";
+            };
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
+    };
     readonly bitbucket: {
         readonly base: "https://api.bitbucket.org";
         readonly types: readonly [{
