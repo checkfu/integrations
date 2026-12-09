@@ -269,6 +269,34 @@ are available as typed JavaScript objects through the per-definition exports.
   HTTP response.
   `secret: { held: true }` means receivers already have the signing secret.
   The registration request cannot reference that secret.
+  A `retrieve` rule under `secret` uses a `GET` with `{subscription_id}` as an
+  entire path segment and names the response `field` containing the signing
+  secret. An optional `expect` checks the response before returning the key.
+  Creation must return an ID. The host retains that ID and authorizes
+  `subscriptionSecretRequest` with the same account that created the hook,
+  then calls `readSubscriptionSecret`. A caller must pass `{ retrieveSecret: true }`
+  to `subscriptionSetup` and `subscriptionEvent` to use recipes requiring this step.
+  Add `secret_retrieval` to the fixture with the lookup `source`, exact
+  `request`, response `body`, and expected fixture `secret`.
+  When an activation mutation returns no resource, `confirm` declares an
+  `acknowledgement_status` and a separate `GET` by registration ID. Configure
+  `response_id`, `response_callback_url`, and status conditions for the read
+  response. Call `readActivationAcknowledgement`, execute the request from
+  `activationConfirmationRequest`, then pass the read response to
+  `readActivation`. Hosts pass `{ confirmActivation: true }` to opt in. In the
+  activation fixture, `confirmation` records the follow-up `source`, `request`,
+  and `acknowledgement_status`. The fixture `body` is the read response. Use
+  `request_media_type` for a mutation that requires a specific JSON media type.
+  An activation `get_challenge` names the nonce `header`, a separate
+  `auth_header` carrying the pending registration secret, and the JSON
+  `reply_field`. Call `answerActivationGetChallenge` only for the current
+  pending registration and pass `{ verifyActivationGet: true }` for discovery.
+  The `verification` fixture has the request `headers`, `source`, and reply `body`.
+  A `deactivate` rule describes a mutation before removal and the exact
+  `response_id` and receipt conditions. Pass `{ deactivateBeforeRemoval: true }`
+  for discovery. Send `deactivateRequest` and pass the result of `readDeactivation`
+  to `unsubscribeRequest` to remove that same registration. The `deactivation`
+  fixture gives the source, exact request, and successful response body.
   Set an input's `body_type` to `integer` when a JSON field expects a number.
   Only an entire body placeholder becomes a number. Paths and interpolated text
   keep the original decimal, and values outside the safe integer range are rejected.

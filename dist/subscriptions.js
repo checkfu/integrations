@@ -3,8 +3,9 @@ import { readJson } from "./json-response.js";
 import { requestBody } from "./request-body.js";
 import { subscriptions as subscriptionDefinitions } from "./generated/subscriptions.js";
 import { configuredSubscription } from "./subscription-plan.js";
-import { subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./subscription-template.js";
+import { isSubscriptionLookup, subscriptionLookupPattern, subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./subscription-template.js";
 import { checkedSetting, headersForSettings, integrationUrl } from "./templates.js";
+import { verifySharedToken } from "./webhook-token.js";
 import { isRecord, parsePayload } from "./webhook-values.js";
 const placeholder = /\{([A-Za-z][A-Za-z0-9_]*)\}/gu;
 const maxResponse = 64 * 1024;
@@ -23,18 +24,28 @@ function get(source) {
     return definition;
 }
 function secretMode(subscribe) {
+    if (subscribe.secret.retrieve !== undefined)
+        return "retrieved";
     if (subscribe.secret.held === true)
         return "held";
     if (subscribe.secret.from_response !== undefined)
         return "returned";
     return subscribe.secret.generate === true || typeof subscribe.secret.generate === "object" ? "supplied" : "held";
 }
-export function subscriptionSetup(source) {
+export function subscriptionSetup(source, { retrieveSecret, confirmActivation, deactivateBeforeRemoval, verifyActivationGet, } = {}) {
     const definition = definitionOf(source);
     if (definition === null || definition.subscribe.request === undefined)
         return null;
     const { subscribe, settings, types, send } = definition;
     const secret = secretMode(subscribe);
+    if (secret === "retrieved" && retrieveSecret !== true)
+        return null;
+    if (subscribe.activate?.confirm !== undefined && confirmActivation !== true)
+        return null;
+    if (subscribe.activate?.get_challenge !== undefined && verifyActivationGet !== true)
+        return null;
+    if (subscribe.deactivate !== undefined && deactivateBeforeRemoval !== true)
+        return null;
     const generate = subscribe.secret.generate;
     return {
         credential: subscribe.credential,
@@ -51,10 +62,13 @@ export function subscriptionSetup(source) {
         canRenew: subscribe.renew !== undefined,
         canRemove: subscribe.unsubscribe !== undefined,
         ...(subscribe.activate === undefined ? {} : { canActivate: true }),
+        ...(subscribe.activate?.confirm === undefined ? {} : { requiresActivationConfirmation: true }),
+        ...(subscribe.activate?.get_challenge === undefined ? {} : { requiresActivationGet: true }),
+        ...(subscribe.deactivate === undefined ? {} : { requiresDeactivation: true }),
     };
 }
-export function subscriptionEvent(source, event) {
-    const setup = subscriptionSetup(source);
+export function subscriptionEvent(source, event, options) {
+    const setup = subscriptionSetup(source, options);
     if (setup === null)
         return null;
     let candidate = event;
@@ -104,8 +118,8 @@ function bodyFrom(value, values, integers) {
     }
     return value;
 }
-function requestOf(definition, template, values, settings, body, encoding) {
-    const rule = subscriptionRequestPattern.exec(template);
+function requestOf(definition, template, values, settings, body, { encoding, lookup, mediaType } = {}) {
+    const rule = (lookup === true ? subscriptionLookupPattern : subscriptionRequestPattern).exec(template);
     if (rule === null)
         throw new Error("Invalid subscription request.");
     const [, method, templatePath] = rule;
@@ -134,6 +148,8 @@ function requestOf(definition, template, values, settings, body, encoding) {
     if (body !== undefined)
         headers.set("content-type", "application/json");
     headersForSettings(definition.headers, definition.settings, settings, headers);
+    if (body !== undefined && mediaType !== undefined)
+        headers.set("content-type", mediaType);
     if (body !== undefined && encoding === "form")
         headers.set("content-type", "application/x-www-form-urlencoded");
     const integers = new Set(definition.subscribe.inputs?.filter(field => field.body_type === "integer").map(field => field.id));
@@ -228,11 +244,11 @@ export function subscribeRequest(source, options, verifiedAccount) {
     const values = {
         ...inputs,
         events_url: callback(options.url), types: eventValues,
-        ...(options.secret === undefined || secret === "held" ? {} : { secret: options.secret }),
+        ...(options.secret === undefined || secret === "held" || secret === "retrieved" ? {} : { secret: options.secret }),
         ...(until === null ? {} : { expires_at: until }),
     };
     return {
-        request: requestOf(definition, subscribe.request, values, options.settings, body, subscribe.body_encoding),
+        request: requestOf(definition, subscribe.request, values, options.settings, body, { encoding: subscribe.body_encoding }),
         credential: subscribe.credential,
         secret,
     };
@@ -321,8 +337,7 @@ export async function readSubscription(source, response, { nowMs, phase = "creat
             : Number.isFinite(date) ? new Date(date).toISOString() : null,
     };
 }
-function followUp(source, binding, action) {
-    const definition = get(source);
+function followUp(definition, binding, action) {
     const { subscribe } = definition;
     const rule = action === "unsubscribe"
         ? subscribe.unsubscribe === undefined ? undefined : { request: subscribe.unsubscribe, body: subscribe.unsubscribe_body }
@@ -335,13 +350,59 @@ function followUp(source, binding, action) {
         ...(binding.id === null ? {} : { subscription_id: binding.id }),
         ...(until === null ? {} : { expires_at: until }),
     };
-    return requestOf(definition, rule.request, values, binding.settings, rule.body);
+    return requestOf(definition, rule.request, values, binding.settings, "body" in rule ? rule.body : undefined, {
+        mediaType: action === "activate" ? subscribe.activate?.request_media_type : undefined,
+    });
 }
-export const renewRequest = (source, binding) => followUp(source, binding, "renew");
-export const unsubscribeRequest = (source, binding) => followUp(source, binding, "unsubscribe");
-export const activateRequest = (source, binding) => typeof binding.id === "string" && binding.id !== "" ? followUp(source, binding, "activate") : null;
-export function activationChallengeHeaders(source) {
-    const challenge = definitionOf(source)?.subscribe.activate?.challenge;
+export const renewRequest = (source, binding) => followUp(get(source), binding, "renew");
+export function unsubscribeRequest(source, binding, deactivation) {
+    const definition = get(source);
+    if (definition.subscribe.deactivate !== undefined && (binding.id === null || deactivation?.id !== binding.id))
+        return null;
+    return followUp(definition, binding, "unsubscribe");
+}
+export const activateRequest = (source, binding) => typeof binding.id === "string" && binding.id !== "" ? followUp(get(source), binding, "activate") : null;
+export const deactivateRequest = (source, binding) => typeof binding.id === "string" && binding.id !== "" ? followUp(get(source), binding, "deactivate") : null;
+function lookupRequest(definition, request, binding) {
+    if (typeof binding.id !== "string" || binding.id === "" || !isSubscriptionLookup(request))
+        return null;
+    return requestOf(definition, request, { subscription_id: binding.id }, binding.settings, undefined, { lookup: true });
+}
+export function activationConfirmationRequest(source, binding) {
+    const definition = get(source);
+    return lookupRequest(definition, definition.subscribe.activate?.confirm?.request, binding);
+}
+/** An accepted acknowledgement still needs a matching confirmation receipt. */
+export async function readActivationAcknowledgement(source, response) {
+    const expected = get(source).subscribe.activate?.confirm?.acknowledgement_status;
+    await response.body?.cancel().catch(() => undefined);
+    return response.ok && !response.redirected && response.status === expected;
+}
+/** A host authorizes this read with the same account that created the subscription. */
+export function subscriptionSecretRequest(source, binding) {
+    const definition = get(source);
+    return lookupRequest(definition, definition.subscribe.secret.retrieve?.request, binding);
+}
+export async function readSubscriptionSecret(source, response) {
+    const { retrieve } = get(source).subscribe.secret;
+    if (retrieve === undefined || !response.ok || response.redirected) {
+        await response.body?.cancel().catch(() => undefined);
+        return null;
+    }
+    const body = await readJson(response, maxResponse);
+    if (!matchesReceipt(body, retrieve.expect))
+        return null;
+    const secret = responseText(responseValue(body, `{${retrieve.field}}`));
+    return secret === null || secret.trim() === "" ? null : secret;
+}
+/** The host forwards only the headers declared for this callback method. */
+export function activationChallengeHeaders(source, method = "POST") {
+    const activation = definitionOf(source)?.subscribe.activate;
+    if (method === "GET") {
+        const challenge = activation?.get_challenge;
+        return challenge === undefined ? [] : [challenge.header.toLowerCase(), challenge.auth_header.toLowerCase()];
+    }
+    const challenge = activation?.challenge;
     return challenge === undefined ? [] : [challenge.header.toLowerCase()];
 }
 /** Echo a provisioning nonce. This acknowledgement carries no delivery or authorization. */
@@ -358,6 +419,17 @@ export function answerActivationChallenge(source, request, storedId) {
         !Object.hasOwn(body, challenge.id_field) || responseId(body[challenge.id_field]) !== storedId)
         return null;
     return { [challenge.reply_field]: nonce };
+}
+/** The host routes this probe only to the current pending registration. */
+export async function answerActivationGetChallenge(source, request, secret) {
+    const challenge = definitionOf(source)?.subscribe.activate?.get_challenge;
+    if (challenge === undefined || request.method !== "GET" || request.body.byteLength !== 0)
+        return null;
+    const nonce = request.headers.get(challenge.header);
+    if (nonce === null || !/^[\x21-\x2b\x2d-\x7e]{1,256}$/u.test(nonce))
+        return null;
+    const proof = await verifySharedToken({ header: challenge.auth_header, maxLength: 512 }, request.headers, {}, secret);
+    return typeof proof === "string" ? null : { [challenge.reply_field]: nonce };
 }
 function matchesReceipt(body, conditions) {
     return Object.entries(conditions ?? {}).every(([field, value]) => {
@@ -388,6 +460,16 @@ export async function readActivation(source, response, { expectedSubscriptionId,
     catch {
         return false;
     }
+}
+export async function readDeactivation(source, response, expectedSubscriptionId) {
+    const { deactivate } = get(source).subscribe;
+    if (deactivate === undefined || !response.ok || response.redirected || expectedSubscriptionId === "") {
+        await response.body?.cancel().catch(() => undefined);
+        return null;
+    }
+    const body = await readJson(response, maxResponse);
+    const id = responseId(responseValue(body, `{${deactivate.response_id}}`));
+    return id !== expectedSubscriptionId || !matchesReceipt(body, deactivate.expect) ? null : { id };
 }
 export async function readUnsubscribe(source, response, { expectedSubscriptionId } = {}) {
     const { subscribe } = get(source);

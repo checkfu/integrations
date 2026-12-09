@@ -45,15 +45,24 @@ export interface SubscriptionSetup {
     readonly canRenew: boolean;
     readonly canRemove: boolean;
     readonly canActivate?: true;
+    readonly requiresActivationConfirmation?: true;
+    readonly requiresActivationGet?: true;
+    readonly requiresDeactivation?: true;
 }
 export interface PreparedSubscription {
     readonly request: Request;
     readonly credential: string;
-    readonly secret: "returned" | "supplied" | "held";
+    readonly secret: "returned" | "retrieved" | "supplied" | "held";
 }
 type SubscriptionSource = string | ServiceDefinition;
-export declare function subscriptionSetup(source: SubscriptionSource): SubscriptionSetup | null;
-export declare function subscriptionEvent(source: SubscriptionSource, event: string): string | null;
+interface SubscriptionSetupOptions {
+    readonly confirmActivation?: true;
+    readonly deactivateBeforeRemoval?: true;
+    readonly verifyActivationGet?: true;
+    readonly retrieveSecret?: true;
+}
+export declare function subscriptionSetup(source: SubscriptionSource, { retrieveSecret, confirmActivation, deactivateBeforeRemoval, verifyActivationGet, }?: SubscriptionSetupOptions): SubscriptionSetup | null;
+export declare function subscriptionEvent(source: SubscriptionSource, event: string, options?: SubscriptionSetupOptions): string | null;
 export declare function subscriptionAccountRequest(source: SubscriptionSource, options: Pick<SubscriptionInput, "inputs" | "settings">): {
     readonly request: Request;
     readonly expectedAccount: string;
@@ -68,18 +77,37 @@ export declare function readSubscription(source: SubscriptionSource, response: R
     readonly expectedEvents?: readonly string[];
 }): Promise<SubscriptionReceipt>;
 export declare const renewRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
-export declare const unsubscribeRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
+export declare function unsubscribeRequest(source: SubscriptionSource, binding: SubscriptionBinding, deactivation?: {
+    readonly id: string;
+}): Request | null;
 export declare const activateRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
-export declare function activationChallengeHeaders(source: SubscriptionSource): readonly string[];
+export declare const deactivateRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
+export declare function activationConfirmationRequest(source: SubscriptionSource, binding: SubscriptionBinding): Request | null;
+/** An accepted acknowledgement still needs a matching confirmation receipt. */
+export declare function readActivationAcknowledgement(source: SubscriptionSource, response: Response): Promise<boolean>;
+/** A host authorizes this read with the same account that created the subscription. */
+export declare function subscriptionSecretRequest(source: SubscriptionSource, binding: SubscriptionBinding): Request | null;
+export declare function readSubscriptionSecret(source: SubscriptionSource, response: Response): Promise<string | null>;
+/** The host forwards only the headers declared for this callback method. */
+export declare function activationChallengeHeaders(source: SubscriptionSource, method?: "GET" | "POST"): readonly string[];
 /** Echo a provisioning nonce. This acknowledgement carries no delivery or authorization. */
 export declare function answerActivationChallenge(source: SubscriptionSource, request: {
     readonly headers: Headers;
     readonly body: Uint8Array;
 }, storedId: string): JsonObject | null;
+/** The host routes this probe only to the current pending registration. */
+export declare function answerActivationGetChallenge(source: SubscriptionSource, request: {
+    readonly method: string;
+    readonly headers: Headers;
+    readonly body: Uint8Array;
+}, secret: string): Promise<JsonObject | null>;
 export declare function readActivation(source: SubscriptionSource, response: Response, { expectedSubscriptionId, expectedCallbackUrl }: {
     readonly expectedSubscriptionId: string;
     readonly expectedCallbackUrl?: string;
 }): Promise<boolean>;
+export declare function readDeactivation(source: SubscriptionSource, response: Response, expectedSubscriptionId: string): Promise<{
+    readonly id: string;
+} | null>;
 export declare function readUnsubscribe(source: SubscriptionSource, response: Response, { expectedSubscriptionId }?: {
     readonly expectedSubscriptionId?: string;
 }): Promise<boolean>;

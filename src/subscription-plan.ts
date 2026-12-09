@@ -2,11 +2,10 @@ import type { ApiSurface, ServiceDefinition, SettingField } from "./definition.j
 import type { SubscriptionDefinition } from "./subscriptions.js"
 import { subscriptionEventSelection } from "./validation.ts"
 import { valueNames } from "./templates.js"
+import { subscriptionJsonMediaType } from "./subscription-template.js"
 import { webhookPlan } from "./webhook-plan.js"
 
 const headerName = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/u
-
-const jsonMediaType = /^application\/(?:json|[a-z0-9][a-z0-9._+-]*\+json)$/iu
 
 function apiHeaderTemplates(
   api: ApiSurface,
@@ -32,7 +31,7 @@ function apiHeaderTemplates(
     const available = Object.entries(api.headers ?? {}).filter(([header]) => header.toLowerCase() === normalized)
     const template = available.length === 1 ? available[0]?.[1] : undefined
     if (!headerName.test(name) || reserved.has(normalized) || templates.has(normalized) || typeof template !== "string" ||
-        (normalized === "content-type" && !jsonMediaType.test(template.trim())) ||
+        (normalized === "content-type" && !subscriptionJsonMediaType.test(template.trim())) ||
         [...valueNames(template)].some(field => !settingsNames.has(field))) {
       throw new Error(`Invalid subscription API header: ${name}`)
     }

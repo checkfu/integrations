@@ -30,10 +30,163 @@ declare const _default: {
                 }];
                 readonly requires: "An Okta org and a public HTTPS endpoint. Okta limits an org to 25 active, verified event hooks, each subscribed to at most 300 event types.";
                 readonly setup: readonly ["In the Okta Admin Console, go to Workflow, Event Hooks and add an event hook.", "Enter this as the endpoint URL: {events_url}", "Choose the event types to deliver.", "Enter a secret string of your choice as the authorization value, and copy the same string into the box below. Okta sends it in the Authorization header of every request.", "Choose Verify. Okta sends one GET request with an x-okta-verification-challenge header and expects the value back in a JSON object named verification."];
+                readonly types: readonly [{
+                    readonly type: "group.user_membership.add";
+                    readonly summary: "A user is added to a group.";
+                }];
                 readonly subscribe: {
                     readonly credential: "api_token";
+                    readonly request: "POST /api/v1/eventHooks";
+                    readonly require_events: true;
+                    readonly inputs: readonly [{
+                        readonly id: "name";
+                        readonly label: "Event hook name";
+                    }];
+                    readonly body: {
+                        readonly name: "{name}";
+                        readonly channel: {
+                            readonly type: "HTTP";
+                            readonly version: "1.0.0";
+                            readonly config: {
+                                readonly uri: "{events_url}";
+                                readonly authScheme: {
+                                    readonly type: "HEADER";
+                                    readonly key: "Authorization";
+                                    readonly value: "{secret}";
+                                };
+                            };
+                        };
+                        readonly events: {
+                            readonly type: "EVENT_TYPE";
+                            readonly items: "{types}";
+                        };
+                    };
+                    readonly id: "{id}";
+                    readonly response_callback_url: "channel.config.uri";
+                    readonly response_events: "events.items";
                     readonly secret: {
                         readonly generate: true;
+                    };
+                    readonly activate: {
+                        readonly request: "POST /api/v1/eventHooks/{subscription_id}/lifecycle/verify";
+                        readonly create_expect: {
+                            readonly status: "ACTIVE";
+                            readonly verificationStatus: "UNVERIFIED";
+                        };
+                        readonly response_id: "id";
+                        readonly response_callback_url: "channel.config.uri";
+                        readonly expect: {
+                            readonly status: "ACTIVE";
+                            readonly verificationStatus: "VERIFIED";
+                        };
+                        readonly get_challenge: {
+                            readonly header: "x-okta-verification-challenge";
+                            readonly auth_header: "Authorization";
+                            readonly reply_field: "verification";
+                        };
+                    };
+                    readonly deactivate: {
+                        readonly request: "POST /api/v1/eventHooks/{subscription_id}/lifecycle/deactivate";
+                        readonly response_id: "id";
+                        readonly expect: {
+                            readonly status: "INACTIVE";
+                        };
+                    };
+                    readonly unsubscribe: "DELETE /api/v1/eventHooks/{subscription_id}";
+                    readonly response_example: {
+                        readonly source: "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["group.user_membership.add"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://fixture-tenant.okta.com/api/v1/eventHooks";
+                            readonly settings: {
+                                readonly host: "fixture-tenant.okta.com";
+                            };
+                            readonly inputs: {
+                                readonly name: "Group membership events";
+                            };
+                            readonly secret: "fixture-pending-signing-key";
+                            readonly body: {
+                                readonly name: "Group membership events";
+                                readonly channel: {
+                                    readonly type: "HTTP";
+                                    readonly version: "1.0.0";
+                                    readonly config: {
+                                        readonly uri: "https://example.com/webhooks";
+                                        readonly authScheme: {
+                                            readonly type: "HEADER";
+                                            readonly key: "Authorization";
+                                            readonly value: "fixture-pending-signing-key";
+                                        };
+                                    };
+                                };
+                                readonly events: {
+                                    readonly type: "EVENT_TYPE";
+                                    readonly items: readonly ["group.user_membership.add"];
+                                };
+                            };
+                        };
+                        readonly body: {
+                            readonly id: "who8vt36qfNpCGz9H1e6";
+                            readonly status: "ACTIVE";
+                            readonly verificationStatus: "UNVERIFIED";
+                            readonly channel: {
+                                readonly config: {
+                                    readonly uri: "https://example.com/webhooks";
+                                };
+                            };
+                            readonly events: {
+                                readonly items: readonly ["group.user_membership.add"];
+                            };
+                        };
+                        readonly activation: {
+                            readonly source: "https://developer.okta.com/docs/api/openapi/okta-management/management/tags/eventhook";
+                            readonly request: {
+                                readonly method: "POST";
+                                readonly url: "https://fixture-tenant.okta.com/api/v1/eventHooks/who8vt36qfNpCGz9H1e6/lifecycle/verify";
+                            };
+                            readonly verification: {
+                                readonly source: "https://developer.okta.com/docs/concepts/event-hooks/#one-time-verification-request";
+                                readonly headers: {
+                                    readonly "x-okta-verification-challenge": "fixture-verification";
+                                    readonly Authorization: "fixture-pending-signing-key";
+                                };
+                                readonly body: {
+                                    readonly verification: "fixture-verification";
+                                };
+                            };
+                            readonly body: {
+                                readonly id: "who8vt36qfNpCGz9H1e6";
+                                readonly status: "ACTIVE";
+                                readonly verificationStatus: "VERIFIED";
+                                readonly channel: {
+                                    readonly config: {
+                                        readonly uri: "https://example.com/webhooks";
+                                    };
+                                };
+                            };
+                        };
+                        readonly deactivation: {
+                            readonly source: "https://developer.okta.com/docs/api/openapi/okta-management/management/tags/eventhook";
+                            readonly request: {
+                                readonly method: "POST";
+                                readonly url: "https://fixture-tenant.okta.com/api/v1/eventHooks/who8vt36qfNpCGz9H1e6/lifecycle/deactivate";
+                            };
+                            readonly body: {
+                                readonly id: "who8vt36qfNpCGz9H1e6";
+                                readonly status: "INACTIVE";
+                                readonly verificationStatus: "VERIFIED";
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://fixture-tenant.okta.com/api/v1/eventHooks/who8vt36qfNpCGz9H1e6";
+                        };
+                        readonly cleanup_response: {
+                            readonly source: "https://developer.okta.com/docs/api/openapi/okta-management/management/tags/eventhook";
+                            readonly status: 204;
+                        };
                     };
                 };
                 readonly handshake: {

@@ -1885,6 +1885,95 @@ export const subscriptions = {
       }
     }
   },
+  "okta": {
+    "base": "https://{host}",
+    "settings": [
+      {
+        "id": "host",
+        "label": "Okta org domain",
+        "placeholder": "acme.okta.com",
+        "help": "Your org's whole Okta address, without https://. For https://acme.okta.com enter acme.okta.com. An org on okta.com, oktapreview.com or okta-emea.com can be entered. An org that reaches Okta only through a custom domain, or on another Okta domain, cannot be entered yet: Okta's pages do not say its OAuth sign-in addresses answer on a custom domain.",
+        "host": {
+          "suffixes": [
+            "okta.com",
+            "oktapreview.com",
+            "okta-emea.com"
+          ]
+        }
+      }
+    ],
+    "types": [
+      {
+        "type": "group.user_membership.add"
+      }
+    ],
+    "subscribe": {
+      "credential": "api_token",
+      "request": "POST /api/v1/eventHooks",
+      "require_events": true,
+      "inputs": [
+        {
+          "id": "name",
+          "label": "Event hook name"
+        }
+      ],
+      "body": {
+        "name": "{name}",
+        "channel": {
+          "type": "HTTP",
+          "version": "1.0.0",
+          "config": {
+            "uri": "{events_url}",
+            "authScheme": {
+              "type": "HEADER",
+              "key": "Authorization",
+              "value": "{secret}"
+            }
+          }
+        },
+        "events": {
+          "type": "EVENT_TYPE",
+          "items": "{types}"
+        }
+      },
+      "id": "{id}",
+      "response_callback_url": "channel.config.uri",
+      "response_events": "events.items",
+      "secret": {
+        "generate": true
+      },
+      "activate": {
+        "request": "POST /api/v1/eventHooks/{subscription_id}/lifecycle/verify",
+        "create_expect": {
+          "status": "ACTIVE",
+          "verificationStatus": "UNVERIFIED"
+        },
+        "response_id": "id",
+        "response_callback_url": "channel.config.uri",
+        "expect": {
+          "status": "ACTIVE",
+          "verificationStatus": "VERIFIED"
+        },
+        "get_challenge": {
+          "header": "x-okta-verification-challenge",
+          "auth_header": "Authorization",
+          "reply_field": "verification"
+        }
+      },
+      "deactivate": {
+        "request": "POST /api/v1/eventHooks/{subscription_id}/lifecycle/deactivate",
+        "response_id": "id",
+        "expect": {
+          "status": "INACTIVE"
+        }
+      },
+      "unsubscribe": "DELETE /api/v1/eventHooks/{subscription_id}"
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "SSWS {token}"
+    }
+  },
   "onedrive": {
     "base": "https://graph.microsoft.com",
     "types": [
@@ -5025,6 +5114,87 @@ export const subscriptions = {
         "held": true
       },
       "unsubscribe": "DELETE /v2/webhooks/{subscription_id}"
+    }
+  },
+  "zendesk": {
+    "base": "https://{subdomain}.zendesk.com",
+    "settings": [
+      {
+        "id": "subdomain",
+        "label": "Zendesk subdomain",
+        "placeholder": "mondocam",
+        "help": "The first part of your Zendesk address. If the address is https://mondocam.zendesk.com, enter mondocam. Use your Zendesk core subdomain, not a host-mapped one.",
+        "pattern": "^[A-Za-z0-9-]+$"
+      }
+    ],
+    "types": [
+      {
+        "type": "zen:event-type:ticket.agent_assignment_changed"
+      },
+      {
+        "type": "zen:event-type:ticket.created"
+      }
+    ],
+    "subscribe": {
+      "credential": "api_token",
+      "request": "POST /api/v2/webhooks",
+      "require_events": true,
+      "inputs": [
+        {
+          "id": "name",
+          "label": "Webhook name"
+        }
+      ],
+      "body": {
+        "webhook": {
+          "name": "{name}",
+          "endpoint": "{events_url}",
+          "http_method": "POST",
+          "request_format": "json",
+          "status": "inactive",
+          "subscriptions": "{types}"
+        }
+      },
+      "id": "{webhook.id}",
+      "response_callback_url": "webhook.endpoint",
+      "response_events": "webhook.subscriptions",
+      "secret": {
+        "retrieve": {
+          "request": "GET /api/v2/webhooks/{subscription_id}/signing_secret",
+          "field": "signing_secret.secret",
+          "expect": {
+            "signing_secret.algorithm": "SHA256"
+          }
+        }
+      },
+      "activate": {
+        "request": "PATCH /api/v2/webhooks/{subscription_id}",
+        "request_media_type": "application/merge-patch+json",
+        "body": {
+          "webhook": {
+            "status": "active"
+          }
+        },
+        "create_expect": {
+          "webhook.status": "inactive"
+        },
+        "response_id": "webhook.id",
+        "response_callback_url": "webhook.endpoint",
+        "expect": {
+          "webhook.status": "active"
+        },
+        "confirm": {
+          "request": "GET /api/v2/webhooks/{subscription_id}",
+          "acknowledgement_status": 204
+        }
+      },
+      "unsubscribe": "DELETE /api/v2/webhooks/{subscription_id}"
+    },
+    "send": {
+      "basic": {
+        "username": "{email}/token",
+        "password": "{api_token}"
+      }
     }
   }
 } as const satisfies Readonly<Record<string, SubscriptionDefinition>>

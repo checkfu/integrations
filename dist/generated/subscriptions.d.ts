@@ -1475,6 +1475,85 @@ export declare const subscriptions: {
             };
         };
     };
+    readonly okta: {
+        readonly base: "https://{host}";
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Okta org domain";
+            readonly placeholder: "acme.okta.com";
+            readonly help: "Your org's whole Okta address, without https://. For https://acme.okta.com enter acme.okta.com. An org on okta.com, oktapreview.com or okta-emea.com can be entered. An org that reaches Okta only through a custom domain, or on another Okta domain, cannot be entered yet: Okta's pages do not say its OAuth sign-in addresses answer on a custom domain.";
+            readonly host: {
+                readonly suffixes: readonly ["okta.com", "oktapreview.com", "okta-emea.com"];
+            };
+        }];
+        readonly types: readonly [{
+            readonly type: "group.user_membership.add";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_token";
+            readonly request: "POST /api/v1/eventHooks";
+            readonly require_events: true;
+            readonly inputs: readonly [{
+                readonly id: "name";
+                readonly label: "Event hook name";
+            }];
+            readonly body: {
+                readonly name: "{name}";
+                readonly channel: {
+                    readonly type: "HTTP";
+                    readonly version: "1.0.0";
+                    readonly config: {
+                        readonly uri: "{events_url}";
+                        readonly authScheme: {
+                            readonly type: "HEADER";
+                            readonly key: "Authorization";
+                            readonly value: "{secret}";
+                        };
+                    };
+                };
+                readonly events: {
+                    readonly type: "EVENT_TYPE";
+                    readonly items: "{types}";
+                };
+            };
+            readonly id: "{id}";
+            readonly response_callback_url: "channel.config.uri";
+            readonly response_events: "events.items";
+            readonly secret: {
+                readonly generate: true;
+            };
+            readonly activate: {
+                readonly request: "POST /api/v1/eventHooks/{subscription_id}/lifecycle/verify";
+                readonly create_expect: {
+                    readonly status: "ACTIVE";
+                    readonly verificationStatus: "UNVERIFIED";
+                };
+                readonly response_id: "id";
+                readonly response_callback_url: "channel.config.uri";
+                readonly expect: {
+                    readonly status: "ACTIVE";
+                    readonly verificationStatus: "VERIFIED";
+                };
+                readonly get_challenge: {
+                    readonly header: "x-okta-verification-challenge";
+                    readonly auth_header: "Authorization";
+                    readonly reply_field: "verification";
+                };
+            };
+            readonly deactivate: {
+                readonly request: "POST /api/v1/eventHooks/{subscription_id}/lifecycle/deactivate";
+                readonly response_id: "id";
+                readonly expect: {
+                    readonly status: "INACTIVE";
+                };
+            };
+            readonly unsubscribe: "DELETE /api/v1/eventHooks/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "SSWS {token}";
+        };
+    };
     readonly onedrive: {
         readonly base: "https://graph.microsoft.com";
         readonly types: readonly [{
@@ -3783,6 +3862,80 @@ export declare const subscriptions: {
                 readonly held: true;
             };
             readonly unsubscribe: "DELETE /v2/webhooks/{subscription_id}";
+        };
+    };
+    readonly zendesk: {
+        readonly base: "https://{subdomain}.zendesk.com";
+        readonly settings: readonly [{
+            readonly id: "subdomain";
+            readonly label: "Zendesk subdomain";
+            readonly placeholder: "mondocam";
+            readonly help: "The first part of your Zendesk address. If the address is https://mondocam.zendesk.com, enter mondocam. Use your Zendesk core subdomain, not a host-mapped one.";
+            readonly pattern: "^[A-Za-z0-9-]+$";
+        }];
+        readonly types: readonly [{
+            readonly type: "zen:event-type:ticket.agent_assignment_changed";
+        }, {
+            readonly type: "zen:event-type:ticket.created";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_token";
+            readonly request: "POST /api/v2/webhooks";
+            readonly require_events: true;
+            readonly inputs: readonly [{
+                readonly id: "name";
+                readonly label: "Webhook name";
+            }];
+            readonly body: {
+                readonly webhook: {
+                    readonly name: "{name}";
+                    readonly endpoint: "{events_url}";
+                    readonly http_method: "POST";
+                    readonly request_format: "json";
+                    readonly status: "inactive";
+                    readonly subscriptions: "{types}";
+                };
+            };
+            readonly id: "{webhook.id}";
+            readonly response_callback_url: "webhook.endpoint";
+            readonly response_events: "webhook.subscriptions";
+            readonly secret: {
+                readonly retrieve: {
+                    readonly request: "GET /api/v2/webhooks/{subscription_id}/signing_secret";
+                    readonly field: "signing_secret.secret";
+                    readonly expect: {
+                        readonly "signing_secret.algorithm": "SHA256";
+                    };
+                };
+            };
+            readonly activate: {
+                readonly request: "PATCH /api/v2/webhooks/{subscription_id}";
+                readonly request_media_type: "application/merge-patch+json";
+                readonly body: {
+                    readonly webhook: {
+                        readonly status: "active";
+                    };
+                };
+                readonly create_expect: {
+                    readonly "webhook.status": "inactive";
+                };
+                readonly response_id: "webhook.id";
+                readonly response_callback_url: "webhook.endpoint";
+                readonly expect: {
+                    readonly "webhook.status": "active";
+                };
+                readonly confirm: {
+                    readonly request: "GET /api/v2/webhooks/{subscription_id}";
+                    readonly acknowledgement_status: 204;
+                };
+            };
+            readonly unsubscribe: "DELETE /api/v2/webhooks/{subscription_id}";
+        };
+        readonly send: {
+            readonly basic: {
+                readonly username: "{email}/token";
+                readonly password: "{api_token}";
+            };
         };
     };
 };

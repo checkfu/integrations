@@ -532,9 +532,143 @@ declare const _default: {
                     readonly summary: "A user's time zone changed.";
                 }];
                 readonly subscribe: {
-                    readonly credential: "app";
+                    readonly credential: "api_token";
+                    readonly request: "POST /api/v2/webhooks";
+                    readonly event_types: readonly ["zen:event-type:ticket.created", "zen:event-type:ticket.agent_assignment_changed"];
+                    readonly require_events: true;
+                    readonly inputs: readonly [{
+                        readonly id: "name";
+                        readonly label: "Webhook name";
+                    }];
+                    readonly body: {
+                        readonly webhook: {
+                            readonly name: "{name}";
+                            readonly endpoint: "{events_url}";
+                            readonly http_method: "POST";
+                            readonly request_format: "json";
+                            readonly status: "inactive";
+                            readonly subscriptions: "{types}";
+                        };
+                    };
+                    readonly id: "{webhook.id}";
+                    readonly response_callback_url: "webhook.endpoint";
+                    readonly response_events: "webhook.subscriptions";
                     readonly secret: {
-                        readonly from_response: "{signing_secret.secret}";
+                        readonly retrieve: {
+                            readonly request: "GET /api/v2/webhooks/{subscription_id}/signing_secret";
+                            readonly field: "signing_secret.secret";
+                            readonly expect: {
+                                readonly "signing_secret.algorithm": "SHA256";
+                            };
+                        };
+                    };
+                    readonly activate: {
+                        readonly request: "PATCH /api/v2/webhooks/{subscription_id}";
+                        readonly request_media_type: "application/merge-patch+json";
+                        readonly body: {
+                            readonly webhook: {
+                                readonly status: "active";
+                            };
+                        };
+                        readonly create_expect: {
+                            readonly "webhook.status": "inactive";
+                        };
+                        readonly response_id: "webhook.id";
+                        readonly response_callback_url: "webhook.endpoint";
+                        readonly expect: {
+                            readonly "webhook.status": "active";
+                        };
+                        readonly confirm: {
+                            readonly request: "GET /api/v2/webhooks/{subscription_id}";
+                            readonly acknowledgement_status: 204;
+                        };
+                    };
+                    readonly unsubscribe: "DELETE /api/v2/webhooks/{subscription_id}";
+                    readonly response_example: {
+                        readonly source: "https://developer.zendesk.com/api-reference/webhooks/webhooks-api/webhooks/#create-webhook";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["zen:event-type:ticket.created"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://fixture-tenant.zendesk.com/api/v2/webhooks";
+                            readonly settings: {
+                                readonly subdomain: "fixture-tenant";
+                            };
+                            readonly inputs: {
+                                readonly name: "New tickets";
+                            };
+                            readonly body: {
+                                readonly webhook: {
+                                    readonly name: "New tickets";
+                                    readonly endpoint: "https://example.com/webhooks";
+                                    readonly http_method: "POST";
+                                    readonly request_format: "json";
+                                    readonly status: "inactive";
+                                    readonly subscriptions: readonly ["zen:event-type:ticket.created"];
+                                };
+                            };
+                        };
+                        readonly body: {
+                            readonly webhook: {
+                                readonly id: "01EJFTSCC78X5V07NPY2MHR00M";
+                                readonly endpoint: "https://example.com/webhooks";
+                                readonly status: "inactive";
+                                readonly subscriptions: readonly ["zen:event-type:ticket.created"];
+                            };
+                        };
+                        readonly secret_retrieval: {
+                            readonly source: "https://developer.zendesk.com/api-reference/webhooks/webhooks-api/webhooks/#show-webhook-signing-secret";
+                            readonly request: {
+                                readonly method: "GET";
+                                readonly url: "https://fixture-tenant.zendesk.com/api/v2/webhooks/01EJFTSCC78X5V07NPY2MHR00M/signing_secret";
+                            };
+                            readonly body: {
+                                readonly signing_secret: {
+                                    readonly algorithm: "SHA256";
+                                    readonly secret: "fixture-zendesk-signing-key";
+                                };
+                            };
+                            readonly secret: "fixture-zendesk-signing-key";
+                        };
+                        readonly activation: {
+                            readonly source: "https://developer.zendesk.com/api-reference/webhooks/webhooks-api/webhooks/#patch-webhook";
+                            readonly request: {
+                                readonly method: "PATCH";
+                                readonly url: "https://fixture-tenant.zendesk.com/api/v2/webhooks/01EJFTSCC78X5V07NPY2MHR00M";
+                                readonly headers: {
+                                    readonly "Content-Type": "application/merge-patch+json";
+                                };
+                                readonly body: {
+                                    readonly webhook: {
+                                        readonly status: "active";
+                                    };
+                                };
+                            };
+                            readonly confirmation: {
+                                readonly source: "https://developer.zendesk.com/api-reference/webhooks/webhooks-api/webhooks/#show-webhook";
+                                readonly request: {
+                                    readonly method: "GET";
+                                    readonly url: "https://fixture-tenant.zendesk.com/api/v2/webhooks/01EJFTSCC78X5V07NPY2MHR00M";
+                                };
+                                readonly acknowledgement_status: 204;
+                            };
+                            readonly body: {
+                                readonly webhook: {
+                                    readonly id: "01EJFTSCC78X5V07NPY2MHR00M";
+                                    readonly endpoint: "https://example.com/webhooks";
+                                    readonly status: "active";
+                                    readonly subscriptions: readonly ["zen:event-type:ticket.created"];
+                                };
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://fixture-tenant.zendesk.com/api/v2/webhooks/01EJFTSCC78X5V07NPY2MHR00M";
+                        };
+                        readonly cleanup_response: {
+                            readonly source: "https://developer.zendesk.com/api-reference/webhooks/webhooks-api/webhooks/#delete-webhook";
+                            readonly status: 204;
+                        };
                     };
                 };
             };
