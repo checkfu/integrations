@@ -47,6 +47,48 @@ export default {
                         }
                     }
                 ],
+                "refused": [
+                    {
+                        "status": 202
+                    }
+                ],
+                "check": {
+                    "request": "GET /api/v2/databases?showLimit=1",
+                    "response_type": "array",
+                    "examples": [
+                        {
+                            "credential": "pat",
+                            "settings": {
+                                "host": "example-account.snowflakecomputing.com"
+                            },
+                            "credential_values": {
+                                "token": "fixture-programmatic-access-token"
+                            },
+                            "request": {
+                                "method": "GET",
+                                "url": "https://example-account.snowflakecomputing.com/api/v2/databases?showLimit=1"
+                            },
+                            "auth_headers": {
+                                "Authorization": "Bearer fixture-programmatic-access-token"
+                            },
+                            "response": {
+                                "body": [],
+                                "account": null
+                            },
+                            "refused_responses": [
+                                {
+                                    "status": "accepted"
+                                }
+                            ],
+                            "rejected_settings": [
+                                {
+                                    "setting": "host",
+                                    "value": "unrelated.example.com"
+                                }
+                            ]
+                        }
+                    ]
+                },
                 "actions": [
                     {
                         "name": "list_databases",
@@ -85,7 +127,7 @@ export default {
             {
                 "surface": "api",
                 "needs": "api.account_verification",
-                "detail": "The database list describes resources visible to the role and may return an asynchronous response. A credential check needs a verified account or role response."
+                "detail": "The credential check confirms access to a bounded database list on the chosen account host. Confirm the active role and access to a specific database separately."
             },
             {
                 "surface": "mcp",

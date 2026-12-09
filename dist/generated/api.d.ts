@@ -12156,6 +12156,7 @@ export declare const api: {
             }];
             readonly check: {
                 readonly request: "GET /api/domains?limit=1";
+                readonly response_type: "array";
                 readonly response_fields: readonly ["0.id", "0.hostname"];
             };
             readonly actions: readonly [{
@@ -12401,6 +12402,13 @@ export declare const api: {
                     readonly value: "Bearer {token}";
                 };
             }];
+            readonly refused: readonly [{
+                readonly status: 202;
+            }];
+            readonly check: {
+                readonly request: "GET /api/v2/databases?showLimit=1";
+                readonly response_type: "array";
+            };
             readonly actions: readonly [{
                 readonly name: "list_databases";
                 readonly request: "GET /api/v2/databases?showLimit=1";

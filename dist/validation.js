@@ -454,6 +454,10 @@ function validateSurface(name, surface, path, hasBatch = false) {
                     validateApiActionExamples(action.examples, `${path}.actions.${index}.examples`);
             }
         }
+        const responseType = check?.response_type;
+        if (responseType !== undefined && responseType !== "array" && responseType !== "object") {
+            throw new Error(`${path}.check.response_type: expected array or object`);
+        }
         const required = check?.response_fields;
         if (required !== undefined && (!Array.isArray(required) || required.length === 0 ||
             required.some(field => typeof field !== "string" || !/^[A-Za-z0-9_$:-]+(?:\.[A-Za-z0-9_$:-]+)*$/u.test(field)))) {

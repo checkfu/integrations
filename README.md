@@ -95,7 +95,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Polling recipes | 19 | 19 | Vendor response fixtures |
 | Polling services | 11 | 11 | Distinct services with a recipe |
 | Services with an API base | 425 | 425 |  |
-| Credential checks | 415 | 415 | Request and response fixtures |
+| Credential checks | 416 | 416 | Request and response fixtures |
 | API actions | 384 | 384 | Request builders |
 | Linked OpenAPI documents | 69 | 69 | Import metadata |
 | Channels | 11 | 9 | Vendor SDK and message examples |

@@ -55,6 +55,8 @@ are available as typed JavaScript objects through the per-definition exports.
 - `check` describes the credential check `request` and any expected response
   in `expect`. The `account` and `name` templates read the identity. When
   `account` is declared, the response must provide its identifier.
+  Set `response_type` when the check must return a top-level JSON `array`
+  or `object`. An empty array can confirm a successful authenticated list.
   `response_fields` lists fields that must be present in a successful response.
   Null fields and blank strings do not satisfy this check. Use dotted paths for nested
   fields. Each segment may contain letters, digits, underscores, hyphens,
