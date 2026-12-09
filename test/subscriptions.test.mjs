@@ -378,17 +378,19 @@ test("Airtable can report an indefinite subscription and a renewal can return on
 test("renewable subscriptions use the expiry returned by the vendor, including shorter lifetimes", async () => {
   const returnedExpiry = "2026-12-07T17:30:00.982Z"
   for (const source of [outlook, onedrive]) {
-    const created = await readSubscription(source, Response.json({
-      id: "fixture-hook", expirationDateTime: "2026-12-07T17:30:00.9825275+00:00",
-    }, { status: 201 }), { nowMs })
-    assert.deepEqual(created, { id: "fixture-hook", secret: null, expiresAt: returnedExpiry })
-    const renewalOptions = { phase: /** @type {const} */ ("renew"), nowMs, expectedSubscriptionId: "fixture-hook" }
+    const example = source.reference.surfaces.events.subscribe.response_example
+    const { id } = example.body
+    const created = await readSubscription(source, Response.json(example.body, { status: 201 }), {
+      nowMs, expectedCallbackUrl: example.request_url, expectedEvents: example.request_events,
+    })
+    assert.deepEqual(created, { id, secret: null, expiresAt: returnedExpiry })
+    const renewalOptions = { phase: /** @type {const} */ ("renew"), nowMs, expectedSubscriptionId: id }
     assert.equal((await readSubscription(source, Response.json({
-      id: "fixture-hook", expirationDateTime: returnedExpiry,
+      id, expirationDateTime: returnedExpiry,
     }), renewalOptions)).expiresAt, returnedExpiry)
-    assert.equal((await readSubscription(source, Response.json({ id: "fixture-hook" }), renewalOptions)).expiresAt, null)
+    assert.equal((await readSubscription(source, Response.json({ id }), renewalOptions)).expiresAt, null)
     await assert.rejects(readSubscription(source, Response.json({
-      id: "fixture-hook", expirationDateTime: "unknown",
+      id, expirationDateTime: "unknown",
     }), renewalOptions), /subscription response/u)
   }
 })

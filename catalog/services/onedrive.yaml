@@ -125,6 +125,19 @@ reference:
           body:
             expirationDateTime: "{expires_at}"
         unsubscribe: DELETE /v1.0/subscriptions/{subscription_id}
+        response_callback_url: notificationUrl
+        response_events: changeType
+        response_events_format: comma
+        response_example:
+          source: https://learn.microsoft.com/en-us/graph/api/subscription-post-subscriptions?view=graph-rest-1.0
+          request_url: https://example.com/webhooks
+          request_events: [updated]
+          body:
+            id: 7f105c7d-2dc5-4530-97cd-4e7ae6534c07
+            resource: "me/drive/root"
+            changeType: updated
+            notificationUrl: https://example.com/webhooks
+            expirationDateTime: "2026-12-07T17:30:00.9825275+00:00"
       handshake:
         when:
           query: validationToken
