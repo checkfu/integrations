@@ -8086,6 +8086,32 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "telnyx",
+    "name": "Telnyx",
+    "domain": "telnyx.com",
+    "categories": [
+      "communications",
+      "messaging"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "temporal",
     "name": "Temporal",
     "domain": "temporal.io",

@@ -1199,6 +1199,39 @@ export declare const webhooks: {
         };
         readonly claimedEventKeys: readonly ["message", "edited_message", "channel_post", "edited_channel_post", "business_connection", "business_message", "edited_business_message", "deleted_business_messages", "guest_message", "message_reaction", "message_reaction_count", "inline_query", "chosen_inline_result", "callback_query", "widget_query", "shared_widget_query", "shipping_query", "pre_checkout_query", "purchased_paid_media", "poll", "poll_answer", "my_chat_member", "chat_member", "chat_join_request", "chat_boost", "removed_chat_boost", "managed_bot", "subscription", "stopped_message_generation"];
     };
+    readonly telnyx: {
+        readonly name: "Telnyx";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "ed25519";
+            readonly encoding: "base64";
+            readonly header: "Telnyx-Signature-Ed25519";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{header.Telnyx-Timestamp}|{body}";
+            readonly secret: {
+                readonly decode: "base64";
+            };
+            readonly timestamp: {
+                readonly value: "{header.Telnyx-Timestamp}";
+                readonly unit: "s";
+                readonly tolerance_seconds: 300;
+            };
+            readonly timestampHeader: "Telnyx-Timestamp";
+            readonly toleranceSeconds: 300;
+            readonly keyEncoding: "base64";
+            readonly timestampDelimiter: "|";
+        }];
+        readonly fields: {
+            readonly event: "{body.data.event_type}";
+            readonly id: "{body.data.id}";
+            readonly account: "{body.data.payload.messaging_profile_id}";
+        };
+        readonly fieldFormats: {
+            readonly id: "uuid";
+            readonly account: "uuid";
+        };
+        readonly instructions: readonly ["Paste this delivery URL into the messaging profile's webhook settings: {events_url}", "Copy the Base64 webhook public key from Mission Control and bind the receiver to the intended messaging profile ID."];
+    };
     readonly "toggl-track": {
         readonly name: "Toggl Track";
         readonly setup: "import";

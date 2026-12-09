@@ -1912,6 +1912,18 @@ export declare const mcp_setup: {
             readonly permissions: "Acts as the signed-in user on Projects. Review the requested permissions before connecting.";
         }];
     };
+    readonly telnyx: {
+        readonly name: "Telnyx";
+        readonly url: "https://api.telnyx.com/v2/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [{
+            readonly kind: "header";
+            readonly label: "Telnyx API v2 key";
+            readonly permissions: "Access depends on the key's organization and grants. The check reads one messaging profile. MCP tools can perform writes within the key's permissions.";
+            readonly header: "Authorization";
+            readonly format: "bearer";
+        }];
+    };
     readonly todoist: {
         readonly name: "Todoist";
         readonly url: "https://ai.todoist.net/mcp";

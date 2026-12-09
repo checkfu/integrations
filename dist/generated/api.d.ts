@@ -13251,6 +13251,36 @@ export declare const api: {
             readonly bot_token: "Bot token";
         };
     };
+    readonly telnyx: {
+        readonly api: {
+            readonly type: "actions";
+            readonly base_url: "https://api.telnyx.com/v2";
+            readonly headers: {
+                readonly Accept: "application/json";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /messaging_profiles/{profile_id}";
+                readonly account: "{data.id}";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "profile_id";
+            readonly label: "Messaging profile ID";
+            readonly placeholder: "00000000-0000-4000-8000-000000000000";
+            readonly pattern: "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$";
+            readonly help: "Enter the ID of the messaging profile you manage.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Telnyx API v2 key";
+        };
+    };
     readonly temporal: {
         readonly api: {
             readonly type: "actions";
