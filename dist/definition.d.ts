@@ -261,6 +261,14 @@ export interface WebhookSubscription {
         readonly body?: JsonObject;
         readonly response_id?: string;
     };
+    readonly activate?: {
+        readonly create_expect: Readonly<Record<string, boolean | number | string>>;
+        readonly request: string;
+        readonly body?: JsonObject;
+        readonly response_id: string;
+        readonly response_callback_url?: string;
+        readonly expect: Readonly<Record<string, boolean | number | string>>;
+    };
     readonly event_types?: readonly string[];
     readonly require_events?: boolean;
     readonly types_as?: string | SubscriptionEventRecords;

@@ -1,3 +1,5 @@
+import { hasExactValue, subscriptionPath } from "./subscription-template.ts"
+
 export function isMapping(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value)
 }
@@ -150,6 +152,10 @@ function validateSubscriptionTemplates(subscribe: Record<string, unknown>, path:
     validateSubscriptionTemplate(subscribe.renew.request, followUp, `${path}.renew.request`, true)
     validateSubscriptionTemplate(subscribe.renew.body, followUp, `${path}.renew.body`)
   }
+  if (isMapping(subscribe.activate)) {
+    validateSubscriptionTemplate(subscribe.activate.request, followUp, `${path}.activate.request`, true)
+    validateSubscriptionTemplate(subscribe.activate.body, followUp, `${path}.activate.body`)
+  }
   validateSubscriptionTemplate(subscribe.unsubscribe, followUp, `${path}.unsubscribe`, true)
   validateSubscriptionTemplate(subscribe.unsubscribe_body, followUp, `${path}.unsubscribe_body`)
 }
@@ -292,6 +298,35 @@ function validateJsonConditions(conditions: unknown, path: string) {
   if (conditions !== undefined && (!isMapping(conditions) || Object.entries(conditions).some(([field, value]) =>
     !bodyPath.test(field) || (value !== null && !["boolean", "number", "string"].includes(typeof value))))) {
     throw new Error(`${path}: expected JSON field paths and scalar values`)
+  }
+}
+
+function validateSubscriptionActivation(subscribe: Record<string, unknown>, path: string) {
+  const activate = subscribe.activate
+  if (activate === undefined) return
+  const removalPath = subscriptionPath(subscribe.unsubscribe)
+  if (!isMapping(activate) || subscriptionPath(subscribe.request) === undefined ||
+      removalPath === undefined || (!removalPath.includes("{subscription_id}") &&
+        !hasExactValue(subscribe.unsubscribe_body, "{subscription_id}")) ||
+      typeof subscribe.id !== "string" || !/^\{[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\}$/u.test(subscribe.id)) {
+    throw new Error(`${path}: expected a registration with a response ID and removal by subscription ID`)
+  }
+  if (typeof activate.request !== "string" || activate.request.startsWith("DELETE ") ||
+      !subscriptionPath(activate.request)?.includes("{subscription_id}")) {
+    throw new Error(`${path}.request: expected a mutation for an entire subscription_id segment`)
+  }
+  requireJsonField(subscribe.response_callback_url, `${path}.create_callback_url`)
+  if (activate.body !== undefined && !isMapping(activate.body)) {
+    throw new Error(`${path}.body: expected a JSON object`)
+  }
+  requireJsonField(activate.response_id, `${path}.response_id`)
+  if (activate.response_callback_url !== undefined) requireJsonField(activate.response_callback_url, `${path}.response_callback_url`)
+  for (const name of ["create_expect", "expect"]) {
+    const conditions = activate[name]
+    if (!isMapping(conditions) || Object.keys(conditions).length === 0 || Object.values(conditions).includes(null)) {
+      throw new Error(`${path}.${name}: expected explicit receipt conditions`)
+    }
+    validateJsonConditions(conditions, `${path}.${name}`)
   }
 }
 
@@ -699,7 +734,10 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
       }
       validateJsonConditions(cleanupExpectation, `${path}.subscribe.unsubscribe_expect`)
     }
-    if (subscribe !== undefined) validateSubscriptionExample(subscribe, `${path}.subscribe.response_example`)
+    if (subscribe !== undefined) {
+      validateSubscriptionActivation(subscribe, `${path}.subscribe.activate`)
+      validateSubscriptionExample(subscribe, `${path}.subscribe.response_example`)
+    }
     const requireEvents = subscribe?.require_events
     if (requireEvents !== undefined && typeof requireEvents !== "boolean") {
       throw new Error(`${path}.subscribe.require_events: expected a boolean`)

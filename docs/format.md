@@ -270,6 +270,13 @@ are available as typed JavaScript objects through the per-definition exports.
   Declare `unsubscribe_response_id` when the response identifies the deleted
   registration. The caller passes the stored `expectedSubscriptionId`, and a
   missing or different receipt ID makes cleanup unconfirmed.
+  Use `activate` for a registration that the vendor creates disabled. The
+  create receipt must echo the callback URL and satisfy the `create_expect` fields.
+  `activateRequest` plans the next mutation against the stored subscription ID.
+  `readActivation` checks its `response_id`, each `expect` field, and the callback
+  when `response_callback_url` is declared. A host must keep delivery paused
+  while activation is pending, authorize any verification probe in that
+  phase, and keep the recorded ID and credential revision available for cleanup.
   Use `{settings.name}` in create, renewal, and removal paths to reuse a
   declared non-secret setting, for example a tenant already used in the API
   hostname. Path substitution validates and encodes the setting once per request.

@@ -18,6 +18,50 @@ const endpoint = "https://checks.example.com/received"
 const nowMs = Date.parse("2026-12-07T12:00:00Z")
 const inputs = { owner: "test-account", repo: "sample" }
 
+test("staged registration requires a disabled create receipt and an exact successful activation receipt", async () => {
+  const definition = /** @type {any} */ (structuredClone(github))
+  const { subscribe } = definition.reference.surfaces.events
+  subscribe.body.active = false
+  subscribe.response_callback_url = "config.url"
+  delete subscribe.response_example
+  subscribe.activate = {
+    create_expect: { active: false },
+    request: "PATCH /repos/{owner}/{repo}/hooks/{subscription_id}",
+    body: { active: true },
+    response_id: "id",
+    response_callback_url: "config.url",
+    expect: { active: true },
+  }
+  const source = defineService(definition)
+  assert.equal(subscriptions.subscriptionSetup(source)?.canActivate, true)
+  const request = subscriptions.activateRequest(source, { id: "1234", inputs })
+  assert.equal(request?.method, "PATCH")
+  assert.equal(request?.url, "https://api.github.com/repos/test-account/sample/hooks/1234")
+  assert.equal(request?.redirect, "manual")
+  assert.equal(request?.headers.has("authorization"), false)
+  assert.deepEqual(await request?.json(), { active: true })
+  const active = { id: 1234, active: true, config: { url: endpoint } }
+  const expected = { expectedSubscriptionId: "1234", expectedCallbackUrl: endpoint }
+  const created = { ...active, active: false }
+  await assert.rejects(readSubscription(source, Response.json(active), expected), /subscription response/u)
+  await assert.rejects(readSubscription(source, Response.json(created)), /subscription response/u)
+  assert.equal((await readSubscription(source, Response.json(created), expected)).id, "1234")
+  assert.equal(await subscriptions.readActivation(source, Response.json(active), expected), true)
+  for (const invalid of [
+    { ...active, id: 4321 }, { ...active, active: false },
+    { ...active, config: { url: "https://elsewhere.example.com/received" } },
+  ]) assert.equal(await subscriptions.readActivation(source, Response.json(invalid), expected), false)
+  assert.equal(await subscriptions.readActivation(source, Response.json(active, { status: 409 }), expected), false)
+  assert.equal(subscriptions.activateRequest(source, { id: null, inputs }), null)
+  assert.equal(subscriptions.activateRequest(github, { id: "1234", inputs }), null)
+
+  for (const request of ["DELETE /hooks/{subscription_id}", "POST /hooks?id={subscription_id}", "PUT /hooks/{subscription_id}/.%2e"]) {
+    const changed = /** @type {any} */ (structuredClone(definition))
+    changed.reference.surfaces.events.subscribe.activate.request = request
+    assert.throws(() => defineService(changed), /subscribe\.activate/u)
+  }
+})
+
 test("subscription headers opt in to checked API settings for every request", () => {
   const source = /** @type {any} */ (structuredClone(github))
   source.reference.settings = [{ id: "team", label: "Team", pattern: "^[a-z]+$", default: "default" }]

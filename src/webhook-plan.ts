@@ -5,7 +5,7 @@ import type { SharedToken } from "./webhook-token.js"
 import { isMapping } from "./validation.ts"
 import { ed25519Plan } from "./webhook-ed25519.ts"
 import { jwtPlan } from "./webhook-jwt.ts"
-import { subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./templates.ts"
+import { hasExactValue, subscriptionPath, subscriptionResponseFieldPattern } from "./subscription-template.ts"
 
 type ExecutableVerifier = WebhookDefinition["verify"][number]
 type WebhookFields = { -readonly [K in keyof WebhookDefinition["fields"]]: WebhookDefinition["fields"][K] }
@@ -239,11 +239,6 @@ function sharedTokenPlan(spec: EventVerifier): SharedToken {
   throw new Error("Expected one shared-token header or JSON field and a supported length")
 }
 
-function hasExactValue(value: JsonValue | undefined, template: string): boolean {
-  return value === template || (value !== null && typeof value === "object" &&
-    Object.values(value).some(child => hasExactValue(child, template)))
-}
-
 function subscriptionInputTemplate(subscribe: WebhookSubscription, kind: "account_input" | "endpoint_input"): string {
   const input = subscribe[kind]
   if (typeof input !== "string" || !/^[A-Za-z][A-Za-z0-9_]*$/u.test(input) ||
@@ -258,13 +253,6 @@ function subscriptionInputTemplate(subscribe: WebhookSubscription, kind: "accoun
     throw new Error(`subscribe.${kind} must identify one required non-secret subscription input`)
   }
   return `{${input}}`
-}
-
-function subscriptionPath(template: string | undefined): readonly string[] | undefined {
-  const request = typeof template === "string" ? subscriptionRequestPattern.exec(template)?.[2] : undefined
-  if (request === undefined || request.startsWith("//") || request.includes("#")) return undefined
-  const segments = request.split("?", 1)[0]?.split("/")
-  return segments?.some(segment => /^(?:\.|%2e){1,2}$/iu.test(segment)) ? undefined : segments
 }
 
 function requireSubscriptionInputBindings(reference: ServiceDefinition["reference"], account?: string) {

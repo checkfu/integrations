@@ -4,7 +4,8 @@ import { requestBody } from "./request-body.js"
 import type { CredentialSend, FormField, JsonObject, JsonValue, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js"
 import { subscriptions as subscriptionDefinitions } from "./generated/subscriptions.js"
 import { configuredSubscription } from "./subscription-plan.js"
-import { checkedSetting, headersForSettings, integrationUrl, subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./templates.js"
+import { subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./subscription-template.js"
+import { checkedSetting, headersForSettings, integrationUrl } from "./templates.js"
 import type { Values } from "./templates.js"
 
 export interface SubscriptionDefinition {
@@ -52,6 +53,7 @@ export interface SubscriptionSetup {
   readonly expires: boolean
   readonly canRenew: boolean
   readonly canRemove: boolean
+  readonly canActivate?: true
 }
 
 export interface PreparedSubscription {
@@ -105,6 +107,7 @@ export function subscriptionSetup(source: SubscriptionSource): SubscriptionSetup
     expires: subscribe.expires_at !== undefined || subscribe.lasts_seconds !== undefined,
     canRenew: subscribe.renew !== undefined,
     canRemove: subscribe.unsubscribe !== undefined,
+    ...(subscribe.activate === undefined ? {} : { canActivate: true }),
   }
 }
 
@@ -337,6 +340,9 @@ export async function readSubscription(
   if (body === null || typeof body !== "object" || Object.entries(subscribe.expect ?? {})
     .some(([field, value]) => responseValue(body, `{${field}}`) !== value)) throw new Error("Invalid subscription response.")
   const creating = phase === "create"
+  if (creating && !matchesReceipt(body, subscribe.activate?.create_expect)) {
+    throw new Error("Invalid subscription response.")
+  }
   if (creating && subscribe.account_check === true &&
       (verifiedAccount === undefined || responseValue(body, `{${subscribe.response_account}}`) !== verifiedAccount)) {
     throw new Error("Subscription response did not confirm the verified account.")
@@ -380,11 +386,12 @@ export async function readSubscription(
   }
 }
 
-function followUp(source: SubscriptionSource, binding: SubscriptionBinding, action: "renew" | "unsubscribe"): Request | null {
+function followUp(source: SubscriptionSource, binding: SubscriptionBinding, action: "renew" | "unsubscribe" | "activate"): Request | null {
   const definition = get(source)
   const { subscribe } = definition
-  const rule = action === "renew" ? subscribe.renew
-    : subscribe.unsubscribe === undefined ? undefined : { request: subscribe.unsubscribe, body: subscribe.unsubscribe_body }
+  const rule = action === "unsubscribe"
+    ? subscribe.unsubscribe === undefined ? undefined : { request: subscribe.unsubscribe, body: subscribe.unsubscribe_body }
+    : subscribe[action]
   if (rule === undefined) return null
   const until = expiration(subscribe.lasts_seconds, binding.nowMs)
   const values = {
@@ -400,6 +407,41 @@ export const renewRequest = (source: SubscriptionSource, binding: SubscriptionBi
 
 export const unsubscribeRequest = (source: SubscriptionSource, binding: SubscriptionBinding): Request | null =>
   followUp(source, binding, "unsubscribe")
+
+export const activateRequest = (source: SubscriptionSource, binding: SubscriptionBinding): Request | null =>
+  typeof binding.id === "string" && binding.id !== "" ? followUp(source, binding, "activate") : null
+
+function matchesReceipt(body: unknown, conditions: WebhookSubscription["expect"]): boolean {
+  return Object.entries(conditions ?? {}).every(([field, value]) => responseValue(body, `{${field}}`) === value)
+}
+
+export async function readActivation(
+  source: SubscriptionSource,
+  response: Response,
+  { expectedSubscriptionId, expectedCallbackUrl }: {
+    readonly expectedSubscriptionId: string
+    readonly expectedCallbackUrl?: string
+  },
+): Promise<boolean> {
+  const { activate } = get(source).subscribe
+  if (activate === undefined || typeof expectedSubscriptionId !== "string" || expectedSubscriptionId === "" ||
+      !response.ok || response.redirected) {
+    await response.body?.cancel().catch(() => undefined)
+    return false
+  }
+  const body = await readJson(response, maxResponse)
+  if (body === null || typeof body !== "object" || Array.isArray(body) ||
+      responseId(responseValue(body, `{${activate.response_id}}`)) !== expectedSubscriptionId ||
+      !matchesReceipt(body, activate.expect)) return false
+  if (activate.response_callback_url === undefined) return true
+  const reportedUrl = responseValue(body, `{${activate.response_callback_url}}`)
+  if (typeof reportedUrl !== "string" || expectedCallbackUrl === undefined) return false
+  try {
+    return callback(reportedUrl) === callback(expectedCallbackUrl)
+  } catch {
+    return false
+  }
+}
 
 
 export async function readUnsubscribe(
@@ -419,5 +461,5 @@ export async function readUnsubscribe(
   if (body === null || typeof body !== "object" || Array.isArray(body)) return false
   if (idField !== undefined && (expectedSubscriptionId === undefined ||
       responseId(responseValue(body, `{${idField}}`)) !== expectedSubscriptionId)) return false
-  return Object.entries(conditions ?? {}).every(([field, value]) => responseValue(body, `{${field}}`) === value)
+  return matchesReceipt(body, conditions)
 }

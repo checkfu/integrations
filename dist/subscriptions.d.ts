@@ -44,6 +44,7 @@ export interface SubscriptionSetup {
     readonly expires: boolean;
     readonly canRenew: boolean;
     readonly canRemove: boolean;
+    readonly canActivate?: true;
 }
 export interface PreparedSubscription {
     readonly request: Request;
@@ -68,6 +69,11 @@ export declare function readSubscription(source: SubscriptionSource, response: R
 }): Promise<SubscriptionReceipt>;
 export declare const renewRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
 export declare const unsubscribeRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
+export declare const activateRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
+export declare function readActivation(source: SubscriptionSource, response: Response, { expectedSubscriptionId, expectedCallbackUrl }: {
+    readonly expectedSubscriptionId: string;
+    readonly expectedCallbackUrl?: string;
+}): Promise<boolean>;
 export declare function readUnsubscribe(source: SubscriptionSource, response: Response, { expectedSubscriptionId }?: {
     readonly expectedSubscriptionId?: string;
 }): Promise<boolean>;

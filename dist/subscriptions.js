@@ -3,7 +3,8 @@ import { readJson } from "./json-response.js";
 import { requestBody } from "./request-body.js";
 import { subscriptions as subscriptionDefinitions } from "./generated/subscriptions.js";
 import { configuredSubscription } from "./subscription-plan.js";
-import { checkedSetting, headersForSettings, integrationUrl, subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./templates.js";
+import { subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./subscription-template.js";
+import { checkedSetting, headersForSettings, integrationUrl } from "./templates.js";
 const placeholder = /\{([A-Za-z][A-Za-z0-9_]*)\}/gu;
 const maxResponse = 64 * 1024;
 function definitionOf(source) {
@@ -46,6 +47,7 @@ export function subscriptionSetup(source) {
         expires: subscribe.expires_at !== undefined || subscribe.lasts_seconds !== undefined,
         canRenew: subscribe.renew !== undefined,
         canRemove: subscribe.unsubscribe !== undefined,
+        ...(subscribe.activate === undefined ? {} : { canActivate: true }),
     };
 }
 export function subscriptionEvent(source, event) {
@@ -267,6 +269,9 @@ export async function readSubscription(source, response, { nowMs, phase = "creat
         .some(([field, value]) => responseValue(body, `{${field}}`) !== value))
         throw new Error("Invalid subscription response.");
     const creating = phase === "create";
+    if (creating && !matchesReceipt(body, subscribe.activate?.create_expect)) {
+        throw new Error("Invalid subscription response.");
+    }
     if (creating && subscribe.account_check === true &&
         (verifiedAccount === undefined || responseValue(body, `{${subscribe.response_account}}`) !== verifiedAccount)) {
         throw new Error("Subscription response did not confirm the verified account.");
@@ -313,8 +318,9 @@ export async function readSubscription(source, response, { nowMs, phase = "creat
 function followUp(source, binding, action) {
     const definition = get(source);
     const { subscribe } = definition;
-    const rule = action === "renew" ? subscribe.renew
-        : subscribe.unsubscribe === undefined ? undefined : { request: subscribe.unsubscribe, body: subscribe.unsubscribe_body };
+    const rule = action === "unsubscribe"
+        ? subscribe.unsubscribe === undefined ? undefined : { request: subscribe.unsubscribe, body: subscribe.unsubscribe_body }
+        : subscribe[action];
     if (rule === undefined)
         return null;
     const until = expiration(subscribe.lasts_seconds, binding.nowMs);
@@ -327,6 +333,34 @@ function followUp(source, binding, action) {
 }
 export const renewRequest = (source, binding) => followUp(source, binding, "renew");
 export const unsubscribeRequest = (source, binding) => followUp(source, binding, "unsubscribe");
+export const activateRequest = (source, binding) => typeof binding.id === "string" && binding.id !== "" ? followUp(source, binding, "activate") : null;
+function matchesReceipt(body, conditions) {
+    return Object.entries(conditions ?? {}).every(([field, value]) => responseValue(body, `{${field}}`) === value);
+}
+export async function readActivation(source, response, { expectedSubscriptionId, expectedCallbackUrl }) {
+    const { activate } = get(source).subscribe;
+    if (activate === undefined || typeof expectedSubscriptionId !== "string" || expectedSubscriptionId === "" ||
+        !response.ok || response.redirected) {
+        await response.body?.cancel().catch(() => undefined);
+        return false;
+    }
+    const body = await readJson(response, maxResponse);
+    if (body === null || typeof body !== "object" || Array.isArray(body) ||
+        responseId(responseValue(body, `{${activate.response_id}}`)) !== expectedSubscriptionId ||
+        !matchesReceipt(body, activate.expect))
+        return false;
+    if (activate.response_callback_url === undefined)
+        return true;
+    const reportedUrl = responseValue(body, `{${activate.response_callback_url}}`);
+    if (typeof reportedUrl !== "string" || expectedCallbackUrl === undefined)
+        return false;
+    try {
+        return callback(reportedUrl) === callback(expectedCallbackUrl);
+    }
+    catch {
+        return false;
+    }
+}
 export async function readUnsubscribe(source, response, { expectedSubscriptionId } = {}) {
     const { subscribe } = get(source);
     const idField = subscribe.unsubscribe_response_id;
@@ -342,5 +376,5 @@ export async function readUnsubscribe(source, response, { expectedSubscriptionId
     if (idField !== undefined && (expectedSubscriptionId === undefined ||
         responseId(responseValue(body, `{${idField}}`)) !== expectedSubscriptionId))
         return false;
-    return Object.entries(conditions ?? {}).every(([field, value]) => responseValue(body, `{${field}}`) === value);
+    return matchesReceipt(body, conditions);
 }

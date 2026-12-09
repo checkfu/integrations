@@ -1,8 +1,6 @@
 import { encodeBase64 } from "./signatures.js";
 const settingPlaceholder = /\{(?:settings\.)?([a-z][a-z0-9_]*)(?:\.([a-z][a-z0-9_]*))?\}/gu;
 const valuePlaceholder = /\{([A-Za-z][A-Za-z0-9_]*)\}/gu;
-export const subscriptionRequestPattern = /^(POST|PUT|PATCH|DELETE) (\/[^\s\\]*)$/u;
-export const subscriptionResponseFieldPattern = /^\{([A-Za-z0-9_.-]+)\}$/u;
 const dnsName = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)*[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?$/iu;
 export const settingNames = (template) => new Set(Array.from(template.matchAll(settingPlaceholder), ([, id]) => id));
 export const valueNames = (template) => new Set(Array.from(template.matchAll(valuePlaceholder), ([, name]) => name).filter(name => name !== undefined));
