@@ -260,8 +260,9 @@ are available as typed JavaScript objects through the per-definition exports.
   `api_headers` selects named API request headers for creation, renewal, and
   removal. Header names are case-insensitive and templates can reference only
   declared non-secret settings. The transport owns connection and framing
-  headers. A selected Content-Type must be `application/json`. The host
-  attaches the separate credential.
+  headers. A selected Content-Type must be a literal `application/json` or
+  `application/*+json` media type without parameters. The request still uses the
+  JSON encoder. The host attaches the separate credential.
   Set `body_encoding` to `form` when the create endpoint expects URL-encoded fields.
   The shared encoder uses bracketed object keys and indexed array values.
   Set `event_types` when the registration endpoint accepts only some delivery
