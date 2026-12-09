@@ -516,6 +516,157 @@ function validateSubscriptionActivation(subscribe: Record<string, unknown>, path
   }
 }
 
+function validateChannelResourceRegistration(registration: unknown, inputs: readonly string[], path: string) {
+  if (!isMapping(registration) || !hasOnlyKeys(registration, [
+    "collection", "resource", "min_lifetime_seconds", "max_lifetime_seconds", "validation_query",
+    "create", "renew", "receipt", "lifecycle", "list", "setup",
+  ]) || typeof registration.collection !== "string" ||
+      !/^(?:\/[a-z0-9][a-z0-9_.-]*)+$/iu.test(registration.collection) ||
+      typeof registration.resource !== "string" ||
+      !/^(?:\/(?:[a-z0-9][a-z0-9_.-]*|\{[a-z][a-z0-9_]*\}))+$/iu.test(registration.resource) ||
+      JSON.stringify(Array.from(registration.resource.matchAll(/\{([a-z][a-z0-9_]*)\}/gu), match => match[1]).sort()) !==
+        JSON.stringify(inputs) ||
+      typeof registration.max_lifetime_seconds !== "number" || !Number.isSafeInteger(registration.max_lifetime_seconds) ||
+      typeof registration.min_lifetime_seconds !== "number" || !Number.isSafeInteger(registration.min_lifetime_seconds) ||
+      registration.min_lifetime_seconds <= 0 || registration.min_lifetime_seconds > registration.max_lifetime_seconds ||
+      registration.max_lifetime_seconds > 31_536_000 ||
+      typeof registration.validation_query !== "string" || !/^[a-z][a-z0-9_-]{0,63}$/iu.test(registration.validation_query)) {
+    throw new Error(`${path}: expected a fixed collection, scoped resource, lifetime and validation query`)
+  }
+
+  const setup = registration.setup
+  if (setup !== undefined && (!isMapping(setup) || !hasOnlyKeys(setup, ["tenant_label", "input_labels"]) ||
+      !nonempty(setup.tenant_label) || !isMapping(setup.input_labels) ||
+      JSON.stringify(Object.keys(setup.input_labels).sort()) !== JSON.stringify(inputs) ||
+      !Object.values(setup.input_labels).every(label => nonempty(label)))) {
+    throw new Error(`${path}.setup: expected labels for the tenant and every resource input`)
+  }
+
+  const list = registration.list
+  if (list !== undefined) {
+    if (!isMapping(list) || !hasOnlyKeys(list, ["items", "next_link", "cursor_query"]) ||
+        typeof list.next_link !== "string" || !/^[a-z@][a-z0-9_.-]{0,63}$/iu.test(list.next_link) ||
+        list.next_link === list.items || !Array.isArray(list.cursor_query) || list.cursor_query.length === 0 ||
+        new Set(list.cursor_query).size !== list.cursor_query.length ||
+        list.cursor_query.some(key => typeof key !== "string" || !/^\$?[a-z][a-z0-9_]{0,63}$/u.test(key))) {
+      throw new Error(`${path}.list: expected a collection envelope and declared cursor keys`)
+    }
+    requireJsonField(list.items, `${path}.list.items`)
+  }
+
+  const createValues = ["resource", "callback", "lifecycle_callback", "expires_at", "secret"]
+  if (!isMapping(registration.create) || !createValues.every(key => hasExactValue(registration.create, `{${key}}`)) ||
+      !isMapping(registration.renew) || !hasExactValue(registration.renew, "{expires_at}")) {
+    throw new Error(`${path}: expected all registration values in create and an expiry in renew`)
+  }
+  validateSubscriptionTemplate(registration.create, new Set(createValues), `${path}.create`)
+  validateSubscriptionTemplate(registration.renew, new Set(["expires_at"]), `${path}.renew`)
+
+  const { receipt, lifecycle } = registration
+  const fields = ["id", "resource", "callback", "lifecycle_callback", "creator", "expires_at", "token"]
+  if (!isMapping(receipt) || !hasOnlyKeys(receipt, [...fields, "when"]) ||
+      new Set(fields.map(field => receipt[field])).size !== fields.length ||
+      !isMapping(receipt.when) || Object.keys(receipt.when).length === 0) {
+    throw new Error(`${path}.receipt: expected distinct JSON field paths and receipt conditions`)
+  }
+  for (const field of fields) requireJsonField(receipt[field], `${path}.receipt.${field}`)
+  validateJsonConditions(receipt.when, `${path}.receipt.when`)
+  if (!isMapping(lifecycle) || !hasOnlyKeys(lifecycle, ["event", "actions"]) ||
+      !isMapping(lifecycle.actions) || Object.keys(lifecycle.actions).length === 0 ||
+      Object.entries(lifecycle.actions).some(([key, action]) =>
+        !/^[a-z][a-z0-9_-]{0,63}$/iu.test(key) || !["renew", "recreate", "resync"].some(value => action === value))) {
+    throw new Error(`${path}.lifecycle: expected an event field and supported maintenance actions`)
+  }
+  requireJsonField(lifecycle.event, `${path}.lifecycle.event`)
+}
+
+function validateChannelResourceNotification(rule: unknown, path: string) {
+  if (!isMapping(rule) || !hasOnlyKeys(rule, [
+    "base_url", "credential", "inputs", "id_pattern", "request", "resource_template", "notification", "response", "reply", "registration", "examples",
+  ]) || typeof rule.base_url !== "string" || !/^https:\/\/[a-z0-9-]+(?:[.][a-z0-9-]+)+$/iu.test(rule.base_url) ||
+      !nonempty(rule.credential) || !isMapping(rule.inputs) || Object.keys(rule.inputs).length === 0 ||
+      Object.keys(rule.inputs).length > 8 || Object.keys(rule.inputs).some(key => key === "id" || !/^[a-z][a-z0-9_]*$/u.test(key))) {
+    throw new Error(`${path}: expected a fixed HTTPS API origin, a credential and scoped inputs`)
+  }
+  for (const pattern of [...Object.values(rule.inputs), rule.id_pattern]) {
+    if (typeof pattern !== "string" || pattern.length > 128 || !pattern.startsWith("^") || !pattern.endsWith("$")) {
+      throw new Error(`${path}: expected bounded anchored coordinate patterns`)
+    }
+    new RegExp(pattern, "u")
+  }
+  const names = [...Object.keys(rule.inputs), "id"].sort()
+  const fields = (value: string) => Array.from(value.matchAll(/\{([a-z][a-z0-9_]*)\}/gu), match => match[1]).sort()
+  const expected = (value: string) => JSON.stringify(fields(value)) === JSON.stringify(names)
+  if (typeof rule.request !== "string" || !/^(?:\/(?:[a-z0-9][a-z0-9_.-]*|\{[a-z][a-z0-9_]*\}))+$/iu.test(rule.request) ||
+      !rule.request.endsWith("/{id}") || !expected(rule.request) || typeof rule.resource_template !== "string" ||
+      !/^[a-z0-9()'{}_.\/-]+$/iu.test(rule.resource_template) || !expected(rule.resource_template)) {
+    throw new Error(`${path}: expected scoped lookup and notification resource templates`)
+  }
+  const { notification, response } = rule
+  if (!isMapping(notification) || !hasOnlyKeys(notification, [
+    "items", "token", "token_max_length", "subscription", "tenant", "resource", "id", "when",
+  ]) || typeof notification.token_max_length !== "number" || !Number.isSafeInteger(notification.token_max_length) ||
+      notification.token_max_length < 1 || notification.token_max_length > 512 ||
+      !isMapping(response) || !hasOnlyKeys(response, ["inputs", "id", "sender", "text", "content_format", "occurred_at", "when"]) ||
+      !isMapping(response.inputs) || JSON.stringify([...Object.keys(response.inputs), "id"].sort()) !== JSON.stringify(names)) {
+    throw new Error(`${path}: expected notification rows and a receipt with every scoped input`)
+  }
+  for (const [group, entry, paths] of [
+    ["notification", notification, ["items", "token", "subscription", "tenant", "resource", "id"]],
+    ["response", response, ["id", "sender", "text", "content_format", "occurred_at"]],
+  ] as const) {
+    if (new Set(paths.map(field => entry[field])).size !== paths.length || !isMapping(entry.when) ||
+        Object.keys(entry.when).length === 0) {
+      throw new Error(`${path}.${group}: expected distinct JSON field paths and conditions`)
+    }
+    for (const field of paths) requireJsonField(entry[field], `${path}.${group}.${field}`)
+    validateJsonConditions(entry.when, `${path}.${group}.when`)
+  }
+  for (const [key, field] of Object.entries(response.inputs)) requireJsonField(field, `${path}.response.inputs.${key}`)
+  if (rule.registration !== undefined) {
+    validateChannelResourceRegistration(rule.registration, names.filter(name => name !== "id"), `${path}.registration`)
+  }
+  if (rule.examples !== undefined) {
+    const at = `${path}.examples`
+    if (!Array.isArray(rule.examples) || rule.examples.length === 0) {
+      throw new Error(`${at}: expected at least one documented resource example`)
+    }
+    for (const [index, example] of rule.examples.entries()) {
+      const item = `${at}.${index}`
+      if (!isMapping(example) || !hasOnlyKeys(example, [
+        "from", "inputs", "tenant", "subscription", "secret", "notification", "response", "expected",
+      ]) || !isMapping(example.inputs) ||
+          JSON.stringify([...Object.keys(example.inputs), "id"].sort()) !== JSON.stringify(names) ||
+          Object.values(example.inputs).some(value => !nonempty(value)) ||
+          !isMapping(example.notification) || !isMapping(example.response) ||
+          !isMapping(example.expected) || !hasOnlyKeys(example.expected, [
+            "url", "id", "sender", "content", "format", "occurred_at",
+          ]) || (example.expected.format !== "text" && example.expected.format !== "html") ||
+          typeof example.expected.occurred_at !== "string" ||
+          !Number.isFinite(Date.parse(example.expected.occurred_at))) {
+        throw new Error(`${item}: expected scoped coordinates, notification, response and projected message`)
+      }
+      requireHttps(example.from, `${item}.from`)
+      requireHttps(example.expected.url, `${item}.expected.url`)
+      for (const field of ["tenant", "subscription", "secret"]) requireText(example[field], `${item}.${field}`)
+      for (const field of ["id", "sender", "content"]) requireText(example.expected[field], `${item}.expected.${field}`)
+    }
+  }
+  const { reply } = rule
+  if (reply !== undefined) {
+    const at = `${path}.reply`
+    if (!isMapping(reply) || !hasOnlyKeys(reply, ["suffix", "body", "id", "parent", "sender", "tenant", "identity"]) ||
+        typeof reply.suffix !== "string" || !/^\/[a-z][a-z0-9_-]*$/iu.test(reply.suffix) ||
+        !isMapping(reply.body) || !hasExactValue(reply.body, "{text}") ||
+        !isMapping(reply.identity) || !hasOnlyKeys(reply.identity, ["request", "id"]) ||
+        typeof reply.identity.request !== "string" || !/^(?:\/[a-z0-9][a-z0-9_.-]*)+$/iu.test(reply.identity.request)) {
+      throw new Error(`${at}: expected a fixed identity read and a scoped reply body and suffix`)
+    }
+    for (const field of ["id", "parent", "sender", "tenant"]) requireJsonField(reply[field], `${at}.${field}`)
+    requireJsonField(reply.identity.id, `${at}.identity.id`)
+  }
+}
+
 function validateFormMessageLookup(lookup: unknown, path: string) {
   if (!isMapping(lookup) || !hasOnlyKeys(lookup, [
     "request", "credential", "form_id", "id_pattern", "account_pattern", "address_pattern", "response", "transport",
@@ -799,6 +950,9 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
     }
   }
   if (name === "channel") {
+    if (surface.resource_notification !== undefined) {
+      validateChannelResourceNotification(surface.resource_notification, `${path}.resource_notification`)
+    }
     if (surface.form_message_lookup !== undefined) {
       validateFormMessageLookup(surface.form_message_lookup, `${path}.form_message_lookup`)
       if (isMapping(surface.form_message_lookup) && surface.form_message_lookup.transport !== undefined) {
@@ -1178,6 +1332,11 @@ export function validateReference(
     }
   }
   const channel = reference.surfaces.channel
+  if (isMapping(channel) && isMapping(channel.resource_notification) &&
+      (!isMapping(reference.credentials) || typeof channel.resource_notification.credential !== "string" ||
+        !Object.hasOwn(reference.credentials, channel.resource_notification.credential))) {
+    throw new Error("reference.surfaces.channel.resource_notification requires a declared read credential")
+  }
   if (isMapping(channel) && isMapping(channel.form_message_lookup)) {
     const rule = channel.form_message_lookup
     const { api, events } = reference.surfaces

@@ -5450,7 +5450,8 @@ export const catalog = [
             {
                 "kind": "channel",
                 "surface": "channel",
-                "supported": false
+                "supported": false,
+                "resourceSubscriptionSetup": true
             }
         ]
     },

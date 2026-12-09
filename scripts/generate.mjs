@@ -158,9 +158,11 @@ function serviceCapabilities(id, definition) {
   }
   if (surfaces?.channel || upstream?.channel) {
     const formMessageSetup = upstream?.channel?.form_message_lookup?.transport?.setup !== undefined
+    const resourceSubscriptionSetup = upstream?.channel?.resource_notification?.registration?.setup !== undefined
     capabilities.push({
       kind: "channel", surface: "channel", supported: surfaces?.channel !== undefined || formMessageSetup,
       ...(formMessageSetup ? { formMessageSetup: true } : {}),
+      ...(resourceSubscriptionSetup ? { resourceSubscriptionSetup: true } : {}),
     })
   }
   return capabilities
@@ -296,6 +298,12 @@ if (stale) {
             ? [[credential, option.label]] : []
         })),
       }
+    }),
+    render(services, "services", "channel-resource-notifications", "ChannelResourceNotification", ({ reference }) => {
+      const rule = reference.surfaces.channel?.resource_notification
+      if (!rule) return null
+      const { examples: _, ...runtime } = rule
+      return runtime
     }),
     render(services, "services", "channel-form-lookup", "FormMessageChannel", ({ reference }) => {
       const channel = reference.surfaces.channel

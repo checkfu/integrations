@@ -21,3 +21,4 @@ export declare function channelAdmission(rule: ChannelAdmissionRule, payload: un
     readonly space: string;
     readonly sender: string;
 }): ChannelAdmission | null;
+export declare function renderChannelFields(value: JsonObject, read: (name: string) => string | null): JsonObject;

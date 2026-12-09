@@ -1,5 +1,5 @@
-import type { ChannelAdmissionRule, ChannelInstallationFields, JsonObject } from "./definition.js"
-import { bodyValue, isRecord } from "./webhook-values.js"
+import type { ChannelAdmissionRule, ChannelInstallationFields, JsonObject, JsonValue } from "./definition.js"
+import { bodyValue, isRecord, renderValue } from "./webhook-values.js"
 
 export interface ChannelInstallation {
   readonly team: string
@@ -57,4 +57,18 @@ export function channelAdmission(
   const installation = channelInstallation(rule.installation, items[0])
   return installation === null || installation.team !== route.account || installation.botUser === sender
     ? null : { deliveryId, appId, installation, reply: { space, thread } }
+}
+
+function renderChannelBody(value: JsonValue, read: (name: string) => string | null): JsonValue {
+  if (typeof value === "string") return renderValue(value, read)
+  if (Array.isArray(value)) return value.map(item => renderChannelBody(item, read))
+  if (!isRecord(value)) return value
+  return renderChannelFields(value, read)
+}
+
+export function renderChannelFields(value: JsonObject, read: (name: string) => string | null): JsonObject {
+  return Object.fromEntries(Object.entries(value).flatMap(([key, field]) => {
+    const rendered = renderChannelBody(field, read)
+    return rendered === null ? [] : [[key, rendered]]
+  }))
 }

@@ -1,11 +1,12 @@
 import { apiRequest, checkRequest } from "./api.js";
-import { channelAdmission, channelCoordinate, channelInstallation, matchesJsonFields } from "./channel-admission.js";
+import { channelAdmission, channelCoordinate, channelInstallation, matchesJsonFields, renderChannelFields } from "./channel-admission.js";
 import { channelFiles } from "./channel-files.js";
 import { channels } from "./generated/channels.js";
 import { readJson } from "./json-response.js";
 import { bodyValue, isRecord, nonempty, readValue, renderValue } from "./webhook-values.js";
 import { verifyWebhook } from "./webhooks.js";
 export { formMessageInstallationRequest, formMessageReplyRequest, formMessageSetup, formMessageSetupDestinations, formMessageTransport, prepareFormMessageLookup, readFormMessageInstallation, readFormMessageLookup, readFormMessageReply, } from "./channel-form-lookup.js";
+export { channelResourceIdentityRequest, channelResourceLifecycle, channelResourceMessageRequest, channelResourceReplyRequest, channelResourceRequests, channelResourceSubscriptionDestinations, channelResourceSubscriptionLifetime, channelResourceSubscriptionListRequest, channelResourceSubscriptionSetup, channelResourceValidation, createChannelResourceSubscription, maintainChannelResourceSubscription, readChannelResourceIdentity, readChannelResourceMessage, readChannelResourceReply, readChannelResourceSubscription, readChannelResourceSubscriptionPage, } from "./channel-resource-notifications.js";
 function definition(source) {
     if (typeof source !== "string") {
         const channel = source.surfaces?.channel;
@@ -270,21 +271,6 @@ function channelRouteMatches(route, format) {
 }
 function validAddress({ space, thread }) {
     return space !== "" && space.length <= 256 && (thread?.length ?? 0) <= 256;
-}
-function renderChannelBody(value, read) {
-    if (typeof value === "string")
-        return renderValue(value, read);
-    if (Array.isArray(value))
-        return value.map(item => renderChannelBody(item, read));
-    if (!isRecord(value))
-        return value;
-    return renderChannelFields(value, read);
-}
-function renderChannelFields(value, read) {
-    return Object.fromEntries(Object.entries(value).flatMap(([key, field]) => {
-        const rendered = renderChannelBody(field, read);
-        return rendered === null ? [] : [[key, rendered]];
-    }));
 }
 function prepareChannelRequest(source, rule, address, text, routeFormat) {
     const [method, path] = rule.request.split(" ");

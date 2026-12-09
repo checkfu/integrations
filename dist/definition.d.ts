@@ -541,7 +541,98 @@ export interface FormMessageLookup {
         readonly when: JsonObject;
     };
 }
+export interface ChannelResourceRegistration {
+    readonly collection: string;
+    readonly resource: string;
+    readonly min_lifetime_seconds: number;
+    readonly max_lifetime_seconds: number;
+    readonly validation_query: string;
+    readonly setup?: {
+        readonly tenant_label: string;
+        readonly input_labels: Readonly<Record<string, string>>;
+    };
+    readonly list?: {
+        readonly items: string;
+        readonly next_link: string;
+        readonly cursor_query: readonly string[];
+    };
+    readonly create: JsonObject;
+    readonly renew: JsonObject;
+    readonly receipt: {
+        readonly id: string;
+        readonly resource: string;
+        readonly callback: string;
+        readonly lifecycle_callback: string;
+        readonly creator: string;
+        readonly expires_at: string;
+        readonly token: string;
+        readonly when: JsonObject;
+    };
+    readonly lifecycle: {
+        readonly event: string;
+        readonly actions: Readonly<Record<string, "renew" | "recreate" | "resync">>;
+    };
+}
+export interface ChannelResourceExample {
+    readonly from: string;
+    readonly inputs: Readonly<Record<string, string>>;
+    readonly tenant: string;
+    readonly subscription: string;
+    readonly secret: string;
+    readonly notification: JsonObject;
+    readonly response: JsonObject;
+    readonly expected: {
+        readonly url: string;
+        readonly id: string;
+        readonly sender: string;
+        readonly content: string;
+        readonly format: "text" | "html";
+        readonly occurred_at: string;
+    };
+}
+export interface ChannelResourceNotification {
+    readonly examples?: readonly ChannelResourceExample[];
+    readonly base_url: string;
+    readonly credential: string;
+    readonly inputs: Readonly<Record<string, string>>;
+    readonly id_pattern: string;
+    readonly request: string;
+    readonly resource_template: string;
+    readonly registration?: ChannelResourceRegistration;
+    readonly notification: {
+        readonly items: string;
+        readonly token: string;
+        readonly token_max_length: number;
+        readonly subscription: string;
+        readonly tenant: string;
+        readonly resource: string;
+        readonly id: string;
+        readonly when: JsonObject;
+    };
+    readonly response: {
+        readonly inputs: Readonly<Record<string, string>>;
+        readonly id: string;
+        readonly sender: string;
+        readonly text: string;
+        readonly content_format: string;
+        readonly occurred_at: string;
+        readonly when: JsonObject;
+    };
+    readonly reply?: {
+        readonly suffix: string;
+        readonly body: JsonObject;
+        readonly id: string;
+        readonly parent: string;
+        readonly sender: string;
+        readonly tenant: string;
+        readonly identity: {
+            readonly request: string;
+            readonly id: string;
+        };
+    };
+}
 export interface ChannelSurface {
+    readonly resource_notification?: ChannelResourceNotification;
     readonly form_message_lookup?: FormMessageLookup;
     readonly base?: string;
     readonly credential_check?: ChannelInstallationFields & {

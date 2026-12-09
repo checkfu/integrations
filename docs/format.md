@@ -621,6 +621,59 @@ The same account and addresses constrain replies, with a
 `reply_max_characters` limit. The optional `setup` declares display labels
 `account_label` and `secret_label` for the catalog form.
 
+A `resource_notification` uses a registration token in a notification batch
+only to obtain a bounded resource locator. The `base_url` and `request`
+define a fixed HTTPS origin and GET path. The `inputs` are named coordinate
+patterns and must appear as whole path segments alongside the resource ID.
+The `resource_template` is compared to the provider's resource identifier
+in each item. The declared `credential` is attached by the host. Define
+the `notification` block with `items`, `token`, `token_max_length`, `subscription`,
+`tenant`, `resource`, and `id`. The row must match the registration's secret,
+subscription, tenant, and fixed `when` conditions. No callback fields are
+treated as message content or as an outbound URL.
+
+The `response` maps each input to its canonical JSON field, as well as
+`id`, `sender`, `text`, `content_format` and `occurred_at`. The host must
+send the exact read using the selected credential and pass its response to
+`readChannelResourceMessage` with a freshness window. The result preserves
+the response's text or HTML format for the host to handle.
+After a restart, `channelResourceMessageRequest` reconstructs the same read
+from the configured inputs and a previously admitted resource ID.
+An optional `reply` declares the delegated `identity` read, fixed reply
+`suffix`, and a `body` template containing the text. Prepare the reply
+only for the same root that the host read and admitted. The reply receipt
+must name its new `id`, the original `parent`, and the pinned `sender`
+and `tenant`.
+
+Put documented conformance `examples` alongside the resource rule. Each
+example supplies an HTTPS source in `from`, the scoped `inputs`, synthetic
+`tenant`, `subscription` and `secret` values, the complete `notification`
+envelope and the canonical `response`. The `expected` block fixes the
+lookup `url` and normalized `id`, `sender`, `content`, `format` and
+`occurred_at`. The same runner checks every resource notification in the
+catalog. Examples are omitted from the generated request rules.
+
+The optional `registration` declares the fixed `collection` path, scoped
+`resource`, `min_lifetime_seconds`, `max_lifetime_seconds`, and POST
+`validation_query`. The
+`create` body uses the resource, delivery and lifecycle callbacks, expiry,
+and token. The `renew` body uses the new expiry. The `receipt` maps the
+provider's `id`, `resource`, `callback`, `lifecycle_callback`, `creator`,
+`expires_at`, optional echoed `token`, and fixed `when` conditions.
+The host supplies distinct HTTPS paths ending in the same pending
+registration nonce, plus a separate notification secret. The `lifecycle`
+maps the `event` field to `actions` for renewal, recreation or resync.
+Lifecycle rows must match the same subscription, tenant, and secret as
+message rows. The host owns authenticated requests and durable scheduling.
+The optional `list` defines the `items` path, the top-level `next_link`
+key, and allowed `cursor_query` keys for recovering an ambiguous create.
+A page returns only a unique matching receipt and a validated continuation
+on the exact subscription collection. The host bounds the number of pages
+and reconciles an attempt only after checking the full result.
+The optional `setup` supplies `tenant_label` and `input_labels`. Setup
+hosts use the same coordinate patterns and request plans to render the form
+and show the scoped identity, subscription, and message destinations.
+
 ## Providers and runtime records
 
 - A provider's `kind` identifies a direct provider or a gateway.
