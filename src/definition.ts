@@ -259,7 +259,17 @@ export interface WebhookSubscription {
       readonly settings?: Readonly<Record<string, string>>
       readonly secret?: string
     }
+    readonly activation?: {
+      readonly source: string
+      readonly request: SubscriptionRequestExample
+      readonly body: JsonObject
+    }
     readonly cleanup_request?: SubscriptionRequestExample
+    readonly cleanup_response?: {
+      readonly source: string
+      readonly status: number
+      readonly body?: JsonObject
+    }
     readonly body: JsonObject
   }
   readonly renew?: {

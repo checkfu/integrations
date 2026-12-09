@@ -109,6 +109,32 @@ declare const _default: {
                                 readonly status: "PAUSED";
                             };
                         };
+                        readonly activation: {
+                            readonly source: "https://developers.figma.com/docs/rest-api/webhooks-endpoints/#put-webhook";
+                            readonly request: {
+                                readonly method: "PUT";
+                                readonly url: "https://api.figma.com/v2/webhooks/22";
+                                readonly body: {
+                                    readonly status: "ACTIVE";
+                                };
+                            };
+                            readonly body: {
+                                readonly id: "22";
+                                readonly status: "ACTIVE";
+                                readonly endpoint: "https://example.com/incoming";
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.figma.com/v2/webhooks/22";
+                        };
+                        readonly cleanup_response: {
+                            readonly source: "https://developers.figma.com/docs/rest-api/webhooks-endpoints/#delete-webhook";
+                            readonly status: 200;
+                            readonly body: {
+                                readonly id: "22";
+                            };
+                        };
                         readonly body: {
                             readonly id: "22";
                             readonly event_type: "FILE_UPDATE";

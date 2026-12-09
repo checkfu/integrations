@@ -140,6 +140,37 @@ declare const _default: {
                                 readonly version: 1;
                             };
                         };
+                        readonly activation: {
+                            readonly source: "https://developers.smartsheet.com/api/smartsheet/guides/webhooks/launch-a-webhook";
+                            readonly request: {
+                                readonly method: "PUT";
+                                readonly url: "https://api.smartsheet.com/2.0/webhooks/8444254503626628";
+                                readonly body: {
+                                    readonly enabled: true;
+                                };
+                            };
+                            readonly body: {
+                                readonly resultCode: 0;
+                                readonly result: {
+                                    readonly id: 8444254503626628;
+                                    readonly callbackUrl: "https://example.com/incoming";
+                                    readonly enabled: true;
+                                    readonly status: "ENABLED";
+                                };
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.smartsheet.com/2.0/webhooks/8444254503626628";
+                        };
+                        readonly cleanup_response: {
+                            readonly source: "https://developers.smartsheet.com/api/smartsheet/openapi/webhooks/deletewebhook";
+                            readonly status: 200;
+                            readonly body: {
+                                readonly resultCode: 0;
+                                readonly message: "SUCCESS";
+                            };
+                        };
                         readonly body: {
                             readonly resultCode: 0;
                             readonly result: {

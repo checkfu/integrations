@@ -250,9 +250,14 @@ are available as typed JavaScript objects through the per-definition exports.
   `method`, expected `body`, and any expected `headers`. Give its fixture
   `inputs`, `settings`, and placeholder `secret` as needed, plus the callback
   `request_url` and `request_events` on the example. Add `cleanup_request` with the expected method,
-  URL, headers and body when the example also covers removal. The check builds
-  cleanup from the parsed receipt and the same registration inputs and settings.
-  Both checks exercise the generated catalog entry and the loaded definition.
+  URL, headers and body when the example also covers removal. For staged
+  catalog registrations include `activation` with a vendor `source`, resolved
+  `request`, and successful JSON response `body`. Include `cleanup_request`
+  and `cleanup_response` with its vendor `source`, HTTP `status`, and `body`
+  when the acknowledgement has one. The shared check builds follow-up requests
+  from the parsed creation receipt and the same registration inputs and settings,
+  then checks the acknowledgements against that receipt. It exercises both the
+  generated catalog entry and the loaded definition without sending requests.
   Set an input's `body_type` to `integer` when a JSON field expects a number.
   Only an entire body placeholder becomes a number. Paths and interpolated text
   keep the original decimal, and values outside the safe integer range are rejected.

@@ -200,8 +200,41 @@ test("registration request evidence requires exact HTTPS destinations and typed 
     assert.throws(() => defineService(source), /response_example\.cleanup_request/u)
   }
   example.cleanup_request = cleanup
+  const cleanupResponse = { source: "https://docs.example.com/remove", status: 204 }
+  example.cleanup_response = cleanupResponse
+  assert.equal(defineService(source), source)
+  for (const invalid of [
+    { ...cleanupResponse, status: 302 }, { ...cleanupResponse, status: 200.5 },
+    { ...cleanupResponse, body: {} }, { ...cleanupResponse, source: "http://docs.example.com/remove" },
+  ]) {
+    example.cleanup_response = invalid
+    assert.throws(() => defineService(source), /response_example\.cleanup_response/u)
+  }
+  delete example.cleanup_response
   delete example.request
   assert.throws(() => defineService(source), /response_example\.cleanup_request/u)
+  example.request = valid
+  const activation = {
+    source: "https://docs.example.com/activate",
+    request: { ...cleanup, method: "PATCH", body: { active: true } },
+    body: { active: true, id: "fixture-id" },
+  }
+  example.activation = activation
+  assert.throws(() => defineService(source), /response_example\.activation/u)
+  const { subscribe } = source.reference.surfaces.events
+  subscribe.response_callback_url = "config.url"
+  subscribe.activate = {
+    create_expect: { active: false }, request: "PATCH /repos/{owner}/{repo}/hooks/{subscription_id}",
+    body: { active: true }, response_id: "id", expect: { active: true },
+  }
+  assert.equal(defineService(source), source)
+  for (const invalid of [
+    { ...activation, request: { ...activation.request, url: `${valid.url}/{unresolved}` } },
+    { ...activation, body: [] }, { ...activation, source: null },
+  ]) {
+    example.activation = invalid
+    assert.throws(() => defineService(source), /response_example\.activation/u)
+  }
 })
 
 test("a source can keep verified delivery events outside managed registration", async () => {
@@ -437,6 +470,10 @@ test("catalog registration fixtures parse with no API credential or transport", 
     const { default: definition } = await import(`@checkfu/integrations/services/${id}`)
     const example = definition.reference.surfaces.events.subscribe.response_example
     assert.ok(example, id)
+    if (subscribe.activate !== undefined) {
+      assert.ok(example.activation, `${id} activation fixture`)
+      assert.ok(example.cleanup_response, `${id} cleanup response fixture`)
+    }
     const { body } = example
     let verifiedAccount
     if (subscribe.account_check === true) {
@@ -496,8 +533,23 @@ test("catalog registration fixtures parse with no API credential or transport", 
         assert.throws(() => subscribeRequest(source, { ...options, secret: undefined }, verifiedAccount), /secret/u, id)
       }
       const binding = { ...receipt, inputs: options.inputs, settings: options.settings }
+      const activation = example.activation
+      if (activation !== undefined) {
+        await assertRequestExample(subscriptions.activateRequest(source, binding), activation.request, credentialHeader, `${id} activation`)
+        assert.ok(receipt.id, id)
+        assert.equal(await subscriptions.readActivation(source, Response.json(activation.body), {
+          expectedSubscriptionId: receipt.id, expectedCallbackUrl: options.url,
+        }), true, `${id} activation receipt`)
+      }
       if (example.cleanup_request !== undefined) {
         await assertRequestExample(unsubscribeRequest(source, binding), example.cleanup_request, credentialHeader, `${id} cleanup`)
+      }
+      const cleanup = example.cleanup_response
+      if (cleanup !== undefined) {
+        const response = cleanup.body === undefined ? new Response(null, { status: cleanup.status }) :
+          Response.json(cleanup.body, { status: cleanup.status })
+        assert.equal(await subscriptions.readUnsubscribe(source, response, { expectedSubscriptionId: receipt.id ?? undefined }),
+          true, `${id} cleanup receipt`)
       }
       if (subscribe.renew === undefined) assert.equal(renewRequest(source, binding), null, id)
     }

@@ -100,6 +100,20 @@ reference:
               event_type: FILE_UPDATE
               passcode: fixture-passcode
               status: PAUSED
+          activation:
+            source: https://developers.figma.com/docs/rest-api/webhooks-endpoints/#put-webhook
+            request:
+              method: PUT
+              url: https://api.figma.com/v2/webhooks/22
+              body: { status: ACTIVE }
+            body: { id: "22", status: ACTIVE, endpoint: "https://example.com/incoming" }
+          cleanup_request:
+            method: DELETE
+            url: https://api.figma.com/v2/webhooks/22
+          cleanup_response:
+            source: https://developers.figma.com/docs/rest-api/webhooks-endpoints/#delete-webhook
+            status: 200
+            body: { id: "22" }
           body:
             id: "22"
             event_type: FILE_UPDATE
