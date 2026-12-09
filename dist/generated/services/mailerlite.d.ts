@@ -104,6 +104,25 @@ declare const _default: {
                     };
                     readonly id: "{data.id}";
                     readonly unsubscribe: "DELETE /api/webhooks/{subscription_id}";
+                    readonly response_callback_url: "data.url";
+                    readonly response_events: "data.events";
+                    readonly expect: {
+                        readonly "data.enabled": true;
+                    };
+                    readonly response_example: {
+                        readonly source: "https://developers.mailerlite.com/api/webhooks#create-a-webhook";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["subscriber.bounced"];
+                        readonly body: {
+                            readonly data: {
+                                readonly id: "68074372004316503";
+                                readonly url: "https://example.com/webhooks";
+                                readonly events: readonly ["subscriber.bounced"];
+                                readonly enabled: true;
+                                readonly secret: "example-webhook-signing-secret";
+                            };
+                        };
+                    };
                 };
             };
         };

@@ -164,7 +164,31 @@ export default {
             "generate": true
           },
           "id": "{uuid}",
-          "unsubscribe": "DELETE /2.0/repositories/{workspace}/{repo_slug}/hooks/{subscription_id}"
+          "unsubscribe": "DELETE /2.0/repositories/{workspace}/{repo_slug}/hooks/{subscription_id}",
+          "response_callback_url": "url",
+          "response_events": "events",
+          "expect": {
+            "active": true,
+            "secret_set": true,
+            "subject_type": "repository"
+          },
+          "response_example": {
+            "source": "https://developer.atlassian.com/cloud/bitbucket/rest/api-group-repositories/#api-repositories-workspace-repo-slug-hooks-post",
+            "request_url": "https://example.com/webhooks",
+            "request_events": [
+              "issue:comment_created"
+            ],
+            "body": {
+              "uuid": "{696f7f3c-109a-45cf-9e61-8a4c3ca0b2cb}",
+              "url": "https://example.com/webhooks",
+              "subject_type": "repository",
+              "active": true,
+              "events": [
+                "issue:comment_created"
+              ],
+              "secret_set": true
+            }
+          }
         },
         "types": [
           {
