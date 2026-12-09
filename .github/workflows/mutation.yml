@@ -33,6 +33,11 @@ jobs:
           package-manager-cache: false
       - run: bun install --frozen-lockfile
       - run: bun run mutation
+      - name: Most mutants are killed by a failing test, not by a timeout
+        run: |
+          jq -e '[.files[].mutants[].status] | (map(select(. == "Timeout")) | length) as $t
+            | (map(select(. == "Killed")) | length) as $k
+            | "killed \($k), timed out \($t)" | debug | $t <= $k / 4' reports/mutation/mutation.json
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
