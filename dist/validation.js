@@ -1152,6 +1152,9 @@ export function validateReference(reference, folder, { requireSources = true } =
                 }
                 const cursor = poll.cursor;
                 requireText(cursor.parameter, `${path}.cursor.parameter`);
+                if (cursor.stream_link_header !== undefined && cursor.kind !== "opaque") {
+                    throw new Error(`${path}.cursor.stream_link_header: expected an opaque cursor`);
+                }
                 const pageParameter = cursor.kind === "opaque" ? cursor.initial_parameter : cursor.page_parameter;
                 let endParameter;
                 if (cursor.kind === "opaque") {
@@ -1161,7 +1164,13 @@ export function validateReference(reference, folder, { requireSources = true } =
                             throw new Error(`${path}.cursor.${field}: expected a query parameter name`);
                         }
                     }
-                    if (cursor.token_link_field === undefined) {
+                    if (cursor.stream_link_header !== undefined) {
+                        if (cursor.stream_link_header !== "link" || cursor.token_link_field !== undefined || cursor.token_field !== undefined ||
+                            cursor.token_from_item_id !== undefined || cursor.end_field !== undefined || cursor.initial_range !== undefined) {
+                            throw new Error(`${path}.cursor.stream_link_header: expected the Link header as the only continuation for an open stream`);
+                        }
+                    }
+                    else if (cursor.token_link_field === undefined) {
                         requireText(cursor.token_field, `${path}.cursor.token_field`);
                     }
                     else {
@@ -1283,7 +1292,7 @@ export function validateReference(reference, folder, { requireSources = true } =
                     minimum < 1 || parameter === undefined)) {
                     throw new Error(`${path}.minimum_page_size: expected a positive minimum with an explicit page size`);
                 }
-                if ((cursor.kind === "window_offset" || cursor.kind === "watermark" || cursor.kind === "sequence") &&
+                if ((cursor.kind === "window_offset" || cursor.kind === "watermark" || cursor.kind === "sequence" || cursor.stream_link_header !== undefined) &&
                     parameter === undefined) {
                     throw new Error(`${path}.page_size_parameter: expected a bounded page size query field`);
                 }

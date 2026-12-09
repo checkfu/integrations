@@ -564,8 +564,10 @@ export interface PollDefinition {
     }
     readonly end_field?: string
   } & (
-    { readonly token_field: string; readonly token_from_item_id?: true; readonly token_link_field?: never } |
-    { readonly token_link_field: string; readonly token_field?: never; readonly token_from_item_id?: never }
+    { readonly token_field: string; readonly token_from_item_id?: true; readonly token_link_field?: never; readonly stream_link_header?: never } |
+    { readonly token_link_field: string; readonly token_field?: never; readonly token_from_item_id?: never; readonly stream_link_header?: never } |
+    { readonly stream_link_header: "link"; readonly token_field?: never; readonly token_from_item_id?: never; readonly token_link_field?: never;
+      readonly initial_range?: never; readonly end_field?: never }
   )) | {
     readonly kind: "sequence"
     readonly parameter: string
@@ -591,6 +593,7 @@ export interface PollDefinition {
     readonly settings?: Readonly<Record<string, string>>
     readonly host: string
     readonly max_page_size?: number
+    readonly headers?: Readonly<Record<string, string>>
     readonly body: JsonValue
     readonly start: string
   }[]

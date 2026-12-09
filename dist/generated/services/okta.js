@@ -29,6 +29,54 @@ export default {
                     "name": "{companyName}"
                 }
             },
+            "poll": [
+                {
+                    "id": "group_membership_additions",
+                    "summary": "Follow additions to groups in the org System Log.",
+                    "credential": "api_token",
+                    "request": "GET /api/v1/logs",
+                    "query": {
+                        "sortOrder": "ASCENDING",
+                        "filter": "eventType eq \"group.user_membership.add\"",
+                        "limit": 10
+                    },
+                    "page_size_parameter": "limit",
+                    "items": "",
+                    "item_id": "uuid",
+                    "occurred_at": {
+                        "unit": "iso",
+                        "value": "published"
+                    },
+                    "cursor": {
+                        "kind": "opaque",
+                        "parameter": "after",
+                        "initial_parameter": "since",
+                        "initial_unit": "iso",
+                        "stream_link_header": "link"
+                    },
+                    "examples": [
+                        {
+                            "source": "https://developer.okta.com/docs/reference/system-log-query/",
+                            "host": "fixture-tenant.okta.com",
+                            "settings": {
+                                "host": "fixture-tenant.okta.com"
+                            },
+                            "inputs": {},
+                            "start": "2026-12-07T12:00:00Z",
+                            "headers": {
+                                "link": "<https://fixture-tenant.okta.com/api/v1/logs?limit=10&after=1765195198000_1>; rel=\"next\""
+                            },
+                            "body": [
+                                {
+                                    "uuid": "b1d7f173-4ce8-4b1d-af42-929778933b09",
+                                    "published": "2026-12-07T11:59:58Z",
+                                    "eventType": "group.user_membership.add"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ],
             "events": {
                 "accepts": [
                     {

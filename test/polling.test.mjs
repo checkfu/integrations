@@ -16,6 +16,68 @@ const polls = readdirSync(folder).filter(name => name.endsWith(".yaml")).flatMap
   return (definition.reference.surfaces.poll ?? []).map(poll => [definition.id, poll])
 })
 
+test("opaque Link streams bind continuation to the initial route and checkpoint empty pages", async () => {
+  const definition = parse(readFileSync(new URL("airtable.yaml", folder), "utf8"))
+  const { poll: [poll], ...surfaces } = definition.reference.surfaces
+  const source = defineService({
+    format: 1,
+    name: "Private Link stream",
+    id: "private-link-stream",
+    reference: { ...definition.reference, surfaces: {
+      api: surfaces.api,
+      poll: [{ ...poll, request: "GET /v0/bases/{baseId}/webhooks/{webhookId}/payloads", items: "",
+        cursor: { kind: "opaque", parameter: "after", initial_parameter: "since", initial_unit: "iso", stream_link_header: "link" } }],
+    } },
+  })
+  const id = poll.id
+  const options = {
+    inputs: { baseId: "app00000000000000", webhookId: "ach00000000000000" },
+    cursor: null, nowMs: Date.parse("2026-12-07T12:00:00Z"),
+  }
+  const target = new URL(pollRequest(source, id, options).url)
+  const link = token => {
+    const next = new URL(target)
+    next.search = new URLSearchParams({ after: token, attacker: "unused" }).toString()
+    return `<${next.href}>; rel="next"`
+  }
+  const reply = (body, next) => Response.json(body, {
+    headers: { link: `<${target.href}>; rel="self", ${next}` },
+  })
+  const item = { baseTransactionNumber: 1, timestamp: "2026-12-07T12:00:02Z" }
+  const boot = await readPoll(source, id, reply([item], link("first")), options)
+  assert.deepEqual(boot.items, [])
+  assert.equal(boot.hasMore, true)
+  assert.equal(pollRequest(source, id, { ...options, cursor: boot.cursor }).url, target.href)
+
+  const live = { ...options, cursor: boot.cursor }
+  const page = await readPoll(source, id, reply([item], link("first")), live)
+  assert.deepEqual(page.items.map(({ id }) => id), ["1"])
+  assert.equal(page.hasMore, true)
+  const next = { ...options, cursor: page.cursor }
+  const nextUrl = new URL(pollRequest(source, id, next).url)
+  assert.equal(nextUrl.pathname, target.pathname)
+  assert.equal(nextUrl.searchParams.get("after"), "first")
+  assert.equal(nextUrl.searchParams.get("attacker"), null)
+  assert.equal(nextUrl.searchParams.get("limit"), "10")
+  assert.equal(nextUrl.searchParams.get("since"), null)
+  const empty = await readPoll(source, id, reply([], link("advanced")), next)
+  assert.deepEqual(empty.items, [])
+  assert.equal(empty.hasMore, false)
+  assert.equal(new URL(pollRequest(source, id, { ...next, cursor: empty.cursor }).url).searchParams.get("after"), "advanced")
+  assert.deepEqual(await readPoll(source, id, reply([], link("first")), next),
+    { items: [], cursor: page.cursor, hasMore: false })
+  await assert.rejects(readPoll(source, id, Response.json([]), next), /continuation/u)
+  for (const invalid of [
+    link("first"), link("second").replace(target.host, "outside.example"),
+    link("second").replace("/webhooks/", "/other/"),
+    link("second").replace("after=second", "after=second&after=third"),
+    link("second").replace('rel="next"', 'rel="next'),
+    `${link("second")}, ${link("third")}`,
+  ]) {
+    await assert.rejects(readPoll(source, id, reply([item], invalid), next), /continuation|advance/u)
+  }
+})
+
 test("vendor examples bootstrap without replaying existing items", async () => {
   assert.ok(polls.length >= 2)
   for (const [service, poll] of polls) {
@@ -27,15 +89,18 @@ test("vendor examples bootstrap without replaying existing items", async () => {
       assert.equal(request.redirect, "manual", service)
       assert.equal(request.headers.has("authorization"), false, service)
       assert.equal(new URL(request.url).hostname, example.host, service)
-      const start = await readPoll(service, poll.id, Response.json(example.body), options)
+      const start = await readPoll(service, poll.id, Response.json(example.body, { headers: example.headers }), options)
       assert.deepEqual(start.items, [], service)
       assert.ok(start.cursor, service)
       if (poll.cursor.kind === "sequence") {
         // A retry of the first request must reproduce the same activation checkpoint.
-        assert.deepEqual(await readPoll(service, poll.id, Response.json(example.body), options), start, service)
+        assert.deepEqual(await readPoll(service, poll.id, Response.json(example.body, { headers: example.headers }), options), start, service)
         continue
       }
-      const replay = await readPoll(service, poll.id, Response.json(example.body), { ...options, cursor: start.cursor })
+      const streaming = poll.cursor.stream_link_header === "link"
+      const followup = Response.json(streaming ? [] : example.body, { headers: example.headers })
+      const replay = await readPoll(service, poll.id, followup, { ...options, cursor: start.cursor })
+      if (streaming) assert.equal(replay.hasMore, false, service)
       assert.deepEqual(replay.items, [], service)
       if (poll.cursor.kind === "watermark" && replay.cursor !== start.cursor) {
         const resumed = new URL(pollRequest(service, poll.id, { ...options, cursor: replay.cursor }).url)

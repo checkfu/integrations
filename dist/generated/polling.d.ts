@@ -775,6 +775,59 @@ export declare const polling: {
         }];
         readonly settings: readonly [];
     };
+    readonly okta: {
+        readonly polls: readonly [{
+            readonly id: "group_membership_additions";
+            readonly summary: "Follow additions to groups in the org System Log.";
+            readonly credential: "api_token";
+            readonly request: "GET /api/v1/logs";
+            readonly query: {
+                readonly sortOrder: "ASCENDING";
+                readonly filter: "eventType eq \"group.user_membership.add\"";
+                readonly limit: 10;
+            };
+            readonly page_size_parameter: "limit";
+            readonly items: "";
+            readonly item_id: "uuid";
+            readonly occurred_at: {
+                readonly unit: "iso";
+                readonly value: "published";
+            };
+            readonly cursor: {
+                readonly kind: "opaque";
+                readonly parameter: "after";
+                readonly initial_parameter: "since";
+                readonly initial_unit: "iso";
+                readonly stream_link_header: "link";
+            };
+            readonly examples: readonly [{
+                readonly source: "https://developer.okta.com/docs/reference/system-log-query/";
+                readonly host: "fixture-tenant.okta.com";
+                readonly settings: {
+                    readonly host: "fixture-tenant.okta.com";
+                };
+                readonly inputs: {};
+                readonly start: "2026-12-07T12:00:00Z";
+                readonly headers: {
+                    readonly link: "<https://fixture-tenant.okta.com/api/v1/logs?limit=10&after=1765195198000_1>; rel=\"next\"";
+                };
+                readonly body: readonly [{
+                    readonly uuid: "b1d7f173-4ce8-4b1d-af42-929778933b09";
+                    readonly published: "2026-12-07T11:59:58Z";
+                    readonly eventType: "group.user_membership.add";
+                }];
+            }];
+        }];
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Okta org domain";
+            readonly placeholder: "acme.okta.com";
+            readonly help: "Your org's whole Okta address, without https://. For https://acme.okta.com enter acme.okta.com. An org on okta.com, oktapreview.com or okta-emea.com can be entered. An org that reaches Okta only through a custom domain, or on another Okta domain, cannot be entered yet: Okta's pages do not say its OAuth sign-in addresses answer on a custom domain.";
+            readonly host: {
+                readonly suffixes: readonly ["okta.com", "oktapreview.com", "okta-emea.com"];
+            };
+        }];
+    };
     readonly pagerduty: {
         readonly polls: readonly [{
             readonly id: "new_incidents";

@@ -93,8 +93,8 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 44 | 44 | Documented create receipts |
 | Subscription request fixtures | 44 | 16 | Exact HTTP method, destination, and body |
-| Polling recipes | 19 | 19 | Vendor response fixtures |
-| Polling services | 11 | 11 | Distinct services with a recipe |
+| Polling recipes | 20 | 20 | Vendor response fixtures |
+| Polling services | 12 | 12 | Distinct services with a recipe |
 | Services with an API base | 426 | 426 |  |
 | Credential checks | 417 | 417 | Request and response fixtures |
 | API actions | 384 | 384 | Request builders |
