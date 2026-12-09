@@ -158,9 +158,11 @@ function serviceCapabilities(id, definition) {
   }
   if (surfaces?.channel || upstream?.channel) {
     const formMessageSetup = upstream?.channel?.form_message_lookup?.transport?.setup !== undefined
+    const resourceSubscriptionSetup = upstream?.channel?.resource_notification?.registration?.setup !== undefined
     capabilities.push({
       kind: "channel", surface: "channel", supported: surfaces?.channel !== undefined || formMessageSetup,
       ...(formMessageSetup ? { formMessageSetup: true } : {}),
+      ...(resourceSubscriptionSetup ? { resourceSubscriptionSetup: true } : {}),
     })
   }
   return capabilities
