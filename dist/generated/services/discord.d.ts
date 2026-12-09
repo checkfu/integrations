@@ -17,6 +17,8 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/discord/discord-api-spec/main/specs/openapi.json";
+                readonly document_base_url: "https://discord.com/api/v10";
+                readonly document_operations: readonly ["get_my_user"];
                 readonly base_url: "https://discord.com";
                 readonly headers: {
                     readonly "User-Agent": "DiscordBot ({host_url}, {host_version})";

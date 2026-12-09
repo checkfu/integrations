@@ -34,6 +34,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml",
+                "document_operations": [
+                    "getApiV4User"
+                ],
                 "base_url": "https://{host}",
                 "writes": [
                     "getApiV4ProjectsIdMergeRequestsMergeRequestIidMergeRef"

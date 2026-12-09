@@ -19,6 +19,10 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://raw.githubusercontent.com/discord/discord-api-spec/main/specs/openapi.json",
+                "document_base_url": "https://discord.com/api/v10",
+                "document_operations": [
+                    "get_my_user"
+                ],
                 "base_url": "https://discord.com",
                 "headers": {
                     "User-Agent": "DiscordBot ({host_url}, {host_version})"

@@ -29,6 +29,10 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://raw.githubusercontent.com/clerk/openapi-specs/main/bapi/2025-11-10.yml",
+                "document_base_url": "https://api.clerk.com/v1",
+                "document_operations": [
+                    "GetInstance"
+                ],
                 "base_url": "https://api.clerk.com",
                 "accepts": [
                     {

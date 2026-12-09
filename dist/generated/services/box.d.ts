@@ -21,6 +21,8 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/box/box-openapi/main/openapi.json";
+                readonly document_base_url: "https://api.box.com/2.0";
+                readonly document_operations: readonly ["get_users_me"];
                 readonly base_url: "https://api.box.com";
                 readonly accepts: readonly [{
                     readonly credential: "dev_token";

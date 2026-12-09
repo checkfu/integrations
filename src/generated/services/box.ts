@@ -28,6 +28,10 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://raw.githubusercontent.com/box/box-openapi/main/openapi.json",
+        "document_base_url": "https://api.box.com/2.0",
+        "document_operations": [
+          "get_users_me"
+        ],
         "base_url": "https://api.box.com",
         "accepts": [
           {

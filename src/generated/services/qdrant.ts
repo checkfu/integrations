@@ -45,6 +45,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://raw.githubusercontent.com/qdrant/qdrant/v1.20.3/docs/redoc/master/openapi.json",
+        "document_operations": [
+          "collection_exists"
+        ],
         "base_url": "https://{cluster_host}",
         "accepts": [
           {

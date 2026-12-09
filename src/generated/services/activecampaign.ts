@@ -42,6 +42,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://developers.activecampaign.com/openapi/v3.json",
+        "document_operations": [
+          "retrieve_all_tags"
+        ],
         "base_url": "https://{api_host}/api/3",
         "accepts": [
           {

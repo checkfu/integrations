@@ -27,6 +27,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml";
+                readonly document_operations: readonly ["getApiV4User"];
                 readonly base_url: "https://{host}";
                 readonly writes: readonly ["getApiV4ProjectsIdMergeRequestsMergeRequestIidMergeRef"];
                 readonly accepts: readonly [{

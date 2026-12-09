@@ -16,6 +16,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://api.attio.com/openapi/api";
+                readonly document_operations: readonly ["get_v2_self"];
                 readonly base_url: "https://api.attio.com";
                 readonly accepts: readonly [{
                     readonly credential: "api_key";
