@@ -707,3 +707,40 @@ test("registration endpoint input requires a distinct required path field and a 
     assert.throws(() => subscriptions.subscriptionSetup(source), /endpoint_input/u, label)
   }
 })
+
+test("declared create receipts confirm exactly the requested callback and event selection", async () => {
+  const definition = /** @type {any} */ (structuredClone(github))
+  const { events } = definition.reference.surfaces
+  events.types.find(option => option.type === "issue_comment").subscribe_as = "comments"
+  events.subscribe.response_callback_url = "config.url"
+  events.subscribe.response_events = "events"
+  const source = defineService({ ...definition, id: "custom-registration-receipt" })
+  const expectedEvents = ["issue_comment", "push"]
+  const options = { expectedCallbackUrl: endpoint, expectedEvents }
+  const request = subscribeRequest(source, { url: endpoint, events: expectedEvents, secret: "fixture-secret", inputs })
+  assert.deepEqual(/** @type {any} */ (await request.request.json()).events, ["comments", "push"])
+  const receipt = { id: 42, config: { url: "https://checks.example.com:443/received" }, events: ["push", "comments"] }
+  assert.equal((await readSubscription(source, Response.json(receipt), options)).id, "42")
+  for (const body of [
+    { ...receipt, config: { url: "https://checks.example.com/different" } },
+    { ...receipt, config: { url: "https://someone@checks.example.com/received" } },
+    { ...receipt, config: {} },
+    { ...receipt, events: ["push", "issue_comment"] },
+    { ...receipt, events: ["push", "comments", "push"] },
+    { ...receipt, events: ["push", "comments", "extra"] },
+    { ...receipt, events: ["push"] },
+    { ...receipt, events: "push,comments" },
+  ]) {
+    await assert.rejects(readSubscription(source, Response.json(body), options), /invalid subscription response/iu)
+  }
+  for (const context of [{ expectedEvents }, { expectedCallbackUrl: endpoint }]) {
+    await assert.rejects(readSubscription(source, Response.json(receipt), context), /invalid subscription response/iu)
+  }
+  assert.equal((await readSubscription(source, Response.json({}), { phase: "renew" })).id, null)
+
+  for (const field of ["response_callback_url", "response_events"]) {
+    const invalid = structuredClone(definition)
+    invalid.reference.surfaces.events.subscribe[field] = "invalid..path"
+    assert.throws(() => defineService(invalid), { message: new RegExp(field, "u") })
+  }
+})

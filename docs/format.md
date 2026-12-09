@@ -267,6 +267,13 @@ are available as typed JavaScript objects through the per-definition exports.
   The `secret` is `held`, generated with `generate`, or read `from_response`.
   A `pattern` can constrain the supplied secret. The optional `expect` maps
   response fields to the scalar values required for a successful registration.
+  If the create receipt echoes the callback or selected events, declare their JSON
+  field paths with `response_callback_url` and `response_events`. The host passes
+  the originally requested URL as `expectedCallbackUrl` and its event names as
+  `expectedEvents` to `readSubscription`. The callback must resolve to the exact
+  same HTTPS URL. The returned array must contain each requested vendor event once,
+  in any order. The reader applies the same `subscribe_as` mapping as the request
+  builder. A declared field requires its corresponding context.
   Its response `id`, `expires_at`, `lasts_seconds`, `renew`, and `unsubscribe` describe
   the registration lifecycle. When the renewal response includes the subscription
   identity, set `renew.response_id` to its JSON field path. The host passes

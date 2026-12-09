@@ -576,6 +576,10 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
     }
     subscriptionEventSelection(surface, path)
     const subscribe = isMapping(surface.subscribe) ? surface.subscribe : undefined
+    for (const field of ["response_callback_url", "response_events"]) {
+      const value = subscribe?.[field]
+      if (value !== undefined) requireJsonField(value, `${path}.subscribe.${field}`)
+    }
     const renew = subscribe?.renew
     if (isMapping(renew) && renew.response_id !== undefined) {
       requireJsonField(renew.response_id, `${path}.subscribe.renew.response_id`)

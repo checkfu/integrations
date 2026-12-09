@@ -115,10 +115,12 @@ export function subscriptionEvent(source: SubscriptionSource, event: string): st
   }
 }
 
-function callback(raw: string): string {
+function callback(
+  raw: string, invalid = "Webhook callback must be an HTTPS URL without embedded credentials.",
+): string {
   const url = URL.parse(raw)
   if (url === null || url.protocol !== "https:" || url.username !== "" || url.password !== "" || raw.includes("#")) {
-    throw new Error("Webhook callback must be an HTTPS URL without embedded credentials.")
+    throw new Error(invalid)
   }
   return url.href
 }
@@ -214,16 +216,11 @@ export function subscriptionAccountRequest(
   return { request: checkRequest(source, subscribe.credential, options.settings), expectedAccount: selected }
 }
 
-export function subscribeRequest(
-  source: SubscriptionSource, options: SubscriptionInput, verifiedAccount?: string,
-): PreparedSubscription {
-  const definition = get(source)
-  const { subscribe, types } = definition
-  if (subscribe.request === undefined) throw new Error("This source requires manual subscription setup.")
-  if (subscribe.require_events === true && options.events.length === 0) {
+function subscriptionTypes({ subscribe, types }: ReturnType<typeof get>, selection: readonly string[]): string[] {
+  if (subscribe.require_events === true && selection.length === 0) {
     throw new Error("Select at least one subscription event.")
   }
-  const events = [...new Set(options.events)].map(event => {
+  return [...new Set(selection)].map(event => {
     const found = types?.find(option => option.type === event)
     if (event === "" || (types !== undefined && found === undefined)) throw new Error("Unknown subscription event.")
     if (subscribe.types_as === "flags" && found?.subscribe_as === undefined) {
@@ -231,6 +228,15 @@ export function subscribeRequest(
     }
     return found?.subscribe_as ?? event
   })
+}
+
+export function subscribeRequest(
+  source: SubscriptionSource, options: SubscriptionInput, verifiedAccount?: string,
+): PreparedSubscription {
+  const definition = get(source)
+  const { subscribe } = definition
+  if (subscribe.request === undefined) throw new Error("This source requires manual subscription setup.")
+  const events = subscriptionTypes(definition, options.events)
   const body = subscribe.types_as === "flags" ? events.reduce((result, event) => {
     const path = event.split(".")
     if (path.length > 4) throw new Error("Invalid subscription event flag.")
@@ -277,14 +283,17 @@ const responseId = (value: unknown) =>
 export async function readSubscription(
   source: SubscriptionSource,
   response: Response,
-  { nowMs, phase = "create", verifiedAccount, expectedSubscriptionId }: {
+  { nowMs, phase = "create", verifiedAccount, expectedSubscriptionId, expectedCallbackUrl, expectedEvents }: {
     readonly nowMs?: number
     readonly phase?: "create" | "renew"
     readonly verifiedAccount?: string
     readonly expectedSubscriptionId?: string
+    readonly expectedCallbackUrl?: string
+    readonly expectedEvents?: readonly string[]
   } = {},
 ): Promise<SubscriptionReceipt> {
-  const { subscribe } = get(source)
+  const definition = get(source)
+  const { subscribe } = definition
   if (!response.ok || response.redirected) {
     await response.body?.cancel().catch(() => undefined)
     throw new Error("Invalid subscription response.")
@@ -296,6 +305,24 @@ export async function readSubscription(
   if (creating && subscribe.account_check === true &&
       (verifiedAccount === undefined || responseValue(body, `{${subscribe.response_account}}`) !== verifiedAccount)) {
     throw new Error("Subscription response did not confirm the verified account.")
+  }
+  if (creating && subscribe.response_callback_url !== undefined) {
+    const reportedUrl = responseValue(body, `{${subscribe.response_callback_url}}`)
+    if (typeof reportedUrl !== "string" || typeof expectedCallbackUrl !== "string" ||
+        callback(reportedUrl, "Invalid subscription response.") !== callback(expectedCallbackUrl, "Invalid subscription response.")) {
+      throw new Error("Invalid subscription response.")
+    }
+  }
+  if (creating && subscribe.response_events !== undefined) {
+    const reportedEvents = responseValue(body, `{${subscribe.response_events}}`)
+    if (!Array.isArray(expectedEvents) || !Array.isArray(reportedEvents)) {
+      throw new Error("Invalid subscription response.")
+    }
+    const requested = new Set(subscriptionTypes(definition, expectedEvents))
+    if (reportedEvents.length !== requested.size || new Set(reportedEvents).size !== requested.size ||
+        reportedEvents.some(event => !requested.has(event))) {
+      throw new Error("Invalid subscription response.")
+    }
   }
   const renewalId = subscribe.renew?.response_id
   if (!creating && renewalId !== undefined &&
