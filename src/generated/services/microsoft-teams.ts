@@ -100,6 +100,14 @@ export default {
             "min_lifetime_seconds": 2700,
             "max_lifetime_seconds": 259200,
             "validation_query": "validationToken",
+            "list": {
+              "items": "value",
+              "next_link": "@odata.nextLink",
+              "cursor_query": [
+                "$skiptoken",
+                "$skip"
+              ]
+            },
             "create": {
               "resource": "{resource}",
               "changeType": "created",
@@ -341,6 +349,8 @@ export default {
         "from": [
           "https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage",
           "https://learn.microsoft.com/en-us/graph/api/resources/subscription",
+          "https://learn.microsoft.com/en-us/graph/api/subscription-list",
+          "https://learn.microsoft.com/en-us/graph/paging",
           "https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks",
           "https://learn.microsoft.com/en-us/graph/change-notifications-lifecycle-events",
           "https://learn.microsoft.com/en-us/graph/api/chatmessage-get?view=graph-rest-1.0",

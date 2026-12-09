@@ -15,6 +15,14 @@ export const channel_resource_notifications = {
             "min_lifetime_seconds": 2700,
             "max_lifetime_seconds": 259200,
             "validation_query": "validationToken",
+            "list": {
+                "items": "value",
+                "next_link": "@odata.nextLink",
+                "cursor_query": [
+                    "$skiptoken",
+                    "$skip"
+                ]
+            },
             "create": {
                 "resource": "{resource}",
                 "changeType": "created",

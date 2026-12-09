@@ -657,6 +657,11 @@ registration nonce, plus a separate notification secret. The `lifecycle`
 maps the `event` field to `actions` for renewal, recreation or resync.
 Lifecycle rows must match the same subscription, tenant, and secret as
 message rows. The host owns authenticated requests and durable scheduling.
+The optional `list` defines the `items` path, the top-level `next_link`
+key, and allowed `cursor_query` keys for recovering an ambiguous create.
+A page returns only a unique matching receipt and a validated continuation
+on the exact subscription collection. The host bounds the number of pages
+and reconciles an attempt only after checking the full result.
 
 ## Providers and runtime records
 

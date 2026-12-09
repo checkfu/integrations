@@ -72,6 +72,19 @@ export declare function readChannelResourceSubscription(source: CatalogChannelSo
     id: string;
     expiresAt: string;
 } | null>;
+/** Reconcile an ambiguous create against the original governed subscription collection. */
+export declare function channelResourceSubscriptionListRequest(source: CatalogChannelSource, input: ChannelResourceSubscriptionInput, next?: string): {
+    credential: string;
+    request: Request;
+} | null;
+/** Returns only the scoped receipt and the validated continuation for this collection. */
+export declare function readChannelResourceSubscriptionPage(source: CatalogChannelSource, response: Response, input: ChannelResourceSubscriptionInput): Promise<{
+    match: {
+        id: string;
+        expiresAt: string;
+    } | null;
+    next: string | null;
+} | null>;
 export declare function maintainChannelResourceSubscription(source: CatalogChannelSource, subscription: string, input: ChannelResourceSubscriptionInput): {
     credential: string;
     confirm: Request;

@@ -15,6 +15,11 @@ export declare const channel_resource_notifications: {
             readonly min_lifetime_seconds: 2700;
             readonly max_lifetime_seconds: 259200;
             readonly validation_query: "validationToken";
+            readonly list: {
+                readonly items: "value";
+                readonly next_link: "@odata.nextLink";
+                readonly cursor_query: readonly ["$skiptoken", "$skip"];
+            };
             readonly create: {
                 readonly resource: "{resource}";
                 readonly changeType: "created";

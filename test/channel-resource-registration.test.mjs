@@ -115,3 +115,41 @@ test("registration definitions reject drift before generation or custom setup", 
     assert.throws(() => defineService(custom), /resource_notification[.]registration/u)
   }
 })
+
+test("finds a pending registration through the same fixed collection and bounded opaque pages", async () => {
+  // https://learn.microsoft.com/en-us/graph/api/subscription-list
+  // https://learn.microsoft.com/en-us/graph/paging
+  const collection = "https://graph.microsoft.com/v1.0/subscriptions"
+  const pageLink = collection + "?%24skiptoken=A%2B%2F%3D"
+  const receipt = {
+    id: subscription, creatorId: sender, resource, expirationDateTime: expiresAt,
+    notificationUrl: callback, lifecycleNotificationUrl: lifecycleCallback, changeType: "created",
+  }
+  for (const definition of [source, defineService({ ...teams, id: "custom-registration-lookup" })]) {
+    const prepared = channels.channelResourceSubscriptionListRequest(definition, input)
+    assert.equal(prepared?.request.url, collection)
+    assert.equal(prepared?.request.method, "GET")
+    assert.equal(prepared?.request.redirect, "manual")
+    assert.equal(prepared?.request.headers.has("authorization"), false)
+    assert.deepEqual(await channels.readChannelResourceSubscriptionPage(definition, Response.json({
+      value: [{ ...receipt, creatorId: team }, { ...receipt, clientState: "wrong" }],
+      "@odata.nextLink": pageLink,
+    }), input), { match: null, next: pageLink })
+    assert.equal(channels.channelResourceSubscriptionListRequest(definition, input, pageLink)?.request.url, pageLink)
+    assert.deepEqual(await channels.readChannelResourceSubscriptionPage(definition, Response.json({
+      value: [{ ...receipt, notificationUrl: callback + "/elsewhere" }, receipt],
+    }), input), { match: { id: subscription, expiresAt }, next: null })
+    assert.equal(await channels.readChannelResourceSubscriptionPage(definition, Response.json({
+      value: [receipt, { ...receipt, id: team }],
+    }), input), null)
+    for (const next of [collection, collection + "?$skiptoken=", collection + "?$skiptoken=a&$expand=app",
+      pageLink.replace("/subscriptions", "/users"), pageLink.replace("graph.microsoft.com", "other.example.test"),
+      pageLink + "#outside",
+    ]) {
+      assert.equal(channels.channelResourceSubscriptionListRequest(definition, input, next), null)
+      assert.equal(await channels.readChannelResourceSubscriptionPage(definition, Response.json({
+        value: [receipt], "@odata.nextLink": next,
+      }), input), null)
+    }
+  }
+})

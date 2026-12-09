@@ -2,7 +2,7 @@ import { matchesJsonFields, renderChannelFields } from "./channel-admission.js";
 import { channel_resource_notifications } from "./generated/channel-resource-notifications.js";
 import { readJson } from "./json-response.js";
 import { verifyToken } from "./webhook-token.js";
-import { bodyValue, nonempty, renderValue } from "./webhook-values.js";
+import { bodyValue, isRecord, nonempty, renderValue } from "./webhook-values.js";
 const definitions = channel_resource_notifications;
 function ruleFor(source) {
     return typeof source === "string" ? Object.hasOwn(definitions, source) ? definitions[source] : undefined
@@ -226,8 +226,10 @@ export async function readChannelResourceSubscription(source, response, input, e
         await response.body?.cancel().catch(() => undefined);
         return null;
     }
+    return readResourceSubscriptionReceipt(plan, await readJson(response, 32 * 1024), input, expectedId);
+}
+async function readResourceSubscriptionReceipt(plan, body, input, expectedId) {
     const { receipt } = plan.registration;
-    const body = await readJson(response, 32 * 1024);
     const id = bodyValue(body, receipt.id);
     const expiresAt = bodyValue(body, receipt.expires_at);
     const expiry = parseTimestamp(expiresAt);
@@ -242,6 +244,54 @@ export async function readChannelResourceSubscription(source, response, input, e
         typeof await verifyToken(token, input.token, plan.rule.notification.token_max_length) === "string")
         return null;
     return { id, expiresAt };
+}
+function subscriptionPageUrl(collection, allowed, cursor) {
+    if (typeof cursor !== "string" || cursor.length > 2048)
+        return null;
+    const url = URL.parse(cursor);
+    const scope = new URL(collection);
+    if (url === null || url.href !== cursor || url.origin !== scope.origin || url.pathname !== scope.pathname ||
+        url.username !== "" || url.password !== "" || url.hash !== "")
+        return null;
+    const query = [...url.searchParams];
+    return query.length === 1 && query.every(([key, value]) => allowed.includes(key.toLowerCase()) && value !== "")
+        ? url.href : null;
+}
+/** Reconcile an ambiguous create against the original governed subscription collection. */
+export function channelResourceSubscriptionListRequest(source, input, next) {
+    const plan = resourceSubscription(source, input);
+    const list = plan?.registration.list;
+    if (plan === null || list === undefined)
+        return null;
+    const url = next === undefined ? plan.collection : subscriptionPageUrl(plan.collection, list.cursor_query, next);
+    return url === null ? null : { credential: plan.rule.credential, request: new Request(url, { redirect: "manual" }) };
+}
+/** Returns only the scoped receipt and the validated continuation for this collection. */
+export async function readChannelResourceSubscriptionPage(source, response, input) {
+    const plan = resourceSubscription(source, input);
+    const list = plan?.registration.list;
+    if (plan === null || list === undefined || response.status !== 200 || response.redirected) {
+        await response.body?.cancel().catch(() => undefined);
+        return null;
+    }
+    const body = await readJson(response, 128 * 1024);
+    const rows = bodyValue(body, list.items);
+    if (!isRecord(body) || !Array.isArray(rows) || rows.length > 256)
+        return null;
+    const link = Object.hasOwn(body, list.next_link) ? body[list.next_link] : undefined;
+    const next = link === undefined ? null : subscriptionPageUrl(plan.collection, list.cursor_query, link);
+    if (link !== undefined && next === null)
+        return null;
+    let match = null;
+    for (const row of rows) {
+        const current = await readResourceSubscriptionReceipt(plan, row, input);
+        if (current === null)
+            continue;
+        if (match !== null)
+            return null;
+        match = current;
+    }
+    return { match, next };
 }
 export function maintainChannelResourceSubscription(source, subscription, input) {
     const plan = resourceSubscription(source, input);

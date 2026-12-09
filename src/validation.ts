@@ -519,7 +519,7 @@ function validateSubscriptionActivation(subscribe: Record<string, unknown>, path
 function validateChannelResourceRegistration(registration: unknown, inputs: readonly string[], path: string) {
   if (!isMapping(registration) || !hasOnlyKeys(registration, [
     "collection", "resource", "min_lifetime_seconds", "max_lifetime_seconds", "validation_query",
-    "create", "renew", "receipt", "lifecycle",
+    "create", "renew", "receipt", "lifecycle", "list",
   ]) || typeof registration.collection !== "string" ||
       !/^(?:\/[a-z0-9][a-z0-9_.-]*)+$/iu.test(registration.collection) ||
       typeof registration.resource !== "string" ||
@@ -532,6 +532,18 @@ function validateChannelResourceRegistration(registration: unknown, inputs: read
       registration.max_lifetime_seconds > 31_536_000 ||
       typeof registration.validation_query !== "string" || !/^[a-z][a-z0-9_-]{0,63}$/iu.test(registration.validation_query)) {
     throw new Error(`${path}: expected a fixed collection, scoped resource, lifetime and validation query`)
+  }
+
+  const list = registration.list
+  if (list !== undefined) {
+    if (!isMapping(list) || !hasOnlyKeys(list, ["items", "next_link", "cursor_query"]) ||
+        typeof list.next_link !== "string" || !/^[a-z@][a-z0-9_.-]{0,63}$/iu.test(list.next_link) ||
+        list.next_link === list.items || !Array.isArray(list.cursor_query) || list.cursor_query.length === 0 ||
+        new Set(list.cursor_query).size !== list.cursor_query.length ||
+        list.cursor_query.some(key => typeof key !== "string" || !/^\$?[a-z][a-z0-9_]{0,63}$/u.test(key))) {
+      throw new Error(`${path}.list: expected a collection envelope and declared cursor keys`)
+    }
+    requireJsonField(list.items, `${path}.list.items`)
   }
 
   const createValues = ["resource", "callback", "lifecycle_callback", "expires_at", "secret"]

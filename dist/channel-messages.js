@@ -6,7 +6,7 @@ import { readJson } from "./json-response.js";
 import { bodyValue, isRecord, nonempty, readValue, renderValue } from "./webhook-values.js";
 import { verifyWebhook } from "./webhooks.js";
 export { formMessageInstallationRequest, formMessageReplyRequest, formMessageSetup, formMessageSetupDestinations, formMessageTransport, prepareFormMessageLookup, readFormMessageInstallation, readFormMessageLookup, readFormMessageReply, } from "./channel-form-lookup.js";
-export { channelResourceIdentityRequest, channelResourceLifecycle, channelResourceMessageRequest, channelResourceReplyRequest, channelResourceRequests, channelResourceSubscriptionLifetime, channelResourceValidation, createChannelResourceSubscription, maintainChannelResourceSubscription, readChannelResourceIdentity, readChannelResourceMessage, readChannelResourceReply, readChannelResourceSubscription, } from "./channel-resource-notifications.js";
+export { channelResourceIdentityRequest, channelResourceLifecycle, channelResourceMessageRequest, channelResourceReplyRequest, channelResourceRequests, channelResourceSubscriptionLifetime, channelResourceSubscriptionListRequest, channelResourceValidation, createChannelResourceSubscription, maintainChannelResourceSubscription, readChannelResourceIdentity, readChannelResourceMessage, readChannelResourceReply, readChannelResourceSubscription, readChannelResourceSubscriptionPage, } from "./channel-resource-notifications.js";
 function definition(source) {
     if (typeof source !== "string") {
         const channel = source.surfaces?.channel;

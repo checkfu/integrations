@@ -547,6 +547,11 @@ export interface ChannelResourceRegistration {
     readonly min_lifetime_seconds: number;
     readonly max_lifetime_seconds: number;
     readonly validation_query: string;
+    readonly list?: {
+        readonly items: string;
+        readonly next_link: string;
+        readonly cursor_query: readonly string[];
+    };
     readonly create: JsonObject;
     readonly renew: JsonObject;
     readonly receipt: {

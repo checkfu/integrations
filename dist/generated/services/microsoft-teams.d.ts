@@ -80,6 +80,11 @@ declare const _default: {
                         readonly min_lifetime_seconds: 2700;
                         readonly max_lifetime_seconds: 259200;
                         readonly validation_query: "validationToken";
+                        readonly list: {
+                            readonly items: "value";
+                            readonly next_link: "@odata.nextLink";
+                            readonly cursor_query: readonly ["$skiptoken", "$skip"];
+                        };
                         readonly create: {
                             readonly resource: "{resource}";
                             readonly changeType: "created";
@@ -273,7 +278,7 @@ declare const _default: {
             };
             readonly channel: {
                 readonly read: "2026-12-09";
-                readonly from: readonly ["https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage", "https://learn.microsoft.com/en-us/graph/api/resources/subscription", "https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks", "https://learn.microsoft.com/en-us/graph/change-notifications-lifecycle-events", "https://learn.microsoft.com/en-us/graph/api/chatmessage-get?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/chatmessage-post-replies?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/user-get?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/build-conversational-capability", "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/channel-and-group-conversations", "https://learn.microsoft.com/en-us/previous-versions/microsoftteams/platform/resources/bot-v3/bot-conversations/bots-conv-channel", "https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-send-and-receive-messages"];
+                readonly from: readonly ["https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage", "https://learn.microsoft.com/en-us/graph/api/resources/subscription", "https://learn.microsoft.com/en-us/graph/api/subscription-list", "https://learn.microsoft.com/en-us/graph/paging", "https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks", "https://learn.microsoft.com/en-us/graph/change-notifications-lifecycle-events", "https://learn.microsoft.com/en-us/graph/api/chatmessage-get?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/chatmessage-post-replies?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/user-get?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/build-conversational-capability", "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/channel-and-group-conversations", "https://learn.microsoft.com/en-us/previous-versions/microsoftteams/platform/resources/bot-v3/bot-conversations/bots-conv-channel", "https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-send-and-receive-messages"];
             };
         };
     };
