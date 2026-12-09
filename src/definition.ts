@@ -243,6 +243,11 @@ export interface WebhookSubscription {
     readonly generate?: boolean | { readonly max_length: number }
     readonly held?: boolean
     readonly pattern?: string
+    readonly retrieve?: {
+      readonly request: string
+      readonly field: string
+      readonly expect?: SubscriptionReceiptConditions
+    }
   }
   readonly request?: string
   readonly body?: JsonObject

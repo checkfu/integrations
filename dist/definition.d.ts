@@ -251,6 +251,11 @@ export interface WebhookSubscription {
         };
         readonly held?: boolean;
         readonly pattern?: string;
+        readonly retrieve?: {
+            readonly request: string;
+            readonly field: string;
+            readonly expect?: SubscriptionReceiptConditions;
+        };
     };
     readonly request?: string;
     readonly body?: JsonObject;

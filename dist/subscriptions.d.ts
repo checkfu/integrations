@@ -49,11 +49,14 @@ export interface SubscriptionSetup {
 export interface PreparedSubscription {
     readonly request: Request;
     readonly credential: string;
-    readonly secret: "returned" | "supplied" | "held";
+    readonly secret: "returned" | "retrieved" | "supplied" | "held";
 }
 type SubscriptionSource = string | ServiceDefinition;
-export declare function subscriptionSetup(source: SubscriptionSource): SubscriptionSetup | null;
-export declare function subscriptionEvent(source: SubscriptionSource, event: string): string | null;
+interface SubscriptionSetupOptions {
+    readonly retrieveSecret?: true;
+}
+export declare function subscriptionSetup(source: SubscriptionSource, { retrieveSecret }?: SubscriptionSetupOptions): SubscriptionSetup | null;
+export declare function subscriptionEvent(source: SubscriptionSource, event: string, options?: SubscriptionSetupOptions): string | null;
 export declare function subscriptionAccountRequest(source: SubscriptionSource, options: Pick<SubscriptionInput, "inputs" | "settings">): {
     readonly request: Request;
     readonly expectedAccount: string;
@@ -70,6 +73,9 @@ export declare function readSubscription(source: SubscriptionSource, response: R
 export declare const renewRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
 export declare const unsubscribeRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
 export declare const activateRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
+/** A host authorizes this read with the same account that created the subscription. */
+export declare function subscriptionSecretRequest(source: SubscriptionSource, binding: SubscriptionBinding): Request | null;
+export declare function readSubscriptionSecret(source: SubscriptionSource, response: Response): Promise<string | null>;
 export declare function activationChallengeHeaders(source: SubscriptionSource): readonly string[];
 /** Echo a provisioning nonce. This acknowledgement carries no delivery or authorization. */
 export declare function answerActivationChallenge(source: SubscriptionSource, request: {

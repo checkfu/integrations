@@ -269,6 +269,13 @@ are available as typed JavaScript objects through the per-definition exports.
   HTTP response.
   `secret: { held: true }` means receivers already have the signing secret.
   The registration request cannot reference that secret.
+  A `retrieve` rule under `secret` uses a `GET` with `{subscription_id}` as an
+  entire path segment and names the response `field` containing the signing
+  secret. An optional `expect` checks the response before returning the key.
+  Creation must return an ID. The host retains that ID and authorizes
+  `subscriptionSecretRequest` with the same account that created the hook,
+  then calls `readSubscriptionSecret`. A caller must pass `{ retrieveSecret: true }`
+  to `subscriptionSetup` and `subscriptionEvent` to use recipes requiring this step.
   Set an input's `body_type` to `integer` when a JSON field expects a number.
   Only an entire body placeholder becomes a number. Paths and interpolated text
   keep the original decimal, and values outside the safe integer range are rejected.

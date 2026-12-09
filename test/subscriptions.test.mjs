@@ -264,6 +264,51 @@ test("receipt conditions can require present empty lists despite HTTP success", 
   }
 })
 
+test("a signing secret lookup uses the created resource ID and requires an explicit host capability", async () => {
+  const definition = /** @type {any} */ (structuredClone(github))
+  const { subscribe } = definition.reference.surfaces.events
+  subscribe.secret = {
+    retrieve: { request: "GET /hooks/{subscription_id}/key", field: "key.value", expect: { "key.kind": "hmac" } },
+  }
+  delete subscribe.body.config.secret
+  delete subscribe.response_example
+  const source = defineService(definition)
+  assert.equal(subscriptions.subscriptionSetup(source), null)
+  assert.equal(subscriptions.subscriptionSetup(source, { retrieveSecret: true })?.secret, "retrieved")
+  assert.equal(subscriptions.subscriptionEvent(source, "issues.opened"), null)
+  assert.equal(subscriptions.subscriptionEvent(source, "issues.opened", { retrieveSecret: true }), "issues")
+  assert.equal(subscribeRequest(source, { url: endpoint, inputs, events: ["issues"] }).secret, "retrieved")
+  const receipt = await readSubscription(source, Response.json({ id: 1234 }))
+  assert.deepEqual(receipt, { id: "1234", secret: null, expiresAt: null })
+  const request = subscriptions.subscriptionSecretRequest(source, receipt)
+  assert.equal(request?.method, "GET")
+  assert.equal(request?.url, "https://api.github.com/hooks/1234/key")
+  assert.equal(request?.redirect, "manual")
+  assert.equal(request?.headers.has("authorization"), false)
+  assert.equal(request?.body, null)
+  assert.equal(subscriptions.subscriptionSecretRequest(source, { id: null }), null)
+  assert.throws(() => subscriptions.subscriptionSecretRequest(source, { id: "../different" }), /input/iu)
+  const valid = { key: { kind: "hmac", value: "fixture-secret" } }
+  assert.equal(await subscriptions.readSubscriptionSecret(source, Response.json(valid)), "fixture-secret")
+  for (const response of [
+    Response.json({ key: { kind: "other", value: "fixture-secret" } }),
+    Response.json({ key: { kind: "hmac", value: "" } }),
+    Response.json(valid, { status: 403 }), new Response("broken json"),
+  ]) assert.equal(await subscriptions.readSubscriptionSecret(source, response), null)
+  const goodRule = subscribe.secret.retrieve
+  const redirected = Object.defineProperty(Response.json(valid), "redirected", { value: true })
+  assert.equal(await subscriptions.readSubscriptionSecret(source, redirected), null)
+  for (const request of ["POST /hooks/{subscription_id}/key", "GET /hooks?key={subscription_id}", "GET //elsewhere/{subscription_id}"]) {
+    subscribe.secret.retrieve = { ...goodRule, request }
+    assert.throws(() => defineService(definition), /subscribe\.secret\.retrieve/u)
+  }
+  subscribe.secret.retrieve = goodRule
+  for (const extra of [{ held: true }, { generate: true }, { from_response: "{key.value}" }]) {
+    subscribe.secret = { retrieve: goodRule, ...extra }
+    assert.throws(() => defineService(definition), /subscribe\.secret\.retrieve/u)
+  }
+})
+
 test("a source can keep verified delivery events outside managed registration", async () => {
   const draft = /** @type {any} */ (structuredClone(github))
   const events = draft.reference.surfaces.events

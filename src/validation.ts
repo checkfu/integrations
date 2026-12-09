@@ -1,4 +1,4 @@
-import { hasExactValue, subscriptionPath } from "./subscription-template.ts"
+import { hasExactValue, isSubscriptionLookup, subscriptionPath, subscriptionResponseFieldPattern } from "./subscription-template.ts"
 
 export function isMapping(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value)
@@ -213,7 +213,9 @@ function validateSubscriptionTemplates(subscribe: Record<string, unknown>, path:
     isMapping(input) && typeof input.id === "string" ? [input.id] : []) : []
   const shared = subscribe.lasts_seconds === undefined ? inputs : [...inputs, "expires_at"]
   const create = new Set([...shared, "events_url", "types", "secret"])
-  if (isMapping(subscribe.secret) && subscribe.secret.held === true) create.delete("secret")
+  if (isMapping(subscribe.secret) && (subscribe.secret.held === true || subscribe.secret.retrieve !== undefined)) {
+    create.delete("secret")
+  }
   const followUp = new Set([...shared, "subscription_id"])
   validateSubscriptionTemplate(subscribe.request, create, `${path}.request`, true)
   validateSubscriptionTemplate(subscribe.body, create, `${path}.body`)
@@ -376,6 +378,21 @@ function validateSubscriptionReceiptConditions(conditions: unknown, path: string
       !(Array.isArray(value) && value.length === 0)))) {
     throw new Error(`${path}: expected JSON field paths and scalar values or empty lists`)
   }
+}
+
+function validateSubscriptionSecretLookup(subscribe: Record<string, unknown>, path: string) {
+  const secret = subscribe.secret
+  if (!isMapping(secret) || secret.retrieve === undefined) return
+  const lookup = secret.retrieve
+  const idField = typeof subscribe.id === "string" ? subscriptionResponseFieldPattern.exec(subscribe.id)?.[1] : undefined
+  if (!isMapping(lookup) || !hasOnlyKeys(lookup, ["request", "field", "expect"]) || !isSubscriptionLookup(lookup.request) ||
+      subscriptionPath(subscribe.request) === undefined || !jsonField(idField) || secret.from_response !== undefined ||
+      secret.generate !== undefined || secret.held !== undefined) {
+    throw new Error(`${path}: expected a registration ID and an exclusive GET lookup by an entire subscription_id segment`)
+  }
+  validateSubscriptionTemplate(lookup.request, new Set(["subscription_id"]), `${path}.request`, true)
+  requireJsonField(lookup.field, `${path}.field`)
+  if (lookup.expect !== undefined) validateSubscriptionReceiptConditions(lookup.expect, `${path}.expect`)
 }
 
 function validateSubscriptionActivation(subscribe: Record<string, unknown>, path: string) {
@@ -820,6 +837,7 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
       validateSubscriptionReceiptConditions(cleanupExpectation, `${path}.subscribe.unsubscribe_expect`)
     }
     if (subscribe !== undefined) {
+      validateSubscriptionSecretLookup(subscribe, `${path}.subscribe.secret.retrieve`)
       if (subscribe.expect !== undefined) validateSubscriptionReceiptConditions(subscribe.expect, `${path}.subscribe.expect`)
       validateSubscriptionActivation(subscribe, `${path}.subscribe.activate`)
       validateSubscriptionExample(subscribe, `${path}.subscribe.response_example`)
