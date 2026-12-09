@@ -2616,6 +2616,91 @@ export const subscriptions = {
             "value": "Bearer {token}"
         }
     },
+    "smartsheet": {
+        "base": "https://api.smartsheet.com",
+        "types": [
+            {
+                "type": "*.*"
+            },
+            {
+                "type": "row.created"
+            },
+            {
+                "type": "row.updated"
+            },
+            {
+                "type": "row.deleted"
+            }
+        ],
+        "subscribe": {
+            "credential": "api_token",
+            "request": "POST /2.0/webhooks",
+            "require_events": true,
+            "inputs": [
+                {
+                    "id": "sheet_id",
+                    "label": "Sheet ID",
+                    "placeholder": "3285357287499652",
+                    "pattern": "^[1-9][0-9]*$",
+                    "body_type": "integer",
+                    "help": "The ID of the sheet to watch, shown in the sheet's properties under File, Properties."
+                },
+                {
+                    "id": "name",
+                    "label": "Webhook name",
+                    "placeholder": "Sheet row events"
+                }
+            ],
+            "body": {
+                "name": "{name}",
+                "callbackUrl": "{events_url}",
+                "scope": "sheet",
+                "scopeObjectId": "{sheet_id}",
+                "events": "{types}",
+                "version": 1
+            },
+            "expect": {
+                "resultCode": 0
+            },
+            "response_callback_url": "result.callbackUrl",
+            "response_events": "result.events",
+            "id": "{result.id}",
+            "secret": {
+                "from_response": "{result.sharedSecret}"
+            },
+            "activate": {
+                "request": "PUT /2.0/webhooks/{subscription_id}",
+                "body": {
+                    "enabled": true
+                },
+                "create_expect": {
+                    "result.enabled": false,
+                    "result.status": "NEW_NOT_VERIFIED"
+                },
+                "expect": {
+                    "resultCode": 0,
+                    "result.enabled": true,
+                    "result.status": "ENABLED"
+                },
+                "response_id": "result.id",
+                "response_callback_url": "result.callbackUrl",
+                "challenge": {
+                    "header": "Smartsheet-Hook-Challenge",
+                    "value_field": "challenge",
+                    "id_field": "webhookId",
+                    "reply_field": "smartsheetHookResponse"
+                }
+            },
+            "unsubscribe": "DELETE /2.0/webhooks/{subscription_id}",
+            "unsubscribe_expect": {
+                "resultCode": 0
+            }
+        },
+        "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+        }
+    },
     "square": {
         "base": "https://connect.squareup.com",
         "types": [
