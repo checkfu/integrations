@@ -1,4 +1,4 @@
-import type { CredentialSend, FormField, JsonObject, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js";
+import type { CredentialSend, JsonObject, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js";
 import type { Values } from "./templates.js";
 export interface SubscriptionDefinition {
     readonly base: string;
@@ -35,7 +35,7 @@ export interface SubscriptionSetup {
     readonly send: CredentialSend | null;
     readonly secret: PreparedSubscription["secret"];
     readonly generatedSecretMaxLength?: number;
-    readonly inputs: readonly FormField[];
+    readonly inputs: NonNullable<WebhookSubscription["inputs"]>;
     readonly accountInput?: string;
     readonly requiresAccountCheck?: true;
     readonly endpointInput?: string;

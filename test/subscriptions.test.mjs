@@ -90,6 +90,28 @@ test("a registration challenge echoes only the nonce bound to its stored receipt
   assert.equal(respond({ ...body, challenge: "a".repeat(4097) }), null)
 })
 
+test("a declared integer input stays text in paths and becomes a JSON number in bodies", async () => {
+  const definition = /** @type {any} */ (structuredClone(github))
+  const { subscribe } = definition.reference.surfaces.events
+  subscribe.inputs.push({ id: "resource_id", label: "Resource", body_type: "integer" })
+  subscribe.request = "POST /resources/{resource_id}/hooks"
+  subscribe.body.resource = "{resource_id}"
+  subscribe.body.config.source = "resource-{resource_id}"
+  const source = defineService(definition)
+  const options = { url: endpoint, inputs: { ...inputs, resource_id: "1234" }, events: ["issues"], secret: "fixture" }
+  const created = subscribeRequest(source, options).request
+  assert.equal(new URL(created.url).pathname, "/resources/1234/hooks")
+  const body = /** @type {any} */ (await created.json())
+  assert.equal(body.resource, 1234)
+  assert.equal(body.config.source, "resource-1234")
+  for (const resource_id of ["01", "1e3", "+1", "1.5", "9007199254740992"]) {
+    assert.throws(() => subscribeRequest(source, { ...options, inputs: { ...inputs, resource_id } }), /resource_id/u)
+  }
+  const changed = /** @type {any} */ (structuredClone(definition))
+  changed.reference.surfaces.events.subscribe.inputs.at(-1).body_type = "object"
+  assert.throws(() => defineService(changed), /body_type/u)
+})
+
 test("subscription headers opt in to checked API settings for every request", () => {
   const source = /** @type {any} */ (structuredClone(github))
   source.reference.settings = [{ id: "team", label: "Team", pattern: "^[a-z]+$", default: "default" }]

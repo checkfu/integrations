@@ -224,6 +224,9 @@ export interface EventVerifier {
 interface SubscriptionEventRecords {
     readonly item_field: string;
 }
+interface SubscriptionInputField extends FormField {
+    readonly body_type?: "integer";
+}
 export interface WebhookSubscription {
     readonly credential: string;
     readonly account_input?: string;
@@ -246,7 +249,7 @@ export interface WebhookSubscription {
     readonly body?: JsonObject;
     readonly body_encoding?: "form";
     readonly id?: string;
-    readonly inputs?: readonly FormField[];
+    readonly inputs?: readonly SubscriptionInputField[];
     readonly lasts_seconds?: number;
     readonly expires_at?: string;
     readonly expect?: Readonly<Record<string, boolean | number | string>>;

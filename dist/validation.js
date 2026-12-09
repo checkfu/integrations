@@ -135,6 +135,15 @@ function validateSubscriptionTemplate(value, names, path, requestPath = false) {
     }
 }
 function validateSubscriptionTemplates(subscribe, path) {
+    if (Array.isArray(subscribe.inputs)) {
+        for (const [index, field] of subscribe.inputs.entries()) {
+            if (isMapping(field) && field.body_type !== undefined &&
+                (field.body_type !== "integer" || typeof field.id !== "string" ||
+                    ["events_url", "types", "secret", "expires_at", "subscription_id"].includes(field.id))) {
+                throw new Error(`${path}.inputs.${index}.body_type: expected integer on a named subscription input`);
+            }
+        }
+    }
     const inputs = Array.isArray(subscribe.inputs) ? subscribe.inputs.flatMap(input => isMapping(input) && typeof input.id === "string" ? [input.id] : []) : [];
     const shared = subscribe.lasts_seconds === undefined ? inputs : [...inputs, "expires_at"];
     const create = new Set([...shared, "events_url", "types", "secret"]);

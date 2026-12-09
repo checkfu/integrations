@@ -73,19 +73,21 @@ function callback(raw, invalid = "Webhook callback must be an HTTPS URL without 
     return url.href;
 }
 function valuesOf(fields, args) {
-    return Object.fromEntries((fields ?? []).map(({ id, pattern }) => {
+    return Object.fromEntries((fields ?? []).map(({ id, pattern, body_type }) => {
         const value = args?.[id];
         if (typeof value !== "string" || value.trim() === "" || value !== value.trim() ||
+            (body_type === "integer" && (!/^(?:0|-?[1-9]\d*)$/u.test(value) || !Number.isSafeInteger(Number(value)))) ||
             (pattern !== undefined && !new RegExp(pattern, "u").test(value)))
             throw new Error(`Invalid subscription input: ${id}`);
         return [id, value];
     }));
 }
-function bodyFrom(value, values) {
+function bodyFrom(value, values, integers) {
     if (typeof value === "string") {
         const exact = /^\{([A-Za-z][A-Za-z0-9_]*)\}$/u.exec(value)?.[1];
-        if (exact !== undefined && Object.hasOwn(values, exact))
-            return values[exact];
+        if (exact !== undefined && Object.hasOwn(values, exact)) {
+            return integers.has(exact) ? Number(values[exact]) : values[exact];
+        }
         return value.replace(placeholder, (_, name) => {
             const part = Object.hasOwn(values, name) ? values[name] : undefined;
             if (typeof part !== "string")
@@ -94,9 +96,9 @@ function bodyFrom(value, values) {
         });
     }
     if (Array.isArray(value))
-        return value.map(field => bodyFrom(field, values));
+        return value.map(field => bodyFrom(field, values, integers));
     if (value !== null && typeof value === "object") {
-        return Object.fromEntries(Object.entries(value).map(([key, field]) => [key, bodyFrom(field, values)]));
+        return Object.fromEntries(Object.entries(value).map(([key, field]) => [key, bodyFrom(field, values, integers)]));
     }
     return value;
 }
@@ -132,10 +134,11 @@ function requestOf(definition, template, values, settings, body, encoding) {
     headersForSettings(definition.headers, definition.settings, settings, headers);
     if (body !== undefined && encoding === "form")
         headers.set("content-type", "application/x-www-form-urlencoded");
+    const integers = new Set(definition.subscribe.inputs?.filter(field => field.body_type === "integer").map(field => field.id));
     return new Request(url, {
         ...(method === undefined ? {} : { method }), redirect: "manual",
         headers,
-        ...(body === undefined ? {} : { body: requestBody(bodyFrom(body, values), encoding === "form", headers) }),
+        ...(body === undefined ? {} : { body: requestBody(bodyFrom(body, values, integers), encoding === "form", headers) }),
     });
 }
 function expiration(lastSeconds, nowMs) {

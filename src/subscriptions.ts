@@ -1,7 +1,7 @@
 import { checkRequest } from "./api.js"
 import { readJson } from "./json-response.js"
 import { requestBody } from "./request-body.js"
-import type { CredentialSend, FormField, JsonObject, JsonValue, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js"
+import type { CredentialSend, JsonObject, JsonValue, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js"
 import { subscriptions as subscriptionDefinitions } from "./generated/subscriptions.js"
 import { configuredSubscription } from "./subscription-plan.js"
 import { subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./subscription-template.js"
@@ -45,7 +45,7 @@ export interface SubscriptionSetup {
   readonly send: CredentialSend | null
   readonly secret: PreparedSubscription["secret"]
   readonly generatedSecretMaxLength?: number
-  readonly inputs: readonly FormField[]
+  readonly inputs: NonNullable<WebhookSubscription["inputs"]>
   readonly accountInput?: string
   readonly requiresAccountCheck?: true
   readonly endpointInput?: string
@@ -134,28 +134,31 @@ function callback(
   return url.href
 }
 
-function valuesOf(fields: readonly FormField[] | undefined, args: Values | undefined): TemplateValues {
-  return Object.fromEntries((fields ?? []).map(({ id, pattern }) => {
+function valuesOf(fields: WebhookSubscription["inputs"], args: Values | undefined): TemplateValues {
+  return Object.fromEntries((fields ?? []).map(({ id, pattern, body_type }) => {
     const value = args?.[id]
     if (typeof value !== "string" || value.trim() === "" || value !== value.trim() ||
+      (body_type === "integer" && (!/^(?:0|-?[1-9]\d*)$/u.test(value) || !Number.isSafeInteger(Number(value)))) ||
       (pattern !== undefined && !new RegExp(pattern, "u").test(value))) throw new Error(`Invalid subscription input: ${id}`)
     return [id, value]
   }))
 }
 
-function bodyFrom(value: JsonValue, values: TemplateValues): JsonValue {
+function bodyFrom(value: JsonValue, values: TemplateValues, integers: ReadonlySet<string>): JsonValue {
   if (typeof value === "string") {
     const exact = /^\{([A-Za-z][A-Za-z0-9_]*)\}$/u.exec(value)?.[1]
-    if (exact !== undefined && Object.hasOwn(values, exact)) return values[exact]!
+    if (exact !== undefined && Object.hasOwn(values, exact)) {
+      return integers.has(exact) ? Number(values[exact]) : values[exact]!
+    }
     return value.replace(placeholder, (_, name: string) => {
       const part = Object.hasOwn(values, name) ? values[name] : undefined
       if (typeof part !== "string") throw new Error(`Invalid subscription input: ${name}`)
       return part
     })
   }
-  if (Array.isArray(value)) return value.map(field => bodyFrom(field, values))
+  if (Array.isArray(value)) return value.map(field => bodyFrom(field, values, integers))
   if (value !== null && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).map(([key, field]) => [key, bodyFrom(field, values)]))
+    return Object.fromEntries(Object.entries(value).map(([key, field]) => [key, bodyFrom(field, values, integers)]))
   }
   return value
 }
@@ -195,10 +198,11 @@ function requestOf(
   if (body !== undefined) headers.set("content-type", "application/json")
   headersForSettings(definition.headers, definition.settings, settings, headers)
   if (body !== undefined && encoding === "form") headers.set("content-type", "application/x-www-form-urlencoded")
+  const integers = new Set(definition.subscribe.inputs?.filter(field => field.body_type === "integer").map(field => field.id))
   return new Request(url, {
     ...(method === undefined ? {} : { method }), redirect: "manual",
     headers,
-    ...(body === undefined ? {} : { body: requestBody(bodyFrom(body, values), encoding === "form", headers) }),
+    ...(body === undefined ? {} : { body: requestBody(bodyFrom(body, values, integers), encoding === "form", headers) }),
   })
 }
 

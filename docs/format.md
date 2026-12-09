@@ -246,6 +246,9 @@ are available as typed JavaScript objects through the per-definition exports.
   `{events_url}`, `{types}`, and `{secret}` when available. Renewal and removal
   can use `{subscription_id}`. A declared `lasts_seconds` supplies `{expires_at}`.
   Definition validation reports unavailable placeholders at their YAML field path.
+  Set an input's `body_type` to `integer` when a JSON field expects a number.
+  Only an entire body placeholder becomes a number. Paths and interpolated text
+  keep the original decimal, and values outside the safe integer range are rejected.
   For a vendor that selects the subscription account from the credential,
   `account_check` requires the host to send the credentialed GET from
   `subscriptionAccountRequest` and compare its account to the selected
