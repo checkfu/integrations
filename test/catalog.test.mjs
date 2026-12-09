@@ -89,8 +89,13 @@ test("discoverable entries do not implicitly become runtime adapters", () => {
   assert.deepEqual(Object.keys(webhooks).sort(), declaredWebhooks)
   const declaredChannels = idsIn("services").filter(id => serviceDefinition(id).surfaces?.channel !== undefined)
   assert.deepEqual(Object.keys(channels), declaredChannels)
+  const formChannels = idsIn("services").filter(id =>
+    serviceDefinition(id).reference.surfaces.channel?.form_message_lookup?.transport?.setup !== undefined)
   assert.deepEqual(catalogByKind.channel.filter(entry => entry.capabilities.some(capability =>
-    capability.kind === "channel" && capability.supported)).map(entry => entry.id).sort(), declaredChannels)
+    capability.kind === "channel" && capability.formMessageSetup === true)).map(entry => entry.id).sort(), formChannels)
+  assert.deepEqual(catalogByKind.channel.filter(entry => entry.capabilities.some(capability =>
+    capability.kind === "channel" && capability.supported)).map(entry => entry.id).sort(),
+    [...new Set([...declaredChannels, ...formChannels])].sort())
   assert.ok(catalogByKind.provider.some(entry => entry.id === "google-gemini"))
   assert.ok(catalogByKind.channel.some(entry => entry.id === "slack"))
 })

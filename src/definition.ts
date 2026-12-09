@@ -473,7 +473,47 @@ export interface ChannelRequest {
   readonly request: string
 }
 
+export interface FormMessageLookup {
+  readonly transport?: {
+    readonly setup?: {
+      readonly account_label: string
+      readonly secret_label: string
+    }
+    readonly installation: {
+      readonly request: string
+      readonly recipient_parameter: string
+      readonly items: string
+      readonly next: string
+      readonly account: string
+      readonly recipient: string
+      readonly when: JsonObject
+    }
+    readonly acknowledge: {
+      readonly content_type: string
+      readonly body: string
+    }
+    readonly reply_max_characters: number
+  }
+  readonly request: string
+  readonly credential: string
+  readonly form_id: string
+  readonly id_pattern: string
+  readonly account_pattern: string
+  readonly address_pattern: string
+  readonly response: {
+    readonly id: string
+    readonly account: string
+    readonly recipient: string
+    readonly sender: string
+    readonly text: string
+    readonly occurred_at: string
+    readonly timestamp_format: "rfc2822_utc"
+    readonly when: JsonObject
+  }
+}
+
 export interface ChannelSurface {
+  readonly form_message_lookup?: FormMessageLookup
   readonly base?: string
   readonly credential_check?: ChannelInstallationFields & { readonly required: readonly string[] }
   readonly private_conversation_check?: ChannelPrivateConversationCheck

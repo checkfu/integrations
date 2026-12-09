@@ -22,6 +22,7 @@ export type CatalogCapability = {
 } | {
     readonly kind: "channel";
     readonly surface: "channel";
+    readonly formMessageSetup?: true;
 });
 export interface CatalogEntry {
     readonly id: string;

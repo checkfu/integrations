@@ -47,6 +47,48 @@ declare const _default: {
                 };
             };
             readonly channel: {
+                readonly form_message_lookup: {
+                    readonly transport: {
+                        readonly setup: {
+                            readonly account_label: "Account SID";
+                            readonly secret_label: "Primary Auth Token";
+                        };
+                        readonly installation: {
+                            readonly request: "GET /2010-04-01/Accounts/{account}/IncomingPhoneNumbers.json";
+                            readonly recipient_parameter: "PhoneNumber";
+                            readonly items: "incoming_phone_numbers";
+                            readonly next: "next_page_uri";
+                            readonly account: "account_sid";
+                            readonly recipient: "phone_number";
+                            readonly when: {
+                                readonly "capabilities.sms": true;
+                            };
+                        };
+                        readonly acknowledge: {
+                            readonly content_type: "text/xml";
+                            readonly body: "<Response></Response>";
+                        };
+                        readonly reply_max_characters: 1600;
+                    };
+                    readonly request: "GET /2010-04-01/Accounts/{account}/Messages/{resource_id}.json";
+                    readonly credential: "basic";
+                    readonly form_id: "MessageSid";
+                    readonly id_pattern: "^(SM|MM)[0-9a-fA-F]{32}$";
+                    readonly account_pattern: "^AC[0-9a-fA-F]{32}$";
+                    readonly address_pattern: "^\\+[1-9][0-9]{1,14}$";
+                    readonly response: {
+                        readonly id: "sid";
+                        readonly account: "account_sid";
+                        readonly recipient: "to";
+                        readonly sender: "from";
+                        readonly text: "body";
+                        readonly occurred_at: "date_created";
+                        readonly timestamp_format: "rfc2822_utc";
+                        readonly when: {
+                            readonly direction: "inbound";
+                        };
+                    };
+                };
                 readonly route: "{body.To}";
                 readonly messages: readonly [{
                     readonly event: "incoming_message";
@@ -65,7 +107,7 @@ declare const _default: {
                 }];
                 readonly reply: {
                     readonly credential: "basic";
-                    readonly request: "POST /2010-04-01/Accounts/{settings.account_sid}/Messages.json";
+                    readonly request: "POST /2010-04-01/Accounts/{account}/Messages.json";
                     readonly body: {
                         readonly To: "{address.space}";
                         readonly From: "{address.route}";
@@ -131,7 +173,7 @@ declare const _default: {
             };
             readonly channel: {
                 readonly read: "2026-11-29";
-                readonly from: readonly ["https://www.twilio.com/docs/messaging/guides/webhook-request", "https://www.twilio.com/docs/usage/webhooks/messaging-webhooks", "https://www.twilio.com/docs/messaging/twiml", "https://www.twilio.com/docs/messaging/api/message-resource"];
+                readonly from: readonly ["https://www.twilio.com/docs/messaging/guides/webhook-request", "https://www.twilio.com/docs/usage/webhooks/messaging-webhooks", "https://www.twilio.com/docs/messaging/twiml", "https://www.twilio.com/docs/messaging/api/message-resource#fetch-a-message-resource", "https://help.twilio.com/articles/46569585455003", "https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource"];
             };
         };
         readonly gaps: readonly [{
@@ -141,7 +183,7 @@ declare const _default: {
         }, {
             readonly surface: "channel";
             readonly needs: "channel.twilio_message_admission";
-            readonly detail: "Message routing, receipt handling, and replies require separate qualification. The form signature alone supplies no replay identity or routing metadata.";
+            readonly detail: "The checked SMS setup uses an owned receiving number, one configured E.164 sender, and the message API. Production tenant delivery and additional sender formats remain to be qualified.";
         }];
     };
 };

@@ -57,6 +57,48 @@ export default {
                 }
             },
             "channel": {
+                "form_message_lookup": {
+                    "transport": {
+                        "setup": {
+                            "account_label": "Account SID",
+                            "secret_label": "Primary Auth Token"
+                        },
+                        "installation": {
+                            "request": "GET /2010-04-01/Accounts/{account}/IncomingPhoneNumbers.json",
+                            "recipient_parameter": "PhoneNumber",
+                            "items": "incoming_phone_numbers",
+                            "next": "next_page_uri",
+                            "account": "account_sid",
+                            "recipient": "phone_number",
+                            "when": {
+                                "capabilities.sms": true
+                            }
+                        },
+                        "acknowledge": {
+                            "content_type": "text/xml",
+                            "body": "<Response></Response>"
+                        },
+                        "reply_max_characters": 1600
+                    },
+                    "request": "GET /2010-04-01/Accounts/{account}/Messages/{resource_id}.json",
+                    "credential": "basic",
+                    "form_id": "MessageSid",
+                    "id_pattern": "^(SM|MM)[0-9a-fA-F]{32}$",
+                    "account_pattern": "^AC[0-9a-fA-F]{32}$",
+                    "address_pattern": "^\\+[1-9][0-9]{1,14}$",
+                    "response": {
+                        "id": "sid",
+                        "account": "account_sid",
+                        "recipient": "to",
+                        "sender": "from",
+                        "text": "body",
+                        "occurred_at": "date_created",
+                        "timestamp_format": "rfc2822_utc",
+                        "when": {
+                            "direction": "inbound"
+                        }
+                    }
+                },
                 "route": "{body.To}",
                 "messages": [
                     {
@@ -77,7 +119,7 @@ export default {
                 ],
                 "reply": {
                     "credential": "basic",
-                    "request": "POST /2010-04-01/Accounts/{settings.account_sid}/Messages.json",
+                    "request": "POST /2010-04-01/Accounts/{account}/Messages.json",
                     "body": {
                         "To": "{address.space}",
                         "From": "{address.route}",
@@ -174,7 +216,9 @@ export default {
                     "https://www.twilio.com/docs/messaging/guides/webhook-request",
                     "https://www.twilio.com/docs/usage/webhooks/messaging-webhooks",
                     "https://www.twilio.com/docs/messaging/twiml",
-                    "https://www.twilio.com/docs/messaging/api/message-resource"
+                    "https://www.twilio.com/docs/messaging/api/message-resource#fetch-a-message-resource",
+                    "https://help.twilio.com/articles/46569585455003",
+                    "https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource"
                 ]
             }
         },
@@ -187,7 +231,7 @@ export default {
             {
                 "surface": "channel",
                 "needs": "channel.twilio_message_admission",
-                "detail": "Message routing, receipt handling, and replies require separate qualification. The form signature alone supplies no replay identity or routing metadata."
+                "detail": "The checked SMS setup uses an owned receiving number, one configured E.164 sender, and the message API. Production tenant delivery and additional sender formats remain to be qualified."
             }
         ]
     }

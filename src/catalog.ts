@@ -16,7 +16,7 @@ export type CatalogCapability = { readonly supported: boolean } & (
       readonly managedSetup?: true
     }
   | { readonly kind: "trigger"; readonly surface: "poll" }
-  | { readonly kind: "channel"; readonly surface: "channel" }
+  | { readonly kind: "channel"; readonly surface: "channel"; readonly formMessageSetup?: true }
 )
 
 export interface CatalogEntry {

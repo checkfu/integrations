@@ -156,7 +156,13 @@ function serviceCapabilities(id, definition) {
         : setup.requiresTimestampTolerance ? { manualSetupWithHostTimestamp: true } : { manualSetup: true }),
     })
   }
-  if (surfaces?.channel || upstream?.channel) capabilities.push({ kind: "channel", surface: "channel", supported: surfaces?.channel !== undefined })
+  if (surfaces?.channel || upstream?.channel) {
+    const formMessageSetup = upstream?.channel?.form_message_lookup?.transport?.setup !== undefined
+    capabilities.push({
+      kind: "channel", surface: "channel", supported: surfaces?.channel !== undefined || formMessageSetup,
+      ...(formMessageSetup ? { formMessageSetup: true } : {}),
+    })
+  }
   return capabilities
 }
 
@@ -290,6 +296,10 @@ if (stale) {
             ? [[credential, option.label]] : []
         })),
       }
+    }),
+    render(services, "services", "channel-form-lookup", "FormMessageChannel", ({ reference }) => {
+      const channel = reference.surfaces.channel
+      return channel?.form_message_lookup === undefined ? null : { lookup: channel.form_message_lookup, reply: channel.reply }
     }),
     render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces, reference }) =>
       surfaces?.channel === undefined ? null : {
