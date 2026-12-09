@@ -69,7 +69,18 @@ export default {
                         "from_response": "{webhook.secret}"
                     },
                     "id": "{id}",
-                    "unsubscribe": "DELETE /api/v2/webhook/{subscription_id}"
+                    "unsubscribe": "DELETE /api/v2/webhook/{subscription_id}",
+                    "response_example": {
+                        "source": "https://developer.clickup.com/openapi/clickup-api-v2-reference.json",
+                        "body": {
+                            "id": "4b67ac88-e506-4a29-9d42-26e504e3435e",
+                            "webhook": {
+                                "id": "4b67ac88-e506-4a29-9d42-26e504e3435e",
+                                "endpoint": "https://yourdomain.com/webhook",
+                                "secret": "fixture-signing-secret"
+                            }
+                        }
+                    }
                 },
                 "verify": {
                     "type": "hmac_sha256",
