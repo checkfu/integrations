@@ -68,4 +68,7 @@ export declare function readSubscription(source: SubscriptionSource, response: R
 }): Promise<SubscriptionReceipt>;
 export declare const renewRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
 export declare const unsubscribeRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
+export declare function readUnsubscribe(source: SubscriptionSource, response: Response, { expectedSubscriptionId }?: {
+    readonly expectedSubscriptionId?: string;
+}): Promise<boolean>;
 export {};

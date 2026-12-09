@@ -230,7 +230,7 @@ export interface WebhookSubscription {
     readonly response_account?: string;
     readonly response_callback_url?: string;
     readonly response_events?: string;
-    readonly response_events_format?: "comma" | SubscriptionEventRecords;
+    readonly response_events_format?: "comma" | "single" | SubscriptionEventRecords;
     readonly endpoint_input?: string;
     readonly api_headers?: readonly string[];
     readonly secret: {
@@ -264,6 +264,9 @@ export interface WebhookSubscription {
     readonly require_events?: boolean;
     readonly types_as?: string | SubscriptionEventRecords;
     readonly unsubscribe?: string;
+    readonly unsubscribe_body?: JsonObject;
+    readonly unsubscribe_expect?: Readonly<Record<string, boolean | number | string>>;
+    readonly unsubscribe_response_id?: string;
 }
 interface WebhookExampleMetadata {
     readonly event: string | null;

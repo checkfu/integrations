@@ -888,3 +888,54 @@ test("registrations can serialize and verify an array of event records", async (
   subscribe.types_as.item_field = "constructor"
   assert.throws(() => defineService(definition), /types_as/u)
 })
+
+test("cleanup can send a receipt ID as JSON and require an explicit success receipt", async () => {
+  const definition = /** @type {any} */ (structuredClone(github))
+  const { subscribe } = definition.reference.surfaces.events
+  subscribe.unsubscribe = "POST /receipt-cleanup"
+  subscribe.unsubscribe_body = { webhook_id: "{subscription_id}" }
+  subscribe.unsubscribe_expect = { success: true }
+  subscribe.unsubscribe_response_id = "result.hook_id"
+  const source = defineService({ ...definition, id: "custom-cleanup-receipt" })
+  const request = unsubscribeRequest(source, { id: "registration-5", inputs })
+  assert.equal(request?.method, "POST")
+  assert.equal(request?.headers.has("authorization"), false)
+  assert.equal(request?.redirect, "manual")
+  assert.deepEqual(await request?.json(), { webhook_id: "registration-5" })
+  assert.throws(() => unsubscribeRequest(source, { id: null, inputs }), /Invalid subscription input/u)
+  const result = { hook_id: "registration-5" }
+  const read = body => subscriptions.readUnsubscribe(source, Response.json(body), { expectedSubscriptionId: result.hook_id })
+  assert.equal(await read({ success: true, result }), true)
+  assert.equal(await read({ success: false, result }), false)
+  assert.equal(await read({ success: "true", result }), false)
+  assert.equal(await read({ success: true, result: { hook_id: "other-registration" } }), false)
+  assert.equal(await read({ success: true }), false)
+  assert.equal(await subscriptions.readUnsubscribe(source, Response.json({ success: true, result })), false)
+  assert.equal(await subscriptions.readUnsubscribe(source, new Response(null, { status: 204 })), false)
+  assert.equal(await subscriptions.readUnsubscribe(github, new Response(null, { status: 204 })), true)
+  assert.equal(await subscriptions.readUnsubscribe(github, Response.redirect("https://example.com/elsewhere")), false)
+})
+
+test("registration can require one event and confirm the exact scalar receipt", async () => {
+  const definition = /** @type {any} */ (structuredClone(github))
+  const { subscribe } = definition.reference.surfaces.events
+  Object.assign(subscribe, {
+    types_as: "single",
+    body: { callback: "{events_url}", event: "{types}" },
+    response_events: "event",
+    response_events_format: "single",
+  })
+  delete subscribe.response_example
+  const source = defineService({ ...definition, id: "custom-scalar-event" })
+  const selection = { url: endpoint, secret: "fixture-secret", inputs }
+  const { request } = subscribeRequest(source, { ...selection, events: ["push"] })
+  assert.deepEqual(await request.json(), { callback: endpoint, event: "push" })
+  for (const events of [[], ["push", "issues"]]) {
+    assert.throws(() => subscribeRequest(source, { ...selection, events }), /exactly one subscription event/u)
+  }
+  const read = event => readSubscription(source, Response.json({ id: 42, event }), { expectedEvents: ["push"] })
+  assert.equal((await read("push")).id, "42")
+  for (const event of [["push"], "push,issues", " push", null]) {
+    await assert.rejects(read(event), /Invalid subscription response/u)
+  }
+})
