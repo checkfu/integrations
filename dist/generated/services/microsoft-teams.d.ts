@@ -277,6 +277,10 @@ declare const _default: {
             readonly detail: "Basic Graph channel-message notifications locate a root message to read with the scoped Graph credential. Subscription lifecycle, checked reply identity, and live tenant delivery remain to be qualified.";
         }, {
             readonly surface: "api";
+            readonly needs: "api.credential_check";
+            readonly detail: "A Connector read requires an Entra-issued Bot Connector token and the service URL and conversation of an installed bot. Verify a read against that authorized conversation before enabling a check. The separate Microsoft Graph channel credential targets another API.";
+        }, {
+            readonly surface: "api";
             readonly needs: "settings.dotted_path_value";
             readonly detail: "A multi-tenant bot asks for its token at login.microsoftonline.com/botframework.com, and a setting cannot hold a value with dots, so only single-tenant bots are described. A bot whose identity is a user-assigned managed identity gets its token from its host's MSI endpoint instead, which is not described.";
         }];

@@ -64,7 +64,7 @@ declare const _default: {
         };
         readonly gaps: readonly [{
             readonly surface: "api";
-            readonly needs: "api.meilisearch_owner_index_key";
+            readonly needs: "api.credential_check";
             readonly detail: "Verify a key scoped to the selected index on an authenticated deployment. A credential check needs to establish that an unauthenticated request to the same index is denied, because self-hosted instances can permit anonymous stats requests.";
         }];
     };

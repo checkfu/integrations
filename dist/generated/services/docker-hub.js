@@ -92,7 +92,7 @@ export default {
             },
             {
                 "surface": "api",
-                "needs": "api.docker_hub_authenticated_check",
+                "needs": "api.credential_check",
                 "detail": "The metadata API also serves public repositories anonymously. Verify a credential through a confirmed private repository or a narrower protected metadata endpoint."
             },
             {

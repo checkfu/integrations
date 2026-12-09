@@ -39,6 +39,18 @@ test("every API base builds a credentials-free request to the declared origin", 
   }
 })
 
+test("protected API bases declare a credential check or record what blocks it", () => {
+  const unaccounted = services.filter(({ reference }) => {
+    const surface = reference.surfaces.api
+    return surface?.base_url !== undefined &&
+      (surface.accepts?.length ?? 0) > 0 &&
+      surface.check === undefined &&
+      !(reference.gaps ?? []).some(gap =>
+        gap.surface === "api" && gap.needs === "api.credential_check" && gap.detail.trim() !== "")
+  })
+  assert.deepEqual(unaccounted.map(({ id }) => id).sort(), [])
+})
+
 test("all declared checks resolve their path and select the vendor's API credential", () => {
   const withCheck = services.filter(definition => definition.reference.surfaces.api?.check !== undefined)
   assert.ok(withCheck.length >= 94)

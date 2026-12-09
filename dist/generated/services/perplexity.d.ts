@@ -59,7 +59,7 @@ declare const _default: {
         };
         readonly gaps: readonly [{
             readonly surface: "api";
-            readonly needs: "api.non_billable_credential_check";
+            readonly needs: "api.credential_check";
             readonly detail: "The Search API charges per successful query. Search is an explicit action and is never used as an automatic key check.";
         }];
     };

@@ -312,6 +312,11 @@ export default {
       },
       {
         "surface": "api",
+        "needs": "api.credential_check",
+        "detail": "A Connector read requires an Entra-issued Bot Connector token and the service URL and conversation of an installed bot. Verify a read against that authorized conversation before enabling a check. The separate Microsoft Graph channel credential targets another API."
+      },
+      {
+        "surface": "api",
         "needs": "settings.dotted_path_value",
         "detail": "A multi-tenant bot asks for its token at login.microsoftonline.com/botframework.com, and a setting cannot hold a value with dots, so only single-tenant bots are described. A bot whose identity is a user-assigned managed identity gets its token from its host's MSI endpoint instead, which is not described."
       }
