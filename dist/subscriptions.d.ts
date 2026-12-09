@@ -8,6 +8,7 @@ export interface SubscriptionDefinition {
         readonly subscribe_as?: string;
     }[];
     readonly subscribe: WebhookSubscription;
+    readonly provisioningAcknowledgement?: true;
     readonly send?: CredentialSend;
     readonly headers?: Readonly<Record<string, string>>;
 }
@@ -45,6 +46,7 @@ export interface SubscriptionSetup {
     readonly canRenew: boolean;
     readonly canRemove: boolean;
     readonly canActivate?: true;
+    readonly requiresProvisioningAcknowledgement?: true;
     readonly requiresActivationConfirmation?: true;
     readonly requiresActivationGet?: true;
     readonly requiresDeactivation?: true;
@@ -60,8 +62,9 @@ interface SubscriptionSetupOptions {
     readonly deactivateBeforeRemoval?: true;
     readonly verifyActivationGet?: true;
     readonly retrieveSecret?: true;
+    readonly acknowledgeProvisioning?: true;
 }
-export declare function subscriptionSetup(source: SubscriptionSource, { retrieveSecret, confirmActivation, deactivateBeforeRemoval, verifyActivationGet, }?: SubscriptionSetupOptions): SubscriptionSetup | null;
+export declare function subscriptionSetup(source: SubscriptionSource, { retrieveSecret, confirmActivation, deactivateBeforeRemoval, verifyActivationGet, acknowledgeProvisioning, }?: SubscriptionSetupOptions): SubscriptionSetup | null;
 export declare function subscriptionEvent(source: SubscriptionSource, event: string, options?: SubscriptionSetupOptions): string | null;
 export declare function subscriptionAccountRequest(source: SubscriptionSource, options: Pick<SubscriptionInput, "inputs" | "settings">): {
     readonly request: Request;

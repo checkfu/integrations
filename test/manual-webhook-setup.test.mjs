@@ -72,6 +72,8 @@ test("the catalog advertises a manual setup only when the public projection offe
     assert.equal(trigger?.manualSetup === true, manualWebhookSetup(id) !== null, id)
     const timed = manualWebhookSetup(id, { timestampToleranceSeconds: 300 })
     assert.equal(trigger?.manualSetupWithHostTimestamp === true, timed?.requiresTimestampTolerance === true, id)
+    const provisioning = webhookSetup(id, { timestampToleranceSeconds: 300, acknowledgeProvisioning: true })
+    assert.equal(trigger?.manualSetupWithProvisioning === true, provisioning?.requiresProvisioningAcknowledgement === true, id)
   }
 })
 

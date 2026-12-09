@@ -11,6 +11,12 @@ export declare const webhook_setup: {
         readonly events: readonly ["changes"];
         readonly requires: "Creator level permissions on the base. Webhooks made with a personal access token or OAuth token expire after 7 days unless refreshed, and a base holds 10 webhooks at most (2 per OAuth integration).";
     };
+    readonly ashby: {
+        readonly name: "Ashby";
+        readonly requiresAccount: false;
+        readonly requiresProvisioningAcknowledgement: true;
+        readonly events: readonly ["applicationSubmit", "applicationUpdate", "candidateHire", "candidateStageChange", "candidateDelete", "candidateMerge", "candidateRecentEmailMessagesUpdated", "interviewPlanTransition", "interviewScheduleCreate", "interviewScheduleUpdate", "jobCreate", "jobUpdate", "jobPostingUpdate", "jobPostingPublish", "jobPostingUnpublish", "jobPostingDelete", "openingCreate", "openingUpdate", "openingDelete", "offerCreate", "offerUpdate", "offerDelete", "pushToHRIS", "surveySubmit", "signatureRequestUpdate", "takeHomeAssignmentAssigned", "takeHomeAssignmentCancelled", "takeHomeAssignmentCompleted", "takeHomeAssignmentSubmitted"];
+    };
     readonly beehiiv: {
         readonly name: "Beehiiv";
         readonly requiresAccount: false;

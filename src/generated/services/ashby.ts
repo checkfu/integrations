@@ -5,6 +5,11 @@ export default {
   "format": 1,
   "id": "ashby",
   "name": "Ashby",
+  "surfaces": {
+    "webhook": {
+      "setup": "import"
+    }
+  },
   "reference": {
     "domain": "ashbyhq.com",
     "categories": [
@@ -208,7 +213,41 @@ export default {
           "header_format": "sha256={signature}",
           "signed_content": "{body}"
         },
+        "handshake": {
+          "when": {
+            "method": "POST",
+            "values": {
+              "{body.action}": "ping"
+            }
+          },
+          "verify": true,
+          "respond": {
+            "status": 200
+          }
+        },
         "event_type": "{body.action}",
+        "event_id": "{body.webhookActionId}",
+        "field_formats": {
+          "id": "uuid"
+        },
+        "examples": [
+          {
+            "name": "Documented HMAC recipe with a synthetic event",
+            "source": "https://developers.ashbyhq.com/docs/authenticating-webhooks",
+            "at": "2026-12-09T00:00:00Z",
+            "secret": "fixture-rpc-hook-signing-key",
+            "headers": {
+              "Ashby-Signature": "sha256=6ad112137023e0b73d85209764fed5f87528f7cf454c12c56a2495437b4a7106"
+            },
+            "body": "{\"webhookActionId\":\"75395d87-4044-4dc4-bc29-0cec185e5f06\",\"action\":\"candidateStageChange\",\"data\":{}}",
+            "expected": {
+              "proof": "signature",
+              "event": "candidateStageChange",
+              "id": "75395d87-4044-4dc4-bc29-0cec185e5f06",
+              "account": null
+            }
+          }
+        ],
         "ignore_types": [
           "ping"
         ],

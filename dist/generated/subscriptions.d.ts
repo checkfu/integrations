@@ -190,6 +190,7 @@ export declare const subscriptions: {
                 readonly success: true;
             };
         };
+        readonly provisioningAcknowledgement: true;
         readonly send: {
             readonly basic: {
                 readonly username: "{key}";

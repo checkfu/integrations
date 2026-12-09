@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { createHmac } from "node:crypto"
 import { test } from "node:test"
 import { signedRequest } from "@checkfu/integrations/testing"
 import { allWebhookHeaders, setupSteps, webhookHandshake, webhookHeaders } from "@checkfu/integrations/webhooks"
@@ -32,6 +33,64 @@ test("challenge responses require a vendor signature and use the exact signed ch
   assert.equal(await webhookHandshake("slack", request, key, { nowMs: nowMs + 301_000 }), null)
   assert.equal(await webhookHandshake("slack", { ...request, body: body({ ...challenge, challenge: "changed" }) }, key, { nowMs }), null)
   assert.equal(await webhookHandshake("slack", incoming(challenge), key, { nowMs }), null)
+})
+
+test("an empty provisioning acknowledgement requires exact signed body conditions", async () => {
+  const { defineService } = await import("@checkfu/integrations/validate")
+  const source = defineService({
+    format: 1, id: "private-provisioning", name: "Private provisioning fixture",
+    surfaces: { webhook: { setup: "import" } },
+    reference: {
+      domain: "sender.example", categories: [], sources: {}, credentials: {},
+      surfaces: { events: {
+        verify: {
+          type: "hmac_sha256", encoding: "hex", header: "X-Signature",
+          header_format: "sha256={signature}", signed_content: "{body}",
+        },
+        handshake: {
+          when: { method: "POST", values: { "{body.kind}": "probe", "{body.data.phase}": "setup" } },
+          verify: true,
+          respond: { status: 200 },
+        },
+      } },
+    },
+  })
+  const key = "fixture-provisioning-secret"
+  const probe = { kind: "probe", data: { phase: "setup" } }
+  const signedProbe = value => {
+    const request = incoming(value)
+    const signature = createHmac("sha256", key).update(request.body).digest("hex")
+    request.headers.set("X-Signature", "sha256=" + signature)
+    return request
+  }
+  const request = signedProbe(probe)
+  assert.deepEqual(await webhookHandshake(source, request, key), {
+    respond: { status: 200, headers: {}, body: "" },
+  })
+  assert.equal(await webhookHandshake(source, request, "wrong-key"), null)
+  assert.equal(await webhookHandshake(source, incoming(probe), key), null)
+  const tampered = { ...request, body: body({ ...probe, data: { ...probe.data, marker: "changed" } }) }
+  assert.equal(await webhookHandshake(source, tampered, key), null)
+  assert.equal(await webhookHandshake(source, { ...request, method: "GET" }, key), null)
+  const delivery = { kind: "delivery", data: { phase: "setup" } }
+  assert.equal(await webhookHandshake(source, signedProbe(delivery), key), null)
+  const differentPhase = { kind: "probe", data: { phase: "active" } }
+  assert.equal(await webhookHandshake(source, signedProbe(differentPhase), key), null)
+  const changed = /** @type {any} */ (structuredClone(source))
+  const handshake = changed.reference.surfaces.events.handshake
+  for (const invalid of [
+    { ...handshake, verify: false },
+    { ...handshake, when: { method: "POST" } },
+    { ...handshake, when: { ...handshake.when, query: "extra" } },
+    { ...handshake, when: { method: "POST", values: { "{body.kind}": "" } } },
+    { ...handshake, respond: { status: 200, body: "unbounded response" } },
+  ]) {
+    changed.reference.surfaces.events.handshake = invalid
+    assert.throws(() => defineService(changed), /challenge|signature/u)
+  }
+  changed.reference.surfaces.events.handshake = handshake
+  changed.reference.surfaces.events.body_formats = ["form"]
+  assert.throws(() => defineService(changed), /signature over the raw JSON body/u)
 })
 
 test("read headers and setup instructions are derived from the definitions", () => {

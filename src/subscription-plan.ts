@@ -45,10 +45,16 @@ export function configuredSubscription(source: ServiceDefinition): SubscriptionD
   const { surfaces: { api, events }, settings } = reference
   if (events === undefined) return null
   const registration = events.subscribe
-  if (registration?.account_input !== undefined || registration?.endpoint_input !== undefined ||
-      registration?.account_check !== undefined || registration?.response_account !== undefined) webhookPlan(id, source)
+  const needsAccountPlans = registration?.account_input !== undefined || registration?.endpoint_input !== undefined ||
+    registration?.account_check !== undefined || registration?.response_account !== undefined
+  const handshake = events.handshake !== undefined || needsAccountPlans ? webhookPlan(id, source)?.handshake : undefined
   if (api?.base_url === undefined || registration === undefined) return null
   const { api_headers, response_example, event_types, ...subscribe } = registration
+  const provisioningAcknowledgement = handshake?.kind === "response" && handshake.field === undefined
+  if (provisioningAcknowledgement && (subscribe.secret.held === true || subscribe.secret.from_response !== undefined ||
+    subscribe.secret.retrieve !== undefined || !subscribe.secret.generate)) {
+    throw new Error("A signed provisioning acknowledgement requires a signing key supplied at creation")
+  }
   const selection = subscriptionEventSelection(events, "reference.surfaces.events")
   const declaredTypes = events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })) ??
     events.type_from_key?.keys.map(type => ({ type }))
@@ -60,6 +66,7 @@ export function configuredSubscription(source: ServiceDefinition): SubscriptionD
     ...(settings === undefined ? {} : { settings }),
     ...(types === undefined ? {} : { types }),
     subscribe,
+    ...(provisioningAcknowledgement ? { provisioningAcknowledgement: true } : {}),
     ...(send === undefined ? {} : { send }),
     ...(headers === undefined ? {} : { headers }),
   }

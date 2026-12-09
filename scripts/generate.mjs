@@ -152,6 +152,7 @@ function serviceCapabilities(id, definition) {
       kind: "trigger", surface: "webhook",
       supported: supportedWebhook(id, definition),
       ...(setup === null ? {} : setup.managedOnly ? { managedSetup: true }
+        : setup.requiresProvisioningAcknowledgement ? { manualSetupWithProvisioning: true }
         : setup.requiresTimestampTolerance ? { manualSetupWithHostTimestamp: true } : { manualSetup: true }),
     })
   }

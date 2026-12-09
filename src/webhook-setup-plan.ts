@@ -11,6 +11,7 @@ export interface ManualWebhookSetup {
 
 export interface WebhookSetup extends ManualWebhookSetup {
   readonly managedOnly?: true
+  readonly requiresProvisioningAcknowledgement?: true
 }
 
 export function configuredWebhookSetup(
@@ -19,7 +20,9 @@ export function configuredWebhookSetup(
 ): WebhookSetup | null {
   const plan = webhookPlan(id, service)
   const events = service.reference.surfaces.events
-  if (plan === null || plan.handshake !== undefined || plan.verify.length === 0 || plan.verify.some(spec =>
+  const handshake = plan?.handshake
+  const provisioningAcknowledgement = handshake?.kind === "response" && handshake.field === undefined
+  if (plan === null || (handshake !== undefined && !provisioningAcknowledgement) || plan.verify.length === 0 || plan.verify.some(spec =>
       spec.type === "ed25519" || spec.signed_content?.includes("{url}"))) return null
   const notification = plan.notificationPoll
   if (notification === undefined && (plan.setup !== "import" ||
@@ -36,6 +39,7 @@ export function configuredWebhookSetup(
     name: plan.name,
     requiresAccount: notification === undefined && plan.fields.account !== undefined,
     ...(notification === undefined ? {} : { managedOnly: true }),
+    ...(provisioningAcknowledgement ? { requiresProvisioningAcknowledgement: true } : {}),
     ...(requiresTimestampTolerance ? { requiresTimestampTolerance: true } : {}),
     events: choices,
     ...(events?.requires === undefined ? {} : { requires: events.requires }),

@@ -33,7 +33,7 @@ type HandshakePlan = {
     readonly field: string;
 } | {
     readonly kind: "response";
-    readonly field: string;
+    readonly field?: string;
     readonly values: Readonly<Record<string, string>>;
     readonly response: HandshakeResponse;
 } | {

@@ -226,11 +226,20 @@ are available as typed JavaScript objects through the per-definition exports.
   Token verifiers can give `algorithm`, `issuer`, `more_issuers`,
   `claims`, `keys`, `keys_max_age_seconds`, `skew_seconds`, and `endorsement`.
 - A `handshake` describes `when` to respond, what to `respond` or
-  `capture`, and whether to `verify` the delivery. POST activation uses a JSON
+  `capture`, and whether to `verify` the delivery. A POST challenge echo uses a JSON
   `body_field`. An unsigned capture requires
   `exact_body: true` and yields only that field when no verification header
   is present. Echoing the field requires a verified delivery and can require
-  fixed body `values`.
+  fixed body `values`. For a signed provisioning probe that needs an
+  empty acknowledgement, omit `body_field`, require one or more fixed body
+  `values`, set `verify: true`, and declare `respond: { status: 200 }`.
+  The host can acknowledge a matching probe without treating it as a delivery.
+  If the definition also declares `subscribe`, it supplies the signing key
+  when creating the registration. `subscriptionSetup` requires the host
+  option `acknowledgeProvisioning`. Manual setup also requires that option.
+  The subscription setup reports
+  `requiresProvisioningAcknowledgement` so the host can fence ordinary
+  deliveries while the receipt is pending.
   GET activation declares a challenge parameter in `when.query` and a separate
   token parameter in `when.token_query`. The host supplies the request's parsed
   `query` and its configured `challengeToken` to `webhookHandshake`.
