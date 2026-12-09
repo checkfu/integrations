@@ -163,6 +163,9 @@ export interface ApiSurface {
   readonly description?: string
   readonly document_base_url?: string
   readonly document_operations?: readonly string[]
+  readonly document_path_item?: { readonly path: string; readonly openapi: string }
+  readonly document_omit_query_parameters?: readonly string[]
+  readonly document_response_schemas?: false
   readonly headers?: Readonly<Record<string, string>>
   readonly more_descriptions?: readonly string[]
   readonly reads?: readonly string[]

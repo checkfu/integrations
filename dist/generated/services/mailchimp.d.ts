@@ -8,7 +8,14 @@ declare const _default: {
         readonly surfaces: {
             readonly api: {
                 readonly type: "openapi";
-                readonly description: "https://api.mailchimp.com/schema/openapi/OpenAPI.json?expand";
+                readonly description: "https://api.mailchimp.com/schema/openapi/Paths/Ping/Namespace.json";
+                readonly more_descriptions: readonly ["https://api.mailchimp.com/schema/openapi/OpenAPI.json"];
+                readonly document_operations: readonly ["getPing"];
+                readonly document_path_item: {
+                    readonly path: "/3.0/ping";
+                    readonly openapi: "3.1.1";
+                };
+                readonly document_response_schemas: false;
                 readonly base_url: "https://api.mailchimp.com";
                 readonly accepts: readonly [{
                     readonly credential: "api_key";

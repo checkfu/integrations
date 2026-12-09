@@ -10,7 +10,18 @@ export default {
         "surfaces": {
             "api": {
                 "type": "openapi",
-                "description": "https://api.mailchimp.com/schema/openapi/OpenAPI.json?expand",
+                "description": "https://api.mailchimp.com/schema/openapi/Paths/Ping/Namespace.json",
+                "more_descriptions": [
+                    "https://api.mailchimp.com/schema/openapi/OpenAPI.json"
+                ],
+                "document_operations": [
+                    "getPing"
+                ],
+                "document_path_item": {
+                    "path": "/3.0/ping",
+                    "openapi": "3.1.1"
+                },
+                "document_response_schemas": false,
                 "base_url": "https://api.mailchimp.com",
                 "accepts": [
                     {

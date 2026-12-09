@@ -890,6 +890,24 @@ function validateSurface(name, surface, path, hasBatch = false) {
                 throw new Error(`${path}.document_operations: expected 1 to 256 distinct tool names and an HTTPS OpenAPI document URL without a query or fragment`);
             }
         }
+        if (surface.document_response_schemas !== undefined &&
+            (surface.document_response_schemas !== false || operations === undefined)) {
+            throw new Error(`${path}.document_response_schemas: expected false with explicit linked operations`);
+        }
+        const pathItem = surface.document_path_item;
+        if (pathItem !== undefined && (operations === undefined || !isMapping(pathItem) ||
+            !hasOnlyKeys(pathItem, ["path", "openapi"]) ||
+            typeof pathItem.path !== "string" || !/^\/[^?#]{0,2047}$/u.test(pathItem.path) ||
+            typeof pathItem.openapi !== "string" || !/^3\.[01]\.\d+$/u.test(pathItem.openapi))) {
+            throw new Error(`${path}.document_path_item: expected an OpenAPI 3 path and version with explicit linked operations`);
+        }
+        const omittedQuery = surface.document_omit_query_parameters;
+        if (omittedQuery !== undefined && (operations === undefined || !Array.isArray(omittedQuery) ||
+            omittedQuery.length === 0 || omittedQuery.length > 64 ||
+            !omittedQuery.every(value => typeof value === "string" && value.length > 0 && value.length <= 256) ||
+            new Set(omittedQuery).size !== omittedQuery.length)) {
+            throw new Error(`${path}.document_omit_query_parameters: expected distinct query names with explicit linked operations`);
+        }
         const check = isMapping(surface.check) ? surface.check : undefined;
         if (check?.body !== undefined &&
             (!isMapping(check.body) || typeof check.request !== "string" || !check.request.startsWith("POST "))) {

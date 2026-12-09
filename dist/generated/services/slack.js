@@ -29,6 +29,13 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json",
+                "document_base_url": "https://slack.com/api",
+                "document_operations": [
+                    "conversations_list"
+                ],
+                "document_omit_query_parameters": [
+                    "token"
+                ],
                 "base_url": "https://slack.com",
                 "body": "form",
                 "writes": [

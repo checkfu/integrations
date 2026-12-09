@@ -51,6 +51,14 @@ are available as typed JavaScript objects through the per-definition exports.
   accepted by the importer. Use the names shown in the tool preview and verify
   that the selection compiles against the linked document. `apiSetup` returns
   the selection as `documentOperations` when declared.
+  Set `document_response_schemas` to `false` with an explicit selection when its
+  response definitions exceed the import budget. The host can omit the
+  response annotations while validating and compiling the full selected request.
+  For a published standalone Path Item, set `document_path_item` with
+  its full request `path` and its source `openapi` version. Use
+  `document_omit_query_parameters` to leave deprecated optional query
+  arguments out of the selection. The importer refuses a required parameter
+  named by that list.
   `reads`, `writes`, and `refused` record access and response behavior.
 - `check` describes the credential check `request` and any expected response
   in `expect`. The `account` and `name` templates read the identity. When
