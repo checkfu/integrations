@@ -7,6 +7,10 @@ declare const _default: {
             readonly protocol: "github-hmac";
             readonly setup: "generate";
         };
+        readonly channel: {
+            readonly protocol: "catalog";
+            readonly maxReplyCharacters: 4000;
+        };
     };
     readonly reference: {
         readonly domain: "github.com";
@@ -72,6 +76,53 @@ declare const _default: {
                         };
                     };
                 }];
+            };
+            readonly channel: {
+                readonly route: "{body.repository.node_id}";
+                readonly shared_conversation: {
+                    readonly organization: "data.node.repository.id";
+                    readonly viewer: "data.viewer.id";
+                    readonly space: "data.node.id";
+                    readonly check: {
+                        readonly credential: "token";
+                        readonly request: "POST /graphql";
+                        readonly static_body: {
+                            readonly query: "query($subject: ID!) { viewer { id } node(id: $subject) { id ... on Issue { repository { id } } ... on PullRequest { repository { id } } } }";
+                        };
+                        readonly body: {
+                            readonly variables: {
+                                readonly subject: "{address.space}";
+                            };
+                        };
+                    };
+                };
+                readonly messages: readonly [{
+                    readonly event: "issue_comment.created";
+                    readonly kind: "shared";
+                    readonly when: {
+                        readonly "{body.sender.type}": "User";
+                    };
+                    readonly id: "{body.comment.node_id}";
+                    readonly space: "{body.issue.node_id}";
+                    readonly sender: "{body.sender.node_id}";
+                    readonly text: "{body.comment.body}";
+                }];
+                readonly reply: {
+                    readonly credential: "token";
+                    readonly request: "POST /graphql";
+                    readonly static_body: {
+                        readonly query: "mutation($input: AddCommentInput!) { addComment(input: $input) { commentEdge { node { id } } } }";
+                    };
+                    readonly body: {
+                        readonly variables: {
+                            readonly input: {
+                                readonly subjectId: "{address.space}";
+                                readonly body: "{text}";
+                            };
+                        };
+                    };
+                    readonly id: "{body.data.addComment.commentEdge.node.id}";
+                };
             };
             readonly poll: readonly [{
                 readonly id: "updated_issues";
@@ -586,6 +637,10 @@ declare const _default: {
             readonly cli: {
                 readonly read: "2026-11-29";
                 readonly from: readonly ["https://raw.githubusercontent.com/cli/cli/trunk/docs/install_linux.md", "https://cli.github.com/packages/dists/stable/main/binary-amd64/Packages", "https://cli.github.com/manual/gh_help_environment", "https://cli.github.com/manual/gh_api"];
+            };
+            readonly channel: {
+                readonly read: "2026-12-08";
+                readonly from: readonly ["https://docs.github.com/en/webhooks/webhook-events-and-payloads#issue_comment", "https://docs.github.com/en/graphql/reference/issues#addcommentinput"];
             };
         };
     };

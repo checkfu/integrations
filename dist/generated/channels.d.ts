@@ -58,6 +58,60 @@ export declare const channels: {
             };
         };
     };
+    readonly github: {
+        readonly name: "GitHub";
+        readonly channel: {
+            readonly protocol: "catalog";
+            readonly maxReplyCharacters: 4000;
+        };
+        readonly surface: {
+            readonly route: "{body.repository.node_id}";
+            readonly shared_conversation: {
+                readonly organization: "data.node.repository.id";
+                readonly viewer: "data.viewer.id";
+                readonly space: "data.node.id";
+                readonly check: {
+                    readonly credential: "token";
+                    readonly request: "POST /graphql";
+                    readonly static_body: {
+                        readonly query: "query($subject: ID!) { viewer { id } node(id: $subject) { id ... on Issue { repository { id } } ... on PullRequest { repository { id } } } }";
+                    };
+                    readonly body: {
+                        readonly variables: {
+                            readonly subject: "{address.space}";
+                        };
+                    };
+                };
+            };
+            readonly messages: readonly [{
+                readonly event: "issue_comment.created";
+                readonly kind: "shared";
+                readonly when: {
+                    readonly "{body.sender.type}": "User";
+                };
+                readonly id: "{body.comment.node_id}";
+                readonly space: "{body.issue.node_id}";
+                readonly sender: "{body.sender.node_id}";
+                readonly text: "{body.comment.body}";
+            }];
+            readonly reply: {
+                readonly credential: "token";
+                readonly request: "POST /graphql";
+                readonly static_body: {
+                    readonly query: "mutation($input: AddCommentInput!) { addComment(input: $input) { commentEdge { node { id } } } }";
+                };
+                readonly body: {
+                    readonly variables: {
+                        readonly input: {
+                            readonly subjectId: "{address.space}";
+                            readonly body: "{text}";
+                        };
+                    };
+                };
+                readonly id: "{body.data.addComment.commentEdge.node.id}";
+            };
+        };
+    };
     readonly line: {
         readonly name: "LINE";
         readonly channel: {
@@ -127,6 +181,62 @@ export declare const channels: {
                     }];
                 };
                 readonly error: "{body.message}";
+            };
+        };
+    };
+    readonly linear: {
+        readonly name: "Linear";
+        readonly channel: {
+            readonly protocol: "catalog";
+            readonly maxReplyCharacters: 4000;
+        };
+        readonly surface: {
+            readonly shared_conversation: {
+                readonly organization: "data.organization.id";
+                readonly viewer: "data.viewer.id";
+                readonly space: "data.issue.id";
+                readonly check: {
+                    readonly credential: "api_key";
+                    readonly request: "POST /graphql";
+                    readonly static_body: {
+                        readonly query: "query($issue: String!) { viewer { id } organization { id } issue(id: $issue) { id } }";
+                    };
+                    readonly body: {
+                        readonly variables: {
+                            readonly issue: "{address.space}";
+                        };
+                    };
+                };
+            };
+            readonly messages: readonly [{
+                readonly event: "Comment.create";
+                readonly kind: "shared";
+                readonly when: {
+                    readonly "{body.actor.type}": "user";
+                };
+                readonly id: "{body.data.id}";
+                readonly space: "{body.data.issueId}";
+                readonly sender: "{body.actor.id}";
+                readonly text: "{body.data.body}";
+            }];
+            readonly reply: {
+                readonly credential: "api_key";
+                readonly request: "POST /graphql";
+                readonly static_body: {
+                    readonly query: "mutation($input: CommentCreateInput!) { commentCreate(input: $input) { success comment { id } } }";
+                };
+                readonly body: {
+                    readonly variables: {
+                        readonly input: {
+                            readonly issueId: "{address.space}";
+                            readonly body: "{text}";
+                        };
+                    };
+                };
+                readonly expect: {
+                    readonly "data.commentCreate.success": true;
+                };
+                readonly id: "{body.data.commentCreate.comment.id}";
             };
         };
     };

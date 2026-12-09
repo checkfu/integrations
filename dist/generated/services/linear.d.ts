@@ -7,6 +7,10 @@ declare const _default: {
             readonly protocol: "linear-hmac";
             readonly setup: "import";
         };
+        readonly channel: {
+            readonly protocol: "catalog";
+            readonly maxReplyCharacters: 4000;
+        };
     };
     readonly reference: {
         readonly domain: "linear.app";
@@ -28,6 +32,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "graphql";
                 readonly url: "https://api.linear.app/graphql";
+                readonly base_url: "https://api.linear.app";
                 readonly accepts: readonly [{
                     readonly credential: "api_key";
                     readonly send: {
@@ -35,6 +40,62 @@ declare const _default: {
                         readonly value: "{token}";
                     };
                 }];
+                readonly check: {
+                    readonly request: "POST /graphql";
+                    readonly body: {
+                        readonly query: "{ viewer { id } }";
+                    };
+                    readonly account: "{data.viewer.id}";
+                };
+            };
+            readonly channel: {
+                readonly shared_conversation: {
+                    readonly organization: "data.organization.id";
+                    readonly viewer: "data.viewer.id";
+                    readonly space: "data.issue.id";
+                    readonly check: {
+                        readonly credential: "api_key";
+                        readonly request: "POST /graphql";
+                        readonly static_body: {
+                            readonly query: "query($issue: String!) { viewer { id } organization { id } issue(id: $issue) { id } }";
+                        };
+                        readonly body: {
+                            readonly variables: {
+                                readonly issue: "{address.space}";
+                            };
+                        };
+                    };
+                };
+                readonly messages: readonly [{
+                    readonly event: "Comment.create";
+                    readonly kind: "shared";
+                    readonly when: {
+                        readonly "{body.actor.type}": "user";
+                    };
+                    readonly id: "{body.data.id}";
+                    readonly space: "{body.data.issueId}";
+                    readonly sender: "{body.actor.id}";
+                    readonly text: "{body.data.body}";
+                }];
+                readonly reply: {
+                    readonly credential: "api_key";
+                    readonly request: "POST /graphql";
+                    readonly static_body: {
+                        readonly query: "mutation($input: CommentCreateInput!) { commentCreate(input: $input) { success comment { id } } }";
+                    };
+                    readonly body: {
+                        readonly variables: {
+                            readonly input: {
+                                readonly issueId: "{address.space}";
+                                readonly body: "{text}";
+                            };
+                        };
+                    };
+                    readonly expect: {
+                        readonly "data.commentCreate.success": true;
+                    };
+                    readonly id: "{body.data.commentCreate.comment.id}";
+                };
             };
             readonly events: {
                 readonly accepts: readonly [{
@@ -110,6 +171,10 @@ declare const _default: {
             readonly events: {
                 readonly read: "2026-11-29";
                 readonly from: readonly ["https://linear.app/developers/webhooks"];
+            };
+            readonly channel: {
+                readonly read: "2026-12-08";
+                readonly from: readonly ["https://linear.app/developers/webhooks", "https://linear.app/developers/graphql"];
             };
         };
     };

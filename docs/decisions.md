@@ -396,3 +396,11 @@ read with a status-only check. A successful check uses a plan credit. Leave
 Obsidian available as an unranked catalog definition for its desktop CLI and
 Headless Sync. Both require a local vault setup, and no hosted API, webhook or
 MCP setup has been established.
+
+## 2026-12-08 · Pin shared comment replies to the checked author
+
+A shared channel uses a signed conversation coordinate and a credentialed
+read that returns its organization, the thread, and the reply author.
+GraphQL documents stay fixed and address and text values use mapped JSON
+variables. The host checks the author before replying and ignores that
+author's signed messages to avoid reply loops.

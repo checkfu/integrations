@@ -9,6 +9,10 @@ export default {
     "webhook": {
       "protocol": "linear-hmac",
       "setup": "import"
+    },
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 4000
     }
   },
   "reference": {
@@ -36,6 +40,7 @@ export default {
       "api": {
         "type": "graphql",
         "url": "https://api.linear.app/graphql",
+        "base_url": "https://api.linear.app",
         "accepts": [
           {
             "credential": "api_key",
@@ -44,7 +49,65 @@ export default {
               "value": "{token}"
             }
           }
-        ]
+        ],
+        "check": {
+          "request": "POST /graphql",
+          "body": {
+            "query": "{ viewer { id } }"
+          },
+          "account": "{data.viewer.id}"
+        }
+      },
+      "channel": {
+        "shared_conversation": {
+          "organization": "data.organization.id",
+          "viewer": "data.viewer.id",
+          "space": "data.issue.id",
+          "check": {
+            "credential": "api_key",
+            "request": "POST /graphql",
+            "static_body": {
+              "query": "query($issue: String!) { viewer { id } organization { id } issue(id: $issue) { id } }"
+            },
+            "body": {
+              "variables": {
+                "issue": "{address.space}"
+              }
+            }
+          }
+        },
+        "messages": [
+          {
+            "event": "Comment.create",
+            "kind": "shared",
+            "when": {
+              "{body.actor.type}": "user"
+            },
+            "id": "{body.data.id}",
+            "space": "{body.data.issueId}",
+            "sender": "{body.actor.id}",
+            "text": "{body.data.body}"
+          }
+        ],
+        "reply": {
+          "credential": "api_key",
+          "request": "POST /graphql",
+          "static_body": {
+            "query": "mutation($input: CommentCreateInput!) { commentCreate(input: $input) { success comment { id } } }"
+          },
+          "body": {
+            "variables": {
+              "input": {
+                "issueId": "{address.space}",
+                "body": "{text}"
+              }
+            }
+          },
+          "expect": {
+            "data.commentCreate.success": true
+          },
+          "id": "{body.data.commentCreate.comment.id}"
+        }
       },
       "events": {
         "accepts": [
@@ -144,6 +207,13 @@ export default {
         "read": "2026-11-29",
         "from": [
           "https://linear.app/developers/webhooks"
+        ]
+      },
+      "channel": {
+        "read": "2026-12-08",
+        "from": [
+          "https://linear.app/developers/webhooks",
+          "https://linear.app/developers/graphql"
         ]
       }
     }
