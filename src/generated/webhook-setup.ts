@@ -1,5 +1,5 @@
 // Generated from catalog/services/ by bun run generate.
-import type { ManualWebhookSetup } from "../webhook-setup.js"
+import type { WebhookSetup } from "../webhook-setup.js"
 
 export const webhook_setup = {
   "agentmail": {
@@ -15,6 +15,15 @@ export const webhook_setup = {
       "message.opened",
       "domain.verified"
     ]
+  },
+  "airtable": {
+    "name": "Airtable",
+    "requiresAccount": false,
+    "managedOnly": true,
+    "events": [
+      "changes"
+    ],
+    "requires": "Creator level permissions on the base. Webhooks made with a personal access token or OAuth token expire after 7 days unless refreshed, and a base holds 10 webhooks at most (2 per OAuth integration)."
   },
   "beehiiv": {
     "name": "Beehiiv",
@@ -1234,4 +1243,4 @@ export const webhook_setup = {
     ],
     "requires": "You must be an admin, or an agent in a custom role with permission to create webhooks. Trial accounts are limited to 10 webhooks and 60 invocations per minute. Use the Zendesk account ID included in signed events for account matching."
   }
-} as const satisfies Readonly<Record<string, ManualWebhookSetup>>
+} as const satisfies Readonly<Record<string, WebhookSetup>>

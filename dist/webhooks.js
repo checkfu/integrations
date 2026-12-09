@@ -21,6 +21,38 @@ function getWebhook(source) {
         return undefined;
     }
 }
+function boundWebhookPoll(plan, binding) {
+    const entries = [];
+    for (const { input, fromReceipt, pattern } of plan.inputs) {
+        const value = fromReceipt ? binding.id : Object.hasOwn(binding.inputs, input) ? binding.inputs[input] : undefined;
+        if (typeof value !== "string" || !isOpaqueId(value) || (pattern !== undefined && !new RegExp(pattern, "u").test(value))) {
+            return null;
+        }
+        entries.push([input, value]);
+    }
+    return { poll: plan.poll, inputs: Object.fromEntries(entries) };
+}
+/** Resolve the poll from an existing managed registration, using only saved registration values. */
+export function webhookPoll(source, binding) {
+    const plan = getWebhook(source)?.notificationPoll;
+    return plan === undefined ? null : boundWebhookPoll(plan, binding);
+}
+/** The event name exposed to authors for this managed notification's payload stream. */
+export function webhookPollEvent(source) {
+    return getWebhook(source)?.notificationPoll?.event ?? null;
+}
+/** Authenticate a notification and match every signed identifier to the saved registration. */
+export async function verifyWebhookPoll(source, request, secrets, binding, options = {}) {
+    const plan = getWebhook(source)?.notificationPoll;
+    if (plan === undefined)
+        return null;
+    const prepared = boundWebhookPoll(plan, binding);
+    if (prepared === null)
+        return null;
+    const proof = await verifyWebhook(source, request, secrets, options);
+    return proof.ok && proof.proof === "signature" &&
+        plan.inputs.every(({ input, field }) => bodyValue(proof.payload, field) === prepared.inputs[input]) ? prepared : null;
+}
 const standardHeaders = ["webhook-id", "webhook-timestamp", "webhook-signature"];
 const headersIn = (template) => Array.from(template?.matchAll(/\{header\.([a-z0-9_-]+)\}/giu) ?? [], match => match[1]);
 function verificationHeaders(definition) {

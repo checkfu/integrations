@@ -4,6 +4,13 @@ export declare const webhook_setup: {
         readonly requiresAccount: false;
         readonly events: readonly ["message.received", "message.sent", "message.delivered", "message.bounced", "message.complained", "message.rejected", "message.opened", "domain.verified"];
     };
+    readonly airtable: {
+        readonly name: "Airtable";
+        readonly requiresAccount: false;
+        readonly managedOnly: true;
+        readonly events: readonly ["changes"];
+        readonly requires: "Creator level permissions on the base. Webhooks made with a personal access token or OAuth token expire after 7 days unless refreshed, and a base holds 10 webhooks at most (2 per OAuth integration).";
+    };
     readonly beehiiv: {
         readonly name: "Beehiiv";
         readonly requiresAccount: false;

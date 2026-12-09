@@ -8,6 +8,7 @@ import { indexedConnectors } from "@checkfu/integrations/index"
 import { connectors } from "@checkfu/integrations/connectors"
 import { providers } from "@checkfu/integrations/providers"
 import { signedRequest } from "@checkfu/integrations/testing"
+import { manualWebhookSetup, webhookSetup } from "@checkfu/integrations/webhook-setup"
 import { verifyWebhook } from "@checkfu/integrations/webhooks"
 
 assert.ok(Object.values(providers).some(provider => Object.keys(provider.routes).length > 0))
@@ -19,6 +20,8 @@ assert.ok(indexedConnectors.every(entry => entry.registration && entry.checked &
 assert.ok(catalogByKind.channel.some(entry => entry.id === "discord"))
 assert.equal(discordReplyRequest("123", "fixture", "reply").redirect, "manual")
 assert.ok(catalogByKind.trigger.some(entry => entry.id === "webhook"))
+assert.equal(webhookSetup("airtable")?.managedOnly, true)
+assert.equal(manualWebhookSetup("airtable"), null)
 
 const organizationId = "ae69a7ad-9d20-459f-9d46-152f5376b8a3"
 const event = { organizationId, type: "Issue", action: "create", data: { id: "fixture-issue" } }

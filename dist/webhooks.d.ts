@@ -52,6 +52,16 @@ export interface WebhookDefinition extends WebhookAdapter {
     readonly idBodyTimestamp?: string;
     readonly idFromSignature?: true;
     readonly eventShapes?: EventsSurface["event_shapes"];
+    readonly notificationPoll?: {
+        readonly event: string;
+        readonly poll: string;
+        readonly inputs: readonly {
+            readonly input: string;
+            readonly field: string;
+            readonly fromReceipt?: true;
+            readonly pattern?: string;
+        }[];
+    };
     readonly batch?: {
         readonly outer: string;
         readonly inner?: string;
@@ -114,6 +124,20 @@ export interface WebhookHandshakeOptions extends SignedWebhookOptions {
 type WebhookVerificationOptions = SignedWebhookOptions & {
     readonly jwt?: WebhookJwtOptions;
 };
+export interface WebhookPollBinding {
+    readonly id: string;
+    readonly inputs: Readonly<Record<string, string>>;
+}
+export interface WebhookPoll {
+    readonly poll: string;
+    readonly inputs: Readonly<Record<string, string>>;
+}
+/** Resolve the poll from an existing managed registration, using only saved registration values. */
+export declare function webhookPoll(source: WebhookSource, binding: WebhookPollBinding): WebhookPoll | null;
+/** The event name exposed to authors for this managed notification's payload stream. */
+export declare function webhookPollEvent(source: WebhookSource): string | null;
+/** Authenticate a notification and match every signed identifier to the saved registration. */
+export declare function verifyWebhookPoll(source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, binding: WebhookPollBinding, options?: SignedWebhookOptions): Promise<WebhookPoll | null>;
 export declare function webhookHeaders(source: WebhookSource): readonly string[];
 /** Describe where the host can fetch the verifier's signing keys and how long to keep them. */
 export declare function webhookKeysUrl(source: WebhookSource): {

@@ -6,4 +6,7 @@ export interface ManualWebhookSetup {
     readonly events: readonly string[];
     readonly requires?: string;
 }
-export declare function configuredManualWebhookSetup(id: string, service: Omit<ServiceDefinition, "format" | "id">): ManualWebhookSetup | null;
+export interface WebhookSetup extends ManualWebhookSetup {
+    readonly managedOnly?: true;
+}
+export declare function configuredWebhookSetup(id: string, service: Omit<ServiceDefinition, "format" | "id">): WebhookSetup | null;

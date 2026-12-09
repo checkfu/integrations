@@ -108,6 +108,16 @@ are available as typed JavaScript objects through the per-definition exports.
   `env`, `hosts`, and `install` instructions containing `manager`,
   `package`, and `version`.
 - The `events` surface contains `verify` and optional `more_verify` blocks.
+- Use `notification_poll` for a signed notification that only signals an ordered
+  payload feed. `poll` names a sequence poll using the registration's credential.
+  `subscription_input` is the poll input supplied by the stored registration ID,
+  and `subscription_field` names the signed JSON field that must match that ID.
+  `input_fields` maps the remaining poll input names to signed JSON fields that
+  must match the saved public registration inputs. The host sends the bound poll
+  request and keeps the cursor. The notification has no dispatchable event ID.
+  The catalog marks this source for managed setup. The `webhookSetup` export
+  describes the source for endpoint creation. Setup requires a scoped credential
+  to register the feed and obtain its signing secret.
   The source can record `requires`, `setup`, `by_hand`, `body`, `batch`,
   `deliveries_repeat`, `event_id`, `event_type`, `event_account`, and `type_from_key` with
   `in` and `keys`. `occurred_at` records a `value` and `unit`.

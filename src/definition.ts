@@ -291,6 +291,12 @@ export interface EventsSurface {
   }
   readonly ignore_types?: readonly string[]
   readonly more_verify?: readonly EventVerifier[]
+  readonly notification_poll?: {
+    readonly poll: string
+    readonly subscription_input: string
+    readonly subscription_field: string
+    readonly input_fields: Readonly<Record<string, string>>
+  }
   readonly occurred_at?: { readonly unit: "s" | "ms" | "iso"; readonly value: string }
   readonly requires?: string
   readonly setup?: readonly string[]

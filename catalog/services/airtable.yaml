@@ -1,6 +1,9 @@
 format: 1
 id: airtable
 name: Airtable
+surfaces:
+  webhook:
+    setup: import
 reference:
   domain: airtable.com
   categories:
@@ -94,7 +97,23 @@ reference:
         signed_content: "{body}"
         secret:
           decode: base64
-      event_type: ping
+      notification_poll:
+        poll: webhook_payloads
+        subscription_input: webhookId
+        subscription_field: webhook.id
+        input_fields: { baseId: base.id }
+      types:
+        - type: changes
+          summary: Read changes from the registered webhook's ordered payloads.
+      examples:
+        - name: Airtable documented notification signed with a fixture MAC secret
+          source: https://airtable.com/developers/web/api/webhooks-overview#webhook-notification-delivery
+          at: "2022-02-01T21:25:05.663Z"
+          secret: Zml4dHVyZS13ZWJob29rLXNpZ25pbmcta2V5
+          headers:
+            X-Airtable-Content-MAC: hmac-sha256=939d52501d9cb4ad1c5cc0616b7237b1e501b4c93be5513a3a5df5c46f4afc69
+          body: '{"base":{"id":"app00000000000000"},"webhook":{"id":"ach00000000000000"},"timestamp":"2022-02-01T21:25:05.663Z"}'
+          expected: { proof: signature, event: null, id: null, account: null }
       subscribe:
         credential: token
         request: POST /v0/bases/{baseId}/webhooks
@@ -216,7 +235,7 @@ reference:
         - https://airtable.com/developers/web/api/list-webhook-payloads
         - https://airtable.com/developers/web/api/model/webhooks-payload
     events:
-      read: 2026-11-29
+      read: 2026-12-08
       from:
         - https://airtable.com/developers/web/api/webhooks-overview.md
         - https://airtable.com/developers/web/api/create-a-webhook.md

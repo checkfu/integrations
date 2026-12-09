@@ -84,6 +84,11 @@ export const subscriptions = {
   },
   "airtable": {
     "base": "https://api.airtable.com",
+    "types": [
+      {
+        "type": "changes"
+      }
+    ],
     "subscribe": {
       "credential": "token",
       "request": "POST /v0/bases/{baseId}/webhooks",

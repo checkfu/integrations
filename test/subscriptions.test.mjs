@@ -521,12 +521,18 @@ test("registration setup exposes the credential, inputs, events and lifecycle wi
   assert.equal("accountInput" in gitHub, false)
   assert.equal("endpointInput" in gitHub, false)
 
-  const base = subscriptionSetup("airtable")
-  assert.equal(base.secret, "returned")
-  assert.equal(base.expires, true)
-  assert.equal(base.canRenew, true)
-  assert.deepEqual(base.events, [])
-  assert.ok(base.canRemove)
+  /** @type {Array<[string, import("@checkfu/integrations/subscriptions").SubscriptionDefinition]>} */
+  const recipes = Object.entries(catalogRecipes)
+  const renewable = recipes.filter(([, { subscribe }]) => subscribe.renew !== undefined)
+  assert.ok(renewable.length > 0)
+  for (const [id, { subscribe, types }] of renewable) {
+    const setup = subscriptionSetup(id)
+    assert.ok(setup, id)
+    assert.deepEqual(setup.events, types?.map(({ type }) => type) ?? [], id)
+    assert.equal(setup.canRenew, true, id)
+    assert.equal(setup.canRemove, subscribe.unsubscribe !== undefined, id)
+    assert.equal(setup.expires, subscribe.expires_at !== undefined || subscribe.lasts_seconds !== undefined, id)
+  }
 
   assert.equal(subscriptionSetup("square").secret, "returned")
   assert.deepEqual(subscriptionSetup("square").send, { header: "Authorization", value: "Bearer {token}" })

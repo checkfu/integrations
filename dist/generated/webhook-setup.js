@@ -13,6 +13,15 @@ export const webhook_setup = {
             "domain.verified"
         ]
     },
+    "airtable": {
+        "name": "Airtable",
+        "requiresAccount": false,
+        "managedOnly": true,
+        "events": [
+            "changes"
+        ],
+        "requires": "Creator level permissions on the base. Webhooks made with a personal access token or OAuth token expire after 7 days unless refreshed, and a base holds 10 webhooks at most (2 per OAuth integration)."
+    },
     "beehiiv": {
         "name": "Beehiiv",
         "requiresAccount": false,

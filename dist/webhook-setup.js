@@ -1,12 +1,12 @@
-import { webhook_setup as webhookSetup } from "./generated/webhook-setup.js";
-import { configuredManualWebhookSetup } from "./webhook-setup-plan.js";
-/** Manual setup for an authenticated event and ID. Pass the same receiver policy to delivery verification. */
-export function manualWebhookSetup(source, { timestampToleranceSeconds } = {}) {
+import { webhook_setup as setups } from "./generated/webhook-setup.js";
+import { configuredWebhookSetup } from "./webhook-setup-plan.js";
+/** Setup for direct deliveries and managed change notifications. */
+export function webhookSetup(source, { timestampToleranceSeconds } = {}) {
     let setup;
     try {
         setup = typeof source === "string"
-            ? (Object.hasOwn(webhookSetup, source) ? webhookSetup[source] : null)
-            : configuredManualWebhookSetup(source.id, source);
+            ? (Object.hasOwn(setups, source) ? setups[source] : null)
+            : configuredWebhookSetup(source.id, source);
     }
     catch {
         return null;
@@ -15,4 +15,9 @@ export function manualWebhookSetup(source, { timestampToleranceSeconds } = {}) {
         !Number.isSafeInteger(timestampToleranceSeconds) || timestampToleranceSeconds < 0))
         return null;
     return setup;
+}
+/** Manual setup for an authenticated event and ID. Pass the same receiver policy to delivery verification. */
+export function manualWebhookSetup(source, options) {
+    const setup = webhookSetup(source, options);
+    return setup?.managedOnly === true ? null : setup;
 }

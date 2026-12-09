@@ -1,25 +1,34 @@
 import type { ServiceDefinition } from "./definition.js"
 import type { SignedWebhookOptions } from "./webhooks.js"
-import { webhook_setup as webhookSetup } from "./generated/webhook-setup.js"
-import { configuredManualWebhookSetup } from "./webhook-setup-plan.js"
-import type { ManualWebhookSetup } from "./webhook-setup-plan.js"
+import { webhook_setup as setups } from "./generated/webhook-setup.js"
+import { configuredWebhookSetup } from "./webhook-setup-plan.js"
+import type { ManualWebhookSetup, WebhookSetup } from "./webhook-setup-plan.js"
 
-export type { ManualWebhookSetup } from "./webhook-setup-plan.js"
+export type { ManualWebhookSetup, WebhookSetup } from "./webhook-setup-plan.js"
 
-/** Manual setup for an authenticated event and ID. Pass the same receiver policy to delivery verification. */
-export function manualWebhookSetup(
+/** Setup for direct deliveries and managed change notifications. */
+export function webhookSetup(
   source: string | ServiceDefinition,
   { timestampToleranceSeconds }: Pick<SignedWebhookOptions, "timestampToleranceSeconds"> = {},
-): ManualWebhookSetup | null {
-  let setup: ManualWebhookSetup | null
+): WebhookSetup | null {
+  let setup: WebhookSetup | null
   try {
     setup = typeof source === "string"
-      ? (Object.hasOwn(webhookSetup, source) ? webhookSetup[source as keyof typeof webhookSetup] : null)
-      : configuredManualWebhookSetup(source.id, source)
+      ? (Object.hasOwn(setups, source) ? setups[source as keyof typeof setups] : null)
+      : configuredWebhookSetup(source.id, source)
   } catch {
     return null
   }
   if (setup?.requiresTimestampTolerance && (timestampToleranceSeconds === undefined ||
     !Number.isSafeInteger(timestampToleranceSeconds) || timestampToleranceSeconds < 0)) return null
   return setup
+}
+
+/** Manual setup for an authenticated event and ID. Pass the same receiver policy to delivery verification. */
+export function manualWebhookSetup(
+  source: string | ServiceDefinition,
+  options?: Pick<SignedWebhookOptions, "timestampToleranceSeconds">,
+): ManualWebhookSetup | null {
+  const setup = webhookSetup(source, options)
+  return setup?.managedOnly === true ? null : setup
 }

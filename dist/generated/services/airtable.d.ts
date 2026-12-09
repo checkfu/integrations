@@ -2,6 +2,11 @@ declare const _default: {
     readonly format: 1;
     readonly id: "airtable";
     readonly name: "Airtable";
+    readonly surfaces: {
+        readonly webhook: {
+            readonly setup: "import";
+        };
+    };
     readonly reference: {
         readonly domain: "airtable.com";
         readonly categories: readonly ["databases"];
@@ -119,7 +124,34 @@ declare const _default: {
                         readonly decode: "base64";
                     };
                 };
-                readonly event_type: "ping";
+                readonly notification_poll: {
+                    readonly poll: "webhook_payloads";
+                    readonly subscription_input: "webhookId";
+                    readonly subscription_field: "webhook.id";
+                    readonly input_fields: {
+                        readonly baseId: "base.id";
+                    };
+                };
+                readonly types: readonly [{
+                    readonly type: "changes";
+                    readonly summary: "Read changes from the registered webhook's ordered payloads.";
+                }];
+                readonly examples: readonly [{
+                    readonly name: "Airtable documented notification signed with a fixture MAC secret";
+                    readonly source: "https://airtable.com/developers/web/api/webhooks-overview#webhook-notification-delivery";
+                    readonly at: "2022-02-01T21:25:05.663Z";
+                    readonly secret: "Zml4dHVyZS13ZWJob29rLXNpZ25pbmcta2V5";
+                    readonly headers: {
+                        readonly "X-Airtable-Content-MAC": "hmac-sha256=939d52501d9cb4ad1c5cc0616b7237b1e501b4c93be5513a3a5df5c46f4afc69";
+                    };
+                    readonly body: "{\"base\":{\"id\":\"app00000000000000\"},\"webhook\":{\"id\":\"ach00000000000000\"},\"timestamp\":\"2022-02-01T21:25:05.663Z\"}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: null;
+                        readonly id: null;
+                        readonly account: null;
+                    };
+                }];
                 readonly subscribe: {
                     readonly credential: "token";
                     readonly request: "POST /v0/bases/{baseId}/webhooks";
@@ -227,7 +259,7 @@ declare const _default: {
                 readonly from: readonly ["https://airtable.com/developers/web/api/list-webhook-payloads", "https://airtable.com/developers/web/api/model/webhooks-payload"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-08";
                 readonly from: readonly ["https://airtable.com/developers/web/api/webhooks-overview.md", "https://airtable.com/developers/web/api/create-a-webhook.md", "https://airtable.com/developers/web/api/delete-a-webhook.md", "https://airtable.com/developers/web/api/refresh-a-webhook.md"];
             };
         };
