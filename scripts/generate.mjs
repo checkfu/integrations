@@ -168,7 +168,7 @@ function serviceCapabilities(id, definition) {
   return capabilities
 }
 
-function directoryEntry(id, { name, reference }, capabilities, apiTools = false) {
+function directoryEntry(id, { name, reference }, capabilities, apiTools = false, configuredApiActions = []) {
   if (capabilities.length === 0) throw new Error(`No catalog capabilities for ${id}`)
   return {
     id,
@@ -176,7 +176,16 @@ function directoryEntry(id, { name, reference }, capabilities, apiTools = false)
     domain: reference?.domain,
     categories: reference?.categories,
     ...(apiTools ? { apiTools: true } : {}),
+    ...(configuredApiActions.length > 0 ? { configuredApiActions } : {}),
     capabilities,
+  }
+}
+
+function canProjectApiDocument(apiActionDocument, id, api, fields, values, action) {
+  try {
+    return apiActionDocument(id, api, fields, values, action) !== null
+  } catch {
+    return false
   }
 }
 
@@ -184,20 +193,39 @@ function hasApiTools(apiActionDocument, id, reference) {
   const api = reference?.surfaces?.api
   if (api?.base_url === undefined) return false
   if (api.type === "openapi" && api.description !== undefined) return true
-  try {
-    return apiActionDocument(id, api, reference.settings, {}) !== null
-  } catch {
-    return false
-  }
+  return canProjectApiDocument(apiActionDocument, id, api, reference.settings, {})
 }
 
-function renderCatalog(providers, services, apiActionDocument) {
+function configuredActionDocuments(apiActionDocument, settingNames, id, reference) {
+  const api = reference?.surfaces?.api
+  const fields = reference?.settings ?? []
+  if (api?.base_url === undefined || fields.length === 0) return []
+  const baseSettings = settingNames(api.base_url)
+  return (api.actions ?? []).flatMap(action => {
+    const [_, path] = action.request.split(" ")
+    const pathSettings = settingNames(path ?? "")
+    const needed = fields.filter(({ id }) => baseSettings.has(id) || pathSettings.has(id))
+    if (needed.length === 0 || needed.some(({ secret }) => secret === true) ||
+      canProjectApiDocument(apiActionDocument, id, api, fields, {}, action.name)) return []
+    const examples = [
+      ...(action.examples ?? []),
+      ...(api.check?.examples ?? []).filter(example => example.action === action.name),
+    ]
+    const projects = examples.some(({ settings }) => settings !== undefined &&
+      canProjectApiDocument(apiActionDocument, id, api, fields, settings, action.name))
+    return projects ? [{ name: action.name, settings: needed.map(({ id }) => id) }] : []
+  })
+}
+
+function renderCatalog(providers, services, apiActionDocument, settingNames) {
   const entries = [
     ...providers.map(([id, definition]) =>
       directoryEntry(id, definition, [{ kind: "provider", surface: "inference", supported: (definition.reference?.speaks?.length ?? 0) > 0 }]),
     ),
-    ...services.map(([id, definition]) =>
-      directoryEntry(id, definition, serviceCapabilities(id, definition), hasApiTools(apiActionDocument, id, definition.reference))),
+    ...services.map(([id, definition]) => directoryEntry(
+      id, definition, serviceCapabilities(id, definition), hasApiTools(apiActionDocument, id, definition.reference),
+      configuredActionDocuments(apiActionDocument, settingNames, id, definition.reference),
+    )),
     { id: "webhook", name: "Signed webhook", capabilities: [{ kind: "trigger", surface: "webhook", supported: true }] },
   ].sort((left, right) => left.id.localeCompare(right.id, "en"))
   if (new Set(entries.map(entry => entry.id)).size !== entries.length) {
@@ -320,7 +348,7 @@ if (stale) {
     render(services, "services", "webhook-setup", "WebhookSetup", (definition, id) =>
       webhookSetup(id, definition),
     ),
-    renderCatalog(providers, services, apiActionDocument),
+    renderCatalog(providers, services, apiActionDocument, settingNames),
     renderIndex(services),
   ])
 }

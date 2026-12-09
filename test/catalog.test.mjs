@@ -48,6 +48,32 @@ test("the catalog advertises tools from linked documents and shared YAML action 
   assert.ok(projected > 0)
 })
 
+test("configured catalog actions carry public settings backed by existing YAML examples", () => {
+  const example = catalog.find(({ id }) => id === "typesense")
+  assert.deepEqual(example?.configuredApiActions, [{ name: "get_collection", settings: ["host", "collection"] }])
+
+  for (const entry of catalog) {
+    for (const { name, settings } of entry.configuredApiActions ?? []) {
+      const source = serviceDefinition(entry.id)
+      const api = source.reference.surfaces.api
+      const action = api.actions.find(candidate => candidate.name === name)
+      assert.ok(action, `${entry.id}.${name}`)
+      const setup = apiSetup(entry.id)
+      assert.ok(setup, entry.id)
+      assert.ok(settings.length > 0)
+      assert.equal(new Set(settings).size, settings.length)
+      for (const id of settings) {
+        assert.ok(setup.settings.some(field => field.id === id && field.secret !== true), `${entry.id}.${id}`)
+      }
+      const examples = [...(action.examples ?? []), ...(api.check?.examples ?? []).filter(item => item.action === name)]
+      assert.ok(examples.some(({ settings: values }) => {
+        if (values === undefined) return false
+        return actionDocument(entry.id, values, { action: name }) !== null
+      }), `${entry.id}.${name}`)
+    }
+  }
+})
+
 test("the directory covers every YAML entry and indexes each capability", () => {
   assert.deepEqual(catalog.map(entry => entry.id).sort(), [
     ...idsIn("providers"), ...idsIn("services"), "webhook",

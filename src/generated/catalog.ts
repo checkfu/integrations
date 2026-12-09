@@ -1363,6 +1363,14 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "email"
     ],
+    "configuredApiActions": [
+      {
+        "name": "get_hosting_domain",
+        "settings": [
+          "newsletter_id"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -4646,6 +4654,14 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "customer-support"
     ],
+    "configuredApiActions": [
+      {
+        "name": "get_current_user",
+        "settings": [
+          "org"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -4758,6 +4774,14 @@ export const catalog: readonly CatalogEntry[] = [
     "domain": "lever.co",
     "categories": [
       "hr"
+    ],
+    "configuredApiActions": [
+      {
+        "name": "get_user",
+        "settings": [
+          "user_id"
+        ]
+      }
     ],
     "capabilities": [
       {
@@ -5166,6 +5190,14 @@ export const catalog: readonly CatalogEntry[] = [
     "domain": "joinmastodon.org",
     "categories": [
       "social"
+    ],
+    "configuredApiActions": [
+      {
+        "name": "get_current_account",
+        "settings": [
+          "host"
+        ]
+      }
     ],
     "capabilities": [
       {
@@ -6291,6 +6323,15 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
+    "configuredApiActions": [
+      {
+        "name": "get_segment",
+        "settings": [
+          "region",
+          "segment_id"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -6520,6 +6561,14 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "communications"
     ],
+    "configuredApiActions": [
+      {
+        "name": "read_account",
+        "settings": [
+          "auth_id"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -6618,6 +6667,14 @@ export const catalog: readonly CatalogEntry[] = [
     "domain": "printful.com",
     "categories": [
       "commerce"
+    ],
+    "configuredApiActions": [
+      {
+        "name": "get_store",
+        "settings": [
+          "store_id"
+        ]
+      }
     ],
     "capabilities": [
       {
@@ -6989,6 +7046,14 @@ export const catalog: readonly CatalogEntry[] = [
       "communications",
       "messaging"
     ],
+    "configuredApiActions": [
+      {
+        "name": "get_voice",
+        "settings": [
+          "voice_id"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -7003,6 +7068,14 @@ export const catalog: readonly CatalogEntry[] = [
     "domain": "retool.com",
     "categories": [
       "infrastructure"
+    ],
+    "configuredApiActions": [
+      {
+        "name": "list_users",
+        "settings": [
+          "tenant"
+        ]
+      }
     ],
     "capabilities": [
       {
@@ -7155,6 +7228,14 @@ export const catalog: readonly CatalogEntry[] = [
     "domain": "sage.com",
     "categories": [
       "accounting"
+    ],
+    "configuredApiActions": [
+      {
+        "name": "get_sandbox",
+        "settings": [
+          "sandbox_key"
+        ]
+      }
     ],
     "capabilities": [
       {
@@ -7847,6 +7928,14 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "incident-management"
     ],
+    "configuredApiActions": [
+      {
+        "name": "get_page",
+        "settings": [
+          "page_id"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -8128,6 +8217,14 @@ export const catalog: readonly CatalogEntry[] = [
       "project-management",
       "productivity"
     ],
+    "configuredApiActions": [
+      {
+        "name": "get_current_person",
+        "settings": [
+          "host"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -8231,6 +8328,14 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "productivity",
       "project-management"
+    ],
+    "configuredApiActions": [
+      {
+        "name": "get_project",
+        "settings": [
+          "project_id"
+        ]
+      }
     ],
     "capabilities": [
       {
@@ -8365,6 +8470,14 @@ export const catalog: readonly CatalogEntry[] = [
       "customer-support",
       "marketing"
     ],
+    "configuredApiActions": [
+      {
+        "name": "get_business_categories",
+        "settings": [
+          "business_unit_id"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -8455,6 +8568,15 @@ export const catalog: readonly CatalogEntry[] = [
       "databases",
       "infrastructure"
     ],
+    "configuredApiActions": [
+      {
+        "name": "get_collection",
+        "settings": [
+          "host",
+          "collection"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -8543,6 +8665,14 @@ export const catalog: readonly CatalogEntry[] = [
     "domain": "vapi.ai",
     "categories": [
       "communications"
+    ],
+    "configuredApiActions": [
+      {
+        "name": "get_assistant",
+        "settings": [
+          "assistant_id"
+        ]
+      }
     ],
     "capabilities": [
       {
@@ -8671,6 +8801,15 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "commerce"
     ],
+    "configuredApiActions": [
+      {
+        "name": "get_product",
+        "settings": [
+          "store",
+          "product_id"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -8716,6 +8855,15 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "databases",
       "infrastructure"
+    ],
+    "configuredApiActions": [
+      {
+        "name": "get_collection",
+        "settings": [
+          "host",
+          "collection"
+        ]
+      }
     ],
     "capabilities": [
       {
@@ -8847,6 +8995,14 @@ export const catalog: readonly CatalogEntry[] = [
     "domain": "wise.com",
     "categories": [
       "payments"
+    ],
+    "configuredApiActions": [
+      {
+        "name": "get_profile",
+        "settings": [
+          "profile_id"
+        ]
+      }
     ],
     "capabilities": [
       {
@@ -9421,6 +9577,14 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "chat",
       "communications"
+    ],
+    "configuredApiActions": [
+      {
+        "name": "get_current_user",
+        "settings": [
+          "realm"
+        ]
+      }
     ],
     "capabilities": [
       {
