@@ -16,7 +16,9 @@ const idsIn = folder => readdirSync(new URL(`../catalog/${folder}/`, import.meta
   .map(file => file.slice(0, -5))
   .sort()
 
-const serviceDefinition = id => parse(readFileSync(new URL(`../catalog/services/${id}.yaml`, import.meta.url), "utf8"))
+const serviceDefinitions = new Map(idsIn("services").map(id => [
+  id, parse(readFileSync(new URL(`../catalog/services/${id}.yaml`, import.meta.url), "utf8")),
+]))
 
 /** @type {(...args: Parameters<typeof actionDocument>) => boolean} */
 const hasProjection = (...args) => {
@@ -28,7 +30,6 @@ const hasProjection = (...args) => {
 }
 
 test("the catalog advertises tools from linked documents and shared YAML action rules", () => {
-  const serviceIds = new Set(idsIn("services"))
   let projected = 0
   let linked = 0
   for (const entry of catalog) {
@@ -36,8 +37,8 @@ test("the catalog advertises tools from linked documents and shared YAML action 
     const settings = Object.fromEntries((setup?.settings ?? []).flatMap(({ id, default: value }) =>
       value === undefined ? [] : [[id, value]]))
     const availableAction = hasProjection(entry.id, settings)
-    if (serviceIds.has(entry.id)) {
-      const definition = serviceDefinition(entry.id)
+    const definition = serviceDefinitions.get(entry.id)
+    if (definition !== undefined) {
       assert.equal(hasProjection(definition, settings), availableAction, entry.id)
     }
     const linkedDocument = setup != null && setup.documentUrl !== null
@@ -50,13 +51,12 @@ test("the catalog advertises tools from linked documents and shared YAML action 
 })
 
 test("the catalog includes every action that its YAML examples configure using public settings", () => {
-  const serviceIds = new Set(idsIn("services"))
   let configured = 0
   for (const { id, configuredApiActions = [] } of catalog) {
     const indexed = new Map(configuredApiActions.map(({ name, settings }) => [name, settings]))
     assert.equal(indexed.size, configuredApiActions.length, id)
     const setup = apiSetup(id)
-    const api = serviceIds.has(id) && setup !== null ? serviceDefinition(id).reference.surfaces.api : undefined
+    const api = setup !== null ? serviceDefinitions.get(id)?.reference.surfaces.api : undefined
     for (const action of api?.actions ?? []) {
       const name = action.name
       const selection = { action: name }
@@ -93,7 +93,7 @@ test("the catalog includes every action that its YAML examples configure using p
 
 test("the directory covers every YAML entry and indexes each capability", () => {
   assert.deepEqual(catalog.map(entry => entry.id).sort(), [
-    ...idsIn("providers"), ...idsIn("services"), "webhook",
+    ...idsIn("providers"), ...serviceDefinitions.keys(), "webhook",
   ].sort())
   assert.equal(new Set(catalog.map(entry => entry.id)).size, catalog.length)
 
@@ -128,16 +128,16 @@ test("multiple surfaces of one kind add only one directory entry", () => {
 test("discoverable entries do not implicitly become runtime adapters", () => {
   assert.deepEqual(Object.keys(providers).sort(), catalogByKind.provider.map(({ id }) => id).sort())
   assert.ok(catalogByKind.connector.some(entry => entry.id === "linear" && connectors.linear !== undefined))
-  const definitions = idsIn("services").map(id => ({ id, definition: serviceDefinition(id) }))
-  const declaredWebhooks = definitions.filter(({ definition }) => definition.surfaces?.webhook !== undefined)
-    .map(({ id }) => id)
+  const definitions = [...serviceDefinitions]
+  const declaredWebhooks = definitions.filter(([, definition]) => definition.surfaces?.webhook !== undefined)
+    .map(([id]) => id)
   assert.deepEqual(Object.keys(webhooks).sort(), declaredWebhooks)
-  const declaredChannels = definitions.filter(({ definition }) => definition.surfaces?.channel !== undefined)
-    .map(({ id }) => id)
+  const declaredChannels = definitions.filter(([, definition]) => definition.surfaces?.channel !== undefined)
+    .map(([id]) => id)
   assert.deepEqual(Object.keys(channels), declaredChannels)
-  const formChannels = definitions.filter(({ definition }) =>
+  const formChannels = definitions.filter(([, definition]) =>
     definition.reference.surfaces.channel?.form_message_lookup?.transport?.setup !== undefined)
-    .map(({ id }) => id)
+    .map(([id]) => id)
   assert.deepEqual(catalogByKind.channel.filter(entry => entry.capabilities.some(capability =>
     capability.kind === "channel" && capability.formMessageSetup === true)).map(entry => entry.id).sort(), formChannels)
   assert.deepEqual(catalogByKind.channel.filter(entry => entry.capabilities.some(capability =>
@@ -153,7 +153,8 @@ test("every native webhook identifies its vendor verification evidence", () => {
       capability.surface === "webhook" && capability.supported))
     .map(entry => entry.id)
   const verified = Object.keys(webhooks).filter(id => {
-    const definition = serviceDefinition(id)
+    const definition = serviceDefinitions.get(id)
+    assert.ok(definition, id)
     const evidence = webhookEvidence(id, definition)
     if (evidence === "sdk" || evidence === "example") return true
     assert.ok(vendorGaps[id]?.documentation, id)
