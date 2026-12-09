@@ -191,6 +191,8 @@ The README table from PR 7 shows which level each supported capability reached.
 **3. Four kinds of test. Know which one you are writing.**
 
 - **Generic test over the catalog.** A definition is data, so one test checks every definition: every template resolves, every request builder builds a request, every example verifies. This is what makes service 500 as well checked as service 5. A new service must pass it with no new test code. If it needs some, that is a finding (principle 6).
+  Put API request, response, and setting refusal examples in the definition.
+  The shared runner exercises them by catalog ID and as a supplied definition.
 - **Differential test.** Two things that should agree are asked the same question, and the test fails where they differ: the library and the vendor's SDK; a custom definition built through the form and the official one it copies (PR 19); Checkfu's SDK verifier and the library's (A7, item 4).
 - **Boundary test.** Something that must not exist: a network call or a dependency in the library, a vendor header name outside the catalog, an unsigned header feeding a trusted field.
 - **Journey.** One path a customer takes in Checkfu, end to end, against an emulator or a fake built from the vendor's documented requests.

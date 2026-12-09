@@ -47,6 +47,25 @@ declare const _default: {
                             readonly description: "Enter the agent ID for the token holder.";
                         };
                     };
+                    readonly examples: readonly [{
+                        readonly input: {
+                            readonly id: "agent@example.com";
+                        };
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.livechatinc.com/v3.5/configuration/action/get_agent";
+                            readonly headers: {
+                                readonly "Content-Type": "application/json";
+                            };
+                            readonly body: {
+                                readonly id: "agent@example.com";
+                            };
+                        };
+                        readonly rejected_inputs: readonly [{
+                            readonly id: "agent@example.com";
+                            readonly fields: readonly ["mobile"];
+                        }];
+                    }];
                 }];
             };
         };

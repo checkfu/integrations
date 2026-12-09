@@ -54,7 +54,32 @@ export default {
                                 "required": true,
                                 "description": "Enter the agent ID for the token holder."
                             }
-                        }
+                        },
+                        "examples": [
+                            {
+                                "input": {
+                                    "id": "agent@example.com"
+                                },
+                                "request": {
+                                    "method": "POST",
+                                    "url": "https://api.livechatinc.com/v3.5/configuration/action/get_agent",
+                                    "headers": {
+                                        "Content-Type": "application/json"
+                                    },
+                                    "body": {
+                                        "id": "agent@example.com"
+                                    }
+                                },
+                                "rejected_inputs": [
+                                    {
+                                        "id": "agent@example.com",
+                                        "fields": [
+                                            "mobile"
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
                     }
                 ]
             }

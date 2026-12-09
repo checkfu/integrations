@@ -53,6 +53,39 @@ export default {
           "request": "GET /users/{user_id}",
           "response_fields": [
             "data.id"
+          ],
+          "examples": [
+            {
+              "credential": "api_key",
+              "credential_values": {
+                "token": "fixture"
+              },
+              "settings": {
+                "user_id": "00000000-0000-4000-8000-000000000000"
+              },
+              "request": {
+                "method": "GET",
+                "url": "https://api.lever.co/v1/users/00000000-0000-4000-8000-000000000000"
+              },
+              "auth_headers": {
+                "Authorization": "Basic Zml4dHVyZTo="
+              },
+              "action": "get_user",
+              "response": {
+                "body": {
+                  "data": {
+                    "id": "00000000-0000-4000-8000-000000000000"
+                  }
+                },
+                "account": null
+              },
+              "rejected_settings": [
+                {
+                  "setting": "user_id",
+                  "value": "../users"
+                }
+              ]
+            }
           ]
         },
         "actions": [

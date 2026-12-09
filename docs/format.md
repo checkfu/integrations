@@ -53,6 +53,21 @@ are available as typed JavaScript objects through the per-definition exports.
   `account` is declared, the response must provide its identifier.
   `response_fields` lists fields that must be present in a successful response.
   Null fields and blank strings do not satisfy this check.
+  In check `examples`, use sample `credential_values` and optional `settings`
+  with an accepted `credential`. Record the expected public `request`,
+  separate `auth_headers`, and the documented `response` body and account
+  (or null). Match the request `method` to the check. The runner verifies
+  that the public request carries no credential and refuses the response at the
+  `denied_status` (401 by default). Put any documented JSON error envelopes
+  returned with HTTP 200 in `refused_responses`. Use `setup_credentials`
+  when the guided credential list differs from just the selected credential,
+  and `action` when an existing named read shares the same URL.
+  Use `rejected_settings` to give one or more pairs of a `setting` name and a
+  sample `value`.
+  The runner replaces one public setting at a time and checks that the
+  interpreter rejects the request for that setting.
+  The examples ship with each typed service definition and stay out of the
+  compact API request catalog.
 - `actions` lists named requests. An action has `name`, `request`, `summary`,
   and optional `input`. Input fields describe their `type`, `description`,
   `required` status, `enum`, and placement `in` the request.
@@ -69,6 +84,15 @@ are available as typed JavaScript objects through the per-definition exports.
   A named action can describe an `application/*+json` response type. An explicit
   `request_media_type` of `application/json` also applies to `actionRequest`, including
   when the service's general API request format is form encoding.
+  An action can carry `examples` with public `settings`, concrete `input`,
+  and an expected `request` containing its resolved HTTPS `url`, `method`,
+  complete `headers` and optional `body`. A body mapping is compared as JSON.
+  A string body is compared as sent, including form encoding. Supply sample
+  values and omit credentials. Use `rejected_inputs` for complete input objects
+  the action must reject. Use `operation` to verify the selected OpenAPI
+  `path`, response `status` and `media_type`. The same test reads every
+  example and checks the packaged definition and the supplied definition.
+  These examples stay out of the compact API request catalog.
 - The `mcp` surface describes the server `url`, accepted credentials, and observed OAuth `registration` method.
 - The `cli` surface lists named command entries with `command`, `credential`,
   `env`, `hosts`, and `install` instructions containing `manager`,

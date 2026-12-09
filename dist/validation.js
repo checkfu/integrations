@@ -295,6 +295,93 @@ function messageField(value, source) {
     return typeof value === "string" && value.startsWith(prefix) && value.endsWith("}") &&
         jsonField(value.slice(prefix.length, -1));
 }
+const stringMap = (value) => isMapping(value) && Object.values(value).every(item => typeof item === "string");
+function resolvedHttps(value) {
+    const url = typeof value === "string" ? URL.parse(value) : null;
+    return url?.protocol === "https:" && url.username === "" && url.password === "" && url.hash === "";
+}
+function hasOnlyKeys(value, keys) {
+    return Object.keys(value).every(key => keys.includes(key));
+}
+function validateApiActionExamples(examples, path) {
+    if (examples === undefined)
+        return;
+    if (!Array.isArray(examples) || examples.length === 0)
+        throw new Error(`${path}: expected action examples`);
+    for (const [index, example] of examples.entries()) {
+        const at = `${path}.${index}`;
+        if (!isMapping(example) || !isMapping(example.input))
+            throw new Error(`${at}.input: expected a JSON object`);
+        if (!hasOnlyKeys(example, ["input", "settings", "request", "rejected_inputs", "operation"])) {
+            throw new Error(`${at}: unexpected action example field`);
+        }
+        const { request, settings, rejected_inputs, operation } = example;
+        if (settings !== undefined && !stringMap(settings))
+            throw new Error(`${at}.settings: expected string settings`);
+        if (!isMapping(request) || !hasOnlyKeys(request, ["url", "method", "headers", "body"]) ||
+            typeof request.method !== "string" ||
+            !/^(?:GET|HEAD|OPTIONS|POST|PUT|PATCH|DELETE)$/u.test(request.method) || !resolvedHttps(request.url) ||
+            (request.headers !== undefined && !stringMap(request.headers)) ||
+            (request.body !== undefined && (request.method === "GET" || request.method === "HEAD" ||
+                (!isMapping(request.body) && typeof request.body !== "string")))) {
+            throw new Error(`${at}.request: expected a resolved HTTPS request`);
+        }
+        if (rejected_inputs !== undefined && (!Array.isArray(rejected_inputs) || !rejected_inputs.every(isMapping))) {
+            throw new Error(`${at}.rejected_inputs: expected JSON input objects`);
+        }
+        if (operation !== undefined && (!isMapping(operation) ||
+            !hasOnlyKeys(operation, ["path", "status", "media_type"]) || typeof operation.path !== "string" ||
+            !operation.path.startsWith("/") || (operation.status !== 200 && operation.status !== 201) ||
+            typeof operation.media_type !== "string" || !/^application\/(?:json|[\w.+-]+\+json)$/u.test(operation.media_type))) {
+            throw new Error(`${at}.operation: expected an OpenAPI path, success status and JSON media type`);
+        }
+    }
+}
+function validateApiCheckExamples(surface, examples, path) {
+    if (examples === undefined)
+        return;
+    if (!Array.isArray(examples) || examples.length === 0)
+        throw new Error(`${path}: expected check examples`);
+    const accepts = Array.isArray(surface.accepts)
+        ? new Set(surface.accepts.filter(isMapping).map(accepted => accepted.credential)) : new Set();
+    const actions = Array.isArray(surface.actions)
+        ? new Set(surface.actions.filter(isMapping).map(action => action.name)) : new Set();
+    const responseBody = (value) => isMapping(value) || Array.isArray(value);
+    for (const [index, example] of examples.entries()) {
+        const at = `${path}.${index}`;
+        if (!isMapping(example) || typeof example.credential !== "string" || !accepts.has(example.credential)) {
+            throw new Error(`${at}.credential: expected a credential accepted by the API`);
+        }
+        const { request, response, settings, credential_values, auth_headers, denied_status, refused_responses, setup_credentials, action, rejected_settings } = example;
+        if (!isMapping(request) || (request.method !== "GET" && request.method !== "POST") ||
+            !resolvedHttps(request.url) ||
+            (request.headers !== undefined && !stringMap(request.headers)) ||
+            (request.body !== undefined && (request.method !== "POST" || !isMapping(request.body)))) {
+            throw new Error(`${at}.request: expected a resolved HTTPS GET or POST example`);
+        }
+        if (!stringMap(credential_values) || !stringMap(auth_headers) || (settings !== undefined && !stringMap(settings)) ||
+            (setup_credentials !== undefined && (!Array.isArray(setup_credentials) ||
+                setup_credentials.some(credential => typeof credential !== "string" || !accepts.has(credential))))) {
+            throw new Error(`${at}: expected string settings, sample credential values and headers, and declared setup credentials`);
+        }
+        if (!isMapping(response) || !responseBody(response.body) ||
+            (typeof response.account !== "string" && response.account !== null) ||
+            (denied_status !== undefined && (typeof denied_status !== "number" || !Number.isInteger(denied_status) ||
+                denied_status < 400 || denied_status > 499)) ||
+            (refused_responses !== undefined &&
+                (!Array.isArray(refused_responses) || !refused_responses.every(responseBody)))) {
+            throw new Error(`${at}.response: expected a response body, an account or null, and optional denial examples`);
+        }
+        if (action !== undefined && (typeof action !== "string" || !actions.has(action))) {
+            throw new Error(`${at}.action: expected a declared action`);
+        }
+        if (rejected_settings !== undefined && (!Array.isArray(rejected_settings) || rejected_settings.length === 0 ||
+            rejected_settings.some(rejection => !isMapping(rejection) || !hasOnlyKeys(rejection, ["setting", "value"]) ||
+                !nonempty(rejection.setting) || typeof rejection.value !== "string"))) {
+            throw new Error(`${at}.rejected_settings: expected one or more setting names and sample values`);
+        }
+    }
+}
 function validateSurface(name, surface, path, hasBatch = false) {
     validateAccepts(surface.accepts, `${path}.accepts`);
     if (name === "mcp")
@@ -304,7 +391,15 @@ function validateSurface(name, surface, path, hasBatch = false) {
             if (surface[key] !== undefined)
                 requireHttps(surface[key], `${path}.${key}`);
         }
-        const required = isMapping(surface.check) ? surface.check.response_fields : undefined;
+        const check = isMapping(surface.check) ? surface.check : undefined;
+        validateApiCheckExamples(surface, check?.examples, `${path}.check.examples`);
+        if (Array.isArray(surface.actions)) {
+            for (const [index, action] of surface.actions.entries()) {
+                if (isMapping(action))
+                    validateApiActionExamples(action.examples, `${path}.actions.${index}.examples`);
+            }
+        }
+        const required = check?.response_fields;
         if (required !== undefined && (!Array.isArray(required) || required.length === 0 ||
             required.some(field => typeof field !== "string" || !/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/u.test(field)))) {
             throw new Error(`${path}.check.response_fields: expected JSON field paths`);

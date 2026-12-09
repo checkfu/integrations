@@ -271,17 +271,25 @@ if (stale) {
       return subscribe?.request !== undefined && subscribe.response_example !== undefined
         ? configuredSubscription({ ...definition, format: 1, id }) : null
     }),
-    render(services, "services", "api", "ApiDefinition", ({ reference }) =>
-      reference.surfaces.api === undefined ? null : {
-        api: reference.surfaces.api,
+    render(services, "services", "api", "ApiDefinition", ({ reference }) => {
+      const api = reference.surfaces.api
+      if (api === undefined) return null
+      const { examples: _, ...check } = api.check ?? {}
+      const actions = api.actions?.map(({ examples: _, ...action }) => action)
+      return {
+        api: {
+          ...api,
+          ...(api.check === undefined ? {} : { check }),
+          ...(actions === undefined ? {} : { actions }),
+        },
         settings: reference.settings,
-        credentialLabels: Object.fromEntries((reference.surfaces.api.accepts ?? []).flatMap(({ credential }) => {
+        credentialLabels: Object.fromEntries((api.accepts ?? []).flatMap(({ credential }) => {
           const option = reference.credentials[credential]
           return option.type === "secret" && option.fields.length === 1 && option.fields[0].secret !== false
             ? [[credential, option.label]] : []
         })),
-      },
-    ),
+      }
+    }),
     render(services, "services", "channels", "ChannelDefinition", ({ name, surfaces, reference }) =>
       surfaces?.channel === undefined ? null : {
         name,

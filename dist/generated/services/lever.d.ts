@@ -41,6 +41,35 @@ declare const _default: {
                 readonly check: {
                     readonly request: "GET /users/{user_id}";
                     readonly response_fields: readonly ["data.id"];
+                    readonly examples: readonly [{
+                        readonly credential: "api_key";
+                        readonly credential_values: {
+                            readonly token: "fixture";
+                        };
+                        readonly settings: {
+                            readonly user_id: "00000000-0000-4000-8000-000000000000";
+                        };
+                        readonly request: {
+                            readonly method: "GET";
+                            readonly url: "https://api.lever.co/v1/users/00000000-0000-4000-8000-000000000000";
+                        };
+                        readonly auth_headers: {
+                            readonly Authorization: "Basic Zml4dHVyZTo=";
+                        };
+                        readonly action: "get_user";
+                        readonly response: {
+                            readonly body: {
+                                readonly data: {
+                                    readonly id: "00000000-0000-4000-8000-000000000000";
+                                };
+                            };
+                            readonly account: null;
+                        };
+                        readonly rejected_settings: readonly [{
+                            readonly setting: "user_id";
+                            readonly value: "../users";
+                        }];
+                    }];
                 };
                 readonly actions: readonly [{
                     readonly name: "get_user";
