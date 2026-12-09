@@ -32,10 +32,96 @@ reference:
           into the box below. Okta sends it in the Authorization header of every request.
         - Choose Verify. Okta sends one GET request with an x-okta-verification-challenge header and
           expects the value back in a JSON object named verification.
+      types:
+        - type: group.user_membership.add
+          summary: A user is added to a group.
       subscribe:
         credential: api_token
+        request: POST /api/v1/eventHooks
+        require_events: true
+        inputs:
+          - id: name
+            label: Event hook name
+        body:
+          name: "{name}"
+          channel:
+            type: HTTP
+            version: "1.0.0"
+            config:
+              uri: "{events_url}"
+              authScheme: { type: HEADER, key: Authorization, value: "{secret}" }
+          events: { type: EVENT_TYPE, items: "{types}" }
+        id: "{id}"
+        response_callback_url: channel.config.uri
+        response_events: events.items
         secret:
           generate: true
+        activate:
+          request: POST /api/v1/eventHooks/{subscription_id}/lifecycle/verify
+          create_expect: { status: ACTIVE, verificationStatus: UNVERIFIED }
+          response_id: id
+          response_callback_url: channel.config.uri
+          expect: { status: ACTIVE, verificationStatus: VERIFIED }
+          get_challenge:
+            header: x-okta-verification-challenge
+            auth_header: Authorization
+            reply_field: verification
+        deactivate:
+          request: POST /api/v1/eventHooks/{subscription_id}/lifecycle/deactivate
+          response_id: id
+          expect: { status: INACTIVE }
+        unsubscribe: DELETE /api/v1/eventHooks/{subscription_id}
+        response_example:
+          source: https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml
+          request_url: https://example.com/webhooks
+          request_events: [group.user_membership.add]
+          request:
+            method: POST
+            url: https://fixture-tenant.okta.com/api/v1/eventHooks
+            settings: { host: fixture-tenant.okta.com }
+            inputs: { name: Group membership events }
+            secret: fixture-pending-signing-key
+            body:
+              name: Group membership events
+              channel:
+                type: HTTP
+                version: "1.0.0"
+                config:
+                  uri: https://example.com/webhooks
+                  authScheme: { type: HEADER, key: Authorization, value: fixture-pending-signing-key }
+              events: { type: EVENT_TYPE, items: [group.user_membership.add] }
+          body:
+            id: who8vt36qfNpCGz9H1e6
+            status: ACTIVE
+            verificationStatus: UNVERIFIED
+            channel: { config: { uri: "https://example.com/webhooks" } }
+            events: { items: [group.user_membership.add] }
+          activation:
+            source: https://developer.okta.com/docs/api/openapi/okta-management/management/tags/eventhook
+            request:
+              method: POST
+              url: https://fixture-tenant.okta.com/api/v1/eventHooks/who8vt36qfNpCGz9H1e6/lifecycle/verify
+            verification:
+              source: https://developer.okta.com/docs/concepts/event-hooks/#one-time-verification-request
+              headers: { x-okta-verification-challenge: fixture-verification, Authorization: fixture-pending-signing-key }
+              body: { verification: fixture-verification }
+            body:
+              id: who8vt36qfNpCGz9H1e6
+              status: ACTIVE
+              verificationStatus: VERIFIED
+              channel: { config: { uri: "https://example.com/webhooks" } }
+          deactivation:
+            source: https://developer.okta.com/docs/api/openapi/okta-management/management/tags/eventhook
+            request:
+              method: POST
+              url: https://fixture-tenant.okta.com/api/v1/eventHooks/who8vt36qfNpCGz9H1e6/lifecycle/deactivate
+            body: { id: who8vt36qfNpCGz9H1e6, status: INACTIVE, verificationStatus: VERIFIED }
+          cleanup_request:
+            method: DELETE
+            url: https://fixture-tenant.okta.com/api/v1/eventHooks/who8vt36qfNpCGz9H1e6
+          cleanup_response:
+            source: https://developer.okta.com/docs/api/openapi/okta-management/management/tags/eventhook
+            status: 204
       handshake:
         when:
           method: GET

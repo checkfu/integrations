@@ -287,6 +287,16 @@ are available as typed JavaScript objects through the per-definition exports.
   activation fixture, `confirmation` records the follow-up `source`, `request`,
   and `acknowledgement_status`. The fixture `body` is the read response. Use
   `request_media_type` for a mutation that requires a specific JSON media type.
+  An activation `get_challenge` names the nonce `header`, a separate
+  `auth_header` carrying the pending registration secret, and the JSON
+  `reply_field`. Call `answerActivationGetChallenge` only for the current
+  pending registration and pass `{ verifyActivationGet: true }` for discovery.
+  The `verification` fixture has the request `headers`, `source`, and reply `body`.
+  A `deactivate` rule describes a mutation before removal and the exact
+  `response_id` and receipt conditions. Pass `{ deactivateBeforeRemoval: true }`
+  for discovery. Send `deactivateRequest` and pass the result of `readDeactivation`
+  to `unsubscribeRequest` to remove that same registration. The `deactivation`
+  fixture gives the source, exact request, and successful response body.
   Set an input's `body_type` to `integer` when a JSON field expects a number.
   Only an entire body placeholder becomes a number. Paths and interpolated text
   keep the original decimal, and values outside the safe integer range are rejected.

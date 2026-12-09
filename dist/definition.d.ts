@@ -285,6 +285,11 @@ export interface WebhookSubscription {
             readonly source: string;
             readonly request: SubscriptionRequestExample;
             readonly body: JsonObject;
+            readonly verification?: {
+                readonly source: string;
+                readonly headers: Readonly<Record<string, string>>;
+                readonly body: JsonObject;
+            };
             readonly confirmation?: {
                 readonly source: string;
                 readonly request: SubscriptionRequestExample;
@@ -297,6 +302,11 @@ export interface WebhookSubscription {
             readonly request: SubscriptionRequestExample;
             readonly body: JsonObject;
             readonly expires_at: string | null;
+        };
+        readonly deactivation?: {
+            readonly source: string;
+            readonly request: SubscriptionRequestExample;
+            readonly body: JsonObject;
         };
         readonly cleanup_request?: SubscriptionRequestExample;
         readonly cleanup_response?: {
@@ -323,6 +333,11 @@ export interface WebhookSubscription {
             readonly request: string;
             readonly acknowledgement_status: number;
         };
+        readonly get_challenge?: {
+            readonly header: string;
+            readonly auth_header: string;
+            readonly reply_field: string;
+        };
         readonly challenge?: {
             readonly header: string;
             readonly value_field: string;
@@ -333,6 +348,11 @@ export interface WebhookSubscription {
     readonly event_types?: readonly string[];
     readonly require_events?: boolean;
     readonly types_as?: string | SubscriptionEventRecords;
+    readonly deactivate?: {
+        readonly request: string;
+        readonly response_id: string;
+        readonly expect: SubscriptionReceiptConditions;
+    };
     readonly unsubscribe?: string;
     readonly unsubscribe_body?: JsonObject;
     readonly unsubscribe_expect?: SubscriptionReceiptConditions;

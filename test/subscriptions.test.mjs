@@ -93,6 +93,47 @@ test("a bodyless activation requires a read-back of the same active registration
   assert.throws(() => defineService(definition), /activate\.confirm/u)
 })
 
+test("a pending GET challenge requires the registration secret and removal requires its deactivation receipt", async () => {
+  const definition = /** @type {any} */ (structuredClone(github))
+  const { subscribe } = definition.reference.surfaces.events
+  delete subscribe.response_example
+  subscribe.response_callback_url = "config.url"
+  subscribe.activate = {
+    create_expect: { active: false }, request: "PATCH /hooks/{subscription_id}",
+    response_id: "id", response_callback_url: "config.url", expect: { active: true },
+    get_challenge: { header: "X-Challenge", auth_header: "Authorization", reply_field: "echo" },
+  }
+  subscribe.deactivate = {
+    request: "POST /hooks/{subscription_id}/disable", response_id: "id", expect: { active: false },
+  }
+  const source = defineService(definition)
+  const supported = /** @type {const} */ ({ verifyActivationGet: true, deactivateBeforeRemoval: true })
+  assert.equal(subscriptions.subscriptionSetup(source, { verifyActivationGet: true }), null)
+  assert.equal(subscriptions.subscriptionSetup(source, { deactivateBeforeRemoval: true }), null)
+  assert.equal(subscriptions.subscriptionSetup(source, supported)?.requiresDeactivation, true)
+  assert.equal(subscriptions.subscriptionSetup(source, supported)?.requiresActivationGet, true)
+  const pending = { method: "GET", headers: new Headers({ "X-Challenge": "nonce", Authorization: "bound-key" }), body: new Uint8Array() }
+  assert.deepEqual(await subscriptions.answerActivationGetChallenge(source, pending, "bound-key"), { echo: "nonce" })
+  assert.equal(await subscriptions.answerActivationGetChallenge(source, pending, "wrong-key"), null)
+  assert.equal(await subscriptions.answerActivationGetChallenge(source, { ...pending, method: "POST" }, "bound-key"), null)
+  assert.equal(await subscriptions.answerActivationGetChallenge(source, { ...pending, body: Uint8Array.of(32) }, "bound-key"), null)
+  pending.headers.append("X-Challenge", "extra")
+  assert.equal(await subscriptions.answerActivationGetChallenge(source, pending, "bound-key"), null)
+  const binding = { id: "1234", inputs }
+  assert.equal(unsubscribeRequest(source, binding), null)
+  const request = subscriptions.deactivateRequest(source, binding)
+  assert.equal(request?.url, "https://api.github.com/hooks/1234/disable")
+  assert.equal(request?.method, "POST")
+  assert.equal(await subscriptions.readDeactivation(source, Response.json({ id: 4321, active: false }), binding.id), null)
+  assert.equal(await subscriptions.readDeactivation(source, Response.json({ id: 1234, active: true }), binding.id), null)
+  const receipt = await subscriptions.readDeactivation(source, Response.json({ id: 1234, active: false }), binding.id)
+  assert.ok(receipt)
+  assert.equal(unsubscribeRequest(source, { ...binding, id: "4321" }, receipt), null)
+  assert.equal(unsubscribeRequest(source, binding, receipt)?.method, "DELETE")
+  subscribe.deactivate.request = "POST /hooks?resource={subscription_id}"
+  assert.throws(() => defineService(definition), /subscribe\.deactivate/u)
+})
+
 test("a registration challenge echoes only the nonce bound to its stored receipt", () => {
   const definition = /** @type {any} */ (structuredClone(github))
   const { subscribe } = definition.reference.surfaces.events
@@ -567,7 +608,11 @@ test("catalog registration fixtures parse with no API credential or transport", 
     if (subscribe.renew !== undefined) assert.ok(example.renewal, `${id} renewal fixture`)
     if (subscribe.secret.retrieve !== undefined) assert.ok(example.secret_retrieval, `${id} secret retrieval fixture`)
     if (subscribe.activate?.confirm !== undefined) assert.ok(example.activation?.confirmation, `${id} activation confirmation fixture`)
-    const capabilities = /** @type {const} */ ({ retrieveSecret: true, confirmActivation: true })
+    if (subscribe.activate?.get_challenge !== undefined) assert.ok(example.activation?.verification, `${id} verification GET fixture`)
+    if (subscribe.deactivate !== undefined) assert.ok(example.deactivation, `${id} deactivation fixture`)
+    const capabilities = /** @type {const} */ ({
+      retrieveSecret: true, confirmActivation: true, verifyActivationGet: true, deactivateBeforeRemoval: true,
+    })
     const { body } = example
     let verifiedAccount
     if (subscribe.account_check === true) {
@@ -639,6 +684,13 @@ test("catalog registration fixtures parse with no API credential or transport", 
       if (activation !== undefined) {
         await assertRequestExample(subscriptions.activateRequest(source, binding), activation.request, credentialHeader, `${id} activation`)
         assert.ok(receipt.id, id)
+        const verification = activation.verification
+        if (verification !== undefined) {
+          assert.ok(options.secret, id)
+          const request = { method: "GET", headers: new Headers(verification.headers), body: new Uint8Array() }
+          assert.deepEqual(await subscriptions.answerActivationGetChallenge(source, request, options.secret),
+            verification.body, `${id} verification GET`)
+        }
         const confirm = activation.confirmation
         if (confirm !== undefined) {
           assert.equal(await subscriptions.readActivationAcknowledgement(source,
@@ -650,8 +702,18 @@ test("catalog registration fixtures parse with no API credential or transport", 
           expectedSubscriptionId: receipt.id, expectedCallbackUrl: options.url,
         }), true, `${id} activation receipt`)
       }
+      let deactivated
+      if (example.deactivation !== undefined) {
+        assert.ok(receipt.id, id)
+        assert.equal(unsubscribeRequest(source, binding), null, `${id} removal before deactivation`)
+        await assertRequestExample(subscriptions.deactivateRequest(source, binding), example.deactivation.request,
+          credentialHeader, `${id} deactivation`)
+        deactivated = await subscriptions.readDeactivation(source, Response.json(example.deactivation.body), receipt.id)
+        assert.ok(deactivated, `${id} deactivation receipt`)
+      }
       if (example.cleanup_request !== undefined) {
-        await assertRequestExample(unsubscribeRequest(source, binding), example.cleanup_request, credentialHeader, `${id} cleanup`)
+        await assertRequestExample(unsubscribeRequest(source, binding, deactivated ?? undefined),
+          example.cleanup_request, credentialHeader, `${id} cleanup`)
       }
       const cleanup = example.cleanup_response
       if (cleanup !== undefined) {

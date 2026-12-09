@@ -7,6 +7,7 @@ import { configuredSubscription } from "./subscription-plan.js"
 import { isSubscriptionLookup, subscriptionLookupPattern, subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./subscription-template.js"
 import { checkedSetting, headersForSettings, integrationUrl } from "./templates.js"
 import type { Values } from "./templates.js"
+import { verifySharedToken } from "./webhook-token.js"
 import { isRecord, parsePayload } from "./webhook-values.js"
 
 export interface SubscriptionDefinition {
@@ -56,6 +57,8 @@ export interface SubscriptionSetup {
   readonly canRemove: boolean
   readonly canActivate?: true
   readonly requiresActivationConfirmation?: true
+  readonly requiresActivationGet?: true
+  readonly requiresDeactivation?: true
 }
 
 export interface PreparedSubscription {
@@ -93,11 +96,15 @@ function secretMode(subscribe: WebhookSubscription): PreparedSubscription["secre
 
 interface SubscriptionSetupOptions {
   readonly confirmActivation?: true
+  readonly deactivateBeforeRemoval?: true
+  readonly verifyActivationGet?: true
   readonly retrieveSecret?: true
 }
 
 export function subscriptionSetup(
-  source: SubscriptionSource, { retrieveSecret, confirmActivation }: SubscriptionSetupOptions = {},
+  source: SubscriptionSource, {
+    retrieveSecret, confirmActivation, deactivateBeforeRemoval, verifyActivationGet,
+  }: SubscriptionSetupOptions = {},
 ): SubscriptionSetup | null {
   const definition = definitionOf(source)
   if (definition === null || definition.subscribe.request === undefined) return null
@@ -105,6 +112,8 @@ export function subscriptionSetup(
   const secret = secretMode(subscribe)
   if (secret === "retrieved" && retrieveSecret !== true) return null
   if (subscribe.activate?.confirm !== undefined && confirmActivation !== true) return null
+  if (subscribe.activate?.get_challenge !== undefined && verifyActivationGet !== true) return null
+  if (subscribe.deactivate !== undefined && deactivateBeforeRemoval !== true) return null
   const generate = subscribe.secret.generate
   return {
     credential: subscribe.credential,
@@ -122,6 +131,8 @@ export function subscriptionSetup(
     canRemove: subscribe.unsubscribe !== undefined,
     ...(subscribe.activate === undefined ? {} : { canActivate: true }),
     ...(subscribe.activate?.confirm === undefined ? {} : { requiresActivationConfirmation: true }),
+    ...(subscribe.activate?.get_challenge === undefined ? {} : { requiresActivationGet: true }),
+    ...(subscribe.deactivate === undefined ? {} : { requiresDeactivation: true }),
   }
 }
 
@@ -412,8 +423,10 @@ export async function readSubscription(
   }
 }
 
-function followUp(source: SubscriptionSource, binding: SubscriptionBinding, action: "renew" | "unsubscribe" | "activate"): Request | null {
-  const definition = get(source)
+function followUp(
+  definition: SubscriptionDefinition, binding: SubscriptionBinding,
+  action: "renew" | "unsubscribe" | "activate" | "deactivate",
+): Request | null {
   const { subscribe } = definition
   const rule = action === "unsubscribe"
     ? subscribe.unsubscribe === undefined ? undefined : { request: subscribe.unsubscribe, body: subscribe.unsubscribe_body }
@@ -425,19 +438,27 @@ function followUp(source: SubscriptionSource, binding: SubscriptionBinding, acti
     ...(binding.id === null ? {} : { subscription_id: binding.id }),
     ...(until === null ? {} : { expires_at: until }),
   }
-  return requestOf(definition, rule.request, values, binding.settings, rule.body, {
+  return requestOf(definition, rule.request, values, binding.settings, "body" in rule ? rule.body : undefined, {
     mediaType: action === "activate" ? subscribe.activate?.request_media_type : undefined,
   })
 }
 
 export const renewRequest = (source: SubscriptionSource, binding: SubscriptionBinding): Request | null =>
-  followUp(source, binding, "renew")
+  followUp(get(source), binding, "renew")
 
-export const unsubscribeRequest = (source: SubscriptionSource, binding: SubscriptionBinding): Request | null =>
-  followUp(source, binding, "unsubscribe")
+export function unsubscribeRequest(
+  source: SubscriptionSource, binding: SubscriptionBinding, deactivation?: { readonly id: string },
+): Request | null {
+  const definition = get(source)
+  if (definition.subscribe.deactivate !== undefined && (binding.id === null || deactivation?.id !== binding.id)) return null
+  return followUp(definition, binding, "unsubscribe")
+}
 
 export const activateRequest = (source: SubscriptionSource, binding: SubscriptionBinding): Request | null =>
-  typeof binding.id === "string" && binding.id !== "" ? followUp(source, binding, "activate") : null
+  typeof binding.id === "string" && binding.id !== "" ? followUp(get(source), binding, "activate") : null
+
+export const deactivateRequest = (source: SubscriptionSource, binding: SubscriptionBinding): Request | null =>
+  typeof binding.id === "string" && binding.id !== "" ? followUp(get(source), binding, "deactivate") : null
 
 function lookupRequest(definition: SubscriptionDefinition, request: string | undefined, binding: SubscriptionBinding): Request | null {
   if (typeof binding.id !== "string" || binding.id === "" || !isSubscriptionLookup(request)) return null
@@ -494,6 +515,20 @@ export function answerActivationChallenge(
   return { [challenge.reply_field]: nonce }
 }
 
+/** The host routes this probe only to the current pending registration. */
+export async function answerActivationGetChallenge(
+  source: SubscriptionSource,
+  request: { readonly method: string; readonly headers: Headers; readonly body: Uint8Array },
+  secret: string,
+): Promise<JsonObject | null> {
+  const challenge = definitionOf(source)?.subscribe.activate?.get_challenge
+  if (challenge === undefined || request.method !== "GET" || request.body.byteLength !== 0) return null
+  const nonce = request.headers.get(challenge.header)
+  if (nonce === null || !/^[\x21-\x2b\x2d-\x7e]{1,256}$/u.test(nonce)) return null
+  const proof = await verifySharedToken({ header: challenge.auth_header, maxLength: 512 }, request.headers, {}, secret)
+  return typeof proof === "string" ? null : { [challenge.reply_field]: nonce }
+}
+
 function matchesReceipt(body: unknown, conditions: WebhookSubscription["expect"]): boolean {
   return Object.entries(conditions ?? {}).every(([field, value]) => {
     const actual = responseValue(body, `{${field}}`)
@@ -529,6 +564,19 @@ export async function readActivation(
   }
 }
 
+
+export async function readDeactivation(
+  source: SubscriptionSource, response: Response, expectedSubscriptionId: string,
+): Promise<{ readonly id: string } | null> {
+  const { deactivate } = get(source).subscribe
+  if (deactivate === undefined || !response.ok || response.redirected || expectedSubscriptionId === "") {
+    await response.body?.cancel().catch(() => undefined)
+    return null
+  }
+  const body = await readJson(response, maxResponse)
+  const id = responseId(responseValue(body, `{${deactivate.response_id}}`))
+  return id !== expectedSubscriptionId || !matchesReceipt(body, deactivate.expect) ? null : { id }
+}
 
 export async function readUnsubscribe(
   source: SubscriptionSource,

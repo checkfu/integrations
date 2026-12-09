@@ -1885,6 +1885,95 @@ export const subscriptions = {
       }
     }
   },
+  "okta": {
+    "base": "https://{host}",
+    "settings": [
+      {
+        "id": "host",
+        "label": "Okta org domain",
+        "placeholder": "acme.okta.com",
+        "help": "Your org's whole Okta address, without https://. For https://acme.okta.com enter acme.okta.com. An org on okta.com, oktapreview.com or okta-emea.com can be entered. An org that reaches Okta only through a custom domain, or on another Okta domain, cannot be entered yet: Okta's pages do not say its OAuth sign-in addresses answer on a custom domain.",
+        "host": {
+          "suffixes": [
+            "okta.com",
+            "oktapreview.com",
+            "okta-emea.com"
+          ]
+        }
+      }
+    ],
+    "types": [
+      {
+        "type": "group.user_membership.add"
+      }
+    ],
+    "subscribe": {
+      "credential": "api_token",
+      "request": "POST /api/v1/eventHooks",
+      "require_events": true,
+      "inputs": [
+        {
+          "id": "name",
+          "label": "Event hook name"
+        }
+      ],
+      "body": {
+        "name": "{name}",
+        "channel": {
+          "type": "HTTP",
+          "version": "1.0.0",
+          "config": {
+            "uri": "{events_url}",
+            "authScheme": {
+              "type": "HEADER",
+              "key": "Authorization",
+              "value": "{secret}"
+            }
+          }
+        },
+        "events": {
+          "type": "EVENT_TYPE",
+          "items": "{types}"
+        }
+      },
+      "id": "{id}",
+      "response_callback_url": "channel.config.uri",
+      "response_events": "events.items",
+      "secret": {
+        "generate": true
+      },
+      "activate": {
+        "request": "POST /api/v1/eventHooks/{subscription_id}/lifecycle/verify",
+        "create_expect": {
+          "status": "ACTIVE",
+          "verificationStatus": "UNVERIFIED"
+        },
+        "response_id": "id",
+        "response_callback_url": "channel.config.uri",
+        "expect": {
+          "status": "ACTIVE",
+          "verificationStatus": "VERIFIED"
+        },
+        "get_challenge": {
+          "header": "x-okta-verification-challenge",
+          "auth_header": "Authorization",
+          "reply_field": "verification"
+        }
+      },
+      "deactivate": {
+        "request": "POST /api/v1/eventHooks/{subscription_id}/lifecycle/deactivate",
+        "response_id": "id",
+        "expect": {
+          "status": "INACTIVE"
+        }
+      },
+      "unsubscribe": "DELETE /api/v1/eventHooks/{subscription_id}"
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "SSWS {token}"
+    }
+  },
   "onedrive": {
     "base": "https://graph.microsoft.com",
     "types": [

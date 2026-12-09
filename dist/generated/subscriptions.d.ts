@@ -1475,6 +1475,85 @@ export declare const subscriptions: {
             };
         };
     };
+    readonly okta: {
+        readonly base: "https://{host}";
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "Okta org domain";
+            readonly placeholder: "acme.okta.com";
+            readonly help: "Your org's whole Okta address, without https://. For https://acme.okta.com enter acme.okta.com. An org on okta.com, oktapreview.com or okta-emea.com can be entered. An org that reaches Okta only through a custom domain, or on another Okta domain, cannot be entered yet: Okta's pages do not say its OAuth sign-in addresses answer on a custom domain.";
+            readonly host: {
+                readonly suffixes: readonly ["okta.com", "oktapreview.com", "okta-emea.com"];
+            };
+        }];
+        readonly types: readonly [{
+            readonly type: "group.user_membership.add";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_token";
+            readonly request: "POST /api/v1/eventHooks";
+            readonly require_events: true;
+            readonly inputs: readonly [{
+                readonly id: "name";
+                readonly label: "Event hook name";
+            }];
+            readonly body: {
+                readonly name: "{name}";
+                readonly channel: {
+                    readonly type: "HTTP";
+                    readonly version: "1.0.0";
+                    readonly config: {
+                        readonly uri: "{events_url}";
+                        readonly authScheme: {
+                            readonly type: "HEADER";
+                            readonly key: "Authorization";
+                            readonly value: "{secret}";
+                        };
+                    };
+                };
+                readonly events: {
+                    readonly type: "EVENT_TYPE";
+                    readonly items: "{types}";
+                };
+            };
+            readonly id: "{id}";
+            readonly response_callback_url: "channel.config.uri";
+            readonly response_events: "events.items";
+            readonly secret: {
+                readonly generate: true;
+            };
+            readonly activate: {
+                readonly request: "POST /api/v1/eventHooks/{subscription_id}/lifecycle/verify";
+                readonly create_expect: {
+                    readonly status: "ACTIVE";
+                    readonly verificationStatus: "UNVERIFIED";
+                };
+                readonly response_id: "id";
+                readonly response_callback_url: "channel.config.uri";
+                readonly expect: {
+                    readonly status: "ACTIVE";
+                    readonly verificationStatus: "VERIFIED";
+                };
+                readonly get_challenge: {
+                    readonly header: "x-okta-verification-challenge";
+                    readonly auth_header: "Authorization";
+                    readonly reply_field: "verification";
+                };
+            };
+            readonly deactivate: {
+                readonly request: "POST /api/v1/eventHooks/{subscription_id}/lifecycle/deactivate";
+                readonly response_id: "id";
+                readonly expect: {
+                    readonly status: "INACTIVE";
+                };
+            };
+            readonly unsubscribe: "DELETE /api/v1/eventHooks/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "SSWS {token}";
+        };
+    };
     readonly onedrive: {
         readonly base: "https://graph.microsoft.com";
         readonly types: readonly [{

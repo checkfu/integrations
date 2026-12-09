@@ -164,11 +164,20 @@ function validateSubscriptionExample(subscribe: Record<string, unknown>, path: s
   if (activation !== undefined) {
     const phase = `${path}.activation`
     if (request === undefined || subscribe.activate === undefined || !isMapping(activation) ||
-        !hasOnlyKeys(activation, ["source", "request", "body", "confirmation"]) || !isMapping(activation.body) ||
+        !hasOnlyKeys(activation, ["source", "request", "body", "confirmation", "verification"]) || !isMapping(activation.body) ||
         !validSubscriptionRequestExample(activation.request, [])) {
       throw new Error(`${phase}: expected an exact activation request and JSON receipt for a staged registration`)
     }
     requireHttps(activation.source, `${phase}.source`)
+    const verification = activation.verification
+    if (verification !== undefined) {
+      if (!isMapping(subscribe.activate) || subscribe.activate.get_challenge === undefined ||
+          !isMapping(verification) || !hasOnlyKeys(verification, ["source", "headers", "body"]) ||
+          !stringMap(verification.headers) || !isMapping(verification.body)) {
+        throw new Error(`${phase}.verification: expected headers and a JSON reply for the activation GET`)
+      }
+      requireHttps(verification.source, `${phase}.verification.source`)
+    }
     const confirmation = activation.confirmation
     if (confirmation !== undefined) {
       if (!isMapping(subscribe.activate) || subscribe.activate.confirm === undefined || !isMapping(confirmation) ||
@@ -191,6 +200,16 @@ function validateSubscriptionExample(subscribe: Record<string, unknown>, path: s
       throw new Error(`${phase}: expected dated creation and renewal requests, a JSON receipt, and its expiry or null`)
     }
     requireHttps(renewal.source, `${phase}.source`)
+  }
+  const deactivation = example.deactivation
+  if (deactivation !== undefined) {
+    const phase = `${path}.deactivation`
+    if (request === undefined || subscribe.deactivate === undefined || !isMapping(deactivation) ||
+        !hasOnlyKeys(deactivation, ["source", "request", "body"]) || !isMapping(deactivation.body) ||
+        !validSubscriptionRequestExample(deactivation.request, [])) {
+      throw new Error(`${phase}: expected an exact deactivation request and JSON receipt`)
+    }
+    requireHttps(deactivation.source, `${phase}.source`)
   }
   if (example.cleanup_request !== undefined && (request === undefined || subscribe.unsubscribe === undefined ||
       !validSubscriptionRequestExample(example.cleanup_request, []))) {
@@ -420,6 +439,21 @@ function validateSubscriptionSecretLookup(subscribe: Record<string, unknown>, pa
   if (lookup.expect !== undefined) validateSubscriptionReceiptConditions(lookup.expect, `${path}.expect`)
 }
 
+function validateSubscriptionDeactivation(subscribe: Record<string, unknown>, path: string) {
+  const rule = subscribe.deactivate
+  if (rule === undefined) return
+  if (!isMapping(rule) || !hasOnlyKeys(rule, ["request", "response_id", "expect"]) ||
+      typeof rule.request !== "string" || rule.request.startsWith("DELETE ") ||
+      !subscriptionPath(rule.request)?.includes("{subscription_id}") ||
+      !subscriptionPath(subscribe.unsubscribe)?.includes("{subscription_id}") ||
+      !isMapping(rule.expect) || Object.keys(rule.expect).length === 0) {
+    throw new Error(`${path}: expected a mutation and subsequent removal of the same subscription ID with receipt conditions`)
+  }
+  validateSubscriptionTemplate(rule.request, new Set(["subscription_id"]), `${path}.request`, true)
+  requireJsonField(rule.response_id, `${path}.response_id`)
+  validateSubscriptionReceiptConditions(rule.expect, `${path}.expect`)
+}
+
 function validateSubscriptionActivation(subscribe: Record<string, unknown>, path: string) {
   const activate = subscribe.activate
   if (activate === undefined) return
@@ -460,6 +494,17 @@ function validateSubscriptionActivation(subscribe: Record<string, unknown>, path
     }
     requireJsonField(activate.response_callback_url, `${path}.response_callback_url`)
     validateSubscriptionTemplate(confirm.request, new Set(["subscription_id"]), `${path}.confirm.request`, true)
+  }
+  const getChallenge = activate.get_challenge
+  if (getChallenge !== undefined) {
+    if (!isMapping(getChallenge) || !hasOnlyKeys(getChallenge, ["header", "auth_header", "reply_field"]) ||
+        activate.challenge !== undefined || !isMapping(subscribe.secret) || !subscribe.secret.generate ||
+        typeof getChallenge.header !== "string" || !/^[a-z][a-z0-9-]{0,63}$/iu.test(getChallenge.header) ||
+        typeof getChallenge.auth_header !== "string" || !/^[a-z][a-z0-9-]{0,63}$/iu.test(getChallenge.auth_header) ||
+        getChallenge.auth_header.toLowerCase() === getChallenge.header.toLowerCase() ||
+        typeof getChallenge.reply_field !== "string" || !settingId.test(getChallenge.reply_field)) {
+      throw new Error(`${path}.get_challenge: expected separate challenge and authentication headers and a supplied secret`)
+    }
   }
   const challenge = activate.challenge
   if (challenge !== undefined && (!isMapping(challenge) ||
@@ -879,6 +924,7 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
       validateSubscriptionSecretLookup(subscribe, `${path}.subscribe.secret.retrieve`)
       if (subscribe.expect !== undefined) validateSubscriptionReceiptConditions(subscribe.expect, `${path}.subscribe.expect`)
       validateSubscriptionActivation(subscribe, `${path}.subscribe.activate`)
+      validateSubscriptionDeactivation(subscribe, `${path}.subscribe.deactivate`)
       validateSubscriptionExample(subscribe, `${path}.subscribe.response_example`)
     }
     const requireEvents = subscribe?.require_events
