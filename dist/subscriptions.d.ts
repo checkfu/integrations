@@ -45,6 +45,7 @@ export interface SubscriptionSetup {
     readonly canRenew: boolean;
     readonly canRemove: boolean;
     readonly canActivate?: true;
+    readonly requiresActivationConfirmation?: true;
 }
 export interface PreparedSubscription {
     readonly request: Request;
@@ -53,9 +54,10 @@ export interface PreparedSubscription {
 }
 type SubscriptionSource = string | ServiceDefinition;
 interface SubscriptionSetupOptions {
+    readonly confirmActivation?: true;
     readonly retrieveSecret?: true;
 }
-export declare function subscriptionSetup(source: SubscriptionSource, { retrieveSecret }?: SubscriptionSetupOptions): SubscriptionSetup | null;
+export declare function subscriptionSetup(source: SubscriptionSource, { retrieveSecret, confirmActivation }?: SubscriptionSetupOptions): SubscriptionSetup | null;
 export declare function subscriptionEvent(source: SubscriptionSource, event: string, options?: SubscriptionSetupOptions): string | null;
 export declare function subscriptionAccountRequest(source: SubscriptionSource, options: Pick<SubscriptionInput, "inputs" | "settings">): {
     readonly request: Request;
@@ -73,6 +75,9 @@ export declare function readSubscription(source: SubscriptionSource, response: R
 export declare const renewRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
 export declare const unsubscribeRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
 export declare const activateRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
+export declare function activationConfirmationRequest(source: SubscriptionSource, binding: SubscriptionBinding): Request | null;
+/** An accepted acknowledgement still needs a matching confirmation receipt. */
+export declare function readActivationAcknowledgement(source: SubscriptionSource, response: Response): Promise<boolean>;
 /** A host authorizes this read with the same account that created the subscription. */
 export declare function subscriptionSecretRequest(source: SubscriptionSource, binding: SubscriptionBinding): Request | null;
 export declare function readSubscriptionSecret(source: SubscriptionSource, response: Response): Promise<string | null>;

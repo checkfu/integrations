@@ -387,9 +387,98 @@ reference:
         - type: zen:event-type:user.time_zone_changed
           summary: A user's time zone changed.
       subscribe:
-        credential: app
+        credential: api_token
+        request: POST /api/v2/webhooks
+        event_types:
+          - zen:event-type:ticket.created
+          - zen:event-type:ticket.agent_assignment_changed
+        require_events: true
+        inputs:
+          - id: name
+            label: Webhook name
+        body:
+          webhook:
+            name: "{name}"
+            endpoint: "{events_url}"
+            http_method: POST
+            request_format: json
+            status: inactive
+            subscriptions: "{types}"
+        id: "{webhook.id}"
+        response_callback_url: webhook.endpoint
+        response_events: webhook.subscriptions
         secret:
-          from_response: "{signing_secret.secret}"
+          retrieve:
+            request: GET /api/v2/webhooks/{subscription_id}/signing_secret
+            field: signing_secret.secret
+            expect: { signing_secret.algorithm: SHA256 }
+        activate:
+          request: PATCH /api/v2/webhooks/{subscription_id}
+          request_media_type: application/merge-patch+json
+          body: { webhook: { status: active } }
+          create_expect: { webhook.status: inactive }
+          response_id: webhook.id
+          response_callback_url: webhook.endpoint
+          expect: { webhook.status: active }
+          confirm:
+            request: GET /api/v2/webhooks/{subscription_id}
+            acknowledgement_status: 204
+        unsubscribe: DELETE /api/v2/webhooks/{subscription_id}
+        response_example:
+          source: https://developer.zendesk.com/api-reference/webhooks/webhooks-api/webhooks/#create-webhook
+          request_url: https://example.com/webhooks
+          request_events: [zen:event-type:ticket.created]
+          request:
+            method: POST
+            url: https://fixture-tenant.zendesk.com/api/v2/webhooks
+            settings: { subdomain: fixture-tenant }
+            inputs: { name: New tickets }
+            body:
+              webhook:
+                name: New tickets
+                endpoint: https://example.com/webhooks
+                http_method: POST
+                request_format: json
+                status: inactive
+                subscriptions: [zen:event-type:ticket.created]
+          body:
+            webhook:
+              id: 01EJFTSCC78X5V07NPY2MHR00M
+              endpoint: https://example.com/webhooks
+              status: inactive
+              subscriptions: [zen:event-type:ticket.created]
+          secret_retrieval:
+            source: https://developer.zendesk.com/api-reference/webhooks/webhooks-api/webhooks/#show-webhook-signing-secret
+            request:
+              method: GET
+              url: https://fixture-tenant.zendesk.com/api/v2/webhooks/01EJFTSCC78X5V07NPY2MHR00M/signing_secret
+            body: { signing_secret: { algorithm: SHA256, secret: fixture-zendesk-signing-key } }
+            secret: fixture-zendesk-signing-key
+          activation:
+            source: https://developer.zendesk.com/api-reference/webhooks/webhooks-api/webhooks/#patch-webhook
+            request:
+              method: PATCH
+              url: https://fixture-tenant.zendesk.com/api/v2/webhooks/01EJFTSCC78X5V07NPY2MHR00M
+              headers: { Content-Type: application/merge-patch+json }
+              body: { webhook: { status: active } }
+            confirmation:
+              source: https://developer.zendesk.com/api-reference/webhooks/webhooks-api/webhooks/#show-webhook
+              request:
+                method: GET
+                url: https://fixture-tenant.zendesk.com/api/v2/webhooks/01EJFTSCC78X5V07NPY2MHR00M
+              acknowledgement_status: 204
+            body:
+              webhook:
+                id: 01EJFTSCC78X5V07NPY2MHR00M
+                endpoint: https://example.com/webhooks
+                status: active
+                subscriptions: [zen:event-type:ticket.created]
+          cleanup_request:
+            method: DELETE
+            url: https://fixture-tenant.zendesk.com/api/v2/webhooks/01EJFTSCC78X5V07NPY2MHR00M
+          cleanup_response:
+            source: https://developer.zendesk.com/api-reference/webhooks/webhooks-api/webhooks/#delete-webhook
+            status: 204
   settings:
     - id: subdomain
       label: Zendesk subdomain

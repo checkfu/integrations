@@ -1,4 +1,4 @@
-import { hasExactValue, isSubscriptionLookup, subscriptionPath, subscriptionResponseFieldPattern } from "./subscription-template.ts"
+import { hasExactValue, isSubscriptionLookup, subscriptionJsonMediaType, subscriptionPath, subscriptionResponseFieldPattern } from "./subscription-template.ts"
 
 export function isMapping(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value)
@@ -102,12 +102,17 @@ function requireHttps(value: unknown, path: string) {
   throw new Error(`${path}: expected an HTTPS URL or a balanced HTTPS template`)
 }
 
-function validSubscriptionRequestExample(request: unknown, keys: readonly string[]): boolean {
+function validSubscriptionRequestExample(request: unknown, keys: readonly string[], lookup = false): boolean {
   return isMapping(request) && hasOnlyKeys(request, ["method", "url", "headers", "body", ...keys]) &&
-    typeof request.method === "string" && /^(?:POST|PUT|PATCH|DELETE)$/u.test(request.method) &&
+    typeof request.method === "string" && (lookup ? request.method === "GET" && request.body === undefined :
+      /^(?:POST|PUT|PATCH|DELETE)$/u.test(request.method)) &&
     typeof request.url === "string" && !/[{}\s]/u.test(request.url) && resolvedHttps(request.url) &&
     (request.headers === undefined || stringMap(request.headers)) &&
     (request.body === undefined || isMapping(request.body) || typeof request.body === "string")
+}
+
+function successfulStatus(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 200 && value <= 299
 }
 
 function subscriptionExampleDate(value: unknown): value is string {
@@ -144,15 +149,36 @@ function validateSubscriptionExample(subscribe: Record<string, unknown>, path: s
       (request.secret !== undefined && !nonempty(request.secret)))) {
     throw new Error(`${path}.request: expected a resolved HTTPS request and its fixture inputs`)
   }
+  const retrieval = example.secret_retrieval
+  if (retrieval !== undefined) {
+    const phase = `${path}.secret_retrieval`
+    if (request === undefined || !isMapping(subscribe.secret) || subscribe.secret.retrieve === undefined ||
+        !isMapping(retrieval) || !hasOnlyKeys(retrieval, ["source", "request", "body", "secret"]) ||
+        !isMapping(retrieval.body) || !nonempty(retrieval.secret) ||
+        !validSubscriptionRequestExample(retrieval.request, [], true)) {
+      throw new Error(`${phase}: expected a credential-free secret lookup request and its response fixture`)
+    }
+    requireHttps(retrieval.source, `${phase}.source`)
+  }
   const activation = example.activation
   if (activation !== undefined) {
     const phase = `${path}.activation`
     if (request === undefined || subscribe.activate === undefined || !isMapping(activation) ||
-        !hasOnlyKeys(activation, ["source", "request", "body"]) || !isMapping(activation.body) ||
+        !hasOnlyKeys(activation, ["source", "request", "body", "confirmation"]) || !isMapping(activation.body) ||
         !validSubscriptionRequestExample(activation.request, [])) {
       throw new Error(`${phase}: expected an exact activation request and JSON receipt for a staged registration`)
     }
     requireHttps(activation.source, `${phase}.source`)
+    const confirmation = activation.confirmation
+    if (confirmation !== undefined) {
+      if (!isMapping(subscribe.activate) || subscribe.activate.confirm === undefined || !isMapping(confirmation) ||
+          !hasOnlyKeys(confirmation, ["source", "request", "acknowledgement_status"]) ||
+          !successfulStatus(confirmation.acknowledgement_status) ||
+          !validSubscriptionRequestExample(confirmation.request, [], true)) {
+        throw new Error(`${phase}.confirmation: expected the activation acknowledgement and a follow-up GET fixture`)
+      }
+      requireHttps(confirmation.source, `${phase}.confirmation.source`)
+    }
   }
   const renewal = example.renewal
   if (renewal !== undefined) {
@@ -174,8 +200,7 @@ function validateSubscriptionExample(subscribe: Record<string, unknown>, path: s
   if (cleanup !== undefined) {
     const phase = `${path}.cleanup_response`
     if (example.cleanup_request === undefined || !isMapping(cleanup) ||
-        !hasOnlyKeys(cleanup, ["source", "status", "body"]) || typeof cleanup.status !== "number" ||
-        !Number.isInteger(cleanup.status) || cleanup.status < 200 || cleanup.status > 299 ||
+        !hasOnlyKeys(cleanup, ["source", "status", "body"]) || !successfulStatus(cleanup.status) ||
         (cleanup.body !== undefined && (!isMapping(cleanup.body) || cleanup.status === 204 || cleanup.status === 205))) {
       throw new Error(`${phase}: expected a cleanup request fixture and a successful HTTP response`)
     }
@@ -421,6 +446,20 @@ function validateSubscriptionActivation(subscribe: Record<string, unknown>, path
       throw new Error(`${path}.${name}: expected explicit receipt conditions`)
     }
     validateSubscriptionReceiptConditions(conditions, `${path}.${name}`)
+  }
+  const mediaType = activate.request_media_type
+  if (mediaType !== undefined && (typeof mediaType !== "string" || !subscriptionJsonMediaType.test(mediaType) ||
+      !isMapping(activate.body))) {
+    throw new Error(`${path}.request_media_type: expected a JSON media type for the activation body`)
+  }
+  const confirm = activate.confirm
+  if (confirm !== undefined) {
+    if (!isMapping(confirm) || !hasOnlyKeys(confirm, ["request", "acknowledgement_status"]) ||
+        !isSubscriptionLookup(confirm.request) || !successfulStatus(confirm.acknowledgement_status)) {
+      throw new Error(`${path}.confirm: expected a success status and a GET for the entire subscription_id segment`)
+    }
+    requireJsonField(activate.response_callback_url, `${path}.response_callback_url`)
+    validateSubscriptionTemplate(confirm.request, new Set(["subscription_id"]), `${path}.confirm.request`, true)
   }
   const challenge = activate.challenge
   if (challenge !== undefined && (!isMapping(challenge) ||

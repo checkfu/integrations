@@ -267,10 +267,21 @@ export interface WebhookSubscription {
       readonly settings?: Readonly<Record<string, string>>
       readonly secret?: string
     }
+    readonly secret_retrieval?: {
+      readonly source: string
+      readonly request: SubscriptionRequestExample
+      readonly body: JsonObject
+      readonly secret: string
+    }
     readonly activation?: {
       readonly source: string
       readonly request: SubscriptionRequestExample
       readonly body: JsonObject
+      readonly confirmation?: {
+        readonly source: string
+        readonly request: SubscriptionRequestExample
+        readonly acknowledgement_status: number
+      }
     }
     readonly renewal?: {
       readonly source: string
@@ -299,6 +310,8 @@ export interface WebhookSubscription {
     readonly response_id: string
     readonly response_callback_url?: string
     readonly expect: SubscriptionReceiptConditions
+    readonly request_media_type?: "application/json" | `application/${string}+json`
+    readonly confirm?: { readonly request: string; readonly acknowledgement_status: number }
     readonly challenge?: {
       readonly header: string
       readonly value_field: string

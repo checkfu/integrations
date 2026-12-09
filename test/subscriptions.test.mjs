@@ -59,6 +59,40 @@ test("staged registration requires a disabled create receipt and an exact succes
   }
 })
 
+test("a bodyless activation requires a read-back of the same active registration", async () => {
+  const definition = /** @type {any} */ (structuredClone(github))
+  const { subscribe } = definition.reference.surfaces.events
+  delete subscribe.response_example
+  subscribe.response_callback_url = "config.url"
+  subscribe.activate = {
+    create_expect: { active: false }, request: "PATCH /hooks/{subscription_id}", body: { active: true },
+    request_media_type: "application/merge-patch+json", response_id: "id", response_callback_url: "config.url",
+    expect: { active: true }, confirm: { request: "GET /hooks/{subscription_id}", acknowledgement_status: 204 },
+  }
+  const source = defineService(definition)
+  assert.equal(subscriptions.subscriptionSetup(source), null)
+  assert.equal(subscriptions.subscriptionSetup(source, { confirmActivation: true })?.requiresActivationConfirmation, true)
+  const bound = { id: "1234", inputs }
+  const mutation = subscriptions.activateRequest(source, bound)
+  assert.equal(mutation?.headers.get("content-type"), "application/merge-patch+json")
+  assert.equal(await subscriptions.readActivationAcknowledgement(source, new Response(null, { status: 204 })), true)
+  assert.equal(await subscriptions.readActivationAcknowledgement(source, new Response(null, { status: 200 })), false)
+  const expected = { expectedSubscriptionId: "1234", expectedCallbackUrl: endpoint }
+  assert.equal(await subscriptions.readActivation(source, new Response(null, { status: 204 }), expected), false)
+  const read = subscriptions.activationConfirmationRequest(source, bound)
+  assert.equal(read?.url, "https://api.github.com/hooks/1234")
+  assert.equal(read?.method, "GET")
+  assert.equal(read?.redirect, "manual")
+  assert.equal(read?.headers.has("authorization"), false)
+  const receipt = { id: 1234, active: true, config: { url: endpoint } }
+  assert.equal(await subscriptions.readActivation(source, Response.json(receipt), expected), true)
+  for (const mismatch of [{ id: 4321 }, { active: false }, { config: { url: "https://other.example.com/hook" } }]) {
+    assert.equal(await subscriptions.readActivation(source, Response.json({ ...receipt, ...mismatch }), expected), false)
+  }
+  subscribe.activate.confirm.request = "GET /hooks?id={subscription_id}"
+  assert.throws(() => defineService(definition), /activate\.confirm/u)
+})
+
 test("a registration challenge echoes only the nonce bound to its stored receipt", () => {
   const definition = /** @type {any} */ (structuredClone(github))
   const { subscribe } = definition.reference.surfaces.events
@@ -531,6 +565,9 @@ test("catalog registration fixtures parse with no API credential or transport", 
       assert.ok(example.cleanup_response, `${id} cleanup response fixture`)
     }
     if (subscribe.renew !== undefined) assert.ok(example.renewal, `${id} renewal fixture`)
+    if (subscribe.secret.retrieve !== undefined) assert.ok(example.secret_retrieval, `${id} secret retrieval fixture`)
+    if (subscribe.activate?.confirm !== undefined) assert.ok(example.activation?.confirmation, `${id} activation confirmation fixture`)
+    const capabilities = /** @type {const} */ ({ retrieveSecret: true, confirmActivation: true })
     const { body } = example
     let verifiedAccount
     if (subscribe.account_check === true) {
@@ -541,7 +578,7 @@ test("catalog registration fixtures parse with no API credential or transport", 
       assert.ok(selected && subscribe.account_input, id)
       const options = {
         url: endpoint,
-        events: [subscriptions.subscriptionSetup(id).events[0]],
+        events: [subscriptions.subscriptionSetup(id, capabilities).events[0]],
         inputs: { [subscribe.account_input]: selected },
         settings: check.settings,
       }
@@ -578,7 +615,7 @@ test("catalog registration fixtures parse with no API credential or transport", 
         url: example.request_url, events: example.request_events,
         inputs: expectedRequest.inputs, settings: expectedRequest.settings, secret: expectedRequest.secret, nowMs: createdAt,
       }
-      const setup = subscriptions.subscriptionSetup(source)
+      const setup = subscriptions.subscriptionSetup(source, capabilities)
       assert.ok(setup, id)
       const { request, credential, secret } = subscribeRequest(source, options, verifiedAccount)
       assert.equal(credential, subscribe.credential, id)
@@ -591,10 +628,24 @@ test("catalog registration fixtures parse with no API credential or transport", 
         assert.throws(() => subscribeRequest(source, { ...options, secret: undefined }, verifiedAccount), /secret/u, id)
       }
       const binding = { ...receipt, inputs: options.inputs, settings: options.settings }
+      const retrieval = example.secret_retrieval
+      if (retrieval !== undefined) {
+        await assertRequestExample(subscriptions.subscriptionSecretRequest(source, binding), retrieval.request,
+          credentialHeader, `${id} secret retrieval`)
+        assert.equal(await subscriptions.readSubscriptionSecret(source, Response.json(retrieval.body)), retrieval.secret,
+          `${id} signing secret`)
+      }
       const activation = example.activation
       if (activation !== undefined) {
         await assertRequestExample(subscriptions.activateRequest(source, binding), activation.request, credentialHeader, `${id} activation`)
         assert.ok(receipt.id, id)
+        const confirm = activation.confirmation
+        if (confirm !== undefined) {
+          assert.equal(await subscriptions.readActivationAcknowledgement(source,
+            new Response(null, { status: confirm.acknowledgement_status })), true, `${id} activation acknowledgement`)
+          await assertRequestExample(subscriptions.activationConfirmationRequest(source, binding), confirm.request,
+            credentialHeader, `${id} activation confirmation`)
+        }
         assert.equal(await subscriptions.readActivation(source, Response.json(activation.body), {
           expectedSubscriptionId: receipt.id, expectedCallbackUrl: options.url,
         }), true, `${id} activation receipt`)

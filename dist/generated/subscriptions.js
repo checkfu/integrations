@@ -5023,5 +5023,86 @@ export const subscriptions = {
             },
             "unsubscribe": "DELETE /v2/webhooks/{subscription_id}"
         }
+    },
+    "zendesk": {
+        "base": "https://{subdomain}.zendesk.com",
+        "settings": [
+            {
+                "id": "subdomain",
+                "label": "Zendesk subdomain",
+                "placeholder": "mondocam",
+                "help": "The first part of your Zendesk address. If the address is https://mondocam.zendesk.com, enter mondocam. Use your Zendesk core subdomain, not a host-mapped one.",
+                "pattern": "^[A-Za-z0-9-]+$"
+            }
+        ],
+        "types": [
+            {
+                "type": "zen:event-type:ticket.agent_assignment_changed"
+            },
+            {
+                "type": "zen:event-type:ticket.created"
+            }
+        ],
+        "subscribe": {
+            "credential": "api_token",
+            "request": "POST /api/v2/webhooks",
+            "require_events": true,
+            "inputs": [
+                {
+                    "id": "name",
+                    "label": "Webhook name"
+                }
+            ],
+            "body": {
+                "webhook": {
+                    "name": "{name}",
+                    "endpoint": "{events_url}",
+                    "http_method": "POST",
+                    "request_format": "json",
+                    "status": "inactive",
+                    "subscriptions": "{types}"
+                }
+            },
+            "id": "{webhook.id}",
+            "response_callback_url": "webhook.endpoint",
+            "response_events": "webhook.subscriptions",
+            "secret": {
+                "retrieve": {
+                    "request": "GET /api/v2/webhooks/{subscription_id}/signing_secret",
+                    "field": "signing_secret.secret",
+                    "expect": {
+                        "signing_secret.algorithm": "SHA256"
+                    }
+                }
+            },
+            "activate": {
+                "request": "PATCH /api/v2/webhooks/{subscription_id}",
+                "request_media_type": "application/merge-patch+json",
+                "body": {
+                    "webhook": {
+                        "status": "active"
+                    }
+                },
+                "create_expect": {
+                    "webhook.status": "inactive"
+                },
+                "response_id": "webhook.id",
+                "response_callback_url": "webhook.endpoint",
+                "expect": {
+                    "webhook.status": "active"
+                },
+                "confirm": {
+                    "request": "GET /api/v2/webhooks/{subscription_id}",
+                    "acknowledgement_status": 204
+                }
+            },
+            "unsubscribe": "DELETE /api/v2/webhooks/{subscription_id}"
+        },
+        "send": {
+            "basic": {
+                "username": "{email}/token",
+                "password": "{api_token}"
+            }
+        }
     }
 };

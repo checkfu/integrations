@@ -55,6 +55,7 @@ export interface SubscriptionSetup {
   readonly canRenew: boolean
   readonly canRemove: boolean
   readonly canActivate?: true
+  readonly requiresActivationConfirmation?: true
 }
 
 export interface PreparedSubscription {
@@ -91,17 +92,19 @@ function secretMode(subscribe: WebhookSubscription): PreparedSubscription["secre
 }
 
 interface SubscriptionSetupOptions {
+  readonly confirmActivation?: true
   readonly retrieveSecret?: true
 }
 
 export function subscriptionSetup(
-  source: SubscriptionSource, { retrieveSecret }: SubscriptionSetupOptions = {},
+  source: SubscriptionSource, { retrieveSecret, confirmActivation }: SubscriptionSetupOptions = {},
 ): SubscriptionSetup | null {
   const definition = definitionOf(source)
   if (definition === null || definition.subscribe.request === undefined) return null
   const { subscribe, settings, types, send } = definition
   const secret = secretMode(subscribe)
   if (secret === "retrieved" && retrieveSecret !== true) return null
+  if (subscribe.activate?.confirm !== undefined && confirmActivation !== true) return null
   const generate = subscribe.secret.generate
   return {
     credential: subscribe.credential,
@@ -118,6 +121,7 @@ export function subscriptionSetup(
     canRenew: subscribe.renew !== undefined,
     canRemove: subscribe.unsubscribe !== undefined,
     ...(subscribe.activate === undefined ? {} : { canActivate: true }),
+    ...(subscribe.activate?.confirm === undefined ? {} : { requiresActivationConfirmation: true }),
   }
 }
 
@@ -180,7 +184,11 @@ function requestOf(
   values: TemplateValues,
   settings: Values | undefined,
   body: JsonObject | undefined,
-  { encoding, lookup }: { readonly encoding?: WebhookSubscription["body_encoding"]; readonly lookup?: true } = {},
+  { encoding, lookup, mediaType }: {
+    readonly encoding?: WebhookSubscription["body_encoding"]
+    readonly lookup?: true
+    readonly mediaType?: NonNullable<WebhookSubscription["activate"]>["request_media_type"]
+  } = {},
 ): Request {
   const rule = (lookup === true ? subscriptionLookupPattern : subscriptionRequestPattern).exec(template)
   if (rule === null) throw new Error("Invalid subscription request.")
@@ -208,6 +216,7 @@ function requestOf(
   const headers = new Headers({ accept: "application/json" })
   if (body !== undefined) headers.set("content-type", "application/json")
   headersForSettings(definition.headers, definition.settings, settings, headers)
+  if (body !== undefined && mediaType !== undefined) headers.set("content-type", mediaType)
   if (body !== undefined && encoding === "form") headers.set("content-type", "application/x-www-form-urlencoded")
   const integers = new Set(definition.subscribe.inputs?.filter(field => field.body_type === "integer").map(field => field.id))
   return new Request(url, {
@@ -416,7 +425,9 @@ function followUp(source: SubscriptionSource, binding: SubscriptionBinding, acti
     ...(binding.id === null ? {} : { subscription_id: binding.id }),
     ...(until === null ? {} : { expires_at: until }),
   }
-  return requestOf(definition, rule.request, values, binding.settings, rule.body)
+  return requestOf(definition, rule.request, values, binding.settings, rule.body, {
+    mediaType: action === "activate" ? subscribe.activate?.request_media_type : undefined,
+  })
 }
 
 export const renewRequest = (source: SubscriptionSource, binding: SubscriptionBinding): Request | null =>
@@ -428,12 +439,27 @@ export const unsubscribeRequest = (source: SubscriptionSource, binding: Subscrip
 export const activateRequest = (source: SubscriptionSource, binding: SubscriptionBinding): Request | null =>
   typeof binding.id === "string" && binding.id !== "" ? followUp(source, binding, "activate") : null
 
+function lookupRequest(definition: SubscriptionDefinition, request: string | undefined, binding: SubscriptionBinding): Request | null {
+  if (typeof binding.id !== "string" || binding.id === "" || !isSubscriptionLookup(request)) return null
+  return requestOf(definition, request, { subscription_id: binding.id }, binding.settings, undefined, { lookup: true })
+}
+
+export function activationConfirmationRequest(source: SubscriptionSource, binding: SubscriptionBinding): Request | null {
+  const definition = get(source)
+  return lookupRequest(definition, definition.subscribe.activate?.confirm?.request, binding)
+}
+
+/** An accepted acknowledgement still needs a matching confirmation receipt. */
+export async function readActivationAcknowledgement(source: SubscriptionSource, response: Response): Promise<boolean> {
+  const expected = get(source).subscribe.activate?.confirm?.acknowledgement_status
+  await response.body?.cancel().catch(() => undefined)
+  return response.ok && !response.redirected && response.status === expected
+}
+
 /** A host authorizes this read with the same account that created the subscription. */
 export function subscriptionSecretRequest(source: SubscriptionSource, binding: SubscriptionBinding): Request | null {
   const definition = get(source)
-  const request = definition.subscribe.secret.retrieve?.request
-  if (typeof binding.id !== "string" || binding.id === "" || !isSubscriptionLookup(request)) return null
-  return requestOf(definition, request, { subscription_id: binding.id }, binding.settings, undefined, { lookup: true })
+  return lookupRequest(definition, definition.subscribe.secret.retrieve?.request, binding)
 }
 
 export async function readSubscriptionSecret(source: SubscriptionSource, response: Response): Promise<string | null> {

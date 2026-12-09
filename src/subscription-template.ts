@@ -1,4 +1,5 @@
 export const subscriptionRequestPattern = /^(POST|PUT|PATCH|DELETE) (\/[^\s\\]*)$/u
+export const subscriptionJsonMediaType = /^application\/(?:json|[a-z0-9][a-z0-9._+-]*\+json)$/iu
 export const subscriptionLookupPattern = /^(GET) (\/[^\s\\]*)$/u
 export const subscriptionResponseFieldPattern = /^\{([A-Za-z0-9_.-]+)\}$/u
 
