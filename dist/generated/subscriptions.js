@@ -1355,6 +1355,99 @@ export const subscriptions = {
             }
         }
     },
+    "onedrive": {
+        "base": "https://graph.microsoft.com",
+        "types": [
+            {
+                "type": "updated"
+            }
+        ],
+        "subscribe": {
+            "credential": "entra_app",
+            "request": "POST /v1.0/subscriptions",
+            "body": {
+                "changeType": "{types}",
+                "notificationUrl": "{events_url}",
+                "resource": "me/drive/root",
+                "expirationDateTime": "{expires_at}",
+                "clientState": "{secret}"
+            },
+            "types_as": "comma",
+            "secret": {
+                "generate": {
+                    "max_length": 128
+                }
+            },
+            "id": "{id}",
+            "expires_at": "{expirationDateTime}",
+            "lasts_seconds": 2538000,
+            "renew": {
+                "request": "PATCH /v1.0/subscriptions/{subscription_id}",
+                "response_id": "id",
+                "body": {
+                    "expirationDateTime": "{expires_at}"
+                }
+            },
+            "unsubscribe": "DELETE /v1.0/subscriptions/{subscription_id}",
+            "response_callback_url": "notificationUrl",
+            "response_events": "changeType",
+            "response_events_format": "comma"
+        }
+    },
+    "outlook": {
+        "base": "https://graph.microsoft.com",
+        "types": [
+            {
+                "type": "created"
+            },
+            {
+                "type": "updated"
+            },
+            {
+                "type": "deleted"
+            }
+        ],
+        "subscribe": {
+            "credential": "sign_in",
+            "request": "POST /v1.0/subscriptions",
+            "inputs": [
+                {
+                    "id": "resource",
+                    "label": "Resource",
+                    "placeholder": "me/events",
+                    "help": "me/mailFolders('Inbox')/messages for new mail in the inbox, me/messages for every folder, or me/events for calendar events.",
+                    "pattern": "^me/(messages|events|mailFolders\\('[A-Za-z]+'\\)/messages)$"
+                }
+            ],
+            "body": {
+                "changeType": "{types}",
+                "notificationUrl": "{events_url}",
+                "resource": "{resource}",
+                "expirationDateTime": "{expires_at}",
+                "clientState": "{secret}"
+            },
+            "types_as": "comma",
+            "lasts_seconds": 604800,
+            "renew": {
+                "request": "PATCH /v1.0/subscriptions/{subscription_id}",
+                "response_id": "id",
+                "body": {
+                    "expirationDateTime": "{expires_at}"
+                }
+            },
+            "secret": {
+                "generate": {
+                    "max_length": 128
+                }
+            },
+            "id": "{id}",
+            "expires_at": "{expirationDateTime}",
+            "unsubscribe": "DELETE /v1.0/subscriptions/{subscription_id}",
+            "response_callback_url": "notificationUrl",
+            "response_events": "changeType",
+            "response_events_format": "comma"
+        }
+    },
     "paddle": {
         "base": "https://api.paddle.com",
         "types": [

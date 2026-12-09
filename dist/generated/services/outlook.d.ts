@@ -196,6 +196,21 @@ declare const _default: {
                     readonly id: "{id}";
                     readonly expires_at: "{expirationDateTime}";
                     readonly unsubscribe: "DELETE /v1.0/subscriptions/{subscription_id}";
+                    readonly response_callback_url: "notificationUrl";
+                    readonly response_events: "changeType";
+                    readonly response_events_format: "comma";
+                    readonly response_example: {
+                        readonly source: "https://learn.microsoft.com/en-us/graph/api/subscription-post-subscriptions?view=graph-rest-1.0";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["created"];
+                        readonly body: {
+                            readonly id: "7f105c7d-2dc5-4530-97cd-4e7ae6534c07";
+                            readonly resource: "me/mailFolders('Inbox')/messages";
+                            readonly changeType: "created";
+                            readonly notificationUrl: "https://example.com/webhooks";
+                            readonly expirationDateTime: "2026-12-07T17:30:00.9825275+00:00";
+                        };
+                    };
                 };
             };
         };

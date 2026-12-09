@@ -1055,6 +1055,91 @@ export declare const subscriptions: {
             };
         };
     };
+    readonly onedrive: {
+        readonly base: "https://graph.microsoft.com";
+        readonly types: readonly [{
+            readonly type: "updated";
+        }];
+        readonly subscribe: {
+            readonly credential: "entra_app";
+            readonly request: "POST /v1.0/subscriptions";
+            readonly body: {
+                readonly changeType: "{types}";
+                readonly notificationUrl: "{events_url}";
+                readonly resource: "me/drive/root";
+                readonly expirationDateTime: "{expires_at}";
+                readonly clientState: "{secret}";
+            };
+            readonly types_as: "comma";
+            readonly secret: {
+                readonly generate: {
+                    readonly max_length: 128;
+                };
+            };
+            readonly id: "{id}";
+            readonly expires_at: "{expirationDateTime}";
+            readonly lasts_seconds: 2538000;
+            readonly renew: {
+                readonly request: "PATCH /v1.0/subscriptions/{subscription_id}";
+                readonly response_id: "id";
+                readonly body: {
+                    readonly expirationDateTime: "{expires_at}";
+                };
+            };
+            readonly unsubscribe: "DELETE /v1.0/subscriptions/{subscription_id}";
+            readonly response_callback_url: "notificationUrl";
+            readonly response_events: "changeType";
+            readonly response_events_format: "comma";
+        };
+    };
+    readonly outlook: {
+        readonly base: "https://graph.microsoft.com";
+        readonly types: readonly [{
+            readonly type: "created";
+        }, {
+            readonly type: "updated";
+        }, {
+            readonly type: "deleted";
+        }];
+        readonly subscribe: {
+            readonly credential: "sign_in";
+            readonly request: "POST /v1.0/subscriptions";
+            readonly inputs: readonly [{
+                readonly id: "resource";
+                readonly label: "Resource";
+                readonly placeholder: "me/events";
+                readonly help: "me/mailFolders('Inbox')/messages for new mail in the inbox, me/messages for every folder, or me/events for calendar events.";
+                readonly pattern: "^me/(messages|events|mailFolders\\('[A-Za-z]+'\\)/messages)$";
+            }];
+            readonly body: {
+                readonly changeType: "{types}";
+                readonly notificationUrl: "{events_url}";
+                readonly resource: "{resource}";
+                readonly expirationDateTime: "{expires_at}";
+                readonly clientState: "{secret}";
+            };
+            readonly types_as: "comma";
+            readonly lasts_seconds: 604800;
+            readonly renew: {
+                readonly request: "PATCH /v1.0/subscriptions/{subscription_id}";
+                readonly response_id: "id";
+                readonly body: {
+                    readonly expirationDateTime: "{expires_at}";
+                };
+            };
+            readonly secret: {
+                readonly generate: {
+                    readonly max_length: 128;
+                };
+            };
+            readonly id: "{id}";
+            readonly expires_at: "{expirationDateTime}";
+            readonly unsubscribe: "DELETE /v1.0/subscriptions/{subscription_id}";
+            readonly response_callback_url: "notificationUrl";
+            readonly response_events: "changeType";
+            readonly response_events_format: "comma";
+        };
+    };
     readonly paddle: {
         readonly base: "https://api.paddle.com";
         readonly types: readonly [{
