@@ -30,6 +30,36 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In the AgentMail Console, select the webhook in its organization or inbox.", "Use this callback URL: {events_url}", "Choose the events and copy the webhook signing secret."];
     };
+    readonly airtable: {
+        readonly name: "Airtable";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly header: "X-Airtable-Content-MAC";
+            readonly header_format: "hmac-sha256={signature}";
+            readonly signed_content: "{body}";
+            readonly secret: {
+                readonly decode: "base64";
+            };
+        }];
+        readonly fields: {};
+        readonly notificationPoll: {
+            readonly event: "changes";
+            readonly poll: "webhook_payloads";
+            readonly inputs: readonly [{
+                readonly input: "baseId";
+                readonly field: "base.id";
+                readonly pattern: "^app[A-Za-z0-9]{14}$";
+            }, {
+                readonly input: "webhookId";
+                readonly field: "webhook.id";
+                readonly fromReceipt: true;
+                readonly pattern: "^ach[A-Za-z0-9]{14}$";
+            }];
+        };
+        readonly instructions: readonly ["Create a webhook with the Create a webhook request for your base, and send this address as its notificationUrl.", "Notification address: {events_url}", "Copy the macSecretBase64 from the answer into the box below, because it cannot be retrieved later.", "Airtable sends only a ping, so fetch the changes with List webhook payloads and keep the webhook alive by calling it or Refresh webhook within 7 days."];
+    };
     readonly beehiiv: {
         readonly name: "Beehiiv";
         readonly setup: "import";

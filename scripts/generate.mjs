@@ -2,7 +2,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { definitionSources, readDefinition, staleSourceLines, validateReference } from "./catalog-yaml.mjs"
 import { webhookEvidence } from "./webhook-evidence.mjs"
 import { webhookPlan } from "../src/webhook-plan.ts"
-import { configuredManualWebhookSetup } from "../src/webhook-setup-plan.ts"
+import { configuredWebhookSetup } from "../src/webhook-setup-plan.ts"
 import { verifiedIndex } from "./index-records.mjs"
 import { readAuthorizationOptions } from "./oauth-authorization.mjs"
 
@@ -135,8 +135,8 @@ function runtimeProvider({ name, reference }) {
 const supportedWebhook = (id, definition) =>
   definition.surfaces?.webhook !== undefined && ["sdk", "example"].includes(webhookEvidence(id, definition))
 
-const manualWebhook = (id, definition) =>
-  supportedWebhook(id, definition) ? configuredManualWebhookSetup(id, definition) : null
+const webhookSetup = (id, definition) =>
+  supportedWebhook(id, definition) ? configuredWebhookSetup(id, definition) : null
 
 function serviceCapabilities(id, definition) {
   const { surfaces, reference } = definition
@@ -147,12 +147,12 @@ function serviceCapabilities(id, definition) {
   if (upstream?.cli) capabilities.push({ kind: "connector", surface: "cli", supported: false })
   if (upstream?.poll) capabilities.push({ kind: "trigger", surface: "poll", supported: true })
   if (surfaces?.webhook || upstream?.events) {
-    const setup = manualWebhook(id, definition)
+    const setup = webhookSetup(id, definition)
     capabilities.push({
       kind: "trigger", surface: "webhook",
       supported: supportedWebhook(id, definition),
-      ...(setup === null ? {} : setup.requiresTimestampTolerance
-        ? { manualSetupWithHostTimestamp: true } : { manualSetup: true }),
+      ...(setup === null ? {} : setup.managedOnly ? { managedSetup: true }
+        : setup.requiresTimestampTolerance ? { manualSetupWithHostTimestamp: true } : { manualSetup: true }),
     })
   }
   if (surfaces?.channel || upstream?.channel) capabilities.push({ kind: "channel", surface: "channel", supported: surfaces?.channel !== undefined })
@@ -298,8 +298,8 @@ if (stale) {
       },
     ),
     render(services, "services", "webhooks", "WebhookDefinition", (definition, id) => webhookPlan(id, definition)),
-    render(services, "services", "webhook-setup", "ManualWebhookSetup", (definition, id) =>
-      manualWebhook(id, definition),
+    render(services, "services", "webhook-setup", "WebhookSetup", (definition, id) =>
+      webhookSetup(id, definition),
     ),
     renderCatalog(providers, services, apiActionDocument),
     renderIndex(services),

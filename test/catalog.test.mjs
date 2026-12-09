@@ -85,8 +85,8 @@ test("multiple surfaces of one kind add only one directory entry", () => {
 test("discoverable entries do not implicitly become runtime adapters", () => {
   assert.deepEqual(Object.keys(providers).sort(), catalogByKind.provider.map(({ id }) => id).sort())
   assert.ok(catalogByKind.connector.some(entry => entry.id === "linear" && connectors.linear !== undefined))
-  assert.ok(catalogByKind.trigger.some(entry => entry.id === "airtable"))
-  assert.equal(Object.hasOwn(webhooks, "airtable"), false)
+  const declaredWebhooks = idsIn("services").filter(id => serviceDefinition(id).surfaces?.webhook !== undefined)
+  assert.deepEqual(Object.keys(webhooks).sort(), declaredWebhooks)
   const declaredChannels = idsIn("services").filter(id => serviceDefinition(id).surfaces?.channel !== undefined)
   assert.deepEqual(Object.keys(channels), declaredChannels)
   assert.deepEqual(catalogByKind.channel.filter(entry => entry.capabilities.some(capability =>

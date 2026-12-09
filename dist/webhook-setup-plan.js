@@ -1,20 +1,23 @@
 import { webhookPlan } from "./webhook-plan.js";
-export function configuredManualWebhookSetup(id, service) {
+export function configuredWebhookSetup(id, service) {
     const plan = webhookPlan(id, service);
     const events = service.reference.surfaces.events;
-    if (plan?.setup !== "import" || plan.handshake !== undefined ||
-        plan.fields.event === undefined || plan.fields.id === undefined ||
-        plan.verify.length === 0 || plan.verify.some(spec => spec.type === "ed25519" || spec.signed_content?.includes("{url}")))
+    if (plan === null || plan.handshake !== undefined || plan.verify.length === 0 || plan.verify.some(spec => spec.type === "ed25519" || spec.signed_content?.includes("{url}")))
+        return null;
+    const notification = plan.notificationPoll;
+    if (notification === undefined && (plan.setup !== "import" ||
+        plan.fields.event === undefined || plan.fields.id === undefined))
         return null;
     const requiresTimestampTolerance = plan.verify.some(spec => spec.type !== "standard_webhooks" && spec.timestamp?.tolerance_seconds === "host");
     if (requiresTimestampTolerance && plan.verify.some(spec => spec.type === "standard_webhooks" || spec.timestamp?.tolerance_seconds !== "host"))
         return null;
-    const choices = events?.types?.map(({ type }) => type);
+    const choices = notification === undefined ? events?.types?.map(({ type }) => type) : [notification.event];
     if (choices === undefined || choices.length === 0)
         return null;
     return {
         name: plan.name,
-        requiresAccount: plan.fields.account !== undefined,
+        requiresAccount: notification === undefined && plan.fields.account !== undefined,
+        ...(notification === undefined ? {} : { managedOnly: true }),
         ...(requiresTimestampTolerance ? { requiresTimestampTolerance: true } : {}),
         events: choices,
         ...(events?.requires === undefined ? {} : { requires: events.requires }),

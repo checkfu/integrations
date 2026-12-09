@@ -9,27 +9,33 @@ export interface ManualWebhookSetup {
   readonly requires?: string
 }
 
-export function configuredManualWebhookSetup(
+export interface WebhookSetup extends ManualWebhookSetup {
+  readonly managedOnly?: true
+}
+
+export function configuredWebhookSetup(
   id: string,
   service: Omit<ServiceDefinition, "format" | "id">,
-): ManualWebhookSetup | null {
+): WebhookSetup | null {
   const plan = webhookPlan(id, service)
   const events = service.reference.surfaces.events
-  if (plan?.setup !== "import" || plan.handshake !== undefined ||
-    plan.fields.event === undefined || plan.fields.id === undefined ||
-    plan.verify.length === 0 || plan.verify.some(spec =>
+  if (plan === null || plan.handshake !== undefined || plan.verify.length === 0 || plan.verify.some(spec =>
       spec.type === "ed25519" || spec.signed_content?.includes("{url}"))) return null
+  const notification = plan.notificationPoll
+  if (notification === undefined && (plan.setup !== "import" ||
+    plan.fields.event === undefined || plan.fields.id === undefined)) return null
 
   const requiresTimestampTolerance = plan.verify.some(spec =>
     spec.type !== "standard_webhooks" && spec.timestamp?.tolerance_seconds === "host")
   if (requiresTimestampTolerance && plan.verify.some(spec =>
     spec.type === "standard_webhooks" || spec.timestamp?.tolerance_seconds !== "host")) return null
 
-  const choices = events?.types?.map(({ type }) => type)
+  const choices = notification === undefined ? events?.types?.map(({ type }) => type) : [notification.event]
   if (choices === undefined || choices.length === 0) return null
   return {
     name: plan.name,
-    requiresAccount: plan.fields.account !== undefined,
+    requiresAccount: notification === undefined && plan.fields.account !== undefined,
+    ...(notification === undefined ? {} : { managedOnly: true }),
     ...(requiresTimestampTolerance ? { requiresTimestampTolerance: true } : {}),
     events: choices,
     ...(events?.requires === undefined ? {} : { requires: events.requires }),

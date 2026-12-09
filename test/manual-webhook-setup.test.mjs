@@ -3,7 +3,8 @@ import { test } from "node:test"
 import { catalogByKind } from "@checkfu/integrations/catalog"
 import goToWebinar from "@checkfu/integrations/services/goto-webinar"
 import typeform from "@checkfu/integrations/services/typeform"
-import { manualWebhookSetup } from "@checkfu/integrations/webhook-setup"
+import airtable from "@checkfu/integrations/services/airtable"
+import { manualWebhookSetup, webhookSetup } from "@checkfu/integrations/webhook-setup"
 
 test("manual webhook setup offers events with authenticated routing fields", () => {
   const setup = manualWebhookSetup("typeform")
@@ -71,5 +72,22 @@ test("the catalog advertises a manual setup only when the public projection offe
     assert.equal(trigger?.manualSetup === true, manualWebhookSetup(id) !== null, id)
     const timed = manualWebhookSetup(id, { timestampToleranceSeconds: 300 })
     assert.equal(trigger?.manualSetupWithHostTimestamp === true, timed?.requiresTimestampTolerance === true, id)
+  }
+})
+
+
+test("the setup projection offers a signed change feed through its managed registration", () => {
+  const fromCatalog = webhookSetup("airtable")
+  assert.deepEqual(fromCatalog, {
+    name: "Airtable", events: ["changes"], requiresAccount: false, managedOnly: true,
+    requires: airtable.reference.surfaces.events.requires,
+  })
+  assert.deepEqual(webhookSetup(airtable), fromCatalog)
+  assert.equal(manualWebhookSetup("airtable"), null)
+  assert.deepEqual(webhookSetup("typeform"), manualWebhookSetup("typeform"))
+  assert.equal(webhookSetup("__proto__"), null)
+  for (const { id, capabilities } of catalogByKind.trigger) {
+    const trigger = capabilities.find(capability => capability.surface === "webhook")
+    assert.equal(trigger?.managedSetup === true, webhookSetup(id)?.managedOnly === true, id)
   }
 })

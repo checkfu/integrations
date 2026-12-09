@@ -57,6 +57,16 @@ export interface WebhookDefinition extends WebhookAdapter {
   readonly idBodyTimestamp?: string
   readonly idFromSignature?: true
   readonly eventShapes?: EventsSurface["event_shapes"]
+  readonly notificationPoll?: {
+    readonly event: string
+    readonly poll: string
+    readonly inputs: readonly {
+      readonly input: string
+      readonly field: string
+      readonly fromReceipt?: true
+      readonly pattern?: string
+    }[]
+  }
   readonly batch?: { readonly outer: string; readonly inner?: string }
   readonly equalFields?: readonly (readonly [string, string])[]
   readonly bodyFormats?: readonly ("json" | "form")[]
@@ -125,6 +135,53 @@ function getWebhook(source: WebhookSource): WebhookDefinition | undefined {
   } catch {
     return undefined
   }
+}
+
+export interface WebhookPollBinding {
+  readonly id: string
+  readonly inputs: Readonly<Record<string, string>>
+}
+
+export interface WebhookPoll {
+  readonly poll: string
+  readonly inputs: Readonly<Record<string, string>>
+}
+
+function boundWebhookPoll(plan: NonNullable<WebhookDefinition["notificationPoll"]>, binding: WebhookPollBinding): WebhookPoll | null {
+  const entries: Array<readonly [string, string]> = []
+  for (const { input, fromReceipt, pattern } of plan.inputs) {
+    const value = fromReceipt ? binding.id : Object.hasOwn(binding.inputs, input) ? binding.inputs[input] : undefined
+    if (typeof value !== "string" || !isOpaqueId(value) || (pattern !== undefined && !new RegExp(pattern, "u").test(value))) {
+      return null
+    }
+    entries.push([input, value])
+  }
+  return { poll: plan.poll, inputs: Object.fromEntries(entries) }
+}
+
+/** Resolve the poll from an existing managed registration, using only saved registration values. */
+export function webhookPoll(source: WebhookSource, binding: WebhookPollBinding): WebhookPoll | null {
+  const plan = getWebhook(source)?.notificationPoll
+  return plan === undefined ? null : boundWebhookPoll(plan, binding)
+}
+
+/** The event name exposed to authors for this managed notification's payload stream. */
+export function webhookPollEvent(source: WebhookSource): string | null {
+  return getWebhook(source)?.notificationPoll?.event ?? null
+}
+
+/** Authenticate a notification and match every signed identifier to the saved registration. */
+export async function verifyWebhookPoll(
+  source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, binding: WebhookPollBinding,
+  options: SignedWebhookOptions = {},
+): Promise<WebhookPoll | null> {
+  const plan = getWebhook(source)?.notificationPoll
+  if (plan === undefined) return null
+  const prepared = boundWebhookPoll(plan, binding)
+  if (prepared === null) return null
+  const proof = await verifyWebhook(source, request, secrets, options)
+  return proof.ok && proof.proof === "signature" &&
+    plan.inputs.every(({ input, field }) => bodyValue(proof.payload, field) === prepared.inputs[input]) ? prepared : null
 }
 
 const standardHeaders = ["webhook-id", "webhook-timestamp", "webhook-signature"]

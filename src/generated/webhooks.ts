@@ -41,6 +41,46 @@ export const webhooks = {
       "Choose the events and copy the webhook signing secret."
     ]
   },
+  "airtable": {
+    "name": "Airtable",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "hex",
+        "header": "X-Airtable-Content-MAC",
+        "header_format": "hmac-sha256={signature}",
+        "signed_content": "{body}",
+        "secret": {
+          "decode": "base64"
+        }
+      }
+    ],
+    "fields": {},
+    "notificationPoll": {
+      "event": "changes",
+      "poll": "webhook_payloads",
+      "inputs": [
+        {
+          "input": "baseId",
+          "field": "base.id",
+          "pattern": "^app[A-Za-z0-9]{14}$"
+        },
+        {
+          "input": "webhookId",
+          "field": "webhook.id",
+          "fromReceipt": true,
+          "pattern": "^ach[A-Za-z0-9]{14}$"
+        }
+      ]
+    },
+    "instructions": [
+      "Create a webhook with the Create a webhook request for your base, and send this address as its notificationUrl.",
+      "Notification address: {events_url}",
+      "Copy the macSecretBase64 from the answer into the box below, because it cannot be retrieved later.",
+      "Airtable sends only a ping, so fetch the changes with List webhook payloads and keep the webhook alive by calling it or Refresh webhook within 7 days."
+    ]
+  },
   "beehiiv": {
     "name": "Beehiiv",
     "setup": "import",

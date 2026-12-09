@@ -63,6 +63,9 @@ export declare const subscriptions: {
     };
     readonly airtable: {
         readonly base: "https://api.airtable.com";
+        readonly types: readonly [{
+            readonly type: "changes";
+        }];
         readonly subscribe: {
             readonly credential: "token";
             readonly request: "POST /v0/bases/{baseId}/webhooks";

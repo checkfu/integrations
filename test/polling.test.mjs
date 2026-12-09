@@ -1,9 +1,14 @@
 import assert from "node:assert/strict"
+import { createHmac } from "node:crypto"
 import { test } from "node:test"
 import { readdirSync, readFileSync } from "node:fs"
 import { parse } from "yaml"
 import { pollRequest, readPoll } from "@checkfu/integrations/polling"
 import { defineService } from "@checkfu/integrations/validate"
+import airtable from "@checkfu/integrations/services/airtable"
+import { manualWebhookSetup } from "@checkfu/integrations/webhook-setup"
+import * as webhook from "@checkfu/integrations/webhooks"
+const { verifyWebhook, verifyWebhookPoll, webhookPoll, webhookPollEvent } = webhook
 
 const folder = new URL("../catalog/services/", import.meta.url)
 const polls = readdirSync(folder).filter(name => name.endsWith(".yaml")).flatMap(name => {
@@ -399,5 +404,59 @@ test("GitLab keeps group issues and both milestone scopes on their documented po
     assert.deepEqual(await readPoll(source, poll, Response.json(body), { ...active, cursor: page.cursor }), {
       items: [], cursor: page.cursor,
     })
+  }
+})
+
+test("a signed notification wakes only its registered poll and never supplies a delivery identity", async () => {
+  const baseId = "app00000000000000"
+  const id = "ach00000000000000"
+  const timestamp = "2022-02-01T21:25:05.663Z"
+  const binding = { id, inputs: { baseId } }
+  const secret = Buffer.from("fixture-webhook-signing-key").toString("base64")
+  const payload = { base: { id: baseId }, webhook: { id }, timestamp }
+  const request = (value = payload, key = secret) => {
+    const body = new TextEncoder().encode(JSON.stringify(value))
+    const mac = createHmac("sha256", Buffer.from(key, "base64")).update(body).digest("hex")
+    return { body, headers: new Headers({ "X-Airtable-Content-MAC": `hmac-sha256=${mac}` }) }
+  }
+  const prepared = { poll: "webhook_payloads", inputs: { baseId, webhookId: id } }
+  assert.equal(manualWebhookSetup("airtable"), null)
+  for (const source of ["airtable", defineService({ ...airtable, id: "private-payload-feed" })]) {
+    assert.equal(webhookPollEvent(source), "changes")
+    assert.deepEqual(webhookPoll(source, binding), prepared)
+    assert.deepEqual(await verifyWebhookPoll(source, request(), secret, binding), prepared)
+    const delivery = await verifyWebhook(source, request(), secret)
+    assert.equal(delivery.ok, true)
+    assert.equal(delivery.ok && delivery.id, null)
+    assert.equal(delivery.ok && delivery.event, null)
+    assert.equal(await verifyWebhookPoll(source, request({ ...payload, base: { id: "app11111111111111" } }), secret, binding), null)
+    assert.equal(await verifyWebhookPoll(source, request({ ...payload, webhook: { id: "ach11111111111111" } }), secret, binding), null)
+    assert.equal(await verifyWebhookPoll(source, request(payload, Buffer.from("different-secret").toString("base64")), secret, binding), null)
+    assert.equal(await verifyWebhookPoll(source, request(), secret, { id, inputs: {} }), null)
+    assert.equal(webhookPoll(source, { id, inputs: { baseId: "../another" } }), null)
+    assert.equal(webhookPoll(source, { id: "../another", inputs: { baseId } }), null)
+  }
+  assert.equal(webhookPoll("typeform", binding), null)
+})
+
+test("notification poll definitions require a signed and fully bound subscription", () => {
+  const { reference } = airtable
+  const events = reference.surfaces.events
+  const rule = events.notification_poll
+  for (const invalid of [
+    { notification_poll: { ...rule, input_fields: { baseId: "{header.x-base-id}" } } },
+    { notification_poll: { ...rule, input_fields: { baseId: rule.subscription_field } } },
+    { notification_poll: { ...rule, poll: "absent" } },
+    { verify: { type: "token", header: "x-test-token" } },
+  ]) {
+    const definition = {
+      ...airtable,
+      reference: {
+        ...reference,
+        surfaces: { ...reference.surfaces, events: { ...events, ...invalid } },
+      },
+    }
+    assert.throws(() => defineService(/** @type {import("@checkfu/integrations/validate").ServiceDefinition} */ (definition)),
+      /notification poll/iu)
   }
 })

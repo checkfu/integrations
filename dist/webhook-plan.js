@@ -298,6 +298,53 @@ function requireSubscriptionInputBindings(reference, account) {
         }
     }
 }
+function notificationPollPlan(reference, coverage) {
+    const { api, events, poll: polls } = reference.surfaces;
+    const rule = events?.notification_poll;
+    if (rule === undefined)
+        return undefined;
+    const registration = events?.subscribe;
+    const poll = isMapping(rule) ? polls?.find(entry => entry.id === rule.poll) : undefined;
+    const event = events?.types?.length === 1 ? events.types[0]?.type : undefined;
+    if (api?.base_url === undefined || poll?.cursor.kind !== "sequence" || registration === undefined ||
+        poll.credential !== registration.credential || typeof registration.id !== "string" ||
+        !subscriptionResponseFieldPattern.test(registration.id) ||
+        !subscriptionPath(registration.unsubscribe)?.includes("{subscription_id}") ||
+        typeof event !== "string" || event.length === 0 ||
+        coverage.length === 0 || coverage.some(proof => !proof.has("body")) || events?.batch !== undefined ||
+        events?.body_formats?.includes("form") || events?.event_type !== undefined || events?.event_id !== undefined ||
+        events?.event_id_from !== undefined ||
+        events?.event_shapes !== undefined || events?.handshake !== undefined || events?.type_from_key !== undefined) {
+        throw new Error("A notification poll requires a signed JSON notification and a removable registration using the poll credential");
+    }
+    const { subscription_input: receiptInput, subscription_field: receiptField, input_fields: fieldMap } = rule;
+    const path = (value) => typeof value === "string" && value.length <= 128 &&
+        /^[a-z0-9_-]+(?:\.[a-z0-9_-]+)*$/iu.test(value);
+    const inputs = poll.inputs ?? [];
+    const pollPath = poll.request.split(" ", 2)[1]?.split("?", 1)[0]?.split("/");
+    const createPath = subscriptionPath(registration.request);
+    if (typeof receiptInput !== "string" || !path(receiptField) || !isMapping(fieldMap) ||
+        !inputs.some(input => input.id === receiptInput) || Object.hasOwn(fieldMap, receiptInput) ||
+        Object.keys(fieldMap).length + 1 !== inputs.length ||
+        new Set([receiptField, ...Object.values(fieldMap)]).size !== inputs.length) {
+        throw new Error("A notification poll must bind each poll input to a distinct signed JSON field");
+    }
+    return {
+        event,
+        poll: poll.id,
+        inputs: inputs.map(({ id, pattern }) => {
+            const fromReceipt = id === receiptInput;
+            const field = fromReceipt ? receiptField : fieldMap[id];
+            const template = `{${id}}`;
+            if (!path(field) || !pollPath?.includes(template) || (!fromReceipt &&
+                (!registration.inputs?.some(input => input.id === id && input.secret !== true) ||
+                    (!createPath?.includes(template) && !hasExactValue(registration.body, template))))) {
+                throw new Error("A notification poll must use the registration ID and its bound public inputs in the request path");
+            }
+            return { input: id, field, ...(fromReceipt ? { fromReceipt: true } : {}), ...(pattern === undefined ? {} : { pattern }) };
+        }),
+    };
+}
 export function webhookPlan(id, { name, reference, surfaces }) {
     const adapter = surfaces?.webhook;
     const resourceConversation = reference.surfaces.channel?.signed_conversation?.request !== undefined ||
@@ -306,6 +353,9 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         if (adapter === undefined) {
             if (resourceConversation)
                 throw new Error("A resource conversation requires a signature over the raw JSON body");
+            if (reference.surfaces.events?.notification_poll !== undefined) {
+                throw new Error("A notification poll requires an executable webhook adapter");
+            }
             requireSubscriptionInputBindings(reference);
             return null;
         }
@@ -341,6 +391,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         const verify = tokenProof ? [] : definitions.map(executableVerifier);
         const fields = {};
         const coverage = verify.map(signedInputs);
+        const notificationPoll = notificationPollPlan(reference, coverage);
         const batch = batchPlan(selector);
         const equalFields = equalityPlan(require_equal, coverage);
         if (resourceConversation && (tokenProof || coverage.some(proof => !proof.has("body")) || body_formats?.includes("form"))) {
@@ -463,6 +514,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         const challenge = handshakePlan(handshake);
         return {
             name, ...adapter, verify, fields,
+            ...(notificationPoll === undefined ? {} : { notificationPoll }),
             ...(event_id_from === "authenticated_signature" ? { idFromSignature: true } : {}),
             ...(idBodyTimestamp === undefined ? {} : { idBodyTimestamp }),
             ...(eventShapes === undefined ? {} : { eventShapes }),
