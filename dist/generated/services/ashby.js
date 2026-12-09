@@ -11,6 +11,9 @@ export default {
             "api": {
                 "type": "actions",
                 "base_url": "https://api.ashbyhq.com",
+                "headers": {
+                    "Ashby-Version": "2026-01-01"
+                },
                 "accepts": [
                     {
                         "credential": "api_key",
@@ -114,8 +117,85 @@ export default {
                 ],
                 "subscribe": {
                     "credential": "api_key",
+                    "api_headers": [
+                        "Ashby-Version"
+                    ],
+                    "request": "POST /webhook.create",
+                    "require_events": true,
+                    "types_as": "single",
+                    "body": {
+                        "webhookType": "{types}",
+                        "requestUrl": "{events_url}",
+                        "secretToken": "{secret}"
+                    },
+                    "id": "{results.id}",
+                    "expect": {
+                        "success": true,
+                        "results.enabled": true
+                    },
+                    "response_callback_url": "results.requestUrl",
+                    "response_events": "results.webhookType",
+                    "response_events_format": "single",
                     "secret": {
                         "generate": true
+                    },
+                    "unsubscribe": "POST /webhook.delete",
+                    "unsubscribe_body": {
+                        "webhookId": "{subscription_id}"
+                    },
+                    "unsubscribe_response_id": "results.webhookId",
+                    "unsubscribe_expect": {
+                        "success": true
+                    },
+                    "response_example": {
+                        "source": "https://developers.ashbyhq.com/reference/webhookcreate-1",
+                        "request_url": "https://example.com/webhooks",
+                        "request_events": [
+                            "applicationSubmit"
+                        ],
+                        "request": {
+                            "method": "POST",
+                            "url": "https://api.ashbyhq.com/webhook.create",
+                            "headers": {
+                                "Ashby-Version": "2026-01-01"
+                            },
+                            "secret": "fixture-signing-token",
+                            "body": {
+                                "webhookType": "applicationSubmit",
+                                "requestUrl": "https://example.com/webhooks",
+                                "secretToken": "fixture-signing-token"
+                            }
+                        },
+                        "body": {
+                            "success": true,
+                            "results": {
+                                "id": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+                                "enabled": true,
+                                "requestUrl": "https://example.com/webhooks",
+                                "webhookType": "applicationSubmit",
+                                "secretToken": "fixture-signing-token"
+                            }
+                        },
+                        "cleanup_request": {
+                            "method": "POST",
+                            "url": "https://api.ashbyhq.com/webhook.delete",
+                            "headers": {
+                                "Ashby-Version": "2026-01-01"
+                            },
+                            "body": {
+                                "webhookId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e"
+                            }
+                        },
+                        "cleanup_response": {
+                            "source": "https://developers.ashbyhq.com/reference/webhookdelete-1",
+                            "status": 200,
+                            "body": {
+                                "success": true,
+                                "results": {
+                                    "webhookId": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e"
+                                }
+                            }
+                        }
                     }
                 },
                 "verify": {
@@ -301,6 +381,7 @@ export default {
                 "from": [
                     "https://developers.ashbyhq.com/reference/authentication",
                     "https://developers.ashbyhq.com/reference/apikeyinfo",
+                    "https://developers.ashbyhq.com/reference/versioning",
                     "https://developers.ashbyhq.com/reference/webhookcreate-1",
                     "https://developers.ashbyhq.com/reference/webhookdelete-1"
                 ]
@@ -312,6 +393,7 @@ export default {
                     "https://developers.ashbyhq.com/docs/authenticating-webhooks",
                     "https://developers.ashbyhq.com/docs/common-payload-data",
                     "https://developers.ashbyhq.com/docs/retries.md",
+                    "https://developers.ashbyhq.com/reference/versioning",
                     "https://developers.ashbyhq.com/reference/webhookcreate-1",
                     "https://developers.ashbyhq.com/reference/webhookcreate-1.md",
                     "https://developers.ashbyhq.com/reference/webhookdelete-1",

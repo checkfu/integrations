@@ -9,6 +9,9 @@ declare const _default: {
             readonly api: {
                 readonly type: "actions";
                 readonly base_url: "https://api.ashbyhq.com";
+                readonly headers: {
+                    readonly "Ashby-Version": "2026-01-01";
+                };
                 readonly accepts: readonly [{
                     readonly credential: "api_key";
                     readonly send: {
@@ -69,8 +72,81 @@ declare const _default: {
                 readonly setup: readonly ["In Ashby, go to Admin, Integrations, Webhooks and click New.", "Set the request URL to {events_url} and choose the webhook event type from the dropdown.", "Enter a secret token and paste the same value into the box below. Create one webhook for each event type you want.", "Ashby sends a ping when a webhook is created or edited. If the address does not answer, or answers with an error code above 400, the webhook is created but disabled; fix the address, check the enabled box and click Update."];
                 readonly subscribe: {
                     readonly credential: "api_key";
+                    readonly api_headers: readonly ["Ashby-Version"];
+                    readonly request: "POST /webhook.create";
+                    readonly require_events: true;
+                    readonly types_as: "single";
+                    readonly body: {
+                        readonly webhookType: "{types}";
+                        readonly requestUrl: "{events_url}";
+                        readonly secretToken: "{secret}";
+                    };
+                    readonly id: "{results.id}";
+                    readonly expect: {
+                        readonly success: true;
+                        readonly "results.enabled": true;
+                    };
+                    readonly response_callback_url: "results.requestUrl";
+                    readonly response_events: "results.webhookType";
+                    readonly response_events_format: "single";
                     readonly secret: {
                         readonly generate: true;
+                    };
+                    readonly unsubscribe: "POST /webhook.delete";
+                    readonly unsubscribe_body: {
+                        readonly webhookId: "{subscription_id}";
+                    };
+                    readonly unsubscribe_response_id: "results.webhookId";
+                    readonly unsubscribe_expect: {
+                        readonly success: true;
+                    };
+                    readonly response_example: {
+                        readonly source: "https://developers.ashbyhq.com/reference/webhookcreate-1";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["applicationSubmit"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.ashbyhq.com/webhook.create";
+                            readonly headers: {
+                                readonly "Ashby-Version": "2026-01-01";
+                            };
+                            readonly secret: "fixture-signing-token";
+                            readonly body: {
+                                readonly webhookType: "applicationSubmit";
+                                readonly requestUrl: "https://example.com/webhooks";
+                                readonly secretToken: "fixture-signing-token";
+                            };
+                        };
+                        readonly body: {
+                            readonly success: true;
+                            readonly results: {
+                                readonly id: "e9ed20fd-d45f-4aad-8a00-a19bfba0083e";
+                                readonly enabled: true;
+                                readonly requestUrl: "https://example.com/webhooks";
+                                readonly webhookType: "applicationSubmit";
+                                readonly secretToken: "fixture-signing-token";
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.ashbyhq.com/webhook.delete";
+                            readonly headers: {
+                                readonly "Ashby-Version": "2026-01-01";
+                            };
+                            readonly body: {
+                                readonly webhookId: "e9ed20fd-d45f-4aad-8a00-a19bfba0083e";
+                            };
+                        };
+                        readonly cleanup_response: {
+                            readonly source: "https://developers.ashbyhq.com/reference/webhookdelete-1";
+                            readonly status: 200;
+                            readonly body: {
+                                readonly success: true;
+                                readonly results: {
+                                    readonly webhookId: "e9ed20fd-d45f-4aad-8a00-a19bfba0083e";
+                                };
+                            };
+                        };
                     };
                 };
                 readonly verify: {
@@ -207,11 +283,11 @@ declare const _default: {
             };
             readonly api: {
                 readonly read: "2026-11-29";
-                readonly from: readonly ["https://developers.ashbyhq.com/reference/authentication", "https://developers.ashbyhq.com/reference/apikeyinfo", "https://developers.ashbyhq.com/reference/webhookcreate-1", "https://developers.ashbyhq.com/reference/webhookdelete-1"];
+                readonly from: readonly ["https://developers.ashbyhq.com/reference/authentication", "https://developers.ashbyhq.com/reference/apikeyinfo", "https://developers.ashbyhq.com/reference/versioning", "https://developers.ashbyhq.com/reference/webhookcreate-1", "https://developers.ashbyhq.com/reference/webhookdelete-1"];
             };
             readonly events: {
                 readonly read: "2026-11-29";
-                readonly from: readonly ["https://developers.ashbyhq.com/docs/setting-up-webhooks.md", "https://developers.ashbyhq.com/docs/authenticating-webhooks", "https://developers.ashbyhq.com/docs/common-payload-data", "https://developers.ashbyhq.com/docs/retries.md", "https://developers.ashbyhq.com/reference/webhookcreate-1", "https://developers.ashbyhq.com/reference/webhookcreate-1.md", "https://developers.ashbyhq.com/reference/webhookdelete-1", "https://developers.ashbyhq.com/reference/webhookdelete-1.md", "https://developers.ashbyhq.com/reference/pingwebhook", "https://developers.ashbyhq.com/reference/applicationsubmitwebhook", "https://developers.ashbyhq.com/reference/applicationupdatewebhook", "https://developers.ashbyhq.com/reference/candidatehirewebhook", "https://developers.ashbyhq.com/reference/candidatestagechangewebhook", "https://developers.ashbyhq.com/reference/candidatedeletewebhook", "https://developers.ashbyhq.com/reference/candidatemergewebhook", "https://developers.ashbyhq.com/reference/candidaterecentemailmessagesupdatedwebhook", "https://developers.ashbyhq.com/reference/interviewplantransitionwebhook", "https://developers.ashbyhq.com/reference/interviewschedulecreatewebhook", "https://developers.ashbyhq.com/reference/interviewscheduleupdatewebhook", "https://developers.ashbyhq.com/reference/jobcreatewebhook", "https://developers.ashbyhq.com/reference/jobupdatewebhook", "https://developers.ashbyhq.com/reference/jobpostingupdatewebhook", "https://developers.ashbyhq.com/reference/jobpostingpublishwebhook", "https://developers.ashbyhq.com/reference/jobpostingunpublishwebhook", "https://developers.ashbyhq.com/reference/jobpostingdeletewebhook", "https://developers.ashbyhq.com/reference/openingcreatewebhook", "https://developers.ashbyhq.com/reference/openingupdatewebhook", "https://developers.ashbyhq.com/reference/openingdeletewebhook", "https://developers.ashbyhq.com/reference/offercreatewebhook", "https://developers.ashbyhq.com/reference/offerupdatewebhook", "https://developers.ashbyhq.com/reference/offerdeletewebhook", "https://developers.ashbyhq.com/reference/pushtohriswebhook", "https://developers.ashbyhq.com/reference/surveysubmitwebhook", "https://developers.ashbyhq.com/reference/signaturerequestupdatewebhook", "https://developers.ashbyhq.com/reference/takehomeassignmentassignedwebhook", "https://developers.ashbyhq.com/reference/takehomeassignmentcancelledwebhook", "https://developers.ashbyhq.com/reference/takehomeassignmentcompletedwebhook", "https://developers.ashbyhq.com/reference/takehomeassignmentsubmittedwebhook"];
+                readonly from: readonly ["https://developers.ashbyhq.com/docs/setting-up-webhooks.md", "https://developers.ashbyhq.com/docs/authenticating-webhooks", "https://developers.ashbyhq.com/docs/common-payload-data", "https://developers.ashbyhq.com/docs/retries.md", "https://developers.ashbyhq.com/reference/versioning", "https://developers.ashbyhq.com/reference/webhookcreate-1", "https://developers.ashbyhq.com/reference/webhookcreate-1.md", "https://developers.ashbyhq.com/reference/webhookdelete-1", "https://developers.ashbyhq.com/reference/webhookdelete-1.md", "https://developers.ashbyhq.com/reference/pingwebhook", "https://developers.ashbyhq.com/reference/applicationsubmitwebhook", "https://developers.ashbyhq.com/reference/applicationupdatewebhook", "https://developers.ashbyhq.com/reference/candidatehirewebhook", "https://developers.ashbyhq.com/reference/candidatestagechangewebhook", "https://developers.ashbyhq.com/reference/candidatedeletewebhook", "https://developers.ashbyhq.com/reference/candidatemergewebhook", "https://developers.ashbyhq.com/reference/candidaterecentemailmessagesupdatedwebhook", "https://developers.ashbyhq.com/reference/interviewplantransitionwebhook", "https://developers.ashbyhq.com/reference/interviewschedulecreatewebhook", "https://developers.ashbyhq.com/reference/interviewscheduleupdatewebhook", "https://developers.ashbyhq.com/reference/jobcreatewebhook", "https://developers.ashbyhq.com/reference/jobupdatewebhook", "https://developers.ashbyhq.com/reference/jobpostingupdatewebhook", "https://developers.ashbyhq.com/reference/jobpostingpublishwebhook", "https://developers.ashbyhq.com/reference/jobpostingunpublishwebhook", "https://developers.ashbyhq.com/reference/jobpostingdeletewebhook", "https://developers.ashbyhq.com/reference/openingcreatewebhook", "https://developers.ashbyhq.com/reference/openingupdatewebhook", "https://developers.ashbyhq.com/reference/openingdeletewebhook", "https://developers.ashbyhq.com/reference/offercreatewebhook", "https://developers.ashbyhq.com/reference/offerupdatewebhook", "https://developers.ashbyhq.com/reference/offerdeletewebhook", "https://developers.ashbyhq.com/reference/pushtohriswebhook", "https://developers.ashbyhq.com/reference/surveysubmitwebhook", "https://developers.ashbyhq.com/reference/signaturerequestupdatewebhook", "https://developers.ashbyhq.com/reference/takehomeassignmentassignedwebhook", "https://developers.ashbyhq.com/reference/takehomeassignmentcancelledwebhook", "https://developers.ashbyhq.com/reference/takehomeassignmentcompletedwebhook", "https://developers.ashbyhq.com/reference/takehomeassignmentsubmittedwebhook"];
             };
         };
     };

@@ -7476,7 +7476,7 @@ export const catalog = [
             {
                 "kind": "connector",
                 "surface": "api",
-                "supported": false
+                "supported": true
             },
             {
                 "kind": "trigger",

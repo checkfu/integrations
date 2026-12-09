@@ -204,6 +204,8 @@ function validateSubscriptionTemplates(subscribe, path) {
     const inputs = Array.isArray(subscribe.inputs) ? subscribe.inputs.flatMap(input => isMapping(input) && typeof input.id === "string" ? [input.id] : []) : [];
     const shared = subscribe.lasts_seconds === undefined ? inputs : [...inputs, "expires_at"];
     const create = new Set([...shared, "events_url", "types", "secret"]);
+    if (isMapping(subscribe.secret) && subscribe.secret.held === true)
+        create.delete("secret");
     const followUp = new Set([...shared, "subscription_id"]);
     validateSubscriptionTemplate(subscribe.request, create, `${path}.request`, true);
     validateSubscriptionTemplate(subscribe.body, create, `${path}.body`);
@@ -370,6 +372,12 @@ function validateJsonConditions(conditions, path) {
         throw new Error(`${path}: expected JSON field paths and scalar values`);
     }
 }
+function validateSubscriptionReceiptConditions(conditions, path) {
+    if (!isMapping(conditions) || Object.entries(conditions).some(([field, value]) => !bodyPath.test(field) || (!["boolean", "number", "string"].includes(typeof value) &&
+        !(Array.isArray(value) && value.length === 0)))) {
+        throw new Error(`${path}: expected JSON field paths and scalar values or empty lists`);
+    }
+}
 function validateSubscriptionActivation(subscribe, path) {
     const activate = subscribe.activate;
     if (activate === undefined)
@@ -394,10 +402,10 @@ function validateSubscriptionActivation(subscribe, path) {
         requireJsonField(activate.response_callback_url, `${path}.response_callback_url`);
     for (const name of ["create_expect", "expect"]) {
         const conditions = activate[name];
-        if (!isMapping(conditions) || Object.keys(conditions).length === 0 || Object.values(conditions).includes(null)) {
+        if (!isMapping(conditions) || Object.keys(conditions).length === 0) {
             throw new Error(`${path}.${name}: expected explicit receipt conditions`);
         }
-        validateJsonConditions(conditions, `${path}.${name}`);
+        validateSubscriptionReceiptConditions(conditions, `${path}.${name}`);
     }
     const challenge = activate.challenge;
     if (challenge !== undefined && (!isMapping(challenge) ||
@@ -812,12 +820,14 @@ function validateSurface(name, surface, path, hasBatch = false) {
         const cleanupExpectation = subscribe?.unsubscribe_expect;
         if (cleanupExpectation !== undefined) {
             if (typeof subscribe?.unsubscribe !== "string" || !isMapping(cleanupExpectation) ||
-                Object.keys(cleanupExpectation).length === 0 || Object.values(cleanupExpectation).includes(null)) {
-                throw new Error(`${path}.subscribe.unsubscribe_expect: expected an unsubscribe request with scalar receipt conditions`);
+                Object.keys(cleanupExpectation).length === 0) {
+                throw new Error(`${path}.subscribe.unsubscribe_expect: expected an unsubscribe request with receipt conditions`);
             }
-            validateJsonConditions(cleanupExpectation, `${path}.subscribe.unsubscribe_expect`);
+            validateSubscriptionReceiptConditions(cleanupExpectation, `${path}.subscribe.unsubscribe_expect`);
         }
         if (subscribe !== undefined) {
+            if (subscribe.expect !== undefined)
+                validateSubscriptionReceiptConditions(subscribe.expect, `${path}.subscribe.expect`);
             validateSubscriptionActivation(subscribe, `${path}.subscribe.activate`);
             validateSubscriptionExample(subscribe, `${path}.subscribe.response_example`);
         }

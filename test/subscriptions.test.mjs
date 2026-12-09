@@ -236,6 +236,34 @@ test("registration request evidence requires exact HTTPS destinations and typed 
   }
 })
 
+test("a held signing secret cannot be sent in a registration request", () => {
+  const definition = /** @type {any} */ (structuredClone(github))
+  const { subscribe } = definition.reference.surfaces.events
+  subscribe.secret = { held: true }
+  assert.throws(() => defineService(definition), /subscribe\.body.*unavailable subscription value/u)
+  assert.throws(() => subscribeRequest(definition, { url: endpoint, inputs, events: ["issues"], secret: "held-key" }), /secret/iu)
+})
+
+test("receipt conditions can require present empty lists despite HTTP success", async () => {
+  const definition = /** @type {any} */ (structuredClone(github))
+  const { subscribe } = definition.reference.surfaces.events
+  subscribe.expect = { "result.errors": [] }
+  subscribe.unsubscribe_expect = { "result.errors": [] }
+  const source = defineService(definition)
+  const success = { id: 42, result: { errors: [] } }
+  assert.equal((await readSubscription(source, Response.json(success))).id, "42")
+  assert.equal(await subscriptions.readUnsubscribe(source, Response.json(success)), true)
+  for (const result of [{ errors: [{ message: "denied" }] }, { errors: {} }, {}, { errors: null }]) {
+    const response = { ...success, result }
+    await assert.rejects(readSubscription(source, Response.json(response)), /invalid subscription response/iu)
+    assert.equal(await subscriptions.readUnsubscribe(source, Response.json(response)), false)
+  }
+  for (const expect of [{ "result.errors": ["denied"] }, { "result.errors": {} }]) {
+    subscribe.expect = expect
+    assert.throws(() => defineService(definition), /subscribe\.expect/u)
+  }
+})
+
 test("a source can keep verified delivery events outside managed registration", async () => {
   const draft = /** @type {any} */ (structuredClone(github))
   const events = draft.reference.surfaces.events

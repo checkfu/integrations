@@ -263,6 +263,12 @@ are available as typed JavaScript objects through the per-definition exports.
   response `body`. Use UTC timestamps with milliseconds. Set `expires_at` to
   the expected parsed timestamp or `null`. The check treats the returned expiry
   as authoritative, including when the provider grants a shorter lifetime.
+  A receipt condition can compare a scalar or require a field to be an empty
+  array (`[]`). A missing field, `null`, and a nonempty array all fail that
+  condition. Use it for APIs that report operation failures in a successful
+  HTTP response.
+  `secret: { held: true }` means receivers already have the signing secret.
+  The registration request cannot reference that secret.
   Set an input's `body_type` to `integer` when a JSON field expects a number.
   Only an entire body placeholder becomes a number. Paths and interpolated text
   keep the original decimal, and values outside the safe integer range are rejected.

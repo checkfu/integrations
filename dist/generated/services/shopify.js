@@ -16,6 +16,7 @@ export default {
             "api": {
                 "type": "graphql",
                 "url": "https://{shop}.myshopify.com/admin/api/2026-10/graphql.json",
+                "base_url": "https://{shop}.myshopify.com",
                 "accepts": [
                     {
                         "credential": "access_token",
@@ -31,7 +32,54 @@ export default {
                             "value": "{access_token}"
                         }
                     }
-                ]
+                ],
+                "check": {
+                    "request": "POST /admin/api/2026-10/graphql.json",
+                    "body": {
+                        "query": "{ shop { myshopifyDomain } }"
+                    },
+                    "account": "{data.shop.myshopifyDomain}",
+                    "examples": [
+                        {
+                            "credential": "access_token",
+                            "settings": {
+                                "shop": "fixture-shop"
+                            },
+                            "credential_values": {
+                                "token": "fixture-access-token"
+                            },
+                            "request": {
+                                "method": "POST",
+                                "url": "https://fixture-shop.myshopify.com/admin/api/2026-10/graphql.json",
+                                "body": {
+                                    "query": "{ shop { myshopifyDomain } }"
+                                }
+                            },
+                            "auth_headers": {
+                                "X-Shopify-Access-Token": "fixture-access-token"
+                            },
+                            "response": {
+                                "body": {
+                                    "data": {
+                                        "shop": {
+                                            "myshopifyDomain": "fixture-shop.myshopify.com"
+                                        }
+                                    }
+                                },
+                                "account": "fixture-shop.myshopify.com"
+                            },
+                            "refused_responses": [
+                                {
+                                    "errors": [
+                                        {
+                                            "message": "Access denied"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
             },
             "events": {
                 "accepts": [
@@ -58,8 +106,99 @@ export default {
                 "event_id": "{header.X-Shopify-Webhook-Id}",
                 "subscribe": {
                     "credential": "access_token",
+                    "request": "POST /admin/api/2026-10/graphql.json",
+                    "require_events": true,
+                    "types_as": "single",
+                    "event_types": [
+                        "orders/create",
+                        "products/update"
+                    ],
+                    "body": {
+                        "query": "mutation RegisterWebhook($topic: WebhookSubscriptionTopic!, $input: WebhookSubscriptionInput!) { webhookSubscriptionCreate(topic: $topic, webhookSubscription: $input) { webhookSubscription { id topic uri } userErrors { message } } }",
+                        "variables": {
+                            "topic": "{types}",
+                            "input": {
+                                "uri": "{events_url}"
+                            }
+                        }
+                    },
+                    "id": "{data.webhookSubscriptionCreate.webhookSubscription.id}",
+                    "response_callback_url": "data.webhookSubscriptionCreate.webhookSubscription.uri",
+                    "response_events": "data.webhookSubscriptionCreate.webhookSubscription.topic",
+                    "response_events_format": "single",
+                    "expect": {
+                        "data.webhookSubscriptionCreate.userErrors": []
+                    },
                     "secret": {
                         "held": true
+                    },
+                    "unsubscribe": "POST /admin/api/2026-10/graphql.json",
+                    "unsubscribe_body": {
+                        "query": "mutation RemoveWebhook($id: ID!) { webhookSubscriptionDelete(id: $id) { deletedWebhookSubscriptionId userErrors { message } } }",
+                        "variables": {
+                            "id": "{subscription_id}"
+                        }
+                    },
+                    "unsubscribe_response_id": "data.webhookSubscriptionDelete.deletedWebhookSubscriptionId",
+                    "unsubscribe_expect": {
+                        "data.webhookSubscriptionDelete.userErrors": []
+                    },
+                    "response_example": {
+                        "source": "https://shopify.dev/docs/api/admin-graphql/2026-10/mutations/webhookSubscriptionCreate",
+                        "request_url": "https://example.com/webhooks",
+                        "request_events": [
+                            "orders/create"
+                        ],
+                        "request": {
+                            "method": "POST",
+                            "url": "https://fixture-shop.myshopify.com/admin/api/2026-10/graphql.json",
+                            "settings": {
+                                "shop": "fixture-shop"
+                            },
+                            "body": {
+                                "query": "mutation RegisterWebhook($topic: WebhookSubscriptionTopic!, $input: WebhookSubscriptionInput!) { webhookSubscriptionCreate(topic: $topic, webhookSubscription: $input) { webhookSubscription { id topic uri } userErrors { message } } }",
+                                "variables": {
+                                    "topic": "ORDERS_CREATE",
+                                    "input": {
+                                        "uri": "https://example.com/webhooks"
+                                    }
+                                }
+                            }
+                        },
+                        "body": {
+                            "data": {
+                                "webhookSubscriptionCreate": {
+                                    "webhookSubscription": {
+                                        "id": "gid://shopify/WebhookSubscription/8589934626",
+                                        "topic": "ORDERS_CREATE",
+                                        "uri": "https://example.com/webhooks"
+                                    },
+                                    "userErrors": []
+                                }
+                            }
+                        },
+                        "cleanup_request": {
+                            "method": "POST",
+                            "url": "https://fixture-shop.myshopify.com/admin/api/2026-10/graphql.json",
+                            "body": {
+                                "query": "mutation RemoveWebhook($id: ID!) { webhookSubscriptionDelete(id: $id) { deletedWebhookSubscriptionId userErrors { message } } }",
+                                "variables": {
+                                    "id": "gid://shopify/WebhookSubscription/8589934626"
+                                }
+                            }
+                        },
+                        "cleanup_response": {
+                            "source": "https://shopify.dev/docs/api/admin-graphql/2026-10/mutations/webhookSubscriptionDelete",
+                            "status": 200,
+                            "body": {
+                                "data": {
+                                    "webhookSubscriptionDelete": {
+                                        "deletedWebhookSubscriptionId": "gid://shopify/WebhookSubscription/8589934626",
+                                        "userErrors": []
+                                    }
+                                }
+                            }
+                        }
                     }
                 },
                 "types": [
@@ -633,6 +772,7 @@ export default {
                     },
                     {
                         "type": "orders/create",
+                        "subscribe_as": "ORDERS_CREATE",
                         "summary": "Occurs whenever an order is created. Requires at least one of the following scopes: read_orders, read_marketplace_orders."
                     },
                     {
@@ -741,6 +881,7 @@ export default {
                     },
                     {
                         "type": "products/update",
+                        "subscribe_as": "PRODUCTS_UPDATE",
                         "summary": "Occurs whenever a product is updated, ordered, or variants are added, removed or updated. Requires the read_products scope."
                     },
                     {
@@ -1049,6 +1190,7 @@ export default {
             "api": {
                 "read": "2026-11-28",
                 "from": [
+                    "https://shopify.dev/docs/api/admin-graphql/2026-10/queries/shop",
                     "https://shopify.dev/docs/api/admin-graphql/latest",
                     "https://shopify.dev/docs/api/usage/authentication.md",
                     "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens",

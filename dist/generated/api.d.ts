@@ -829,6 +829,9 @@ export declare const api: {
         readonly api: {
             readonly type: "actions";
             readonly base_url: "https://api.ashbyhq.com";
+            readonly headers: {
+                readonly "Ashby-Version": "2026-01-01";
+            };
             readonly accepts: readonly [{
                 readonly credential: "api_key";
                 readonly send: {
@@ -12119,6 +12122,7 @@ export declare const api: {
         readonly api: {
             readonly type: "graphql";
             readonly url: "https://{shop}.myshopify.com/admin/api/2026-10/graphql.json";
+            readonly base_url: "https://{shop}.myshopify.com";
             readonly accepts: readonly [{
                 readonly credential: "access_token";
                 readonly send: {
@@ -12132,6 +12136,13 @@ export declare const api: {
                     readonly value: "{access_token}";
                 };
             }];
+            readonly check: {
+                readonly request: "POST /admin/api/2026-10/graphql.json";
+                readonly body: {
+                    readonly query: "{ shop { myshopifyDomain } }";
+                };
+                readonly account: "{data.shop.myshopifyDomain}";
+            };
         };
         readonly settings: readonly [{
             readonly id: "shop";

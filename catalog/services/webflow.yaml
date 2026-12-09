@@ -34,12 +34,41 @@ reference:
       requires: An app token allowed to write sites, to create the webhook.
       subscribe:
         credential: app
+        request: POST /v2/sites/{site_id}/webhooks
+        types_as: single
+        require_events: true
         inputs:
           - id: site_id
             label: Site ID
+            pattern: ^[0-9a-fA-F]{24}$
             help: The ID of the Webflow site the webhooks are made for.
+        body: { triggerType: "{types}", url: "{events_url}" }
+        id: "{id}"
+        response_callback_url: url
+        response_events: triggerType
+        response_events_format: single
         secret:
           held: true
+        unsubscribe: DELETE /v2/webhooks/{subscription_id}
+        response_example:
+          source: https://developers.webflow.com/data/reference/webhooks/create
+          request_url: https://example.com/webhooks
+          request_events: [form_submission]
+          request:
+            method: POST
+            url: https://api.webflow.com/v2/sites/580e63e98c9a982ac9b8b741/webhooks
+            inputs: { site_id: 580e63e98c9a982ac9b8b741 }
+            body: { triggerType: form_submission, url: "https://example.com/webhooks" }
+          body:
+            id: 582266e0cd48de0f0e3c6d8b
+            triggerType: form_submission
+            url: https://example.com/webhooks
+          cleanup_request:
+            method: DELETE
+            url: https://api.webflow.com/v2/webhooks/582266e0cd48de0f0e3c6d8b
+          cleanup_response:
+            source: https://developers.webflow.com/data/reference/webhooks/delete
+            status: 204
       setup:
         - Create the webhook with POST https://api.webflow.com/v2/sites/SITE_ID/webhooks, with a
           body holding triggerType and url.

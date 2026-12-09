@@ -43,13 +43,55 @@ declare const _default: {
                 readonly requires: "An app token allowed to write sites, to create the webhook.";
                 readonly subscribe: {
                     readonly credential: "app";
+                    readonly request: "POST /v2/sites/{site_id}/webhooks";
+                    readonly types_as: "single";
+                    readonly require_events: true;
                     readonly inputs: readonly [{
                         readonly id: "site_id";
                         readonly label: "Site ID";
+                        readonly pattern: "^[0-9a-fA-F]{24}$";
                         readonly help: "The ID of the Webflow site the webhooks are made for.";
                     }];
+                    readonly body: {
+                        readonly triggerType: "{types}";
+                        readonly url: "{events_url}";
+                    };
+                    readonly id: "{id}";
+                    readonly response_callback_url: "url";
+                    readonly response_events: "triggerType";
+                    readonly response_events_format: "single";
                     readonly secret: {
                         readonly held: true;
+                    };
+                    readonly unsubscribe: "DELETE /v2/webhooks/{subscription_id}";
+                    readonly response_example: {
+                        readonly source: "https://developers.webflow.com/data/reference/webhooks/create";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["form_submission"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.webflow.com/v2/sites/580e63e98c9a982ac9b8b741/webhooks";
+                            readonly inputs: {
+                                readonly site_id: "580e63e98c9a982ac9b8b741";
+                            };
+                            readonly body: {
+                                readonly triggerType: "form_submission";
+                                readonly url: "https://example.com/webhooks";
+                            };
+                        };
+                        readonly body: {
+                            readonly id: "582266e0cd48de0f0e3c6d8b";
+                            readonly triggerType: "form_submission";
+                            readonly url: "https://example.com/webhooks";
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.webflow.com/v2/webhooks/582266e0cd48de0f0e3c6d8b";
+                        };
+                        readonly cleanup_response: {
+                            readonly source: "https://developers.webflow.com/data/reference/webhooks/delete";
+                            readonly status: 204;
+                        };
                     };
                 };
                 readonly setup: readonly ["Create the webhook with POST https://api.webflow.com/v2/sites/SITE_ID/webhooks, with a body holding triggerType and url.", "url: {events_url}", "Do not create it in the Webflow dashboard; those webhooks do not carry the signature headers.", "Enter the signing secret that applies (the app's client secret, or the webhook's own secret) and save."];
