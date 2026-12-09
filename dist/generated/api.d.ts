@@ -2841,6 +2841,7 @@ export declare const api: {
             readonly description: "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json";
             readonly base_url: "https://{site}.atlassian.net";
             readonly document_base_url: "https://{site}.atlassian.net/wiki/api/v2";
+            readonly document_operations: readonly ["getSpaces"];
             readonly accepts: readonly [{
                 readonly credential: "api_token";
                 readonly send: {
@@ -10310,6 +10311,8 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/persona-id/persona-openapi/main/2026-09-29/openapi-bundled.yaml";
+            readonly document_base_url: "https://api.withpersona.com/api/v1";
+            readonly document_operations: readonly ["retrieve_an_account_type"];
             readonly base_url: "https://api.withpersona.com";
             readonly headers: {
                 readonly "Persona-Version": "2026-09-29";
@@ -10446,6 +10449,8 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://developers.pipedrive.com/docs/api/v1/openapi.yaml";
+            readonly document_base_url: "https://{company}.pipedrive.com/api/v1";
+            readonly document_operations: readonly ["getCurrentUser"];
             readonly base_url: "https://{company}.pipedrive.com";
             readonly accepts: readonly [{
                 readonly credential: "api_token";
@@ -13758,6 +13763,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json";
+            readonly document_operations: readonly ["ListAvailablePhoneNumberCountry"];
             readonly base_url: "https://api.twilio.com";
             readonly body: "form";
             readonly accepts: readonly [{

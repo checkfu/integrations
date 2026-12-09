@@ -34,6 +34,9 @@ export default {
         "description": "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json",
         "base_url": "https://{site}.atlassian.net",
         "document_base_url": "https://{site}.atlassian.net/wiki/api/v2",
+        "document_operations": [
+          "getSpaces"
+        ],
         "accepts": [
           {
             "credential": "api_token",
@@ -138,10 +141,11 @@ export default {
         ]
       },
       "api": {
-        "read": "2026-12-07",
+        "read": "2026-12-09",
         "from": [
           "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json",
-          "https://developer.atlassian.com/cloud/confluence/rest/v1/api-group-users/#api-wiki-rest-api-user-current-get"
+          "https://developer.atlassian.com/cloud/confluence/rest/v1/api-group-users/#api-wiki-rest-api-user-current-get",
+          "https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/"
         ]
       },
       "events": {

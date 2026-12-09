@@ -16,6 +16,8 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://developers.pipedrive.com/docs/api/v1/openapi.yaml";
+                readonly document_base_url: "https://{company}.pipedrive.com/api/v1";
+                readonly document_operations: readonly ["getCurrentUser"];
                 readonly base_url: "https://{company}.pipedrive.com";
                 readonly accepts: readonly [{
                     readonly credential: "api_token";
@@ -130,7 +132,7 @@ declare const _default: {
                 readonly from: readonly ["https://support.pipedrive.com/en/article/mcp-chatgpt", "https://www.pipedrive.com/en/features/mcp-server"];
             };
             readonly api: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-09";
                 readonly from: readonly ["https://developers.pipedrive.com/docs/api/v1/openapi.yaml", "https://developers.pipedrive.com/docs/api/v1/Users", "https://pipedrive.readme.io/docs/core-api-concepts-authentication"];
             };
             readonly events: {

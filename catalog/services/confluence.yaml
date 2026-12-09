@@ -21,6 +21,8 @@ reference:
       description: https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json
       base_url: https://{site}.atlassian.net
       document_base_url: https://{site}.atlassian.net/wiki/api/v2
+      document_operations:
+        - getSpaces
       accepts:
         - credential: api_token
           send:
@@ -99,10 +101,11 @@ reference:
         - https://developer.atlassian.com/cloud/confluence/oauth-2-3lo-apps.md
         - https://developer.atlassian.com/cloud/confluence/scopes-for-oauth-2-3LO-and-forge-apps.md
     api:
-      read: 2026-12-07
+      read: 2026-12-09
       from:
         - https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json
         - https://developer.atlassian.com/cloud/confluence/rest/v1/api-group-users/#api-wiki-rest-api-user-current-get
+        - https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/
     events:
       read: 2026-11-29
       from:

@@ -20,6 +20,10 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://developers.pipedrive.com/docs/api/v1/openapi.yaml",
+                "document_base_url": "https://{company}.pipedrive.com/api/v1",
+                "document_operations": [
+                    "getCurrentUser"
+                ],
                 "base_url": "https://{company}.pipedrive.com",
                 "accepts": [
                     {
@@ -178,7 +182,7 @@ export default {
                 ]
             },
             "api": {
-                "read": "2026-11-29",
+                "read": "2026-12-09",
                 "from": [
                     "https://developers.pipedrive.com/docs/api/v1/openapi.yaml",
                     "https://developers.pipedrive.com/docs/api/v1/Users",

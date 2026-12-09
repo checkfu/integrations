@@ -5,16 +5,21 @@ import slack from "@checkfu/integrations/services/slack"
 import { validateDefinition } from "@checkfu/integrations/validate"
 import { readDefinition } from "../scripts/catalog-yaml.mjs"
 
+const definitionsPerTest = 64
 for (const folder of ["services", "providers"]) {
-  test(`every ${folder} definition has a typed module with the YAML contents`, async () => {
-    const directory = new URL(`../catalog/${folder}/`, import.meta.url)
-    for (const file of readdirSync(directory).filter(file => file.endsWith(".yaml"))) {
-      const original = readDefinition(file, readFileSync(new URL(file, directory), "utf8"))
-      const { default: definition } = await import(`@checkfu/integrations/${folder}/${original.id}`)
-      assert.deepEqual(definition, original, file)
-      assert.doesNotThrow(() => validateDefinition(definition), file)
-    }
-  })
+  const directory = new URL(`../catalog/${folder}/`, import.meta.url)
+  const files = readdirSync(directory).filter(file => file.endsWith(".yaml")).sort()
+  for (let start = 0; start < files.length; start += definitionsPerTest) {
+    const batch = files.slice(start, start + definitionsPerTest)
+    test(`${folder} definitions ${start + 1}–${start + batch.length} match their typed modules`, async () => {
+      for (const file of batch) {
+        const original = readDefinition(file, readFileSync(new URL(file, directory), "utf8"))
+        const { default: definition } = await import(`@checkfu/integrations/${folder}/${original.id}`)
+        assert.deepEqual(definition, original, file)
+        assert.doesNotThrow(() => validateDefinition(definition), file)
+      }
+    })
+  }
 }
 
 test("custom definitions use the catalog credential and verifier checks", () => {

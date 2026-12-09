@@ -14,6 +14,8 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/persona-id/persona-openapi/main/2026-09-29/openapi-bundled.yaml";
+                readonly document_base_url: "https://api.withpersona.com/api/v1";
+                readonly document_operations: readonly ["retrieve_an_account_type"];
                 readonly base_url: "https://api.withpersona.com";
                 readonly headers: {
                     readonly "Persona-Version": "2026-09-29";
@@ -219,8 +221,8 @@ declare const _default: {
                 readonly from: readonly ["https://docs.withpersona.com/_mcp/server"];
             };
             readonly api: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://raw.githubusercontent.com/persona-id/persona-openapi/main/2026-09-29/openapi-bundled.yaml", "https://docs.withpersona.com/api-reference/api-keys/list-all-api-keys"];
+                readonly read: "2026-12-09";
+                readonly from: readonly ["https://raw.githubusercontent.com/persona-id/persona-openapi/main/2026-09-29/openapi-bundled.yaml", "https://docs.withpersona.com/api-reference/api-keys/list-all-api-keys", "https://docs.withpersona.com/2026-09-29/api-reference/account-types/retrieve-an-account-type"];
             };
             readonly events: {
                 readonly read: "2026-11-29";
