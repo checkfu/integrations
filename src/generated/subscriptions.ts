@@ -2901,6 +2901,68 @@ export const subscriptions = {
       "value": "Bearer {token}"
     }
   },
+  "shopify": {
+    "base": "https://{shop}.myshopify.com",
+    "settings": [
+      {
+        "id": "shop",
+        "label": "Store subdomain",
+        "placeholder": "your-development-store",
+        "help": "The first part of your store's myshopify.com address. If the address is your-development-store.myshopify.com, enter your-development-store.",
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9-]*$"
+      }
+    ],
+    "types": [
+      {
+        "type": "orders/create",
+        "subscribe_as": "ORDERS_CREATE"
+      },
+      {
+        "type": "products/update",
+        "subscribe_as": "PRODUCTS_UPDATE"
+      }
+    ],
+    "subscribe": {
+      "credential": "access_token",
+      "request": "POST /admin/api/2026-10/graphql.json",
+      "require_events": true,
+      "types_as": "single",
+      "body": {
+        "query": "mutation RegisterWebhook($topic: WebhookSubscriptionTopic!, $input: WebhookSubscriptionInput!) { webhookSubscriptionCreate(topic: $topic, webhookSubscription: $input) { webhookSubscription { id topic uri } userErrors { message } } }",
+        "variables": {
+          "topic": "{types}",
+          "input": {
+            "uri": "{events_url}"
+          }
+        }
+      },
+      "id": "{data.webhookSubscriptionCreate.webhookSubscription.id}",
+      "response_callback_url": "data.webhookSubscriptionCreate.webhookSubscription.uri",
+      "response_events": "data.webhookSubscriptionCreate.webhookSubscription.topic",
+      "response_events_format": "single",
+      "expect": {
+        "data.webhookSubscriptionCreate.userErrors": []
+      },
+      "secret": {
+        "held": true
+      },
+      "unsubscribe": "POST /admin/api/2026-10/graphql.json",
+      "unsubscribe_body": {
+        "query": "mutation RemoveWebhook($id: ID!) { webhookSubscriptionDelete(id: $id) { deletedWebhookSubscriptionId userErrors { message } } }",
+        "variables": {
+          "id": "{subscription_id}"
+        }
+      },
+      "unsubscribe_response_id": "data.webhookSubscriptionDelete.deletedWebhookSubscriptionId",
+      "unsubscribe_expect": {
+        "data.webhookSubscriptionDelete.userErrors": []
+      }
+    },
+    "send": {
+      "header": "X-Shopify-Access-Token",
+      "value": "{token}"
+    }
+  },
   "smartsheet": {
     "base": "https://api.smartsheet.com",
     "types": [
@@ -4750,6 +4812,88 @@ export const subscriptions = {
     "send": {
       "header": "Authorization",
       "value": "Bearer {token}"
+    }
+  },
+  "webflow": {
+    "base": "https://api.webflow.com",
+    "types": [
+      {
+        "type": "form_submission"
+      },
+      {
+        "type": "site_publish"
+      },
+      {
+        "type": "page_created"
+      },
+      {
+        "type": "page_metadata_updated"
+      },
+      {
+        "type": "page_deleted"
+      },
+      {
+        "type": "ecomm_new_order"
+      },
+      {
+        "type": "ecomm_order_changed"
+      },
+      {
+        "type": "ecomm_inventory_changed"
+      },
+      {
+        "type": "collection_item_created"
+      },
+      {
+        "type": "collection_item_changed"
+      },
+      {
+        "type": "collection_item_deleted"
+      },
+      {
+        "type": "collection_item_published"
+      },
+      {
+        "type": "collection_item_unpublished"
+      },
+      {
+        "type": "comment_created"
+      },
+      {
+        "type": "branch_created"
+      },
+      {
+        "type": "branch_merged"
+      },
+      {
+        "type": "branch_deleted"
+      }
+    ],
+    "subscribe": {
+      "credential": "app",
+      "request": "POST /v2/sites/{site_id}/webhooks",
+      "types_as": "single",
+      "require_events": true,
+      "inputs": [
+        {
+          "id": "site_id",
+          "label": "Site ID",
+          "pattern": "^[0-9a-fA-F]{24}$",
+          "help": "The ID of the Webflow site the webhooks are made for."
+        }
+      ],
+      "body": {
+        "triggerType": "{types}",
+        "url": "{events_url}"
+      },
+      "id": "{id}",
+      "response_callback_url": "url",
+      "response_events": "triggerType",
+      "response_events_format": "single",
+      "secret": {
+        "held": true
+      },
+      "unsubscribe": "DELETE /v2/webhooks/{subscription_id}"
     }
   }
 } as const satisfies Readonly<Record<string, SubscriptionDefinition>>

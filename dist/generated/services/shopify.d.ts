@@ -14,6 +14,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "graphql";
                 readonly url: "https://{shop}.myshopify.com/admin/api/2026-10/graphql.json";
+                readonly base_url: "https://{shop}.myshopify.com";
                 readonly accepts: readonly [{
                     readonly credential: "access_token";
                     readonly send: {
@@ -27,6 +28,47 @@ declare const _default: {
                         readonly value: "{access_token}";
                     };
                 }];
+                readonly check: {
+                    readonly request: "POST /admin/api/2026-10/graphql.json";
+                    readonly body: {
+                        readonly query: "{ shop { myshopifyDomain } }";
+                    };
+                    readonly account: "{data.shop.myshopifyDomain}";
+                    readonly examples: readonly [{
+                        readonly credential: "access_token";
+                        readonly settings: {
+                            readonly shop: "fixture-shop";
+                        };
+                        readonly credential_values: {
+                            readonly token: "fixture-access-token";
+                        };
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://fixture-shop.myshopify.com/admin/api/2026-10/graphql.json";
+                            readonly body: {
+                                readonly query: "{ shop { myshopifyDomain } }";
+                            };
+                        };
+                        readonly auth_headers: {
+                            readonly "X-Shopify-Access-Token": "fixture-access-token";
+                        };
+                        readonly response: {
+                            readonly body: {
+                                readonly data: {
+                                    readonly shop: {
+                                        readonly myshopifyDomain: "fixture-shop.myshopify.com";
+                                    };
+                                };
+                            };
+                            readonly account: "fixture-shop.myshopify.com";
+                        };
+                        readonly refused_responses: readonly [{
+                            readonly errors: readonly [{
+                                readonly message: "Access denied";
+                            }];
+                        }];
+                    }];
+                };
             };
             readonly events: {
                 readonly accepts: readonly [{
@@ -45,8 +87,94 @@ declare const _default: {
                 readonly event_id: "{header.X-Shopify-Webhook-Id}";
                 readonly subscribe: {
                     readonly credential: "access_token";
+                    readonly request: "POST /admin/api/2026-10/graphql.json";
+                    readonly require_events: true;
+                    readonly types_as: "single";
+                    readonly event_types: readonly ["orders/create", "products/update"];
+                    readonly body: {
+                        readonly query: "mutation RegisterWebhook($topic: WebhookSubscriptionTopic!, $input: WebhookSubscriptionInput!) { webhookSubscriptionCreate(topic: $topic, webhookSubscription: $input) { webhookSubscription { id topic uri } userErrors { message } } }";
+                        readonly variables: {
+                            readonly topic: "{types}";
+                            readonly input: {
+                                readonly uri: "{events_url}";
+                            };
+                        };
+                    };
+                    readonly id: "{data.webhookSubscriptionCreate.webhookSubscription.id}";
+                    readonly response_callback_url: "data.webhookSubscriptionCreate.webhookSubscription.uri";
+                    readonly response_events: "data.webhookSubscriptionCreate.webhookSubscription.topic";
+                    readonly response_events_format: "single";
+                    readonly expect: {
+                        readonly "data.webhookSubscriptionCreate.userErrors": readonly [];
+                    };
                     readonly secret: {
                         readonly held: true;
+                    };
+                    readonly unsubscribe: "POST /admin/api/2026-10/graphql.json";
+                    readonly unsubscribe_body: {
+                        readonly query: "mutation RemoveWebhook($id: ID!) { webhookSubscriptionDelete(id: $id) { deletedWebhookSubscriptionId userErrors { message } } }";
+                        readonly variables: {
+                            readonly id: "{subscription_id}";
+                        };
+                    };
+                    readonly unsubscribe_response_id: "data.webhookSubscriptionDelete.deletedWebhookSubscriptionId";
+                    readonly unsubscribe_expect: {
+                        readonly "data.webhookSubscriptionDelete.userErrors": readonly [];
+                    };
+                    readonly response_example: {
+                        readonly source: "https://shopify.dev/docs/api/admin-graphql/2026-10/mutations/webhookSubscriptionCreate";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["orders/create"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://fixture-shop.myshopify.com/admin/api/2026-10/graphql.json";
+                            readonly settings: {
+                                readonly shop: "fixture-shop";
+                            };
+                            readonly body: {
+                                readonly query: "mutation RegisterWebhook($topic: WebhookSubscriptionTopic!, $input: WebhookSubscriptionInput!) { webhookSubscriptionCreate(topic: $topic, webhookSubscription: $input) { webhookSubscription { id topic uri } userErrors { message } } }";
+                                readonly variables: {
+                                    readonly topic: "ORDERS_CREATE";
+                                    readonly input: {
+                                        readonly uri: "https://example.com/webhooks";
+                                    };
+                                };
+                            };
+                        };
+                        readonly body: {
+                            readonly data: {
+                                readonly webhookSubscriptionCreate: {
+                                    readonly webhookSubscription: {
+                                        readonly id: "gid://shopify/WebhookSubscription/8589934626";
+                                        readonly topic: "ORDERS_CREATE";
+                                        readonly uri: "https://example.com/webhooks";
+                                    };
+                                    readonly userErrors: readonly [];
+                                };
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "POST";
+                            readonly url: "https://fixture-shop.myshopify.com/admin/api/2026-10/graphql.json";
+                            readonly body: {
+                                readonly query: "mutation RemoveWebhook($id: ID!) { webhookSubscriptionDelete(id: $id) { deletedWebhookSubscriptionId userErrors { message } } }";
+                                readonly variables: {
+                                    readonly id: "gid://shopify/WebhookSubscription/8589934626";
+                                };
+                            };
+                        };
+                        readonly cleanup_response: {
+                            readonly source: "https://shopify.dev/docs/api/admin-graphql/2026-10/mutations/webhookSubscriptionDelete";
+                            readonly status: 200;
+                            readonly body: {
+                                readonly data: {
+                                    readonly webhookSubscriptionDelete: {
+                                        readonly deletedWebhookSubscriptionId: "gid://shopify/WebhookSubscription/8589934626";
+                                        readonly userErrors: readonly [];
+                                    };
+                                };
+                            };
+                        };
                     };
                 };
                 readonly types: readonly [{
@@ -477,6 +605,7 @@ declare const _default: {
                     readonly summary: "Occurs whenever an order is cancelled. Requires at least one of the following scopes: read_orders, read_marketplace_orders, read_buyer_membership_orders.";
                 }, {
                     readonly type: "orders/create";
+                    readonly subscribe_as: "ORDERS_CREATE";
                     readonly summary: "Occurs whenever an order is created. Requires at least one of the following scopes: read_orders, read_marketplace_orders.";
                 }, {
                     readonly type: "orders/delete";
@@ -558,6 +687,7 @@ declare const _default: {
                     readonly summary: "Occurs whenever a product is deleted. Requires the read_products scope.";
                 }, {
                     readonly type: "products/update";
+                    readonly subscribe_as: "PRODUCTS_UPDATE";
                     readonly summary: "Occurs whenever a product is updated, ordered, or variants are added, removed or updated. Requires the read_products scope.";
                 }, {
                     readonly type: "profiles/create";
@@ -791,7 +921,7 @@ declare const _default: {
             };
             readonly api: {
                 readonly read: "2026-11-28";
-                readonly from: readonly ["https://shopify.dev/docs/api/admin-graphql/latest", "https://shopify.dev/docs/api/usage/authentication.md", "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens", "https://shopify.dev/docs/api/usage/versioning", "https://shopify.dev/docs/api/admin-rest"];
+                readonly from: readonly ["https://shopify.dev/docs/api/admin-graphql/2026-10/queries/shop", "https://shopify.dev/docs/api/admin-graphql/latest", "https://shopify.dev/docs/api/usage/authentication.md", "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens", "https://shopify.dev/docs/api/usage/versioning", "https://shopify.dev/docs/api/admin-rest"];
             };
             readonly credentials: {
                 readonly read: "2026-11-28";

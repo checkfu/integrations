@@ -2249,6 +2249,63 @@ export declare const subscriptions: {
             readonly value: "Bearer {token}";
         };
     };
+    readonly shopify: {
+        readonly base: "https://{shop}.myshopify.com";
+        readonly settings: readonly [{
+            readonly id: "shop";
+            readonly label: "Store subdomain";
+            readonly placeholder: "your-development-store";
+            readonly help: "The first part of your store's myshopify.com address. If the address is your-development-store.myshopify.com, enter your-development-store.";
+            readonly pattern: "^[a-zA-Z0-9][a-zA-Z0-9-]*$";
+        }];
+        readonly types: readonly [{
+            readonly type: "orders/create";
+            readonly subscribe_as: "ORDERS_CREATE";
+        }, {
+            readonly type: "products/update";
+            readonly subscribe_as: "PRODUCTS_UPDATE";
+        }];
+        readonly subscribe: {
+            readonly credential: "access_token";
+            readonly request: "POST /admin/api/2026-10/graphql.json";
+            readonly require_events: true;
+            readonly types_as: "single";
+            readonly body: {
+                readonly query: "mutation RegisterWebhook($topic: WebhookSubscriptionTopic!, $input: WebhookSubscriptionInput!) { webhookSubscriptionCreate(topic: $topic, webhookSubscription: $input) { webhookSubscription { id topic uri } userErrors { message } } }";
+                readonly variables: {
+                    readonly topic: "{types}";
+                    readonly input: {
+                        readonly uri: "{events_url}";
+                    };
+                };
+            };
+            readonly id: "{data.webhookSubscriptionCreate.webhookSubscription.id}";
+            readonly response_callback_url: "data.webhookSubscriptionCreate.webhookSubscription.uri";
+            readonly response_events: "data.webhookSubscriptionCreate.webhookSubscription.topic";
+            readonly response_events_format: "single";
+            readonly expect: {
+                readonly "data.webhookSubscriptionCreate.userErrors": readonly [];
+            };
+            readonly secret: {
+                readonly held: true;
+            };
+            readonly unsubscribe: "POST /admin/api/2026-10/graphql.json";
+            readonly unsubscribe_body: {
+                readonly query: "mutation RemoveWebhook($id: ID!) { webhookSubscriptionDelete(id: $id) { deletedWebhookSubscriptionId userErrors { message } } }";
+                readonly variables: {
+                    readonly id: "{subscription_id}";
+                };
+            };
+            readonly unsubscribe_response_id: "data.webhookSubscriptionDelete.deletedWebhookSubscriptionId";
+            readonly unsubscribe_expect: {
+                readonly "data.webhookSubscriptionDelete.userErrors": readonly [];
+            };
+        };
+        readonly send: {
+            readonly header: "X-Shopify-Access-Token";
+            readonly value: "{token}";
+        };
+    };
     readonly smartsheet: {
         readonly base: "https://api.smartsheet.com";
         readonly types: readonly [{
@@ -3563,6 +3620,68 @@ export declare const subscriptions: {
         readonly send: {
             readonly header: "Authorization";
             readonly value: "Bearer {token}";
+        };
+    };
+    readonly webflow: {
+        readonly base: "https://api.webflow.com";
+        readonly types: readonly [{
+            readonly type: "form_submission";
+        }, {
+            readonly type: "site_publish";
+        }, {
+            readonly type: "page_created";
+        }, {
+            readonly type: "page_metadata_updated";
+        }, {
+            readonly type: "page_deleted";
+        }, {
+            readonly type: "ecomm_new_order";
+        }, {
+            readonly type: "ecomm_order_changed";
+        }, {
+            readonly type: "ecomm_inventory_changed";
+        }, {
+            readonly type: "collection_item_created";
+        }, {
+            readonly type: "collection_item_changed";
+        }, {
+            readonly type: "collection_item_deleted";
+        }, {
+            readonly type: "collection_item_published";
+        }, {
+            readonly type: "collection_item_unpublished";
+        }, {
+            readonly type: "comment_created";
+        }, {
+            readonly type: "branch_created";
+        }, {
+            readonly type: "branch_merged";
+        }, {
+            readonly type: "branch_deleted";
+        }];
+        readonly subscribe: {
+            readonly credential: "app";
+            readonly request: "POST /v2/sites/{site_id}/webhooks";
+            readonly types_as: "single";
+            readonly require_events: true;
+            readonly inputs: readonly [{
+                readonly id: "site_id";
+                readonly label: "Site ID";
+                readonly pattern: "^[0-9a-fA-F]{24}$";
+                readonly help: "The ID of the Webflow site the webhooks are made for.";
+            }];
+            readonly body: {
+                readonly triggerType: "{types}";
+                readonly url: "{events_url}";
+            };
+            readonly id: "{id}";
+            readonly response_callback_url: "url";
+            readonly response_events: "triggerType";
+            readonly response_events_format: "single";
+            readonly secret: {
+                readonly held: true;
+            };
+            readonly unsubscribe: "DELETE /v2/webhooks/{subscription_id}";
         };
     };
 };

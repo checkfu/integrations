@@ -23,6 +23,8 @@ function get(source) {
     return definition;
 }
 function secretMode(subscribe) {
+    if (subscribe.secret.held === true)
+        return "held";
     if (subscribe.secret.from_response !== undefined)
         return "returned";
     return subscribe.secret.generate === true || typeof subscribe.secret.generate === "object" ? "supplied" : "held";
@@ -226,7 +228,7 @@ export function subscribeRequest(source, options, verifiedAccount) {
     const values = {
         ...inputs,
         events_url: callback(options.url), types: eventValues,
-        ...(options.secret === undefined ? {} : { secret: options.secret }),
+        ...(options.secret === undefined || secret === "held" ? {} : { secret: options.secret }),
         ...(until === null ? {} : { expires_at: until }),
     };
     return {
@@ -269,9 +271,9 @@ export async function readSubscription(source, response, { nowMs, phase = "creat
         throw new Error("Invalid subscription response.");
     }
     const body = await readJson(response, maxResponse);
-    if (body === null || typeof body !== "object" || Object.entries(subscribe.expect ?? {})
-        .some(([field, value]) => responseValue(body, `{${field}}`) !== value))
+    if (body === null || typeof body !== "object" || !matchesReceipt(body, subscribe.expect)) {
         throw new Error("Invalid subscription response.");
+    }
     const creating = phase === "create";
     if (creating && !matchesReceipt(body, subscribe.activate?.create_expect)) {
         throw new Error("Invalid subscription response.");
@@ -358,7 +360,10 @@ export function answerActivationChallenge(source, request, storedId) {
     return { [challenge.reply_field]: nonce };
 }
 function matchesReceipt(body, conditions) {
-    return Object.entries(conditions ?? {}).every(([field, value]) => responseValue(body, `{${field}}`) === value);
+    return Object.entries(conditions ?? {}).every(([field, value]) => {
+        const actual = responseValue(body, `{${field}}`);
+        return Array.isArray(value) ? Array.isArray(actual) && actual.length === 0 : actual === value;
+    });
 }
 export async function readActivation(source, response, { expectedSubscriptionId, expectedCallbackUrl }) {
     const { activate } = get(source).subscribe;

@@ -14827,6 +14827,7 @@ export const api = {
     "api": {
       "type": "graphql",
       "url": "https://{shop}.myshopify.com/admin/api/2026-10/graphql.json",
+      "base_url": "https://{shop}.myshopify.com",
       "accepts": [
         {
           "credential": "access_token",
@@ -14842,7 +14843,14 @@ export const api = {
             "value": "{access_token}"
           }
         }
-      ]
+      ],
+      "check": {
+        "request": "POST /admin/api/2026-10/graphql.json",
+        "body": {
+          "query": "{ shop { myshopifyDomain } }"
+        },
+        "account": "{data.shop.myshopifyDomain}"
+      }
     },
     "settings": [
       {

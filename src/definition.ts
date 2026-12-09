@@ -226,6 +226,8 @@ interface SubscriptionInputField extends FormField {
   readonly body_type?: "integer"
 }
 
+type SubscriptionReceiptConditions = Readonly<Record<string, boolean | number | string | readonly []>>
+
 export interface WebhookSubscription {
   readonly credential: string
   readonly account_input?: string
@@ -249,7 +251,7 @@ export interface WebhookSubscription {
   readonly inputs?: readonly SubscriptionInputField[]
   readonly lasts_seconds?: number
   readonly expires_at?: string
-  readonly expect?: Readonly<Record<string, boolean | number | string>>
+  readonly expect?: SubscriptionReceiptConditions
   readonly response_example?: {
     readonly source: string
     readonly request_url?: string
@@ -286,12 +288,12 @@ export interface WebhookSubscription {
     readonly response_id?: string
   }
   readonly activate?: {
-    readonly create_expect: Readonly<Record<string, boolean | number | string>>
+    readonly create_expect: SubscriptionReceiptConditions
     readonly request: string
     readonly body?: JsonObject
     readonly response_id: string
     readonly response_callback_url?: string
-    readonly expect: Readonly<Record<string, boolean | number | string>>
+    readonly expect: SubscriptionReceiptConditions
     readonly challenge?: {
       readonly header: string
       readonly value_field: string
@@ -304,7 +306,7 @@ export interface WebhookSubscription {
   readonly types_as?: string | SubscriptionEventRecords
   readonly unsubscribe?: string
   readonly unsubscribe_body?: JsonObject
-  readonly unsubscribe_expect?: Readonly<Record<string, boolean | number | string>>
+  readonly unsubscribe_expect?: SubscriptionReceiptConditions
   readonly unsubscribe_response_id?: string
 }
 
