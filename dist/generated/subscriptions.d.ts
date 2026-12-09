@@ -926,6 +926,92 @@ export declare const subscriptions: {
             readonly value: "{token}";
         };
     };
+    readonly lemonsqueezy: {
+        readonly base: "https://api.lemonsqueezy.com";
+        readonly types: readonly [{
+            readonly type: "order_created";
+        }, {
+            readonly type: "order_refunded";
+        }, {
+            readonly type: "customer_updated";
+        }, {
+            readonly type: "subscription_created";
+        }, {
+            readonly type: "subscription_updated";
+        }, {
+            readonly type: "subscription_cancelled";
+        }, {
+            readonly type: "subscription_resumed";
+        }, {
+            readonly type: "subscription_expired";
+        }, {
+            readonly type: "subscription_paused";
+        }, {
+            readonly type: "subscription_unpaused";
+        }, {
+            readonly type: "subscription_payment_success";
+        }, {
+            readonly type: "subscription_payment_failed";
+        }, {
+            readonly type: "subscription_payment_recovered";
+        }, {
+            readonly type: "subscription_payment_refunded";
+        }, {
+            readonly type: "license_key_created";
+        }, {
+            readonly type: "license_key_updated";
+        }, {
+            readonly type: "affiliate_activated";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /v1/webhooks";
+            readonly require_events: true;
+            readonly inputs: readonly [{
+                readonly id: "store_id";
+                readonly label: "Store ID";
+                readonly help: "The ID of the store the webhook belongs to, as listed by GET /v1/stores.";
+            }];
+            readonly body: {
+                readonly data: {
+                    readonly type: "webhooks";
+                    readonly attributes: {
+                        readonly url: "{events_url}";
+                        readonly events: "{types}";
+                        readonly secret: "{secret}";
+                    };
+                    readonly relationships: {
+                        readonly store: {
+                            readonly data: {
+                                readonly type: "stores";
+                                readonly id: "{store_id}";
+                            };
+                        };
+                    };
+                };
+            };
+            readonly secret: {
+                readonly generate: {
+                    readonly max_length: 40;
+                };
+            };
+            readonly id: "{data.id}";
+            readonly unsubscribe: "DELETE /v1/webhooks/{subscription_id}";
+            readonly expect: {
+                readonly "data.type": "webhooks";
+            };
+            readonly response_callback_url: "data.attributes.url";
+            readonly response_events: "data.attributes.events";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
+        readonly headers: {
+            readonly accept: "application/vnd.api+json";
+            readonly "content-type": "application/vnd.api+json";
+        };
+    };
     readonly linq: {
         readonly base: "https://api.linqapp.com/api/partner/v3";
         readonly types: readonly [{
@@ -1277,6 +1363,118 @@ export declare const subscriptions: {
         readonly send: {
             readonly header: "Authorization";
             readonly value: "Bearer {key}";
+        };
+    };
+    readonly pagerduty: {
+        readonly base: "https://api.{host}";
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "PagerDuty service region";
+            readonly placeholder: "pagerduty.com";
+            readonly pattern: "^(?:eu\\.)?pagerduty\\.com$";
+            readonly help: "Enter pagerduty.com if your PagerDuty account is in the US service region, or eu.pagerduty.com if it is in the EU service region. EU-based accounts have eu in their web address, such as your-subdomain.eu.pagerduty.com.";
+            readonly host: {
+                readonly suffixes: readonly ["pagerduty.com", "eu.pagerduty.com"];
+            };
+        }];
+        readonly types: readonly [{
+            readonly type: "incident.acknowledged";
+        }, {
+            readonly type: "incident.annotated";
+        }, {
+            readonly type: "incident.conference_bridge.updated";
+        }, {
+            readonly type: "incident.custom_field_values.updated";
+        }, {
+            readonly type: "incident.delegated";
+        }, {
+            readonly type: "incident.escalated";
+        }, {
+            readonly type: "incident.incident_type.changed";
+        }, {
+            readonly type: "incident.priority_updated";
+        }, {
+            readonly type: "incident.reassigned";
+        }, {
+            readonly type: "incident.reopened";
+        }, {
+            readonly type: "incident.resolved";
+        }, {
+            readonly type: "incident.responder.added";
+        }, {
+            readonly type: "incident.responder.replied";
+        }, {
+            readonly type: "incident.role.assigned";
+        }, {
+            readonly type: "incident.service_updated";
+        }, {
+            readonly type: "incident.status_update_published";
+        }, {
+            readonly type: "incident.task.completed";
+        }, {
+            readonly type: "incident.task.created";
+        }, {
+            readonly type: "incident.task.updated";
+        }, {
+            readonly type: "incident.triggered";
+        }, {
+            readonly type: "incident.unacknowledged";
+        }, {
+            readonly type: "incident.action_invocation.created";
+        }, {
+            readonly type: "incident.action_invocation.terminated";
+        }, {
+            readonly type: "incident.action_invocation.updated";
+        }, {
+            readonly type: "incident.workflow.started";
+        }, {
+            readonly type: "incident.workflow.completed";
+        }, {
+            readonly type: "scribe.summary.created";
+        }, {
+            readonly type: "service.created";
+        }, {
+            readonly type: "service.custom_field_values.updated";
+        }, {
+            readonly type: "service.deleted";
+        }, {
+            readonly type: "service.updated";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /webhook_subscriptions";
+            readonly require_events: true;
+            readonly body: {
+                readonly webhook_subscription: {
+                    readonly type: "webhook_subscription";
+                    readonly delivery_method: {
+                        readonly type: "http_delivery_method";
+                        readonly url: "{events_url}";
+                    };
+                    readonly events: "{types}";
+                    readonly filter: {
+                        readonly type: "account_reference";
+                    };
+                };
+            };
+            readonly secret: {
+                readonly from_response: "{webhook_subscription.delivery_method.secret}";
+            };
+            readonly id: "{webhook_subscription.id}";
+            readonly unsubscribe: "DELETE /webhook_subscriptions/{subscription_id}";
+            readonly expect: {
+                readonly "webhook_subscription.active": true;
+                readonly "webhook_subscription.delivery_method.type": "http_delivery_method";
+            };
+            readonly response_callback_url: "webhook_subscription.delivery_method.url";
+            readonly response_events: "webhook_subscription.events";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Token token={token}";
+        };
+        readonly headers: {
+            readonly accept: "application/vnd.pagerduty+json;version=2";
         };
     };
     readonly polar: {

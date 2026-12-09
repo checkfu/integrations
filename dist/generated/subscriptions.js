@@ -1213,6 +1213,112 @@ export const subscriptions = {
             "value": "{token}"
         }
     },
+    "lemonsqueezy": {
+        "base": "https://api.lemonsqueezy.com",
+        "types": [
+            {
+                "type": "order_created"
+            },
+            {
+                "type": "order_refunded"
+            },
+            {
+                "type": "customer_updated"
+            },
+            {
+                "type": "subscription_created"
+            },
+            {
+                "type": "subscription_updated"
+            },
+            {
+                "type": "subscription_cancelled"
+            },
+            {
+                "type": "subscription_resumed"
+            },
+            {
+                "type": "subscription_expired"
+            },
+            {
+                "type": "subscription_paused"
+            },
+            {
+                "type": "subscription_unpaused"
+            },
+            {
+                "type": "subscription_payment_success"
+            },
+            {
+                "type": "subscription_payment_failed"
+            },
+            {
+                "type": "subscription_payment_recovered"
+            },
+            {
+                "type": "subscription_payment_refunded"
+            },
+            {
+                "type": "license_key_created"
+            },
+            {
+                "type": "license_key_updated"
+            },
+            {
+                "type": "affiliate_activated"
+            }
+        ],
+        "subscribe": {
+            "credential": "api_key",
+            "request": "POST /v1/webhooks",
+            "require_events": true,
+            "inputs": [
+                {
+                    "id": "store_id",
+                    "label": "Store ID",
+                    "help": "The ID of the store the webhook belongs to, as listed by GET /v1/stores."
+                }
+            ],
+            "body": {
+                "data": {
+                    "type": "webhooks",
+                    "attributes": {
+                        "url": "{events_url}",
+                        "events": "{types}",
+                        "secret": "{secret}"
+                    },
+                    "relationships": {
+                        "store": {
+                            "data": {
+                                "type": "stores",
+                                "id": "{store_id}"
+                            }
+                        }
+                    }
+                }
+            },
+            "secret": {
+                "generate": {
+                    "max_length": 40
+                }
+            },
+            "id": "{data.id}",
+            "unsubscribe": "DELETE /v1/webhooks/{subscription_id}",
+            "expect": {
+                "data.type": "webhooks"
+            },
+            "response_callback_url": "data.attributes.url",
+            "response_events": "data.attributes.events"
+        },
+        "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+        },
+        "headers": {
+            "accept": "application/vnd.api+json",
+            "content-type": "application/vnd.api+json"
+        }
+    },
     "linq": {
         "base": "https://api.linqapp.com/api/partner/v3",
         "types": [
@@ -1642,6 +1748,155 @@ export const subscriptions = {
         "send": {
             "header": "Authorization",
             "value": "Bearer {key}"
+        }
+    },
+    "pagerduty": {
+        "base": "https://api.{host}",
+        "settings": [
+            {
+                "id": "host",
+                "label": "PagerDuty service region",
+                "placeholder": "pagerduty.com",
+                "pattern": "^(?:eu\\.)?pagerduty\\.com$",
+                "help": "Enter pagerduty.com if your PagerDuty account is in the US service region, or eu.pagerduty.com if it is in the EU service region. EU-based accounts have eu in their web address, such as your-subdomain.eu.pagerduty.com.",
+                "host": {
+                    "suffixes": [
+                        "pagerduty.com",
+                        "eu.pagerduty.com"
+                    ]
+                }
+            }
+        ],
+        "types": [
+            {
+                "type": "incident.acknowledged"
+            },
+            {
+                "type": "incident.annotated"
+            },
+            {
+                "type": "incident.conference_bridge.updated"
+            },
+            {
+                "type": "incident.custom_field_values.updated"
+            },
+            {
+                "type": "incident.delegated"
+            },
+            {
+                "type": "incident.escalated"
+            },
+            {
+                "type": "incident.incident_type.changed"
+            },
+            {
+                "type": "incident.priority_updated"
+            },
+            {
+                "type": "incident.reassigned"
+            },
+            {
+                "type": "incident.reopened"
+            },
+            {
+                "type": "incident.resolved"
+            },
+            {
+                "type": "incident.responder.added"
+            },
+            {
+                "type": "incident.responder.replied"
+            },
+            {
+                "type": "incident.role.assigned"
+            },
+            {
+                "type": "incident.service_updated"
+            },
+            {
+                "type": "incident.status_update_published"
+            },
+            {
+                "type": "incident.task.completed"
+            },
+            {
+                "type": "incident.task.created"
+            },
+            {
+                "type": "incident.task.updated"
+            },
+            {
+                "type": "incident.triggered"
+            },
+            {
+                "type": "incident.unacknowledged"
+            },
+            {
+                "type": "incident.action_invocation.created"
+            },
+            {
+                "type": "incident.action_invocation.terminated"
+            },
+            {
+                "type": "incident.action_invocation.updated"
+            },
+            {
+                "type": "incident.workflow.started"
+            },
+            {
+                "type": "incident.workflow.completed"
+            },
+            {
+                "type": "scribe.summary.created"
+            },
+            {
+                "type": "service.created"
+            },
+            {
+                "type": "service.custom_field_values.updated"
+            },
+            {
+                "type": "service.deleted"
+            },
+            {
+                "type": "service.updated"
+            }
+        ],
+        "subscribe": {
+            "credential": "api_key",
+            "request": "POST /webhook_subscriptions",
+            "require_events": true,
+            "body": {
+                "webhook_subscription": {
+                    "type": "webhook_subscription",
+                    "delivery_method": {
+                        "type": "http_delivery_method",
+                        "url": "{events_url}"
+                    },
+                    "events": "{types}",
+                    "filter": {
+                        "type": "account_reference"
+                    }
+                }
+            },
+            "secret": {
+                "from_response": "{webhook_subscription.delivery_method.secret}"
+            },
+            "id": "{webhook_subscription.id}",
+            "unsubscribe": "DELETE /webhook_subscriptions/{subscription_id}",
+            "expect": {
+                "webhook_subscription.active": true,
+                "webhook_subscription.delivery_method.type": "http_delivery_method"
+            },
+            "response_callback_url": "webhook_subscription.delivery_method.url",
+            "response_events": "webhook_subscription.events"
+        },
+        "send": {
+            "header": "Authorization",
+            "value": "Token token={token}"
+        },
+        "headers": {
+            "accept": "application/vnd.pagerduty+json;version=2"
         }
     },
     "polar": {

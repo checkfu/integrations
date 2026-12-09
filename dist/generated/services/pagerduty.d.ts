@@ -133,6 +133,8 @@ declare const _default: {
                 readonly subscribe: {
                     readonly credential: "api_key";
                     readonly request: "POST /webhook_subscriptions";
+                    readonly api_headers: readonly ["Accept"];
+                    readonly require_events: true;
                     readonly body: {
                         readonly webhook_subscription: {
                             readonly type: "webhook_subscription";
@@ -151,6 +153,30 @@ declare const _default: {
                     };
                     readonly id: "{webhook_subscription.id}";
                     readonly unsubscribe: "DELETE /webhook_subscriptions/{subscription_id}";
+                    readonly expect: {
+                        readonly "webhook_subscription.active": true;
+                        readonly "webhook_subscription.delivery_method.type": "http_delivery_method";
+                    };
+                    readonly response_callback_url: "webhook_subscription.delivery_method.url";
+                    readonly response_events: "webhook_subscription.events";
+                    readonly response_example: {
+                        readonly source: "https://docs.pagerduty.com/developer/api/reference/rest/webhooks/create-webhook-subscription";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["incident.acknowledged"];
+                        readonly body: {
+                            readonly webhook_subscription: {
+                                readonly id: "PY1OL64";
+                                readonly type: "webhook_subscription";
+                                readonly active: true;
+                                readonly events: readonly ["incident.acknowledged"];
+                                readonly delivery_method: {
+                                    readonly type: "http_delivery_method";
+                                    readonly url: "https://example.com/webhooks";
+                                    readonly secret: "fixture-one-time-signing-secret";
+                                };
+                            };
+                        };
+                    };
                 };
                 readonly types: readonly [{
                     readonly type: "incident.acknowledged";
@@ -333,7 +359,7 @@ declare const _default: {
             readonly events: {
                 readonly read: "2026-12-08";
                 readonly quote: "requires the unaltered raw body of the request";
-                readonly from: readonly ["https://docs.pagerduty.com/developer/verifying-webhook-signatures", "https://docs.pagerduty.com/developer/webhooks-overview", "https://docs.pagerduty.com/integrations/webhooks", "https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json"];
+                readonly from: readonly ["https://docs.pagerduty.com/developer/verifying-webhook-signatures", "https://docs.pagerduty.com/developer/webhooks-overview", "https://docs.pagerduty.com/integrations/webhooks", "https://github.com/PagerDuty/terraform-provider-pagerduty/blob/960ed279bba2b96608bd04e9abedc140c98e782b/pagerduty/resource_pagerduty_webhook_subscription.go#L134-L155", "https://github.com/PagerDuty/terraform-provider-pagerduty/blob/960ed279bba2b96608bd04e9abedc140c98e782b/website/docs/r/webhook_subscription.html.markdown", "https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json"];
             };
         };
         readonly gaps: readonly [{
