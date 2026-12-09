@@ -1,4 +1,4 @@
-import { actionInputs, apiActionDocument, fields, safePath } from "./api-document.js";
+import { actionInputs, apiActionDocument, fields, pathWith, safePath } from "./api-document.js";
 import { readJson } from "./json-response.js";
 import { api as apiCatalog } from "./generated/api.js";
 import { checkedSetting, headersForCredential, headersForSettings, integrationUrl } from "./templates.js";
@@ -25,14 +25,6 @@ function templateValue(values, name) {
     if (value === undefined || value === "")
         throw new Error(`Missing API path or query input: ${name}`);
     return value;
-}
-function pathWith(path, read) {
-    return path.replace(fields, (matched, name, offset) => {
-        const raw = read(name);
-        const quoted = path[offset - 1] === "'" && path[offset + matched.length] === "'";
-        const value = quoted ? raw.replaceAll("'", "''") : raw;
-        return encodeURIComponent(value).replace(/[!'()*]/gu, character => "%" + character.charCodeAt(0).toString(16).toUpperCase());
-    });
 }
 const comparableRoute = (path) => decodeURIComponent(path).replace(/\/$/u, "") || "/";
 export function apiRequest(source, options, settings = {}) {

@@ -1,4 +1,4 @@
-import { actionInputs, apiActionDocument, fields, safePath } from "./api-document.js"
+import { actionInputs, apiActionDocument, fields, pathWith, safePath } from "./api-document.js"
 import { readJson } from "./json-response.js"
 import { api as apiCatalog } from "./generated/api.js"
 import type { ApiAction, ApiSurface, CredentialSend, JsonObject, JsonValue, ServiceDefinition, SettingField } from "./definition.js"
@@ -44,16 +44,6 @@ function templateValue(values: Values, name: string): string {
   const value = Object.hasOwn(values, name) ? values[name] : undefined
   if (value === undefined || value === "") throw new Error(`Missing API path or query input: ${name}`)
   return value
-}
-
-function pathWith(path: string, read: (name: string) => string): string {
-  return path.replace(fields, (matched, name: string, offset: number) => {
-    const raw = read(name)
-    const quoted = path[offset - 1] === "'" && path[offset + matched.length] === "'"
-    const value = quoted ? raw.replaceAll("'", "''") : raw
-    return encodeURIComponent(value).replace(/[!'()*]/gu, character =>
-      "%" + character.charCodeAt(0).toString(16).toUpperCase())
-  })
 }
 
 const comparableRoute = (path: string): string => decodeURIComponent(path).replace(/\/$/u, "") || "/"

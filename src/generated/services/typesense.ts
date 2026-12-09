@@ -101,7 +101,28 @@ export default {
             "name": "get_collection",
             "request": "GET /collections/{collection}",
             "response_media_type": "application/json",
-            "summary": "Read the selected collection's schema and metadata."
+            "summary": "Read the selected collection's schema and metadata.",
+            "examples": [
+              {
+                "settings": {
+                  "host": "cluster.a1.typesense.net",
+                  "collection": "products"
+                },
+                "input": {},
+                "request": {
+                  "method": "GET",
+                  "url": "https://cluster.a1.typesense.net/collections/products",
+                  "headers": {
+                    "Accept": "application/json"
+                  }
+                },
+                "operation": {
+                  "path": "/collections/products",
+                  "status": 200,
+                  "media_type": "application/json"
+                }
+              }
+            ]
           }
         ]
       }

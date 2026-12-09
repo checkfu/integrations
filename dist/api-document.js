@@ -1,5 +1,15 @@
-import { integrationUrl } from "./templates.js";
+import { checkedSetting, integrationUrl } from "./templates.js";
 export const fields = /\{([A-Za-z][A-Za-z0-9_-]*)\}/gu;
+export function pathWith(path, read) {
+    return path.replace(fields, (matched, name, offset) => {
+        const raw = read(name);
+        if (raw === undefined)
+            return matched;
+        const quoted = path[offset - 1] === "'" && path[offset + matched.length] === "'";
+        const value = quoted ? raw.replaceAll("'", "''") : raw;
+        return encodeURIComponent(value).replace(/[!'()*]/gu, character => "%" + character.charCodeAt(0).toString(16).toUpperCase());
+    });
+}
 export function safePath(path) {
     if (!path.startsWith("/") || /[\\?#{}\s]/u.test(path) || path.includes("//"))
         return false;
@@ -43,16 +53,30 @@ export function apiActionDocument(name, api, settings, values, selected) {
         if (headers.some(([name, value]) => name.toLowerCase() !== "accept" || value.trim().toLowerCase() !== mediaType)) {
             continue;
         }
-        const [method, path, extra] = action.request.split(" ");
+        const [method, pathTemplate, extra] = action.request.split(" ");
         const post = selected !== undefined && method === "POST" && action.request_media_type === "application/json";
-        if ((method !== "GET" && !post) || path === undefined || !safePath(path.replaceAll(fields, "example")))
+        if ((method !== "GET" && !post) || pathTemplate === undefined || !safePath(pathTemplate.replaceAll(fields, "example")))
             continue;
         if (selected !== undefined && (extra !== undefined ||
             api.refused?.some(rule => rule.method === method && typeof rule.path === "string")))
             continue;
-        const pathInputs = new Set(Array.from(path.matchAll(fields), ([, field]) => field));
-        if (settings?.some(field => pathInputs.has(field.id)))
+        const pathFields = new Set(Array.from(pathTemplate.matchAll(fields), ([, field]) => field).filter(field => field !== undefined));
+        const pathSettings = settings?.filter(field => pathFields.has(field.id)) ?? [];
+        if (pathSettings.some(field => selected === undefined || field.secret === true ||
+            (action.input !== undefined && Object.hasOwn(action.input, field.id))))
             continue;
+        const bindings = new Map();
+        for (const field of pathSettings) {
+            const value = Object.hasOwn(values, field.id) ? values[field.id] : field.default;
+            if (value !== undefined && value !== "")
+                bindings.set(field.id, checkedSetting(field, value));
+        }
+        if (bindings.size !== pathSettings.length)
+            continue;
+        const path = bindings.size === 0 ? pathTemplate : pathWith(pathTemplate, name => bindings.get(name));
+        if (bindings.size > 0 && !safePath(path.replaceAll(fields, "example")))
+            continue;
+        const pathInputs = new Set([...pathFields].filter(field => !bindings.has(field)));
         const input = Object.entries(actionInputs(action, settings));
         if (input.some(([, field]) => !["string", "boolean", "integer", "number"].includes(field.type)))
             continue;
