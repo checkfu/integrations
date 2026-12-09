@@ -127,6 +127,19 @@ declare const _default: {
                     };
                     readonly response_example: {
                         readonly source: "https://www.mux.com/docs/api-reference/system/webhooks/create-webhook";
+                        readonly request_url: "https://checks.example.com/received";
+                        readonly request_events: readonly [];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.mux.com/system/v1/webhooks";
+                            readonly body: {
+                                readonly address: "https://checks.example.com/received";
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.mux.com/system/v1/webhooks/fixture-mux-hook";
+                        };
                         readonly body: {
                             readonly data: {
                                 readonly id: "fixture-mux-hook";

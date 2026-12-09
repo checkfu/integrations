@@ -92,6 +92,22 @@ declare const _default: {
                     readonly event_types: readonly ["address.created", "address.imported", "address.updated", "adjustment.created", "adjustment.updated", "api_key_exposure.created", "api_key.created", "api_key.expired", "api_key.expiring", "api_key.revoked", "api_key.updated", "business.created", "business.imported", "business.updated", "client_token.created", "client_token.revoked", "client_token.updated", "customer.created", "customer.imported", "customer.updated", "discount_group.created", "discount_group.updated", "discount.created", "discount.imported", "discount.updated", "payment_method.deleted", "payment_method.saved", "payout.created", "payout.paid", "price.created", "price.imported", "price.updated", "product.created", "product.imported", "product.updated", "report.created", "report.updated", "subscription.activated", "subscription.canceled", "subscription.created", "subscription.imported", "subscription.past_due", "subscription.paused", "subscription.resumed", "subscription.trialing", "subscription.updated", "transaction.billed", "transaction.canceled", "transaction.completed", "transaction.created", "transaction.paid", "transaction.past_due", "transaction.payment_failed", "transaction.ready", "transaction.revised", "transaction.updated"];
                     readonly response_example: {
                         readonly source: "https://developer.paddle.com/api-reference/notification-settings/create-notification-setting/";
+                        readonly request_url: "https://checks.example.com/received";
+                        readonly request_events: readonly ["transaction.completed"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.paddle.com/notification-settings";
+                            readonly body: {
+                                readonly description: "Agent events";
+                                readonly type: "url";
+                                readonly destination: "https://checks.example.com/received";
+                                readonly subscribed_events: readonly ["transaction.completed"];
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.paddle.com/notification-settings/ntfset_0123456789abcdefghijklmnop";
+                        };
                         readonly body: {
                             readonly data: {
                                 readonly id: "ntfset_0123456789abcdefghijklmnop";
