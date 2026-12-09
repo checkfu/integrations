@@ -310,6 +310,21 @@ export default {
                     },
                     "id": "{id}",
                     "unsubscribe": "DELETE /2.0/webhooks/{subscription_id}",
+                    "response_example": {
+                        "source": "https://developer.box.com/reference/post-webhooks",
+                        "body": {
+                            "id": "11446498",
+                            "type": "webhook",
+                            "target": {
+                                "id": "1231232",
+                                "type": "file"
+                            },
+                            "address": "https://example.com/webhooks",
+                            "triggers": [
+                                "FILE.UPLOADED"
+                            ]
+                        }
+                    },
                     "expect": {
                         "type": "webhook"
                     }

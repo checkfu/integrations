@@ -64,7 +64,16 @@ export default {
             "from_response": "{secret}"
           },
           "id": "{_id}",
-          "unsubscribe": "DELETE /api/v2/webhooks/{subscription_id}"
+          "unsubscribe": "DELETE /api/v2/webhooks/{subscription_id}",
+          "response_example": {
+            "source": "https://launchdarkly.com/docs/api/webhooks/creates-a-webhook",
+            "body": {
+              "_id": "57be1db38b75bf0772d11384",
+              "url": "http://www.example.com",
+              "on": true,
+              "secret": "fixture-signing-secret"
+            }
+          }
         },
         "verify": {
           "type": "hmac_sha256",

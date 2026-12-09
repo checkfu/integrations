@@ -245,6 +245,19 @@ declare const _default: {
                     };
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /2.0/webhooks/{subscription_id}";
+                    readonly response_example: {
+                        readonly source: "https://developer.box.com/reference/post-webhooks";
+                        readonly body: {
+                            readonly id: "11446498";
+                            readonly type: "webhook";
+                            readonly target: {
+                                readonly id: "1231232";
+                                readonly type: "file";
+                            };
+                            readonly address: "https://example.com/webhooks";
+                            readonly triggers: readonly ["FILE.UPLOADED"];
+                        };
+                    };
                     readonly expect: {
                         readonly type: "webhook";
                     };

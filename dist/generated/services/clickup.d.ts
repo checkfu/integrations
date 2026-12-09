@@ -54,6 +54,17 @@ declare const _default: {
                     };
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /api/v2/webhook/{subscription_id}";
+                    readonly response_example: {
+                        readonly source: "https://developer.clickup.com/openapi/clickup-api-v2-reference.json";
+                        readonly body: {
+                            readonly id: "4b67ac88-e506-4a29-9d42-26e504e3435e";
+                            readonly webhook: {
+                                readonly id: "4b67ac88-e506-4a29-9d42-26e504e3435e";
+                                readonly endpoint: "https://yourdomain.com/webhook";
+                                readonly secret: "fixture-signing-secret";
+                            };
+                        };
+                    };
                 };
                 readonly verify: {
                     readonly type: "hmac_sha256";

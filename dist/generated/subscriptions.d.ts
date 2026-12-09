@@ -99,6 +99,134 @@ export declare const subscriptions: {
             readonly value: "Bearer {token}";
         };
     };
+    readonly box: {
+        readonly base: "https://api.box.com";
+        readonly types: readonly [{
+            readonly type: "COLLABORATION.CREATED";
+        }, {
+            readonly type: "COLLABORATION.ACCEPTED";
+        }, {
+            readonly type: "COLLABORATION.REJECTED";
+        }, {
+            readonly type: "COLLABORATION.REMOVED";
+        }, {
+            readonly type: "COLLABORATION.UPDATED";
+        }, {
+            readonly type: "FILE.UPLOADED";
+        }, {
+            readonly type: "FOLDER.CREATED";
+        }, {
+            readonly type: "FOLDER.RENAMED";
+        }, {
+            readonly type: "FOLDER.DOWNLOADED";
+        }, {
+            readonly type: "FOLDER.RESTORED";
+        }, {
+            readonly type: "FOLDER.DELETED";
+        }, {
+            readonly type: "FOLDER.COPIED";
+        }, {
+            readonly type: "FOLDER.MOVED";
+        }, {
+            readonly type: "FOLDER.TRASHED";
+        }, {
+            readonly type: "DOCGEN_DOCUMENT_GENERATION_FAILED";
+        }, {
+            readonly type: "DOCGEN_DOCUMENT_GENERATION_STARTED";
+        }, {
+            readonly type: "DOCGEN_DOCUMENT_GENERATION_SUCCEEDED";
+        }, {
+            readonly type: "COMMENT.CREATED";
+        }, {
+            readonly type: "COMMENT.UPDATED";
+        }, {
+            readonly type: "COMMENT.DELETED";
+        }, {
+            readonly type: "FILE.PREVIEWED";
+        }, {
+            readonly type: "FILE.DOWNLOADED";
+        }, {
+            readonly type: "FILE.TRASHED";
+        }, {
+            readonly type: "FILE.DELETED";
+        }, {
+            readonly type: "FILE.RESTORED";
+        }, {
+            readonly type: "FILE.COPIED";
+        }, {
+            readonly type: "FILE.MOVED";
+        }, {
+            readonly type: "FILE.LOCKED";
+        }, {
+            readonly type: "FILE.UNLOCKED";
+        }, {
+            readonly type: "FILE.RENAMED";
+        }, {
+            readonly type: "METADATA_INSTANCE.CREATED";
+        }, {
+            readonly type: "METADATA_INSTANCE.UPDATED";
+        }, {
+            readonly type: "METADATA_INSTANCE.DELETED";
+        }, {
+            readonly type: "SHARED_LINK.DELETED";
+        }, {
+            readonly type: "SHARED_LINK.CREATED";
+        }, {
+            readonly type: "SHARED_LINK.UPDATED";
+        }, {
+            readonly type: "TASK_ASSIGNMENT.CREATED";
+        }, {
+            readonly type: "TASK_ASSIGNMENT.UPDATED";
+        }, {
+            readonly type: "SIGN_REQUEST.COMPLETED";
+        }, {
+            readonly type: "SIGN_REQUEST.DECLINED";
+        }, {
+            readonly type: "SIGN_REQUEST.EXPIRED";
+        }, {
+            readonly type: "SIGN_REQUEST.SIGNER_EMAIL_BOUNCED";
+        }, {
+            readonly type: "SIGN_REQUEST.SIGNER_SIGNED";
+        }, {
+            readonly type: "SIGN_REQUEST.SIGNATURE_REQUESTED";
+        }, {
+            readonly type: "SIGN_REQUEST.ERROR_FINALIZING";
+        }, {
+            readonly type: "WEBHOOK.DELETED";
+        }];
+        readonly subscribe: {
+            readonly credential: "oauth_app";
+            readonly request: "POST /2.0/webhooks";
+            readonly inputs: readonly [{
+                readonly id: "target_id";
+                readonly label: "File or folder ID";
+                readonly pattern: "^[1-9][0-9]*$";
+                readonly help: "The ID of the file or folder to watch; Box does not allow a webhook on the root folder (ID 0). Webhooks on a folder also cover its sub-folders.";
+            }, {
+                readonly id: "target_type";
+                readonly label: "Item type";
+                readonly placeholder: "folder";
+                readonly pattern: "^(file|folder)$";
+                readonly help: "Enter file or folder.";
+            }];
+            readonly body: {
+                readonly target: {
+                    readonly id: "{target_id}";
+                    readonly type: "{target_type}";
+                };
+                readonly address: "{events_url}";
+                readonly triggers: "{types}";
+            };
+            readonly secret: {
+                readonly held: true;
+            };
+            readonly id: "{id}";
+            readonly unsubscribe: "DELETE /2.0/webhooks/{subscription_id}";
+            readonly expect: {
+                readonly type: "webhook";
+            };
+        };
+    };
     readonly circleci: {
         readonly base: "https://circleci.com";
         readonly types: readonly [{
@@ -191,6 +319,88 @@ export declare const subscriptions: {
         };
         readonly headers: {
             readonly "user-agent": "integrations-client";
+        };
+    };
+    readonly clickup: {
+        readonly base: "https://api.clickup.com";
+        readonly types: readonly [{
+            readonly type: "taskCreated";
+        }, {
+            readonly type: "taskUpdated";
+        }, {
+            readonly type: "taskDeleted";
+        }, {
+            readonly type: "taskPriorityUpdated";
+        }, {
+            readonly type: "taskStatusUpdated";
+        }, {
+            readonly type: "taskAssigneeUpdated";
+        }, {
+            readonly type: "taskDueDateUpdated";
+        }, {
+            readonly type: "taskTagUpdated";
+        }, {
+            readonly type: "taskMoved";
+        }, {
+            readonly type: "taskCommentPosted";
+        }, {
+            readonly type: "taskCommentUpdated";
+        }, {
+            readonly type: "taskTimeEstimateUpdated";
+        }, {
+            readonly type: "taskTimeTrackedUpdated";
+        }, {
+            readonly type: "listCreated";
+        }, {
+            readonly type: "listUpdated";
+        }, {
+            readonly type: "listDeleted";
+        }, {
+            readonly type: "folderCreated";
+        }, {
+            readonly type: "folderUpdated";
+        }, {
+            readonly type: "folderDeleted";
+        }, {
+            readonly type: "spaceCreated";
+        }, {
+            readonly type: "spaceUpdated";
+        }, {
+            readonly type: "spaceDeleted";
+        }, {
+            readonly type: "goalCreated";
+        }, {
+            readonly type: "goalUpdated";
+        }, {
+            readonly type: "goalDeleted";
+        }, {
+            readonly type: "keyResultCreated";
+        }, {
+            readonly type: "keyResultUpdated";
+        }, {
+            readonly type: "keyResultDeleted";
+        }];
+        readonly subscribe: {
+            readonly credential: "token";
+            readonly request: "POST /api/v2/team/{team_id}/webhook";
+            readonly inputs: readonly [{
+                readonly id: "team_id";
+                readonly label: "Workspace ID";
+                readonly help: "The Workspace the webhook is made in (a team in the API).";
+            }];
+            readonly body: {
+                readonly endpoint: "{events_url}";
+                readonly events: "{types}";
+            };
+            readonly secret: {
+                readonly from_response: "{webhook.secret}";
+            };
+            readonly id: "{id}";
+            readonly unsubscribe: "DELETE /api/v2/webhook/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "{token}";
         };
     };
     readonly copper: {
@@ -460,6 +670,36 @@ export declare const subscriptions: {
         readonly send: {
             readonly header: "Authorization";
             readonly value: "Bearer {token}";
+        };
+    };
+    readonly launchdarkly: {
+        readonly base: "https://{host}";
+        readonly settings: readonly [{
+            readonly id: "host";
+            readonly label: "LaunchDarkly instance";
+            readonly placeholder: "app.launchdarkly.com";
+            readonly help: "The host of your LaunchDarkly instance, which is the base URI of its REST API; app.launchdarkly.com for the commercial instance, app.eu.launchdarkly.com for the EU instance or app.launchdarkly.us for the federal instance. The hosted MCP server is not available on the EU and federal instances.";
+            readonly host: {
+                readonly suffixes: readonly ["app.launchdarkly.com", "app.eu.launchdarkly.com", "app.launchdarkly.us"];
+            };
+        }];
+        readonly subscribe: {
+            readonly credential: "api_token";
+            readonly request: "POST /api/v2/webhooks";
+            readonly body: {
+                readonly url: "{events_url}";
+                readonly sign: true;
+                readonly on: true;
+            };
+            readonly secret: {
+                readonly from_response: "{secret}";
+            };
+            readonly id: "{_id}";
+            readonly unsubscribe: "DELETE /api/v2/webhooks/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "{token}";
         };
     };
     readonly linq: {

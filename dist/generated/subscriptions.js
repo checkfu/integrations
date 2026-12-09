@@ -123,6 +123,184 @@ export const subscriptions = {
             "value": "Bearer {token}"
         }
     },
+    "box": {
+        "base": "https://api.box.com",
+        "types": [
+            {
+                "type": "COLLABORATION.CREATED"
+            },
+            {
+                "type": "COLLABORATION.ACCEPTED"
+            },
+            {
+                "type": "COLLABORATION.REJECTED"
+            },
+            {
+                "type": "COLLABORATION.REMOVED"
+            },
+            {
+                "type": "COLLABORATION.UPDATED"
+            },
+            {
+                "type": "FILE.UPLOADED"
+            },
+            {
+                "type": "FOLDER.CREATED"
+            },
+            {
+                "type": "FOLDER.RENAMED"
+            },
+            {
+                "type": "FOLDER.DOWNLOADED"
+            },
+            {
+                "type": "FOLDER.RESTORED"
+            },
+            {
+                "type": "FOLDER.DELETED"
+            },
+            {
+                "type": "FOLDER.COPIED"
+            },
+            {
+                "type": "FOLDER.MOVED"
+            },
+            {
+                "type": "FOLDER.TRASHED"
+            },
+            {
+                "type": "DOCGEN_DOCUMENT_GENERATION_FAILED"
+            },
+            {
+                "type": "DOCGEN_DOCUMENT_GENERATION_STARTED"
+            },
+            {
+                "type": "DOCGEN_DOCUMENT_GENERATION_SUCCEEDED"
+            },
+            {
+                "type": "COMMENT.CREATED"
+            },
+            {
+                "type": "COMMENT.UPDATED"
+            },
+            {
+                "type": "COMMENT.DELETED"
+            },
+            {
+                "type": "FILE.PREVIEWED"
+            },
+            {
+                "type": "FILE.DOWNLOADED"
+            },
+            {
+                "type": "FILE.TRASHED"
+            },
+            {
+                "type": "FILE.DELETED"
+            },
+            {
+                "type": "FILE.RESTORED"
+            },
+            {
+                "type": "FILE.COPIED"
+            },
+            {
+                "type": "FILE.MOVED"
+            },
+            {
+                "type": "FILE.LOCKED"
+            },
+            {
+                "type": "FILE.UNLOCKED"
+            },
+            {
+                "type": "FILE.RENAMED"
+            },
+            {
+                "type": "METADATA_INSTANCE.CREATED"
+            },
+            {
+                "type": "METADATA_INSTANCE.UPDATED"
+            },
+            {
+                "type": "METADATA_INSTANCE.DELETED"
+            },
+            {
+                "type": "SHARED_LINK.DELETED"
+            },
+            {
+                "type": "SHARED_LINK.CREATED"
+            },
+            {
+                "type": "SHARED_LINK.UPDATED"
+            },
+            {
+                "type": "TASK_ASSIGNMENT.CREATED"
+            },
+            {
+                "type": "TASK_ASSIGNMENT.UPDATED"
+            },
+            {
+                "type": "SIGN_REQUEST.COMPLETED"
+            },
+            {
+                "type": "SIGN_REQUEST.DECLINED"
+            },
+            {
+                "type": "SIGN_REQUEST.EXPIRED"
+            },
+            {
+                "type": "SIGN_REQUEST.SIGNER_EMAIL_BOUNCED"
+            },
+            {
+                "type": "SIGN_REQUEST.SIGNER_SIGNED"
+            },
+            {
+                "type": "SIGN_REQUEST.SIGNATURE_REQUESTED"
+            },
+            {
+                "type": "SIGN_REQUEST.ERROR_FINALIZING"
+            },
+            {
+                "type": "WEBHOOK.DELETED"
+            }
+        ],
+        "subscribe": {
+            "credential": "oauth_app",
+            "request": "POST /2.0/webhooks",
+            "inputs": [
+                {
+                    "id": "target_id",
+                    "label": "File or folder ID",
+                    "pattern": "^[1-9][0-9]*$",
+                    "help": "The ID of the file or folder to watch; Box does not allow a webhook on the root folder (ID 0). Webhooks on a folder also cover its sub-folders."
+                },
+                {
+                    "id": "target_type",
+                    "label": "Item type",
+                    "placeholder": "folder",
+                    "pattern": "^(file|folder)$",
+                    "help": "Enter file or folder."
+                }
+            ],
+            "body": {
+                "target": {
+                    "id": "{target_id}",
+                    "type": "{target_type}"
+                },
+                "address": "{events_url}",
+                "triggers": "{types}"
+            },
+            "secret": {
+                "held": true
+            },
+            "id": "{id}",
+            "unsubscribe": "DELETE /2.0/webhooks/{subscription_id}",
+            "expect": {
+                "type": "webhook"
+            }
+        }
+    },
     "circleci": {
         "base": "https://circleci.com",
         "types": [
@@ -229,6 +407,119 @@ export const subscriptions = {
         },
         "headers": {
             "user-agent": "integrations-client"
+        }
+    },
+    "clickup": {
+        "base": "https://api.clickup.com",
+        "types": [
+            {
+                "type": "taskCreated"
+            },
+            {
+                "type": "taskUpdated"
+            },
+            {
+                "type": "taskDeleted"
+            },
+            {
+                "type": "taskPriorityUpdated"
+            },
+            {
+                "type": "taskStatusUpdated"
+            },
+            {
+                "type": "taskAssigneeUpdated"
+            },
+            {
+                "type": "taskDueDateUpdated"
+            },
+            {
+                "type": "taskTagUpdated"
+            },
+            {
+                "type": "taskMoved"
+            },
+            {
+                "type": "taskCommentPosted"
+            },
+            {
+                "type": "taskCommentUpdated"
+            },
+            {
+                "type": "taskTimeEstimateUpdated"
+            },
+            {
+                "type": "taskTimeTrackedUpdated"
+            },
+            {
+                "type": "listCreated"
+            },
+            {
+                "type": "listUpdated"
+            },
+            {
+                "type": "listDeleted"
+            },
+            {
+                "type": "folderCreated"
+            },
+            {
+                "type": "folderUpdated"
+            },
+            {
+                "type": "folderDeleted"
+            },
+            {
+                "type": "spaceCreated"
+            },
+            {
+                "type": "spaceUpdated"
+            },
+            {
+                "type": "spaceDeleted"
+            },
+            {
+                "type": "goalCreated"
+            },
+            {
+                "type": "goalUpdated"
+            },
+            {
+                "type": "goalDeleted"
+            },
+            {
+                "type": "keyResultCreated"
+            },
+            {
+                "type": "keyResultUpdated"
+            },
+            {
+                "type": "keyResultDeleted"
+            }
+        ],
+        "subscribe": {
+            "credential": "token",
+            "request": "POST /api/v2/team/{team_id}/webhook",
+            "inputs": [
+                {
+                    "id": "team_id",
+                    "label": "Workspace ID",
+                    "help": "The Workspace the webhook is made in (a team in the API)."
+                }
+            ],
+            "body": {
+                "endpoint": "{events_url}",
+                "events": "{types}"
+            },
+            "secret": {
+                "from_response": "{webhook.secret}"
+            },
+            "id": "{id}",
+            "unsubscribe": "DELETE /api/v2/webhook/{subscription_id}"
+        },
+        "send": {
+            "header": "Authorization",
+            "value": "{token}"
         }
     },
     "copper": {
@@ -589,6 +880,42 @@ export const subscriptions = {
         "send": {
             "header": "Authorization",
             "value": "Bearer {token}"
+        }
+    },
+    "launchdarkly": {
+        "base": "https://{host}",
+        "settings": [
+            {
+                "id": "host",
+                "label": "LaunchDarkly instance",
+                "placeholder": "app.launchdarkly.com",
+                "help": "The host of your LaunchDarkly instance, which is the base URI of its REST API; app.launchdarkly.com for the commercial instance, app.eu.launchdarkly.com for the EU instance or app.launchdarkly.us for the federal instance. The hosted MCP server is not available on the EU and federal instances.",
+                "host": {
+                    "suffixes": [
+                        "app.launchdarkly.com",
+                        "app.eu.launchdarkly.com",
+                        "app.launchdarkly.us"
+                    ]
+                }
+            }
+        ],
+        "subscribe": {
+            "credential": "api_token",
+            "request": "POST /api/v2/webhooks",
+            "body": {
+                "url": "{events_url}",
+                "sign": true,
+                "on": true
+            },
+            "secret": {
+                "from_response": "{secret}"
+            },
+            "id": "{_id}",
+            "unsubscribe": "DELETE /api/v2/webhooks/{subscription_id}"
+        },
+        "send": {
+            "header": "Authorization",
+            "value": "{token}"
         }
     },
     "linq": {
