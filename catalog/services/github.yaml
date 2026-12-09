@@ -233,6 +233,24 @@ reference:
         unsubscribe: DELETE /repos/{owner}/{repo}/hooks/{subscription_id}
         response_example:
           source: https://docs.github.com/en/rest/repos/webhooks?apiVersion=2022-11-28#create-a-repository-webhook
+          request_url: https://checks.example.com/received
+          request_events: [issue_comment]
+          request:
+            method: POST
+            url: https://api.github.com/repos/test-account/sample/hooks
+            inputs: { owner: test-account, repo: sample }
+            secret: sample-signing-secret
+            body:
+              name: web
+              active: true
+              events: [issue_comment]
+              config:
+                url: https://checks.example.com/received
+                content_type: json
+                secret: sample-signing-secret
+          cleanup_request:
+            method: DELETE
+            url: https://api.github.com/repos/test-account/sample/hooks/12345678
           body:
             id: 12345678
       types:

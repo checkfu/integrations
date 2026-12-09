@@ -215,6 +215,13 @@ interface SubscriptionEventRecords {
   readonly item_field: string
 }
 
+interface SubscriptionRequestExample {
+  readonly method: string
+  readonly url: string
+  readonly headers?: Readonly<Record<string, string>>
+  readonly body?: JsonObject | string
+}
+
 interface SubscriptionInputField extends FormField {
   readonly body_type?: "integer"
 }
@@ -247,14 +254,12 @@ export interface WebhookSubscription {
     readonly source: string
     readonly request_url?: string
     readonly request_events?: readonly string[]
-    readonly request?: {
-      readonly method: string
-      readonly url: string
+    readonly request?: SubscriptionRequestExample & {
       readonly inputs?: Readonly<Record<string, string>>
       readonly settings?: Readonly<Record<string, string>>
       readonly secret?: string
-      readonly body?: JsonObject | string
     }
+    readonly cleanup_request?: SubscriptionRequestExample
     readonly body: JsonObject
   }
   readonly renew?: {

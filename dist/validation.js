@@ -96,6 +96,13 @@ function requireHttps(value, path) {
     }
     throw new Error(`${path}: expected an HTTPS URL or a balanced HTTPS template`);
 }
+function validSubscriptionRequestExample(request, keys) {
+    return isMapping(request) && hasOnlyKeys(request, ["method", "url", "headers", "body", ...keys]) &&
+        typeof request.method === "string" && /^(?:POST|PUT|PATCH|DELETE)$/u.test(request.method) &&
+        typeof request.url === "string" && !/[{}\s]/u.test(request.url) && resolvedHttps(request.url) &&
+        (request.headers === undefined || stringMap(request.headers)) &&
+        (request.body === undefined || isMapping(request.body) || typeof request.body === "string");
+}
 function validateSubscriptionExample(subscribe, path) {
     const example = subscribe.response_example;
     if (example === undefined)
@@ -121,13 +128,15 @@ function validateSubscriptionExample(subscribe, path) {
     }
     const request = example.request;
     if (request !== undefined && (!isMapping(request) ||
-        !hasOnlyKeys(request, ["method", "url", "inputs", "settings", "secret", "body"]) ||
-        typeof request.method !== "string" || !/^(?:POST|PUT|PATCH|DELETE)$/u.test(request.method) || !resolvedHttps(request.url) ||
+        !validSubscriptionRequestExample(request, ["inputs", "settings", "secret"]) ||
         (request.inputs !== undefined && !stringMap(request.inputs)) ||
         (request.settings !== undefined && !stringMap(request.settings)) ||
-        (request.secret !== undefined && !nonempty(request.secret)) ||
-        (request.body !== undefined && !isMapping(request.body) && typeof request.body !== "string"))) {
+        (request.secret !== undefined && !nonempty(request.secret)))) {
         throw new Error(`${path}.request: expected a resolved HTTPS request and its fixture inputs`);
+    }
+    if (example.cleanup_request !== undefined && (request === undefined || subscribe.unsubscribe === undefined ||
+        !validSubscriptionRequestExample(example.cleanup_request, []))) {
+        throw new Error(`${path}.cleanup_request: expected a resolved HTTPS cleanup request and a registration request fixture`);
     }
 }
 function validateSubscriptionTemplate(value, names, path, requestPath = false) {
