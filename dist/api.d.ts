@@ -19,6 +19,7 @@ export declare function credentialHeaders(source: ApiInput, credential: string, 
 export declare function apiSetup(source: ApiInput): {
     settings: readonly SettingField[];
     documentUrl: string | null;
+    documentOperations?: readonly string[];
     credentials: {
         id: string;
         label: string;

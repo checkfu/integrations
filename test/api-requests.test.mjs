@@ -1300,3 +1300,42 @@ test("the YAML schema rejects misconfigured API check evidence", () => {
     assert.throws(() => defineService(draft), expected)
   }
 })
+
+test("a linked document can declare the default operations used for import", () => {
+  const definition = {
+    format: /** @type {const} */ (1),
+    id: "fixture-documents",
+    name: "Fixture documents",
+    reference: {
+      domain: "example.com",
+      categories: ["documents"],
+      sources: {},
+      credentials: {},
+      surfaces: {
+        api: {
+          type: /** @type {const} */ ("openapi"),
+          base_url: "https://api.example.com",
+          description: "https://api.example.com/openapi.json",
+          document_operations: ["list_items", "_2_get_item"],
+        },
+      },
+    },
+  }
+  const spec = definition.reference.surfaces.api
+  const grant = defineService(definition)
+  assert.deepEqual(api.apiSetup(grant)?.documentOperations, spec.document_operations)
+  for (const options of [
+    { document_operations: [] },
+    { document_operations: ["list_items", "list_items"] },
+    { document_operations: ["invalid/id"] },
+    { document_operations: ["a".repeat(65)] },
+    { document_operations: Array.from({ length: 257 }, (_, i) => "item_" + i) },
+    { description: undefined },
+    { description: "https://api.example.com/openapi.json?expanded" },
+    { type: "actions" },
+  ]) {
+    const copy = structuredClone(definition)
+    Object.assign(copy.reference.surfaces.api, options)
+    assert.throws(() => defineService(copy), /document_operations/u)
+  }
+})

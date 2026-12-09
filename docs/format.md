@@ -47,6 +47,10 @@ are available as typed JavaScript objects through the per-definition exports.
 - The `api` surface describes the API `type`, `base_url`, `url`, OpenAPI
   `description` and `more_descriptions`, request `body` format, and `headers`.
   `document_base_url` overrides the API base for imported OpenAPI operations.
+  For wide documents, set `document_operations` to the initial operation names
+  accepted by the importer. Use the names shown in the tool preview and verify
+  that the selection compiles against the linked document. `apiSetup` returns
+  the selection as `documentOperations` when declared.
   `reads`, `writes`, and `refused` record access and response behavior.
 - `check` describes the credential check `request` and any expected response
   in `expect`. The `account` and `name` templates read the identity. When

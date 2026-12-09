@@ -138,6 +138,7 @@ export function apiSetup(source: ApiInput) {
   return {
     settings,
     documentUrl: api.type === "openapi" ? api.description ?? null : null,
+    ...(api.document_operations === undefined ? {} : { documentOperations: api.document_operations }),
     credentials: api.check === undefined ? [] : (api.accepts ?? []).flatMap(({ credential: id, send }) => {
       const option = typeof source === "string" ? undefined
         : (Object.hasOwn(source.reference.credentials, id) ? source.reference.credentials[id] : undefined)
