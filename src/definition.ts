@@ -545,7 +545,26 @@ export interface ChannelResourceRegistration {
   }
 }
 
+export interface ChannelResourceExample {
+  readonly from: string
+  readonly inputs: Readonly<Record<string, string>>
+  readonly tenant: string
+  readonly subscription: string
+  readonly secret: string
+  readonly notification: JsonObject
+  readonly response: JsonObject
+  readonly expected: {
+    readonly url: string
+    readonly id: string
+    readonly sender: string
+    readonly content: string
+    readonly format: "text" | "html"
+    readonly occurred_at: string
+  }
+}
+
 export interface ChannelResourceNotification {
+  readonly examples?: readonly ChannelResourceExample[]
   readonly base_url: string
   readonly credential: string
   readonly inputs: Readonly<Record<string, string>>

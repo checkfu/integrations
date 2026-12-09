@@ -65,6 +65,56 @@ declare const _default: {
             };
             readonly channel: {
                 readonly resource_notification: {
+                    readonly examples: readonly [{
+                        readonly from: "https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage#notifications-without-resource-data";
+                        readonly inputs: {
+                            readonly team: "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b";
+                            readonly channel: "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2";
+                        };
+                        readonly tenant: "2432b57b-0abd-43db-aa7b-16eadd115d34";
+                        readonly subscription: "9f9d1ed0-c9cc-42e7-8d80-a7fc4b0cda3c";
+                        readonly secret: "fixture-registration-state";
+                        readonly notification: {
+                            readonly value: readonly [{
+                                readonly subscriptionId: "9f9d1ed0-c9cc-42e7-8d80-a7fc4b0cda3c";
+                                readonly tenantId: "2432b57b-0abd-43db-aa7b-16eadd115d34";
+                                readonly clientState: "fixture-registration-state";
+                                readonly changeType: "created";
+                                readonly resource: "teams('fbe2bf47-16c8-47cf-b4a5-4b9b187c508b')/channels('19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2')/messages('1612293113399')";
+                                readonly resourceData: {
+                                    readonly id: "1612293113399";
+                                };
+                            }];
+                        };
+                        readonly response: {
+                            readonly id: "1612293113399";
+                            readonly channelIdentity: {
+                                readonly teamId: "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b";
+                                readonly channelId: "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2";
+                            };
+                            readonly replyToId: null;
+                            readonly deletedDateTime: null;
+                            readonly createdDateTime: "2021-02-02T18:11:53.399Z";
+                            readonly messageType: "message";
+                            readonly from: {
+                                readonly user: {
+                                    readonly id: "8ea0e38b-efb3-4757-924a-5f94061cf8c2";
+                                };
+                            };
+                            readonly body: {
+                                readonly content: "Canonical message";
+                                readonly contentType: "text";
+                            };
+                        };
+                        readonly expected: {
+                            readonly url: "https://graph.microsoft.com/v1.0/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19%3A4a95f7d8db4c4e7fae857bcebe0623e6%40thread.tacv2/messages/1612293113399";
+                            readonly id: "1612293113399";
+                            readonly sender: "8ea0e38b-efb3-4757-924a-5f94061cf8c2";
+                            readonly content: "Canonical message";
+                            readonly format: "text";
+                            readonly occurred_at: "2021-02-02T18:11:53.399Z";
+                        };
+                    }];
                     readonly base_url: "https://graph.microsoft.com";
                     readonly credential: "graph_channel";
                     readonly inputs: {

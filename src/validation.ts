@@ -582,7 +582,7 @@ function validateChannelResourceRegistration(registration: unknown, inputs: read
 
 function validateChannelResourceNotification(rule: unknown, path: string) {
   if (!isMapping(rule) || !hasOnlyKeys(rule, [
-    "base_url", "credential", "inputs", "id_pattern", "request", "resource_template", "notification", "response", "reply", "registration",
+    "base_url", "credential", "inputs", "id_pattern", "request", "resource_template", "notification", "response", "reply", "registration", "examples",
   ]) || typeof rule.base_url !== "string" || !/^https:\/\/[a-z0-9-]+(?:[.][a-z0-9-]+)+$/iu.test(rule.base_url) ||
       !nonempty(rule.credential) || !isMapping(rule.inputs) || Object.keys(rule.inputs).length === 0 ||
       Object.keys(rule.inputs).length > 8 || Object.keys(rule.inputs).some(key => key === "id" || !/^[a-z][a-z0-9_]*$/u.test(key))) {
@@ -625,6 +625,32 @@ function validateChannelResourceNotification(rule: unknown, path: string) {
   for (const [key, field] of Object.entries(response.inputs)) requireJsonField(field, `${path}.response.inputs.${key}`)
   if (rule.registration !== undefined) {
     validateChannelResourceRegistration(rule.registration, names.filter(name => name !== "id"), `${path}.registration`)
+  }
+  if (rule.examples !== undefined) {
+    const at = `${path}.examples`
+    if (!Array.isArray(rule.examples) || rule.examples.length === 0) {
+      throw new Error(`${at}: expected at least one documented resource example`)
+    }
+    for (const [index, example] of rule.examples.entries()) {
+      const item = `${at}.${index}`
+      if (!isMapping(example) || !hasOnlyKeys(example, [
+        "from", "inputs", "tenant", "subscription", "secret", "notification", "response", "expected",
+      ]) || !isMapping(example.inputs) ||
+          JSON.stringify([...Object.keys(example.inputs), "id"].sort()) !== JSON.stringify(names) ||
+          Object.values(example.inputs).some(value => !nonempty(value)) ||
+          !isMapping(example.notification) || !isMapping(example.response) ||
+          !isMapping(example.expected) || !hasOnlyKeys(example.expected, [
+            "url", "id", "sender", "content", "format", "occurred_at",
+          ]) || (example.expected.format !== "text" && example.expected.format !== "html") ||
+          typeof example.expected.occurred_at !== "string" ||
+          !Number.isFinite(Date.parse(example.expected.occurred_at))) {
+        throw new Error(`${item}: expected scoped coordinates, notification, response and projected message`)
+      }
+      requireHttps(example.from, `${item}.from`)
+      requireHttps(example.expected.url, `${item}.expected.url`)
+      for (const field of ["tenant", "subscription", "secret"]) requireText(example[field], `${item}.${field}`)
+      for (const field of ["id", "sender", "content"]) requireText(example.expected[field], `${item}.expected.${field}`)
+    }
   }
   const { reply } = rule
   if (reply !== undefined) {

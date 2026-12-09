@@ -85,6 +85,60 @@ export default {
       },
       "channel": {
         "resource_notification": {
+          "examples": [
+            {
+              "from": "https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage#notifications-without-resource-data",
+              "inputs": {
+                "team": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b",
+                "channel": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2"
+              },
+              "tenant": "2432b57b-0abd-43db-aa7b-16eadd115d34",
+              "subscription": "9f9d1ed0-c9cc-42e7-8d80-a7fc4b0cda3c",
+              "secret": "fixture-registration-state",
+              "notification": {
+                "value": [
+                  {
+                    "subscriptionId": "9f9d1ed0-c9cc-42e7-8d80-a7fc4b0cda3c",
+                    "tenantId": "2432b57b-0abd-43db-aa7b-16eadd115d34",
+                    "clientState": "fixture-registration-state",
+                    "changeType": "created",
+                    "resource": "teams('fbe2bf47-16c8-47cf-b4a5-4b9b187c508b')/channels('19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2')/messages('1612293113399')",
+                    "resourceData": {
+                      "id": "1612293113399"
+                    }
+                  }
+                ]
+              },
+              "response": {
+                "id": "1612293113399",
+                "channelIdentity": {
+                  "teamId": "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b",
+                  "channelId": "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2"
+                },
+                "replyToId": null,
+                "deletedDateTime": null,
+                "createdDateTime": "2021-02-02T18:11:53.399Z",
+                "messageType": "message",
+                "from": {
+                  "user": {
+                    "id": "8ea0e38b-efb3-4757-924a-5f94061cf8c2"
+                  }
+                },
+                "body": {
+                  "content": "Canonical message",
+                  "contentType": "text"
+                }
+              },
+              "expected": {
+                "url": "https://graph.microsoft.com/v1.0/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19%3A4a95f7d8db4c4e7fae857bcebe0623e6%40thread.tacv2/messages/1612293113399",
+                "id": "1612293113399",
+                "sender": "8ea0e38b-efb3-4757-924a-5f94061cf8c2",
+                "content": "Canonical message",
+                "format": "text",
+                "occurred_at": "2021-02-02T18:11:53.399Z"
+              }
+            }
+          ],
           "base_url": "https://graph.microsoft.com",
           "credential": "graph_channel",
           "inputs": {

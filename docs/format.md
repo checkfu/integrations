@@ -645,6 +645,14 @@ only for the same root that the host read and admitted. The reply receipt
 must name its new `id`, the original `parent`, and the pinned `sender`
 and `tenant`.
 
+Put documented conformance `examples` alongside the resource rule. Each
+example supplies an HTTPS source in `from`, the scoped `inputs`, synthetic
+`tenant`, `subscription` and `secret` values, the complete `notification`
+envelope and the canonical `response`. The `expected` block fixes the
+lookup `url` and normalized `id`, `sender`, `content`, `format` and
+`occurred_at`. The same runner checks every resource notification in the
+catalog. Examples are omitted from the generated request rules.
+
 The optional `registration` declares the fixed `collection` path, scoped
 `resource`, `min_lifetime_seconds`, `max_lifetime_seconds`, and POST
 `validation_query`. The
