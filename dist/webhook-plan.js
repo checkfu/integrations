@@ -195,8 +195,7 @@ function handshakePlan(spec) {
     }
     const field = when.body_field;
     const conditions = when.values ?? {};
-    if (when.method !== "POST" || typeof field !== "string" || !/^[a-z][a-z0-9_]*$/u.test(field) ||
-        !isMapping(conditions)) {
+    if (when.method !== "POST" || !isMapping(conditions)) {
         throw new Error("Expected a POST webhook challenge with JSON body conditions");
     }
     const values = {};
@@ -205,6 +204,14 @@ function handshakePlan(spec) {
             throw new Error("Expected a POST webhook challenge with JSON body conditions");
         }
         values[key] = value;
+    }
+    if (field === undefined && capture === undefined && verify === true && Object.keys(when).length === 2 &&
+        Object.keys(values).length > 0 && Object.values(values).every(value => value !== "") &&
+        respond?.status === 200 && Object.keys(respond).length === 1) {
+        return { kind: "response", values, response: { status: 200, headers: {} } };
+    }
+    if (typeof field !== "string" || !/^[a-z][a-z0-9_]*$/u.test(field)) {
+        throw new Error("Expected a POST webhook challenge with a body field or signed acknowledgement conditions");
     }
     if (capture !== undefined && respond === undefined && when.exact_body === true && verify !== true &&
         capture.value === `{body.${field}}`) {
@@ -501,6 +508,10 @@ export function webhookPlan(id, { name, reference, surfaces }) {
             }
         }
         const challenge = handshakePlan(handshake);
+        if (challenge?.kind === "response" && challenge.field === undefined &&
+            (coverage.some(proof => !proof.has("body")) || body_formats?.includes("form"))) {
+            throw new Error("A provisioning acknowledgement requires a signature over the raw JSON body");
+        }
         return {
             name, ...adapter, verify, fields,
             ...(notificationPoll === undefined ? {} : { notificationPoll }),

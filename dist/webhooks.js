@@ -121,13 +121,14 @@ export async function webhookHandshake(source, request, secrets = [], options = 
         const secret = captureValue(plan.field, payload);
         return secret === null ? null : { secret };
     }
-    if (!isRecord(payload) || !Object.hasOwn(payload, plan.field))
+    if (!isRecord(payload))
         return null;
-    const challenge = nonempty(payload[plan.field]);
+    const challenge = plan.field === undefined ? "" :
+        nonempty(Object.hasOwn(payload, plan.field) ? payload[plan.field] : undefined);
     if (challenge === null || Object.entries(plan.values).some(([key, expected]) => renderValue(key, field => nonempty(readValue(field, request.headers, payload))) !== expected))
         return null;
     const verified = await verifyWebhook(source, request, secrets, options);
-    return verified.ok ? { respond: { ...plan.response, body: challenge } } : null;
+    return verified.ok && verified.proof === "signature" ? { respond: { ...plan.response, body: challenge } } : null;
 }
 function matchesSecret(definition, secret) {
     const prefixes = definition.secretPrefixes;
