@@ -156,7 +156,13 @@ function serviceCapabilities(id, definition) {
         : setup.requiresTimestampTolerance ? { manualSetupWithHostTimestamp: true } : { manualSetup: true }),
     })
   }
-  if (surfaces?.channel || upstream?.channel) capabilities.push({ kind: "channel", surface: "channel", supported: surfaces?.channel !== undefined })
+  if (surfaces?.channel || upstream?.channel) {
+    const formMessageSetup = upstream?.channel?.form_message_lookup?.transport?.setup !== undefined
+    capabilities.push({
+      kind: "channel", surface: "channel", supported: surfaces?.channel !== undefined || formMessageSetup,
+      ...(formMessageSetup ? { formMessageSetup: true } : {}),
+    })
+  }
   return capabilities
 }
 

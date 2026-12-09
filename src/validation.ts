@@ -546,6 +546,11 @@ function validateFormMessageLookup(lookup: unknown, path: string) {
 function validateFormMessageTransport(transport: unknown, reply: unknown, path: string) {
   const installation = isMapping(transport) ? transport.installation : undefined
   const ack = isMapping(transport) ? transport.acknowledge : undefined
+  const setup = isMapping(transport) ? transport.setup : undefined
+  if (setup !== undefined && (!isMapping(setup) || !hasOnlyKeys(setup, ["account_label", "secret_label"]) ||
+      !nonempty(setup.account_label) || !nonempty(setup.secret_label))) {
+    throw new Error(`${path}.setup: expected account and signing key field labels`)
+  }
   if (!isMapping(transport) || !isMapping(installation) || !isMapping(installation.when) ||
       Object.keys(installation.when).length === 0 || typeof installation.request !== "string" ||
       !/^GET (?:\/[a-z0-9_][a-z0-9_.-]*|\/\{account\})+$/iu.test(installation.request) ||

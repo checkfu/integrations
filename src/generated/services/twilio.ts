@@ -62,6 +62,10 @@ export default {
       "channel": {
         "form_message_lookup": {
           "transport": {
+            "setup": {
+              "account_label": "Account SID",
+              "secret_label": "Primary Auth Token"
+            },
             "installation": {
               "request": "GET /2010-04-01/Accounts/{account}/IncomingPhoneNumbers.json",
               "recipient_parameter": "PhoneNumber",
@@ -230,7 +234,7 @@ export default {
       {
         "surface": "channel",
         "needs": "channel.twilio_message_admission",
-        "detail": "The form callback can locate a message for an authenticated API read. Host admission, scoped replies, native transport and an owner-authorized delivery remain to be qualified."
+        "detail": "The checked SMS setup uses an owned receiving number, one configured E.164 sender, and the message API. Production tenant delivery and additional sender formats remain to be qualified."
       }
     ]
   }

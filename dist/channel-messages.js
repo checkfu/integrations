@@ -5,7 +5,7 @@ import { channels } from "./generated/channels.js";
 import { readJson } from "./json-response.js";
 import { bodyValue, isRecord, nonempty, readValue, renderValue } from "./webhook-values.js";
 import { verifyWebhook } from "./webhooks.js";
-export { formMessageInstallationRequest, formMessageReplyRequest, formMessageTransport, prepareFormMessageLookup, readFormMessageInstallation, readFormMessageLookup, readFormMessageReply, } from "./channel-form-lookup.js";
+export { formMessageInstallationRequest, formMessageReplyRequest, formMessageSetup, formMessageSetupDestinations, formMessageTransport, prepareFormMessageLookup, readFormMessageInstallation, readFormMessageLookup, readFormMessageReply, } from "./channel-form-lookup.js";
 function definition(source) {
     if (typeof source !== "string") {
         const channel = source.surfaces?.channel;

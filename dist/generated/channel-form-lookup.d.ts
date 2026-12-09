@@ -2,6 +2,10 @@ export declare const channel_form_lookup: {
     readonly twilio: {
         readonly lookup: {
             readonly transport: {
+                readonly setup: {
+                    readonly account_label: "Account SID";
+                    readonly secret_label: "Primary Auth Token";
+                };
                 readonly installation: {
                     readonly request: "GET /2010-04-01/Accounts/{account}/IncomingPhoneNumbers.json";
                     readonly recipient_parameter: "PhoneNumber";

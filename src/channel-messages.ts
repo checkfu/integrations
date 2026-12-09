@@ -12,7 +12,8 @@ import { verifyWebhook } from "./webhooks.js"
 import type { SignedWebhookOptions, WebhookRequest, WebhookSecrets } from "./webhooks.js"
 
 export {
-  formMessageInstallationRequest, formMessageReplyRequest, formMessageTransport, prepareFormMessageLookup,
+  formMessageInstallationRequest, formMessageReplyRequest, formMessageSetup, formMessageSetupDestinations,
+  formMessageTransport, prepareFormMessageLookup,
   readFormMessageInstallation, readFormMessageLookup, readFormMessageReply,
 } from "./channel-form-lookup.js"
 

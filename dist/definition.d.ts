@@ -505,6 +505,10 @@ export interface ChannelRequest {
 }
 export interface FormMessageLookup {
     readonly transport?: {
+        readonly setup?: {
+            readonly account_label: string;
+            readonly secret_label: string;
+        };
         readonly installation: {
             readonly request: string;
             readonly recipient_parameter: string;

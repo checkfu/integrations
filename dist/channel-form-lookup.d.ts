@@ -34,6 +34,16 @@ export declare function formMessageTransport(source: CatalogChannelSource): {
     };
     maxReplyCharacters: number;
 } | null;
+export declare function formMessageSetup(source: CatalogChannelSource): {
+    accountLabel: string;
+    secretLabel: string;
+} | null;
+/** Plan the URLs a scoped host credential must cover to install and use the channel. */
+export declare function formMessageSetupDestinations(source: CatalogChannelSource, address: Recipient, sender: string): {
+    installation: string;
+    lookupPrefix: string;
+    reply: string;
+} | null;
 export declare function formMessageInstallationRequest(source: CatalogChannelSource, { account, recipient }: Recipient): Request | null;
 export declare function readFormMessageInstallation(source: CatalogChannelSource, response: Response, { account, recipient }: Recipient): Promise<boolean>;
 export declare function formMessageReplyRequest(source: CatalogChannelSource, { account, recipient }: Recipient, sender: string, text: string): Request | null;

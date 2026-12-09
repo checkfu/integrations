@@ -72,6 +72,22 @@ export function formMessageTransport(source) {
         maxReplyCharacters: transport.reply_max_characters,
     };
 }
+export function formMessageSetup(source) {
+    const setup = channelFor(source)?.lookup.transport?.setup;
+    return setup === undefined ? null : { accountLabel: setup.account_label, secretLabel: setup.secret_label };
+}
+/** Plan the URLs a scoped host credential must cover to install and use the channel. */
+export function formMessageSetupDestinations(source, address, sender) {
+    const rule = channelFor(source)?.lookup;
+    const installation = formMessageInstallationRequest(source, address);
+    const reply = formMessageReplyRequest(source, address, sender, "Check credential scope");
+    if (rule === undefined || installation === null || reply === null)
+        return null;
+    const beforeResource = rule.request.split("/{resource_id}", 1)[0];
+    const path = beforeResource.slice("GET ".length).replace("{account}", address.account);
+    const lookup = apiRequest(source, { method: "GET", path });
+    return { installation: installation.url, lookupPrefix: lookup.url, reply: reply.url };
+}
 export function formMessageInstallationRequest(source, { account, recipient }) {
     const rule = channelFor(source)?.lookup;
     const check = rule?.transport?.installation;

@@ -618,7 +618,8 @@ of one matching recipient. Define a `recipient_parameter` and the response
 `items`, account, recipient and `next` fields, with fixed capability conditions.
 The `acknowledge` block sets the static response body and `content_type`.
 The same account and addresses constrain replies, with a
-`reply_max_characters` limit.
+`reply_max_characters` limit. The optional `setup` declares display labels
+`account_label` and `secret_label` for the catalog form.
 
 ## Providers and runtime records
 

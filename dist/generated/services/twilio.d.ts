@@ -49,6 +49,10 @@ declare const _default: {
             readonly channel: {
                 readonly form_message_lookup: {
                     readonly transport: {
+                        readonly setup: {
+                            readonly account_label: "Account SID";
+                            readonly secret_label: "Primary Auth Token";
+                        };
                         readonly installation: {
                             readonly request: "GET /2010-04-01/Accounts/{account}/IncomingPhoneNumbers.json";
                             readonly recipient_parameter: "PhoneNumber";
@@ -179,7 +183,7 @@ declare const _default: {
         }, {
             readonly surface: "channel";
             readonly needs: "channel.twilio_message_admission";
-            readonly detail: "The form callback can locate a message for an authenticated API read. Host admission, scoped replies, native transport and an owner-authorized delivery remain to be qualified.";
+            readonly detail: "The checked SMS setup uses an owned receiving number, one configured E.164 sender, and the message API. Production tenant delivery and additional sender formats remain to be qualified.";
         }];
     };
 };

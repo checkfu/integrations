@@ -5,6 +5,10 @@ export const channel_form_lookup = {
   "twilio": {
     "lookup": {
       "transport": {
+        "setup": {
+          "account_label": "Account SID",
+          "secret_label": "Primary Auth Token"
+        },
         "installation": {
           "request": "GET /2010-04-01/Accounts/{account}/IncomingPhoneNumbers.json",
           "recipient_parameter": "PhoneNumber",
