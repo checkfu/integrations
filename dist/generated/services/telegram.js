@@ -141,6 +141,31 @@ export default {
                     "unsubscribe": "POST /deleteWebhook",
                     "response_example": {
                         "source": "https://core.telegram.org/bots/api#setwebhook",
+                        "request_url": "https://example.com/webhooks",
+                        "request_events": [
+                            "message",
+                            "callback_query"
+                        ],
+                        "request": {
+                            "method": "POST",
+                            "url": "https://api.telegram.org/setWebhook",
+                            "secret": "receiver_fixture-secret",
+                            "headers": {
+                                "Content-Type": "application/json"
+                            },
+                            "body": {
+                                "url": "https://example.com/webhooks",
+                                "allowed_updates": [
+                                    "message",
+                                    "callback_query"
+                                ],
+                                "secret_token": "receiver_fixture-secret"
+                            }
+                        },
+                        "cleanup_request": {
+                            "method": "POST",
+                            "url": "https://api.telegram.org/deleteWebhook"
+                        },
                         "body": {
                             "ok": true,
                             "result": true

@@ -140,6 +140,18 @@ export default {
               "charge.succeeded",
               "charge.failed"
             ],
+            "request": {
+              "method": "POST",
+              "url": "https://api.stripe.com/v1/webhook_endpoints",
+              "headers": {
+                "Content-Type": "application/x-www-form-urlencoded"
+              },
+              "body": "url=https%3A%2F%2Fexample.com%2Fwebhooks&enabled_events%5B0%5D=charge.succeeded&enabled_events%5B1%5D=charge.failed"
+            },
+            "cleanup_request": {
+              "method": "DELETE",
+              "url": "https://api.stripe.com/v1/webhook_endpoints/we_example"
+            },
             "body": {
               "id": "we_example",
               "object": "webhook_endpoint",

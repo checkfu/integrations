@@ -2859,6 +2859,9 @@ export declare const subscriptions: {
             readonly header: "Authorization";
             readonly value: "Bearer {token}";
         };
+        readonly headers: {
+            readonly "square-version": "2026-11-18";
+        };
     };
     readonly squarespace: {
         readonly base: "https://api.squarespace.com";

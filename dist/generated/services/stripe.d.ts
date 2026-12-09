@@ -108,6 +108,18 @@ declare const _default: {
                         readonly source: "https://docs.stripe.com/api/webhook_endpoints/create?lang=curl";
                         readonly request_url: "https://example.com/webhooks";
                         readonly request_events: readonly ["charge.succeeded", "charge.failed"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.stripe.com/v1/webhook_endpoints";
+                            readonly headers: {
+                                readonly "Content-Type": "application/x-www-form-urlencoded";
+                            };
+                            readonly body: "url=https%3A%2F%2Fexample.com%2Fwebhooks&enabled_events%5B0%5D=charge.succeeded&enabled_events%5B1%5D=charge.failed";
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.stripe.com/v1/webhook_endpoints/we_example";
+                        };
                         readonly body: {
                             readonly id: "we_example";
                             readonly object: "webhook_endpoint";

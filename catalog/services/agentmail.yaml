@@ -116,6 +116,19 @@ reference:
         unsubscribe: DELETE /webhooks/{subscription_id}
         response_example:
           source: https://docs.agentmail.to/api-reference/webhooks/create.md
+          request_url: https://example.com/webhooks
+          request_events: [message.received, message.sent]
+          request:
+            method: POST
+            url: https://api.agentmail.eu/v0/webhooks
+            settings: { region: eu }
+            headers: { Content-Type: application/json }
+            body:
+              url: https://example.com/webhooks
+              event_types: [message.received, message.sent]
+          cleanup_request:
+            method: DELETE
+            url: https://api.agentmail.eu/v0/webhooks/webhook_id
           body:
             webhook_id: webhook_id
             url: url

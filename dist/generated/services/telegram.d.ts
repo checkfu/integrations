@@ -97,6 +97,25 @@ declare const _default: {
                     readonly unsubscribe: "POST /deleteWebhook";
                     readonly response_example: {
                         readonly source: "https://core.telegram.org/bots/api#setwebhook";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["message", "callback_query"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.telegram.org/setWebhook";
+                            readonly secret: "receiver_fixture-secret";
+                            readonly headers: {
+                                readonly "Content-Type": "application/json";
+                            };
+                            readonly body: {
+                                readonly url: "https://example.com/webhooks";
+                                readonly allowed_updates: readonly ["message", "callback_query"];
+                                readonly secret_token: "receiver_fixture-secret";
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.telegram.org/deleteWebhook";
+                        };
                         readonly body: {
                             readonly ok: true;
                             readonly result: true;
