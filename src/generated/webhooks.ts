@@ -1174,6 +1174,7 @@ export const webhooks = {
       "claimedId": "{header.Linear-Delivery}",
       "account": "{body.organizationId}"
     },
+    "idBodyTimestamp": "webhookTimestamp",
     "fieldFormats": {
       "account": "uuid"
     },

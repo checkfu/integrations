@@ -264,6 +264,7 @@ export interface EventsSurface {
   readonly by_hand?: boolean
   readonly deliveries_repeat?: boolean
   readonly event_id?: string
+  readonly event_id_from?: "signed_body_without_timestamp"
   readonly event_account?: string
   readonly field_formats?: Readonly<Partial<Record<"account" | "id", WebhookFieldFormat>>>
   readonly event_type?: string

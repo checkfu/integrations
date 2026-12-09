@@ -70,6 +70,7 @@ export default {
                 },
                 "event_type": "{body.type}.{body.action}",
                 "event_id": "{header.Linear-Delivery}",
+                "event_id_from": "signed_body_without_timestamp",
                 "event_account": "{body.organizationId}",
                 "field_formats": {
                     "account": "uuid"

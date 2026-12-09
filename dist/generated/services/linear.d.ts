@@ -56,6 +56,7 @@ declare const _default: {
                 };
                 readonly event_type: "{body.type}.{body.action}";
                 readonly event_id: "{header.Linear-Delivery}";
+                readonly event_id_from: "signed_body_without_timestamp";
                 readonly event_account: "{body.organizationId}";
                 readonly field_formats: {
                     readonly account: "uuid";

@@ -12,7 +12,7 @@ import type { SharedToken } from "./webhook-token.js"
 import { verifyJwt } from "./webhook-jwt.js"
 import type { JwtVerifier, WebhookJwtOptions } from "./webhook-jwt.js"
 export type { WebhookJwtOptions, WebhookPublicKey } from "./webhook-jwt.js"
-import { bodyValue, isOpaqueId, isPositiveInt64, isRecord, nonempty, normalizedUuid, parsePayload, positiveInt64Value, readValue, renderValue } from "./webhook-values.js"
+import { bodyValue, digestWebhookBody, isOpaqueId, isPositiveInt64, isRecord, nonempty, normalizedUuid, parsePayload, positiveInt64Value, readValue, renderValue } from "./webhook-values.js"
 
 export { webhookExceptions } from "./webhook-exceptions.js"
 export { webhooks }
@@ -55,6 +55,7 @@ export interface WebhookDefinition extends WebhookAdapter {
   readonly name: string
   readonly verify: readonly (HmacVerifier | Ed25519Verifier | (EventVerifier & { readonly type: "standard_webhooks" }))[]
   readonly fields: WebhookFields
+  readonly idBodyTimestamp?: string
   readonly eventShapes?: EventsSurface["event_shapes"]
   readonly batch?: { readonly outer: string; readonly inner?: string }
   readonly equalFields?: readonly (readonly [string, string])[]
@@ -469,12 +470,12 @@ export async function verifyWebhook(
     renderValue(shape.value, name => nonempty(readValue(name, request.headers, payload)))
   const result: VerifiedWebhook = {
     ok: true, proof: "signature", payload,
-    id: read("id"),
+    id: definition.idBodyTimestamp === undefined ? read("id") : await digestWebhookBody(payload, definition.idBodyTimestamp),
     account: read("account"),
     event,
     claimed: { event: read("claimedEvent"), id: read("claimedId") },
   }
-  if (typeof source !== "string" || !Object.hasOwn(webhookExceptions, source)) return result
+  if (definition.idBodyTimestamp !== undefined || typeof source !== "string" || !Object.hasOwn(webhookExceptions, source)) return result
   return webhookExceptions[source as keyof typeof webhookExceptions](result, payload, authenticated.signature, request.headers)
 }
 

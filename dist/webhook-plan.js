@@ -300,7 +300,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         const events = reference.surfaces.events;
         if (events === undefined)
             throw new Error("Expected an events definition");
-        const { verify: primary, more_verify = [], event_type, event_type_fallback, event_shapes, event_id, event_account, field_formats, body_formats, batch: selector, handshake, require_equal, setup, type_from_key, } = events;
+        const { verify: primary, more_verify = [], event_type, event_type_fallback, event_shapes, event_id, event_id_from, event_account, field_formats, body_formats, batch: selector, handshake, require_equal, setup, type_from_key, } = events;
         const sharedToken = primary.type === "token" ? sharedTokenPlan(primary) : undefined;
         const jwt = primary.type === "jwt" ? jwtPlan(primary) : undefined;
         const tokenProof = sharedToken !== undefined || jwt !== undefined;
@@ -317,7 +317,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
                 more_verify.length > 0 || handshake !== undefined) {
                 throw new Error("Sorted form proof requires one HMAC verifier without a handshake");
             }
-            if ([event_type, event_type_fallback, event_shapes, event_id, event_account, events.occurred_at, type_from_key].some(value => value !== undefined)) {
+            if ([event_type, event_type_fallback, event_shapes, event_id, event_id_from, event_account, events.occurred_at, type_from_key].some(value => value !== undefined)) {
                 throw new Error("Sorted form proof cannot route webhook metadata");
             }
         }
@@ -379,6 +379,20 @@ export function webhookPlan(id, { name, reference, surfaces }) {
                 throw new Error("Integer webhook metadata requires one fully signed JSON field");
             }
         }
+        let idBodyTimestamp;
+        if (event_id_from !== undefined) {
+            if (event_id_from !== "signed_body_without_timestamp")
+                throw new Error("Unknown delivery ID derivation");
+            if (fields.id !== undefined || field_formats?.id !== undefined) {
+                throw new Error("Body-derived delivery ID conflicts with a signed delivery ID or ID format");
+            }
+            const timestamp = verify[0]?.timestamp?.value;
+            idBodyTimestamp = /^\{body\.([A-Za-z0-9_-]+)\}$/u.exec(timestamp ?? "")?.[1];
+            if (idBodyTimestamp === undefined || batch !== undefined || body_formats?.includes("form") ||
+                verify.some(spec => !isHmacType(spec.type) || spec.timestamp?.value !== timestamp)) {
+                throw new Error("Body-derived delivery ID requires the same top-level body timestamp checked by every JSON HMAC verifier");
+            }
+        }
         requireSubscriptionInputBindings(reference, fields.account);
         const claimedEventKeys = sharedToken === undefined ? undefined : type_from_key?.keys;
         if (sharedToken !== undefined && type_from_key !== undefined &&
@@ -423,6 +437,7 @@ export function webhookPlan(id, { name, reference, surfaces }) {
         const challenge = handshakePlan(handshake);
         return {
             name, ...adapter, verify, fields,
+            ...(idBodyTimestamp === undefined ? {} : { idBodyTimestamp }),
             ...(eventShapes === undefined ? {} : { eventShapes }),
             ...(batch === undefined ? {} : { batch }),
             ...(equalFields === undefined ? {} : { equalFields }),

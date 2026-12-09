@@ -6,7 +6,7 @@ import { hmacKeyBytes, isHmacType, sortedFormSignedContent, verifyHmac } from ".
 import { verifyEd25519 } from "./webhook-ed25519.js";
 import { verifySharedToken, verifyToken } from "./webhook-token.js";
 import { verifyJwt } from "./webhook-jwt.js";
-import { bodyValue, isOpaqueId, isPositiveInt64, isRecord, nonempty, normalizedUuid, parsePayload, positiveInt64Value, readValue, renderValue } from "./webhook-values.js";
+import { bodyValue, digestWebhookBody, isOpaqueId, isPositiveInt64, isRecord, nonempty, normalizedUuid, parsePayload, positiveInt64Value, readValue, renderValue } from "./webhook-values.js";
 export { webhookExceptions } from "./webhook-exceptions.js";
 export { webhooks };
 const unclaimed = Object.freeze({ event: null, id: null });
@@ -345,12 +345,12 @@ export async function verifyWebhook(source, request, secrets, { nowMs = Date.now
         renderValue(shape.value, name => nonempty(readValue(name, request.headers, payload)));
     const result = {
         ok: true, proof: "signature", payload,
-        id: read("id"),
+        id: definition.idBodyTimestamp === undefined ? read("id") : await digestWebhookBody(payload, definition.idBodyTimestamp),
         account: read("account"),
         event,
         claimed: { event: read("claimedEvent"), id: read("claimedId") },
     };
-    if (typeof source !== "string" || !Object.hasOwn(webhookExceptions, source))
+    if (definition.idBodyTimestamp !== undefined || typeof source !== "string" || !Object.hasOwn(webhookExceptions, source))
         return result;
     return webhookExceptions[source](result, payload, authenticated.signature, request.headers);
 }

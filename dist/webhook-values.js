@@ -1,6 +1,13 @@
+import { encodeHex } from "./signatures.js";
+const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
 export function isRecord(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+export async function digestWebhookBody(payload, timestamp) {
+    const { [timestamp]: _, ...event } = payload;
+    const digest = await crypto.subtle.digest("SHA-256", encoder.encode(JSON.stringify(event)));
+    return encodeHex(new Uint8Array(digest));
 }
 export function isPositiveInt64(value) {
     return /^[1-9][0-9]{0,18}$/u.test(value) && (value.length < 19 || value <= "9223372036854775807");

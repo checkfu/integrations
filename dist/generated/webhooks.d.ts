@@ -758,6 +758,7 @@ export declare const webhooks: {
             readonly claimedId: "{header.Linear-Delivery}";
             readonly account: "{body.organizationId}";
         };
+        readonly idBodyTimestamp: "webhookTimestamp";
         readonly fieldFormats: {
             readonly account: "uuid";
         };

@@ -103,6 +103,10 @@ are available as typed JavaScript objects through the per-definition exports.
   The source can record `requires`, `setup`, `by_hand`, `body`, `batch`,
   `deliveries_repeat`, `event_id`, `event_type`, `event_account`, and `type_from_key` with
   `in` and `keys`. `occurred_at` records a `value` and `unit`.
+  With `event_id_from` set to `signed_body_without_timestamp`, the verifier derives a delivery ID from the
+  signed JSON object after removing its top-level send timestamp. Every
+  configured verifier must check that field. An unsigned `event_id` remains
+  available as a claim.
   The source may list event `types`, their `subscribe_as` values, and
   `ignore_types`. `body_formats` can allow signed URL-encoded `form` bodies
   alongside `json`. Adding delivery `examples` requires `surfaces.webhook` in

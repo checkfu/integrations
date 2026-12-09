@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { createHash, createHmac } from "node:crypto"
 import { test } from "node:test"
 import { sign } from "@octokit/webhooks-methods"
 import { webhooks, verifyWebhook } from "@checkfu/integrations/webhooks"
@@ -236,4 +237,46 @@ test("an ISO timestamp is checked and signed verbatim before or after the body",
     assert.equal(generated.headers.get("x-time"), "2026-12-08T07:00:00.000Z")
     assert.equal((await verifyWebhook(source, generated, secret, { nowMs })).ok, true)
   }
+})
+
+test("derived delivery IDs omit only the timestamp authenticated by the body proof", async () => {
+  const { webhookPlan } = await import("../dist/webhook-plan.js")
+  const definition = /** @type {any} */ ({
+    format: 1, id: "example", name: "Example",
+    surfaces: { webhook: { setup: "import" } },
+    reference: { surfaces: { events: {
+      event_id_from: "signed_body_without_timestamp",
+      event_id: "{header.X-Delivery}",
+      verify: {
+        type: "hmac_sha256", encoding: "hex", header: "X-Signature", header_format: "{signature}",
+        signed_content: "{body}", timestamp: { value: "{body.sentAt}", unit: "ms", tolerance_seconds: 60 },
+      },
+    } } },
+  })
+  const requestAt = (sentAt, value = "open") => {
+    const body = Buffer.from(JSON.stringify({ entity: { value }, sentAt }))
+    const signature = createHmac("sha256", "sample-key").update(body).digest("hex")
+    return { body, headers: new Headers({ "X-Signature": signature, "X-Delivery": String(sentAt) }) }
+  }
+  const now = 1_800_000_000_000
+  const expected = createHash("sha256").update('{"entity":{"value":"open"}}').digest("hex")
+  for (const sentAt of [now, now + 1_000]) {
+    const result = await verifyWebhook(definition, requestAt(sentAt), "sample-key", { nowMs: sentAt })
+    assert.ok(result.ok)
+    assert.equal(result.id, expected)
+    assert.equal(result.claimed.id, String(sentAt))
+  }
+  const changed = await verifyWebhook(definition, requestAt(now, "closed"), "sample-key", { nowMs: now })
+  assert.ok(changed.ok)
+  assert.notEqual(changed.id, expected)
+
+  const events = definition.reference.surfaces.events
+  const compile = () => webhookPlan(definition.id, definition)
+  events.event_id = "{body.entity.value}"
+  assert.throws(compile, /conflicts with a signed delivery ID/u)
+  delete events.event_id
+  events.verify.timestamp.value = "{body.entity.sentAt}"
+  assert.throws(compile, /requires the same top-level body timestamp/u)
+  delete events.verify.timestamp
+  assert.throws(compile, /requires the same top-level body timestamp/u)
 })

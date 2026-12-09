@@ -542,6 +542,9 @@ function validateSurface(name, surface, path, hasBatch = false) {
     }
     if (name === "events") {
         validateVerifier(surface.verify, `${path}.verify`);
+        if (surface.event_id_from !== undefined && surface.event_id_from !== "signed_body_without_timestamp") {
+            throw new Error(`${path}.event_id_from: expected signed_body_without_timestamp`);
+        }
         subscriptionEventSelection(surface, path);
         const requireEvents = isMapping(surface.subscribe) ? surface.subscribe.require_events : undefined;
         if (requireEvents !== undefined && typeof requireEvents !== "boolean") {
