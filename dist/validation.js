@@ -861,6 +861,18 @@ export function validateReference(reference, folder, { requireSources = true } =
                         throw new Error(`${path}.query: expected distinct opaque cursor parameters outside the fixed query`);
                     }
                 }
+                else if (cursor.kind === "sequence") {
+                    const { parameter, initial, next_field: next, more_field: more } = cursor;
+                    if (typeof parameter !== "string" || !/^[A-Za-z][A-Za-z0-9_-]*$/u.test(parameter) ||
+                        typeof initial !== "number" || !Number.isSafeInteger(initial) || initial < 1) {
+                        throw new Error(`${path}.cursor: expected a sequence parameter and a positive initial position`);
+                    }
+                    requireJsonField(next, `${path}.cursor.next_field`);
+                    requireJsonField(more, `${path}.cursor.more_field`);
+                    if (next === more || (isMapping(poll.query) && Object.hasOwn(poll.query, parameter))) {
+                        throw new Error(`${path}.cursor: expected separate sequence fields and no fixed query position`);
+                    }
+                }
                 else if (cursor.kind === "window_offset") {
                     for (const field of ["parameter", "end_parameter", "page_parameter"]) {
                         const value = cursor[field];
@@ -931,7 +943,8 @@ export function validateReference(reference, folder, { requireSources = true } =
                     minimum < 1 || parameter === undefined)) {
                     throw new Error(`${path}.minimum_page_size: expected a positive minimum with an explicit page size`);
                 }
-                if ((cursor.kind === "window_offset" || cursor.kind === "watermark") && parameter === undefined) {
+                if ((cursor.kind === "window_offset" || cursor.kind === "watermark" || cursor.kind === "sequence") &&
+                    parameter === undefined) {
                     throw new Error(`${path}.page_size_parameter: expected a bounded page size query field`);
                 }
                 if (parameter !== undefined) {

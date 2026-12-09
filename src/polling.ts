@@ -39,6 +39,7 @@ export interface PollItem {
 export interface PollPage {
   readonly items: readonly PollItem[]
   readonly cursor: string
+  readonly hasMore?: boolean
 }
 
 type Window = {
@@ -54,13 +55,18 @@ type Cursor = {
 
 type OpaquePosition = Extract<PollDefinition["cursor"], { kind: "opaque" }>
 type OffsetPosition = Extract<PollDefinition["cursor"], { kind: "window_offset" }>
-type WatermarkPosition = Exclude<PollDefinition["cursor"], OpaquePosition | OffsetPosition>
+type SequencePosition = Extract<PollDefinition["cursor"], { kind: "sequence" }>
+type WatermarkPosition = Exclude<PollDefinition["cursor"], OpaquePosition | OffsetPosition | SequencePosition>
 type TokenWatermarkPosition = Extract<WatermarkPosition, { kind: "watermark" }>
 
 type OpaqueCursor = {
   readonly activation: number
   readonly token: string | null
   readonly start?: number
+}
+type SequenceCursor = {
+  readonly activation: number
+  readonly next: number
 }
 
 type OffsetItem = { readonly time: number; readonly ordinal: number }
@@ -246,7 +252,8 @@ function pageSize(poll: PollDefinition, limit: number | undefined) {
   const parameter = poll.page_size_parameter
   const defaultSize = parameter === undefined ? undefined : poll.query?.[parameter]
   const position = poll.cursor
-  const pageParameter = position.kind === "opaque" ? position.initial_parameter : position.page_parameter
+  const pageParameter = position.kind === "opaque" ? position.initial_parameter
+    : position.kind === "sequence" ? undefined : position.page_parameter
   const endParameter = position.kind === "opaque" ? position.initial_range?.end_parameter
     : position.kind === "window_offset" ? position.end_parameter : undefined
   if (parameter === undefined || typeof defaultSize !== "number" || !Number.isSafeInteger(defaultSize) ||
@@ -259,6 +266,25 @@ function pageSize(poll: PollDefinition, limit: number | undefined) {
 
 function positiveInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0
+}
+
+function sequenceCursor(position: SequencePosition, cursor: string | null, nowMs: number): SequenceCursor {
+  if (!positiveInteger(position.initial)) throw new Error("Invalid catalog poll sequence.")
+  if (cursor === null) {
+    if (!validTime(nowMs)) throw new Error("Invalid poll time.")
+    return { activation: nowMs, next: position.initial }
+  }
+  let state: unknown
+  try {
+    if (cursor.length > 128) throw new Error()
+    state = JSON.parse(cursor)
+  } catch {
+    throw new Error("Invalid catalog poll sequence cursor.")
+  }
+  if (!isRecord(state) || !validTime(state.activation) || !positiveInteger(state.next) || state.next < position.initial) {
+    throw new Error("Invalid catalog poll sequence cursor.")
+  }
+  return { activation: state.activation, next: state.next }
 }
 
 function offsetCursor(position: OffsetPosition, cursor: string | null, nowMs: number | undefined): OffsetCursor {
@@ -331,6 +357,10 @@ function positionQuery(poll: PollDefinition, options: PollOptions): Readonly<Rec
     }
   }
   const nowMs = options.nowMs ?? Date.now()
+  if (position.kind === "sequence") {
+    if (Object.hasOwn(poll.query ?? {}, position.parameter)) throw new Error("Invalid catalog poll cursor query.")
+    return { [position.parameter]: sequenceCursor(position, options.cursor, nowMs).next }
+  }
   if (position.kind === "opaque") {
     const { initial_parameter: initial, parameter, initial_delay_seconds: delay = 0, initial_range: range } = position
     const reserved = range === undefined ? [initial, parameter] : [initial, parameter, range.end_parameter]
@@ -438,6 +468,31 @@ function readOpaquePage(source: PollSource, poll: PollDefinition, position: Opaq
   }
 }
 
+function readSequencePage(poll: PollDefinition, position: SequencePosition, payload: unknown, page: readonly unknown[],
+  options: PollOptions): PollPage {
+  const current = sequenceCursor(position, options.cursor, options.nowMs ?? Date.now())
+  const next = field(payload, position.next_field)
+  const hasMore = field(payload, position.more_field)
+  if (!positiveInteger(next) || typeof hasMore !== "boolean" || (page.length === 0 && hasMore)) {
+    throw new Error("Invalid catalog poll sequence page.")
+  }
+  // The response points one past the last row. Each row's position is its delivery identity.
+  const first = next - page.length
+  if (first < current.next || (first !== current.next && (options.cursor !== null || page.length === 0))) {
+    throw new Error("Invalid catalog poll sequence range.")
+  }
+  const items: PollItem[] = []
+  for (const [index, value] of page.entries()) {
+    const { time, item } = itemOf(value, poll)
+    if (time > current.activation) items.push({ ...item, id: String(first + index) })
+  }
+  if (options.cursor === null && items.length > 0) {
+    // Replay the first page if it already contains changes after activation.
+    return { items: [], cursor: JSON.stringify({ activation: current.activation, next: first }), hasMore: true }
+  }
+  return { items, cursor: JSON.stringify({ activation: current.activation, next }), hasMore }
+}
+
 function readOpaqueLink(source: PollSource, poll: PollDefinition, linkField: string, parameter: string,
   payload: unknown, options: PollOptions): string | undefined {
   const link = field(payload, linkField)
@@ -485,12 +540,15 @@ export function readPollPage(source: PollSource, id: string, payload: unknown, h
   const poll = definition(source, id)
   const maxPages = poll.cursor.kind === undefined ? poll.cursor.max_pages : undefined
   const page = field(payload, poll.items)
-  const limit = options.maxPageSize ?? (maxPages === undefined ? undefined : 100)
+  const limit = poll.cursor.kind === "sequence"
+    ? pageSize(poll, options.maxPageSize ?? 100)?.value
+    : options.maxPageSize ?? (maxPages === undefined ? undefined : 100)
   const maximum = pageSize(poll, limit)?.value ?? 100
   if (!Array.isArray(page) || page.length > maximum) {
     throw new Error("Invalid catalog poll page.")
   }
   if (poll.cursor.kind === "opaque") return readOpaquePage(source, poll, poll.cursor, payload, page, options)
+  if (poll.cursor.kind === "sequence") return readSequencePage(poll, poll.cursor, payload, page, options)
   if (poll.cursor.kind === "window_offset") return readOffsetPage(poll, poll.cursor, payload, page, options)
 
   const nowMs = options.nowMs ?? Date.now()

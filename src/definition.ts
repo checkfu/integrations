@@ -457,6 +457,12 @@ export interface PollDefinition {
     { readonly token_field: string; readonly token_from_item_id?: true; readonly token_link_field?: never } |
     { readonly token_link_field: string; readonly token_field?: never; readonly token_from_item_id?: never }
   )) | {
+    readonly kind: "sequence"
+    readonly parameter: string
+    readonly initial: number
+    readonly next_field: string
+    readonly more_field: string
+  } | {
     readonly kind: "window_offset"
     readonly parameter: string
     readonly end_parameter: string
