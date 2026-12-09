@@ -56,6 +56,26 @@ declare const _default: {
                     };
                     readonly id: "{data.id}";
                     readonly unsubscribe: "DELETE /v2/webhooks/{subscription_id}";
+                    readonly response_callback_url: "data.subscriberUrl";
+                    readonly response_events: "data.triggers";
+                    readonly expect: {
+                        readonly status: "success";
+                        readonly "data.active": true;
+                    };
+                    readonly response_example: {
+                        readonly source: "https://cal.com/docs/api-reference/v2/webhooks/create-a-webhook.md";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["BOOKING_CREATED"];
+                        readonly body: {
+                            readonly status: "success";
+                            readonly data: {
+                                readonly id: 123;
+                                readonly subscriberUrl: "https://example.com/webhooks";
+                                readonly triggers: readonly ["BOOKING_CREATED"];
+                                readonly active: true;
+                            };
+                        };
+                    };
                 };
                 readonly types: readonly [{
                     readonly type: "BOOKING_CREATED";

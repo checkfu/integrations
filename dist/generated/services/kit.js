@@ -124,7 +124,30 @@ export default {
                         "from_response": "{webhook_endpoint.secret}"
                     },
                     "id": "{webhook_endpoint.id}",
-                    "unsubscribe": "DELETE /v4/webhook_endpoints/{subscription_id}"
+                    "unsubscribe": "DELETE /v4/webhook_endpoints/{subscription_id}",
+                    "response_callback_url": "webhook_endpoint.url",
+                    "response_events": "webhook_endpoint.events",
+                    "expect": {
+                        "webhook_endpoint.status": "active"
+                    },
+                    "response_example": {
+                        "source": "https://developers.kit.com/api-reference/webhooks/create-a-webhook-endpoint",
+                        "request_url": "https://example.com/webhooks",
+                        "request_events": [
+                            "subscriber.created"
+                        ],
+                        "body": {
+                            "webhook_endpoint": {
+                                "id": 5,
+                                "url": "https://example.com/webhooks",
+                                "events": [
+                                    "subscriber.created"
+                                ],
+                                "status": "active",
+                                "secret": "whsec_ZXhhbXBsZS1zaWduaW5nLWtleQ=="
+                            }
+                        }
+                    }
                 }
             }
         },

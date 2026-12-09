@@ -316,6 +316,109 @@ export declare const subscriptions: {
             };
         };
     };
+    readonly calcom: {
+        readonly base: "https://api.cal.com";
+        readonly types: readonly [{
+            readonly type: "BOOKING_CREATED";
+        }, {
+            readonly type: "BOOKING_PAYMENT_INITIATED";
+        }, {
+            readonly type: "BOOKING_PAID";
+        }, {
+            readonly type: "BOOKING_RESCHEDULED";
+        }, {
+            readonly type: "BOOKING_REQUESTED";
+        }, {
+            readonly type: "BOOKING_CANCELLED";
+        }, {
+            readonly type: "BOOKING_REJECTED";
+        }, {
+            readonly type: "BOOKING_SEAT_REJECTED";
+        }, {
+            readonly type: "BOOKING_NO_SHOW_UPDATED";
+        }, {
+            readonly type: "BOOKING_LOCATION_UPDATED";
+        }, {
+            readonly type: "BOOKING_TITLE_UPDATED";
+        }, {
+            readonly type: "BOOKING_REASSIGNED";
+        }, {
+            readonly type: "BOOKING_SEAT_ACCEPTED";
+        }, {
+            readonly type: "FORM_SUBMITTED";
+        }, {
+            readonly type: "MEETING_ENDED";
+        }, {
+            readonly type: "MEETING_STARTED";
+        }, {
+            readonly type: "RECORDING_READY";
+        }, {
+            readonly type: "INSTANT_MEETING";
+        }, {
+            readonly type: "INSTANT_MEETING_ACCEPTED";
+        }, {
+            readonly type: "RECORDING_TRANSCRIPTION_GENERATED";
+        }, {
+            readonly type: "OOO_CREATED";
+        }, {
+            readonly type: "AFTER_HOSTS_CAL_VIDEO_NO_SHOW";
+        }, {
+            readonly type: "AFTER_GUESTS_CAL_VIDEO_NO_SHOW";
+        }, {
+            readonly type: "FORM_SUBMITTED_NO_EVENT";
+        }, {
+            readonly type: "ROUTING_FORM_FALLBACK_HIT";
+        }, {
+            readonly type: "DELEGATION_CREDENTIAL_ERROR";
+        }, {
+            readonly type: "WRONG_ASSIGNMENT_REPORT";
+        }, {
+            readonly type: "DELEGATION_CREDENTIAL_SECRET_ROTATION_FAILED";
+        }, {
+            readonly type: "DELEGATION_CREDENTIAL_ROTATION_REQUIRED";
+        }, {
+            readonly type: "DELEGATION_CREDENTIAL_SECRET_ROTATED";
+        }, {
+            readonly type: "CALENDAR_ENTRY_REJECTED";
+        }, {
+            readonly type: "CAL_EVENT_REGISTRATION_REQUESTED";
+        }, {
+            readonly type: "CAL_EVENT_REGISTRATION_CONFIRMED";
+        }, {
+            readonly type: "CAL_EVENT_REGISTRATION_WAITLISTED";
+        }, {
+            readonly type: "CAL_EVENT_REGISTRATION_DECLINED";
+        }, {
+            readonly type: "CAL_EVENT_REGISTRATION_CANCELLED";
+        }, {
+            readonly type: "SEQUENCE_BOOKING_CREATED";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /v2/webhooks";
+            readonly body: {
+                readonly active: true;
+                readonly subscriberUrl: "{events_url}";
+                readonly triggers: "{types}";
+                readonly secret: "{secret}";
+            };
+            readonly secret: {
+                readonly generate: true;
+            };
+            readonly id: "{data.id}";
+            readonly unsubscribe: "DELETE /v2/webhooks/{subscription_id}";
+            readonly response_callback_url: "data.subscriberUrl";
+            readonly response_events: "data.triggers";
+            readonly expect: {
+                readonly status: "success";
+                readonly "data.active": true;
+            };
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
+    };
     readonly circleci: {
         readonly base: "https://circleci.com";
         readonly types: readonly [{
@@ -761,6 +864,38 @@ export declare const subscriptions: {
             readonly value: "Bearer {token}";
         };
     };
+    readonly kit: {
+        readonly base: "https://api.kit.com";
+        readonly types: readonly [{
+            readonly type: "subscriber.created";
+        }, {
+            readonly type: "subscriber.activated";
+        }, {
+            readonly type: "tag.created";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /v4/webhook_endpoints";
+            readonly body: {
+                readonly url: "{events_url}";
+                readonly events: "{types}";
+            };
+            readonly secret: {
+                readonly from_response: "{webhook_endpoint.secret}";
+            };
+            readonly id: "{webhook_endpoint.id}";
+            readonly unsubscribe: "DELETE /v4/webhook_endpoints/{subscription_id}";
+            readonly response_callback_url: "webhook_endpoint.url";
+            readonly response_events: "webhook_endpoint.events";
+            readonly expect: {
+                readonly "webhook_endpoint.status": "active";
+            };
+        };
+        readonly send: {
+            readonly header: "X-Kit-Api-Key";
+            readonly value: "{key}";
+        };
+    };
     readonly launchdarkly: {
         readonly base: "https://{host}";
         readonly settings: readonly [{
@@ -1057,6 +1192,118 @@ export declare const subscriptions: {
         readonly send: {
             readonly header: "Authorization";
             readonly value: "Bearer {key}";
+        };
+    };
+    readonly polar: {
+        readonly base: "https://api.polar.sh";
+        readonly types: readonly [{
+            readonly type: "checkout.created";
+        }, {
+            readonly type: "checkout.updated";
+        }, {
+            readonly type: "checkout.expired";
+        }, {
+            readonly type: "customer.created";
+        }, {
+            readonly type: "customer.updated";
+        }, {
+            readonly type: "customer.deleted";
+        }, {
+            readonly type: "customer.state_changed";
+        }, {
+            readonly type: "customer_seat.assigned";
+        }, {
+            readonly type: "customer_seat.claimed";
+        }, {
+            readonly type: "customer_seat.revoked";
+        }, {
+            readonly type: "member.created";
+        }, {
+            readonly type: "member.updated";
+        }, {
+            readonly type: "member.deleted";
+        }, {
+            readonly type: "order.created";
+        }, {
+            readonly type: "order.updated";
+        }, {
+            readonly type: "order.paid";
+        }, {
+            readonly type: "order.refunded";
+        }, {
+            readonly type: "subscription.created";
+        }, {
+            readonly type: "subscription.updated";
+        }, {
+            readonly type: "subscription.active";
+        }, {
+            readonly type: "subscription.canceled";
+        }, {
+            readonly type: "subscription.uncanceled";
+        }, {
+            readonly type: "subscription.cycled";
+        }, {
+            readonly type: "subscription.revoked";
+        }, {
+            readonly type: "subscription.past_due";
+        }, {
+            readonly type: "subscription.paused";
+        }, {
+            readonly type: "subscription.resumed";
+        }, {
+            readonly type: "subscription.migrated";
+        }, {
+            readonly type: "refund.created";
+        }, {
+            readonly type: "refund.updated";
+        }, {
+            readonly type: "product.created";
+        }, {
+            readonly type: "product.updated";
+        }, {
+            readonly type: "discount.created";
+        }, {
+            readonly type: "discount.updated";
+        }, {
+            readonly type: "discount.deleted";
+        }, {
+            readonly type: "benefit.created";
+        }, {
+            readonly type: "benefit.updated";
+        }, {
+            readonly type: "benefit_grant.created";
+        }, {
+            readonly type: "benefit_grant.cycled";
+        }, {
+            readonly type: "benefit_grant.updated";
+        }, {
+            readonly type: "benefit_grant.revoked";
+        }, {
+            readonly type: "organization.updated";
+        }];
+        readonly subscribe: {
+            readonly credential: "access_token";
+            readonly request: "POST /v1/webhooks/endpoints";
+            readonly body: {
+                readonly url: "{events_url}";
+                readonly format: "raw";
+                readonly events: "{types}";
+            };
+            readonly secret: {
+                readonly from_response: "{secret}";
+            };
+            readonly id: "{id}";
+            readonly unsubscribe: "DELETE /v1/webhooks/endpoints/{subscription_id}";
+            readonly response_callback_url: "url";
+            readonly response_events: "events";
+            readonly expect: {
+                readonly enabled: true;
+                readonly format: "raw";
+            };
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
         };
     };
     readonly render: {
