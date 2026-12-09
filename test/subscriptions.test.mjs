@@ -759,3 +759,27 @@ test("declared create receipts confirm exactly the requested callback and event 
     assert.throws(() => defineService(invalid), { message: new RegExp(field, "u") })
   }
 })
+
+test("a declared comma-separated receipt confirms the exact chosen event names", async () => {
+  const definition = /** @type {any} */ (structuredClone(github))
+  const { subscribe } = definition.reference.surfaces.events
+  subscribe.types_as = "comma"
+  subscribe.response_events = "changeType"
+  subscribe.response_events_format = "comma"
+  subscribe.response_example.request_events = ["push", "issues"]
+  subscribe.response_example.body = { id: 42, changeType: "issues,push" }
+  const source = defineService({ ...definition, id: "custom-comma-receipt" })
+  const options = { expectedEvents: subscribe.response_example.request_events }
+  const request = subscribeRequest(source, {
+    url: endpoint, events: options.expectedEvents, secret: "fixture-secret", inputs,
+  })
+  assert.equal(/** @type {any} */ (await request.request.json()).events, "push,issues")
+  for (const changeType of ["issues,push", "issues, push"]) {
+    assert.equal((await readSubscription(source, Response.json({ id: 42, changeType }), options)).id, "42")
+  }
+  for (const changeType of ["", "issues", "issues,issues", "issues,push,", ["issues", "push"]]) {
+    await assert.rejects(readSubscription(source, Response.json({ id: 42, changeType }), options), /invalid subscription response/iu)
+  }
+  delete subscribe.response_events
+  assert.throws(() => defineService(definition), /response_events_format/u)
+})

@@ -218,6 +218,13 @@ function responseValue(payload, template) {
 }
 const responseText = (value) => typeof value === "string" && value.length > 0 ? value : null;
 const responseId = (value) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? String(value) : responseText(value);
+function responseEventList(value, format) {
+    if (format !== "comma")
+        return Array.isArray(value) ? value : null;
+    if (typeof value !== "string")
+        return null;
+    return value === "" ? [] : value.split(",").map(event => event.trim());
+}
 export async function readSubscription(source, response, { nowMs, phase = "create", verifiedAccount, expectedSubscriptionId, expectedCallbackUrl, expectedEvents } = {}) {
     const definition = get(source);
     const { subscribe } = definition;
@@ -242,13 +249,14 @@ export async function readSubscription(source, response, { nowMs, phase = "creat
         }
     }
     if (creating && subscribe.response_events !== undefined) {
-        const reportedEvents = responseValue(body, `{${subscribe.response_events}}`);
-        if (!Array.isArray(expectedEvents) || !Array.isArray(reportedEvents)) {
+        const field = responseValue(body, `{${subscribe.response_events}}`);
+        const reportedEvents = responseEventList(field, subscribe.response_events_format);
+        if (!Array.isArray(expectedEvents) || reportedEvents === null) {
             throw new Error("Invalid subscription response.");
         }
         const requested = new Set(subscriptionTypes(definition, expectedEvents));
         if (reportedEvents.length !== requested.size || new Set(reportedEvents).size !== requested.size ||
-            reportedEvents.some(event => !requested.has(event))) {
+            reportedEvents.some(event => typeof event !== "string" || !requested.has(event))) {
             throw new Error("Invalid subscription response.");
         }
     }

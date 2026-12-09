@@ -618,6 +618,10 @@ function validateSurface(name, surface, path, hasBatch = false) {
             if (value !== undefined)
                 requireJsonField(value, `${path}.subscribe.${field}`);
         }
+        if (subscribe?.response_events_format !== undefined &&
+            (subscribe.response_events === undefined || subscribe.response_events_format !== "comma")) {
+            throw new Error(`${path}.subscribe.response_events_format: expected comma and a response_events field`);
+        }
         const renew = subscribe?.renew;
         if (isMapping(renew) && renew.response_id !== undefined) {
             requireJsonField(renew.response_id, `${path}.subscribe.renew.response_id`);

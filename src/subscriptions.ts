@@ -280,6 +280,12 @@ const responseText = (value: unknown) => typeof value === "string" && value.leng
 const responseId = (value: unknown) =>
   typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? String(value) : responseText(value)
 
+function responseEventList(value: unknown, format: WebhookSubscription["response_events_format"]): readonly unknown[] | null {
+  if (format !== "comma") return Array.isArray(value) ? value : null
+  if (typeof value !== "string") return null
+  return value === "" ? [] : value.split(",").map(event => event.trim())
+}
+
 export async function readSubscription(
   source: SubscriptionSource,
   response: Response,
@@ -314,13 +320,14 @@ export async function readSubscription(
     }
   }
   if (creating && subscribe.response_events !== undefined) {
-    const reportedEvents = responseValue(body, `{${subscribe.response_events}}`)
-    if (!Array.isArray(expectedEvents) || !Array.isArray(reportedEvents)) {
+    const field = responseValue(body, `{${subscribe.response_events}}`)
+    const reportedEvents = responseEventList(field, subscribe.response_events_format)
+    if (!Array.isArray(expectedEvents) || reportedEvents === null) {
       throw new Error("Invalid subscription response.")
     }
     const requested = new Set(subscriptionTypes(definition, expectedEvents))
     if (reportedEvents.length !== requested.size || new Set(reportedEvents).size !== requested.size ||
-        reportedEvents.some(event => !requested.has(event))) {
+        reportedEvents.some(event => typeof event !== "string" || !requested.has(event))) {
       throw new Error("Invalid subscription response.")
     }
   }
