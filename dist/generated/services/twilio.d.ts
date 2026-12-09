@@ -14,6 +14,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json";
+                readonly document_operations: readonly ["ListAvailablePhoneNumberCountry"];
                 readonly base_url: "https://api.twilio.com";
                 readonly body: "form";
                 readonly accepts: readonly [{
@@ -163,8 +164,8 @@ declare const _default: {
                 readonly from: readonly ["https://www.twilio.com/docs/usage/requests-to-twilio"];
             };
             readonly api: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json", "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_verify_v2.json", "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_messaging_v1.json", "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_conversations_v1.json", "https://www.twilio.com/docs/usage/requests-to-twilio"];
+                readonly read: "2026-12-09";
+                readonly from: readonly ["https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json", "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_verify_v2.json", "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_messaging_v1.json", "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_conversations_v1.json", "https://www.twilio.com/docs/usage/requests-to-twilio", "https://www.twilio.com/docs/phone-numbers/api/availablephonenumber-resource"];
             };
             readonly events: {
                 readonly read: "2026-12-07";

@@ -26,6 +26,7 @@ declare const _default: {
                 readonly description: "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json";
                 readonly base_url: "https://{site}.atlassian.net";
                 readonly document_base_url: "https://{site}.atlassian.net/wiki/api/v2";
+                readonly document_operations: readonly ["getSpaces"];
                 readonly accepts: readonly [{
                     readonly credential: "api_token";
                     readonly send: {
@@ -105,8 +106,8 @@ declare const _default: {
                 readonly from: readonly ["https://developer.atlassian.com/cloud/confluence/basic-auth-for-rest-apis/", "https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/", "https://support.atlassian.com/atlassian-ai-gateway/docs/configure-authentication-via-api-token/", "https://developer.atlassian.com/cloud/confluence/oauth-2-3lo-apps.md", "https://developer.atlassian.com/cloud/confluence/scopes-for-oauth-2-3LO-and-forge-apps.md"];
             };
             readonly api: {
-                readonly read: "2026-12-07";
-                readonly from: readonly ["https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json", "https://developer.atlassian.com/cloud/confluence/rest/v1/api-group-users/#api-wiki-rest-api-user-current-get"];
+                readonly read: "2026-12-09";
+                readonly from: readonly ["https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json", "https://developer.atlassian.com/cloud/confluence/rest/v1/api-group-users/#api-wiki-rest-api-user-current-get", "https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-space/"];
             };
             readonly events: {
                 readonly read: "2026-11-29";

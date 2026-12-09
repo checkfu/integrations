@@ -3476,6 +3476,9 @@ export const api = {
             "description": "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json",
             "base_url": "https://{site}.atlassian.net",
             "document_base_url": "https://{site}.atlassian.net/wiki/api/v2",
+            "document_operations": [
+                "getSpaces"
+            ],
             "accepts": [
                 {
                     "credential": "api_token",
@@ -12663,6 +12666,10 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://raw.githubusercontent.com/persona-id/persona-openapi/main/2026-09-29/openapi-bundled.yaml",
+            "document_base_url": "https://api.withpersona.com/api/v1",
+            "document_operations": [
+                "retrieve_an_account_type"
+            ],
             "base_url": "https://api.withpersona.com",
             "headers": {
                 "Persona-Version": "2026-09-29",
@@ -12831,6 +12838,10 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://developers.pipedrive.com/docs/api/v1/openapi.yaml",
+            "document_base_url": "https://{company}.pipedrive.com/api/v1",
+            "document_operations": [
+                "getCurrentUser"
+            ],
             "base_url": "https://{company}.pipedrive.com",
             "accepts": [
                 {
@@ -16864,6 +16875,9 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json",
+            "document_operations": [
+                "ListAvailablePhoneNumberCountry"
+            ],
             "base_url": "https://api.twilio.com",
             "body": "form",
             "accepts": [

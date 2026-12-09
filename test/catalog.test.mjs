@@ -128,12 +128,16 @@ test("multiple surfaces of one kind add only one directory entry", () => {
 test("discoverable entries do not implicitly become runtime adapters", () => {
   assert.deepEqual(Object.keys(providers).sort(), catalogByKind.provider.map(({ id }) => id).sort())
   assert.ok(catalogByKind.connector.some(entry => entry.id === "linear" && connectors.linear !== undefined))
-  const declaredWebhooks = idsIn("services").filter(id => serviceDefinition(id).surfaces?.webhook !== undefined)
+  const definitions = idsIn("services").map(id => ({ id, definition: serviceDefinition(id) }))
+  const declaredWebhooks = definitions.filter(({ definition }) => definition.surfaces?.webhook !== undefined)
+    .map(({ id }) => id)
   assert.deepEqual(Object.keys(webhooks).sort(), declaredWebhooks)
-  const declaredChannels = idsIn("services").filter(id => serviceDefinition(id).surfaces?.channel !== undefined)
+  const declaredChannels = definitions.filter(({ definition }) => definition.surfaces?.channel !== undefined)
+    .map(({ id }) => id)
   assert.deepEqual(Object.keys(channels), declaredChannels)
-  const formChannels = idsIn("services").filter(id =>
-    serviceDefinition(id).reference.surfaces.channel?.form_message_lookup?.transport?.setup !== undefined)
+  const formChannels = definitions.filter(({ definition }) =>
+    definition.reference.surfaces.channel?.form_message_lookup?.transport?.setup !== undefined)
+    .map(({ id }) => id)
   assert.deepEqual(catalogByKind.channel.filter(entry => entry.capabilities.some(capability =>
     capability.kind === "channel" && capability.formMessageSetup === true)).map(entry => entry.id).sort(), formChannels)
   assert.deepEqual(catalogByKind.channel.filter(entry => entry.capabilities.some(capability =>

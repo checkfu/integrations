@@ -16,6 +16,10 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://raw.githubusercontent.com/persona-id/persona-openapi/main/2026-09-29/openapi-bundled.yaml",
+                "document_base_url": "https://api.withpersona.com/api/v1",
+                "document_operations": [
+                    "retrieve_an_account_type"
+                ],
                 "base_url": "https://api.withpersona.com",
                 "headers": {
                     "Persona-Version": "2026-09-29",
@@ -261,10 +265,11 @@ export default {
                 ]
             },
             "api": {
-                "read": "2026-11-29",
+                "read": "2026-12-09",
                 "from": [
                     "https://raw.githubusercontent.com/persona-id/persona-openapi/main/2026-09-29/openapi-bundled.yaml",
-                    "https://docs.withpersona.com/api-reference/api-keys/list-all-api-keys"
+                    "https://docs.withpersona.com/api-reference/api-keys/list-all-api-keys",
+                    "https://docs.withpersona.com/2026-09-29/api-reference/account-types/retrieve-an-account-type"
                 ]
             },
             "events": {

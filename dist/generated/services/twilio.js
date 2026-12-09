@@ -16,6 +16,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json",
+                "document_operations": [
+                    "ListAvailablePhoneNumberCountry"
+                ],
                 "base_url": "https://api.twilio.com",
                 "body": "form",
                 "accepts": [
@@ -189,13 +192,14 @@ export default {
                 ]
             },
             "api": {
-                "read": "2026-11-29",
+                "read": "2026-12-09",
                 "from": [
                     "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json",
                     "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_verify_v2.json",
                     "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_messaging_v1.json",
                     "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_conversations_v1.json",
-                    "https://www.twilio.com/docs/usage/requests-to-twilio"
+                    "https://www.twilio.com/docs/usage/requests-to-twilio",
+                    "https://www.twilio.com/docs/phone-numbers/api/availablephonenumber-resource"
                 ]
             },
             "events": {
