@@ -38,6 +38,18 @@ function fixedUrl(base, path) {
 function requestUrl(rule, scope, id) {
     return fixedUrl(rule.base_url, render(rule.request, { ...scope, id }, encodeURIComponent));
 }
+/** Rebuild the canonical read for a previously admitted resource ID after host recovery. */
+export function channelResourceMessageRequest(source, inputs, id) {
+    const rule = ruleFor(source);
+    const scope = rule === undefined ? null : scopeFor(rule, inputs);
+    if (rule === undefined || scope === null || !coordinate(id, rule.id_pattern))
+        return null;
+    return scopedMessageRequest(rule, scope, id);
+}
+function scopedMessageRequest(rule, scope, id) {
+    const url = requestUrl(rule, scope, id);
+    return url === null ? null : { id, credential: rule.credential, request: new Request(url, { redirect: "manual" }) };
+}
 function matchesRequest(rule, lookup, scope) {
     return coordinate(lookup.id, rule.id_pattern) && lookup.credential === rule.credential &&
         lookup.request.method === "GET" && lookup.request.url === requestUrl(rule, scope, lookup.id);
@@ -80,11 +92,11 @@ export async function channelResourceRequests(source, raw, binding) {
         const proof = await verifyToken(bodyValue(item, notification.token), binding.secret, notification.token_max_length);
         if (typeof proof === "string")
             continue;
-        const url = requestUrl(rule, scope, id);
-        if (url === null)
+        const request = scopedMessageRequest(rule, scope, id);
+        if (request === null)
             continue;
         seen.add(id);
-        reads.push({ id, credential: rule.credential, request: new Request(url, { redirect: "manual" }) });
+        reads.push(request);
     }
     return reads;
 }

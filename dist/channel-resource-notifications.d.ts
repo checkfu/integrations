@@ -13,6 +13,8 @@ interface ResourceRequest {
     readonly credential: string;
     readonly request: Request;
 }
+/** Rebuild the canonical read for a previously admitted resource ID after host recovery. */
+export declare function channelResourceMessageRequest(source: CatalogChannelSource, inputs: Values, id: string): ResourceRequest | null;
 /** Authenticate each notification item separately and emit only credential-free, fixed-origin GETs. */
 export declare function channelResourceRequests(source: CatalogChannelSource, raw: Uint8Array, binding: NotificationBinding): Promise<readonly ResourceRequest[] | null>;
 /** The host supplies the response from the exact governed read. Callback data never supplies content. */

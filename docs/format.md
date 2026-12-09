@@ -637,6 +637,8 @@ The `response` maps each input to its canonical JSON field, as well as
 send the exact read using the selected credential and pass its response to
 `readChannelResourceMessage` with a freshness window. The result preserves
 the response's text or HTML format for the host to handle.
+After a restart, `channelResourceMessageRequest` reconstructs the same read
+from the configured inputs and a previously admitted resource ID.
 An optional `reply` declares the delegated `identity` read, fixed reply
 `suffix`, and a `body` template containing the text. Prepare the reply
 only for the same root that the host read and admitted. The reply receipt

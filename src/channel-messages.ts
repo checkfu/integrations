@@ -18,7 +18,7 @@ export {
 } from "./channel-form-lookup.js"
 
 export {
-  channelResourceIdentityRequest, channelResourceLifecycle, channelResourceReplyRequest, channelResourceRequests,
+  channelResourceIdentityRequest, channelResourceLifecycle, channelResourceMessageRequest, channelResourceReplyRequest, channelResourceRequests,
   channelResourceValidation, createChannelResourceSubscription, maintainChannelResourceSubscription,
   readChannelResourceIdentity, readChannelResourceMessage, readChannelResourceReply, readChannelResourceSubscription,
 } from "./channel-resource-notifications.js"
