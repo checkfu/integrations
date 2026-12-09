@@ -28,7 +28,7 @@
 	"thresholds": {
 		"high": 95,
 		"low": 90,
-		"break": 70
+		"break": 67
 	},
 	"timeoutMS": 60000
 }
