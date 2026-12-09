@@ -106,7 +106,8 @@ are available as typed JavaScript objects through the per-definition exports.
   With `event_id_from` set to `signed_body_without_timestamp`, the verifier derives a delivery ID from the
   signed JSON object after removing its top-level send timestamp. Every
   configured verifier must check that field. An unsigned `event_id` remains
-  available as a claim.
+  available as a claim. Set `event_id_from` to `authenticated_signature` to use
+  the verified MAC as a hexadecimal ID for a single raw JSON body HMAC verifier.
   The source may list event `types`, their `subscribe_as` values, and
   `ignore_types`. `body_formats` can allow signed URL-encoded `form` bodies
   alongside `json`. Adding delivery `examples` requires `surfaces.webhook` in
@@ -118,7 +119,8 @@ are available as typed JavaScript objects through the per-definition exports.
   public test data. A signed batch can use `type_from_key` with `in: event` to
   select a delivery type when exactly one declared key is present on that event.
   An optional `event_type_fallback` is used only when the primary `event_type`
-  resolves to no value. Both templates must be authenticated by every verifier.
+  resolves to no value. Both templates must have the same proof coverage. A
+  fallback for a claimed event remains a claim.
   `event_shapes` classifies a signed JSON object in declaration order. Each
   rule requires the listed top-level `objects` and checks that its `absent`
   fields are missing. The optional `when` maps top-level fields to permitted

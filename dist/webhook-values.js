@@ -71,9 +71,6 @@ export function renderValue(template, value) {
     });
     return complete ? output : null;
 }
-export function eventName(type, action) {
-    return type === null || action === null ? type : `${type}.${action}`;
-}
 export function normalizedUuid(value) {
     const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
     return typeof value === "string" && uuid.test(value) ? value.toLowerCase() : null;

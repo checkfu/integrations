@@ -709,10 +709,12 @@ export const webhooks = {
       }
     ],
     "fields": {
-      "claimedEvent": "{header.X-GitHub-Event}",
+      "claimedEvent": "{header.X-GitHub-Event}.{body.action}",
+      "claimedEventFallback": "{header.X-GitHub-Event}",
       "claimedId": "{header.X-GitHub-Delivery}",
       "account": "{body.repository.id}"
     },
+    "idFromSignature": true,
     "eventShapes": [
       {
         "value": "issue_comment.{body.action}",

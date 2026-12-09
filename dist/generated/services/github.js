@@ -256,7 +256,8 @@ export default {
                     "header_format": "sha256={signature}",
                     "signed_content": "{body}"
                 },
-                "event_type": "{header.X-GitHub-Event}",
+                "event_type": "{header.X-GitHub-Event}.{body.action}",
+                "event_type_fallback": "{header.X-GitHub-Event}",
                 "event_shapes": [
                     {
                         "value": "issue_comment.{body.action}",
@@ -353,6 +354,7 @@ export default {
                     }
                 ],
                 "event_id": "{header.X-GitHub-Delivery}",
+                "event_id_from": "authenticated_signature",
                 "event_account": "{body.repository.id}",
                 "field_formats": {
                     "account": "positive_integer"

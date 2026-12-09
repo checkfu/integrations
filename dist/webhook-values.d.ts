@@ -8,6 +8,5 @@ export declare function bodyValue(payload: unknown, path: string): unknown;
 export declare function positiveInt64Value(integers: PositiveInt64Fields, payload: unknown, path: string): string | null;
 export declare function readValue(input: string, headers: Headers, payload: unknown): unknown;
 export declare function renderValue(template: string, value: (input: string) => string | null): string | null;
-export declare function eventName(type: string | null, action: string | null): string | null;
 export declare function normalizedUuid(value: unknown): string | null;
 export declare function isOpaqueId(value: string): boolean;
