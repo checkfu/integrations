@@ -9200,6 +9200,7 @@ export const api = {
         "api": {
             "type": "graphql",
             "url": "https://api.linear.app/graphql",
+            "base_url": "https://api.linear.app",
             "accepts": [
                 {
                     "credential": "api_key",
@@ -9208,7 +9209,14 @@ export const api = {
                         "value": "{token}"
                     }
                 }
-            ]
+            ],
+            "check": {
+                "request": "POST /graphql",
+                "body": {
+                    "query": "{ viewer { id } }"
+                },
+                "account": "{data.viewer.id}"
+            }
         },
         "credentialLabels": {
             "api_key": "Personal API key"

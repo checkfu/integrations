@@ -3182,6 +3182,11 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": true
+      },
+      {
+        "kind": "channel",
+        "surface": "channel",
+        "supported": true
       }
     ]
   },
@@ -4792,7 +4797,7 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": true
       },
       {
         "kind": "connector",
@@ -4802,6 +4807,11 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "trigger",
         "surface": "webhook",
+        "supported": true
+      },
+      {
+        "kind": "channel",
+        "surface": "channel",
         "supported": true
       }
     ]

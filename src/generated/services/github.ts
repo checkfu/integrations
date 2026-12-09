@@ -9,6 +9,10 @@ export default {
     "webhook": {
       "protocol": "github-hmac",
       "setup": "generate"
+    },
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 4000
     }
   },
   "reference": {
@@ -85,6 +89,55 @@ export default {
             }
           }
         ]
+      },
+      "channel": {
+        "route": "{body.repository.node_id}",
+        "shared_conversation": {
+          "organization": "data.node.repository.id",
+          "viewer": "data.viewer.id",
+          "space": "data.node.id",
+          "check": {
+            "credential": "token",
+            "request": "POST /graphql",
+            "static_body": {
+              "query": "query($subject: ID!) { viewer { id } node(id: $subject) { id ... on Issue { repository { id } } ... on PullRequest { repository { id } } } }"
+            },
+            "body": {
+              "variables": {
+                "subject": "{address.space}"
+              }
+            }
+          }
+        },
+        "messages": [
+          {
+            "event": "issue_comment.created",
+            "kind": "shared",
+            "when": {
+              "{body.sender.type}": "User"
+            },
+            "id": "{body.comment.node_id}",
+            "space": "{body.issue.node_id}",
+            "sender": "{body.sender.node_id}",
+            "text": "{body.comment.body}"
+          }
+        ],
+        "reply": {
+          "credential": "token",
+          "request": "POST /graphql",
+          "static_body": {
+            "query": "mutation($input: AddCommentInput!) { addComment(input: $input) { commentEdge { node { id } } } }"
+          },
+          "body": {
+            "variables": {
+              "input": {
+                "subjectId": "{address.space}",
+                "body": "{text}"
+              }
+            }
+          },
+          "id": "{body.data.addComment.commentEdge.node.id}"
+        }
       },
       "poll": [
         {
@@ -827,6 +880,13 @@ export default {
           "https://cli.github.com/packages/dists/stable/main/binary-amd64/Packages",
           "https://cli.github.com/manual/gh_help_environment",
           "https://cli.github.com/manual/gh_api"
+        ]
+      },
+      "channel": {
+        "read": "2026-12-08",
+        "from": [
+          "https://docs.github.com/en/webhooks/webhook-events-and-payloads#issue_comment",
+          "https://docs.github.com/en/graphql/reference/issues#addcommentinput"
         ]
       }
     }

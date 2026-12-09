@@ -65,6 +65,62 @@ export const channels = {
       }
     }
   },
+  "github": {
+    "name": "GitHub",
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 4000
+    },
+    "surface": {
+      "route": "{body.repository.node_id}",
+      "shared_conversation": {
+        "organization": "data.node.repository.id",
+        "viewer": "data.viewer.id",
+        "space": "data.node.id",
+        "check": {
+          "credential": "token",
+          "request": "POST /graphql",
+          "static_body": {
+            "query": "query($subject: ID!) { viewer { id } node(id: $subject) { id ... on Issue { repository { id } } ... on PullRequest { repository { id } } } }"
+          },
+          "body": {
+            "variables": {
+              "subject": "{address.space}"
+            }
+          }
+        }
+      },
+      "messages": [
+        {
+          "event": "issue_comment.created",
+          "kind": "shared",
+          "when": {
+            "{body.sender.type}": "User"
+          },
+          "id": "{body.comment.node_id}",
+          "space": "{body.issue.node_id}",
+          "sender": "{body.sender.node_id}",
+          "text": "{body.comment.body}"
+        }
+      ],
+      "reply": {
+        "credential": "token",
+        "request": "POST /graphql",
+        "static_body": {
+          "query": "mutation($input: AddCommentInput!) { addComment(input: $input) { commentEdge { node { id } } } }"
+        },
+        "body": {
+          "variables": {
+            "input": {
+              "subjectId": "{address.space}",
+              "body": "{text}"
+            }
+          }
+        },
+        "id": "{body.data.addComment.commentEdge.node.id}"
+      }
+    }
+  },
   "line": {
     "name": "LINE",
     "channel": {
@@ -140,6 +196,64 @@ export const channels = {
           ]
         },
         "error": "{body.message}"
+      }
+    }
+  },
+  "linear": {
+    "name": "Linear",
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 4000
+    },
+    "surface": {
+      "shared_conversation": {
+        "organization": "data.organization.id",
+        "viewer": "data.viewer.id",
+        "space": "data.issue.id",
+        "check": {
+          "credential": "api_key",
+          "request": "POST /graphql",
+          "static_body": {
+            "query": "query($issue: String!) { viewer { id } organization { id } issue(id: $issue) { id } }"
+          },
+          "body": {
+            "variables": {
+              "issue": "{address.space}"
+            }
+          }
+        }
+      },
+      "messages": [
+        {
+          "event": "Comment.create",
+          "kind": "shared",
+          "when": {
+            "{body.actor.type}": "user"
+          },
+          "id": "{body.data.id}",
+          "space": "{body.data.issueId}",
+          "sender": "{body.actor.id}",
+          "text": "{body.data.body}"
+        }
+      ],
+      "reply": {
+        "credential": "api_key",
+        "request": "POST /graphql",
+        "static_body": {
+          "query": "mutation($input: CommentCreateInput!) { commentCreate(input: $input) { success comment { id } } }"
+        },
+        "body": {
+          "variables": {
+            "input": {
+              "issueId": "{address.space}",
+              "body": "{text}"
+            }
+          }
+        },
+        "expect": {
+          "data.commentCreate.success": true
+        },
+        "id": "{body.data.commentCreate.comment.id}"
       }
     }
   },

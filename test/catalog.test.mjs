@@ -65,17 +65,18 @@ test("the directory covers every YAML entry and indexes each capability", () => 
   }
 })
 
-test("a service belongs to each matching index with one entry per capability", () => {
-  const github = catalog.find(entry => entry.id === "github")
-  assert.deepEqual(github?.capabilities, [
-    { kind: "connector", surface: "api", supported: true },
-    { kind: "connector", surface: "mcp", supported: true },
-    { kind: "connector", surface: "cli", supported: false },
-    { kind: "trigger", surface: "poll", supported: true },
-    { kind: "trigger", surface: "webhook", supported: true },
-  ])
-  assert.equal(catalogByKind.connector.filter(entry => entry === github).length, 1)
-  assert.equal(catalogByKind.trigger.filter(entry => entry === github).length, 1)
+test("multiple surfaces of one kind add only one directory entry", () => {
+  let hasMultipleSurfaces = false
+  for (const entry of catalog) {
+    const kinds = new Set(entry.capabilities.map(({ kind }) => kind))
+    assert.equal(new Set(entry.capabilities.map(({ kind, surface }) => `${kind}:${surface}`)).size,
+      entry.capabilities.length, entry.id)
+    for (const kind of kinds) {
+      assert.equal(catalogByKind[kind].filter(candidate => candidate === entry).length, 1, entry.id)
+    }
+    hasMultipleSurfaces ||= kinds.size < entry.capabilities.length
+  }
+  assert.ok(hasMultipleSurfaces)
   assert.deepEqual(catalog.find(entry => entry.id === "webhook")?.capabilities, [
     { kind: "trigger", surface: "webhook", supported: true },
   ])

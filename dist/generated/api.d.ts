@@ -7535,6 +7535,7 @@ export declare const api: {
         readonly api: {
             readonly type: "graphql";
             readonly url: "https://api.linear.app/graphql";
+            readonly base_url: "https://api.linear.app";
             readonly accepts: readonly [{
                 readonly credential: "api_key";
                 readonly send: {
@@ -7542,6 +7543,13 @@ export declare const api: {
                     readonly value: "{token}";
                 };
             }];
+            readonly check: {
+                readonly request: "POST /graphql";
+                readonly body: {
+                    readonly query: "{ viewer { id } }";
+                };
+                readonly account: "{data.viewer.id}";
+            };
         };
         readonly credentialLabels: {
             readonly api_key: "Personal API key";
