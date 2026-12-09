@@ -271,6 +271,10 @@ are available as typed JavaScript objects through the per-definition exports.
   For `types_as: flags`, each selected event sets its dotted `subscribe_as`
   path to `true` in the request body. Declare any false defaults in `body`.
   The `secret` is `held`, generated with `generate`, or read `from_response`.
+  Set `max_length` within `generate` when the vendor caps a generated signing
+  secret. For example, `generate: { max_length: 40 }` caps the secret at 40
+  characters. Accepted caps range from 30 to 512 characters. The host uses the
+  cap when creating the secret, and the request builder enforces it.
   A `pattern` can constrain the supplied secret. The optional `expect` maps
   response fields to the scalar values required for a successful registration.
   If the create receipt echoes the callback or selected events, declare their JSON

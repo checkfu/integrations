@@ -34,6 +34,7 @@ export interface SubscriptionSetup {
     readonly credential: string;
     readonly send: CredentialSend | null;
     readonly secret: PreparedSubscription["secret"];
+    readonly generatedSecretMaxLength?: number;
     readonly inputs: readonly FormField[];
     readonly accountInput?: string;
     readonly requiresAccountCheck?: true;

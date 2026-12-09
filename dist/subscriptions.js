@@ -23,17 +23,20 @@ function get(source) {
 function secretMode(subscribe) {
     if (subscribe.secret.from_response !== undefined)
         return "returned";
-    return subscribe.secret.generate === true ? "supplied" : "held";
+    return subscribe.secret.generate === true || typeof subscribe.secret.generate === "object" ? "supplied" : "held";
 }
 export function subscriptionSetup(source) {
     const definition = definitionOf(source);
     if (definition === null || definition.subscribe.request === undefined)
         return null;
     const { subscribe, settings, types, send } = definition;
+    const secret = secretMode(subscribe);
+    const generate = subscribe.secret.generate;
     return {
         credential: subscribe.credential,
         send: send ?? null,
-        secret: secretMode(subscribe),
+        secret,
+        ...(secret === "supplied" && typeof generate === "object" ? { generatedSecretMaxLength: generate.max_length } : {}),
         inputs: subscribe.inputs ?? [],
         ...(subscribe.account_input === undefined ? {} : { accountInput: subscribe.account_input }),
         ...(subscribe.account_check === true ? { requiresAccountCheck: true } : {}),
@@ -186,8 +189,9 @@ export function subscribeRequest(source, options, verifiedAccount) {
     const secret = secretMode(subscribe);
     if (secret === "supplied" && !options.secret)
         throw new Error("Supply a webhook signing secret.");
-    if (options.secret !== undefined && subscribe.secret.pattern !== undefined &&
-        !new RegExp(subscribe.secret.pattern, "u").test(options.secret))
+    const generate = subscribe.secret.generate;
+    if (options.secret !== undefined && ((secret === "supplied" && typeof generate === "object" && options.secret.length > generate.max_length) ||
+        (subscribe.secret.pattern !== undefined && !new RegExp(subscribe.secret.pattern, "u").test(options.secret))))
         throw new Error("Invalid webhook signing secret.");
     const until = expiration(subscribe.lasts_seconds, options.nowMs);
     const inputs = valuesOf(subscribe.inputs, options.inputs);

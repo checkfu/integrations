@@ -625,6 +625,12 @@ function validateSurface(name, surface, path, hasBatch = false) {
         }
         subscriptionEventSelection(surface, path);
         const subscribe = isMapping(surface.subscribe) ? surface.subscribe : undefined;
+        const generate = isMapping(subscribe?.secret) ? subscribe.secret.generate : undefined;
+        if (generate !== undefined && typeof generate !== "boolean" &&
+            (!isMapping(generate) || typeof generate.max_length !== "number" ||
+                !Number.isSafeInteger(generate.max_length) || generate.max_length < 30 || generate.max_length > 512)) {
+            throw new Error(`${path}.subscribe.secret.generate: expected a boolean or a max_length from 30 to 512`);
+        }
         if (subscribe?.body_encoding !== undefined &&
             (subscribe.body_encoding !== "form" || !isMapping(subscribe.body) ||
                 typeof subscribe.request !== "string")) {
