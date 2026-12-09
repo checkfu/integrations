@@ -273,7 +273,10 @@ export function subscribeRequest(
   const encoding = subscribe.types_as
   let eventValues: JsonValue = events
   if (encoding === "comma") eventValues = events.join(",")
-  else if (typeof encoding === "object") eventValues = events.map(event => ({ [encoding.item_field]: event }))
+  else if (encoding === "single") {
+    if (events.length !== 1) throw new Error("Select exactly one subscription event.")
+    eventValues = events[0]!
+  } else if (typeof encoding === "object") eventValues = events.map(event => ({ [encoding.item_field]: event }))
   const values = {
     ...inputs,
     events_url: callback(options.url), types: eventValues,
@@ -306,6 +309,7 @@ function responseEventList(value: unknown, format: WebhookSubscription["response
   if (typeof format === "object") {
     return Array.isArray(value) ? value.map(item => responseValue(item, `{${format.item_field}}`)) : null
   }
+  if (format === "single") return typeof value === "string" && value !== "" ? [value] : null
   if (format !== "comma") return Array.isArray(value) ? value : null
   if (typeof value !== "string") return null
   return value === "" ? [] : value.split(",").map(event => event.trim())
@@ -380,7 +384,7 @@ function followUp(source: SubscriptionSource, binding: SubscriptionBinding, acti
   const definition = get(source)
   const { subscribe } = definition
   const rule = action === "renew" ? subscribe.renew
-    : subscribe.unsubscribe === undefined ? undefined : { request: subscribe.unsubscribe }
+    : subscribe.unsubscribe === undefined ? undefined : { request: subscribe.unsubscribe, body: subscribe.unsubscribe_body }
   if (rule === undefined) return null
   const until = expiration(subscribe.lasts_seconds, binding.nowMs)
   const values = {
@@ -396,3 +400,16 @@ export const renewRequest = (source: SubscriptionSource, binding: SubscriptionBi
 
 export const unsubscribeRequest = (source: SubscriptionSource, binding: SubscriptionBinding): Request | null =>
   followUp(source, binding, "unsubscribe")
+
+
+export async function readUnsubscribe(source: SubscriptionSource, response: Response): Promise<boolean> {
+  const { subscribe } = get(source)
+  const success = subscribe.unsubscribe !== undefined && response.ok && !response.redirected
+  if (!success || subscribe.unsubscribe_expect === undefined) {
+    await response.body?.cancel().catch(() => undefined)
+    return success
+  }
+  const body = await readJson(response, maxResponse)
+  return body !== null && typeof body === "object" && !Array.isArray(body) &&
+    Object.entries(subscribe.unsubscribe_expect).every(([field, value]) => responseValue(body, `{${field}}`) === value)
+}

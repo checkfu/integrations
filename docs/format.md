@@ -257,6 +257,10 @@ are available as typed JavaScript objects through the per-definition exports.
   `{subscription_id}` segment in the unsubscribe path. Cite provider evidence
   that the receipt identifies the created registration and that unsubscribe uses
   that locator. The pure request builders accept a supplied input value.
+  For a cleanup endpoint that takes the receipt ID in JSON, use
+  `unsubscribe_body` with `{subscription_id}`. Declare `unsubscribe_expect`
+  when a successful HTTP status still needs confirmation in the response.
+  `readUnsubscribe` checks those JSON field paths before confirming removal.
   Use `{settings.name}` in create, renewal, and removal paths to reuse a
   declared non-secret setting, for example a tenant already used in the API
   hostname. Path substitution validates and encodes the setting once per request.
@@ -274,6 +278,8 @@ are available as typed JavaScript objects through the per-definition exports.
   Set `require_events` to `true` when registration requires at least one selected event.
   For `types_as: flags`, each selected event sets its dotted `subscribe_as`
   path to `true` in the request body. Declare any false defaults in `body`.
+  Set `types_as: single` when the create endpoint accepts exactly one event.
+  In that case `{types}` is its name as a string.
   For `types_as: { item_field: event_type }`, `{types}` becomes an array
   of records. Each item's `item_field` carries its event name.
   The `secret` is `held`, generated with `generate`, or read `from_response`.
@@ -289,8 +295,8 @@ are available as typed JavaScript objects through the per-definition exports.
   `expectedEvents` to `readSubscription`. The callback must resolve to the exact
   same HTTPS URL. The receipt must contain each requested vendor event once,
   in any order. Event echoes are arrays by default. Set `response_events_format`
-  to `comma` for a comma-separated response field, or set it to
-  `{ item_field: event_type }` to read the event name from each item of an
+  to `comma` for a comma-separated response field, `single` for one event
+  name, or `{ item_field: event_type }` to read the name from each item of an
   array of records. The reader applies the same
   `subscribe_as` mapping as the request
   builder. A declared field requires its corresponding context.

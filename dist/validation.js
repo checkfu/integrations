@@ -649,12 +649,25 @@ function validateSurface(name, surface, path, hasBatch = false) {
             throw new Error(`${path}.subscribe.types_as: expected a safe item_field name`);
         }
         const responseFormat = subscribe?.response_events_format;
-        if (responseFormat !== undefined && (subscribe?.response_events === undefined || (responseFormat !== "comma" && !subscriptionEventRecords(responseFormat)))) {
-            throw new Error(`${path}.subscribe.response_events_format: expected comma or item_field and a response_events field`);
+        if (responseFormat !== undefined && (subscribe?.response_events === undefined ||
+            (responseFormat !== "comma" && responseFormat !== "single" && !subscriptionEventRecords(responseFormat)))) {
+            throw new Error(`${path}.subscribe.response_events_format: expected comma, single, or item_field and a response_events field`);
         }
         const renew = subscribe?.renew;
         if (isMapping(renew) && renew.response_id !== undefined) {
             requireJsonField(renew.response_id, `${path}.subscribe.renew.response_id`);
+        }
+        if (subscribe?.unsubscribe_body !== undefined &&
+            (typeof subscribe.unsubscribe !== "string" || !isMapping(subscribe.unsubscribe_body))) {
+            throw new Error(`${path}.subscribe.unsubscribe_body: expected an unsubscribe request with a JSON object`);
+        }
+        const cleanupExpectation = subscribe?.unsubscribe_expect;
+        if (cleanupExpectation !== undefined) {
+            if (typeof subscribe?.unsubscribe !== "string" || !isMapping(cleanupExpectation) ||
+                Object.keys(cleanupExpectation).length === 0 || Object.values(cleanupExpectation).includes(null)) {
+                throw new Error(`${path}.subscribe.unsubscribe_expect: expected an unsubscribe request with scalar receipt conditions`);
+            }
+            validateJsonConditions(cleanupExpectation, `${path}.subscribe.unsubscribe_expect`);
         }
         if (subscribe !== undefined)
             validateSubscriptionExample(subscribe, `${path}.subscribe.response_example`);
