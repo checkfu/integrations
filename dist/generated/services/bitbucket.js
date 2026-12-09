@@ -207,6 +207,27 @@ export default {
                         "request_events": [
                             "issue:comment_created"
                         ],
+                        "request": {
+                            "method": "POST",
+                            "url": "https://api.bitbucket.org/2.0/repositories/example-workspace/sample/hooks",
+                            "inputs": {
+                                "workspace": "example-workspace",
+                                "repo_slug": "sample"
+                            },
+                            "secret": "fixture-signing-secret",
+                            "body": {
+                                "url": "https://example.com/webhooks",
+                                "active": true,
+                                "secret": "fixture-signing-secret",
+                                "events": [
+                                    "issue:comment_created"
+                                ]
+                            }
+                        },
+                        "cleanup_request": {
+                            "method": "DELETE",
+                            "url": "https://api.bitbucket.org/2.0/repositories/example-workspace/sample/hooks/%7B696f7f3c-109a-45cf-9e61-8a4c3ca0b2cb%7D"
+                        },
                         "body": {
                             "uuid": "{696f7f3c-109a-45cf-9e61-8a4c3ca0b2cb}",
                             "url": "https://example.com/webhooks",

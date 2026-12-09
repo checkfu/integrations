@@ -115,6 +115,18 @@ declare const _default: {
                         readonly source: "https://developers.kit.com/api-reference/webhooks/create-a-webhook-endpoint";
                         readonly request_url: "https://example.com/webhooks";
                         readonly request_events: readonly ["subscriber.created"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.kit.com/v4/webhook_endpoints";
+                            readonly body: {
+                                readonly url: "https://example.com/webhooks";
+                                readonly events: readonly ["subscriber.created"];
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.kit.com/v4/webhook_endpoints/5";
+                        };
                         readonly body: {
                             readonly webhook_endpoint: {
                                 readonly id: 5;

@@ -75,6 +75,27 @@ export default {
                     "unsubscribe": "DELETE /api/v2/webhook/{subscription_id}",
                     "response_example": {
                         "source": "https://developer.clickup.com/openapi/clickup-api-v2-reference.json",
+                        "request_url": "https://yourdomain.com/webhook",
+                        "request_events": [
+                            "taskCreated"
+                        ],
+                        "request": {
+                            "method": "POST",
+                            "url": "https://api.clickup.com/api/v2/team/123/webhook",
+                            "inputs": {
+                                "team_id": "123"
+                            },
+                            "body": {
+                                "endpoint": "https://yourdomain.com/webhook",
+                                "events": [
+                                    "taskCreated"
+                                ]
+                            }
+                        },
+                        "cleanup_request": {
+                            "method": "DELETE",
+                            "url": "https://api.clickup.com/api/v2/webhook/4b67ac88-e506-4a29-9d42-26e504e3435e"
+                        },
                         "body": {
                             "id": "4b67ac88-e506-4a29-9d42-26e504e3435e",
                             "webhook": {

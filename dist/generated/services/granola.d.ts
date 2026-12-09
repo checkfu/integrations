@@ -136,6 +136,24 @@ declare const _default: {
                     readonly unsubscribe: "DELETE /webhook-endpoints/{subscription_id}";
                     readonly response_example: {
                         readonly source: "https://docs.granola.ai/webhooks.md";
+                        readonly request_url: "https://example.com/granola-webhooks";
+                        readonly request_events: readonly ["note.generated"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://public-api.granola.ai/v1/webhook-endpoints";
+                            readonly inputs: {
+                                readonly scope: "workspace";
+                            };
+                            readonly body: {
+                                readonly url: "https://example.com/granola-webhooks";
+                                readonly scopes: readonly ["workspace"];
+                                readonly events: readonly ["note.generated"];
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://public-api.granola.ai/v1/webhook-endpoints/whe_2mKr8fQxLp7Ta3";
+                        };
                         readonly body: {
                             readonly id: "whe_2mKr8fQxLp7Ta3";
                             readonly object: "webhook_endpoint";

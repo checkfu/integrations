@@ -72,6 +72,32 @@ declare const _default: {
                     readonly unsubscribe: "DELETE /api/v2/webhook/{subscription_id}";
                     readonly response_example: {
                         readonly source: "https://circleci.com/docs/api/v2/#tag/Webhook/operation/createWebhook";
+                        readonly request_url: "https://example.com/hooks/circleci";
+                        readonly request_events: readonly ["workflow-completed"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://circleci.com/api/v2/webhook";
+                            readonly inputs: {
+                                readonly project_id: "39723015-b399-4601-9ff6-bd1bfbed8fa8";
+                                readonly name: "my-webhook";
+                            };
+                            readonly secret: "fixture-signing-secret";
+                            readonly body: {
+                                readonly name: "my-webhook";
+                                readonly events: readonly ["workflow-completed"];
+                                readonly url: "https://example.com/hooks/circleci";
+                                readonly "verify-tls": true;
+                                readonly "signing-secret": "fixture-signing-secret";
+                                readonly scope: {
+                                    readonly id: "39723015-b399-4601-9ff6-bd1bfbed8fa8";
+                                    readonly type: "project";
+                                };
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://circleci.com/api/v2/webhook/8d75ff3a-2b45-4d6e-9f1b-3c1e6f2a7b90";
+                        };
                         readonly body: {
                             readonly id: "8d75ff3a-2b45-4d6e-9f1b-3c1e6f2a7b90";
                             readonly name: "my-webhook";

@@ -139,6 +139,20 @@ export default {
             "request_events": [
               "subscriber.created"
             ],
+            "request": {
+              "method": "POST",
+              "url": "https://api.kit.com/v4/webhook_endpoints",
+              "body": {
+                "url": "https://example.com/webhooks",
+                "events": [
+                  "subscriber.created"
+                ]
+              }
+            },
+            "cleanup_request": {
+              "method": "DELETE",
+              "url": "https://api.kit.com/v4/webhook_endpoints/5"
+            },
             "body": {
               "webhook_endpoint": {
                 "id": 5,
