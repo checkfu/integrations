@@ -88,6 +88,7 @@ declare const _default: {
                 readonly subscribe: {
                     readonly credential: "api_key";
                     readonly request: "POST /v1/webhook_endpoints";
+                    readonly body_encoding: "form";
                     readonly body: {
                         readonly url: "{events_url}";
                         readonly enabled_events: "{types}";
@@ -97,6 +98,25 @@ declare const _default: {
                     };
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /v1/webhook_endpoints/{subscription_id}";
+                    readonly response_callback_url: "url";
+                    readonly response_events: "enabled_events";
+                    readonly expect: {
+                        readonly object: "webhook_endpoint";
+                        readonly status: "enabled";
+                    };
+                    readonly response_example: {
+                        readonly source: "https://docs.stripe.com/api/webhook_endpoints/create?lang=curl";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["charge.succeeded", "charge.failed"];
+                        readonly body: {
+                            readonly id: "we_example";
+                            readonly object: "webhook_endpoint";
+                            readonly enabled_events: readonly ["charge.succeeded", "charge.failed"];
+                            readonly secret: "whsec_ZXhhbXBsZS1zaWduaW5nLWtleQ==";
+                            readonly status: "enabled";
+                            readonly url: "https://example.com/webhooks";
+                        };
+                    };
                 };
                 readonly types: readonly [{
                     readonly type: "account.application.authorized";

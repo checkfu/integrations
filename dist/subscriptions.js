@@ -1,5 +1,6 @@
 import { checkRequest } from "./api.js";
 import { readJson } from "./json-response.js";
+import { requestBody } from "./request-body.js";
 import { subscriptions as subscriptionDefinitions } from "./generated/subscriptions.js";
 import { configuredSubscription } from "./subscription-plan.js";
 import { headersForSettings, integrationUrl, subscriptionRequestPattern, subscriptionResponseFieldPattern } from "./templates.js";
@@ -93,7 +94,7 @@ function bodyFrom(value, values) {
     }
     return value;
 }
-function requestOf(definition, template, values, settings, body) {
+function requestOf(definition, template, values, settings, body, encoding) {
     const rule = subscriptionRequestPattern.exec(template);
     if (rule === null)
         throw new Error("Invalid subscription request.");
@@ -116,10 +117,12 @@ function requestOf(definition, template, values, settings, body) {
     if (body !== undefined)
         headers.set("content-type", "application/json");
     headersForSettings(definition.headers, definition.settings, settings, headers);
+    if (body !== undefined && encoding === "form")
+        headers.set("content-type", "application/x-www-form-urlencoded");
     return new Request(url, {
         ...(method === undefined ? {} : { method }), redirect: "manual",
         headers,
-        ...(body === undefined ? {} : { body: JSON.stringify(bodyFrom(body, values)) }),
+        ...(body === undefined ? {} : { body: requestBody(bodyFrom(body, values), encoding === "form", headers) }),
     });
 }
 function expiration(lastSeconds, nowMs) {
@@ -199,7 +202,7 @@ export function subscribeRequest(source, options, verifiedAccount) {
         ...(until === null ? {} : { expires_at: until }),
     };
     return {
-        request: requestOf(definition, subscribe.request, values, options.settings, body),
+        request: requestOf(definition, subscribe.request, values, options.settings, body, subscribe.body_encoding),
         credential: subscribe.credential,
         secret,
     };

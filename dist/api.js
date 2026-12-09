@@ -2,6 +2,7 @@ import { actionInputs, apiActionDocument, fields, safePath } from "./api-documen
 import { readJson } from "./json-response.js";
 import { api as apiCatalog } from "./generated/api.js";
 import { checkedSetting, headersForCredential, headersForSettings, integrationUrl } from "./templates.js";
+import { formValue, requestBody } from "./request-body.js";
 const safeMethods = new Set(["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"]);
 function lookupApi(source) {
     if (typeof source === "string") {
@@ -32,33 +33,6 @@ function pathWith(path, read) {
         const value = quoted ? raw.replaceAll("'", "''") : raw;
         return encodeURIComponent(value).replace(/[!'()*]/gu, character => "%" + character.charCodeAt(0).toString(16).toUpperCase());
     });
-}
-function formValue(form, name, value) {
-    if (Array.isArray(value)) {
-        for (const [index, item] of value.entries())
-            formValue(form, `${name}[${index}]`, item);
-    }
-    else if (value !== null && typeof value === "object") {
-        for (const [key, nested] of Object.entries(value))
-            formValue(form, `${name}[${key}]`, nested);
-    }
-    else {
-        form.append(name, value === null ? "" : String(value));
-    }
-}
-function requestBody(value, form, headers) {
-    if (!form) {
-        if (!headers.has("content-type"))
-            headers.set("content-type", "application/json");
-        return JSON.stringify(value);
-    }
-    if (value === null || typeof value !== "object" || Array.isArray(value)) {
-        throw new Error("The API request needs an object to encode its form body.");
-    }
-    const encoded = new URLSearchParams();
-    for (const [name, item] of Object.entries(value))
-        formValue(encoded, name, item);
-    return encoded;
 }
 const comparableRoute = (path) => decodeURIComponent(path).replace(/\/$/u, "") || "/";
 export function apiRequest(source, options, settings = {}) {
