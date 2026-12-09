@@ -864,3 +864,27 @@ test("registration and cleanup can reuse the same declared tenant setting in the
   events.subscribe.request = "POST /tenants/{settings.undeclared}/hooks"
   assert.throws(() => defineService(definition), /undeclared setting/u)
 })
+
+test("registrations can serialize and verify an array of event records", async () => {
+  const definition = /** @type {any} */ (structuredClone(github))
+  const { subscribe } = definition.reference.surfaces.events
+  Object.assign(subscribe, {
+    body: { callback: "{events_url}", subscriptions: "{types}" },
+    types_as: { item_field: "event_type" },
+    response_events: "subscriptions",
+    response_events_format: { item_field: "event_type" },
+  })
+  delete subscribe.response_example
+  const source = defineService({ ...definition, id: "custom-event-records" })
+  const expectedEvents = ["push", "issues"]
+  const { request } = subscribeRequest(source, { events: expectedEvents, url: endpoint, secret: "fixture-signing-secret", inputs })
+  const subscriptions = [{ event_type: "push" }, { event_type: "issues" }]
+  assert.deepEqual(await request.json(), { callback: endpoint, subscriptions })
+  const read = items => readSubscription(source, Response.json({ id: 42, subscriptions: items }), { expectedEvents })
+  assert.equal((await read([...subscriptions].reverse())).id, "42")
+  for (const items of [["push", "issues"], [subscriptions[0], subscriptions[0]], [subscriptions[0], {}]]) {
+    await assert.rejects(read(items), /Invalid subscription response/u)
+  }
+  subscribe.types_as.item_field = "constructor"
+  assert.throws(() => defineService(definition), /types_as/u)
+})

@@ -274,6 +274,8 @@ are available as typed JavaScript objects through the per-definition exports.
   Set `require_events` to `true` when registration requires at least one selected event.
   For `types_as: flags`, each selected event sets its dotted `subscribe_as`
   path to `true` in the request body. Declare any false defaults in `body`.
+  For `types_as: { item_field: event_type }`, `{types}` becomes an array
+  of records. Each item's `item_field` carries its event name.
   The `secret` is `held`, generated with `generate`, or read `from_response`.
   Set `max_length` within `generate` when the vendor caps a generated signing
   secret. For example, `generate: { max_length: 40 }` caps the secret at 40
@@ -287,7 +289,9 @@ are available as typed JavaScript objects through the per-definition exports.
   `expectedEvents` to `readSubscription`. The callback must resolve to the exact
   same HTTPS URL. The receipt must contain each requested vendor event once,
   in any order. Event echoes are arrays by default. Set `response_events_format`
-  to `comma` for a comma-separated response field. The reader applies the same
+  to `comma` for a comma-separated response field, or set it to
+  `{ item_field: event_type }` to read the event name from each item of an
+  array of records. The reader applies the same
   `subscribe_as` mapping as the request
   builder. A declared field requires its corresponding context.
   Its response `id`, `expires_at`, `lasts_seconds`, `renew`, and `unsubscribe` describe

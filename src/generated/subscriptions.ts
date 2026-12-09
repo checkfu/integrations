@@ -126,6 +126,144 @@ export const subscriptions = {
       "value": "Bearer {token}"
     }
   },
+  "attio": {
+    "base": "https://api.attio.com",
+    "types": [
+      {
+        "type": "activity.created"
+      },
+      {
+        "type": "activity.updated"
+      },
+      {
+        "type": "activity.deleted"
+      },
+      {
+        "type": "activity-attribute.created"
+      },
+      {
+        "type": "activity-attribute.updated"
+      },
+      {
+        "type": "activity-record.created"
+      },
+      {
+        "type": "activity-record.deleted"
+      },
+      {
+        "type": "call-recording.created"
+      },
+      {
+        "type": "comment.created"
+      },
+      {
+        "type": "comment.resolved"
+      },
+      {
+        "type": "comment.unresolved"
+      },
+      {
+        "type": "comment.deleted"
+      },
+      {
+        "type": "list.created"
+      },
+      {
+        "type": "list.updated"
+      },
+      {
+        "type": "list.deleted"
+      },
+      {
+        "type": "list-attribute.created"
+      },
+      {
+        "type": "list-attribute.updated"
+      },
+      {
+        "type": "list-entry.created"
+      },
+      {
+        "type": "list-entry.updated"
+      },
+      {
+        "type": "list-entry.deleted"
+      },
+      {
+        "type": "object-attribute.created"
+      },
+      {
+        "type": "object-attribute.updated"
+      },
+      {
+        "type": "note.created"
+      },
+      {
+        "type": "note.updated"
+      },
+      {
+        "type": "note.deleted"
+      },
+      {
+        "type": "note-content.updated"
+      },
+      {
+        "type": "record.created"
+      },
+      {
+        "type": "record.merged"
+      },
+      {
+        "type": "record.updated"
+      },
+      {
+        "type": "record.deleted"
+      },
+      {
+        "type": "task.created"
+      },
+      {
+        "type": "task.updated"
+      },
+      {
+        "type": "task.deleted"
+      },
+      {
+        "type": "workspace-member.created"
+      }
+    ],
+    "subscribe": {
+      "credential": "api_key",
+      "request": "POST /v2/webhooks",
+      "require_events": true,
+      "types_as": {
+        "item_field": "event_type"
+      },
+      "body": {
+        "data": {
+          "target_url": "{events_url}",
+          "subscriptions": "{types}"
+        }
+      },
+      "secret": {
+        "from_response": "{data.secret}"
+      },
+      "id": "{data.id.webhook_id}",
+      "unsubscribe": "DELETE /v2/webhooks/{subscription_id}",
+      "expect": {
+        "data.status": "active"
+      },
+      "response_callback_url": "data.target_url",
+      "response_events": "data.subscriptions",
+      "response_events_format": {
+        "item_field": "event_type"
+      }
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "Bearer {token}"
+    }
+  },
   "bitbucket": {
     "base": "https://api.bitbucket.org",
     "types": [
