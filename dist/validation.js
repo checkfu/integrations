@@ -702,6 +702,23 @@ export function validateReference(reference, folder, { requireSources = true } =
         if (typeof category !== "string" || !serviceCategories.has(category))
             throw new Error(`Unknown service category: ${category}`);
     }
+    const api = reference.surfaces.api;
+    const check = isMapping(api) && isMapping(api.check) ? api.check : undefined;
+    const attachment = check?.body_credential;
+    if (attachment !== undefined) {
+        const accepted = isMapping(attachment) && isMapping(api) && Array.isArray(api.accepts)
+            ? api.accepts.find(option => isMapping(option) && option.credential === attachment.credential) : undefined;
+        const credential = isMapping(attachment) && typeof attachment.credential === "string" &&
+            Object.hasOwn(reference.credentials, attachment.credential) ? reference.credentials[attachment.credential] : undefined;
+        if (!isMapping(attachment) || typeof attachment.field !== "string" ||
+            !/^(?!(?:__proto__|constructor|prototype)$)[A-Za-z_][A-Za-z0-9_-]{0,127}$/u.test(attachment.field) ||
+            !isMapping(accepted) || accepted.send !== undefined || !isMapping(credential) || credential.type !== "secret" ||
+            !Array.isArray(credential.fields) || credential.fields.length !== 1 || credential.fields[0]?.secret === false ||
+            typeof check?.request !== "string" || !check.request.startsWith("POST ") ||
+            (isMapping(check.body) && Object.hasOwn(check.body, attachment.field))) {
+            throw new Error("reference.surfaces.api.check.body_credential: expected one accepted secret and an unused JSON field on POST");
+        }
+    }
     const channel = reference.surfaces.channel;
     const signed = isMapping(channel) ? channel.signed_conversation : undefined;
     if (isMapping(signed) && signed.request === undefined) {

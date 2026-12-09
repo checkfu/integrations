@@ -4381,6 +4381,32 @@ export const api = {
       "api_key": "Drata API key"
     }
   },
+  "drift": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://driftapi.com",
+      "url": "https://devdocs.drift.com/docs/get-token-information",
+      "accepts": [
+        {
+          "credential": "access_token"
+        }
+      ],
+      "check": {
+        "body_credential": {
+          "credential": "access_token",
+          "field": "access_token"
+        },
+        "request": "POST /app/token_info",
+        "expect": {
+          "token_type": "bearer"
+        },
+        "account": "{authenticated_userid}"
+      }
+    },
+    "credentialLabels": {
+      "access_token": "Installed Drift app access token"
+    }
+  },
   "drip": {
     "api": {
       "type": "actions",
@@ -9592,6 +9618,31 @@ export const api = {
     ],
     "credentialLabels": {
       "customer_token": "Magento customer access token"
+    }
+  },
+  "mailchimp-transactional": {
+    "api": {
+      "type": "actions",
+      "url": "https://mailchimp.com/developer/transactional/api/users/ping-2/",
+      "base_url": "https://mandrillapp.com/api/1.4",
+      "accepts": [
+        {
+          "credential": "api_key"
+        }
+      ],
+      "check": {
+        "body_credential": {
+          "credential": "api_key",
+          "field": "key"
+        },
+        "request": "POST /users/ping2",
+        "expect": {
+          "PING": "PONG!"
+        }
+      }
+    },
+    "credentialLabels": {
+      "api_key": "Mailchimp Transactional API key"
     }
   },
   "mailchimp": {

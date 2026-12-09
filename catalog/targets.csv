@@ -309,7 +309,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 308,DigitalOcean,3: chosen by judgement,1,digitalocean
 309,Docker Hub,3: chosen by judgement,0,docker-hub
 310,Drata,3: chosen by judgement,0,drata
-311,Drift,3: chosen by judgement,1,
+311,Drift,3: chosen by judgement,1,drift
 312,Drip,3: chosen by judgement,1,drip
 313,Drupal,3: chosen by judgement,1,drupal
 314,Dynatrace,3: chosen by judgement,1,dynatrace
@@ -369,7 +369,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 368,Loom,3: chosen by judgement,0,loom
 369,Lucid,3: chosen by judgement,0,lucid
 370,Lusha,3: chosen by judgement,1,lusha
-371,Mailchimp Transactional,3: chosen by judgement,1,
+371,Mailchimp Transactional,3: chosen by judgement,1,mailchimp-transactional
 372,Manychat,3: chosen by judgement,1,manychat
 373,Marketo,3: chosen by judgement,1,marketo
 374,Mastodon,3: chosen by judgement,1,mastodon

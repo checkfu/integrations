@@ -92,6 +92,26 @@ test("a credential check body must be a fixed JSON object on POST", () => {
   }
 })
 
+test("a body credential cannot collide with fixed JSON or another attachment", () => {
+  const reference = /** @type {any} */ (referenceFixture())
+  const api = reference.surfaces.api
+  const check = { request: "POST /identity", body_credential: { credential: "secret", field: "key" } }
+  api.accepts = [{ credential: "secret" }]
+  api.check = check
+  validateReference(reference, "services")
+  for (const invalid of [
+    { ...check, request: "GET /identity" },
+    { ...check, body: { key: "already present" } },
+    { ...check, body_credential: { credential: "secret", field: "__proto__" } },
+  ]) {
+    api.check = invalid
+    assert.throws(() => validateReference(reference, "services"), /check\.body_credential/u)
+  }
+  api.check = check
+  api.accepts[0].send = { header: "Authorization", value: "Bearer {token}" }
+  assert.throws(() => validateReference(reference, "services"), /check\.body_credential/u)
+})
+
 /** @type {Array<[string, unknown]>} */
 const wrongFields = [
   ["credentials.oauth.label", ""],

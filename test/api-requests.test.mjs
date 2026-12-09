@@ -46,7 +46,9 @@ test("all declared checks resolve their path and select the vendor's API credent
     const surface = definition.reference.surfaces.api
     const accepted = surface.accepts?.[0]
     assert.ok(accepted, definition.id)
-    const request = api.checkRequest(definition.id, accepted.credential, settingsFor(definition))
+    const bodyField = api.bodyCredentialCheckField(definition.id, accepted.credential)
+    const request = api.checkRequest(definition.id, accepted.credential, settingsFor(definition),
+      bodyField === null ? undefined : "fixture-token")
     assert.equal(request.method, surface.check.request.split(" ")[0], definition.id)
     assert.ok(!decodeURI(request.url).includes("{"), definition.id)
     assert.deepEqual(api.credentialSend(definition.id, accepted.credential), accepted.send, definition.id)
@@ -1209,7 +1211,12 @@ test("API credential checks follow their YAML examples", async () => {
         assert.throws(() => api.checkRequest(source, credential, { ...settings, [setting]: value }),
           error => error instanceof Error && error.message.includes(setting), `${id}.${setting}: expected to reject ${value}`)
       }
-      const check = api.checkRequest(source, credential, settings)
+      const bodyField = api.bodyCredentialCheckField(source, credential)
+      if (bodyField !== null) {
+        assert.throws(() => api.checkRequest(source, credential, settings), /body credential check/u, id)
+      }
+      const check = api.checkRequest(source, credential, settings,
+        bodyField === null ? undefined : Object.values(credential_values)[0])
       assert.equal(check.url, request.url, id)
       assert.equal(check.method, request.method, id)
       assert.equal(check.redirect, "manual", id)

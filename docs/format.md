@@ -58,6 +58,11 @@ are available as typed JavaScript objects through the per-definition exports.
   A documented POST credential read can declare a fixed JSON `body`. The
   interpreter sends its values literally. Settings and credential headers
   are handled separately.
+  Use `body_credential` to associate an accepted single-secret `credential`
+  with a top-level JSON `field` when the vendor requires that token in the
+  check body. The fixed body leaves this field unused. The host passes the
+  token separately when constructing this check request. Other operations
+  keep their own credential rules.
   In check `examples`, use sample `credential_values` and optional `settings`
   with an accepted `credential`. Record the expected public `request`,
   separate `auth_headers`, and the documented `response` body and account
