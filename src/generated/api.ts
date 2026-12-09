@@ -9745,7 +9745,7 @@ export const api = {
   "mailgun": {
     "api": {
       "type": "openapi",
-      "description": "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml?download",
+      "description": "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml",
       "base_url": "https://{region.api}",
       "body": "form",
       "accepts": [
