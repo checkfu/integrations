@@ -1894,6 +1894,18 @@ export const mcp_setup = {
       }
     ]
   },
+  "planetscale": {
+    "name": "PlanetScale",
+    "url": "https://mcp.pscale.dev/mcp/planetscale-insights-only",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to PlanetScale Insights",
+        "permissions": "Sign in to PlanetScale and grant access only to the organizations, databases, and branches needed for Insights or schema recommendations. A member can grant only what their role allows. Insights can reveal database metadata and query patterns."
+      }
+    ]
+  },
   "polar": {
     "name": "Polar",
     "url": "https://mcp.polar.sh/mcp/polar-mcp",
@@ -1922,6 +1934,25 @@ export const mcp_setup = {
         "kind": "header",
         "label": "Personal API key",
         "permissions": "Whatever the scopes chosen when the key was created allow, for its owner's account (the MCP Server preset limits it to the tools of the MCP server and one project).",
+        "header": "Authorization",
+        "format": "bearer"
+      }
+    ]
+  },
+  "prismic": {
+    "name": "Prismic",
+    "url": "https://mcp.prismic.io/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Prismic",
+        "permissions": "Access follows the signed-in user's repository memberships and roles."
+      },
+      {
+        "kind": "header",
+        "label": "Prismic machine user token",
+        "permissions": "Access follows the machine user's role in the repository for which support has been enabled.",
         "header": "Authorization",
         "format": "bearer"
       }
@@ -1969,6 +2000,18 @@ export const mcp_setup = {
         "kind": "oauth",
         "label": "Sign in to RingEX Phone MCP",
         "permissions": "The preview server advertises read permissions and SMS. Review the granted permissions before using the connection."
+      }
+    ]
+  },
+  "rudderstack": {
+    "name": "RudderStack",
+    "url": "https://mcp.rudderstack.com/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to RudderStack",
+        "permissions": "Access follows the signed-in user's role and workspace permissions. Some available tools write configuration or execute warehouse work."
       }
     ]
   },
@@ -2059,6 +2102,24 @@ export const mcp_setup = {
       }
     ]
   },
+  "signnow": {
+    "name": "SignNow",
+    "url": "https://mcp-server.signnow.com/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to SignNow MCP",
+        "permissions": "The hosted tools act within the authorized SignNow account and include reading documents and sending invites. Review the consent before connecting."
+      }
+    ]
+  },
+  "sinch": {
+    "name": "Sinch",
+    "url": "https://developers.sinch.com/mcp",
+    "settings": [],
+    "authentication": []
+  },
   "slack": {
     "name": "Slack",
     "url": "https://mcp.slack.com/mcp",
@@ -2115,6 +2176,42 @@ export const mcp_setup = {
       }
     ]
   },
+  "sparkpost": {
+    "name": "SparkPost",
+    "url": "https://{region.mcp}/mcp",
+    "settings": [
+      {
+        "id": "region",
+        "label": "SparkPost account region",
+        "default": "us",
+        "choices": [
+          {
+            "value": "us",
+            "label": "United States",
+            "hosts": {
+              "api": "api.sparkpost.com",
+              "mcp": "mcp.sparkpost.com"
+            }
+          },
+          {
+            "value": "eu",
+            "label": "European Union",
+            "hosts": {
+              "api": "api.eu.sparkpost.com",
+              "mcp": "mcp.eu.sparkpost.com"
+            }
+          }
+        ]
+      }
+    ],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to SparkPost MCP",
+        "permissions": "Select the permissions to grant during SparkPost consent. The vendor limits those permissions to the capabilities of the signed-in user."
+      }
+    ]
+  },
   "square": {
     "name": "Square",
     "url": "https://mcp.squareup.com/mcp",
@@ -2124,6 +2221,18 @@ export const mcp_setup = {
         "kind": "oauth",
         "label": "Sign in with Square",
         "permissions": "The Square permissions you approve on Square's sign-in page, for the seller account you sign in to. This sign-in works on the MCP server only, not on the API. Square's hosted server reaches production data only, never the sandbox."
+      }
+    ]
+  },
+  "strapi": {
+    "name": "Strapi",
+    "url": "https://strapi-docs.mcp.kapa.ai/",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Strapi Docs MCP",
+        "permissions": "Grants access to the hosted documentation search and carries no permission to your Strapi instance."
       }
     ]
   },
@@ -2165,6 +2274,18 @@ export const mcp_setup = {
       }
     ]
   },
+  "synthesia": {
+    "name": "Synthesia",
+    "url": "https://mcp.synthesia.io/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Synthesia MCP",
+        "permissions": "The hosted tools can act on videos in your authorized workspace. Review the consent before connecting."
+      }
+    ]
+  },
   "tally": {
     "name": "Tally",
     "url": "https://api.tally.so/mcp",
@@ -2203,6 +2324,18 @@ export const mcp_setup = {
       }
     ]
   },
+  "teamwork": {
+    "name": "Teamwork",
+    "url": "https://mcp.ai.teamwork.com/project-manager",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Teamwork Project Manager",
+        "permissions": "Acts as the signed-in user on Projects. Review the requested permissions before connecting."
+      }
+    ]
+  },
   "todoist": {
     "name": "Todoist",
     "url": "https://ai.todoist.net/mcp",
@@ -2212,6 +2345,25 @@ export const mcp_setup = {
         "kind": "oauth",
         "label": "Sign in with Todoist",
         "permissions": "What the signed-in person can see and do in Todoist, through any tool the MCP server offers. This sign-in works on the MCP server only, not on the API."
+      }
+    ]
+  },
+  "trigger-dev": {
+    "name": "Trigger.dev",
+    "url": "https://mcp.trigger.dev/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Trigger.dev",
+        "permissions": "Reads or manages project resources with the signed-in user's access and organization policy."
+      },
+      {
+        "kind": "header",
+        "label": "Trigger.dev personal access token",
+        "permissions": "The hosted MCP server uses the account's organization and project grants. Review tool permissions before connecting.",
+        "header": "Authorization",
+        "format": "bearer"
       }
     ]
   },

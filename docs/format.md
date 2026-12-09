@@ -52,7 +52,9 @@ are available as typed JavaScript objects through the per-definition exports.
   in `expect`. The `account` and `name` templates read the identity. When
   `account` is declared, the response must provide its identifier.
   `response_fields` lists fields that must be present in a successful response.
-  Null fields and blank strings do not satisfy this check.
+  Null fields and blank strings do not satisfy this check. Use dotted paths for nested
+  fields. Each segment may contain letters, digits, underscores, hyphens,
+  dollar signs, or colons, as they appear in the original response.
   In check `examples`, use sample `credential_values` and optional `settings`
   with an accepted `credential`. Record the expected public `request`,
   separate `auth_headers`, and the documented `response` body and account

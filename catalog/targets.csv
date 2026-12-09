@@ -325,7 +325,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 324,FreshBooks,3: chosen by judgement,0,freshbooks
 325,Front,3: chosen by judgement,1,front
 326,FullStory,3: chosen by judgement,0,fullstory
-327,Gainsight,3: chosen by judgement,0,
+327,Gainsight,3: chosen by judgement,0,gainsight
 328,GoCardless,3: chosen by judgement,0,gocardless
 329,Google Cloud Pub/Sub,3: chosen by judgement,1,google-cloud-pubsub
 330,Google Groups,3: chosen by judgement,1,google-groups
@@ -334,7 +334,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 333,Google Search Console,3: chosen by judgement,1,google-search-console
 334,Gorgias,3: chosen by judgement,1,gorgias
 335,GoToWebinar,3: chosen by judgement,1,goto-webinar
-336,Gumroad,3: chosen by judgement,1,
+336,Gumroad,3: chosen by judgement,1,gumroad
 337,Gusto,3: chosen by judgement,0,gusto
 338,HashiCorp Vault,3: chosen by judgement,1,hashicorp-vault
 339,HCP Terraform,3: chosen by judgement,0,hcp-terraform
@@ -365,18 +365,18 @@ rank,service,group,directories_listing_it,catalog_id_today
 364,Linq,3: chosen by judgement,1,linq
 365,LiveChat,3: chosen by judgement,0,livechat
 366,Lokalise,3: chosen by judgement,1,lokalise
-367,Looker,3: chosen by judgement,0,
+367,Looker,3: chosen by judgement,0,looker
 368,Loom,3: chosen by judgement,0,
 369,Lucid,3: chosen by judgement,0,lucid
 370,Lusha,3: chosen by judgement,1,lusha
 371,Mailchimp Transactional,3: chosen by judgement,1,
 372,Manychat,3: chosen by judgement,1,manychat
-373,Marketo,3: chosen by judgement,1,
+373,Marketo,3: chosen by judgement,1,marketo
 374,Mastodon,3: chosen by judgement,1,mastodon
 375,Matomo,3: chosen by judgement,1,
 376,Medium,3: chosen by judgement,1,
 377,Meilisearch,3: chosen by judgement,0,meilisearch
-378,Meta Ads,3: chosen by judgement,0,
+378,Meta Ads,3: chosen by judgement,0,meta-ads
 379,Microsoft Advertising,3: chosen by judgement,0,
 380,Microsoft OneNote,3: chosen by judgement,1,microsoft-onenote
 381,Microsoft Word,3: chosen by judgement,1,microsoft-word
@@ -389,17 +389,17 @@ rank,service,group,directories_listing_it,catalog_id_today
 388,New Relic,3: chosen by judgement,1,
 389,npm,3: chosen by judgement,1,npm
 390,Obsidian,3: chosen by judgement,1,
-391,Ollama,3: chosen by judgement,1,
+391,Ollama,3: chosen by judgement,1,ollama
 392,Omnisend,3: chosen by judgement,1,omnisend
 393,OneLogin,3: chosen by judgement,0,
-394,OneSignal,3: chosen by judgement,0,
+394,OneSignal,3: chosen by judgement,0,onesignal
 395,OpenPhone,3: chosen by judgement,1,
 396,Opsgenie,3: chosen by judgement,0,opsgenie
 397,Otter,3: chosen by judgement,1,otter
 398,Outreach,3: chosen by judgement,0,
 399,PandaDoc,3: chosen by judgement,1,
 400,Paperform,3: chosen by judgement,1,
-401,Pardot,3: chosen by judgement,1,
+401,Pardot,3: chosen by judgement,1,pardot
 402,Patreon,3: chosen by judgement,0,patreon
 403,PDF.co,3: chosen by judgement,1,pdfco
 404,Pendo,3: chosen by judgement,1,pendo
@@ -408,13 +408,13 @@ rank,service,group,directories_listing_it,catalog_id_today
 407,Personio,3: chosen by judgement,0,personio
 408,Pinterest,3: chosen by judgement,1,pinterest
 409,Plaid,3: chosen by judgement,0,
-410,PlanetScale,3: chosen by judgement,1,
-411,Plausible Analytics,3: chosen by judgement,1,
-412,Plivo,3: chosen by judgement,1,
+410,PlanetScale,3: chosen by judgement,1,planetscale
+411,Plausible Analytics,3: chosen by judgement,1,plausible
+412,Plivo,3: chosen by judgement,1,plivo
 413,Polar,3: chosen by judgement,0,polar
-414,Printful,3: chosen by judgement,0,
-415,Prismic,3: chosen by judgement,0,
-416,Productboard,3: chosen by judgement,1,
+414,Printful,3: chosen by judgement,0,printful
+415,Prismic,3: chosen by judgement,0,prismic
+416,Productboard,3: chosen by judgement,1,productboard
 417,Pusher,3: chosen by judgement,0,
 418,Railway,3: chosen by judgement,1,
 419,Ramp,3: chosen by judgement,1,
@@ -424,15 +424,15 @@ rank,service,group,directories_listing_it,catalog_id_today
 423,Render,3: chosen by judgement,0,render
 424,Reply.io,3: chosen by judgement,1,
 425,Respond.io,3: chosen by judgement,1,
-426,Retell AI,3: chosen by judgement,1,
+426,Retell AI,3: chosen by judgement,1,retell-ai
 427,Retool,3: chosen by judgement,0,retool
-428,RevenueCat,3: chosen by judgement,1,
-429,Rippling,3: chosen by judgement,1,
-430,Rollbar,3: chosen by judgement,0,
-431,Rootly,3: chosen by judgement,1,
-432,RudderStack,3: chosen by judgement,0,
-433,Sage Accounting,3: chosen by judgement,1,
-434,Sage Intacct,3: chosen by judgement,1,
+428,RevenueCat,3: chosen by judgement,1,revenuecat
+429,Rippling,3: chosen by judgement,1,rippling
+430,Rollbar,3: chosen by judgement,0,rollbar
+431,Rootly,3: chosen by judgement,1,rootly
+432,RudderStack,3: chosen by judgement,0,rudderstack
+433,Sage Accounting,3: chosen by judgement,1,sage-accounting
+434,Sage Intacct,3: chosen by judgement,1,sage-intacct
 435,Salesloft,3: chosen by judgement,1,
 436,Sanity,3: chosen by judgement,0,sanity
 437,SAP Concur,3: chosen by judgement,1,
@@ -441,33 +441,33 @@ rank,service,group,directories_listing_it,catalog_id_today
 440,Semrush,3: chosen by judgement,1,
 441,Serper,3: chosen by judgement,1,
 442,Shippo,3: chosen by judgement,1,
-443,ShipStation,3: chosen by judgement,0,
-444,SignNow,3: chosen by judgement,1,
-445,Sinch,3: chosen by judgement,0,
+443,ShipStation,3: chosen by judgement,0,shipstation
+444,SignNow,3: chosen by judgement,1,signnow
+445,Sinch,3: chosen by judgement,0,sinch
 446,SmartSuite,3: chosen by judgement,1,
 447,Snapchat Ads,3: chosen by judgement,0,
 448,Snyk,3: chosen by judgement,0,
 449,SonarQube Cloud,3: chosen by judgement,0,
-450,SparkPost,3: chosen by judgement,0,
+450,SparkPost,3: chosen by judgement,0,sparkpost
 451,Squarespace,3: chosen by judgement,0,
 452,Stability AI,3: chosen by judgement,1,stability-ai
 453,Statuspage,3: chosen by judgement,0,statuspage
 454,Storyblok,3: chosen by judgement,1,storyblok
-455,Strapi,3: chosen by judgement,1,
+455,Strapi,3: chosen by judgement,1,strapi
 456,Strava,3: chosen by judgement,1,strava
-457,Stytch,3: chosen by judgement,0,
-458,Synthesia,3: chosen by judgement,1,
+457,Stytch,3: chosen by judgement,0,stytch
+458,Synthesia,3: chosen by judgement,1,synthesia
 459,Tableau,3: chosen by judgement,1,tableau
 460,Tailscale,3: chosen by judgement,1,tailscale
 461,Tally,3: chosen by judgement,1,tally
 462,Teachable,3: chosen by judgement,0,teachable
-463,Teamwork,3: chosen by judgement,1,
+463,Teamwork,3: chosen by judgement,1,teamwork
 464,Telnyx,3: chosen by judgement,1,
 465,Temporal,3: chosen by judgement,1,temporal
 466,Thinkific,3: chosen by judgement,0,thinkific
 467,TickTick,3: chosen by judgement,1,ticktick
 468,TikTok,3: chosen by judgement,1,tiktok
-469,Trigger.dev,3: chosen by judgement,1,
+469,Trigger.dev,3: chosen by judgement,1,trigger-dev
 470,Trustpilot,3: chosen by judgement,0,trustpilot
 471,Typesense,3: chosen by judgement,0,typesense
 472,Unbounce,3: chosen by judgement,1,unbounce
@@ -476,8 +476,8 @@ rank,service,group,directories_listing_it,catalog_id_today
 475,Vapi,3: chosen by judgement,1,vapi
 476,Viber,3: chosen by judgement,0,
 477,Vimeo,3: chosen by judgement,1,vimeo
-478,Vonage,3: chosen by judgement,1,
-479,VTEX,3: chosen by judgement,1,
+478,Vonage,3: chosen by judgement,1,vonage
+479,VTEX,3: chosen by judgement,1,vtex
 480,Wave,3: chosen by judgement,0,
 481,Weaviate,3: chosen by judgement,1,weaviate
 482,WeChat,3: chosen by judgement,0,
