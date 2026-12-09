@@ -16194,6 +16194,40 @@ export const api = {
             "bot_token": "Bot token"
         }
     },
+    "telnyx": {
+        "api": {
+            "type": "actions",
+            "base_url": "https://api.telnyx.com/v2",
+            "headers": {
+                "Accept": "application/json"
+            },
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /messaging_profiles/{profile_id}",
+                "account": "{data.id}"
+            }
+        },
+        "settings": [
+            {
+                "id": "profile_id",
+                "label": "Messaging profile ID",
+                "placeholder": "00000000-0000-4000-8000-000000000000",
+                "pattern": "^[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}$",
+                "help": "Enter the ID of the messaging profile you manage."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Telnyx API v2 key"
+        }
+    },
     "temporal": {
         "api": {
             "type": "actions",

@@ -52,6 +52,8 @@ test("Ed25519 uses the same raw bytes as the Discord SDK and leaves unsigned del
 
 test("Ed25519 requires the separate timestamp and original body in the signed input", () => {
   const wrong = /** @type {any} */ (structuredClone(definition))
-  wrong.reference.surfaces.events.verify.signed_content = "{body}"
-  assert.throws(() => defineService(wrong), /Ed25519.*timestamp and raw body/u)
+  for (const content of ["{body}", "{header.X-Signature-Timestamp}{header.X-Unsigned-Id}{body}"]) {
+    wrong.reference.surfaces.events.verify.signed_content = content
+    assert.throws(() => defineService(wrong), /Ed25519.*timestamp and raw body/u)
+  }
 })

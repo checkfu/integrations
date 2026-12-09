@@ -182,6 +182,10 @@ are available as typed JavaScript objects through the per-definition exports.
   key decoding. Hex keys require a nonempty, even number of hexadecimal
   characters. `strip_prefix`, if set, removes a required prefix before decoding.
   `encoding` describes the signature bytes in the header.
+  Ed25519 accepts hex or padded Base64 for the signature and public key.
+  Its signed content puts the epoch-seconds timestamp header before the
+  raw body. An optional fixed punctuation delimiter goes between the
+  timestamp and body, as in `{header.timestamp}|{body}`.
   A `{body}{timestamp}` layout signs the raw JSON object followed by the
   timestamp from the signature field or a separate signed header. The verifier
   needs a timestamp unit and freshness limit. Other JSON values are refused

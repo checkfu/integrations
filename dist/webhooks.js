@@ -143,7 +143,7 @@ async function authenticateNative(definition, request, secret, timing) {
             continue;
         }
         const result = spec.type === "ed25519"
-            ? await verifyEd25519(request.body, request.headers.get(spec.timestampHeader), request.headers.get(spec.header), secret, spec.toleranceSeconds, nowMs)
+            ? await verifyEd25519(request.body, request.headers.get(spec.timestampHeader), request.headers.get(spec.header), secret, spec.toleranceSeconds, nowMs, spec)
             : await verifyHmac(spec, request, secret, timing);
         if (typeof result !== "string" || result === "timestamp")
             return result;

@@ -141,6 +141,7 @@ import connector_synthesia from "./connectors/synthesia.js"
 import connector_tally from "./connectors/tally.js"
 import connector_tavily from "./connectors/tavily.js"
 import connector_teamwork from "./connectors/teamwork.js"
+import connector_telnyx from "./connectors/telnyx.js"
 import connector_todoist from "./connectors/todoist.js"
 import connector_trigger_dev from "./connectors/trigger-dev.js"
 import connector_typeform from "./connectors/typeform.js"
@@ -301,6 +302,7 @@ export const connectors = {
   "tally": connector_tally,
   "tavily": connector_tavily,
   "teamwork": connector_teamwork,
+  "telnyx": connector_telnyx,
   "todoist": connector_todoist,
   "trigger-dev": connector_trigger_dev,
   "typeform": connector_typeform,

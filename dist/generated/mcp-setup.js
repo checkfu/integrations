@@ -2468,6 +2468,20 @@ export const mcp_setup = {
             }
         ]
     },
+    "telnyx": {
+        "name": "Telnyx",
+        "url": "https://api.telnyx.com/v2/mcp",
+        "settings": [],
+        "authentication": [
+            {
+                "kind": "header",
+                "label": "Telnyx API v2 key",
+                "permissions": "Access depends on the key's organization and grants. The check reads one messaging profile. MCP tools can perform writes within the key's permissions.",
+                "header": "Authorization",
+                "format": "bearer"
+            }
+        ]
+    },
     "todoist": {
         "name": "Todoist",
         "url": "https://ai.todoist.net/mcp",

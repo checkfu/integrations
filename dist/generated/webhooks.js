@@ -1834,6 +1834,44 @@ export const webhooks = {
             "stopped_message_generation"
         ]
     },
+    "telnyx": {
+        "name": "Telnyx",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "ed25519",
+                "encoding": "base64",
+                "header": "Telnyx-Signature-Ed25519",
+                "header_format": "{signature}",
+                "signed_content": "{header.Telnyx-Timestamp}|{body}",
+                "secret": {
+                    "decode": "base64"
+                },
+                "timestamp": {
+                    "value": "{header.Telnyx-Timestamp}",
+                    "unit": "s",
+                    "tolerance_seconds": 300
+                },
+                "timestampHeader": "Telnyx-Timestamp",
+                "toleranceSeconds": 300,
+                "keyEncoding": "base64",
+                "timestampDelimiter": "|"
+            }
+        ],
+        "fields": {
+            "event": "{body.data.event_type}",
+            "id": "{body.data.id}",
+            "account": "{body.data.payload.messaging_profile_id}"
+        },
+        "fieldFormats": {
+            "id": "uuid",
+            "account": "uuid"
+        },
+        "instructions": [
+            "Paste this delivery URL into the messaging profile's webhook settings: {events_url}",
+            "Copy the Base64 webhook public key from Mission Control and bind the receiver to the intended messaging profile ID."
+        ]
+    },
     "toggl-track": {
         "name": "Toggl Track",
         "setup": "import",
