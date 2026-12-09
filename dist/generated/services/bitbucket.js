@@ -114,6 +114,34 @@ export default {
                 }
             ],
             "events": {
+                "examples": [
+                    {
+                        "name": "Documented HMAC and unsigned delivery headers",
+                        "source": "https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/#Validating-webhook-deliveries",
+                        "at": "2026-12-09T00:00:00Z",
+                        "secret": "It's a Secret to Everybody",
+                        "headers": {
+                            "x-hub-signature": "sha256=c48e50b1d349b665dd7bf48bd243f22d5a22758c3f86714f0774aac3cab8fc5e",
+                            "x-event-key": "repo:push",
+                            "x-request-uuid": "00000000-0000-4000-8000-000000000001"
+                        },
+                        "body": "{\"hello\":\"world\",\"webhook\":\"secret\"}",
+                        "expected": {
+                            "proof": "signature",
+                            "event": null,
+                            "id": null,
+                            "account": null,
+                            "claimed": {
+                                "event": "repo:push",
+                                "id": "00000000-0000-4000-8000-000000000001"
+                            },
+                            "payload": {
+                                "hello": "world",
+                                "webhook": "secret"
+                            }
+                        }
+                    }
+                ],
                 "accepts": [
                     {
                         "credential": "webhook_secret"

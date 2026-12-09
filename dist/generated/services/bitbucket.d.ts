@@ -98,6 +98,32 @@ declare const _default: {
                 }];
             }];
             readonly events: {
+                readonly examples: readonly [{
+                    readonly name: "Documented HMAC and unsigned delivery headers";
+                    readonly source: "https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/#Validating-webhook-deliveries";
+                    readonly at: "2026-12-09T00:00:00Z";
+                    readonly secret: "It's a Secret to Everybody";
+                    readonly headers: {
+                        readonly "x-hub-signature": "sha256=c48e50b1d349b665dd7bf48bd243f22d5a22758c3f86714f0774aac3cab8fc5e";
+                        readonly "x-event-key": "repo:push";
+                        readonly "x-request-uuid": "00000000-0000-4000-8000-000000000001";
+                    };
+                    readonly body: "{\"hello\":\"world\",\"webhook\":\"secret\"}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: null;
+                        readonly id: null;
+                        readonly account: null;
+                        readonly claimed: {
+                            readonly event: "repo:push";
+                            readonly id: "00000000-0000-4000-8000-000000000001";
+                        };
+                        readonly payload: {
+                            readonly hello: "world";
+                            readonly webhook: "secret";
+                        };
+                    };
+                }];
                 readonly accepts: readonly [{
                     readonly credential: "webhook_secret";
                 }];

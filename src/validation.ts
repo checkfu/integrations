@@ -1174,6 +1174,15 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
           typeof example.at !== "string" || !Number.isFinite(Date.parse(example.at))) {
           throw new Error(`${at}: expected dated request bytes, headers and an expected verification result`)
         }
+        const claimed = expected.claimed
+        if (claimed !== undefined && (expected.proof !== "signature" || !isMapping(claimed) ||
+            !hasOnlyKeys(claimed, ["event", "id"]) ||
+            !["event", "id"].every(field => claimed[field] === null || typeof claimed[field] === "string"))) {
+          throw new Error(`${at}.expected.claimed: expected event and id claims from a signed delivery`)
+        }
+        if (expected.payload !== undefined && expected.proof !== "signature") {
+          throw new Error(`${at}.expected.payload: expected a signed delivery`)
+        }
         requireText(example.name, `${at}.name`)
         requireText(example.secret, `${at}.secret`)
         requireText(example.body, `${at}.body`)

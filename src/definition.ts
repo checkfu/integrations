@@ -369,6 +369,8 @@ export interface EventsSurface {
     readonly expected: (WebhookExampleMetadata & {
       readonly proof: "signature"
       readonly events?: readonly WebhookExampleMetadata[]
+      readonly claimed?: { readonly event: string | null; readonly id: string | null }
+      readonly payload?: JsonValue
     }) | {
       readonly proof: "shared_token"
       readonly event: null
