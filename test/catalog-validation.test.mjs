@@ -81,6 +81,17 @@ test("credential check response paths accept literal JSON keys and reject expres
   }
 })
 
+test("a credential check body must be a fixed JSON object on POST", () => {
+  const reference = /** @type {any} */ (referenceFixture())
+  const check = { request: "POST /identity", body: { query: "{ actor { id } }" } }
+  reference.surfaces.api.check = check
+  validateReference(reference, "services")
+  for (const invalid of [{ ...check, request: "GET /identity" }, { ...check, body: ["query"] }]) {
+    reference.surfaces.api.check = invalid
+    assert.throws(() => validateReference(reference, "services"), /check\.body: expected a JSON object on a POST request/u)
+  }
+})
+
 /** @type {Array<[string, unknown]>} */
 const wrongFields = [
   ["credentials.oauth.label", ""],

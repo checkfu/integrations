@@ -152,6 +152,7 @@ export interface ApiSurface {
   readonly check?: {
     readonly request: string
     readonly account?: string
+    readonly body?: JsonObject
     readonly expect?: JsonObject
     readonly name?: string
     readonly response_fields?: readonly string[]

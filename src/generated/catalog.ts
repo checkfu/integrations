@@ -5695,6 +5695,21 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "new-relic",
+    "name": "New Relic",
+    "domain": "newrelic.com",
+    "categories": [
+      "monitoring"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "nocodb",
     "name": "NocoDB",
     "domain": "nocodb.com",
@@ -6398,6 +6413,21 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "plaid",
+    "name": "Plaid",
+    "domain": "plaid.com",
+    "categories": [
+      "payments"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "planetscale",
     "name": "PlanetScale",
     "domain": "planetscale.com",
@@ -6673,6 +6703,21 @@ export const catalog: readonly CatalogEntry[] = [
     "domain": "quo.com",
     "categories": [
       "communications"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "railway",
+    "name": "Railway",
+    "domain": "railway.com",
+    "categories": [
+      "hosting"
     ],
     "capabilities": [
       {
@@ -8465,6 +8510,21 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "viber",
+    "name": "Viber",
+    "domain": "viber.com",
+    "categories": [
+      "messaging"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
     "id": "vimeo",
     "name": "Vimeo",
     "domain": "vimeo.com",
@@ -8501,6 +8561,21 @@ export const catalog: readonly CatalogEntry[] = [
     "domain": "vtex.com",
     "categories": [
       "commerce"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "wave",
+    "name": "Wave",
+    "domain": "waveapps.com",
+    "categories": [
+      "accounting"
     ],
     "capabilities": [
       {
@@ -8930,6 +9005,21 @@ export const catalog: readonly CatalogEntry[] = [
     "domain": "yotpo.com",
     "categories": [
       "commerce"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      }
+    ]
+  },
+  {
+    "id": "you-com",
+    "name": "You.com",
+    "domain": "you.com",
+    "categories": [
+      "infrastructure"
     ],
     "capabilities": [
       {

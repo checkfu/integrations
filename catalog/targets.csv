@@ -386,7 +386,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 385,Mollie,3: chosen by judgement,1,mollie
 386,Mural,3: chosen by judgement,0,mural
 387,Mux,3: chosen by judgement,0,mux
-388,New Relic,3: chosen by judgement,1,
+388,New Relic,3: chosen by judgement,1,new-relic
 389,npm,3: chosen by judgement,1,npm
 390,CoinGecko,3: chosen by judgement,1,coingecko
 391,Ollama,3: chosen by judgement,1,ollama
@@ -407,7 +407,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 406,Persona,3: chosen by judgement,1,persona
 407,Personio,3: chosen by judgement,0,personio
 408,Pinterest,3: chosen by judgement,1,pinterest
-409,Plaid,3: chosen by judgement,0,
+409,Plaid,3: chosen by judgement,0,plaid
 410,PlanetScale,3: chosen by judgement,1,planetscale
 411,Plausible Analytics,3: chosen by judgement,1,plausible
 412,Plivo,3: chosen by judgement,1,plivo
@@ -416,7 +416,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 415,Prismic,3: chosen by judgement,0,prismic
 416,Productboard,3: chosen by judgement,1,productboard
 417,Pusher,3: chosen by judgement,0,pusher
-418,Railway,3: chosen by judgement,1,
+418,Railway,3: chosen by judgement,1,railway
 419,Ramp,3: chosen by judgement,1,ramp
 420,Razorpay,3: chosen by judgement,1,razorpay
 421,Recall.ai,3: chosen by judgement,1,recall-ai
@@ -474,11 +474,11 @@ rank,service,group,directories_listing_it,catalog_id_today
 473,Upstash,3: chosen by judgement,1,upstash
 474,Vanta,3: chosen by judgement,1,vanta
 475,Vapi,3: chosen by judgement,1,vapi
-476,Viber,3: chosen by judgement,0,
+476,Viber,3: chosen by judgement,0,viber
 477,Vimeo,3: chosen by judgement,1,vimeo
 478,Vonage,3: chosen by judgement,1,vonage
 479,VTEX,3: chosen by judgement,1,vtex
-480,Wave,3: chosen by judgement,0,
+480,Wave,3: chosen by judgement,0,wave
 481,Weaviate,3: chosen by judgement,1,weaviate
 482,WeChat,3: chosen by judgement,0,wechat
 483,Wise,3: chosen by judgement,1,wise
@@ -488,7 +488,7 @@ rank,service,group,directories_listing_it,catalog_id_today
 487,Wordpress Site,3: chosen by judgement,0,wordpress-site
 488,WorkOS,3: chosen by judgement,0,workos
 489,Yotpo,3: chosen by judgement,0,yotpo
-490,You.com,3: chosen by judgement,1,
+490,You.com,3: chosen by judgement,1,you-com
 491,YouTrack,3: chosen by judgement,1,youtrack
 492,Zendesk Sell,3: chosen by judgement,1,zendesk-sell
 493,Zoho Books,3: chosen by judgement,1,zoho-books
