@@ -1,3 +1,4 @@
+import { checkRequest } from "./api.js"
 import { readJson } from "./json-response.js"
 import type { CredentialSend, FormField, JsonObject, JsonValue, ServiceDefinition, SettingField, WebhookSubscription } from "./definition.js"
 import { subscriptions as subscriptionDefinitions } from "./generated/subscriptions.js"
@@ -42,6 +43,7 @@ export interface SubscriptionSetup {
   readonly secret: PreparedSubscription["secret"]
   readonly inputs: readonly FormField[]
   readonly accountInput?: string
+  readonly requiresAccountCheck?: true
   readonly endpointInput?: string
   readonly settings: readonly SettingField[]
   readonly events: readonly string[]
@@ -91,6 +93,7 @@ export function subscriptionSetup(source: SubscriptionSource): SubscriptionSetup
     secret: secretMode(subscribe),
     inputs: subscribe.inputs ?? [],
     ...(subscribe.account_input === undefined ? {} : { accountInput: subscribe.account_input }),
+    ...(subscribe.account_check === true ? { requiresAccountCheck: true } : {}),
     ...(subscribe.endpoint_input === undefined ? {} : { endpointInput: subscribe.endpoint_input }),
     settings: settings ?? [],
     events: types?.map(({ type }) => type) ?? [],
@@ -201,7 +204,19 @@ function withEventFlag(body: JsonObject, path: readonly string[]): JsonObject {
   return { ...body, [field]: withEventFlag((current ?? {}) as JsonObject, rest) }
 }
 
-export function subscribeRequest(source: SubscriptionSource, options: SubscriptionInput): PreparedSubscription {
+export function subscriptionAccountRequest(
+  source: SubscriptionSource, options: Pick<SubscriptionInput, "inputs" | "settings">,
+): { readonly request: Request; readonly expectedAccount: string } | null {
+  const { subscribe } = get(source)
+  if (subscribe.account_check !== true) return null
+  const selected = valuesOf(subscribe.inputs, options.inputs)[subscribe.account_input ?? ""]
+  if (typeof selected !== "string") throw new Error("Select a subscription account to verify.")
+  return { request: checkRequest(source, subscribe.credential, options.settings), expectedAccount: selected }
+}
+
+export function subscribeRequest(
+  source: SubscriptionSource, options: SubscriptionInput, verifiedAccount?: string,
+): PreparedSubscription {
   const definition = get(source)
   const { subscribe, types } = definition
   if (subscribe.request === undefined) throw new Error("This source requires manual subscription setup.")
@@ -226,8 +241,13 @@ export function subscribeRequest(source: SubscriptionSource, options: Subscripti
   if (options.secret !== undefined && subscribe.secret.pattern !== undefined &&
     !new RegExp(subscribe.secret.pattern, "u").test(options.secret)) throw new Error("Invalid webhook signing secret.")
   const until = expiration(subscribe.lasts_seconds, options.nowMs)
+  const inputs = valuesOf(subscribe.inputs, options.inputs)
+  if (subscribe.account_check === true &&
+      (verifiedAccount === undefined || inputs[subscribe.account_input ?? ""] !== verifiedAccount)) {
+    throw new Error("Verify the selected account with the subscription credential before creating the subscription.")
+  }
   const values = {
-    ...valuesOf(subscribe.inputs, options.inputs),
+    ...inputs,
     events_url: callback(options.url), types: subscribe.types_as === "comma" ? events.join(",") : events,
     ...(options.secret === undefined ? {} : { secret: options.secret }),
     ...(until === null ? {} : { expires_at: until }),
@@ -255,7 +275,11 @@ const responseText = (value: unknown) => typeof value === "string" && value.leng
 export async function readSubscription(
   source: SubscriptionSource,
   response: Response,
-  { nowMs, phase = "create" }: { readonly nowMs?: number; readonly phase?: "create" | "renew" } = {},
+  { nowMs, phase = "create", verifiedAccount }: {
+    readonly nowMs?: number
+    readonly phase?: "create" | "renew"
+    readonly verifiedAccount?: string
+  } = {},
 ): Promise<SubscriptionReceipt> {
   const { subscribe } = get(source)
   if (!response.ok || response.redirected) {
@@ -266,6 +290,10 @@ export async function readSubscription(
   if (body === null || typeof body !== "object" || Object.entries(subscribe.expect ?? {})
     .some(([field, value]) => responseValue(body, `{${field}}`) !== value)) throw new Error("Invalid subscription response.")
   const creating = phase === "create"
+  if (creating && subscribe.account_check === true &&
+      (verifiedAccount === undefined || responseValue(body, `{${subscribe.response_account}}`) !== verifiedAccount)) {
+    throw new Error("Subscription response did not confirm the verified account.")
+  }
   const identity = creating ? responseValue(body, subscribe.id) : null
   const id = typeof identity === "number" && Number.isSafeInteger(identity) && identity >= 0 ? String(identity) : responseText(identity)
   const secret = creating ? responseText(responseValue(body, subscribe.secret.from_response)) : null

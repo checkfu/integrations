@@ -1675,6 +1675,80 @@ export const subscriptions = {
             "value": "Bearer {token}"
         }
     },
+    "squarespace": {
+        "base": "https://api.squarespace.com",
+        "settings": [
+            {
+                "id": "user_agent",
+                "label": "Application user agent",
+                "placeholder": "ExampleApp/1.0",
+                "pattern": "^[!-~][ -~]{0,127}$",
+                "help": "Send the application name and release version in the required User-Agent header."
+            }
+        ],
+        "types": [
+            {
+                "type": "order.create"
+            },
+            {
+                "type": "order.update"
+            },
+            {
+                "type": "contact.create"
+            },
+            {
+                "type": "contact.update"
+            },
+            {
+                "type": "contact.delete"
+            },
+            {
+                "type": "address.create"
+            },
+            {
+                "type": "address.update"
+            },
+            {
+                "type": "address.delete"
+            },
+            {
+                "type": "extension.uninstall"
+            }
+        ],
+        "subscribe": {
+            "credential": "extension_token",
+            "request": "POST /1.0/webhook_subscriptions",
+            "account_input": "website_id",
+            "account_check": true,
+            "require_events": true,
+            "inputs": [
+                {
+                    "id": "website_id",
+                    "label": "Website ID",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                    "help": "Use the id returned by the authorization website read."
+                }
+            ],
+            "body": {
+                "endpointUrl": "{events_url}",
+                "topics": "{types}"
+            },
+            "id": "{id}",
+            "secret": {
+                "from_response": "{secret}",
+                "pattern": "^(?:[a-fA-F0-9]{2}){8,256}$"
+            },
+            "response_account": "websiteId",
+            "unsubscribe": "DELETE /1.0/webhook_subscriptions/{subscription_id}"
+        },
+        "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+        },
+        "headers": {
+            "user-agent": "{user_agent}"
+        }
+    },
     "tally": {
         "base": "https://api.tally.so",
         "types": [

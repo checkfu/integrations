@@ -1244,6 +1244,66 @@ export declare const subscriptions: {
             readonly value: "Bearer {token}";
         };
     };
+    readonly squarespace: {
+        readonly base: "https://api.squarespace.com";
+        readonly settings: readonly [{
+            readonly id: "user_agent";
+            readonly label: "Application user agent";
+            readonly placeholder: "ExampleApp/1.0";
+            readonly pattern: "^[!-~][ -~]{0,127}$";
+            readonly help: "Send the application name and release version in the required User-Agent header.";
+        }];
+        readonly types: readonly [{
+            readonly type: "order.create";
+        }, {
+            readonly type: "order.update";
+        }, {
+            readonly type: "contact.create";
+        }, {
+            readonly type: "contact.update";
+        }, {
+            readonly type: "contact.delete";
+        }, {
+            readonly type: "address.create";
+        }, {
+            readonly type: "address.update";
+        }, {
+            readonly type: "address.delete";
+        }, {
+            readonly type: "extension.uninstall";
+        }];
+        readonly subscribe: {
+            readonly credential: "extension_token";
+            readonly request: "POST /1.0/webhook_subscriptions";
+            readonly account_input: "website_id";
+            readonly account_check: true;
+            readonly require_events: true;
+            readonly inputs: readonly [{
+                readonly id: "website_id";
+                readonly label: "Website ID";
+                readonly pattern: "^[A-Za-z0-9_-]{1,128}$";
+                readonly help: "Use the id returned by the authorization website read.";
+            }];
+            readonly body: {
+                readonly endpointUrl: "{events_url}";
+                readonly topics: "{types}";
+            };
+            readonly id: "{id}";
+            readonly secret: {
+                readonly from_response: "{secret}";
+                readonly pattern: "^(?:[a-fA-F0-9]{2}){8,256}$";
+            };
+            readonly response_account: "websiteId";
+            readonly unsubscribe: "DELETE /1.0/webhook_subscriptions/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
+        readonly headers: {
+            readonly "user-agent": "{user_agent}";
+        };
+    };
     readonly tally: {
         readonly base: "https://api.tally.so";
         readonly types: readonly [{

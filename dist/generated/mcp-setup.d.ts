@@ -1818,6 +1818,12 @@ export declare const mcp_setup: {
             readonly permissions: "The Square permissions you approve on Square's sign-in page, for the seller account you sign in to. This sign-in works on the MCP server only, not on the API. Square's hosted server reaches production data only, never the sandbox.";
         }];
     };
+    readonly squarespace: {
+        readonly name: "Squarespace";
+        readonly url: "https://mcp.squarespace.com/mcp";
+        readonly settings: readonly [];
+        readonly authentication: readonly [];
+    };
     readonly strapi: {
         readonly name: "Strapi";
         readonly url: "https://strapi-docs.mcp.kapa.ai/";

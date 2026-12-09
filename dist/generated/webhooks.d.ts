@@ -1144,6 +1144,26 @@ export declare const webhooks: {
         };
         readonly instructions: readonly ["In the Square Developer Console open your application and choose Open.", "In the left pane, under Webhooks, choose Subscriptions, then Add subscription.", "Enter a name and this as the notification URL: {events_url}", "Pick an API version that includes the events you need, select those events and choose Save.", "Open the subscription you created to see its Endpoint Details, choose Show in the Signature Key box, and copy the key into the box below."];
     };
+    readonly squarespace: {
+        readonly name: "Squarespace";
+        readonly setup: "import";
+        readonly verify: readonly [{
+            readonly type: "hmac_sha256";
+            readonly encoding: "hex";
+            readonly secret: {
+                readonly decode: "hex";
+            };
+            readonly header: "Squarespace-Signature";
+            readonly header_format: "{signature}";
+            readonly signed_content: "{body}";
+        }];
+        readonly fields: {
+            readonly event: "{body.topic}";
+            readonly id: "{body.id}";
+            readonly account: "{body.websiteId}";
+        };
+        readonly instructions: readonly ["Create a Webhook Subscription with an OAuth token for the selected website and event topics.", "Set the subscription endpoint to {events_url}.", "Enter the hexadecimal signing secret returned by the create response."];
+    };
     readonly stripe: {
         readonly name: "Stripe";
         readonly protocol: "stripe-hmac";
