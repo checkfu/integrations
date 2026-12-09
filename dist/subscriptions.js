@@ -327,14 +327,20 @@ function followUp(source, binding, action) {
 }
 export const renewRequest = (source, binding) => followUp(source, binding, "renew");
 export const unsubscribeRequest = (source, binding) => followUp(source, binding, "unsubscribe");
-export async function readUnsubscribe(source, response) {
+export async function readUnsubscribe(source, response, { expectedSubscriptionId } = {}) {
     const { subscribe } = get(source);
+    const idField = subscribe.unsubscribe_response_id;
+    const conditions = subscribe.unsubscribe_expect;
     const success = subscribe.unsubscribe !== undefined && response.ok && !response.redirected;
-    if (!success || subscribe.unsubscribe_expect === undefined) {
+    if (!success || (conditions === undefined && idField === undefined)) {
         await response.body?.cancel().catch(() => undefined);
         return success;
     }
     const body = await readJson(response, maxResponse);
-    return body !== null && typeof body === "object" && !Array.isArray(body) &&
-        Object.entries(subscribe.unsubscribe_expect).every(([field, value]) => responseValue(body, `{${field}}`) === value);
+    if (body === null || typeof body !== "object" || Array.isArray(body))
+        return false;
+    if (idField !== undefined && (expectedSubscriptionId === undefined ||
+        responseId(responseValue(body, `{${idField}}`)) !== expectedSubscriptionId))
+        return false;
+    return Object.entries(conditions ?? {}).every(([field, value]) => responseValue(body, `{${field}}`) === value);
 }

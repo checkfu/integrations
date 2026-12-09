@@ -255,6 +255,7 @@ export interface WebhookSubscription {
   readonly unsubscribe?: string
   readonly unsubscribe_body?: JsonObject
   readonly unsubscribe_expect?: Readonly<Record<string, boolean | number | string>>
+  readonly unsubscribe_response_id?: string
 }
 
 interface WebhookExampleMetadata {

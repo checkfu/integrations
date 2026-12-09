@@ -661,6 +661,12 @@ function validateSurface(name, surface, path, hasBatch = false) {
             (typeof subscribe.unsubscribe !== "string" || !isMapping(subscribe.unsubscribe_body))) {
             throw new Error(`${path}.subscribe.unsubscribe_body: expected an unsubscribe request with a JSON object`);
         }
+        if (subscribe?.unsubscribe_response_id !== undefined) {
+            if (typeof subscribe.unsubscribe !== "string") {
+                throw new Error(`${path}.subscribe.unsubscribe_response_id: expected an unsubscribe request`);
+            }
+            requireJsonField(subscribe.unsubscribe_response_id, `${path}.subscribe.unsubscribe_response_id`);
+        }
         const cleanupExpectation = subscribe?.unsubscribe_expect;
         if (cleanupExpectation !== undefined) {
             if (typeof subscribe?.unsubscribe !== "string" || !isMapping(cleanupExpectation) ||

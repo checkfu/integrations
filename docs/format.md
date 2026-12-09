@@ -261,6 +261,9 @@ are available as typed JavaScript objects through the per-definition exports.
   `unsubscribe_body` with `{subscription_id}`. Declare `unsubscribe_expect`
   when a successful HTTP status still needs confirmation in the response.
   `readUnsubscribe` checks those JSON field paths before confirming removal.
+  Declare `unsubscribe_response_id` when the response identifies the deleted
+  registration. The caller passes the stored `expectedSubscriptionId`, and a
+  missing or different receipt ID makes cleanup unconfirmed.
   Use `{settings.name}` in create, renewal, and removal paths to reuse a
   declared non-secret setting, for example a tenant already used in the API
   hostname. Path substitution validates and encodes the setting once per request.

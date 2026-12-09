@@ -402,14 +402,22 @@ export const unsubscribeRequest = (source: SubscriptionSource, binding: Subscrip
   followUp(source, binding, "unsubscribe")
 
 
-export async function readUnsubscribe(source: SubscriptionSource, response: Response): Promise<boolean> {
+export async function readUnsubscribe(
+  source: SubscriptionSource,
+  response: Response,
+  { expectedSubscriptionId }: { readonly expectedSubscriptionId?: string } = {},
+): Promise<boolean> {
   const { subscribe } = get(source)
+  const idField = subscribe.unsubscribe_response_id
+  const conditions = subscribe.unsubscribe_expect
   const success = subscribe.unsubscribe !== undefined && response.ok && !response.redirected
-  if (!success || subscribe.unsubscribe_expect === undefined) {
+  if (!success || (conditions === undefined && idField === undefined)) {
     await response.body?.cancel().catch(() => undefined)
     return success
   }
   const body = await readJson(response, maxResponse)
-  return body !== null && typeof body === "object" && !Array.isArray(body) &&
-    Object.entries(subscribe.unsubscribe_expect).every(([field, value]) => responseValue(body, `{${field}}`) === value)
+  if (body === null || typeof body !== "object" || Array.isArray(body)) return false
+  if (idField !== undefined && (expectedSubscriptionId === undefined ||
+      responseId(responseValue(body, `{${idField}}`)) !== expectedSubscriptionId)) return false
+  return Object.entries(conditions ?? {}).every(([field, value]) => responseValue(body, `{${field}}`) === value)
 }

@@ -895,6 +895,7 @@ test("cleanup can send a receipt ID as JSON and require an explicit success rece
   subscribe.unsubscribe = "POST /receipt-cleanup"
   subscribe.unsubscribe_body = { webhook_id: "{subscription_id}" }
   subscribe.unsubscribe_expect = { success: true }
+  subscribe.unsubscribe_response_id = "result.hook_id"
   const source = defineService({ ...definition, id: "custom-cleanup-receipt" })
   const request = unsubscribeRequest(source, { id: "registration-5", inputs })
   assert.equal(request?.method, "POST")
@@ -902,9 +903,14 @@ test("cleanup can send a receipt ID as JSON and require an explicit success rece
   assert.equal(request?.redirect, "manual")
   assert.deepEqual(await request?.json(), { webhook_id: "registration-5" })
   assert.throws(() => unsubscribeRequest(source, { id: null, inputs }), /Invalid subscription input/u)
-  assert.equal(await subscriptions.readUnsubscribe(source, Response.json({ success: true })), true)
-  assert.equal(await subscriptions.readUnsubscribe(source, Response.json({ success: false })), false)
-  assert.equal(await subscriptions.readUnsubscribe(source, Response.json({ success: "true" })), false)
+  const result = { hook_id: "registration-5" }
+  const read = body => subscriptions.readUnsubscribe(source, Response.json(body), { expectedSubscriptionId: result.hook_id })
+  assert.equal(await read({ success: true, result }), true)
+  assert.equal(await read({ success: false, result }), false)
+  assert.equal(await read({ success: "true", result }), false)
+  assert.equal(await read({ success: true, result: { hook_id: "other-registration" } }), false)
+  assert.equal(await read({ success: true }), false)
+  assert.equal(await subscriptions.readUnsubscribe(source, Response.json({ success: true, result })), false)
   assert.equal(await subscriptions.readUnsubscribe(source, new Response(null, { status: 204 })), false)
   assert.equal(await subscriptions.readUnsubscribe(github, new Response(null, { status: 204 })), true)
   assert.equal(await subscriptions.readUnsubscribe(github, Response.redirect("https://example.com/elsewhere")), false)
