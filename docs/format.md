@@ -258,6 +258,11 @@ are available as typed JavaScript objects through the per-definition exports.
   from the parsed creation receipt and the same registration inputs and settings,
   then checks the acknowledgements against that receipt. It exercises both the
   generated catalog entry and the loaded definition without sending requests.
+  For renewable catalog registrations, add `at` to the creation `request` and
+  include a `renewal` with its `source`, `at`, exact `request`, and JSON
+  response `body`. Use UTC timestamps with milliseconds. Set `expires_at` to
+  the expected parsed timestamp or `null`. The check treats the returned expiry
+  as authoritative, including when the provider grants a shorter lifetime.
   Set an input's `body_type` to `integer` when a JSON field expects a number.
   Only an entire body placeholder becomes a number. Paths and interpolated text
   keep the original decimal, and values outside the safe integer range are rejected.

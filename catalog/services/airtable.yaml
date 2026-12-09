@@ -133,6 +133,27 @@ reference:
         unsubscribe: DELETE /v0/bases/{baseId}/webhooks/{subscription_id}
         response_example:
           source: https://airtable.com/developers/web/api/create-a-webhook
+          request_url: https://example.com/webhooks
+          request_events: [changes]
+          request:
+            method: POST
+            url: https://api.airtable.com/v0/bases/app00000000000000/webhooks
+            at: "2023-01-15T00:00:00.000Z"
+            inputs: { baseId: app00000000000000 }
+            body:
+              notificationUrl: https://example.com/webhooks
+              specification:
+                options:
+                  filters:
+                    dataTypes: [tableData]
+          renewal:
+            source: https://airtable.com/developers/web/api/refresh-a-webhook
+            at: "2023-01-19T00:00:00.000Z"
+            request:
+              method: POST
+              url: https://api.airtable.com/v0/bases/app00000000000000/webhooks/ach00000000000000/refresh
+            body: { expirationTime: "2023-01-26T00:00:00.000Z" }
+            expires_at: "2023-01-26T00:00:00.000Z"
           body:
             id: ach00000000000000
             macSecretBase64: someBase64MacSecret

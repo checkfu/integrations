@@ -110,6 +110,11 @@ function validSubscriptionRequestExample(request: unknown, keys: readonly string
     (request.body === undefined || isMapping(request.body) || typeof request.body === "string")
 }
 
+function subscriptionExampleDate(value: unknown): value is string {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u.test(value) &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value
+}
+
 function validateSubscriptionExample(subscribe: Record<string, unknown>, path: string) {
   const example = subscribe.response_example
   if (example === undefined) return
@@ -132,7 +137,8 @@ function validateSubscriptionExample(subscribe: Record<string, unknown>, path: s
   }
   const request = example.request
   if (request !== undefined && (!isMapping(request) ||
-      !validSubscriptionRequestExample(request, ["inputs", "settings", "secret"]) ||
+      !validSubscriptionRequestExample(request, ["at", "inputs", "settings", "secret"]) ||
+      (request.at !== undefined && !subscriptionExampleDate(request.at)) ||
       (request.inputs !== undefined && !stringMap(request.inputs)) ||
       (request.settings !== undefined && !stringMap(request.settings)) ||
       (request.secret !== undefined && !nonempty(request.secret)))) {
@@ -147,6 +153,18 @@ function validateSubscriptionExample(subscribe: Record<string, unknown>, path: s
       throw new Error(`${phase}: expected an exact activation request and JSON receipt for a staged registration`)
     }
     requireHttps(activation.source, `${phase}.source`)
+  }
+  const renewal = example.renewal
+  if (renewal !== undefined) {
+    const phase = `${path}.renewal`
+    if (!isMapping(request) || !subscriptionExampleDate(request.at) || subscribe.renew === undefined ||
+        !isMapping(renewal) || !hasOnlyKeys(renewal, ["source", "at", "request", "body", "expires_at"]) ||
+        !subscriptionExampleDate(renewal.at) || renewal.at < request.at || !isMapping(renewal.body) ||
+        !validSubscriptionRequestExample(renewal.request, []) ||
+        (renewal.expires_at !== null && !subscriptionExampleDate(renewal.expires_at))) {
+      throw new Error(`${phase}: expected dated creation and renewal requests, a JSON receipt, and its expiry or null`)
+    }
+    requireHttps(renewal.source, `${phase}.source`)
   }
   if (example.cleanup_request !== undefined && (request === undefined || subscribe.unsubscribe === undefined ||
       !validSubscriptionRequestExample(example.cleanup_request, []))) {
