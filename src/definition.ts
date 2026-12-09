@@ -222,7 +222,7 @@ export interface WebhookSubscription {
   readonly api_headers?: readonly string[]
   readonly secret: {
     readonly from_response?: string
-    readonly generate?: boolean | JsonObject
+    readonly generate?: boolean | { readonly max_length: number }
     readonly held?: boolean
     readonly pattern?: string
   }

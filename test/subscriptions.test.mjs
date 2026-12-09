@@ -803,3 +803,22 @@ test("private registration definitions can encode nested form fields and event a
   subscribe.body_encoding = "multipart"
   assert.throws(() => defineService(definition), /body_encoding/u)
 })
+
+test("registration setup exposes bounds for a generated signing secret", async () => {
+  const definition = /** @type {any} */ (structuredClone(github))
+  const { subscribe } = definition.reference.surfaces.events
+  subscribe.secret.generate = { max_length: 40 }
+  const source = defineService({ ...definition, id: "custom-bounded-registration-secret" })
+  const setup = subscriptions.subscriptionSetup(source)
+  assert.equal(setup?.secret, "supplied")
+  assert.equal(setup?.generatedSecretMaxLength, 40)
+  assert.equal(subscriptions.subscriptionSetup(github)?.generatedSecretMaxLength, undefined)
+  const options = { url: endpoint, events: ["push"], inputs }
+  assert.throws(() => subscribeRequest(source, options), /Supply a webhook signing secret/u)
+  assert.throws(() => subscribeRequest(source, { ...options, secret: "s".repeat(41) }), /Invalid webhook signing secret/u)
+  assert.equal(subscribeRequest(source, { ...options, secret: "s".repeat(40) }).secret, "supplied")
+  for (const maxLength of [0, 29, 40.5, "40", 513]) {
+    subscribe.secret.generate = { max_length: maxLength }
+    assert.throws(() => defineService(definition), /secret\.generate/u)
+  }
+})
