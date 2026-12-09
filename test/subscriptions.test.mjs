@@ -653,9 +653,19 @@ test("catalog registration fixtures parse with no API credential or transport", 
       nowMs: createdAt, verifiedAccount, expectedCallbackUrl: example.request_url, expectedEvents: example.request_events,
     })
     const receipt = await readFixture(id)
-    assert.deepEqual(await readFixture(definition), receipt, id)
-    assert.equal(receipt.id !== null, subscribe.id !== undefined, id)
-    assert.equal(receipt.secret !== null, subscribe.secret.from_response !== undefined, id)
+    const field = expression => expression?.slice(1, -1).split(".")
+      .reduce((value, key) => value?.[key], body) ?? null
+    const receiptId = field(subscribe.id)
+    const expiry = subscribe.expires_at === undefined
+      ? (subscribe.lasts_seconds === undefined ? null : createdAt + 1000 * subscribe.lasts_seconds)
+      : field(subscribe.expires_at)
+    const expected = {
+      id: receiptId === null ? null : String(receiptId),
+      secret: field(subscribe.secret.from_response),
+      expiresAt: expiry === null ? null : new Date(expiry).toISOString(),
+    }
+    assert.deepEqual(receipt, expected, id)
+    assert.deepEqual(await readFixture(definition), expected, id)
     const expectedRequest = example.request
     if (expectedRequest === undefined) continue
     for (const source of [id, definition]) {
