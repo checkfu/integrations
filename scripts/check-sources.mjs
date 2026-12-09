@@ -8,6 +8,8 @@ if (paths.length === 0 || paths.some(path => !/^catalog\/(services|providers)\/[
   throw new Error("Usage: bun scripts/check-sources.mjs catalog/services/example.yaml …")
 }
 const send = makeSourceRequest()
+// Match Checkfu's import budget for a document with an explicit operation selection.
+const sendSelectedDocument = makeSourceRequest({ maximumBytes: 16 * 1024 * 1024 })
 const sources = new Map()
 
 function text(value) {
@@ -20,11 +22,11 @@ function text(value) {
   }).replace(/[\s`]+/gu, " ").trim()
 }
 
-async function fetchDocument(url) {
+async function fetchDocument(url, request) {
   let current = new URL(url)
   for (let redirects = 0; redirects <= 4; redirects++) {
     current.hash = ""
-    const response = await send(current.href, { method: "GET", headers: { accept: "*/*" } })
+    const response = await request(current.href, { method: "GET", headers: { accept: "*/*" } })
     if (response?.status === 200) return response
     const location = response?.headers.get("location")
     if (response === null || response.status < 300 || response.status >= 400 || location == null) {
@@ -35,20 +37,26 @@ async function fetchDocument(url) {
   throw new Error("too many redirects")
 }
 
-function source(url) {
-  if (!sources.has(url)) sources.set(url, fetchDocument(url))
-  return sources.get(url)
+function source(url, selected) {
+  const key = selected ? `selected:${url}` : url
+  if (!sources.has(key)) {
+    sources.set(key, fetchDocument(url, selected ? sendSelectedDocument : send))
+  }
+  return sources.get(key)
 }
 
 for (const path of paths) {
   const [, folder, file] = path.split("/")
   const definition = readDefinition(file, await readFile(path, "utf8"))
   validateReference(definition.reference, folder)
+  const api = definition.reference.surfaces?.api
+  const document = api?.type === "openapi" ? api.description : undefined
+  const selectedDocument = (api?.document_operations?.length ?? 0) > 0 ? document : undefined
   for (const [area, evidence] of Object.entries(definition.reference.sources)) {
     let quoteFound = evidence.quote === undefined
     for (const url of evidence.from) {
       try {
-        const { body, headers } = await source(url)
+        const { body, headers } = await source(url, url === selectedDocument)
         if (body.trim() === "") throw new Error("empty document")
         if (!quoteFound) {
           const contentType = headers.get("content-type") ?? ""
@@ -67,11 +75,9 @@ for (const path of paths) {
       console.error(`REVIEW ${definition.id}/${area} quote did not match fetched text`)
     }
   }
-  const api = definition.reference.surfaces?.api
-  const document = api?.type === "openapi" ? api.description : undefined
   if (document !== undefined) {
     try {
-      const { body } = await source(document)
+      const { body } = await source(document, document === selectedDocument)
       const spec = parse(body)
       if (typeof (spec?.openapi ?? spec?.swagger) !== "string" || spec.paths == null) {
         throw new Error("expected OpenAPI version and paths")

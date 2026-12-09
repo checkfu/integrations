@@ -11,6 +11,10 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://auth0.com/docs/oas/management/v2/management-api-oas.json",
+                "document_base_url": "https://{tenant_domain}/api/v2",
+                "document_operations": [
+                    "tenant_settings_route"
+                ],
                 "base_url": "https://{tenant_domain}",
                 "accepts": [
                     {

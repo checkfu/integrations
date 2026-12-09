@@ -9,6 +9,8 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://auth0.com/docs/oas/management/v2/management-api-oas.json";
+                readonly document_base_url: "https://{tenant_domain}/api/v2";
+                readonly document_operations: readonly ["tenant_settings_route"];
                 readonly base_url: "https://{tenant_domain}";
                 readonly accepts: readonly [{
                     readonly credential: "management_token";
