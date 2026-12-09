@@ -68,7 +68,31 @@ export default {
                         "generate": true
                     },
                     "id": "{data.id}",
-                    "unsubscribe": "DELETE /v2/webhooks/{subscription_id}"
+                    "unsubscribe": "DELETE /v2/webhooks/{subscription_id}",
+                    "response_callback_url": "data.subscriberUrl",
+                    "response_events": "data.triggers",
+                    "expect": {
+                        "status": "success",
+                        "data.active": true
+                    },
+                    "response_example": {
+                        "source": "https://cal.com/docs/api-reference/v2/webhooks/create-a-webhook.md",
+                        "request_url": "https://example.com/webhooks",
+                        "request_events": [
+                            "BOOKING_CREATED"
+                        ],
+                        "body": {
+                            "status": "success",
+                            "data": {
+                                "id": 123,
+                                "subscriberUrl": "https://example.com/webhooks",
+                                "triggers": [
+                                    "BOOKING_CREATED"
+                                ],
+                                "active": true
+                            }
+                        }
+                    }
                 },
                 "types": [
                     {

@@ -88,6 +88,26 @@ declare const _default: {
                     };
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /v1/webhooks/endpoints/{subscription_id}";
+                    readonly response_callback_url: "url";
+                    readonly response_events: "events";
+                    readonly expect: {
+                        readonly enabled: true;
+                        readonly format: "raw";
+                    };
+                    readonly response_example: {
+                        readonly source: "https://polar.sh/docs/api-reference/2026-10/webhooks/create-webhook-endpoint.md";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["checkout.created"];
+                        readonly body: {
+                            readonly id: "1dbfc517-0bbf-4301-9ba8-555ca42b9737";
+                            readonly url: "https://example.com/webhooks";
+                            readonly events: readonly ["checkout.created"];
+                            readonly enabled: true;
+                            readonly format: "raw";
+                            readonly secret: "whsec_ZXhhbXBsZS1zaWduaW5nLWtleQ==";
+                            readonly uses_standard_webhook_signature: true;
+                        };
+                    };
                 };
                 readonly types: readonly [{
                     readonly type: "checkout.created";

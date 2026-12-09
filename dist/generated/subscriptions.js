@@ -419,6 +419,147 @@ export const subscriptions = {
             }
         }
     },
+    "calcom": {
+        "base": "https://api.cal.com",
+        "types": [
+            {
+                "type": "BOOKING_CREATED"
+            },
+            {
+                "type": "BOOKING_PAYMENT_INITIATED"
+            },
+            {
+                "type": "BOOKING_PAID"
+            },
+            {
+                "type": "BOOKING_RESCHEDULED"
+            },
+            {
+                "type": "BOOKING_REQUESTED"
+            },
+            {
+                "type": "BOOKING_CANCELLED"
+            },
+            {
+                "type": "BOOKING_REJECTED"
+            },
+            {
+                "type": "BOOKING_SEAT_REJECTED"
+            },
+            {
+                "type": "BOOKING_NO_SHOW_UPDATED"
+            },
+            {
+                "type": "BOOKING_LOCATION_UPDATED"
+            },
+            {
+                "type": "BOOKING_TITLE_UPDATED"
+            },
+            {
+                "type": "BOOKING_REASSIGNED"
+            },
+            {
+                "type": "BOOKING_SEAT_ACCEPTED"
+            },
+            {
+                "type": "FORM_SUBMITTED"
+            },
+            {
+                "type": "MEETING_ENDED"
+            },
+            {
+                "type": "MEETING_STARTED"
+            },
+            {
+                "type": "RECORDING_READY"
+            },
+            {
+                "type": "INSTANT_MEETING"
+            },
+            {
+                "type": "INSTANT_MEETING_ACCEPTED"
+            },
+            {
+                "type": "RECORDING_TRANSCRIPTION_GENERATED"
+            },
+            {
+                "type": "OOO_CREATED"
+            },
+            {
+                "type": "AFTER_HOSTS_CAL_VIDEO_NO_SHOW"
+            },
+            {
+                "type": "AFTER_GUESTS_CAL_VIDEO_NO_SHOW"
+            },
+            {
+                "type": "FORM_SUBMITTED_NO_EVENT"
+            },
+            {
+                "type": "ROUTING_FORM_FALLBACK_HIT"
+            },
+            {
+                "type": "DELEGATION_CREDENTIAL_ERROR"
+            },
+            {
+                "type": "WRONG_ASSIGNMENT_REPORT"
+            },
+            {
+                "type": "DELEGATION_CREDENTIAL_SECRET_ROTATION_FAILED"
+            },
+            {
+                "type": "DELEGATION_CREDENTIAL_ROTATION_REQUIRED"
+            },
+            {
+                "type": "DELEGATION_CREDENTIAL_SECRET_ROTATED"
+            },
+            {
+                "type": "CALENDAR_ENTRY_REJECTED"
+            },
+            {
+                "type": "CAL_EVENT_REGISTRATION_REQUESTED"
+            },
+            {
+                "type": "CAL_EVENT_REGISTRATION_CONFIRMED"
+            },
+            {
+                "type": "CAL_EVENT_REGISTRATION_WAITLISTED"
+            },
+            {
+                "type": "CAL_EVENT_REGISTRATION_DECLINED"
+            },
+            {
+                "type": "CAL_EVENT_REGISTRATION_CANCELLED"
+            },
+            {
+                "type": "SEQUENCE_BOOKING_CREATED"
+            }
+        ],
+        "subscribe": {
+            "credential": "api_key",
+            "request": "POST /v2/webhooks",
+            "body": {
+                "active": true,
+                "subscriberUrl": "{events_url}",
+                "triggers": "{types}",
+                "secret": "{secret}"
+            },
+            "secret": {
+                "generate": true
+            },
+            "id": "{data.id}",
+            "unsubscribe": "DELETE /v2/webhooks/{subscription_id}",
+            "response_callback_url": "data.subscriberUrl",
+            "response_events": "data.triggers",
+            "expect": {
+                "status": "success",
+                "data.active": true
+            }
+        },
+        "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+        }
+    },
     "circleci": {
         "base": "https://circleci.com",
         "types": [
@@ -1000,6 +1141,42 @@ export const subscriptions = {
             "value": "Bearer {token}"
         }
     },
+    "kit": {
+        "base": "https://api.kit.com",
+        "types": [
+            {
+                "type": "subscriber.created"
+            },
+            {
+                "type": "subscriber.activated"
+            },
+            {
+                "type": "tag.created"
+            }
+        ],
+        "subscribe": {
+            "credential": "api_key",
+            "request": "POST /v4/webhook_endpoints",
+            "body": {
+                "url": "{events_url}",
+                "events": "{types}"
+            },
+            "secret": {
+                "from_response": "{webhook_endpoint.secret}"
+            },
+            "id": "{webhook_endpoint.id}",
+            "unsubscribe": "DELETE /v4/webhook_endpoints/{subscription_id}",
+            "response_callback_url": "webhook_endpoint.url",
+            "response_events": "webhook_endpoint.events",
+            "expect": {
+                "webhook_endpoint.status": "active"
+            }
+        },
+        "send": {
+            "header": "X-Kit-Api-Key",
+            "value": "{key}"
+        }
+    },
     "launchdarkly": {
         "base": "https://{host}",
         "settings": [
@@ -1372,6 +1549,161 @@ export const subscriptions = {
         "send": {
             "header": "Authorization",
             "value": "Bearer {key}"
+        }
+    },
+    "polar": {
+        "base": "https://api.polar.sh",
+        "types": [
+            {
+                "type": "checkout.created"
+            },
+            {
+                "type": "checkout.updated"
+            },
+            {
+                "type": "checkout.expired"
+            },
+            {
+                "type": "customer.created"
+            },
+            {
+                "type": "customer.updated"
+            },
+            {
+                "type": "customer.deleted"
+            },
+            {
+                "type": "customer.state_changed"
+            },
+            {
+                "type": "customer_seat.assigned"
+            },
+            {
+                "type": "customer_seat.claimed"
+            },
+            {
+                "type": "customer_seat.revoked"
+            },
+            {
+                "type": "member.created"
+            },
+            {
+                "type": "member.updated"
+            },
+            {
+                "type": "member.deleted"
+            },
+            {
+                "type": "order.created"
+            },
+            {
+                "type": "order.updated"
+            },
+            {
+                "type": "order.paid"
+            },
+            {
+                "type": "order.refunded"
+            },
+            {
+                "type": "subscription.created"
+            },
+            {
+                "type": "subscription.updated"
+            },
+            {
+                "type": "subscription.active"
+            },
+            {
+                "type": "subscription.canceled"
+            },
+            {
+                "type": "subscription.uncanceled"
+            },
+            {
+                "type": "subscription.cycled"
+            },
+            {
+                "type": "subscription.revoked"
+            },
+            {
+                "type": "subscription.past_due"
+            },
+            {
+                "type": "subscription.paused"
+            },
+            {
+                "type": "subscription.resumed"
+            },
+            {
+                "type": "subscription.migrated"
+            },
+            {
+                "type": "refund.created"
+            },
+            {
+                "type": "refund.updated"
+            },
+            {
+                "type": "product.created"
+            },
+            {
+                "type": "product.updated"
+            },
+            {
+                "type": "discount.created"
+            },
+            {
+                "type": "discount.updated"
+            },
+            {
+                "type": "discount.deleted"
+            },
+            {
+                "type": "benefit.created"
+            },
+            {
+                "type": "benefit.updated"
+            },
+            {
+                "type": "benefit_grant.created"
+            },
+            {
+                "type": "benefit_grant.cycled"
+            },
+            {
+                "type": "benefit_grant.updated"
+            },
+            {
+                "type": "benefit_grant.revoked"
+            },
+            {
+                "type": "organization.updated"
+            }
+        ],
+        "subscribe": {
+            "credential": "access_token",
+            "request": "POST /v1/webhooks/endpoints",
+            "body": {
+                "url": "{events_url}",
+                "format": "raw",
+                "events": "{types}"
+            },
+            "secret": {
+                "from_response": "{secret}"
+            },
+            "id": "{id}",
+            "unsubscribe": "DELETE /v1/webhooks/endpoints/{subscription_id}",
+            "response_callback_url": "url",
+            "response_events": "events",
+            "expect": {
+                "enabled": true,
+                "format": "raw"
+            }
+        },
+        "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
         }
     },
     "render": {

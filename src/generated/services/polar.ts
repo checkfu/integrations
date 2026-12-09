@@ -111,7 +111,31 @@ export default {
             "from_response": "{secret}"
           },
           "id": "{id}",
-          "unsubscribe": "DELETE /v1/webhooks/endpoints/{subscription_id}"
+          "unsubscribe": "DELETE /v1/webhooks/endpoints/{subscription_id}",
+          "response_callback_url": "url",
+          "response_events": "events",
+          "expect": {
+            "enabled": true,
+            "format": "raw"
+          },
+          "response_example": {
+            "source": "https://polar.sh/docs/api-reference/2026-10/webhooks/create-webhook-endpoint.md",
+            "request_url": "https://example.com/webhooks",
+            "request_events": [
+              "checkout.created"
+            ],
+            "body": {
+              "id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737",
+              "url": "https://example.com/webhooks",
+              "events": [
+                "checkout.created"
+              ],
+              "enabled": true,
+              "format": "raw",
+              "secret": "whsec_ZXhhbXBsZS1zaWduaW5nLWtleQ==",
+              "uses_standard_webhook_signature": true
+            }
+          }
         },
         "types": [
           {

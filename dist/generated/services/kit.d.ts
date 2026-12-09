@@ -106,6 +106,25 @@ declare const _default: {
                     };
                     readonly id: "{webhook_endpoint.id}";
                     readonly unsubscribe: "DELETE /v4/webhook_endpoints/{subscription_id}";
+                    readonly response_callback_url: "webhook_endpoint.url";
+                    readonly response_events: "webhook_endpoint.events";
+                    readonly expect: {
+                        readonly "webhook_endpoint.status": "active";
+                    };
+                    readonly response_example: {
+                        readonly source: "https://developers.kit.com/api-reference/webhooks/create-a-webhook-endpoint";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["subscriber.created"];
+                        readonly body: {
+                            readonly webhook_endpoint: {
+                                readonly id: 5;
+                                readonly url: "https://example.com/webhooks";
+                                readonly events: readonly ["subscriber.created"];
+                                readonly status: "active";
+                                readonly secret: "whsec_ZXhhbXBsZS1zaWduaW5nLWtleQ==";
+                            };
+                        };
+                    };
                 };
             };
         };
