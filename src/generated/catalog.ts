@@ -7743,6 +7743,33 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "squarespace",
+    "name": "Squarespace",
+    "domain": "squarespace.com",
+    "categories": [
+      "commerce",
+      "website-builder"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true
+      },
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": true,
+        "manualSetup": true
+      }
+    ]
+  },
+  {
     "id": "stability-ai",
     "name": "Stability AI",
     "domain": "stability.ai",

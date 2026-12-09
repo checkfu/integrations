@@ -84,25 +84,25 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 <!-- catalog-coverage:start -->
 | Surface | Listed | Supported | Evidence |
 | --- | ---: | ---: | --- |
-| Ranked definitions | 500 | 497 | 3 remaining |
-| Curated services | 497 | — | Vendor sources in definitions |
+| Ranked definitions | 500 | 498 | 2 remaining |
+| Curated services | 498 | — | Vendor sources in definitions |
 | Model providers | 12 | 12 |  |
-| Curated MCP servers | 159 | 159 |  |
+| Curated MCP servers | 160 | 160 |  |
 | Indexed MCP servers | 1494 | 1474 | Credential-free probes |
-| Vendor webhook sources | 121 | 64 | Vendor SDK and documentation-based checks |
+| Vendor webhook sources | 122 | 65 | Vendor SDK and documentation-based checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
-| Webhook subscriptions | 43 | 18 | Request and response fixtures |
+| Webhook subscriptions | 44 | 19 | Request and response fixtures |
 | Polling recipes | 18 | 18 | Vendor response fixtures |
 | Polling services | 10 | 10 | Distinct services with a recipe |
-| Services with an API base | 421 | 421 |  |
-| Credential checks | 409 | 409 | Request and response fixtures |
-| API actions | 383 | 383 | Request builders |
+| Services with an API base | 422 | 422 |  |
+| Credential checks | 410 | 410 | Request and response fixtures |
+| API actions | 384 | 384 | Request builders |
 | Linked OpenAPI documents | 69 | 69 | Import metadata |
 | Channels | 9 | 7 | Vendor SDK and message examples |
 | Guided custom surfaces | 4 | 4 | Package forms for MCP, polls, channels, and webhooks |
 
 SDK checks cover agentmail, beehiiv, bigcommerce, brandfetch, clerk, github, linear, paddle, polar, resend, shopify, stripe.
-Documentation-based checks cover bitbucket, box, calendly, canny, checkr, circleci, clickfunnels, customer-io, discourse, docusign, elevenlabs, exa, facebook-messenger, fathom, firecrawl, ghost, gitlab, gocardless, goto-webinar, grafana, granola, heroku, heygen, hibob, hugging-face, incidentio, intercom, lemonsqueezy, line, linq, loops, mindee, mux, pagerduty, photon, pusher, quickbooks, razorpay, render, slack, smartlead, square, tally, telegram, telnyx, toggl-track, twilio, typeform, vercel, webflow, whatsapp, zendesk.
+Documentation-based checks cover bitbucket, box, calendly, canny, checkr, circleci, clickfunnels, customer-io, discourse, docusign, elevenlabs, exa, facebook-messenger, fathom, firecrawl, ghost, gitlab, gocardless, goto-webinar, grafana, granola, heroku, heygen, hibob, hugging-face, incidentio, intercom, lemonsqueezy, line, linq, loops, mindee, mux, pagerduty, photon, pusher, quickbooks, razorpay, render, slack, smartlead, square, squarespace, tally, telegram, telnyx, toggl-track, twilio, typeform, vercel, webflow, whatsapp, zendesk.
 Sources awaiting vendor evidence include notion.
 <!-- catalog-coverage:end -->
 

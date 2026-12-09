@@ -36,6 +36,7 @@ export interface SubscriptionSetup {
     readonly secret: PreparedSubscription["secret"];
     readonly inputs: readonly FormField[];
     readonly accountInput?: string;
+    readonly requiresAccountCheck?: true;
     readonly endpointInput?: string;
     readonly settings: readonly SettingField[];
     readonly events: readonly string[];
@@ -51,10 +52,15 @@ export interface PreparedSubscription {
 type SubscriptionSource = string | ServiceDefinition;
 export declare function subscriptionSetup(source: SubscriptionSource): SubscriptionSetup | null;
 export declare function subscriptionEvent(source: SubscriptionSource, event: string): string | null;
-export declare function subscribeRequest(source: SubscriptionSource, options: SubscriptionInput): PreparedSubscription;
-export declare function readSubscription(source: SubscriptionSource, response: Response, { nowMs, phase }?: {
+export declare function subscriptionAccountRequest(source: SubscriptionSource, options: Pick<SubscriptionInput, "inputs" | "settings">): {
+    readonly request: Request;
+    readonly expectedAccount: string;
+} | null;
+export declare function subscribeRequest(source: SubscriptionSource, options: SubscriptionInput, verifiedAccount?: string): PreparedSubscription;
+export declare function readSubscription(source: SubscriptionSource, response: Response, { nowMs, phase, verifiedAccount }?: {
     readonly nowMs?: number;
     readonly phase?: "create" | "renew";
+    readonly verifiedAccount?: string;
 }): Promise<SubscriptionReceipt>;
 export declare const renewRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;
 export declare const unsubscribeRequest: (source: SubscriptionSource, binding: SubscriptionBinding) => Request | null;

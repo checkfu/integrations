@@ -12595,6 +12595,51 @@ export declare const api: {
             readonly access_token: "Personal access token";
         };
     };
+    readonly squarespace: {
+        readonly api: {
+            readonly type: "actions";
+            readonly url: "https://developers.squarespace.com/commerce-apis/retrieve-basic-site-info";
+            readonly base_url: "https://api.squarespace.com";
+            readonly headers: {
+                readonly Accept: "application/json";
+                readonly "User-Agent": "{user_agent}";
+            };
+            readonly accepts: readonly [{
+                readonly credential: "api_key";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }, {
+                readonly credential: "extension_token";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Bearer {token}";
+                };
+            }];
+            readonly check: {
+                readonly request: "GET /1.0/authorization/website";
+                readonly account: "{id}";
+                readonly response_fields: readonly ["siteId"];
+            };
+            readonly actions: readonly [{
+                readonly name: "get_authorized_website";
+                readonly request: "GET /1.0/authorization/website";
+                readonly summary: "Identify the one website that granted the credential.";
+            }];
+        };
+        readonly settings: readonly [{
+            readonly id: "user_agent";
+            readonly label: "Application user agent";
+            readonly placeholder: "ExampleApp/1.0";
+            readonly pattern: "^[!-~][ -~]{0,127}$";
+            readonly help: "Send the application name and release version in the required User-Agent header.";
+        }];
+        readonly credentialLabels: {
+            readonly api_key: "Squarespace site API key";
+            readonly extension_token: "Squarespace extension OAuth access token";
+        };
+    };
     readonly "stability-ai": {
         readonly api: {
             readonly type: "actions";

@@ -1731,6 +1731,32 @@ export const webhooks = {
       "Open the subscription you created to see its Endpoint Details, choose Show in the Signature Key box, and copy the key into the box below."
     ]
   },
+  "squarespace": {
+    "name": "Squarespace",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "hex",
+        "secret": {
+          "decode": "hex"
+        },
+        "header": "Squarespace-Signature",
+        "header_format": "{signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {
+      "event": "{body.topic}",
+      "id": "{body.id}",
+      "account": "{body.websiteId}"
+    },
+    "instructions": [
+      "Create a Webhook Subscription with an OAuth token for the selected website and event topics.",
+      "Set the subscription endpoint to {events_url}.",
+      "Enter the hexadecimal signing secret returned by the create response."
+    ]
+  },
   "stripe": {
     "name": "Stripe",
     "protocol": "stripe-hmac",

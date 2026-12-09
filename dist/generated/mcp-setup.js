@@ -2356,6 +2356,12 @@ export const mcp_setup = {
             }
         ]
     },
+    "squarespace": {
+        "name": "Squarespace",
+        "url": "https://mcp.squarespace.com/mcp",
+        "settings": [],
+        "authentication": []
+    },
     "strapi": {
         "name": "Strapi",
         "url": "https://strapi-docs.mcp.kapa.ai/",

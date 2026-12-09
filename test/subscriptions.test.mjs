@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { readCheck } from "@checkfu/integrations/api"
 import { defineService } from "@checkfu/integrations/validate"
 import * as subscriptions from "@checkfu/integrations/subscriptions"
 import agentmail from "@checkfu/integrations/services/agentmail"
@@ -323,7 +324,38 @@ test("catalog registration fixtures parse with no API credential or transport", 
     const example = definition.reference.surfaces.events.subscribe.response_example
     assert.ok(example, id)
     const { body } = example
-    const readFixture = source => readSubscription(source, Response.json(body), { nowMs })
+    let verifiedAccount
+    if (subscribe.account_check === true) {
+      const check = definition.reference.surfaces.api.check.examples
+        .find(fixture => fixture.credential === subscribe.credential)
+      assert.ok(check, id)
+      const selected = check.response.account
+      assert.ok(selected && subscribe.account_input, id)
+      const options = {
+        url: endpoint,
+        events: [subscriptions.subscriptionSetup(id).events[0]],
+        inputs: { [subscribe.account_input]: selected },
+        settings: check.settings,
+      }
+      for (const source of [id, definition]) {
+        const preflight = subscriptions.subscriptionAccountRequest(source, options)
+        assert.equal(preflight.expectedAccount, selected, id)
+        assert.equal(preflight.request.method, "GET", id)
+        assert.equal(preflight.request.url, check.request.url, id)
+        assert.equal(preflight.request.redirect, "manual", id)
+        assert.equal(preflight.request.headers.has("authorization"), false, id)
+        const outcome = await readCheck(source, Response.json(check.response.body))
+        assert.deepEqual(outcome, { ok: true, account: selected }, id)
+        assert.throws(() => subscribeRequest(source, options), /verify the selected account/iu, id)
+        assert.throws(() => subscribeRequest(source, options, "different-account"), /verify the selected account/iu, id)
+        assert.equal(subscribeRequest(source, options, selected).request.method, "POST", id)
+        await assert.rejects(readSubscription(source, Response.json(body)), /did not confirm/iu, id)
+        await assert.rejects(readSubscription(source, Response.json(body), { verifiedAccount: "different-account" }),
+          /did not confirm/iu, id)
+      }
+      verifiedAccount = selected
+    }
+    const readFixture = source => readSubscription(source, Response.json(body), { nowMs, verifiedAccount })
     const receipt = await readFixture(id)
     assert.deepEqual(await readFixture(definition), receipt, id)
     assert.equal(receipt.id !== null, subscribe.id !== undefined, id)

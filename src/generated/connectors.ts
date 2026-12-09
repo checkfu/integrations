@@ -134,6 +134,7 @@ import connector_smartsheet from "./connectors/smartsheet.js"
 import connector_smartsuite from "./connectors/smartsuite.js"
 import connector_sparkpost from "./connectors/sparkpost.js"
 import connector_square from "./connectors/square.js"
+import connector_squarespace from "./connectors/squarespace.js"
 import connector_strapi from "./connectors/strapi.js"
 import connector_stripe from "./connectors/stripe.js"
 import connector_supabase from "./connectors/supabase.js"
@@ -295,6 +296,7 @@ export const connectors = {
   "smartsuite": connector_smartsuite,
   "sparkpost": connector_sparkpost,
   "square": connector_square,
+  "squarespace": connector_squarespace,
   "strapi": connector_strapi,
   "stripe": connector_stripe,
   "supabase": connector_supabase,

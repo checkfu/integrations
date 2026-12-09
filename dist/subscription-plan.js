@@ -41,7 +41,8 @@ export function configuredSubscription(source) {
     if (events === undefined)
         return null;
     const registration = events.subscribe;
-    if (registration?.account_input !== undefined || registration?.endpoint_input !== undefined)
+    if (registration?.account_input !== undefined || registration?.endpoint_input !== undefined ||
+        registration?.account_check !== undefined || registration?.response_account !== undefined)
         webhookPlan(id, source);
     if (api?.base_url === undefined || registration === undefined)
         return null;

@@ -700,6 +700,21 @@ export const webhook_setup = {
     ],
     "requires": "A saved webhook on an eligible Smartlead plan and permission to manage its security settings."
   },
+  "squarespace": {
+    "name": "Squarespace",
+    "requiresAccount": true,
+    "events": [
+      "order.create",
+      "order.update",
+      "contact.create",
+      "contact.update",
+      "contact.delete",
+      "address.create",
+      "address.update",
+      "address.delete",
+      "extension.uninstall"
+    ]
+  },
   "stripe": {
     "name": "Stripe",
     "requiresAccount": false,

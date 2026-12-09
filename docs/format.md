@@ -221,6 +221,12 @@ are available as typed JavaScript objects through the per-definition exports.
   the probe. Deliveries still require the declared signature.
 - `subscribe` describes a vendor webhook registration. Its `credential`,
   `request`, `body`, `inputs`, and `types_as` build the initialization.
+  For a vendor that selects the subscription account from the credential,
+  `account_check` requires the host to send the credentialed GET from
+  `subscriptionAccountRequest` and compare its account to the selected
+  `account_input`. Pass that verified account to the create planner and the
+  response reader. `response_account` names the field the vendor returns
+  in the create receipt. A mismatched or missing account fails the check.
   `account_input` names the required non-secret input carrying the same
   identifier as the verified `event_account`. It must appear as an entire
   create request path segment or JSON value. `subscriptionSetup` exposes it

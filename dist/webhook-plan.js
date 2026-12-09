@@ -258,14 +258,30 @@ function subscriptionPath(template) {
 function requireSubscriptionInputBindings(reference, account) {
     const { api, events } = reference.surfaces;
     const subscribe = events?.subscribe;
-    if (subscribe === undefined || (subscribe.account_input === undefined && subscribe.endpoint_input === undefined))
+    if (subscribe === undefined)
         return;
+    if ((subscribe.account_check !== undefined || subscribe.response_account !== undefined) &&
+        (subscribe.account_check !== true || subscribe.account_input === undefined ||
+            typeof subscribe.response_account !== "string" ||
+            !subscriptionResponseFieldPattern.test(`{${subscribe.response_account}}`))) {
+        throw new Error("subscribe.account_check requires a verified subscription account input and response account field");
+    }
     const path = subscriptionPath(subscribe.request);
     if (subscribe.account_input !== undefined) {
         if (account === undefined)
             throw new Error("subscribe.account_input requires a verified webhook account field");
         const template = subscriptionInputTemplate(subscribe, "account_input");
-        if (api?.base_url === undefined || path === undefined || (!path.includes(template) && !hasExactValue(subscribe.body, template))) {
+        if (subscribe.account_check === true) {
+            const check = api?.check;
+            const send = api?.accepts?.find(entry => entry.credential === subscribe.credential)?.send;
+            if (api?.base_url === undefined || path === undefined ||
+                typeof check?.request !== "string" || !/^GET \/[^/{}#?\s][^{}#?\s]*$/u.test(check.request) ||
+                check.body !== undefined || typeof check.account !== "string" ||
+                !subscriptionResponseFieldPattern.test(check.account) || !isMapping(send) || "body" in send) {
+                throw new Error("subscribe.account_check requires a fixed credentialed GET with an account receipt");
+            }
+        }
+        else if (api?.base_url === undefined || path === undefined || (!path.includes(template) && !hasExactValue(subscribe.body, template))) {
             throw new Error("subscribe.account_input must be used directly in the create request path or body");
         }
     }

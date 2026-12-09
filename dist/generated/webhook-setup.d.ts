@@ -156,6 +156,11 @@ export declare const webhook_setup: {
         readonly events: readonly ["EMAIL_SENT", "FIRST_EMAIL_SENT", "EMAIL_OPEN", "EMAIL_LINK_CLICK", "EMAIL_REPLY", "EMAIL_BOUNCE", "LEAD_UNSUBSCRIBED", "LEAD_CATEGORY_UPDATED", "CAMPAIGN_STATUS_CHANGED", "MANUAL_STEP_REACHED", "MANUAL_REPLY_SENT", "UNTRACKED_REPLIES"];
         readonly requires: "A saved webhook on an eligible Smartlead plan and permission to manage its security settings.";
     };
+    readonly squarespace: {
+        readonly name: "Squarespace";
+        readonly requiresAccount: true;
+        readonly events: readonly ["order.create", "order.update", "contact.create", "contact.update", "contact.delete", "address.create", "address.update", "address.delete", "extension.uninstall"];
+    };
     readonly stripe: {
         readonly name: "Stripe";
         readonly requiresAccount: false;

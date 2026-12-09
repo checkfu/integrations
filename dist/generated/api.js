@@ -15414,6 +15414,60 @@ export const api = {
             "access_token": "Personal access token"
         }
     },
+    "squarespace": {
+        "api": {
+            "type": "actions",
+            "url": "https://developers.squarespace.com/commerce-apis/retrieve-basic-site-info",
+            "base_url": "https://api.squarespace.com",
+            "headers": {
+                "Accept": "application/json",
+                "User-Agent": "{user_agent}"
+            },
+            "accepts": [
+                {
+                    "credential": "api_key",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                },
+                {
+                    "credential": "extension_token",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Bearer {token}"
+                    }
+                }
+            ],
+            "check": {
+                "request": "GET /1.0/authorization/website",
+                "account": "{id}",
+                "response_fields": [
+                    "siteId"
+                ]
+            },
+            "actions": [
+                {
+                    "name": "get_authorized_website",
+                    "request": "GET /1.0/authorization/website",
+                    "summary": "Identify the one website that granted the credential."
+                }
+            ]
+        },
+        "settings": [
+            {
+                "id": "user_agent",
+                "label": "Application user agent",
+                "placeholder": "ExampleApp/1.0",
+                "pattern": "^[!-~][ -~]{0,127}$",
+                "help": "Send the application name and release version in the required User-Agent header."
+            }
+        ],
+        "credentialLabels": {
+            "api_key": "Squarespace site API key",
+            "extension_token": "Squarespace extension OAuth access token"
+        }
+    },
     "stability-ai": {
         "api": {
             "type": "actions",
