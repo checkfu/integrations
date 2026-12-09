@@ -742,6 +742,94 @@ export declare const subscriptions: {
             readonly "x-pw-useremail": "{user_email}";
         };
     };
+    readonly figma: {
+        readonly base: "https://{version.api}";
+        readonly settings: readonly [{
+            readonly id: "version";
+            readonly label: "Version";
+            readonly choices: readonly [{
+                readonly value: "common";
+                readonly label: "Figma";
+                readonly hosts: {
+                    readonly api: "api.figma.com";
+                    readonly mcp: "mcp.figma.com";
+                };
+            }, {
+                readonly value: "government";
+                readonly label: "Figma for Government";
+                readonly hosts: {
+                    readonly api: "api.figma-gov.com";
+                    readonly mcp: "mcp.figma-gov.com";
+                };
+            }];
+        }];
+        readonly types: readonly [{
+            readonly type: "FILE_UPDATE";
+        }, {
+            readonly type: "FILE_DELETE";
+        }, {
+            readonly type: "FILE_VERSION_UPDATE";
+        }, {
+            readonly type: "LIBRARY_PUBLISH";
+        }, {
+            readonly type: "FILE_COMMENT";
+        }, {
+            readonly type: "DEV_MODE_STATUS_UPDATE";
+        }];
+        readonly subscribe: {
+            readonly credential: "token";
+            readonly request: "POST /v2/webhooks";
+            readonly types_as: "single";
+            readonly require_events: true;
+            readonly inputs: readonly [{
+                readonly id: "context";
+                readonly label: "Where the webhook is attached";
+                readonly help: "One of team, project (Figma's word for a folder) or file.";
+                readonly placeholder: "team";
+                readonly pattern: "^(team|project|file)$";
+            }, {
+                readonly id: "context_id";
+                readonly label: "Id of that team, folder or file";
+            }];
+            readonly secret: {
+                readonly generate: {
+                    readonly max_length: 100;
+                };
+            };
+            readonly body: {
+                readonly context: "{context}";
+                readonly context_id: "{context_id}";
+                readonly endpoint: "{events_url}";
+                readonly event_type: "{types}";
+                readonly passcode: "{secret}";
+                readonly status: "PAUSED";
+            };
+            readonly id: "{id}";
+            readonly response_callback_url: "endpoint";
+            readonly response_events: "event_type";
+            readonly response_events_format: "single";
+            readonly activate: {
+                readonly request: "PUT /v2/webhooks/{subscription_id}";
+                readonly body: {
+                    readonly status: "ACTIVE";
+                };
+                readonly create_expect: {
+                    readonly status: "PAUSED";
+                };
+                readonly expect: {
+                    readonly status: "ACTIVE";
+                };
+                readonly response_id: "id";
+                readonly response_callback_url: "endpoint";
+            };
+            readonly unsubscribe: "DELETE /v2/webhooks/{subscription_id}";
+            readonly unsubscribe_response_id: "id";
+        };
+        readonly send: {
+            readonly header: "X-Figma-Token";
+            readonly value: "{token}";
+        };
+    };
     readonly github: {
         readonly base: "https://api.github.com";
         readonly types: readonly [{
@@ -1690,6 +1778,66 @@ export declare const subscriptions: {
         readonly send: {
             readonly header: "Authorization";
             readonly value: "Bearer {token}";
+        };
+    };
+    readonly postmark: {
+        readonly base: "https://api.postmarkapp.com";
+        readonly types: readonly [{
+            readonly type: "Delivery";
+            readonly subscribe_as: "Triggers.Delivery.Enabled";
+        }, {
+            readonly type: "Bounce";
+            readonly subscribe_as: "Triggers.Bounce.Enabled";
+        }, {
+            readonly type: "SpamComplaint";
+            readonly subscribe_as: "Triggers.SpamComplaint.Enabled";
+        }, {
+            readonly type: "Open";
+            readonly subscribe_as: "Triggers.Open.Enabled";
+        }, {
+            readonly type: "Click";
+            readonly subscribe_as: "Triggers.Click.Enabled";
+        }, {
+            readonly type: "SubscriptionChange";
+            readonly subscribe_as: "Triggers.SubscriptionChange.Enabled";
+        }];
+        readonly subscribe: {
+            readonly credential: "server_token";
+            readonly request: "POST /webhooks";
+            readonly types_as: "flags";
+            readonly require_events: true;
+            readonly body: {
+                readonly Url: "{events_url}";
+                readonly Verify: false;
+                readonly HttpHeaders: readonly [{
+                    readonly Name: "X-Webhook-Token";
+                    readonly Value: "{secret}";
+                }];
+            };
+            readonly secret: {
+                readonly generate: true;
+            };
+            readonly id: "{ID}";
+            readonly response_callback_url: "Url";
+            readonly activate: {
+                readonly request: "POST /webhooks/{subscription_id}/verify";
+                readonly create_expect: {
+                    readonly Status: "unverified";
+                };
+                readonly expect: {
+                    readonly Success: true;
+                };
+                readonly response_id: "Id";
+                readonly response_callback_url: "Url";
+            };
+            readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
+            readonly unsubscribe_expect: {
+                readonly ErrorCode: 0;
+            };
+        };
+        readonly send: {
+            readonly header: "X-Postmark-Server-Token";
+            readonly value: "{token}";
         };
     };
     readonly render: {

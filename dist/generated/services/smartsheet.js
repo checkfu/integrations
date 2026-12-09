@@ -145,6 +145,24 @@ export default {
                         "request_events": [
                             "*.*"
                         ],
+                        "request": {
+                            "method": "POST",
+                            "url": "https://api.smartsheet.com/2.0/webhooks",
+                            "inputs": {
+                                "sheet_id": "3285357287499652",
+                                "name": "Sheet row events"
+                            },
+                            "body": {
+                                "name": "Sheet row events",
+                                "callbackUrl": "https://example.com/incoming",
+                                "scope": "sheet",
+                                "scopeObjectId": 3285357287499652,
+                                "events": [
+                                    "*.*"
+                                ],
+                                "version": 1
+                            }
+                        },
                         "body": {
                             "resultCode": 0,
                             "result": {

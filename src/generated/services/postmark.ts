@@ -134,8 +134,10 @@ export default {
           "credential": "server_token",
           "request": "POST /webhooks",
           "types_as": "flags",
+          "require_events": true,
           "body": {
             "Url": "{events_url}",
+            "Verify": false,
             "HttpHeaders": [
               {
                 "Name": "X-Webhook-Token",
@@ -147,7 +149,59 @@ export default {
             "generate": true
           },
           "id": "{ID}",
-          "unsubscribe": "DELETE /webhooks/{subscription_id}"
+          "response_callback_url": "Url",
+          "activate": {
+            "request": "POST /webhooks/{subscription_id}/verify",
+            "create_expect": {
+              "Status": "unverified"
+            },
+            "expect": {
+              "Success": true
+            },
+            "response_id": "Id",
+            "response_callback_url": "Url"
+          },
+          "unsubscribe": "DELETE /webhooks/{subscription_id}",
+          "unsubscribe_expect": {
+            "ErrorCode": 0
+          },
+          "response_example": {
+            "source": "https://postmarkapp.com/developer/api/webhooks-api#create-a-webhook",
+            "request_url": "https://example.com/incoming",
+            "request_events": [
+              "Delivery"
+            ],
+            "request": {
+              "method": "POST",
+              "url": "https://api.postmarkapp.com/webhooks",
+              "secret": "fixture-webhook-token",
+              "body": {
+                "Url": "https://example.com/incoming",
+                "Verify": false,
+                "HttpHeaders": [
+                  {
+                    "Name": "X-Webhook-Token",
+                    "Value": "fixture-webhook-token"
+                  }
+                ],
+                "Triggers": {
+                  "Delivery": {
+                    "Enabled": true
+                  }
+                }
+              }
+            },
+            "body": {
+              "ID": 1234567,
+              "Url": "https://example.com/incoming",
+              "Status": "unverified",
+              "Triggers": {
+                "Delivery": {
+                  "Enabled": true
+                }
+              }
+            }
+          }
         },
         "types": [
           {
@@ -240,7 +294,7 @@ export default {
         ]
       },
       "events": {
-        "read": "2026-11-29",
+        "read": "2026-12-09",
         "from": [
           "https://postmarkapp.com/developer/webhooks/webhooks-overview",
           "https://postmarkapp.com/developer/api/webhooks-api",
@@ -253,6 +307,13 @@ export default {
           "https://postmarkapp.com/developer/webhooks/inbound-webhook"
         ]
       }
-    }
+    },
+    "gaps": [
+      {
+        "surface": "events",
+        "needs": "webhook.activation_delivery",
+        "detail": "Managed delivery needs an authorized verification probe with no Automation effects, followed by a live delivery and cleanup receipt."
+      }
+    ]
   }
 } as const satisfies ServiceDefinition

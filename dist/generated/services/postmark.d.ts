@@ -114,8 +114,10 @@ declare const _default: {
                     readonly credential: "server_token";
                     readonly request: "POST /webhooks";
                     readonly types_as: "flags";
+                    readonly require_events: true;
                     readonly body: {
                         readonly Url: "{events_url}";
+                        readonly Verify: false;
                         readonly HttpHeaders: readonly [{
                             readonly Name: "X-Webhook-Token";
                             readonly Value: "{secret}";
@@ -125,7 +127,55 @@ declare const _default: {
                         readonly generate: true;
                     };
                     readonly id: "{ID}";
+                    readonly response_callback_url: "Url";
+                    readonly activate: {
+                        readonly request: "POST /webhooks/{subscription_id}/verify";
+                        readonly create_expect: {
+                            readonly Status: "unverified";
+                        };
+                        readonly expect: {
+                            readonly Success: true;
+                        };
+                        readonly response_id: "Id";
+                        readonly response_callback_url: "Url";
+                    };
                     readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
+                    readonly unsubscribe_expect: {
+                        readonly ErrorCode: 0;
+                    };
+                    readonly response_example: {
+                        readonly source: "https://postmarkapp.com/developer/api/webhooks-api#create-a-webhook";
+                        readonly request_url: "https://example.com/incoming";
+                        readonly request_events: readonly ["Delivery"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.postmarkapp.com/webhooks";
+                            readonly secret: "fixture-webhook-token";
+                            readonly body: {
+                                readonly Url: "https://example.com/incoming";
+                                readonly Verify: false;
+                                readonly HttpHeaders: readonly [{
+                                    readonly Name: "X-Webhook-Token";
+                                    readonly Value: "fixture-webhook-token";
+                                }];
+                                readonly Triggers: {
+                                    readonly Delivery: {
+                                        readonly Enabled: true;
+                                    };
+                                };
+                            };
+                        };
+                        readonly body: {
+                            readonly ID: 1234567;
+                            readonly Url: "https://example.com/incoming";
+                            readonly Status: "unverified";
+                            readonly Triggers: {
+                                readonly Delivery: {
+                                    readonly Enabled: true;
+                                };
+                            };
+                        };
+                    };
                 };
                 readonly types: readonly [{
                     readonly type: "Delivery";
@@ -192,10 +242,15 @@ declare const _default: {
                 readonly from: readonly ["https://postmarkapp.com/developer/api/overview", "https://postmarkapp.com/developer/api/server-api", "https://postmarkapp.com/developer/api/webhooks-api"];
             };
             readonly events: {
-                readonly read: "2026-11-29";
+                readonly read: "2026-12-09";
                 readonly from: readonly ["https://postmarkapp.com/developer/webhooks/webhooks-overview", "https://postmarkapp.com/developer/api/webhooks-api", "https://postmarkapp.com/developer/webhooks/delivery-webhook", "https://postmarkapp.com/developer/webhooks/bounce-webhook", "https://postmarkapp.com/developer/webhooks/spam-complaint-webhook", "https://postmarkapp.com/developer/webhooks/open-tracking-webhook", "https://postmarkapp.com/developer/webhooks/click-webhook", "https://postmarkapp.com/developer/webhooks/subscription-change-webhook", "https://postmarkapp.com/developer/webhooks/inbound-webhook"];
             };
         };
+        readonly gaps: readonly [{
+            readonly surface: "events";
+            readonly needs: "webhook.activation_delivery";
+            readonly detail: "Managed delivery needs an authorized verification probe with no Automation effects, followed by a live delivery and cleanup receipt.";
+        }];
     };
 };
 export default _default;

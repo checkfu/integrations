@@ -173,6 +173,27 @@ test("subscription templates reject unresolved values during definition validati
   }
 })
 
+test("registration request evidence requires exact HTTPS destinations and typed inputs", () => {
+  const source = /** @type {any} */ (structuredClone(github))
+  const example = source.reference.surfaces.events.subscribe.response_example
+  example.request_url = endpoint
+  example.request_events = ["issues"]
+  const valid = {
+    method: "POST", url: "https://api.github.com/repos/test-account/sample/hooks", inputs,
+    secret: "fixture-secret", body: { config: { url: endpoint, secret: "fixture-secret" } },
+  }
+  example.request = valid
+  assert.equal(defineService(source), source)
+  for (const invalid of [
+    { ...valid, url: "http://api.github.com/repos/test-account/sample/hooks" },
+    { ...valid, method: "" }, { ...valid, inputs: { owner: 1 } }, { ...valid, settings: [] },
+    { ...valid, body: false },
+  ]) {
+    example.request = invalid
+    assert.throws(() => defineService(source), /response_example\.request/u)
+  }
+})
+
 test("a source can keep verified delivery events outside managed registration", async () => {
   const draft = /** @type {any} */ (structuredClone(github))
   const events = draft.reference.surfaces.events
@@ -484,6 +505,21 @@ test("catalog registration fixtures parse with no API credential or transport", 
           /did not confirm/iu, id)
       }
       verifiedAccount = selected
+    }
+    const expectedRequest = example.request
+    if (expectedRequest !== undefined) {
+      for (const source of [id, definition]) {
+        const { request } = subscribeRequest(source, {
+          url: example.request_url, events: example.request_events,
+          inputs: expectedRequest.inputs, settings: expectedRequest.settings, secret: expectedRequest.secret,
+        }, verifiedAccount)
+        assert.equal(request.method, expectedRequest.method, id)
+        assert.equal(request.url, expectedRequest.url, id)
+        assert.equal(request.redirect, "manual", id)
+        if (expectedRequest.body === undefined) assert.equal(request.body, null, id)
+        else if (typeof expectedRequest.body === "string") assert.equal(await request.text(), expectedRequest.body, id)
+        else assert.deepEqual(await request.json(), expectedRequest.body, id)
+      }
     }
     const readFixture = source => readSubscription(source, Response.json(body), {
       nowMs, verifiedAccount, expectedCallbackUrl: example.request_url, expectedEvents: example.request_events,
