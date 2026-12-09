@@ -27,6 +27,10 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://raw.githubusercontent.com/docusign/OpenAPI-Specifications/master/esignature.rest.swagger-v2.1.json",
+        "document_base_url": "https://{environment.api}/restapi",
+        "document_operations": [
+          "PasswordRules_GetPasswordRules"
+        ],
         "base_url": "https://{environment.api}",
         "accepts": [
           {

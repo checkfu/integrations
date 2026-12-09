@@ -23,6 +23,10 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://open-api.netlify.com/swagger.json",
+        "document_base_url": "https://api.netlify.com/api/v1",
+        "document_operations": [
+          "getCurrentUser"
+        ],
         "base_url": "https://api.netlify.com",
         "accepts": [
           {

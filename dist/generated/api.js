@@ -1891,6 +1891,10 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://api.bitbucket.org/swagger.json",
+            "document_base_url": "https://api.bitbucket.org/2.0",
+            "document_operations": [
+                "get_user"
+            ],
             "base_url": "https://api.bitbucket.org",
             "accepts": [
                 {
@@ -4344,6 +4348,10 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://raw.githubusercontent.com/docusign/OpenAPI-Specifications/master/esignature.rest.swagger-v2.1.json",
+            "document_base_url": "https://{environment.api}/restapi",
+            "document_operations": [
+                "PasswordRules_GetPasswordRules"
+            ],
             "base_url": "https://{environment.api}",
             "accepts": [
                 {
@@ -11174,6 +11182,10 @@ export const api = {
         "api": {
             "type": "openapi",
             "description": "https://open-api.netlify.com/swagger.json",
+            "document_base_url": "https://api.netlify.com/api/v1",
+            "document_operations": [
+                "getCurrentUser"
+            ],
             "base_url": "https://api.netlify.com",
             "accepts": [
                 {

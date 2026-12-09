@@ -16,6 +16,8 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://open-api.netlify.com/swagger.json";
+                readonly document_base_url: "https://api.netlify.com/api/v1";
+                readonly document_operations: readonly ["getCurrentUser"];
                 readonly base_url: "https://api.netlify.com";
                 readonly accepts: readonly [{
                     readonly credential: "token";

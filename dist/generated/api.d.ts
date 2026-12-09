@@ -1532,6 +1532,8 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://api.bitbucket.org/swagger.json";
+            readonly document_base_url: "https://api.bitbucket.org/2.0";
+            readonly document_operations: readonly ["get_user"];
             readonly base_url: "https://api.bitbucket.org";
             readonly accepts: readonly [{
                 readonly credential: "api_token";
@@ -3559,6 +3561,8 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/docusign/OpenAPI-Specifications/master/esignature.rest.swagger-v2.1.json";
+            readonly document_base_url: "https://{environment.api}/restapi";
+            readonly document_operations: readonly ["PasswordRules_GetPasswordRules"];
             readonly base_url: "https://{environment.api}";
             readonly accepts: readonly [{
                 readonly credential: "oauth_app";
@@ -9125,6 +9129,8 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://open-api.netlify.com/swagger.json";
+            readonly document_base_url: "https://api.netlify.com/api/v1";
+            readonly document_operations: readonly ["getCurrentUser"];
             readonly base_url: "https://api.netlify.com";
             readonly accepts: readonly [{
                 readonly credential: "token";

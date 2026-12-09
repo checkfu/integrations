@@ -34,6 +34,10 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://api.bitbucket.org/swagger.json",
+        "document_base_url": "https://api.bitbucket.org/2.0",
+        "document_operations": [
+          "get_user"
+        ],
         "base_url": "https://api.bitbucket.org",
         "accepts": [
           {
