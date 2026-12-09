@@ -99,6 +99,95 @@ export declare const subscriptions: {
             readonly value: "Bearer {token}";
         };
     };
+    readonly bitbucket: {
+        readonly base: "https://api.bitbucket.org";
+        readonly types: readonly [{
+            readonly type: "repo:push";
+        }, {
+            readonly type: "repo:fork";
+        }, {
+            readonly type: "repo:updated";
+        }, {
+            readonly type: "repo:transfer";
+        }, {
+            readonly type: "repo:commit_comment_created";
+        }, {
+            readonly type: "repo:commit_status_created";
+        }, {
+            readonly type: "repo:commit_status_updated";
+        }, {
+            readonly type: "repo:deleted";
+        }, {
+            readonly type: "issue:created";
+        }, {
+            readonly type: "issue:updated";
+        }, {
+            readonly type: "issue:comment_created";
+        }, {
+            readonly type: "pullrequest:created";
+        }, {
+            readonly type: "pullrequest:updated";
+        }, {
+            readonly type: "pullrequest:changes_request_created";
+        }, {
+            readonly type: "pullrequest:changes_request_removed";
+        }, {
+            readonly type: "pullrequest:approved";
+        }, {
+            readonly type: "pullrequest:unapproved";
+        }, {
+            readonly type: "pullrequest:fulfilled";
+        }, {
+            readonly type: "pullrequest:rejected";
+        }, {
+            readonly type: "pullrequest:comment_created";
+        }, {
+            readonly type: "pullrequest:comment_updated";
+        }, {
+            readonly type: "pullrequest:comment_deleted";
+        }, {
+            readonly type: "pullrequest:comment_resolved";
+        }, {
+            readonly type: "pullrequest:comment_reopened";
+        }, {
+            readonly type: "pipeline:span_created";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_token";
+            readonly request: "POST /2.0/repositories/{workspace}/{repo_slug}/hooks";
+            readonly inputs: readonly [{
+                readonly id: "workspace";
+                readonly label: "Workspace";
+                readonly help: "The workspace ID (slug), as in bitbucket.org/WORKSPACE/repository.";
+            }, {
+                readonly id: "repo_slug";
+                readonly label: "Repository slug";
+                readonly help: "The repository's slug, as in bitbucket.org/workspace/REPOSITORY.";
+            }];
+            readonly body: {
+                readonly url: "{events_url}";
+                readonly active: true;
+                readonly secret: "{secret}";
+                readonly events: "{types}";
+            };
+            readonly secret: {
+                readonly generate: true;
+            };
+            readonly id: "{uuid}";
+            readonly unsubscribe: "DELETE /2.0/repositories/{workspace}/{repo_slug}/hooks/{subscription_id}";
+            readonly response_callback_url: "url";
+            readonly response_events: "events";
+            readonly expect: {
+                readonly active: true;
+                readonly secret_set: true;
+                readonly subject_type: "repository";
+            };
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
+    };
     readonly box: {
         readonly base: "https://api.box.com";
         readonly types: readonly [{
@@ -723,6 +812,40 @@ export declare const subscriptions: {
             };
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /webhook-subscriptions/{subscription_id}";
+        };
+        readonly send: {
+            readonly header: "Authorization";
+            readonly value: "Bearer {token}";
+        };
+    };
+    readonly mailerlite: {
+        readonly base: "https://connect.mailerlite.com";
+        readonly types: readonly [{
+            readonly type: "subscriber.created";
+        }, {
+            readonly type: "subscriber.updated";
+        }, {
+            readonly type: "subscriber.bounced";
+        }];
+        readonly subscribe: {
+            readonly credential: "api_key";
+            readonly request: "POST /api/webhooks";
+            readonly body: {
+                readonly url: "{events_url}";
+                readonly events: "{types}";
+                readonly enabled: true;
+                readonly batchable: false;
+            };
+            readonly secret: {
+                readonly from_response: "{data.secret}";
+            };
+            readonly id: "{data.id}";
+            readonly unsubscribe: "DELETE /api/webhooks/{subscription_id}";
+            readonly response_callback_url: "data.url";
+            readonly response_events: "data.events";
+            readonly expect: {
+                readonly "data.enabled": true;
+            };
         };
         readonly send: {
             readonly header: "Authorization";

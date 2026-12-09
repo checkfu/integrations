@@ -135,6 +135,26 @@ declare const _default: {
                     };
                     readonly id: "{uuid}";
                     readonly unsubscribe: "DELETE /2.0/repositories/{workspace}/{repo_slug}/hooks/{subscription_id}";
+                    readonly response_callback_url: "url";
+                    readonly response_events: "events";
+                    readonly expect: {
+                        readonly active: true;
+                        readonly secret_set: true;
+                        readonly subject_type: "repository";
+                    };
+                    readonly response_example: {
+                        readonly source: "https://developer.atlassian.com/cloud/bitbucket/rest/api-group-repositories/#api-repositories-workspace-repo-slug-hooks-post";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["issue:comment_created"];
+                        readonly body: {
+                            readonly uuid: "{696f7f3c-109a-45cf-9e61-8a4c3ca0b2cb}";
+                            readonly url: "https://example.com/webhooks";
+                            readonly subject_type: "repository";
+                            readonly active: true;
+                            readonly events: readonly ["issue:comment_created"];
+                            readonly secret_set: true;
+                        };
+                    };
                 };
                 readonly types: readonly [{
                     readonly type: "repo:push";

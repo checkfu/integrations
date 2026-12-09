@@ -126,6 +126,124 @@ export const subscriptions = {
       "value": "Bearer {token}"
     }
   },
+  "bitbucket": {
+    "base": "https://api.bitbucket.org",
+    "types": [
+      {
+        "type": "repo:push"
+      },
+      {
+        "type": "repo:fork"
+      },
+      {
+        "type": "repo:updated"
+      },
+      {
+        "type": "repo:transfer"
+      },
+      {
+        "type": "repo:commit_comment_created"
+      },
+      {
+        "type": "repo:commit_status_created"
+      },
+      {
+        "type": "repo:commit_status_updated"
+      },
+      {
+        "type": "repo:deleted"
+      },
+      {
+        "type": "issue:created"
+      },
+      {
+        "type": "issue:updated"
+      },
+      {
+        "type": "issue:comment_created"
+      },
+      {
+        "type": "pullrequest:created"
+      },
+      {
+        "type": "pullrequest:updated"
+      },
+      {
+        "type": "pullrequest:changes_request_created"
+      },
+      {
+        "type": "pullrequest:changes_request_removed"
+      },
+      {
+        "type": "pullrequest:approved"
+      },
+      {
+        "type": "pullrequest:unapproved"
+      },
+      {
+        "type": "pullrequest:fulfilled"
+      },
+      {
+        "type": "pullrequest:rejected"
+      },
+      {
+        "type": "pullrequest:comment_created"
+      },
+      {
+        "type": "pullrequest:comment_updated"
+      },
+      {
+        "type": "pullrequest:comment_deleted"
+      },
+      {
+        "type": "pullrequest:comment_resolved"
+      },
+      {
+        "type": "pullrequest:comment_reopened"
+      },
+      {
+        "type": "pipeline:span_created"
+      }
+    ],
+    "subscribe": {
+      "credential": "api_token",
+      "request": "POST /2.0/repositories/{workspace}/{repo_slug}/hooks",
+      "inputs": [
+        {
+          "id": "workspace",
+          "label": "Workspace",
+          "help": "The workspace ID (slug), as in bitbucket.org/WORKSPACE/repository."
+        },
+        {
+          "id": "repo_slug",
+          "label": "Repository slug",
+          "help": "The repository's slug, as in bitbucket.org/workspace/REPOSITORY."
+        }
+      ],
+      "body": {
+        "url": "{events_url}",
+        "active": true,
+        "secret": "{secret}",
+        "events": "{types}"
+      },
+      "secret": {
+        "generate": true
+      },
+      "id": "{uuid}",
+      "unsubscribe": "DELETE /2.0/repositories/{workspace}/{repo_slug}/hooks/{subscription_id}",
+      "response_callback_url": "url",
+      "response_events": "events",
+      "expect": {
+        "active": true,
+        "secret_set": true,
+        "subject_type": "repository"
+      }
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "Bearer {token}"
+    }
+  },
   "box": {
     "base": "https://api.box.com",
     "types": [
@@ -944,6 +1062,44 @@ export const subscriptions = {
       },
       "id": "{id}",
       "unsubscribe": "DELETE /webhook-subscriptions/{subscription_id}"
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "Bearer {token}"
+    }
+  },
+  "mailerlite": {
+    "base": "https://connect.mailerlite.com",
+    "types": [
+      {
+        "type": "subscriber.created"
+      },
+      {
+        "type": "subscriber.updated"
+      },
+      {
+        "type": "subscriber.bounced"
+      }
+    ],
+    "subscribe": {
+      "credential": "api_key",
+      "request": "POST /api/webhooks",
+      "body": {
+        "url": "{events_url}",
+        "events": "{types}",
+        "enabled": true,
+        "batchable": false
+      },
+      "secret": {
+        "from_response": "{data.secret}"
+      },
+      "id": "{data.id}",
+      "unsubscribe": "DELETE /api/webhooks/{subscription_id}",
+      "response_callback_url": "data.url",
+      "response_events": "data.events",
+      "expect": {
+        "data.enabled": true
+      }
     },
     "send": {
       "header": "Authorization",

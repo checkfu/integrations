@@ -80,6 +80,20 @@ reference:
           from_response: "{data.secret}"
         id: "{data.id}"
         unsubscribe: DELETE /api/webhooks/{subscription_id}
+        response_callback_url: data.url
+        response_events: data.events
+        expect: { data.enabled: true }
+        response_example:
+          source: https://developers.mailerlite.com/api/webhooks#create-a-webhook
+          request_url: https://example.com/webhooks
+          request_events: [subscriber.bounced]
+          body:
+            data:
+              id: "68074372004316503"
+              url: https://example.com/webhooks
+              events: [subscriber.bounced]
+              enabled: true
+              secret: example-webhook-signing-secret
   sources:
     credentials:
       read: 2026-12-07
