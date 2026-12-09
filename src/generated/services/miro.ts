@@ -23,6 +23,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://raw.githubusercontent.com/miroapp/api-clients/main/packages/generator/spec.json",
+        "document_operations": [
+          "listUsers"
+        ],
         "base_url": "https://api.miro.com",
         "accepts": [
           {

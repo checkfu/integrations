@@ -16,6 +16,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/miroapp/api-clients/main/packages/generator/spec.json";
+                readonly document_operations: readonly ["listUsers"];
                 readonly base_url: "https://api.miro.com";
                 readonly accepts: readonly [{
                     readonly credential: "access_token";

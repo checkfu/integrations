@@ -9,6 +9,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/basecamp/basecamp-sdk/main/openapi.json";
+                readonly document_operations: readonly ["GetHome"];
                 readonly base_url: "https://3.basecampapi.com";
                 readonly accepts: readonly [{
                     readonly credential: "sign_in";

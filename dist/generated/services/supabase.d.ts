@@ -22,6 +22,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://api.supabase.com/api/v1-json";
+                readonly document_operations: readonly ["v1_get_profile"];
                 readonly base_url: "https://api.supabase.com";
                 readonly accepts: readonly [{
                     readonly credential: "access_token";

@@ -34,6 +34,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://raw.githubusercontent.com/intercom/Intercom-OpenAPI/main/descriptions/2.18/api.intercom.io.yaml",
+        "document_operations": [
+          "identifyAdmin"
+        ],
         "base_url": "https://{region.api}",
         "headers": {
           "Intercom-Version": "2.18"

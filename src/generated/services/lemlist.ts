@@ -39,6 +39,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://developer.lemlist.com/api-reference/openapi/v2.json",
+        "document_operations": [
+          "listViews"
+        ],
         "base_url": "https://api.lemlist.com/api",
         "accepts": [
           {

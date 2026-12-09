@@ -32,6 +32,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://circleci.com/docs/api/v2/openapi.json",
+        "document_operations": [
+          "getCurrentUser"
+        ],
         "base_url": "https://circleci.com",
         "accepts": [
           {

@@ -1642,6 +1642,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://raw.githubusercontent.com/basecamp/basecamp-sdk/main/openapi.json",
+      "document_operations": [
+        "GetHome"
+      ],
       "base_url": "https://3.basecampapi.com",
       "accepts": [
         {
@@ -2538,6 +2541,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://cal.com/docs/api-reference/v2/openapi.json",
+      "document_operations": [
+        "MeController_getMe"
+      ],
       "base_url": "https://api.cal.com",
       "accepts": [
         {
@@ -2923,6 +2929,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://circleci.com/docs/api/v2/openapi.json",
+      "document_operations": [
+        "getCurrentUser"
+      ],
       "base_url": "https://circleci.com",
       "accepts": [
         {
@@ -7935,6 +7944,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://hunter.io/openapi.json",
+      "document_operations": [
+        "listTags"
+      ],
       "base_url": "https://api.hunter.io/v2",
       "accepts": [
         {
@@ -8068,6 +8080,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://raw.githubusercontent.com/intercom/Intercom-OpenAPI/main/descriptions/2.18/api.intercom.io.yaml",
+      "document_operations": [
+        "identifyAdmin"
+      ],
       "base_url": "https://{region.api}",
       "headers": {
         "Intercom-Version": "2.18"
@@ -9043,6 +9058,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://developer.lemlist.com/api-reference/openapi/v2.json",
+      "document_operations": [
+        "listViews"
+      ],
       "base_url": "https://api.lemlist.com/api",
       "accepts": [
         {
@@ -10889,6 +10907,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://raw.githubusercontent.com/miroapp/api-clients/main/packages/generator/spec.json",
+      "document_operations": [
+        "listUsers"
+      ],
       "base_url": "https://api.miro.com",
       "accepts": [
         {
@@ -15948,6 +15969,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://api.supabase.com/api/v1-json",
+      "document_operations": [
+        "v1_get_profile"
+      ],
       "base_url": "https://api.supabase.com",
       "accepts": [
         {
@@ -16596,6 +16620,9 @@ export const api = {
     "api": {
       "type": "openapi",
       "description": "https://developer.todoist.com/openapi.json",
+      "document_operations": [
+        "user_info_api_v1_user_get"
+      ],
       "base_url": "https://api.todoist.com",
       "accepts": [
         {

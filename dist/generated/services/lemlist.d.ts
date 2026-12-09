@@ -29,6 +29,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://developer.lemlist.com/api-reference/openapi/v2.json";
+                readonly document_operations: readonly ["listViews"];
                 readonly base_url: "https://api.lemlist.com/api";
                 readonly accepts: readonly [{
                     readonly credential: "api_key";

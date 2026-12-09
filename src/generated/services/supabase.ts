@@ -30,6 +30,9 @@ export default {
       "api": {
         "type": "openapi",
         "description": "https://api.supabase.com/api/v1-json",
+        "document_operations": [
+          "v1_get_profile"
+        ],
         "base_url": "https://api.supabase.com",
         "accepts": [
           {

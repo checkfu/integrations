@@ -26,6 +26,7 @@ declare const _default: {
             readonly api: {
                 readonly type: "openapi";
                 readonly description: "https://raw.githubusercontent.com/intercom/Intercom-OpenAPI/main/descriptions/2.18/api.intercom.io.yaml";
+                readonly document_operations: readonly ["identifyAdmin"];
                 readonly base_url: "https://{region.api}";
                 readonly headers: {
                     readonly "Intercom-Version": "2.18";

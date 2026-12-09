@@ -1334,6 +1334,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/basecamp/basecamp-sdk/main/openapi.json";
+            readonly document_operations: readonly ["GetHome"];
             readonly base_url: "https://3.basecampapi.com";
             readonly accepts: readonly [{
                 readonly credential: "sign_in";
@@ -2073,6 +2074,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://cal.com/docs/api-reference/v2/openapi.json";
+            readonly document_operations: readonly ["MeController_getMe"];
             readonly base_url: "https://api.cal.com";
             readonly accepts: readonly [{
                 readonly credential: "api_key";
@@ -2385,6 +2387,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://circleci.com/docs/api/v2/openapi.json";
+            readonly document_operations: readonly ["getCurrentUser"];
             readonly base_url: "https://circleci.com";
             readonly accepts: readonly [{
                 readonly credential: "api_token";
@@ -6505,6 +6508,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://hunter.io/openapi.json";
+            readonly document_operations: readonly ["listTags"];
             readonly base_url: "https://api.hunter.io/v2";
             readonly accepts: readonly [{
                 readonly credential: "api_key";
@@ -6615,6 +6619,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/intercom/Intercom-OpenAPI/main/descriptions/2.18/api.intercom.io.yaml";
+            readonly document_operations: readonly ["identifyAdmin"];
             readonly base_url: "https://{region.api}";
             readonly headers: {
                 readonly "Intercom-Version": "2.18";
@@ -7387,6 +7392,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://developer.lemlist.com/api-reference/openapi/v2.json";
+            readonly document_operations: readonly ["listViews"];
             readonly base_url: "https://api.lemlist.com/api";
             readonly accepts: readonly [{
                 readonly credential: "api_key";
@@ -8915,6 +8921,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://raw.githubusercontent.com/miroapp/api-clients/main/packages/generator/spec.json";
+            readonly document_operations: readonly ["listUsers"];
             readonly base_url: "https://api.miro.com";
             readonly accepts: readonly [{
                 readonly credential: "access_token";
@@ -13035,6 +13042,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://api.supabase.com/api/v1-json";
+            readonly document_operations: readonly ["v1_get_profile"];
             readonly base_url: "https://api.supabase.com";
             readonly accepts: readonly [{
                 readonly credential: "access_token";
@@ -13579,6 +13587,7 @@ export declare const api: {
         readonly api: {
             readonly type: "openapi";
             readonly description: "https://developer.todoist.com/openapi.json";
+            readonly document_operations: readonly ["user_info_api_v1_user_get"];
             readonly base_url: "https://api.todoist.com";
             readonly accepts: readonly [{
                 readonly credential: "token";

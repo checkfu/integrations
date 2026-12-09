@@ -20,6 +20,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://developer.todoist.com/openapi.json",
+                "document_operations": [
+                    "user_info_api_v1_user_get"
+                ],
                 "base_url": "https://api.todoist.com",
                 "accepts": [
                     {
