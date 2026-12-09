@@ -1,10 +1,10 @@
 import { apiRequest, checkRequest } from "./api.js"
-import { channelAdmission, channelCoordinate, channelInstallation, matchesJsonFields } from "./channel-admission.js"
+import { channelAdmission, channelCoordinate, channelInstallation, matchesJsonFields, renderChannelFields } from "./channel-admission.js"
 import type { ChannelAdmission, ChannelInstallation } from "./channel-admission.js"
 import { channelFiles } from "./channel-files.js"
 import type { ChannelFile } from "./channel-files.js"
 import type { ChannelDefinition } from "./channels.js"
-import type { ChannelPrivateConversationCheck, ChannelRequest, ChannelSurface, JsonObject, JsonValue, ServiceDefinition } from "./definition.js"
+import type { ChannelPrivateConversationCheck, ChannelRequest, ChannelSurface, JsonObject, ServiceDefinition } from "./definition.js"
 import { channels } from "./generated/channels.js"
 import { readJson } from "./json-response.js"
 import { bodyValue, isRecord, nonempty, readValue, renderValue } from "./webhook-values.js"
@@ -16,6 +16,11 @@ export {
   formMessageTransport, prepareFormMessageLookup,
   readFormMessageInstallation, readFormMessageLookup, readFormMessageReply,
 } from "./channel-form-lookup.js"
+
+export {
+  channelResourceIdentityRequest, channelResourceReplyRequest, channelResourceRequests,
+  readChannelResourceIdentity, readChannelResourceMessage, readChannelResourceReply,
+} from "./channel-resource-notifications.js"
 
 export type { ChannelFile } from "./channel-files.js"
 export type { ChannelAdmission, ChannelInstallation } from "./channel-admission.js"
@@ -326,19 +331,6 @@ function validAddress({ space, thread }: ChannelAddress) {
   return space !== "" && space.length <= 256 && (thread?.length ?? 0) <= 256
 }
 
-function renderChannelBody(value: JsonValue, read: (name: string) => string | null): JsonValue {
-  if (typeof value === "string") return renderValue(value, read)
-  if (Array.isArray(value)) return value.map(item => renderChannelBody(item, read))
-  if (!isRecord(value)) return value
-  return renderChannelFields(value, read)
-}
-
-function renderChannelFields(value: JsonObject, read: (name: string) => string | null): JsonObject {
-  return Object.fromEntries(Object.entries(value).flatMap(([key, field]) => {
-    const rendered = renderChannelBody(field, read)
-    return rendered === null ? [] : [[key, rendered]]
-  }))
-}
 
 function prepareChannelRequest(
   source: CatalogChannelSource, rule: ChannelRequest, address: ChannelAddress, text: string | null,

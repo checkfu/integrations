@@ -1,4 +1,4 @@
-import { bodyValue, isRecord } from "./webhook-values.js";
+import { bodyValue, isRecord, renderValue } from "./webhook-values.js";
 export function channelCoordinate(value) {
     return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]{0,255}$/u.test(value) ? value : null;
 }
@@ -40,4 +40,19 @@ export function channelAdmission(rule, payload, id, route) {
     const installation = channelInstallation(rule.installation, items[0]);
     return installation === null || installation.team !== route.account || installation.botUser === sender
         ? null : { deliveryId, appId, installation, reply: { space, thread } };
+}
+function renderChannelBody(value, read) {
+    if (typeof value === "string")
+        return renderValue(value, read);
+    if (Array.isArray(value))
+        return value.map(item => renderChannelBody(item, read));
+    if (!isRecord(value))
+        return value;
+    return renderChannelFields(value, read);
+}
+export function renderChannelFields(value, read) {
+    return Object.fromEntries(Object.entries(value).flatMap(([key, field]) => {
+        const rendered = renderChannelBody(field, read);
+        return rendered === null ? [] : [[key, rendered]];
+    }));
 }

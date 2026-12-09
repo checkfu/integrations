@@ -84,6 +84,62 @@ export default {
         ]
       },
       "channel": {
+        "resource_notification": {
+          "base_url": "https://graph.microsoft.com",
+          "credential": "graph_channel",
+          "inputs": {
+            "team": "^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$",
+            "channel": "^19:[A-Za-z0-9_-]+@thread[.][A-Za-z0-9.]+$"
+          },
+          "id_pattern": "^[0-9]{1,24}$",
+          "request": "/v1.0/teams/{team}/channels/{channel}/messages/{id}",
+          "resource_template": "teams('{team}')/channels('{channel}')/messages('{id}')",
+          "notification": {
+            "items": "value",
+            "token": "clientState",
+            "token_max_length": 128,
+            "subscription": "subscriptionId",
+            "tenant": "tenantId",
+            "resource": "resource",
+            "id": "resourceData.id",
+            "when": {
+              "changeType": "created"
+            }
+          },
+          "response": {
+            "inputs": {
+              "team": "channelIdentity.teamId",
+              "channel": "channelIdentity.channelId"
+            },
+            "id": "id",
+            "sender": "from.user.id",
+            "text": "body.content",
+            "content_format": "body.contentType",
+            "occurred_at": "createdDateTime",
+            "when": {
+              "messageType": "message",
+              "deletedDateTime": null,
+              "replyToId": null
+            }
+          },
+          "reply": {
+            "suffix": "/replies",
+            "body": {
+              "body": {
+                "contentType": "text",
+                "content": "{text}"
+              }
+            },
+            "id": "id",
+            "parent": "replyToId",
+            "sender": "from.user.id",
+            "tenant": "from.user.tenantId",
+            "identity": {
+              "request": "/v1.0/me",
+              "id": "id"
+            }
+          }
+        },
         "route": "{body.channelData.tenant.id}",
         "base": "{body.serviceUrl}",
         "messages": [
@@ -143,12 +199,30 @@ export default {
     ],
     "gaps": [
       {
+        "surface": "channel",
+        "needs": "channel.graph_subscription_host",
+        "detail": "Basic Graph channel-message notifications locate a root message to read with the scoped Graph credential. Subscription lifecycle, checked reply identity, and live tenant delivery remain to be qualified."
+      },
+      {
         "surface": "api",
         "needs": "settings.dotted_path_value",
         "detail": "A multi-tenant bot asks for its token at login.microsoftonline.com/botframework.com, and a setting cannot hold a value with dots, so only single-tenant bots are described. A bot whose identity is a user-assigned managed identity gets its token from its host's MSI endpoint instead, which is not described."
       }
     ],
     "credentials": {
+      "graph_channel": {
+        "type": "oauth",
+        "label": "Microsoft Graph channel access",
+        "permissions": "Read channel messages and subscribe to changes through Microsoft Graph as the signed-in work or school user. ChannelMessage.Send lets the host send replies as that user.",
+        "authorization_url": "https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize",
+        "token_url": "https://login.microsoftonline.com/organizations/oauth2/v2.0/token",
+        "scopes": [
+          "ChannelMessage.Read.All",
+          "ChannelMessage.Send",
+          "User.Read",
+          "offline_access"
+        ]
+      },
       "bot": {
         "type": "client_credentials",
         "label": "Bot's App ID and password",
@@ -225,8 +299,12 @@ export default {
         ]
       },
       "channel": {
-        "read": "2026-11-29",
+        "read": "2026-12-09",
         "from": [
+          "https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage",
+          "https://learn.microsoft.com/en-us/graph/api/chatmessage-get?view=graph-rest-1.0",
+          "https://learn.microsoft.com/en-us/graph/api/chatmessage-post-replies?view=graph-rest-1.0",
+          "https://learn.microsoft.com/en-us/graph/api/user-get?view=graph-rest-1.0",
           "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/build-conversational-capability",
           "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/channel-and-group-conversations",
           "https://learn.microsoft.com/en-us/previous-versions/microsoftteams/platform/resources/bot-v3/bot-conversations/bots-conv-channel",

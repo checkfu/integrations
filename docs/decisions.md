@@ -428,3 +428,18 @@ content and identity after exact account, recipient, ID, direction and age
 checks. The form supplies no routing identity or text. This package change
 does not enable Checkfu channel setup; the host must wire custody, arrival
 deduplication and scoped replies first. [Documented message read](https://www.twilio.com/docs/messaging/api/message-resource#fetch-a-message-resource).
+
+### Read chat messages from the resource named by a notification
+
+The Bot Framework bearer token proves the connector and intended bot. It does
+not supply a signature over the Activity body. We have no tenant evidence that
+an Activity ID can safely identify the same Graph message. The Teams YAML
+instead describes basic Graph channel-message notifications and an independent
+GET on Graph. The registration's token, ID, tenant and selected channel must
+match before the host can read a locator. Only the credentialed read can supply
+identity and content. The package describes a delegated identity read and a
+reply to that same root. Checkfu must perform those reads and writes with the
+pinned Vault credential, handle the subscription lifecycle and demonstrate the
+owner's selected channel before the catalog advertises channel setup.
+[Basic Graph notifications](https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage#notifications-without-resource-data).
+[Graph message resource](https://learn.microsoft.com/en-us/graph/api/chatmessage-get?view=graph-rest-1.0).

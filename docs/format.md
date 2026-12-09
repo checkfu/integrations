@@ -621,6 +621,28 @@ The same account and addresses constrain replies, with a
 `reply_max_characters` limit. The optional `setup` declares display labels
 `account_label` and `secret_label` for the catalog form.
 
+A `resource_notification` uses a registration token in a notification batch
+only to obtain a bounded resource locator. The `base_url` and `request`
+define a fixed HTTPS origin and GET path. The `inputs` are named coordinate
+patterns and must appear as whole path segments alongside the resource ID.
+The `resource_template` is compared to the provider's resource identifier
+in each item. The declared `credential` is attached by the host. Define
+the `notification` block with `items`, `token`, `token_max_length`, `subscription`,
+`tenant`, `resource`, and `id`. The row must match the registration's secret,
+subscription, tenant, and fixed `when` conditions. No callback fields are
+treated as message content or as an outbound URL.
+
+The `response` maps each input to its canonical JSON field, as well as
+`id`, `sender`, `text`, `content_format` and `occurred_at`. The host must
+send the exact read using the selected credential and pass its response to
+`readChannelResourceMessage` with a freshness window. The result preserves
+the response's text or HTML format for the host to handle.
+An optional `reply` declares the delegated `identity` read, fixed reply
+`suffix`, and a `body` template containing the text. Prepare the reply
+only for the same root that the host read and admitted. The reply receipt
+must name its new `id`, the original `parent`, and the pinned `sender`
+and `tenant`.
+
 ## Providers and runtime records
 
 - A provider's `kind` identifies a direct provider or a gateway.

@@ -64,6 +64,62 @@ declare const _default: {
                 }];
             };
             readonly channel: {
+                readonly resource_notification: {
+                    readonly base_url: "https://graph.microsoft.com";
+                    readonly credential: "graph_channel";
+                    readonly inputs: {
+                        readonly team: "^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$";
+                        readonly channel: "^19:[A-Za-z0-9_-]+@thread[.][A-Za-z0-9.]+$";
+                    };
+                    readonly id_pattern: "^[0-9]{1,24}$";
+                    readonly request: "/v1.0/teams/{team}/channels/{channel}/messages/{id}";
+                    readonly resource_template: "teams('{team}')/channels('{channel}')/messages('{id}')";
+                    readonly notification: {
+                        readonly items: "value";
+                        readonly token: "clientState";
+                        readonly token_max_length: 128;
+                        readonly subscription: "subscriptionId";
+                        readonly tenant: "tenantId";
+                        readonly resource: "resource";
+                        readonly id: "resourceData.id";
+                        readonly when: {
+                            readonly changeType: "created";
+                        };
+                    };
+                    readonly response: {
+                        readonly inputs: {
+                            readonly team: "channelIdentity.teamId";
+                            readonly channel: "channelIdentity.channelId";
+                        };
+                        readonly id: "id";
+                        readonly sender: "from.user.id";
+                        readonly text: "body.content";
+                        readonly content_format: "body.contentType";
+                        readonly occurred_at: "createdDateTime";
+                        readonly when: {
+                            readonly messageType: "message";
+                            readonly deletedDateTime: null;
+                            readonly replyToId: null;
+                        };
+                    };
+                    readonly reply: {
+                        readonly suffix: "/replies";
+                        readonly body: {
+                            readonly body: {
+                                readonly contentType: "text";
+                                readonly content: "{text}";
+                            };
+                        };
+                        readonly id: "id";
+                        readonly parent: "replyToId";
+                        readonly sender: "from.user.id";
+                        readonly tenant: "from.user.tenantId";
+                        readonly identity: {
+                            readonly request: "/v1.0/me";
+                            readonly id: "id";
+                        };
+                    };
+                };
                 readonly route: "{body.channelData.tenant.id}";
                 readonly base: "{body.serviceUrl}";
                 readonly messages: readonly [{
@@ -116,11 +172,23 @@ declare const _default: {
             readonly help: "The bot's App Tenant ID, which you can copy from the Azure Bot's Configuration blade.";
         }];
         readonly gaps: readonly [{
+            readonly surface: "channel";
+            readonly needs: "channel.graph_subscription_host";
+            readonly detail: "Basic Graph channel-message notifications locate a root message to read with the scoped Graph credential. Subscription lifecycle, checked reply identity, and live tenant delivery remain to be qualified.";
+        }, {
             readonly surface: "api";
             readonly needs: "settings.dotted_path_value";
             readonly detail: "A multi-tenant bot asks for its token at login.microsoftonline.com/botframework.com, and a setting cannot hold a value with dots, so only single-tenant bots are described. A bot whose identity is a user-assigned managed identity gets its token from its host's MSI endpoint instead, which is not described.";
         }];
         readonly credentials: {
+            readonly graph_channel: {
+                readonly type: "oauth";
+                readonly label: "Microsoft Graph channel access";
+                readonly permissions: "Read channel messages and subscribe to changes through Microsoft Graph as the signed-in work or school user. ChannelMessage.Send lets the host send replies as that user.";
+                readonly authorization_url: "https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize";
+                readonly token_url: "https://login.microsoftonline.com/organizations/oauth2/v2.0/token";
+                readonly scopes: readonly ["ChannelMessage.Read.All", "ChannelMessage.Send", "User.Read", "offline_access"];
+            };
             readonly bot: {
                 readonly type: "client_credentials";
                 readonly label: "Bot's App ID and password";
@@ -166,8 +234,8 @@ declare const _default: {
                 readonly from: readonly ["https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-authentication", "https://login.botframework.com/v1/.well-known/openidconfiguration", "https://raw.githubusercontent.com/microsoft/botframework-sdk/main/specs/botframework-activity/botframework-activity.md", "https://learn.microsoft.com/en-us/azure/bot-service/bot-service-quickstart-registration", "https://learn.microsoft.com/en-us/azure/bot-service/channel-connect-teams", "https://raw.githubusercontent.com/microsoft/botbuilder-js/main/libraries/botframework-connector/src/auth/authenticationConstants.ts"];
             };
             readonly channel: {
-                readonly read: "2026-11-29";
-                readonly from: readonly ["https://learn.microsoft.com/en-us/microsoftteams/platform/bots/build-conversational-capability", "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/channel-and-group-conversations", "https://learn.microsoft.com/en-us/previous-versions/microsoftteams/platform/resources/bot-v3/bot-conversations/bots-conv-channel", "https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-send-and-receive-messages"];
+                readonly read: "2026-12-09";
+                readonly from: readonly ["https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage", "https://learn.microsoft.com/en-us/graph/api/chatmessage-get?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/chatmessage-post-replies?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/graph/api/user-get?view=graph-rest-1.0", "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/build-conversational-capability", "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/channel-and-group-conversations", "https://learn.microsoft.com/en-us/previous-versions/microsoftteams/platform/resources/bot-v3/bot-conversations/bots-conv-channel", "https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-send-and-receive-messages"];
             };
         };
     };

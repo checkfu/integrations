@@ -515,6 +515,66 @@ function validateSubscriptionActivation(subscribe, path) {
         throw new Error(`${path}.challenge: expected a header and distinct top-level challenge and ID fields with a reply field`);
     }
 }
+function validateChannelResourceNotification(rule, path) {
+    if (!isMapping(rule) || !hasOnlyKeys(rule, [
+        "base_url", "credential", "inputs", "id_pattern", "request", "resource_template", "notification", "response", "reply",
+    ]) || typeof rule.base_url !== "string" || !/^https:\/\/[a-z0-9-]+(?:[.][a-z0-9-]+)+$/iu.test(rule.base_url) ||
+        !nonempty(rule.credential) || !isMapping(rule.inputs) || Object.keys(rule.inputs).length === 0 ||
+        Object.keys(rule.inputs).length > 8 || Object.keys(rule.inputs).some(key => key === "id" || !/^[a-z][a-z0-9_]*$/u.test(key))) {
+        throw new Error(`${path}: expected a fixed HTTPS API origin, a credential and scoped inputs`);
+    }
+    for (const pattern of [...Object.values(rule.inputs), rule.id_pattern]) {
+        if (typeof pattern !== "string" || pattern.length > 128 || !pattern.startsWith("^") || !pattern.endsWith("$")) {
+            throw new Error(`${path}: expected bounded anchored coordinate patterns`);
+        }
+        new RegExp(pattern, "u");
+    }
+    const names = [...Object.keys(rule.inputs), "id"].sort();
+    const fields = (value) => Array.from(value.matchAll(/\{([a-z][a-z0-9_]*)\}/gu), match => match[1]).sort();
+    const expected = (value) => JSON.stringify(fields(value)) === JSON.stringify(names);
+    if (typeof rule.request !== "string" || !/^(?:\/(?:[a-z0-9][a-z0-9_.-]*|\{[a-z][a-z0-9_]*\}))+$/iu.test(rule.request) ||
+        !rule.request.endsWith("/{id}") || !expected(rule.request) || typeof rule.resource_template !== "string" ||
+        !/^[a-z0-9()'{}_.\/-]+$/iu.test(rule.resource_template) || !expected(rule.resource_template)) {
+        throw new Error(`${path}: expected scoped lookup and notification resource templates`);
+    }
+    const { notification, response } = rule;
+    if (!isMapping(notification) || !hasOnlyKeys(notification, [
+        "items", "token", "token_max_length", "subscription", "tenant", "resource", "id", "when",
+    ]) || typeof notification.token_max_length !== "number" || !Number.isSafeInteger(notification.token_max_length) ||
+        notification.token_max_length < 1 || notification.token_max_length > 512 ||
+        !isMapping(response) || !hasOnlyKeys(response, ["inputs", "id", "sender", "text", "content_format", "occurred_at", "when"]) ||
+        !isMapping(response.inputs) || JSON.stringify([...Object.keys(response.inputs), "id"].sort()) !== JSON.stringify(names)) {
+        throw new Error(`${path}: expected notification rows and a receipt with every scoped input`);
+    }
+    for (const [group, entry, paths] of [
+        ["notification", notification, ["items", "token", "subscription", "tenant", "resource", "id"]],
+        ["response", response, ["id", "sender", "text", "content_format", "occurred_at"]],
+    ]) {
+        if (new Set(paths.map(field => entry[field])).size !== paths.length || !isMapping(entry.when) ||
+            Object.keys(entry.when).length === 0) {
+            throw new Error(`${path}.${group}: expected distinct JSON field paths and conditions`);
+        }
+        for (const field of paths)
+            requireJsonField(entry[field], `${path}.${group}.${field}`);
+        validateJsonConditions(entry.when, `${path}.${group}.when`);
+    }
+    for (const [key, field] of Object.entries(response.inputs))
+        requireJsonField(field, `${path}.response.inputs.${key}`);
+    const { reply } = rule;
+    if (reply !== undefined) {
+        const at = `${path}.reply`;
+        if (!isMapping(reply) || !hasOnlyKeys(reply, ["suffix", "body", "id", "parent", "sender", "tenant", "identity"]) ||
+            typeof reply.suffix !== "string" || !/^\/[a-z][a-z0-9_-]*$/iu.test(reply.suffix) ||
+            !isMapping(reply.body) || !hasExactValue(reply.body, "{text}") ||
+            !isMapping(reply.identity) || !hasOnlyKeys(reply.identity, ["request", "id"]) ||
+            typeof reply.identity.request !== "string" || !/^(?:\/[a-z0-9][a-z0-9_.-]*)+$/iu.test(reply.identity.request)) {
+            throw new Error(`${at}: expected a fixed identity read and a scoped reply body and suffix`);
+        }
+        for (const field of ["id", "parent", "sender", "tenant"])
+            requireJsonField(reply[field], `${at}.${field}`);
+        requireJsonField(reply.identity.id, `${at}.identity.id`);
+    }
+}
 function validateFormMessageLookup(lookup, path) {
     if (!isMapping(lookup) || !hasOnlyKeys(lookup, [
         "request", "credential", "form_id", "id_pattern", "account_pattern", "address_pattern", "response", "transport",
@@ -801,6 +861,9 @@ function validateSurface(name, surface, path, hasBatch = false) {
         }
     }
     if (name === "channel") {
+        if (surface.resource_notification !== undefined) {
+            validateChannelResourceNotification(surface.resource_notification, `${path}.resource_notification`);
+        }
         if (surface.form_message_lookup !== undefined) {
             validateFormMessageLookup(surface.form_message_lookup, `${path}.form_message_lookup`);
             if (isMapping(surface.form_message_lookup) && surface.form_message_lookup.transport !== undefined) {
@@ -1173,6 +1236,11 @@ export function validateReference(reference, folder, { requireSources = true } =
         }
     }
     const channel = reference.surfaces.channel;
+    if (isMapping(channel) && isMapping(channel.resource_notification) &&
+        (!isMapping(reference.credentials) || typeof channel.resource_notification.credential !== "string" ||
+            !Object.hasOwn(reference.credentials, channel.resource_notification.credential))) {
+        throw new Error("reference.surfaces.channel.resource_notification requires a declared read credential");
+    }
     if (isMapping(channel) && isMapping(channel.form_message_lookup)) {
         const rule = channel.form_message_lookup;
         const { api, events } = reference.surfaces;

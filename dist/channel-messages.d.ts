@@ -3,6 +3,7 @@ import type { ChannelFile } from "./channel-files.js";
 import type { ServiceDefinition } from "./definition.js";
 import type { SignedWebhookOptions, WebhookRequest, WebhookSecrets } from "./webhooks.js";
 export { formMessageInstallationRequest, formMessageReplyRequest, formMessageSetup, formMessageSetupDestinations, formMessageTransport, prepareFormMessageLookup, readFormMessageInstallation, readFormMessageLookup, readFormMessageReply, } from "./channel-form-lookup.js";
+export { channelResourceIdentityRequest, channelResourceReplyRequest, channelResourceRequests, readChannelResourceIdentity, readChannelResourceMessage, readChannelResourceReply, } from "./channel-resource-notifications.js";
 export type { ChannelFile } from "./channel-files.js";
 export type { ChannelAdmission, ChannelInstallation } from "./channel-admission.js";
 export interface ChannelAddress {

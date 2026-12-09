@@ -541,7 +541,47 @@ export interface FormMessageLookup {
         readonly when: JsonObject;
     };
 }
+export interface ChannelResourceNotification {
+    readonly base_url: string;
+    readonly credential: string;
+    readonly inputs: Readonly<Record<string, string>>;
+    readonly id_pattern: string;
+    readonly request: string;
+    readonly resource_template: string;
+    readonly notification: {
+        readonly items: string;
+        readonly token: string;
+        readonly token_max_length: number;
+        readonly subscription: string;
+        readonly tenant: string;
+        readonly resource: string;
+        readonly id: string;
+        readonly when: JsonObject;
+    };
+    readonly response: {
+        readonly inputs: Readonly<Record<string, string>>;
+        readonly id: string;
+        readonly sender: string;
+        readonly text: string;
+        readonly content_format: string;
+        readonly occurred_at: string;
+        readonly when: JsonObject;
+    };
+    readonly reply?: {
+        readonly suffix: string;
+        readonly body: JsonObject;
+        readonly id: string;
+        readonly parent: string;
+        readonly sender: string;
+        readonly tenant: string;
+        readonly identity: {
+            readonly request: string;
+            readonly id: string;
+        };
+    };
+}
 export interface ChannelSurface {
+    readonly resource_notification?: ChannelResourceNotification;
     readonly form_message_lookup?: FormMessageLookup;
     readonly base?: string;
     readonly credential_check?: ChannelInstallationFields & {

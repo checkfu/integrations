@@ -297,6 +297,8 @@ if (stale) {
         })),
       }
     }),
+    render(services, "services", "channel-resource-notifications", "ChannelResourceNotification", ({ reference }) =>
+      reference.surfaces.channel?.resource_notification ?? null),
     render(services, "services", "channel-form-lookup", "FormMessageChannel", ({ reference }) => {
       const channel = reference.surfaces.channel
       return channel?.form_message_lookup === undefined ? null : { lookup: channel.form_message_lookup, reply: channel.reply }
