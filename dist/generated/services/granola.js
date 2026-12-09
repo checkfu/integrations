@@ -175,6 +175,30 @@ export default {
                     "unsubscribe": "DELETE /webhook-endpoints/{subscription_id}",
                     "response_example": {
                         "source": "https://docs.granola.ai/webhooks.md",
+                        "request_url": "https://example.com/granola-webhooks",
+                        "request_events": [
+                            "note.generated"
+                        ],
+                        "request": {
+                            "method": "POST",
+                            "url": "https://public-api.granola.ai/v1/webhook-endpoints",
+                            "inputs": {
+                                "scope": "workspace"
+                            },
+                            "body": {
+                                "url": "https://example.com/granola-webhooks",
+                                "scopes": [
+                                    "workspace"
+                                ],
+                                "events": [
+                                    "note.generated"
+                                ]
+                            }
+                        },
+                        "cleanup_request": {
+                            "method": "DELETE",
+                            "url": "https://public-api.granola.ai/v1/webhook-endpoints/whe_2mKr8fQxLp7Ta3"
+                        },
                         "body": {
                             "id": "whe_2mKr8fQxLp7Ta3",
                             "object": "webhook_endpoint",

@@ -93,6 +93,36 @@ export default {
           "unsubscribe": "DELETE /api/v2/webhook/{subscription_id}",
           "response_example": {
             "source": "https://circleci.com/docs/api/v2/#tag/Webhook/operation/createWebhook",
+            "request_url": "https://example.com/hooks/circleci",
+            "request_events": [
+              "workflow-completed"
+            ],
+            "request": {
+              "method": "POST",
+              "url": "https://circleci.com/api/v2/webhook",
+              "inputs": {
+                "project_id": "39723015-b399-4601-9ff6-bd1bfbed8fa8",
+                "name": "my-webhook"
+              },
+              "secret": "fixture-signing-secret",
+              "body": {
+                "name": "my-webhook",
+                "events": [
+                  "workflow-completed"
+                ],
+                "url": "https://example.com/hooks/circleci",
+                "verify-tls": true,
+                "signing-secret": "fixture-signing-secret",
+                "scope": {
+                  "id": "39723015-b399-4601-9ff6-bd1bfbed8fa8",
+                  "type": "project"
+                }
+              }
+            },
+            "cleanup_request": {
+              "method": "DELETE",
+              "url": "https://circleci.com/api/v2/webhook/8d75ff3a-2b45-4d6e-9f1b-3c1e6f2a7b90"
+            },
             "body": {
               "id": "8d75ff3a-2b45-4d6e-9f1b-3c1e6f2a7b90",
               "name": "my-webhook",

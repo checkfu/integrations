@@ -174,6 +174,25 @@ declare const _default: {
                         readonly source: "https://developer.atlassian.com/cloud/bitbucket/rest/api-group-repositories/#api-repositories-workspace-repo-slug-hooks-post";
                         readonly request_url: "https://example.com/webhooks";
                         readonly request_events: readonly ["issue:comment_created"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.bitbucket.org/2.0/repositories/example-workspace/sample/hooks";
+                            readonly inputs: {
+                                readonly workspace: "example-workspace";
+                                readonly repo_slug: "sample";
+                            };
+                            readonly secret: "fixture-signing-secret";
+                            readonly body: {
+                                readonly url: "https://example.com/webhooks";
+                                readonly active: true;
+                                readonly secret: "fixture-signing-secret";
+                                readonly events: readonly ["issue:comment_created"];
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.bitbucket.org/2.0/repositories/example-workspace/sample/hooks/%7B696f7f3c-109a-45cf-9e61-8a4c3ca0b2cb%7D";
+                        };
                         readonly body: {
                             readonly uuid: "{696f7f3c-109a-45cf-9e61-8a4c3ca0b2cb}";
                             readonly url: "https://example.com/webhooks";

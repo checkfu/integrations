@@ -87,6 +87,20 @@ reference:
           source: https://developers.mailerlite.com/api/webhooks#create-a-webhook
           request_url: https://example.com/webhooks
           request_events: [subscriber.bounced]
+          request:
+            method: POST
+            url: https://connect.mailerlite.com/api/webhooks
+            body:
+              url: https://example.com/webhooks
+              events: [subscriber.bounced]
+              enabled: true
+              batchable: false
+          cleanup_request:
+            method: DELETE
+            url: https://connect.mailerlite.com/api/webhooks/68074372004316503
+          cleanup_response:
+            source: https://developers.mailerlite.com/api/webhooks#delete-a-webhook
+            status: 204
           body:
             data:
               id: "68074372004316503"

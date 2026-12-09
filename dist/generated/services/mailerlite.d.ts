@@ -113,6 +113,24 @@ declare const _default: {
                         readonly source: "https://developers.mailerlite.com/api/webhooks#create-a-webhook";
                         readonly request_url: "https://example.com/webhooks";
                         readonly request_events: readonly ["subscriber.bounced"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://connect.mailerlite.com/api/webhooks";
+                            readonly body: {
+                                readonly url: "https://example.com/webhooks";
+                                readonly events: readonly ["subscriber.bounced"];
+                                readonly enabled: true;
+                                readonly batchable: false;
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://connect.mailerlite.com/api/webhooks/68074372004316503";
+                        };
+                        readonly cleanup_response: {
+                            readonly source: "https://developers.mailerlite.com/api/webhooks#delete-a-webhook";
+                            readonly status: 204;
+                        };
                         readonly body: {
                             readonly data: {
                                 readonly id: "68074372004316503";
