@@ -168,6 +168,35 @@ export default {
                         "request_events": [
                             "updated"
                         ],
+                        "request": {
+                            "method": "POST",
+                            "url": "https://graph.microsoft.com/v1.0/subscriptions",
+                            "at": "2026-12-07T12:00:00.000Z",
+                            "secret": "fixture-client-state",
+                            "body": {
+                                "changeType": "updated",
+                                "notificationUrl": "https://example.com/webhooks",
+                                "resource": "me/drive/root",
+                                "expirationDateTime": "2027-01-05T21:00:00.000Z",
+                                "clientState": "fixture-client-state"
+                            }
+                        },
+                        "renewal": {
+                            "source": "https://learn.microsoft.com/en-us/graph/api/subscription-update?view=graph-rest-1.0",
+                            "at": "2026-12-07T17:00:00.000Z",
+                            "request": {
+                                "method": "PATCH",
+                                "url": "https://graph.microsoft.com/v1.0/subscriptions/7f105c7d-2dc5-4530-97cd-4e7ae6534c07",
+                                "body": {
+                                    "expirationDateTime": "2027-01-06T02:00:00.000Z"
+                                }
+                            },
+                            "body": {
+                                "id": "7f105c7d-2dc5-4530-97cd-4e7ae6534c07",
+                                "expirationDateTime": "2026-12-12T10:00:00.9825275+00:00"
+                            },
+                            "expires_at": "2026-12-12T10:00:00.982Z"
+                        },
                         "body": {
                             "id": "7f105c7d-2dc5-4530-97cd-4e7ae6534c07",
                             "resource": "me/drive/root",

@@ -165,6 +165,34 @@ declare const _default: {
                                 };
                             };
                         };
+                        readonly activation: {
+                            readonly source: "https://postmarkapp.com/developer/api/webhooks-api#verify-a-webhook";
+                            readonly request: {
+                                readonly method: "POST";
+                                readonly url: "https://api.postmarkapp.com/webhooks/1234567/verify";
+                            };
+                            readonly body: {
+                                readonly Id: 1234567;
+                                readonly Url: "https://example.com/incoming";
+                                readonly Success: true;
+                                readonly Results: readonly [{
+                                    readonly TriggerType: "Delivery";
+                                    readonly Success: true;
+                                    readonly StatusCode: 200;
+                                }];
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.postmarkapp.com/webhooks/1234567";
+                        };
+                        readonly cleanup_response: {
+                            readonly source: "https://postmarkapp.com/developer/api/webhooks-api#delete-a-webhook";
+                            readonly status: 200;
+                            readonly body: {
+                                readonly ErrorCode: 0;
+                            };
+                        };
                         readonly body: {
                             readonly ID: 1234567;
                             readonly Url: "https://example.com/incoming";

@@ -103,6 +103,10 @@ function validSubscriptionRequestExample(request, keys) {
         (request.headers === undefined || stringMap(request.headers)) &&
         (request.body === undefined || isMapping(request.body) || typeof request.body === "string");
 }
+function subscriptionExampleDate(value) {
+    return typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u.test(value) &&
+        Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
+}
 function validateSubscriptionExample(subscribe, path) {
     const example = subscribe.response_example;
     if (example === undefined)
@@ -128,15 +132,49 @@ function validateSubscriptionExample(subscribe, path) {
     }
     const request = example.request;
     if (request !== undefined && (!isMapping(request) ||
-        !validSubscriptionRequestExample(request, ["inputs", "settings", "secret"]) ||
+        !validSubscriptionRequestExample(request, ["at", "inputs", "settings", "secret"]) ||
+        (request.at !== undefined && !subscriptionExampleDate(request.at)) ||
         (request.inputs !== undefined && !stringMap(request.inputs)) ||
         (request.settings !== undefined && !stringMap(request.settings)) ||
         (request.secret !== undefined && !nonempty(request.secret)))) {
         throw new Error(`${path}.request: expected a resolved HTTPS request and its fixture inputs`);
     }
+    const activation = example.activation;
+    if (activation !== undefined) {
+        const phase = `${path}.activation`;
+        if (request === undefined || subscribe.activate === undefined || !isMapping(activation) ||
+            !hasOnlyKeys(activation, ["source", "request", "body"]) || !isMapping(activation.body) ||
+            !validSubscriptionRequestExample(activation.request, [])) {
+            throw new Error(`${phase}: expected an exact activation request and JSON receipt for a staged registration`);
+        }
+        requireHttps(activation.source, `${phase}.source`);
+    }
+    const renewal = example.renewal;
+    if (renewal !== undefined) {
+        const phase = `${path}.renewal`;
+        if (!isMapping(request) || !subscriptionExampleDate(request.at) || subscribe.renew === undefined ||
+            !isMapping(renewal) || !hasOnlyKeys(renewal, ["source", "at", "request", "body", "expires_at"]) ||
+            !subscriptionExampleDate(renewal.at) || renewal.at < request.at || !isMapping(renewal.body) ||
+            !validSubscriptionRequestExample(renewal.request, []) ||
+            (renewal.expires_at !== null && !subscriptionExampleDate(renewal.expires_at))) {
+            throw new Error(`${phase}: expected dated creation and renewal requests, a JSON receipt, and its expiry or null`);
+        }
+        requireHttps(renewal.source, `${phase}.source`);
+    }
     if (example.cleanup_request !== undefined && (request === undefined || subscribe.unsubscribe === undefined ||
         !validSubscriptionRequestExample(example.cleanup_request, []))) {
         throw new Error(`${path}.cleanup_request: expected a resolved HTTPS cleanup request and a registration request fixture`);
+    }
+    const cleanup = example.cleanup_response;
+    if (cleanup !== undefined) {
+        const phase = `${path}.cleanup_response`;
+        if (example.cleanup_request === undefined || !isMapping(cleanup) ||
+            !hasOnlyKeys(cleanup, ["source", "status", "body"]) || typeof cleanup.status !== "number" ||
+            !Number.isInteger(cleanup.status) || cleanup.status < 200 || cleanup.status > 299 ||
+            (cleanup.body !== undefined && (!isMapping(cleanup.body) || cleanup.status === 204 || cleanup.status === 205))) {
+            throw new Error(`${phase}: expected a cleanup request fixture and a successful HTTP response`);
+        }
+        requireHttps(cleanup.source, `${phase}.source`);
     }
 }
 function validateSubscriptionTemplate(value, names, path, requestPath = false) {

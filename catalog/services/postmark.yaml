@@ -134,6 +134,23 @@ reference:
               HttpHeaders: [{ Name: X-Webhook-Token, Value: fixture-webhook-token }]
               Triggers:
                 Delivery: { Enabled: true }
+          activation:
+            source: https://postmarkapp.com/developer/api/webhooks-api#verify-a-webhook
+            request:
+              method: POST
+              url: https://api.postmarkapp.com/webhooks/1234567/verify
+            body:
+              Id: 1234567
+              Url: https://example.com/incoming
+              Success: true
+              Results: [{ TriggerType: Delivery, Success: true, StatusCode: 200 }]
+          cleanup_request:
+            method: DELETE
+            url: https://api.postmarkapp.com/webhooks/1234567
+          cleanup_response:
+            source: https://postmarkapp.com/developer/api/webhooks-api#delete-a-webhook
+            status: 200
+            body: { ErrorCode: 0 }
           body:
             ID: 1234567
             Url: https://example.com/incoming

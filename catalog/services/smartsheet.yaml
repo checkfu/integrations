@@ -111,6 +111,26 @@ reference:
               scopeObjectId: 3285357287499652
               events: ["*.*"]
               version: 1
+          activation:
+            source: https://developers.smartsheet.com/api/smartsheet/guides/webhooks/launch-a-webhook
+            request:
+              method: PUT
+              url: https://api.smartsheet.com/2.0/webhooks/8444254503626628
+              body: { enabled: true }
+            body:
+              resultCode: 0
+              result:
+                id: 8444254503626628
+                callbackUrl: https://example.com/incoming
+                enabled: true
+                status: ENABLED
+          cleanup_request:
+            method: DELETE
+            url: https://api.smartsheet.com/2.0/webhooks/8444254503626628
+          cleanup_response:
+            source: https://developers.smartsheet.com/api/smartsheet/openapi/webhooks/deletewebhook
+            status: 200
+            body: { resultCode: 0, message: SUCCESS }
           body:
             resultCode: 0
             result:

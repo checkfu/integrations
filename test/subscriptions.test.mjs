@@ -8,7 +8,6 @@ import airtable from "@checkfu/integrations/services/airtable"
 import github from "@checkfu/integrations/services/github"
 import typeform from "@checkfu/integrations/services/typeform"
 import onedrive from "@checkfu/integrations/services/onedrive"
-import outlook from "@checkfu/integrations/services/outlook"
 import { subscriptions as catalogRecipes } from "../dist/generated/subscriptions.js"
 
 const { subscribeRequest, readSubscription, renewRequest, unsubscribeRequest } = subscriptions
@@ -200,8 +199,41 @@ test("registration request evidence requires exact HTTPS destinations and typed 
     assert.throws(() => defineService(source), /response_example\.cleanup_request/u)
   }
   example.cleanup_request = cleanup
+  const cleanupResponse = { source: "https://docs.example.com/remove", status: 204 }
+  example.cleanup_response = cleanupResponse
+  assert.equal(defineService(source), source)
+  for (const invalid of [
+    { ...cleanupResponse, status: 302 }, { ...cleanupResponse, status: 200.5 },
+    { ...cleanupResponse, body: {} }, { ...cleanupResponse, source: "http://docs.example.com/remove" },
+  ]) {
+    example.cleanup_response = invalid
+    assert.throws(() => defineService(source), /response_example\.cleanup_response/u)
+  }
+  delete example.cleanup_response
   delete example.request
   assert.throws(() => defineService(source), /response_example\.cleanup_request/u)
+  example.request = valid
+  const activation = {
+    source: "https://docs.example.com/activate",
+    request: { ...cleanup, method: "PATCH", body: { active: true } },
+    body: { active: true, id: "fixture-id" },
+  }
+  example.activation = activation
+  assert.throws(() => defineService(source), /response_example\.activation/u)
+  const { subscribe } = source.reference.surfaces.events
+  subscribe.response_callback_url = "config.url"
+  subscribe.activate = {
+    create_expect: { active: false }, request: "PATCH /repos/{owner}/{repo}/hooks/{subscription_id}",
+    body: { active: true }, response_id: "id", expect: { active: true },
+  }
+  assert.equal(defineService(source), source)
+  for (const invalid of [
+    { ...activation, request: { ...activation.request, url: `${valid.url}/{unresolved}` } },
+    { ...activation, body: [] }, { ...activation, source: null },
+  ]) {
+    example.activation = invalid
+    assert.throws(() => defineService(source), /response_example\.activation/u)
+  }
 })
 
 test("a source can keep verified delivery events outside managed registration", async () => {
@@ -337,22 +369,6 @@ test("AgentMail refuses empty or unsupported selections and incomplete registrat
   }
 })
 
-test("Airtable registration observes the response expiration and builds the refresh path", async () => {
-  const inputs = {baseId:"appTestBase"}
-  const prepared = subscribeRequest("airtable", {url:endpoint, inputs, events:[], nowMs})
-  assert.equal(prepared.request.url, "https://api.airtable.com/v0/bases/appTestBase/webhooks")
-  assert.deepEqual(await prepared.request.json(), {notificationUrl:endpoint,specification:{options:{filters:{dataTypes:["tableData"]}}}})
-  const receipt = await readSubscription("airtable", Response.json({
-    id:"achExample", macSecretBase64:"sample-signed-endpoint-secret", expirationTime:"2026-12-14T10:00:00Z",
-  }), {nowMs})
-  assert.deepEqual(receipt, {
-    id:"achExample", secret:"sample-signed-endpoint-secret", expiresAt:"2026-12-14T10:00:00.000Z",
-  })
-  const refresh = renewRequest("airtable", {...receipt, inputs})
-  assert.equal(refresh.method,"POST")
-  assert.equal(refresh.url,"https://api.airtable.com/v0/bases/appTestBase/webhooks/achExample/refresh")
-})
-
 test("URL template arguments cannot change the destination or resource path", async () => {
   for (const owner of ["..", "x/../../", "x%2fy", "other\\path", "user?key=value", "x#new", "", " x "]) {
     assert.throws(() => subscribeRequest("github", {url:endpoint, inputs:{...inputs,owner},events:["pull_request"],secret:"sample", nowMs}), /input/u)
@@ -437,6 +453,11 @@ test("catalog registration fixtures parse with no API credential or transport", 
     const { default: definition } = await import(`@checkfu/integrations/services/${id}`)
     const example = definition.reference.surfaces.events.subscribe.response_example
     assert.ok(example, id)
+    if (subscribe.activate !== undefined) {
+      assert.ok(example.activation, `${id} activation fixture`)
+      assert.ok(example.cleanup_response, `${id} cleanup response fixture`)
+    }
+    if (subscribe.renew !== undefined) assert.ok(example.renewal, `${id} renewal fixture`)
     const { body } = example
     let verifiedAccount
     if (subscribe.account_check === true) {
@@ -469,8 +490,9 @@ test("catalog registration fixtures parse with no API credential or transport", 
       }
       verifiedAccount = selected
     }
+    const createdAt = example.request?.at === undefined ? nowMs : Date.parse(example.request.at)
     const readFixture = source => readSubscription(source, Response.json(body), {
-      nowMs, verifiedAccount, expectedCallbackUrl: example.request_url, expectedEvents: example.request_events,
+      nowMs: createdAt, verifiedAccount, expectedCallbackUrl: example.request_url, expectedEvents: example.request_events,
     })
     const receipt = await readFixture(id)
     assert.deepEqual(await readFixture(definition), receipt, id)
@@ -481,14 +503,14 @@ test("catalog registration fixtures parse with no API credential or transport", 
     for (const source of [id, definition]) {
       const options = {
         url: example.request_url, events: example.request_events,
-        inputs: expectedRequest.inputs, settings: expectedRequest.settings, secret: expectedRequest.secret,
+        inputs: expectedRequest.inputs, settings: expectedRequest.settings, secret: expectedRequest.secret, nowMs: createdAt,
       }
       const setup = subscriptions.subscriptionSetup(source)
       assert.ok(setup, id)
       const { request, credential, secret } = subscribeRequest(source, options, verifiedAccount)
       assert.equal(credential, subscribe.credential, id)
       assert.equal(secret, setup.secret, id)
-      const credentialHeader = "header" in setup.send ? setup.send.header : undefined
+      const credentialHeader = setup.send !== null && "header" in setup.send ? setup.send.header : undefined
       await assertRequestExample(request, expectedRequest, credentialHeader, id)
       assert.throws(() => subscribeRequest(source, { ...options, events: ["unrecognized.fixture.event"] }, verifiedAccount),
         /event/u, id)
@@ -496,42 +518,47 @@ test("catalog registration fixtures parse with no API credential or transport", 
         assert.throws(() => subscribeRequest(source, { ...options, secret: undefined }, verifiedAccount), /secret/u, id)
       }
       const binding = { ...receipt, inputs: options.inputs, settings: options.settings }
+      const activation = example.activation
+      if (activation !== undefined) {
+        await assertRequestExample(subscriptions.activateRequest(source, binding), activation.request, credentialHeader, `${id} activation`)
+        assert.ok(receipt.id, id)
+        assert.equal(await subscriptions.readActivation(source, Response.json(activation.body), {
+          expectedSubscriptionId: receipt.id, expectedCallbackUrl: options.url,
+        }), true, `${id} activation receipt`)
+      }
       if (example.cleanup_request !== undefined) {
         await assertRequestExample(unsubscribeRequest(source, binding), example.cleanup_request, credentialHeader, `${id} cleanup`)
       }
-      if (subscribe.renew === undefined) assert.equal(renewRequest(source, binding), null, id)
+      const cleanup = example.cleanup_response
+      if (cleanup !== undefined) {
+        const response = cleanup.body === undefined ? new Response(null, { status: cleanup.status }) :
+          Response.json(cleanup.body, { status: cleanup.status })
+        assert.equal(await subscriptions.readUnsubscribe(source, response, { expectedSubscriptionId: receipt.id ?? undefined }),
+          true, `${id} cleanup receipt`)
+      }
+      const renewal = example.renewal
+      if (renewal === undefined) {
+        assert.equal(renewRequest(source, binding), null, id)
+      } else {
+        assert.ok(receipt.id, id)
+        const renewedAt = Date.parse(renewal.at)
+        const request = renewRequest(source, { ...binding, nowMs: renewedAt })
+        await assertRequestExample(request, renewal.request, credentialHeader, `${id} renewal`)
+        assert.deepEqual(await readSubscription(source, Response.json(renewal.body), {
+          phase: "renew", nowMs: renewedAt, expectedSubscriptionId: receipt.id,
+        }), { id: null, secret: null, expiresAt: renewal.expires_at }, `${id} renewal receipt`)
+      }
     }
   }
 })
 
-test("Airtable can report an indefinite subscription and a renewal can return only its new expiration", async () => {
-  const receipt = await readSubscription("airtable", Response.json({
-    id: "fixture-hook", macSecretBase64: "fixture", expirationTime: null,
-  }), { nowMs })
+test("creation receipts preserve returned secrets and both finite and indefinite lifetimes", async () => {
+  const example = airtable.reference.surfaces.events.subscribe.response_example
+  assert.deepEqual(await readSubscription(airtable, Response.json(example.body), { nowMs }), {
+    id: example.body.id, secret: example.body.macSecretBase64, expiresAt: example.body.expirationTime,
+  })
+  const receipt = await readSubscription(airtable, Response.json({ ...example.body, expirationTime: null }), { nowMs })
   assert.equal(receipt.expiresAt, null)
-  assert.deepEqual(await readSubscription("airtable", Response.json({
-    expirationTime:"2026-12-14T10:00:00Z",
-  }), { phase: "renew", nowMs }), { id: null, secret: null, expiresAt: "2026-12-14T10:00:00.000Z" })
-})
-
-test("renewable subscriptions use the expiry returned by the vendor, including shorter lifetimes", async () => {
-  const returnedExpiry = "2026-12-07T17:30:00.982Z"
-  for (const source of [outlook, onedrive]) {
-    const example = source.reference.surfaces.events.subscribe.response_example
-    const { id } = example.body
-    const created = await readSubscription(source, Response.json(example.body, { status: 201 }), {
-      nowMs, expectedCallbackUrl: example.request_url, expectedEvents: example.request_events,
-    })
-    assert.deepEqual(created, { id, secret: null, expiresAt: returnedExpiry })
-    const renewalOptions = { phase: /** @type {const} */ ("renew"), nowMs, expectedSubscriptionId: id }
-    assert.equal((await readSubscription(source, Response.json({
-      id, expirationDateTime: returnedExpiry,
-    }), renewalOptions)).expiresAt, returnedExpiry)
-    assert.equal((await readSubscription(source, Response.json({ id }), renewalOptions)).expiresAt, null)
-    await assert.rejects(readSubscription(source, Response.json({
-      id, expirationDateTime: "unknown",
-    }), renewalOptions), /subscription response/u)
-  }
 })
 
 // https://learn.microsoft.com/en-us/graph/api/subscription-update?view=graph-rest-1.0
@@ -549,11 +576,29 @@ test("a declared renewal receipt confirms the original subscription ID", async (
   ]) {
     await assert.rejects(readSubscription(source, Response.json(receipt), options), /invalid subscription response/iu)
   }
+  assert.equal((await readSubscription(source, Response.json({ id: original.id }), options)).expiresAt, null)
+  await assert.rejects(readSubscription(source, Response.json({ ...original, expirationDateTime: "unknown" }), options),
+    /invalid subscription response/iu)
   await assert.rejects(readSubscription(source, Response.json(original), { phase: "renew", nowMs }),
     /invalid subscription response/iu)
   await assert.rejects(readSubscription(source, Response.json({ expirationDateTime: expiry }), {
     ...options, expectedSubscriptionId: /** @type {any} */ (null),
   }), /invalid subscription response/iu)
+
+  const fixture = definition.reference.surfaces.events.subscribe.response_example
+  const renewal = fixture.renewal
+  for (const invalid of [
+    { ...renewal, at: "2026-12-07" }, { ...renewal, at: "2026-11-31T17:00:00.000Z" },
+    { ...renewal, expires_at: "tomorrow" }, { ...renewal, at: "2026-12-07T11:00:00.000Z" },
+  ]) {
+    fixture.renewal = invalid
+    assert.throws(() => defineService(definition), /response_example\.renewal/u)
+  }
+  fixture.renewal = renewal
+  const createdAt = fixture.request.at
+  delete fixture.request.at
+  assert.throws(() => defineService(definition), /response_example\.renewal/u)
+  fixture.request.at = createdAt
 
   definition.reference.surfaces.events.subscribe.renew.response_id = "invalid..path"
   assert.throws(() => defineService(definition), /renew.response_id/u)

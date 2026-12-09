@@ -203,6 +203,38 @@ declare const _default: {
                         readonly source: "https://learn.microsoft.com/en-us/graph/api/subscription-post-subscriptions?view=graph-rest-1.0";
                         readonly request_url: "https://example.com/webhooks";
                         readonly request_events: readonly ["created"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://graph.microsoft.com/v1.0/subscriptions";
+                            readonly at: "2026-12-07T12:00:00.000Z";
+                            readonly inputs: {
+                                readonly resource: "me/mailFolders('Inbox')/messages";
+                            };
+                            readonly secret: "fixture-client-state";
+                            readonly body: {
+                                readonly changeType: "created";
+                                readonly notificationUrl: "https://example.com/webhooks";
+                                readonly resource: "me/mailFolders('Inbox')/messages";
+                                readonly expirationDateTime: "2026-12-14T12:00:00.000Z";
+                                readonly clientState: "fixture-client-state";
+                            };
+                        };
+                        readonly renewal: {
+                            readonly source: "https://learn.microsoft.com/en-us/graph/api/subscription-update?view=graph-rest-1.0";
+                            readonly at: "2026-12-07T17:00:00.000Z";
+                            readonly request: {
+                                readonly method: "PATCH";
+                                readonly url: "https://graph.microsoft.com/v1.0/subscriptions/7f105c7d-2dc5-4530-97cd-4e7ae6534c07";
+                                readonly body: {
+                                    readonly expirationDateTime: "2026-12-14T17:00:00.000Z";
+                                };
+                            };
+                            readonly body: {
+                                readonly id: "7f105c7d-2dc5-4530-97cd-4e7ae6534c07";
+                                readonly expirationDateTime: "2026-12-12T10:00:00.9825275+00:00";
+                            };
+                            readonly expires_at: "2026-12-12T10:00:00.982Z";
+                        };
                         readonly body: {
                             readonly id: "7f105c7d-2dc5-4530-97cd-4e7ae6534c07";
                             readonly resource: "me/mailFolders('Inbox')/messages";
