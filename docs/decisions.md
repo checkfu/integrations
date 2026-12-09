@@ -388,3 +388,11 @@ binding reads that exact chat with the reply credential and matches the returned
 ID and privacy fields. Replies stay under the same chat path. The Linq recipe
 uses its 30-minute automatic retry window. Owner-backed manual replay remains a
 separate check.
+
+## 2026-12-08 · Promote CoinGecko into the hosted integration list
+
+Move CoinGecko from the reserve to rank 390. Its Pro API has a protected usage
+read with a status-only check. A successful check uses a plan credit. Leave
+Obsidian available as an unranked catalog definition for its desktop CLI and
+Headless Sync. Both require a local vault setup, and no hosted API, webhook or
+MCP setup has been established.

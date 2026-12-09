@@ -1320,6 +1320,18 @@ export const mcp_setup = {
       }
     ]
   },
+  "heap": {
+    "name": "Heap",
+    "url": "https://mcp.heapanalytics.com/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Heap MCP",
+        "permissions": "Heap MCP is in Early Access. A Heap Admin must sign its Beta Agreement, and the user needs MCP Read Access and access to the chosen project. The connection can search event, property, and segment definitions and run analyses within the user's existing Heap permissions."
+      }
+    ]
+  },
   "helpscout": {
     "name": "Help Scout",
     "url": "https://mcp.helpscout.net/mcp",
@@ -1818,6 +1830,18 @@ export const mcp_setup = {
       }
     ]
   },
+  "outreach": {
+    "name": "Outreach",
+    "url": "https://api.outreach.io/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Outreach",
+        "permissions": "Tools act with the signed-in user's permissions. The organization must enable the MCP server and have Amplify with active credits. The user needs a licensed seat."
+      }
+    ]
+  },
   "paddle": {
     "name": "Paddle",
     "url": "https://mcp.paddle.com/mcp",
@@ -1860,6 +1884,53 @@ export const mcp_setup = {
           "Add this redirect URL to the app: {redirect_url}",
           "Choose the scopes the agent needs. To use the ai-agents tool group, include pd_advance.write (Scoped OAuth), or enable write access (Classic User OAuth).",
           "Copy the app's client ID and client secret into the boxes below."
+        ]
+      }
+    ]
+  },
+  "pandadoc": {
+    "name": "PandaDoc",
+    "url": "https://{region.mcp}/v1/mcp",
+    "settings": [
+      {
+        "id": "region",
+        "label": "PandaDoc region",
+        "help": "Select the region where your PandaDoc account is hosted. Choose Europe if you sign in at app.pandadoc.eu.",
+        "choices": [
+          {
+            "value": "global",
+            "label": "Global",
+            "hosts": {
+              "api": "api.pandadoc.com",
+              "mcp": "mcp.pandadoc.com"
+            },
+            "surfaces": [
+              "api",
+              "mcp"
+            ]
+          },
+          {
+            "value": "eu",
+            "label": "Europe",
+            "hosts": {
+              "api": "api.pandadoc.eu",
+              "mcp": "mcp.pandadoc.eu"
+            },
+            "surfaces": [
+              "api",
+              "mcp"
+            ]
+          }
+        ]
+      }
+    ],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to PandaDoc MCP",
+        "permissions": "Each connection authorizes one PandaDoc workspace under the signed-in user's role. The server advertises read, write, documents:read, documents:edit, and documents:send scopes. Authorized tools can read, create, edit and send documents. Creating production documents uses usage credits.",
+        "clientSetup": [
+          "Choose the PandaDoc account's region and consent to the intended workspace in the browser."
         ]
       }
     ]
@@ -1958,6 +2029,18 @@ export const mcp_setup = {
       }
     ]
   },
+  "readwise": {
+    "name": "Readwise",
+    "url": "https://mcp2.readwise.io/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Readwise",
+        "permissions": "Choose the access granted to your Readwise library and Reader documents during consent."
+      }
+    ]
+  },
   "render": {
     "name": "Render",
     "url": "https://mcp.render.com/mcp",
@@ -1988,6 +2071,18 @@ export const mcp_setup = {
         "permissions": "A key with full access can manage everything on the account (emails, domains, contacts, webhooks and more); a key limited to sending can only send email. Resend's MCP page says the hosted server also accepts a key as a bearer token.",
         "header": "Authorization",
         "format": "bearer"
+      }
+    ]
+  },
+  "respond-io": {
+    "name": "Respond.io",
+    "url": "https://mcp.respond.io/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Respond.io",
+        "permissions": "Authorize one workspace. The hosted server uses the signed-in user's workspace role."
       }
     ]
   },
@@ -2041,6 +2136,22 @@ export const mcp_setup = {
           "Choose Create. The app can take up to 30 minutes to start working.",
           "Under Settings, then OAuth Settings, choose Consumer Key and Secret. Copy the consumer key into the Client ID box below. If you turned on Require Secret for Web Server Flow, copy the consumer secret too.",
           "In Setup, search for MCP Servers and enable the SObject server you want. Standard servers are disabled until an administrator enables them."
+        ]
+      }
+    ]
+  },
+  "salesloft": {
+    "name": "Salesloft",
+    "url": "https://mcp.salesloft.com/sse",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Salesloft MCP",
+        "permissions": "Uses the permissions of the signed-in Salesloft user and the scopes approved for the MCP client. The issuer advertises read scopes and ai_feedback:write.",
+        "clientSetup": [
+          "Use a Salesloft team with an Agent package and have a team admin enable the MCP server.",
+          "Sign in with your Salesloft user and review the requested permissions."
         ]
       }
     ]
@@ -2099,6 +2210,18 @@ export const mcp_setup = {
         "kind": "oauth",
         "label": "Sign in to seven MCP",
         "permissions": "The hosted MCP can use the seven account scopes approved during sign-in."
+      }
+    ]
+  },
+  "shippo": {
+    "name": "Shippo",
+    "url": "https://mcp.shippo.com",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Shippo MCP",
+        "permissions": "Uses the signed-in Shippo account. Available tools include reads and operations that can purchase shipping labels. Review the requested access before consenting."
       }
     ]
   },
@@ -2173,6 +2296,18 @@ export const mcp_setup = {
         "permissions": "Act as the Smartsheet user who owns the token, with everything that user can do. Sent as a bearer token to the Smartsheet API and to its MCP server.",
         "header": "Authorization",
         "format": "bearer"
+      }
+    ]
+  },
+  "smartsuite": {
+    "name": "SmartSuite",
+    "url": "https://app.smartsuite.com/v1/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to SmartSuite MCP",
+        "permissions": "Workspace administrators control whether MCP can read or write. The server uses the signed-in member's permissions."
       }
     ]
   },
@@ -2376,6 +2511,18 @@ export const mcp_setup = {
         "kind": "oauth",
         "label": "Sign in with Typeform",
         "permissions": "What the signed-in person can see and do in their Typeform accounts through the MCP tools: forms, pages, themes, response insights, automations and contacts. Typeform says the person cannot choose scopes and must grant all of them. This sign-in works on the MCP server only."
+      }
+    ]
+  },
+  "upstash": {
+    "name": "Upstash",
+    "url": "https://mcp.upstash.com/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Upstash",
+        "permissions": "Choose a read-only grant and the intended account or team during consent."
       }
     ]
   },
@@ -2649,6 +2796,18 @@ export const mcp_setup = {
           "Under Scopes, add the scopes for the Zoom tools and API operations the agent will use.",
           "Copy the app's client ID and client secret into the boxes below."
         ]
+      }
+    ]
+  },
+  "zoominfo": {
+    "name": "ZoomInfo",
+    "url": "https://mcp.zoominfo.com/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to ZoomInfo",
+        "permissions": "Access depends on the signed-in account and its ZoomInfo GTM.AI entitlements."
       }
     ]
   }

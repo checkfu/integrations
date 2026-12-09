@@ -2114,6 +2114,25 @@ export declare const connectors: {
             readonly pattern: "^[0-9]+$";
         }];
     };
+    readonly heap: {
+        readonly name: "Heap";
+        readonly mcp: {
+            readonly url: "https://mcp.heapanalytics.com/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_login";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_login: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Heap MCP";
+                readonly discover: "https://mcp.heapanalytics.com/mcp";
+                readonly registration: "dynamic";
+                readonly permissions: "Heap MCP is in Early Access. A Heap Admin must sign its Beta Agreement, and the user needs MCP Read Access and access to the chosen project. The connection can search event, property, and segment definitions and run analyses within the user's existing Heap permissions.";
+            };
+        };
+    };
     readonly helpscout: {
         readonly name: "Help Scout";
         readonly mcp: {
@@ -2931,6 +2950,25 @@ export declare const connectors: {
             };
         };
     };
+    readonly outreach: {
+        readonly name: "Outreach";
+        readonly mcp: {
+            readonly url: "https://api.outreach.io/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Outreach";
+                readonly permissions: "Tools act with the signed-in user's permissions. The organization must enable the MCP server and have Amplify with active credits. The user needs a licensed seat.";
+                readonly discover: "https://api.outreach.io/mcp";
+                readonly registration: "dynamic";
+            };
+        };
+    };
     readonly paddle: {
         readonly name: "Paddle";
         readonly mcp: {
@@ -2988,6 +3026,50 @@ export declare const connectors: {
             readonly host: {
                 readonly suffixes: readonly ["pagerduty.com", "eu.pagerduty.com"];
             };
+        }];
+    };
+    readonly pandadoc: {
+        readonly name: "PandaDoc";
+        readonly mcp: {
+            readonly url: "https://{region.mcp}/v1/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_oauth";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_oauth: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to PandaDoc MCP";
+                readonly discover: "https://{region.mcp}/v1/mcp";
+                readonly registration: "dynamic";
+                readonly permissions: "Each connection authorizes one PandaDoc workspace under the signed-in user's role. The server advertises read, write, documents:read, documents:edit, and documents:send scopes. Authorized tools can read, create, edit and send documents. Creating production documents uses usage credits.";
+                readonly client: {
+                    readonly setup: readonly ["Choose the PandaDoc account's region and consent to the intended workspace in the browser."];
+                };
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "region";
+            readonly label: "PandaDoc region";
+            readonly help: "Select the region where your PandaDoc account is hosted. Choose Europe if you sign in at app.pandadoc.eu.";
+            readonly choices: readonly [{
+                readonly value: "global";
+                readonly label: "Global";
+                readonly hosts: {
+                    readonly api: "api.pandadoc.com";
+                    readonly mcp: "mcp.pandadoc.com";
+                };
+                readonly surfaces: readonly ["api", "mcp"];
+            }, {
+                readonly value: "eu";
+                readonly label: "Europe";
+                readonly hosts: {
+                    readonly api: "api.pandadoc.eu";
+                    readonly mcp: "mcp.pandadoc.eu";
+                };
+                readonly surfaces: readonly ["api", "mcp"];
+            }];
         }];
     };
     readonly persona: {
@@ -3168,6 +3250,25 @@ export declare const connectors: {
             };
         };
     };
+    readonly readwise: {
+        readonly name: "Readwise";
+        readonly mcp: {
+            readonly url: "https://mcp2.readwise.io/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Readwise";
+                readonly permissions: "Choose the access granted to your Readwise library and Reader documents during consent.";
+                readonly discover: "https://mcp2.readwise.io/mcp";
+                readonly registration: "dynamic";
+            };
+        };
+    };
     readonly render: {
         readonly name: "Render";
         readonly mcp: {
@@ -3228,6 +3329,25 @@ export declare const connectors: {
                     readonly placeholder: "re_...";
                     readonly help: "Create a key under API Keys in the Resend dashboard. Listing domains, which the connection check does, needs a key that is not limited to sending.";
                 }];
+            };
+        };
+    };
+    readonly "respond-io": {
+        readonly name: "Respond.io";
+        readonly mcp: {
+            readonly url: "https://mcp.respond.io/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Respond.io";
+                readonly permissions: "Authorize one workspace. The hosted server uses the signed-in user's workspace role.";
+                readonly discover: "https://mcp.respond.io/mcp";
+                readonly registration: "dynamic";
             };
         };
     };
@@ -3297,6 +3417,28 @@ export declare const connectors: {
             readonly help: "The first part of your org's My Domain address. If your org is at mycompany.my.salesforce.com, enter mycompany. In Setup, search for My Domain to see it.";
             readonly pattern: "^[a-zA-Z0-9][a-zA-Z0-9-]*$";
         }];
+    };
+    readonly salesloft: {
+        readonly name: "Salesloft";
+        readonly mcp: {
+            readonly url: "https://mcp.salesloft.com/sse";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Salesloft MCP";
+                readonly permissions: "Uses the permissions of the signed-in Salesloft user and the scopes approved for the MCP client. The issuer advertises read scopes and ai_feedback:write.";
+                readonly discover: "https://mcp.salesloft.com/sse";
+                readonly registration: "dynamic";
+                readonly client: {
+                    readonly setup: readonly ["Use a Salesloft team with an Agent package and have a team admin enable the MCP server.", "Sign in with your Salesloft user and review the requested permissions."];
+                };
+            };
+        };
     };
     readonly sanity: {
         readonly name: "Sanity";
@@ -3406,6 +3548,25 @@ export declare const connectors: {
                 readonly label: "Sign in to seven MCP";
                 readonly permissions: "The hosted MCP can use the seven account scopes approved during sign-in.";
                 readonly discover: "https://mcp.seven.io/mcp";
+                readonly registration: "dynamic";
+            };
+        };
+    };
+    readonly shippo: {
+        readonly name: "Shippo";
+        readonly mcp: {
+            readonly url: "https://mcp.shippo.com";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Shippo MCP";
+                readonly permissions: "Uses the signed-in Shippo account. Available tools include reads and operations that can purchase shipping labels. Review the requested access before consenting.";
+                readonly discover: "https://mcp.shippo.com";
                 readonly registration: "dynamic";
             };
         };
@@ -3528,6 +3689,37 @@ export declare const connectors: {
                 }];
             };
         };
+    };
+    readonly smartsuite: {
+        readonly name: "SmartSuite";
+        readonly mcp: {
+            readonly url: "https://app.smartsuite.com/v1/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "mcp_sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly mcp_sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to SmartSuite MCP";
+                readonly permissions: "Workspace administrators control whether MCP can read or write. The server uses the signed-in member's permissions.";
+                readonly discover: "https://app.smartsuite.com/v1/mcp";
+                readonly registration: "dynamic";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "workspace_id";
+            readonly label: "Workspace ID";
+            readonly placeholder: "sv25cxf2";
+            readonly pattern: "^[A-Za-z0-9]{8}$";
+            readonly help: "Copy the eight characters after app.smartsuite.com in the workspace URL.";
+        }, {
+            readonly id: "solution_id";
+            readonly label: "Solution ID";
+            readonly pattern: "^[A-Za-z0-9_-]{1,128}$";
+            readonly help: "Copy the solution ID from the workspace URL.";
+        }];
     };
     readonly sparkpost: {
         readonly name: "SparkPost";
@@ -3878,6 +4070,35 @@ export declare const connectors: {
                 readonly registration: "metadata_document";
             };
         };
+    };
+    readonly upstash: {
+        readonly name: "Upstash";
+        readonly mcp: {
+            readonly url: "https://mcp.upstash.com/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to Upstash";
+                readonly permissions: "Choose a read-only grant and the intended account or team during consent.";
+                readonly discover: "https://mcp.upstash.com/mcp";
+                readonly registration: "dynamic";
+            };
+        };
+        readonly settings: readonly [{
+            readonly id: "endpoint";
+            readonly label: "Upstash Redis REST hostname";
+            readonly host: {
+                readonly suffixes: readonly ["upstash.io"];
+            };
+            readonly pattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.upstash\\.io$";
+            readonly placeholder: "fixture.upstash.io";
+            readonly help: "Copy the hostname alone from your database's HTTPS REST endpoint.";
+        }];
     };
     readonly uptimerobot: {
         readonly name: "UptimeRobot";
@@ -4238,5 +4459,24 @@ export declare const connectors: {
                 readonly surfaces: readonly ["api", "events"];
             }];
         }];
+    };
+    readonly zoominfo: {
+        readonly name: "ZoomInfo";
+        readonly mcp: {
+            readonly url: "https://mcp.zoominfo.com/mcp";
+            readonly registration: "dynamic";
+            readonly accepts: readonly [{
+                readonly credential: "sign_in";
+            }];
+        };
+        readonly credentials: {
+            readonly sign_in: {
+                readonly type: "oauth_discovered";
+                readonly label: "Sign in to ZoomInfo";
+                readonly permissions: "Access depends on the signed-in account and its ZoomInfo GTM.AI entitlements.";
+                readonly discover: "https://mcp.zoominfo.com/mcp";
+                readonly registration: "dynamic";
+            };
+        };
     };
 };

@@ -1450,6 +1450,34 @@ export const webhooks = {
             "Paste the secret into the box below."
         ]
     },
+    "pusher": {
+        "name": "Pusher Channels",
+        "setup": "import",
+        "verify": [
+            {
+                "type": "hmac_sha256",
+                "encoding": "hex",
+                "header": "X-Pusher-Signature",
+                "header_format": "{signature}",
+                "signed_content": "{body}",
+                "timestamp": {
+                    "unit": "ms",
+                    "value": "{body.time_ms}",
+                    "tolerance_seconds": 300
+                }
+            }
+        ],
+        "fields": {
+            "event": "{event.name}"
+        },
+        "batch": {
+            "outer": "events"
+        },
+        "instructions": [
+            "In the Channels app dashboard, open Webhooks and add the URL {events_url}.",
+            "Choose the event types to deliver. Use the secret of the app token that signs the deliveries."
+        ]
+    },
     "quickbooks": {
         "name": "QuickBooks Online",
         "setup": "import",
