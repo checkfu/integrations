@@ -85,10 +85,11 @@ for (const { source, at, name, secret, headers: sampleHeaders, body: sampleBody,
     const headers = new Headers(sampleHeaders)
     const body = Buffer.from(sampleBody)
     const nowMs = Date.parse(at)
-    const spec = webhooks[source].verify[0]
-    const signatureHeader = spec.type === "standard_webhooks" ? "webhook-signature" : spec.header
-    assert.ok(signatureHeader)
-    const tolerance = spec.timestamp?.tolerance_seconds ?? spec.tolerance_seconds
+    const plan = webhooks[source]
+    const spec = plan.verify[0]
+    const proofHeader = spec?.type === "standard_webhooks" ? "webhook-signature" : spec?.header ?? plan.sharedToken?.header
+    assert.ok(proofHeader)
+    const tolerance = spec?.timestamp?.tolerance_seconds ?? spec?.tolerance_seconds
     const maximum = tolerance === "host" ? 300 : tolerance
     const timing = { nowMs, ...(tolerance === "host" ? { timestampToleranceSeconds: maximum } : {}) }
     const result = await verifyWebhook(source, { headers, body }, secret, timing)
@@ -98,13 +99,19 @@ for (const { source, at, name, secret, headers: sampleHeaders, body: sampleBody,
       ...(events === undefined ? {} : { events: events.map(metadata) }) }, expected)
 
     const changedHeaders = new Headers(headers)
-    changedHeaders.set(signatureHeader, headers.get(signatureHeader) + "tampered")
+    changedHeaders.set(proofHeader, headers.get(proofHeader) + "tampered")
     for (const [request, key] of [
       [{ headers: changedHeaders, body }, secret],
-      [{ headers, body: Buffer.concat([body, Buffer.from("\n")]) }, secret],
       [{ headers, body }, secret + "tampered"],
     ]) {
       assert.equal((await verifyWebhook(source, request, key, timing)).ok, false)
+    }
+    const changedBody = await verifyWebhook(source, { headers, body: Buffer.concat([body, Buffer.from("\n")]) }, secret, timing)
+    if (expected.proof === "shared_token") {
+      assert.equal(changedBody.ok, true)
+      assert.deepEqual(metadata(changedBody), { event: null, id: null, account: null })
+    } else {
+      assert.equal(changedBody.ok, false)
     }
     if (typeof maximum === "number") {
       assert.deepEqual(await verifyWebhook(source, { headers, body }, secret, {

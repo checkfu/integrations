@@ -55,13 +55,22 @@ export interface WebhookDefinition extends WebhookAdapter {
     readonly notificationPoll?: {
         readonly event: string;
         readonly poll: string;
+    } & ({
+        readonly registrationToken: true;
+        readonly catchUpSeconds?: number;
+        readonly inputs: readonly {
+            readonly input: string;
+            readonly pattern?: string;
+        }[];
+    } | {
+        readonly registrationToken?: never;
         readonly inputs: readonly {
             readonly input: string;
             readonly field: string;
             readonly fromReceipt?: true;
             readonly pattern?: string;
         }[];
-    };
+    });
     readonly batch?: {
         readonly outer: string;
         readonly inner?: string;
@@ -136,7 +145,9 @@ export interface WebhookPoll {
 export declare function webhookPoll(source: WebhookSource, binding: WebhookPollBinding): WebhookPoll | null;
 /** The event name exposed to authors for this managed notification's payload stream. */
 export declare function webhookPollEvent(source: WebhookSource): string | null;
-/** Authenticate a notification and match every signed identifier to the saved registration. */
+/** The maximum time to keep checking an idle feed after an authenticated wake. */
+export declare function webhookPollCatchUpSeconds(source: WebhookSource): number | null;
+/** Authenticate a wake for the saved registration. Only the poll supplies delivery data. */
 export declare function verifyWebhookPoll(source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, binding: WebhookPollBinding, options?: SignedWebhookOptions): Promise<WebhookPoll | null>;
 export declare function webhookHeaders(source: WebhookSource): readonly string[];
 /** Describe where the host can fetch the verifier's signing keys and how long to keep them. */

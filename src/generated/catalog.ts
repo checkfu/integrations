@@ -5873,8 +5873,14 @@ export const catalog: readonly CatalogEntry[] = [
       },
       {
         "kind": "trigger",
+        "surface": "poll",
+        "supported": true
+      },
+      {
+        "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": true,
+        "managedSetup": true
       }
     ]
   },

@@ -124,6 +124,16 @@ are available as typed JavaScript objects through the per-definition exports.
   The catalog marks this source for managed setup. The `webhookSetup` export
   describes the source for endpoint creation. Setup requires a scoped credential
   to register the feed and obtain its signing secret.
+  For a header-only wake, set `auth` to `registration_token`. The host
+  generates a key for that registration and supplies it as a whole
+  value in the create body. Use a header-based token verifier and an opaque
+  Link stream through the same credential. The interpreter ignores
+  callback bytes. Any poll path inputs must come from public inputs used
+  in registration. The returned API rows supply all events and IDs.
+  Set `catch_up_seconds` to an integer from 1 to 300 when API rows may
+  appear after the notification. A host can check the same saved stream
+  through that deadline even after an empty page. Each authenticated wake
+  sets a new deadline.
   The source can record `requires`, `setup`, `by_hand`, `body`, `batch`,
   `deliveries_repeat`, `event_id`, `event_type`, `event_account`, and `type_from_key` with
   `in` and `keys`. `occurred_at` records a `value` and `unit`.
@@ -429,8 +439,13 @@ are available as typed JavaScript objects through the per-definition exports.
   uses `kind: opaque` and declares its query `parameter` and an
   `initial_parameter`. Read the checkpoint from the dotted `token_field`,
   or set `token_link_field` to take just the query token from a link for the
-  same origin and path. The start uses
-  epoch seconds with a positive `initial_delay_seconds` by default. Set
+  same origin and path. For an open stream that supplies a next link even
+  on an empty page, set `stream_link_header` to `link` and declare a
+  bounded page size. Every response must provide one next link on the configured
+  origin and path. The planner takes only the opaque token and retains
+  the configured query. A nonempty page must advance the token. Empty
+  pages still save the returned token but signal the caller to wait.
+  The start uses epoch seconds with a positive `initial_delay_seconds` by default. Set
   `initial_unit` to `iso` to send UTC ISO 8601 with optional delay.
   If declared, `end_field` must read a boolean. A false value requires
   the next checkpoint to advance. When `token_from_item_id` is true, the
@@ -465,7 +480,7 @@ are available as typed JavaScript objects through the per-definition exports.
   `precision_ms` and the next window owns records at the preceding upper
   bound. An example includes the vendor `source`, inputs, optional settings,
   an optional request limit as `max_page_size`, the expected `host`, `body`,
-  and bootstrap time `start`.
+  optional response `headers`, and bootstrap time `start`.
 - The `channel` surface describes how to interpret `messages` and build a
   `reply`. The `base` and `route` describe message destination and account.
 - A message maps its `event`, `kind`, `space`, `sender`, `id`, `text`,

@@ -444,6 +444,15 @@ export const webhook_setup = {
     ],
     "requires": "Access to Settings and Webhooks in the intended Loops team. Each account supports one endpoint."
   },
+  "okta": {
+    "name": "Okta",
+    "requiresAccount": false,
+    "managedOnly": true,
+    "events": [
+      "group.user_membership.add"
+    ],
+    "requires": "An Okta org and a public HTTPS endpoint. Okta limits an org to 25 active, verified event hooks, each subscribed to at most 300 event types."
+  },
   "paddle": {
     "name": "Paddle",
     "requiresAccount": false,

@@ -223,6 +223,16 @@ function nextPage(headers: Headers, parameter: string, current: number): number 
   return page
 }
 
+function streamLink(headers: Headers): string {
+  const links = headers.get("link")
+  if (links === null || links.length > 16384) throw new Error("Invalid catalog poll continuation header.")
+  const [first, ...duplicates] = links.matchAll(/(?:^|,)\s*<([^<>]+)>\s*;\s*rel\s*=\s*(?:"next"|next)(?=\s*(?:;|,|$))/giu)
+  if (first?.[1] === undefined || duplicates.length !== 0) {
+    throw new Error("Invalid catalog poll continuation header.")
+  }
+  return first[1]
+}
+
 function continuationFromLink(value: unknown, parameter: string, target: string): string | undefined {
   const expected = new URL(target)
   const next = typeof value === "string" && value.length <= 8192 ? URL.parse(value, expected) : null
@@ -421,14 +431,18 @@ export function pollRequest(source: PollSource, id: string, options: PollOptions
 }
 
 function readOpaquePage(source: PollSource, poll: PollDefinition, position: OpaquePosition, payload: unknown, page: readonly unknown[],
-  options: PollOptions): PollPage {
+  headers: Headers, options: PollOptions): PollPage {
   const current = decodeOpaque(position, options.cursor, options.nowMs ?? Date.now())
   const { activation, token } = current
   const initialEnd = initialRangeEnd(position, current, options.nowMs)
   const end = position.end_field === undefined ? true : field(payload, position.end_field)
   if (typeof end !== "boolean") throw new Error("Invalid catalog poll page.")
-  const reported = position.token_link_field === undefined ? field(payload, position.token_field) :
-    readOpaqueLink(source, poll, position.token_link_field, position.parameter, payload, options)
+  const streaming = position.stream_link_header === "link"
+  const link = streaming ? streamLink(headers) :
+    position.token_link_field === undefined ? undefined : field(payload, position.token_link_field)
+  const reported = link == null ? (position.token_field === undefined ? undefined : field(payload, position.token_field)) :
+    continuationFromLink(link, position.parameter, pollRequest(source, poll.id, options).url)
+  if (link != null && reported === undefined) throw new Error("Invalid catalog poll continuation token.")
   if (reported != null && !validOpaqueToken(reported)) throw new Error("Invalid catalog poll cursor.")
 
   const items: PollItem[] = []
@@ -449,11 +463,11 @@ function readOpaquePage(source: PollSource, poll: PollDefinition, position: Opaq
     throw new Error("Catalog poll cursor does not match the last item ID.")
   }
   const next = position.token_from_item_id === true ? lastId : reported
-  if ((next == null || next === token) && (!end || items.length > 0)) {
+  if ((next == null || next === token) && (!end || (streaming ? page.length > 0 : items.length > 0))) {
     throw new Error("Catalog poll cursor did not advance.")
   }
   if (options.cursor === null && items.length > 0) {
-    return { items: [], cursor: JSON.stringify({ activation, token }) }
+    return { items: [], cursor: JSON.stringify({ activation, token }), ...(streaming ? { hasMore: true } : {}) }
   }
   const checkpoint = next ?? token
   const rangeEnd = checkpoint === null && end && page.length === 0 && reported == null ? initialEnd : undefined
@@ -461,6 +475,7 @@ function readOpaquePage(source: PollSource, poll: PollDefinition, position: Opaq
   const start = rangeEnd === undefined ? current.start : rangeEnd - 1
   return {
     items,
+    ...(streaming ? { hasMore: page.length > 0 } : {}),
     cursor: JSON.stringify({
       activation, token: checkpoint,
       ...(checkpoint === null && start !== undefined ? { start } : {}),
@@ -491,15 +506,6 @@ function readSequencePage(poll: PollDefinition, position: SequencePosition, payl
     return { items: [], cursor: JSON.stringify({ activation: current.activation, next: first }), hasMore: true }
   }
   return { items, cursor: JSON.stringify({ activation: current.activation, next }), hasMore }
-}
-
-function readOpaqueLink(source: PollSource, poll: PollDefinition, linkField: string, parameter: string,
-  payload: unknown, options: PollOptions): string | undefined {
-  const link = field(payload, linkField)
-  if (link == null) return undefined
-  const token = continuationFromLink(link, parameter, pollRequest(source, poll.id, options).url)
-  if (token === undefined) throw new Error("Invalid catalog poll continuation token.")
-  return token
 }
 
 function readOffsetPage(poll: PollDefinition, position: OffsetPosition, payload: unknown, page: readonly unknown[],
@@ -547,7 +553,7 @@ export function readPollPage(source: PollSource, id: string, payload: unknown, h
   if (!Array.isArray(page) || page.length > maximum) {
     throw new Error("Invalid catalog poll page.")
   }
-  if (poll.cursor.kind === "opaque") return readOpaquePage(source, poll, poll.cursor, payload, page, options)
+  if (poll.cursor.kind === "opaque") return readOpaquePage(source, poll, poll.cursor, payload, page, headers, options)
   if (poll.cursor.kind === "sequence") return readSequencePage(poll, poll.cursor, payload, page, options)
   if (poll.cursor.kind === "window_offset") return readOffsetPage(poll, poll.cursor, payload, page, options)
 

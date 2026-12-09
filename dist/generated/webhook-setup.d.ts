@@ -123,6 +123,13 @@ export declare const webhook_setup: {
         readonly events: readonly ["contact.created", "contact.unsubscribed", "contact.deleted", "contact.mailingList.subscribed", "contact.mailingList.unsubscribed", "campaign.email.sent", "loop.email.sent", "transactional.email.sent", "email.delivered", "email.softBounced", "email.hardBounced", "email.opened", "email.clicked", "email.unsubscribed", "email.resubscribed", "email.spamReported"];
         readonly requires: "Access to Settings and Webhooks in the intended Loops team. Each account supports one endpoint.";
     };
+    readonly okta: {
+        readonly name: "Okta";
+        readonly requiresAccount: false;
+        readonly managedOnly: true;
+        readonly events: readonly ["group.user_membership.add"];
+        readonly requires: "An Okta org and a public HTTPS endpoint. Okta limits an org to 25 active, verified event hooks, each subscribed to at most 300 event types.";
+    };
     readonly paddle: {
         readonly name: "Paddle";
         readonly requiresAccount: false;

@@ -365,9 +365,15 @@ export interface EventsSurface {
     readonly secret: string
     readonly headers: Readonly<Record<string, string>>
     readonly body: string
-    readonly expected: WebhookExampleMetadata & {
+    readonly expected: (WebhookExampleMetadata & {
       readonly proof: "signature"
       readonly events?: readonly WebhookExampleMetadata[]
+    }) | {
+      readonly proof: "shared_token"
+      readonly event: null
+      readonly id: null
+      readonly account: null
+      readonly events?: never
     }
   }[]
   readonly accepts?: readonly CredentialAcceptance[]
@@ -395,12 +401,12 @@ export interface EventsSurface {
   }
   readonly ignore_types?: readonly string[]
   readonly more_verify?: readonly EventVerifier[]
-  readonly notification_poll?: {
-    readonly poll: string
-    readonly subscription_input: string
-    readonly subscription_field: string
-    readonly input_fields: Readonly<Record<string, string>>
-  }
+  readonly notification_poll?: { readonly poll: string } & (
+    { readonly auth: "registration_token"; readonly catch_up_seconds?: number; readonly subscription_input?: never;
+      readonly subscription_field?: never; readonly input_fields?: never } |
+    { readonly auth?: never; readonly catch_up_seconds?: never; readonly subscription_input: string;
+      readonly subscription_field: string; readonly input_fields: Readonly<Record<string, string>> }
+  )
   readonly occurred_at?: { readonly unit: "s" | "ms" | "iso"; readonly value: string }
   readonly requires?: string
   readonly setup?: readonly string[]
@@ -564,8 +570,10 @@ export interface PollDefinition {
     }
     readonly end_field?: string
   } & (
-    { readonly token_field: string; readonly token_from_item_id?: true; readonly token_link_field?: never } |
-    { readonly token_link_field: string; readonly token_field?: never; readonly token_from_item_id?: never }
+    { readonly token_field: string; readonly token_from_item_id?: true; readonly token_link_field?: never; readonly stream_link_header?: never } |
+    { readonly token_link_field: string; readonly token_field?: never; readonly token_from_item_id?: never; readonly stream_link_header?: never } |
+    { readonly stream_link_header: "link"; readonly token_field?: never; readonly token_from_item_id?: never; readonly token_link_field?: never;
+      readonly initial_range?: never; readonly end_field?: never }
   )) | {
     readonly kind: "sequence"
     readonly parameter: string
@@ -591,6 +599,7 @@ export interface PollDefinition {
     readonly settings?: Readonly<Record<string, string>>
     readonly host: string
     readonly max_page_size?: number
+    readonly headers?: Readonly<Record<string, string>>
     readonly body: JsonValue
     readonly start: string
   }[]

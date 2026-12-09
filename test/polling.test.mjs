@@ -8,12 +8,74 @@ import { defineService } from "@checkfu/integrations/validate"
 import airtable from "@checkfu/integrations/services/airtable"
 import { manualWebhookSetup } from "@checkfu/integrations/webhook-setup"
 import * as webhook from "@checkfu/integrations/webhooks"
-const { verifyWebhook, verifyWebhookPoll, webhookPoll, webhookPollEvent } = webhook
+const { verifyWebhook, verifyWebhookPoll, webhookPoll, webhookPollCatchUpSeconds, webhookPollEvent } = webhook
 
 const folder = new URL("../catalog/services/", import.meta.url)
 const polls = readdirSync(folder).filter(name => name.endsWith(".yaml")).flatMap(name => {
   const definition = parse(readFileSync(new URL(name, folder), "utf8"))
   return (definition.reference.surfaces.poll ?? []).map(poll => [definition.id, poll])
+})
+
+test("opaque Link streams bind continuation to the initial route and checkpoint empty pages", async () => {
+  const definition = parse(readFileSync(new URL("airtable.yaml", folder), "utf8"))
+  const { poll: [poll], ...surfaces } = definition.reference.surfaces
+  const source = defineService({
+    format: 1,
+    name: "Private Link stream",
+    id: "private-link-stream",
+    reference: { ...definition.reference, surfaces: {
+      api: surfaces.api,
+      poll: [{ ...poll, request: "GET /v0/bases/{baseId}/webhooks/{webhookId}/payloads", items: "",
+        cursor: { kind: "opaque", parameter: "after", initial_parameter: "since", initial_unit: "iso", stream_link_header: "link" } }],
+    } },
+  })
+  const id = poll.id
+  const options = {
+    inputs: { baseId: "app00000000000000", webhookId: "ach00000000000000" },
+    cursor: null, nowMs: Date.parse("2026-12-07T12:00:00Z"),
+  }
+  const target = new URL(pollRequest(source, id, options).url)
+  const link = token => {
+    const next = new URL(target)
+    next.search = new URLSearchParams({ after: token, attacker: "unused" }).toString()
+    return `<${next.href}>; rel="next"`
+  }
+  const reply = (body, next) => Response.json(body, {
+    headers: { link: `<${target.href}>; rel="self", ${next}` },
+  })
+  const item = { baseTransactionNumber: 1, timestamp: "2026-12-07T12:00:02Z" }
+  const boot = await readPoll(source, id, reply([item], link("first")), options)
+  assert.deepEqual(boot.items, [])
+  assert.equal(boot.hasMore, true)
+  assert.equal(pollRequest(source, id, { ...options, cursor: boot.cursor }).url, target.href)
+
+  const live = { ...options, cursor: boot.cursor }
+  const page = await readPoll(source, id, reply([item], link("first")), live)
+  assert.deepEqual(page.items.map(({ id }) => id), ["1"])
+  assert.equal(page.hasMore, true)
+  const next = { ...options, cursor: page.cursor }
+  const nextUrl = new URL(pollRequest(source, id, next).url)
+  assert.equal(nextUrl.pathname, target.pathname)
+  assert.equal(nextUrl.searchParams.get("after"), "first")
+  assert.equal(nextUrl.searchParams.get("attacker"), null)
+  assert.equal(nextUrl.searchParams.get("limit"), "10")
+  assert.equal(nextUrl.searchParams.get("since"), null)
+  const empty = await readPoll(source, id, reply([], link("advanced")), next)
+  assert.deepEqual(empty.items, [])
+  assert.equal(empty.hasMore, false)
+  assert.equal(new URL(pollRequest(source, id, { ...next, cursor: empty.cursor }).url).searchParams.get("after"), "advanced")
+  assert.deepEqual(await readPoll(source, id, reply([], link("first")), next),
+    { items: [], cursor: page.cursor, hasMore: false })
+  await assert.rejects(readPoll(source, id, Response.json([]), next), /continuation/u)
+  for (const invalid of [
+    link("first"), link("second").replace(target.host, "outside.example"),
+    link("second").replace("/webhooks/", "/other/"),
+    link("second").replace("after=second", "after=second&after=third"),
+    link("second").replace('rel="next"', 'rel="next'),
+    `${link("second")}, ${link("third")}`,
+  ]) {
+    await assert.rejects(readPoll(source, id, reply([item], invalid), next), /continuation|advance/u)
+  }
 })
 
 test("vendor examples bootstrap without replaying existing items", async () => {
@@ -27,15 +89,18 @@ test("vendor examples bootstrap without replaying existing items", async () => {
       assert.equal(request.redirect, "manual", service)
       assert.equal(request.headers.has("authorization"), false, service)
       assert.equal(new URL(request.url).hostname, example.host, service)
-      const start = await readPoll(service, poll.id, Response.json(example.body), options)
+      const start = await readPoll(service, poll.id, Response.json(example.body, { headers: example.headers }), options)
       assert.deepEqual(start.items, [], service)
       assert.ok(start.cursor, service)
       if (poll.cursor.kind === "sequence") {
         // A retry of the first request must reproduce the same activation checkpoint.
-        assert.deepEqual(await readPoll(service, poll.id, Response.json(example.body), options), start, service)
+        assert.deepEqual(await readPoll(service, poll.id, Response.json(example.body, { headers: example.headers }), options), start, service)
         continue
       }
-      const replay = await readPoll(service, poll.id, Response.json(example.body), { ...options, cursor: start.cursor })
+      const streaming = poll.cursor.stream_link_header === "link"
+      const followup = Response.json(streaming ? [] : example.body, { headers: example.headers })
+      const replay = await readPoll(service, poll.id, followup, { ...options, cursor: start.cursor })
+      if (streaming) assert.equal(replay.hasMore, false, service)
       assert.deepEqual(replay.items, [], service)
       if (poll.cursor.kind === "watermark" && replay.cursor !== start.cursor) {
         const resumed = new URL(pollRequest(service, poll.id, { ...options, cursor: replay.cursor }).url)
@@ -437,6 +502,50 @@ test("a signed notification wakes only its registered poll and never supplies a 
     assert.equal(webhookPoll(source, { id: "../another", inputs: { baseId } }), null)
   }
   assert.equal(webhookPoll("typeform", binding), null)
+})
+
+test("a registration token can only wake its bound stream without interpreting callback bytes", async () => {
+  const definition = parse(readFileSync(new URL("okta.yaml", folder), "utf8"))
+  definition.surfaces = { webhook: { setup: "generate" } }
+  const events = definition.reference.surfaces.events
+  for (const key of ["handshake", "batch", "event_type", "event_id", "occurred_at"]) delete events[key]
+  events.notification_poll = { poll: "group_membership_additions", auth: "registration_token" }
+  const source = defineService({ ...definition, id: "private-registration-wake" })
+  const binding = { id: "bound-registration", inputs: {} }
+  const key = "whsec_fixture_registration_key"
+  const request = (token, body = '{"eventId":"untrusted","tenant":"untrusted"}') => ({
+    headers: new Headers({ authorization: token }),
+    body: new TextEncoder().encode(body),
+  })
+  assert.equal(manualWebhookSetup(source), null)
+  assert.equal(webhookPollEvent(source), "group.user_membership.add")
+  assert.equal(webhookPollCatchUpSeconds(source), null)
+  assert.equal(webhookPollCatchUpSeconds("airtable"), null)
+  assert.equal(webhookPollCatchUpSeconds("okta"), 60)
+  const planned = { poll: "group_membership_additions", inputs: {} }
+  assert.deepEqual(webhookPoll(source, binding), planned)
+  assert.deepEqual(await verifyWebhookPoll(source, request(key), key, binding), planned)
+  assert.deepEqual(await verifyWebhookPoll(source, request(key, "ignored body"), key, binding), planned)
+  for (const token of ["wrong", `${key}, ${key}`]) {
+    assert.equal(await verifyWebhookPoll(source, request(token), key, binding), null)
+  }
+  assert.equal(await verifyWebhookPoll(source, request(key), key, { ...binding, id: "" }), null)
+  const proof = await verifyWebhook(source, request(key), key)
+  assert.equal(proof.ok, true)
+  assert.equal(proof.ok && proof.id, null)
+  assert.equal(proof.ok && proof.event, null)
+  for (const change of [
+    { notification_poll: { ...events.notification_poll, subscription_field: "untrusted" } },
+    { notification_poll: { ...events.notification_poll, catch_up_seconds: 0 } },
+    { notification_poll: { ...events.notification_poll, catch_up_seconds: 301 } },
+    { verify: { type: "token", body_field: "token" } },
+    { subscribe: { ...events.subscribe, secret: { from_response: "{token}" } } },
+    { event_id: "{body.eventId}" },
+  ]) {
+    const invalid = structuredClone(definition)
+    Object.assign(invalid.reference.surfaces.events, change)
+    assert.throws(() => defineService(invalid), /notification poll|secret/iu)
+  }
 })
 
 test("notification poll definitions require a signed and fully bound subscription", () => {

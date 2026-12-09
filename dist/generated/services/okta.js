@@ -2,6 +2,11 @@ export default {
     "format": 1,
     "id": "okta",
     "name": "Okta",
+    "surfaces": {
+        "webhook": {
+            "setup": "generate"
+        }
+    },
     "reference": {
         "domain": "okta.com",
         "categories": [
@@ -29,6 +34,54 @@ export default {
                     "name": "{companyName}"
                 }
             },
+            "poll": [
+                {
+                    "id": "group_membership_additions",
+                    "summary": "Follow additions to groups in the org System Log.",
+                    "credential": "api_token",
+                    "request": "GET /api/v1/logs",
+                    "query": {
+                        "sortOrder": "ASCENDING",
+                        "filter": "eventType eq \"group.user_membership.add\"",
+                        "limit": 10
+                    },
+                    "page_size_parameter": "limit",
+                    "items": "",
+                    "item_id": "uuid",
+                    "occurred_at": {
+                        "unit": "iso",
+                        "value": "published"
+                    },
+                    "cursor": {
+                        "kind": "opaque",
+                        "parameter": "after",
+                        "initial_parameter": "since",
+                        "initial_unit": "iso",
+                        "stream_link_header": "link"
+                    },
+                    "examples": [
+                        {
+                            "source": "https://developer.okta.com/docs/reference/system-log-query/",
+                            "host": "fixture-tenant.okta.com",
+                            "settings": {
+                                "host": "fixture-tenant.okta.com"
+                            },
+                            "inputs": {},
+                            "start": "2026-12-07T12:00:00Z",
+                            "headers": {
+                                "link": "<https://fixture-tenant.okta.com/api/v1/logs?limit=10&after=1765195198000_1>; rel=\"next\""
+                            },
+                            "body": [
+                                {
+                                    "uuid": "b1d7f173-4ce8-4b1d-af42-929778933b09",
+                                    "published": "2026-12-07T11:59:58Z",
+                                    "eventType": "group.user_membership.add"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ],
             "events": {
                 "accepts": [
                     {
@@ -37,11 +90,9 @@ export default {
                 ],
                 "requires": "An Okta org and a public HTTPS endpoint. Okta limits an org to 25 active, verified event hooks, each subscribed to at most 300 event types.",
                 "setup": [
-                    "In the Okta Admin Console, go to Workflow, Event Hooks and add an event hook.",
-                    "Enter this as the endpoint URL: {events_url}",
-                    "Choose the event types to deliver.",
-                    "Enter a secret string of your choice as the authorization value, and copy the same string into the box below. Okta sends it in the Authorization header of every request.",
-                    "Choose Verify. Okta sends one GET request with an x-okta-verification-challenge header and expects the value back in a JSON object named verification."
+                    "Connect an Okta Management API credential that can manage event hooks and read the System Log.",
+                    "Event hooks require one-time verification of the callback endpoint.",
+                    "Incoming notifications wake the polling recipe for additions to groups."
                 ],
                 "types": [
                     {
@@ -212,30 +263,33 @@ export default {
                         }
                     }
                 },
-                "handshake": {
-                    "when": {
-                        "method": "GET",
-                        "header": "x-okta-verification-challenge"
-                    },
-                    "respond": {
-                        "status": 200,
-                        "headers": {
-                            "Content-Type": "application/json"
-                        },
-                        "body": "{\"verification\":\"{header.x-okta-verification-challenge}\"}"
-                    }
-                },
                 "verify": {
                     "type": "token",
                     "header": "Authorization"
                 },
-                "batch": "body.data.events",
-                "event_type": "{event.eventType}",
-                "event_id": "{event.uuid}",
-                "occurred_at": {
-                    "value": "{event.published}",
-                    "unit": "iso"
-                }
+                "notification_poll": {
+                    "auth": "registration_token",
+                    "poll": "group_membership_additions",
+                    "catch_up_seconds": 60
+                },
+                "examples": [
+                    {
+                        "name": "Header-authenticated notification with a fixture-only token",
+                        "source": "https://developer.okta.com/docs/concepts/event-hooks/",
+                        "at": "2026-12-07T12:00:00Z",
+                        "secret": "fixture-registration-key",
+                        "headers": {
+                            "Authorization": "fixture-registration-key"
+                        },
+                        "body": "{\"data\":{\"events\":[{\"eventType\":\"group.user_membership.add\",\"uuid\":\"fixture-notification-id\"}]}}",
+                        "expected": {
+                            "proof": "shared_token",
+                            "event": null,
+                            "id": null,
+                            "account": null
+                        }
+                    }
+                ]
             }
         },
         "settings": [

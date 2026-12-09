@@ -4,9 +4,11 @@ export function configuredWebhookSetup(id, service) {
     const events = service.reference.surfaces.events;
     const handshake = plan?.handshake;
     const provisioningAcknowledgement = handshake?.kind === "response" && handshake.field === undefined;
-    if (plan === null || (handshake !== undefined && !provisioningAcknowledgement) || plan.verify.length === 0 || plan.verify.some(spec => spec.type === "ed25519" || spec.signed_content?.includes("{url}")))
+    if (plan === null || (handshake !== undefined && !provisioningAcknowledgement) || plan.verify.some(spec => spec.type === "ed25519" || spec.signed_content?.includes("{url}")))
         return null;
     const notification = plan.notificationPoll;
+    if (plan.verify.length === 0 && notification?.registrationToken !== true)
+        return null;
     if (notification === undefined && (plan.setup !== "import" ||
         plan.fields.event === undefined || plan.fields.id === undefined))
         return null;

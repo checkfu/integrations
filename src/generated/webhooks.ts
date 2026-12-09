@@ -1391,6 +1391,28 @@ export const webhooks = {
       "Back in Notion, choose Verify, paste the token, and confirm."
     ]
   },
+  "okta": {
+    "name": "Okta",
+    "setup": "generate",
+    "verify": [],
+    "fields": {},
+    "notificationPoll": {
+      "event": "group.user_membership.add",
+      "poll": "group_membership_additions",
+      "registrationToken": true,
+      "catchUpSeconds": 60,
+      "inputs": []
+    },
+    "instructions": [
+      "Connect an Okta Management API credential that can manage event hooks and read the System Log.",
+      "Event hooks require one-time verification of the callback endpoint.",
+      "Incoming notifications wake the polling recipe for additions to groups."
+    ],
+    "sharedToken": {
+      "header": "Authorization",
+      "maxLength": 512
+    }
+  },
   "paddle": {
     "name": "Paddle",
     "protocol": "paddle-hmac",

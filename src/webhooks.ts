@@ -57,16 +57,13 @@ export interface WebhookDefinition extends WebhookAdapter {
   readonly idBodyTimestamp?: string
   readonly idFromSignature?: true
   readonly eventShapes?: EventsSurface["event_shapes"]
-  readonly notificationPoll?: {
-    readonly event: string
-    readonly poll: string
-    readonly inputs: readonly {
-      readonly input: string
-      readonly field: string
-      readonly fromReceipt?: true
-      readonly pattern?: string
-    }[]
-  }
+  readonly notificationPoll?: { readonly event: string; readonly poll: string } & (
+    { readonly registrationToken: true; readonly catchUpSeconds?: number;
+      readonly inputs: readonly { readonly input: string; readonly pattern?: string }[] } |
+    { readonly registrationToken?: never; readonly inputs: readonly {
+      readonly input: string; readonly field: string; readonly fromReceipt?: true; readonly pattern?: string
+    }[] }
+  )
   readonly batch?: { readonly outer: string; readonly inner?: string }
   readonly equalFields?: readonly (readonly [string, string])[]
   readonly bodyFormats?: readonly ("json" | "form")[]
@@ -148,9 +145,12 @@ export interface WebhookPoll {
 }
 
 function boundWebhookPoll(plan: NonNullable<WebhookDefinition["notificationPoll"]>, binding: WebhookPollBinding): WebhookPoll | null {
+  if (!isOpaqueId(binding.id)) return null
   const entries: Array<readonly [string, string]> = []
-  for (const { input, fromReceipt, pattern } of plan.inputs) {
-    const value = fromReceipt ? binding.id : Object.hasOwn(binding.inputs, input) ? binding.inputs[input] : undefined
+  for (const rule of plan.inputs) {
+    const { input, pattern } = rule
+    const value = "fromReceipt" in rule && rule.fromReceipt ? binding.id :
+      Object.hasOwn(binding.inputs, input) ? binding.inputs[input] : undefined
     if (typeof value !== "string" || !isOpaqueId(value) || (pattern !== undefined && !new RegExp(pattern, "u").test(value))) {
       return null
     }
@@ -170,15 +170,28 @@ export function webhookPollEvent(source: WebhookSource): string | null {
   return getWebhook(source)?.notificationPoll?.event ?? null
 }
 
-/** Authenticate a notification and match every signed identifier to the saved registration. */
+/** The maximum time to keep checking an idle feed after an authenticated wake. */
+export function webhookPollCatchUpSeconds(source: WebhookSource): number | null {
+  const plan = getWebhook(source)?.notificationPoll
+  return plan?.registrationToken === true ? plan.catchUpSeconds ?? null : null
+}
+
+/** Authenticate a wake for the saved registration. Only the poll supplies delivery data. */
 export async function verifyWebhookPoll(
   source: WebhookSource, request: WebhookRequest, secrets: WebhookSecrets, binding: WebhookPollBinding,
   options: SignedWebhookOptions = {},
 ): Promise<WebhookPoll | null> {
-  const plan = getWebhook(source)?.notificationPoll
+  const definition = getWebhook(source)
+  const plan = definition?.notificationPoll
   if (plan === undefined) return null
   const prepared = boundWebhookPoll(plan, binding)
   if (prepared === null) return null
+  if (plan.registrationToken === true) {
+    const token = definition?.sharedToken
+    if (token === undefined) return null
+    const proof = await withSecrets(secrets, key => verifySharedToken(token, request.headers, {}, key))
+    return typeof proof === "string" ? null : prepared
+  }
   const proof = await verifyWebhook(source, request, secrets, options)
   return proof.ok && proof.proof === "signature" &&
     plan.inputs.every(({ input, field }) => bodyValue(proof.payload, field) === prepared.inputs[input]) ? prepared : null

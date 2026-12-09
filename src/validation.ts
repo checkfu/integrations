@@ -942,9 +942,12 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
       for (const [index, example] of surface.examples.entries()) {
         const at = `${path}.examples.${index}`
         const expected = isMapping(example) && isMapping(example.expected) ? example.expected : null
+        const wakeExample = isMapping(surface.notification_poll) && surface.notification_poll.auth === "registration_token" &&
+          expected?.proof === "shared_token" && expected.event === null && expected.id === null && expected.account === null &&
+          expected.events === undefined
         if (!isMapping(example) || !isMapping(example.headers) ||
           Object.keys(example.headers).length === 0 || Object.values(example.headers).some(value => typeof value !== "string") ||
-          expected === null || expected.proof !== "signature" || !hasMetadata(expected) ||
+          expected === null || (expected.proof !== "signature" && !wakeExample) || !hasMetadata(expected) ||
           (expected.events !== undefined && (!Array.isArray(expected.events) || !expected.events.every(hasMetadata))) ||
           typeof example.at !== "string" || !Number.isFinite(Date.parse(example.at))) {
           throw new Error(`${at}: expected dated request bytes, headers and an expected verification result`)
@@ -1155,6 +1158,9 @@ export function validateReference(
         }
         const cursor = poll.cursor
         requireText(cursor.parameter, `${path}.cursor.parameter`)
+        if (cursor.stream_link_header !== undefined && cursor.kind !== "opaque") {
+          throw new Error(`${path}.cursor.stream_link_header: expected an opaque cursor`)
+        }
         const pageParameter = cursor.kind === "opaque" ? cursor.initial_parameter : cursor.page_parameter
         let endParameter: string | undefined
         if (cursor.kind === "opaque") {
@@ -1164,7 +1170,12 @@ export function validateReference(
               throw new Error(`${path}.cursor.${field}: expected a query parameter name`)
             }
           }
-          if (cursor.token_link_field === undefined) {
+          if (cursor.stream_link_header !== undefined) {
+            if (cursor.stream_link_header !== "link" || cursor.token_link_field !== undefined || cursor.token_field !== undefined ||
+              cursor.token_from_item_id !== undefined || cursor.end_field !== undefined || cursor.initial_range !== undefined) {
+              throw new Error(`${path}.cursor.stream_link_header: expected the Link header as the only continuation for an open stream`)
+            }
+          } else if (cursor.token_link_field === undefined) {
             requireText(cursor.token_field, `${path}.cursor.token_field`)
           } else {
             requireText(cursor.token_link_field, `${path}.cursor.token_link_field`)
@@ -1281,7 +1292,7 @@ export function validateReference(
           minimum < 1 || parameter === undefined)) {
           throw new Error(`${path}.minimum_page_size: expected a positive minimum with an explicit page size`)
         }
-        if ((cursor.kind === "window_offset" || cursor.kind === "watermark" || cursor.kind === "sequence") &&
+        if ((cursor.kind === "window_offset" || cursor.kind === "watermark" || cursor.kind === "sequence" || cursor.stream_link_header !== undefined) &&
           parameter === undefined) {
           throw new Error(`${path}.page_size_parameter: expected a bounded page size query field`)
         }
