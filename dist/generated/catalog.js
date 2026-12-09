@@ -1360,6 +1360,14 @@ export const catalog = [
         "categories": [
             "email"
         ],
+        "configuredApiActions": [
+            {
+                "name": "get_hosting_domain",
+                "settings": [
+                    "newsletter_id"
+                ]
+            }
+        ],
         "capabilities": [
             {
                 "kind": "connector",
@@ -4643,6 +4651,14 @@ export const catalog = [
         "categories": [
             "customer-support"
         ],
+        "configuredApiActions": [
+            {
+                "name": "get_current_user",
+                "settings": [
+                    "org"
+                ]
+            }
+        ],
         "capabilities": [
             {
                 "kind": "connector",
@@ -4755,6 +4771,14 @@ export const catalog = [
         "domain": "lever.co",
         "categories": [
             "hr"
+        ],
+        "configuredApiActions": [
+            {
+                "name": "get_user",
+                "settings": [
+                    "user_id"
+                ]
+            }
         ],
         "capabilities": [
             {
@@ -5163,6 +5187,14 @@ export const catalog = [
         "domain": "joinmastodon.org",
         "categories": [
             "social"
+        ],
+        "configuredApiActions": [
+            {
+                "name": "get_current_account",
+                "settings": [
+                    "host"
+                ]
+            }
         ],
         "capabilities": [
             {
@@ -6288,6 +6320,15 @@ export const catalog = [
         "categories": [
             "analytics"
         ],
+        "configuredApiActions": [
+            {
+                "name": "get_segment",
+                "settings": [
+                    "region",
+                    "segment_id"
+                ]
+            }
+        ],
         "capabilities": [
             {
                 "kind": "connector",
@@ -6517,6 +6558,14 @@ export const catalog = [
         "categories": [
             "communications"
         ],
+        "configuredApiActions": [
+            {
+                "name": "read_account",
+                "settings": [
+                    "auth_id"
+                ]
+            }
+        ],
         "capabilities": [
             {
                 "kind": "connector",
@@ -6615,6 +6664,14 @@ export const catalog = [
         "domain": "printful.com",
         "categories": [
             "commerce"
+        ],
+        "configuredApiActions": [
+            {
+                "name": "get_store",
+                "settings": [
+                    "store_id"
+                ]
+            }
         ],
         "capabilities": [
             {
@@ -6986,6 +7043,14 @@ export const catalog = [
             "communications",
             "messaging"
         ],
+        "configuredApiActions": [
+            {
+                "name": "get_voice",
+                "settings": [
+                    "voice_id"
+                ]
+            }
+        ],
         "capabilities": [
             {
                 "kind": "connector",
@@ -7000,6 +7065,14 @@ export const catalog = [
         "domain": "retool.com",
         "categories": [
             "infrastructure"
+        ],
+        "configuredApiActions": [
+            {
+                "name": "list_users",
+                "settings": [
+                    "tenant"
+                ]
+            }
         ],
         "capabilities": [
             {
@@ -7152,6 +7225,14 @@ export const catalog = [
         "domain": "sage.com",
         "categories": [
             "accounting"
+        ],
+        "configuredApiActions": [
+            {
+                "name": "get_sandbox",
+                "settings": [
+                    "sandbox_key"
+                ]
+            }
         ],
         "capabilities": [
             {
@@ -7844,6 +7925,14 @@ export const catalog = [
         "categories": [
             "incident-management"
         ],
+        "configuredApiActions": [
+            {
+                "name": "get_page",
+                "settings": [
+                    "page_id"
+                ]
+            }
+        ],
         "capabilities": [
             {
                 "kind": "connector",
@@ -8125,6 +8214,14 @@ export const catalog = [
             "project-management",
             "productivity"
         ],
+        "configuredApiActions": [
+            {
+                "name": "get_current_person",
+                "settings": [
+                    "host"
+                ]
+            }
+        ],
         "capabilities": [
             {
                 "kind": "connector",
@@ -8228,6 +8325,14 @@ export const catalog = [
         "categories": [
             "productivity",
             "project-management"
+        ],
+        "configuredApiActions": [
+            {
+                "name": "get_project",
+                "settings": [
+                    "project_id"
+                ]
+            }
         ],
         "capabilities": [
             {
@@ -8362,6 +8467,14 @@ export const catalog = [
             "customer-support",
             "marketing"
         ],
+        "configuredApiActions": [
+            {
+                "name": "get_business_categories",
+                "settings": [
+                    "business_unit_id"
+                ]
+            }
+        ],
         "capabilities": [
             {
                 "kind": "connector",
@@ -8452,6 +8565,15 @@ export const catalog = [
             "databases",
             "infrastructure"
         ],
+        "configuredApiActions": [
+            {
+                "name": "get_collection",
+                "settings": [
+                    "host",
+                    "collection"
+                ]
+            }
+        ],
         "capabilities": [
             {
                 "kind": "connector",
@@ -8540,6 +8662,14 @@ export const catalog = [
         "domain": "vapi.ai",
         "categories": [
             "communications"
+        ],
+        "configuredApiActions": [
+            {
+                "name": "get_assistant",
+                "settings": [
+                    "assistant_id"
+                ]
+            }
         ],
         "capabilities": [
             {
@@ -8668,6 +8798,15 @@ export const catalog = [
         "categories": [
             "commerce"
         ],
+        "configuredApiActions": [
+            {
+                "name": "get_product",
+                "settings": [
+                    "store",
+                    "product_id"
+                ]
+            }
+        ],
         "capabilities": [
             {
                 "kind": "connector",
@@ -8713,6 +8852,15 @@ export const catalog = [
         "categories": [
             "databases",
             "infrastructure"
+        ],
+        "configuredApiActions": [
+            {
+                "name": "get_collection",
+                "settings": [
+                    "host",
+                    "collection"
+                ]
+            }
         ],
         "capabilities": [
             {
@@ -8844,6 +8992,14 @@ export const catalog = [
         "domain": "wise.com",
         "categories": [
             "payments"
+        ],
+        "configuredApiActions": [
+            {
+                "name": "get_profile",
+                "settings": [
+                    "profile_id"
+                ]
+            }
         ],
         "capabilities": [
             {
@@ -9418,6 +9574,14 @@ export const catalog = [
         "categories": [
             "chat",
             "communications"
+        ],
+        "configuredApiActions": [
+            {
+                "name": "get_current_user",
+                "settings": [
+                    "realm"
+                ]
+            }
         ],
         "capabilities": [
             {

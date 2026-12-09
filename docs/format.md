@@ -99,6 +99,9 @@ are available as typed JavaScript objects through the per-definition exports.
   Path placeholders, fields with `in: query`, and body fields remain separate.
   A selected action can bind a public path setting supplied by the host or its
   catalog default. The resulting document exposes the remaining path inputs.
+  Catalog entries list `configuredApiActions` when the selected action needs
+  setup settings and a catalog example can be projected with those settings.
+  The list contains only action names and public setting IDs.
   A named action can describe an `application/*+json` response type. An explicit
   `request_media_type` of `application/json` also applies to `actionRequest`, including
   when the service's general API request format is form encoding.
