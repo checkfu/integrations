@@ -49,6 +49,7 @@ export interface WebhookDefinition extends WebhookAdapter {
         readonly type: "standard_webhooks";
     }))[];
     readonly fields: WebhookFields;
+    readonly idBodyTimestamp?: string;
     readonly eventShapes?: EventsSurface["event_shapes"];
     readonly batch?: {
         readonly outer: string;

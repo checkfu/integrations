@@ -1,7 +1,16 @@
+import { encodeHex } from "./signatures.ts"
+
+const encoder = new TextEncoder()
 const decoder = new TextDecoder("utf-8", { fatal: true })
 
 export function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return value !== null && typeof value === "object" && !Array.isArray(value)
+}
+
+export async function digestWebhookBody(payload: Readonly<Record<string, unknown>>, timestamp: string): Promise<string> {
+  const { [timestamp]: _, ...event } = payload
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(JSON.stringify(event)))
+  return encodeHex(new Uint8Array(digest))
 }
 
 export function isPositiveInt64(value: string): boolean {

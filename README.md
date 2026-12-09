@@ -106,9 +106,10 @@ Documentation-based checks cover bitbucket, box, calendly, canny, checkr, circle
 Sources awaiting vendor evidence include notion.
 <!-- catalog-coverage:end -->
 
-The `webhookExceptions` export lists the two sources that need extra code to
-derive delivery IDs. GitHub uses the authenticated signature. Linear hashes
-the signed event without its send timestamp to recognize retries.
+The shared webhook verifier can hash the signed event without its send
+timestamp to recognize retries. GitHub still derives the delivery ID from the
+authenticated signature in code. The `webhookExceptions` export remains
+available for existing callers.
 
 ## Install
 
