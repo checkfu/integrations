@@ -154,6 +154,10 @@ export declare const api: {
                     readonly value: "Bearer {token}";
                 };
             }];
+            readonly check: {
+                readonly request: "GET /baseUris";
+                readonly response_fields: readonly ["apiAccessPoint", "webAccessPoint"];
+            };
             readonly actions: readonly [{
                 readonly name: "read_access_points";
                 readonly request: "GET /baseUris";
@@ -1649,6 +1653,15 @@ export declare const api: {
                     };
                 };
             }];
+            readonly check: {
+                readonly request: "POST /graphql";
+                readonly body: {
+                    readonly query: "query { ping }";
+                };
+                readonly expect: {
+                    readonly "data.ping": "pong";
+                };
+            };
             readonly actions: readonly [{
                 readonly name: "ping";
                 readonly request: "POST /graphql";

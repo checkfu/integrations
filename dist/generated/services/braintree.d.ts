@@ -60,6 +60,60 @@ declare const _default: {
                         };
                     };
                 }];
+                readonly check: {
+                    readonly request: "POST /graphql";
+                    readonly body: {
+                        readonly query: "query { ping }";
+                    };
+                    readonly expect: {
+                        readonly "data.ping": "pong";
+                    };
+                    readonly examples: readonly [{
+                        readonly credential: "server_keys";
+                        readonly setup_credentials: readonly [];
+                        readonly credential_values: {
+                            readonly public_key: "fixture_public";
+                            readonly private_key: "fixture_private";
+                        };
+                        readonly settings: {
+                            readonly environment: "sandbox";
+                        };
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://payments.sandbox.braintree-api.com/graphql";
+                            readonly headers: {
+                                readonly "Content-Type": "application/json";
+                                readonly "Braintree-Version": "2019-01-01";
+                            };
+                            readonly body: {
+                                readonly query: "query { ping }";
+                            };
+                        };
+                        readonly auth_headers: {
+                            readonly Authorization: "Basic Zml4dHVyZV9wdWJsaWM6Zml4dHVyZV9wcml2YXRl";
+                        };
+                        readonly response: {
+                            readonly body: {
+                                readonly data: {
+                                    readonly ping: "pong";
+                                };
+                            };
+                            readonly account: null;
+                        };
+                        readonly refused_responses: readonly [{
+                            readonly data: null;
+                            readonly errors: readonly [{
+                                readonly extensions: {
+                                    readonly errorClass: "AUTHENTICATION";
+                                };
+                            }];
+                        }];
+                        readonly rejected_settings: readonly [{
+                            readonly setting: "environment";
+                            readonly value: "another.example";
+                        }];
+                    }];
+                };
                 readonly actions: readonly [{
                     readonly name: "ping";
                     readonly request: "POST /graphql";
@@ -115,7 +169,7 @@ declare const _default: {
         readonly gaps: readonly [{
             readonly surface: "api";
             readonly needs: "api.braintree_graphql_check";
-            readonly detail: "Both actions require a fixed JSON POST body, which the credential-check planner does not support. The vendor documents pong for several credential types. It confirms connectivity and carries no account identity. A future server-key identity check can use the viewer query and require a nonempty data.viewer.merchant.id with no GraphQL errors. HTTP 200 alone is insufficient. A real owner-key receipt remains unverified. The package plans the fixed actions but does not project them to OpenAPI.";
+            readonly detail: "The fixed ping query requires a credential. The sandbox returned HTTP 200 with a GraphQL authentication error without one. A successful pong carries no merchant identity. An owner-issued server key pair is still needed for a live success receipt. The package plans the fixed actions but does not project them to OpenAPI.";
         }, {
             readonly surface: "sign-in";
             readonly needs: "signin.braintree_oauth_beta";
