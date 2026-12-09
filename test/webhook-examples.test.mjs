@@ -30,27 +30,6 @@ test("CircleCI signing agrees with the published non-JSON golden vector", async 
   })
 })
 
-// https://docs.lemonsqueezy.com/help/webhooks/webhook-requests
-// https://docs.lemonsqueezy.com/help/webhooks/signing-requests
-test("Lemon Squeezy reads the event from the signed resource envelope", async () => {
-  const secret = "fixture-lemon-squeezy"
-  const body = Buffer.from('{"meta":{"event_name":"order_created"},"data":{"type":"orders","id":"1"}}')
-  const signature = createHmac("sha256", secret).update(body).digest("hex")
-  const headers = new Headers({
-    "X-Signature": signature,
-    "X-Event-Name": "order_refunded",
-  })
-  const result = await verifyWebhook("lemonsqueezy", { body, headers }, secret)
-  assert.equal(result.ok, true)
-  assert.equal(result.event, "order_created")
-  assert.equal(result.id, null)
-  assert.equal(result.account, null)
-  const changed = Buffer.from(body.toString().replace("order_created", "order_refunded"))
-  assert.deepEqual(await verifyWebhook("lemonsqueezy", { body: changed, headers }, secret), {
-    ok: false, reason: "signature",
-  })
-})
-
 // https://developers.docusign.com/platform/webhooks/connect/json-sim-event-model
 // https://github.com/docusign/code-examples-node/blob/master/lib/connect/examples/validateWebhookMessage.js
 test("Docusign verifies the JSON SIM bytes against any configured signature slot", async () => {
@@ -95,8 +74,23 @@ for (const { source, at, name, secret, headers: sampleHeaders, body: sampleBody,
     const result = await verifyWebhook(source, { headers, body }, secret, timing)
     assert.equal(result.ok, true)
     const { events } = /** @type {{ events?: import("@checkfu/integrations/webhooks").VerifiedWebhook["events"] }} */ (result)
+    const { claimed, payload, ...expectedMetadata } = expected
     assert.deepEqual({ proof: result.proof, ...metadata(result),
-      ...(events === undefined ? {} : { events: events.map(metadata) }) }, expected)
+      ...(events === undefined ? {} : { events: events.map(metadata) }) }, expectedMetadata)
+    if (payload !== undefined) assert.deepEqual(result.payload, payload)
+    if (claimed !== undefined) {
+      assert.deepEqual(result.claimed, claimed)
+      for (const [field, template] of [["event", plan.fields.claimedEvent], ["id", plan.fields.claimedId]]) {
+        const name = /^\{header\.([a-z0-9_-]+)\}$/iu.exec(template ?? "")?.[1]
+        if (name === undefined || claimed[field] === null) continue
+        const tamperedHeaders = new Headers(headers)
+        const tamperedValue = "altered-unsigned-value"
+        tamperedHeaders.set(name, tamperedValue)
+        assert.deepEqual(await verifyWebhook(source, { headers: tamperedHeaders, body }, secret, timing), {
+          ...result, claimed: { ...claimed, [field]: tamperedValue },
+        })
+      }
+    }
 
     const changedHeaders = new Headers(headers)
     changedHeaders.set(proofHeader, headers.get(proofHeader) + "tampered")
@@ -133,32 +127,6 @@ test("unsigned content type cannot change the interpretation of a signed body", 
   assert.equal(original.id, "Ev123")
   request.headers.set("content-type", "application/x-www-form-urlencoded")
   assert.deepEqual(await verifyWebhook("slack", request, secret), original)
-})
-
-// Bitbucket's published Node.js signature example and documented delivery headers.
-// https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/#Validating-webhook-deliveries
-// https://support.atlassian.com/bitbucket-cloud/docs/event-payloads/
-test("Bitbucket signs the raw body and keeps delivery headers under claims", async () => {
-  const body = Buffer.from('{"hello":"world","webhook":"secret"}')
-  const headers = new Headers({
-    "x-hub-signature": "sha256=c48e50b1d349b665dd7bf48bd243f22d5a22758c3f86714f0774aac3cab8fc5e",
-    "x-event-key": "repo:push",
-    "x-request-uuid": "00000000-0000-4000-8000-000000000001",
-  })
-  const key = "It's a Secret to Everybody"
-  const result = await verifyWebhook("bitbucket", { body, headers }, key)
-  assert.deepEqual(result, {
-    ok: true, proof: "signature", event: null, id: null, account: null,
-    claimed: { event: "repo:push", id: "00000000-0000-4000-8000-000000000001" },
-    payload: { hello: "world", webhook: "secret" },
-  })
-  assert.deepEqual(await verifyWebhook("bitbucket", { body: Buffer.concat([body, Buffer.from("\n")]), headers }, key), {
-    ok: false, reason: "signature",
-  })
-  headers.set("x-event-key", "repo:updated")
-  assert.deepEqual(await verifyWebhook("bitbucket", { body, headers }, key), {
-    ...result, claimed: { ...result.claimed, event: "repo:updated" },
-  })
 })
 
 // https://raw.githubusercontent.com/square/square-nodejs-sdk/master/tests/integration/webhooks.test.ts

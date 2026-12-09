@@ -68,6 +68,23 @@ declare const _default: {
                 }];
             };
             readonly events: {
+                readonly examples: readonly [{
+                    readonly name: "Signed event name takes precedence over an unsigned header";
+                    readonly source: "https://docs.lemonsqueezy.com/help/webhooks/signing-requests";
+                    readonly at: "2026-12-09T00:00:00Z";
+                    readonly secret: "fixture-lemon-squeezy";
+                    readonly headers: {
+                        readonly "x-signature": "aad588e52604fb1302c9834574788ec8a8212f4f5a0a940887a4d7310e52a9ca";
+                        readonly "x-event-name": "order_refunded";
+                    };
+                    readonly body: "{\"meta\":{\"event_name\":\"order_created\"},\"data\":{\"type\":\"orders\",\"id\":\"1\"}}";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "order_created";
+                        readonly id: null;
+                        readonly account: null;
+                    };
+                }];
                 readonly accepts: readonly [{
                     readonly credential: "signing_secret";
                 }];

@@ -155,7 +155,10 @@ are available as typed JavaScript objects through the per-definition exports.
   the same YAML so the shared suite can run them against the compiled verifier.
   Published request `examples` supply the vendor `source`,
   published fixture `secret`, exact `body`, `headers`, signing time `at`,
-  and the `expected` `proof` and metadata. A signed batch includes an ordered
+  and the `expected` `proof` and metadata. Signed examples can also declare the expected
+  decoded `payload` and unsigned `claimed` event and ID. The shared verifier suite mutates
+  direct claim headers and checks that authenticated metadata and payload stay the same.
+  A signed batch includes an ordered
   `expected.events` array of event names, IDs, and accounts. These fields contain
   public test data. A signed batch can use `type_from_key` with `in: event` to
   select a delivery type when exactly one declared key is present on that event.
