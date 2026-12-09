@@ -56,6 +56,7 @@ reference:
       subscribe:
         credential: access_token
         request: POST /v2/webhooks/subscriptions
+        api_headers: [Square-Version]
         inputs:
           - id: name
             label: Subscription name
@@ -75,6 +76,24 @@ reference:
         unsubscribe: DELETE /v2/webhooks/subscriptions/{subscription_id}
         response_example:
           source: https://developer.squareup.com/reference/square/webhook-subscriptions-api/create-webhook-subscription
+          request_url: https://example.com/webhooks
+          request_events: [invoice.published]
+          request:
+            method: POST
+            url: https://connect.squareup.com/v2/webhooks/subscriptions
+            inputs: { name: Invoices }
+            headers: { Square-Version: "2026-11-18", Content-Type: application/json }
+            body:
+              subscription:
+                name: Invoices
+                event_types: [invoice.published]
+                notification_url: https://example.com/webhooks
+                api_version: "2026-11-18"
+                enabled: true
+          cleanup_request:
+            method: DELETE
+            url: https://connect.squareup.com/v2/webhooks/subscriptions/fixture-subscription
+            headers: { Square-Version: "2026-11-18" }
           body:
             subscription:
               id: fixture-subscription

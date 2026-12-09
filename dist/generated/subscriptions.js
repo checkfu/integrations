@@ -3694,6 +3694,9 @@ export const subscriptions = {
         "send": {
             "header": "Authorization",
             "value": "Bearer {token}"
+        },
+        "headers": {
+            "square-version": "2026-11-18"
         }
     },
     "squarespace": {

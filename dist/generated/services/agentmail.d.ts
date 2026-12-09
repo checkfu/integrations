@@ -152,6 +152,26 @@ declare const _default: {
                     readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
                     readonly response_example: {
                         readonly source: "https://docs.agentmail.to/api-reference/webhooks/create.md";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["message.received", "message.sent"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://api.agentmail.eu/v0/webhooks";
+                            readonly settings: {
+                                readonly region: "eu";
+                            };
+                            readonly headers: {
+                                readonly "Content-Type": "application/json";
+                            };
+                            readonly body: {
+                                readonly url: "https://example.com/webhooks";
+                                readonly event_types: readonly ["message.received", "message.sent"];
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.agentmail.eu/v0/webhooks/webhook_id";
+                        };
                         readonly body: {
                             readonly webhook_id: "webhook_id";
                             readonly url: "url";

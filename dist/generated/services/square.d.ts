@@ -61,6 +61,7 @@ declare const _default: {
                 readonly subscribe: {
                     readonly credential: "access_token";
                     readonly request: "POST /v2/webhooks/subscriptions";
+                    readonly api_headers: readonly ["Square-Version"];
                     readonly inputs: readonly [{
                         readonly id: "name";
                         readonly label: "Subscription name";
@@ -85,6 +86,35 @@ declare const _default: {
                     readonly unsubscribe: "DELETE /v2/webhooks/subscriptions/{subscription_id}";
                     readonly response_example: {
                         readonly source: "https://developer.squareup.com/reference/square/webhook-subscriptions-api/create-webhook-subscription";
+                        readonly request_url: "https://example.com/webhooks";
+                        readonly request_events: readonly ["invoice.published"];
+                        readonly request: {
+                            readonly method: "POST";
+                            readonly url: "https://connect.squareup.com/v2/webhooks/subscriptions";
+                            readonly inputs: {
+                                readonly name: "Invoices";
+                            };
+                            readonly headers: {
+                                readonly "Square-Version": "2026-11-18";
+                                readonly "Content-Type": "application/json";
+                            };
+                            readonly body: {
+                                readonly subscription: {
+                                    readonly name: "Invoices";
+                                    readonly event_types: readonly ["invoice.published"];
+                                    readonly notification_url: "https://example.com/webhooks";
+                                    readonly api_version: "2026-11-18";
+                                    readonly enabled: true;
+                                };
+                            };
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://connect.squareup.com/v2/webhooks/subscriptions/fixture-subscription";
+                            readonly headers: {
+                                readonly "Square-Version": "2026-11-18";
+                            };
+                        };
                         readonly body: {
                             readonly subscription: {
                                 readonly id: "fixture-subscription";
