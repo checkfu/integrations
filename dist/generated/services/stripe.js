@@ -36,6 +36,9 @@ export default {
             "api": {
                 "type": "openapi",
                 "description": "https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json",
+                "document_operations": [
+                    "GetBalance"
+                ],
                 "base_url": "https://api.stripe.com",
                 "body": "form",
                 "reads": [
