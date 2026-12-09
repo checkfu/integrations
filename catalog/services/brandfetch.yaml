@@ -94,6 +94,7 @@ reference:
           secret: whsec_Zml4dHVyZS1vbmx5LWJyYW5kZmV0Y2gtc2lnbmluZw==
           headers:
             webhook-id: msg_brandfetch_fixture
+            webhook-delivery-id: attempt_brandfetch_fixture
             webhook-timestamp: "1796601600"
             webhook-signature: "v1,I/UVpqDIF/28FQkXjKusUhDCXxQkAilvcJ8eASz8HtE="
           body: '{"data":{"object":{"domain":"brandfetch.com"},"urn":"urn:brandfetch:brand:fixture"},"delivery":"urn:brandfetch:organization:fixture:webhook:fixture:delivery:fixture","timestamp":"2026-12-07T00:00:00Z","type":"brand.updated","webhook":"urn:brandfetch:organization:fixture:webhook:fixture"}'
@@ -102,6 +103,7 @@ reference:
             event: brand.updated
             id: msg_brandfetch_fixture
             account: null
+            claimed: { event: null, id: null }
       types:
         - type: brand.claimed
           summary: The brand owner claims the brand.

@@ -144,6 +144,7 @@ export default {
                         "secret": "whsec_Zml4dHVyZS1vbmx5LWJyYW5kZmV0Y2gtc2lnbmluZw==",
                         "headers": {
                             "webhook-id": "msg_brandfetch_fixture",
+                            "webhook-delivery-id": "attempt_brandfetch_fixture",
                             "webhook-timestamp": "1796601600",
                             "webhook-signature": "v1,I/UVpqDIF/28FQkXjKusUhDCXxQkAilvcJ8eASz8HtE="
                         },
@@ -152,7 +153,11 @@ export default {
                             "proof": "signature",
                             "event": "brand.updated",
                             "id": "msg_brandfetch_fixture",
-                            "account": null
+                            "account": null,
+                            "claimed": {
+                                "event": null,
+                                "id": null
+                            }
                         }
                     }
                 ],

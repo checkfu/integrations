@@ -629,6 +629,15 @@ test("catalog registration fixtures parse with no API credential or transport", 
     }
     assert.deepEqual(receipt, expected, id)
     assert.deepEqual(await readFixture(definition), expected, id)
+    if (subscribe.id !== undefined) {
+      const missingId = structuredClone(body)
+      const path = subscribe.id.slice(1, -1).split(".")
+      const owner = path.slice(0, -1).reduce((value, key) => value[key], missingId)
+      owner[path.at(-1)] = null
+      for (const source of [id, definition]) {
+        await assert.rejects(readFixture(source, missingId), `${id}: missing receipt ID`)
+      }
+    }
     for (const [path, expectedValue] of Object.entries(subscribe.expect ?? {})) {
       const wrong = structuredClone(body)
       const fields = path.split(".")
@@ -649,6 +658,27 @@ test("catalog registration fixtures parse with no API credential or transport", 
     }
     const expectedRequest = example.request
     if (expectedRequest === undefined) continue
+    if (subscribe.types_as === "flags") {
+      const changed = structuredClone(definition)
+      const rules = changed.reference.surfaces.events.types
+      const event = rules.find(({ type }) => type === example.request_events?.[0])
+      assert.ok(event?.subscribe_as, id)
+      changed.reference.surfaces.events.subscribe.body = {
+        ...changed.reference.surfaces.events.subscribe.body, fixture_scalar: true,
+      }
+      const options = {
+        url: example.request_url, events: example.request_events, inputs: expectedRequest.inputs,
+        settings: expectedRequest.settings, secret: expectedRequest.secret, nowMs: createdAt,
+      }
+      for (const invalidFlag of [undefined, "constructor.prototype.active", "fixture_scalar.child"]) {
+        if (invalidFlag === undefined) {
+          delete event.subscribe_as
+        } else {
+          event.subscribe_as = invalidFlag
+        }
+        assert.throws(() => subscribeRequest(changed, options, verifiedAccount), /subscription event flag/u, id)
+      }
+    }
     for (const source of [id, definition]) {
       const options = {
         url: example.request_url, events: example.request_events,
@@ -1124,6 +1154,7 @@ test("registration endpoint input requires a distinct required path field and a 
     const source = /** @type {any} */ (structuredClone(typeform))
     const { subscribe } = source.reference.surfaces.events
     subscribe.endpoint_input = "tag"
+    delete subscribe.response_example.cleanup_request
     mutate(subscribe)
     assert.throws(() => defineService(source), /endpoint_input/u, label)
     assert.throws(() => subscriptions.subscriptionSetup(source), /endpoint_input/u, label)

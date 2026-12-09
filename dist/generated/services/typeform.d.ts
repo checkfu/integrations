@@ -57,6 +57,34 @@ declare const _default: {
                     readonly value: "{body.form_response.submitted_at}";
                     readonly unit: "iso";
                 };
+                readonly examples: readonly [{
+                    readonly name: "Signed form response";
+                    readonly source: "https://www.typeform.com/developers/webhooks/example-payload/";
+                    readonly at: "2018-01-18T18:17:02Z";
+                    readonly secret: "typeform-receiver-fixture";
+                    readonly headers: {
+                        readonly "Typeform-Signature": "sha256=atB38bDTofDWabitD2M0OicqV4PlFqmfnCFzG0YmFyY=";
+                    };
+                    readonly body: "{\n  \"event_id\": \"LtWXD3crgy\",\n  \"event_type\": \"form_response\",\n  \"form_response\": {\n    \"form_id\": \"lT4Z3j\",\n    \"submitted_at\": \"2018-01-18T18:17:02Z\"\n  }\n}\n";
+                    readonly expected: {
+                        readonly proof: "signature";
+                        readonly event: "form_response";
+                        readonly id: "LtWXD3crgy";
+                        readonly account: "lT4Z3j";
+                        readonly claimed: {
+                            readonly event: null;
+                            readonly id: null;
+                        };
+                        readonly payload: {
+                            readonly event_id: "LtWXD3crgy";
+                            readonly event_type: "form_response";
+                            readonly form_response: {
+                                readonly form_id: "lT4Z3j";
+                                readonly submitted_at: "2018-01-18T18:17:02Z";
+                            };
+                        };
+                    };
+                }];
                 readonly subscribe: {
                     readonly credential: "token";
                     readonly account_input: "form_id";
@@ -92,11 +120,35 @@ declare const _default: {
                     readonly unsubscribe: "DELETE /forms/{form_id}/webhooks/{subscription_id}";
                     readonly response_example: {
                         readonly source: "https://www.typeform.com/developers/webhooks/reference/create-or-update-webhook/";
+                        readonly request_url: "https://test.com/";
+                        readonly request_events: readonly ["form_response"];
+                        readonly request: {
+                            readonly method: "PUT";
+                            readonly url: "https://api.typeform.com/forms/abc123/webhooks/phoenix";
+                            readonly inputs: {
+                                readonly form_id: "abc123";
+                                readonly tag: "phoenix";
+                            };
+                            readonly secret: "typeform-receiver-fixture";
+                            readonly body: {
+                                readonly url: "https://test.com/";
+                                readonly enabled: true;
+                                readonly secret: "typeform-receiver-fixture";
+                                readonly event_types: {
+                                    readonly form_response: true;
+                                    readonly form_response_partial: false;
+                                };
+                            };
+                        };
                         readonly body: {
                             readonly id: "yRtagDm8AT";
                             readonly tag: "phoenix";
                             readonly enabled: true;
                             readonly verify_ssl: true;
+                        };
+                        readonly cleanup_request: {
+                            readonly method: "DELETE";
+                            readonly url: "https://api.typeform.com/forms/abc123/webhooks/phoenix";
                         };
                     };
                 };
