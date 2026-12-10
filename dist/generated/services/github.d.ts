@@ -342,6 +342,8 @@ declare const _default: {
                     };
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /repos/{owner}/{repo}/hooks/{subscription_id}";
+                    readonly response_callback_url: "config.url";
+                    readonly response_events: "events";
                     readonly response_example: {
                         readonly source: "https://docs.github.com/en/rest/repos/webhooks?apiVersion=2022-11-28#create-a-repository-webhook";
                         readonly request_url: "https://checks.example.com/received";
@@ -371,6 +373,10 @@ declare const _default: {
                         };
                         readonly body: {
                             readonly id: 12345678;
+                            readonly config: {
+                                readonly url: "https://checks.example.com/received";
+                            };
+                            readonly events: readonly ["issue_comment"];
                         };
                     };
                 };

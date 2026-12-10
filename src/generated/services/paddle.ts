@@ -172,6 +172,10 @@ export default {
             "transaction.updated"
           ],
           "response_callback_url": "data.destination",
+          "response_events": "data.subscribed_events",
+          "response_events_format": {
+            "item_field": "name"
+          },
           "response_example": {
             "source": "https://developer.paddle.com/api-reference/notification-settings/create-notification-setting/",
             "request_url": "https://checks.example.com/received",
@@ -201,6 +205,15 @@ export default {
                 "destination": "https://checks.example.com/received",
                 "active": true,
                 "include_sensitive_fields": false,
+                "subscribed_events": [
+                  {
+                    "name": "transaction.completed",
+                    "group": "Transaction",
+                    "available_versions": [
+                      1
+                    ]
+                  }
+                ],
                 "endpoint_secret_key": "pdl_ntfset_fixture-signing-secret"
               }
             }

@@ -60,11 +60,11 @@ test("registration through the catalog delivers and removes a GitHub emulator we
     }
     const repo = await request("", 200)
     const inputs = { owner: login, repo: name }
-    const created = subscribeRequest("github", {
-      url: "https://callbacks.example.test/github", inputs, events: ["issues"], secret,
-    })
+    const publicCallback = "https://callbacks.example.test/github"
+    const events = ["issues"]
+    const created = subscribeRequest("github", { url: publicCallback, inputs, events, secret })
     const post = /** @type {any} */ (await created.request.json())
-    assert.equal(post.config.url, "https://callbacks.example.test/github")
+    assert.equal(post.config.url, publicCallback)
     assert.equal(created.request.headers.has("authorization"), false)
     // The emulator sends to the local test receiver in place of the hosted callback.
     const registrationHeaders = new Headers(created.request.headers)
@@ -74,7 +74,12 @@ test("registration through the catalog delivers and removes a GitHub emulator we
       method: created.request.method, body: JSON.stringify({ ...post, config: { ...post.config, url } }),
     })
     assert.equal(registration.status, 201)
-    const hook = await readSubscription("github", registration)
+    const receipt = /** @type {{ config: { url: string }, events: string[] }} */ (await registration.json())
+    assert.equal(receipt.config.url, url)
+    assert.deepEqual(receipt.events, events)
+    const hook = await readSubscription("github", Response.json({ ...receipt, config: { ...receipt.config, url: publicCallback } }), {
+      expectedCallbackUrl: publicCallback, expectedEvents: events,
+    })
     assert.ok(hook.id)
     await request("/issues", 201, { title: "Example issue" })
     const { body, headers } = await receive()

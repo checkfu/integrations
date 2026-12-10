@@ -105,6 +105,8 @@ export default {
                     },
                     "id": "{subscription.id}",
                     "unsubscribe": "DELETE /v2/webhooks/subscriptions/{subscription_id}",
+                    "response_callback_url": "subscription.notification_url",
+                    "response_events": "subscription.event_types",
                     "response_example": {
                         "source": "https://developer.squareup.com/reference/square/webhook-subscriptions-api/create-webhook-subscription",
                         "request_url": "https://example.com/webhooks",
@@ -144,7 +146,11 @@ export default {
                             "subscription": {
                                 "id": "fixture-subscription",
                                 "enabled": true,
-                                "signature_key": "fixture-signing-key"
+                                "signature_key": "fixture-signing-key",
+                                "notification_url": "https://example.com/webhooks",
+                                "event_types": [
+                                    "invoice.published"
+                                ]
                             }
                         }
                     }
