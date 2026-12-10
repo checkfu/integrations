@@ -419,9 +419,12 @@ are available as typed JavaScript objects through the per-definition exports.
   in any order. Event echoes are arrays by default. Set `response_events_format`
   to `comma` for a comma-separated response field, `single` for one event
   name, or `{ item_field: event_type }` to read the name from each item of an
-  array of records. The reader applies the same
-  `subscribe_as` mapping as the request
-  builder. A declared field requires its corresponding context.
+  array of records. For a response object with boolean event flags, use `flags`
+  with `types_as: flags` in the request. The response keys match the final segments
+  of the request's `subscribe_as` paths, and those names must be distinct. Every
+  response value must be boolean, and the enabled keys must match the selection.
+  The reader applies the same `subscribe_as` mapping as the request builder. A
+  declared field requires its corresponding context.
   Its response `id`, `expires_at`, `lasts_seconds`, `renew`, and `unsubscribe` describe
   the registration lifecycle. When the renewal response includes the subscription
   identity, set `renew.response_id` to its JSON field path. The host passes

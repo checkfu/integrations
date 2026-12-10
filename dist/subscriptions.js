@@ -274,6 +274,14 @@ function responseEventList(value, format) {
     if (typeof format === "object") {
         return Array.isArray(value) ? value.map(item => responseValue(item, `{${format.item_field}}`)) : null;
     }
+    if (format === "flags") {
+        if (!isRecord(value))
+            return null;
+        const flags = Object.entries(value);
+        if (flags.some(([, enabled]) => typeof enabled !== "boolean"))
+            return null;
+        return flags.filter(([, enabled]) => enabled).map(([name]) => name);
+    }
     if (format === "single")
         return typeof value === "string" && value !== "" ? [value] : null;
     if (format !== "comma")
@@ -313,11 +321,13 @@ export async function readSubscription(source, response, { nowMs, phase = "creat
     }
     if (creating && subscribe.response_events !== undefined) {
         const field = responseValue(body, `{${subscribe.response_events}}`);
-        const reportedEvents = responseEventList(field, subscribe.response_events_format);
+        const format = subscribe.response_events_format;
+        const reportedEvents = responseEventList(field, format);
         if (!Array.isArray(expectedEvents) || reportedEvents === null) {
             throw new Error("Invalid subscription response.");
         }
-        const requested = new Set(subscriptionTypes(definition, expectedEvents));
+        const selection = subscriptionTypes(definition, expectedEvents);
+        const requested = new Set(format === "flags" ? selection.map(name => name.slice(name.lastIndexOf(".") + 1)) : selection);
         if (reportedEvents.length !== requested.size || new Set(reportedEvents).size !== requested.size ||
             reportedEvents.some(event => typeof event !== "string" || !requested.has(event))) {
             throw new Error("Invalid subscription response.");
