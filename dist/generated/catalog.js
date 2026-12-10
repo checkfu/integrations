@@ -5298,6 +5298,15 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "configuredApiActions": [
+            {
+                "name": "get_index_stats",
+                "settings": [
+                    "host",
+                    "index_uid"
+                ]
+            }
+        ],
         "capabilities": [
             {
                 "kind": "connector",

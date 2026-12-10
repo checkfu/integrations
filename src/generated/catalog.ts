@@ -5301,6 +5301,15 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "configuredApiActions": [
+      {
+        "name": "get_index_stats",
+        "settings": [
+          "host",
+          "index_uid"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",

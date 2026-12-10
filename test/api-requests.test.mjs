@@ -1230,13 +1230,54 @@ test("account and profile checks verify their receipts and index stats stay scop
   assert.equal(api.credentialHeaders("meilisearch", "api_key", { token: "fixture" }).get("authorization"), "Bearer fixture")
   assert.throws(() => api.actionRequest("meilisearch", "get_index_stats", {}, { ...settings, host: "127.0.0.1" }), /host/u)
   assert.throws(() => api.actionRequest("meilisearch", "get_index_stats", {}, { ...settings, index_uid: "../other" }), /index_uid/u)
-  assert.throws(() => api.checkRequest("meilisearch", "api_key", settings), /credential check/u)
 })
 
 test("action-only credentials do not gain an automatic check", () => {
   assert.equal(api.credentialHeaders("livechat", "agent_pat", { account_id: "account", token: "fixture" }).get("Authorization"),
     "Basic YWNjb3VudDpmaXh0dXJl")
   assert.throws(() => api.checkRequest("livechat", "agent_pat"), /credential check/u)
+})
+
+test("an anonymous denial requirement is fail closed and limited to credential-free GETs", async () => {
+  const fixture = services.find(service => service.reference.surfaces.api?.check?.examples?.some(
+    example => example.request.method === "GET" && example.request.headers === undefined,
+  ) && service.reference.surfaces.api.headers === undefined)
+  assert.ok(fixture)
+  const draft = structuredClone(fixture)
+  const check = draft.reference.surfaces.api.check
+  const sample = check.examples.find(example => example.request.method === "GET")
+  const protectedDefinition = defineService({
+    ...draft,
+    reference: {
+      ...draft.reference,
+      surfaces: {
+        ...draft.reference.surfaces,
+        api: { ...draft.reference.surfaces.api, check: { ...check, require_anonymous_denial: true } },
+      },
+    },
+  })
+  assert.deepEqual(api.anonymousCheckDenialStatuses(protectedDefinition), [401, 403])
+  assert.equal(api.anonymousCheckDenialStatuses(fixture), null)
+  for (const status of [undefined, 200, 204, 302, 404, 429, 500]) {
+    assert.deepEqual(await api.readCheck(protectedDefinition, Response.json(sample.response.body), status),
+      { ok: false, account: null })
+  }
+  for (const status of [401, 403]) {
+    assert.deepEqual(await api.readCheck(protectedDefinition, Response.json(sample.response.body), status),
+      { ok: true, account: sample.response.account })
+    assert.deepEqual(await api.readCheck(protectedDefinition, Response.json({}), status),
+      { ok: false, account: null })
+  }
+  for (const invalid of [
+    { headers: { Authorization: "fixture" } },
+    { accepts: [{ credential: sample.credential, send: { path: "/token{token}" } }] },
+    { check: { ...check, request: "POST /identity", require_anonymous_denial: true } },
+    { check: { ...check, require_anonymous_denial: "true" } },
+  ]) {
+    const invalidDraft = structuredClone(protectedDefinition)
+    Object.assign(invalidDraft.reference.surfaces.api, invalid)
+    assert.throws(() => defineService(invalidDraft), /check\.require_anonymous_denial/u)
+  }
 })
 
 test("API credential checks follow their YAML examples", async () => {
@@ -1249,6 +1290,8 @@ test("API credential checks follow their YAML examples", async () => {
     const { id } = definition
     assert.equal(Object.hasOwn(apiPlans[id].api.check, "examples"), false, id)
     for (const source of [id, definition]) {
+      const anonymousStatuses = api.anonymousCheckDenialStatuses(source)
+      const anonymousStatus = anonymousStatuses?.[0]
       assert.deepEqual(api.apiSetup(source).credentials.map(({ id: option }) => option),
         setup_credentials ?? [credential], id)
       for (const { setting, value } of rejected_settings) {
@@ -1283,12 +1326,12 @@ test("API credential checks follow their YAML examples", async () => {
         assert.throws(() => api.actionRequest(source, action, { url: "https://other.example/" }, settings),
           /Unexpected API action input/u, id)
       }
-      assert.deepEqual(await api.readCheck(source, Response.json(response.body)), {
+      assert.deepEqual(await api.readCheck(source, Response.json(response.body), anonymousStatus), {
         ok: true, account: response.account,
       }, id)
       for (const body of [Response.json({}), Response.json(response.body, { status: denied_status }),
         ...refused_responses.map(payload => Response.json(payload))]) {
-        assert.deepEqual(await api.readCheck(source, body), { ok: false, account: null }, id)
+        assert.deepEqual(await api.readCheck(source, body, anonymousStatus), { ok: false, account: null }, id)
       }
     }
   }

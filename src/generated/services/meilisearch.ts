@@ -57,6 +57,61 @@ export default {
             }
           }
         ],
+        "check": {
+          "request": "GET /indexes/{index_uid}/stats",
+          "require_anonymous_denial": true,
+          "response_type": "object",
+          "response_fields": [
+            "numberOfDocuments",
+            "isIndexing",
+            "fieldDistribution"
+          ],
+          "examples": [
+            {
+              "credential": "api_key",
+              "settings": {
+                "host": "search.example.com",
+                "index_uid": "fixture_index"
+              },
+              "credential_values": {
+                "token": "fixture-token"
+              },
+              "request": {
+                "method": "GET",
+                "url": "https://search.example.com/indexes/fixture_index/stats"
+              },
+              "auth_headers": {
+                "Authorization": "Bearer fixture-token"
+              },
+              "response": {
+                "body": {
+                  "numberOfDocuments": 0,
+                  "isIndexing": false,
+                  "fieldDistribution": {}
+                },
+                "account": null
+              },
+              "denied_status": 403,
+              "refused_responses": [
+                {
+                  "numberOfDocuments": 0,
+                  "isIndexing": false
+                }
+              ],
+              "rejected_settings": [
+                {
+                  "setting": "host",
+                  "value": "127.0.0.1"
+                },
+                {
+                  "setting": "index_uid",
+                  "value": "../other"
+                }
+              ],
+              "action": "get_index_stats"
+            }
+          ]
+        },
         "actions": [
           {
             "name": "get_index_stats",
@@ -68,7 +123,7 @@ export default {
     },
     "sources": {
       "api": {
-        "read": "2026-12-08",
+        "read": "2026-12-10",
         "from": [
           "https://www.meilisearch.com/docs/reference/api/indexes/get-stats-of-index"
         ]
@@ -84,8 +139,8 @@ export default {
     "gaps": [
       {
         "surface": "api",
-        "needs": "api.credential_check",
-        "detail": "Verify a key scoped to the selected index on an authenticated deployment. A credential check needs to establish that an unauthenticated request to the same index is denied, because self-hosted instances can permit anonymous stats requests."
+        "needs": "api.owner_read_receipt",
+        "detail": "A live read with an owner-issued index stats key on the selected protected deployment is pending."
       }
     ]
   }

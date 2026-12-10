@@ -915,6 +915,13 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
       throw new Error(`${path}.document_omit_query_parameters: expected distinct query names with explicit linked operations`)
     }
     const check = isMapping(surface.check) ? surface.check : undefined
+    if (check?.require_anonymous_denial !== undefined &&
+      (check.require_anonymous_denial !== true || typeof check.request !== "string" ||
+        !check.request.startsWith("GET ") || surface.headers !== undefined ||
+        !Array.isArray(surface.accepts) || surface.accepts.length === 0 ||
+        surface.accepts.some(accepted => !isMapping(accepted) || !isMapping(accepted.send) || "path" in accepted.send))) {
+      throw new Error(`${path}.check.require_anonymous_denial: expected true on a GET with header credentials and no preset headers`)
+    }
     if (check?.body !== undefined &&
       (!isMapping(check.body) || typeof check.request !== "string" || !check.request.startsWith("POST "))) {
       throw new Error(`${path}.check.body: expected a JSON object on a POST request`)

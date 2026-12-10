@@ -33,6 +33,59 @@ export default {
                         }
                     }
                 ],
+                "check": {
+                    "request": "GET /orchestrator/v1/models",
+                    "response_type": "object",
+                    "response_fields": [
+                        "data.0.id"
+                    ],
+                    "expect": {
+                        "object": "list",
+                        "data.0.object": "model"
+                    },
+                    "examples": [
+                        {
+                            "credential": "api_key",
+                            "credential_values": {
+                                "token": "fixture-token"
+                            },
+                            "request": {
+                                "method": "GET",
+                                "url": "https://api.perplexity.ai/orchestrator/v1/models"
+                            },
+                            "auth_headers": {
+                                "Authorization": "Bearer fixture-token"
+                            },
+                            "response": {
+                                "body": {
+                                    "object": "list",
+                                    "data": [
+                                        {
+                                            "id": "perplexity/example-model",
+                                            "object": "model"
+                                        }
+                                    ]
+                                },
+                                "account": null
+                            },
+                            "refused_responses": [
+                                {
+                                    "object": "list",
+                                    "data": []
+                                },
+                                {
+                                    "object": "list",
+                                    "data": [
+                                        {
+                                            "id": "perplexity/example-model",
+                                            "object": "error"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
                 "actions": [
                     {
                         "name": "search",
@@ -84,17 +137,19 @@ export default {
                 "quote": "Authorization: Bearer $PERPLEXITY_API_KEY"
             },
             "api": {
-                "read": "2026-12-07",
+                "read": "2026-12-10",
                 "from": [
-                    "https://docs.perplexity.ai/docs/search/quickstart"
+                    "https://docs.perplexity.ai/docs/search/quickstart",
+                    "https://docs.perplexity.ai/api-reference/gateway-models-get",
+                    "https://docs.perplexity.ai/docs/orchestrator/faq"
                 ]
             }
         },
         "gaps": [
             {
                 "surface": "api",
-                "needs": "api.credential_check",
-                "detail": "The Search API charges per successful query. Search is an explicit action and is never used as an automatic key check."
+                "needs": "api.owner_read_receipt",
+                "detail": "The documented Orchestrator model metadata read returned HTTP 401 both without credentials and with a placeholder bearer key. A successful live read with an owner-issued project key is pending. The Search API remains an explicit metered action."
             }
         ]
     }
