@@ -3534,6 +3534,16 @@ export declare const api: {
                     readonly value: "Bearer {token}";
                 };
             }];
+            readonly check: {
+                readonly request: "GET /v2/namespaces/{namespace}/repositories/{repository}";
+                readonly require_anonymous_denial: "include_not_found";
+                readonly response_type: "object";
+                readonly expect: {
+                    readonly is_private: true;
+                    readonly "permissions.read": true;
+                };
+                readonly account: "{namespace}/{name}";
+            };
             readonly actions: readonly [{
                 readonly name: "get_repository";
                 readonly request: "GET /v2/namespaces/{namespace}/repositories/{repository}";
@@ -3551,7 +3561,7 @@ export declare const api: {
             readonly label: "Docker Hub repository";
             readonly pattern: "^[a-z0-9_-]{2,255}$";
             readonly placeholder: "alpine";
-            readonly help: "Use the exact repository name inside the namespace.";
+            readonly help: "Use the exact repository name inside the namespace. The credential check requires a private repository.";
         }];
         readonly credentialLabels: {
             readonly access_token: "Short-lived Docker Hub bearer token";
@@ -5330,6 +5340,16 @@ export declare const api: {
                     readonly value: "Bearer {token}";
                 };
             }];
+            readonly check: {
+                readonly request: "GET /b/{bucket}?projection=noAcl&fields=kind,name,location,storageClass";
+                readonly require_anonymous_denial: true;
+                readonly response_type: "object";
+                readonly expect: {
+                    readonly kind: "storage#bucket";
+                };
+                readonly response_fields: readonly ["location", "storageClass"];
+                readonly account: "{name}";
+            };
             readonly actions: readonly [{
                 readonly name: "get_bucket_metadata";
                 readonly request: "GET /b/{bucket}?projection=noAcl&fields=kind,name,location,storageClass";

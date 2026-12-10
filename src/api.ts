@@ -193,9 +193,15 @@ function accountFrom(payload: unknown, template: string | undefined): string | n
 }
 
 const authDenials: readonly number[] = Object.freeze([401, 403])
+const authDenialsWithNotFound: readonly number[] = Object.freeze([...authDenials, 404])
+
+function anonymousDenialStatuses(rule: NonNullable<ApiSurface["check"]>["require_anonymous_denial"]): readonly number[] | null {
+  if (rule === "include_not_found") return authDenialsWithNotFound
+  return rule === true ? authDenials : null
+}
 
 export function anonymousCheckDenialStatuses(source: ApiInput): readonly number[] | null {
-  return apiOf(source).api.check?.require_anonymous_denial === true ? authDenials : null
+  return anonymousDenialStatuses(apiOf(source).api.check?.require_anonymous_denial)
 }
 
 export async function readCheck(
@@ -204,8 +210,9 @@ export async function readCheck(
   const { api } = apiOf(source)
   const check = api.check
   if (check === undefined) throw new Error("This API does not describe a credential check.")
+  const denials = anonymousDenialStatuses(check.require_anonymous_denial)
   if (!response.ok || response.redirected ||
-    (check.require_anonymous_denial === true && (anonymousStatus === undefined || !authDenials.includes(anonymousStatus)))) {
+    (denials !== null && (anonymousStatus === undefined || !denials.includes(anonymousStatus)))) {
     await response.body?.cancel().catch(() => undefined)
     return { ok: false, account: null }
   }

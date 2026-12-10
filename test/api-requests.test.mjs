@@ -777,10 +777,10 @@ test("Form.io uses a session JWT on the selected project and reads one form defi
 
 test("Google Cloud Storage does not present public bucket metadata as an OAuth credential check", async () => {
   const settings = { bucket: "gcp-public-data-landsat" }
-  assert.throws(() => api.checkRequest("google-cloud-storage", "google_oauth", settings), /does not describe a credential check/u)
-  await assert.rejects(() => api.readCheck("google-cloud-storage", Response.json({
-    kind: "storage#bucket", name: settings.bucket,
-  })), /does not describe a credential check/u)
+  assert.deepEqual(api.apiSetup("google-cloud-storage").credentials, [])
+  assert.deepEqual(await api.readCheck("google-cloud-storage", Response.json({
+    kind: "storage#bucket", name: settings.bucket, location: "US", storageClass: "STANDARD",
+  }), 200), { ok: false, account: null })
   const action = new URL(api.actionRequest("google-cloud-storage", "get_bucket_metadata", {}, settings).url)
   assert.equal(action.origin + action.pathname, "https://storage.googleapis.com/storage/v1/b/gcp-public-data-landsat")
   assert.deepEqual(Object.fromEntries(action.searchParams), {
@@ -1280,6 +1280,34 @@ test("an anonymous denial requirement is fail closed and limited to credential-f
   }
 })
 
+test("masked resources require an explicit 404 policy and a matching protected receipt", async () => {
+  const draft = structuredClone(services.find(service => service.id === "meilisearch"))
+  const check = draft.reference.surfaces.api.check
+  check.require_anonymous_denial = "include_not_found"
+  assert.throws(() => defineService(draft), /require_anonymous_denial/u)
+  check.expect = { visibility: "private" }
+  const definition = defineService(draft)
+  assert.deepEqual(api.anonymousCheckDenialStatuses(definition), [401, 403, 404])
+
+  const ordinary = { numberOfDocuments: 0, isIndexing: false, fieldDistribution: {} }
+  assert.deepEqual(await api.readCheck(definition, Response.json(ordinary), 404), { ok: false, account: null })
+  for (const status of [undefined, 200, 302, 429, 500]) {
+    assert.deepEqual(await api.readCheck(definition, Response.json({ ...ordinary, visibility: "private" }), status),
+      { ok: false, account: null })
+  }
+  assert.deepEqual(await api.readCheck(definition, Response.json({ ...ordinary, visibility: "private" }), 404),
+    { ok: true, account: null })
+  for (const expect of [{}, { visibility: {} }, { visibility: [] }]) {
+    assert.throws(() => defineService({
+      ...draft,
+      reference: {
+        ...draft.reference,
+        surfaces: { api: { ...draft.reference.surfaces.api, check: { ...check, expect } } },
+      },
+    }), /require_anonymous_denial/u)
+  }
+})
+
 test("API credential checks follow their YAML examples", async () => {
   const examples = services.flatMap(definition =>
     (definition.reference.surfaces.api?.check?.examples ?? []).map(example => ({ definition, example })))
@@ -1291,7 +1319,6 @@ test("API credential checks follow their YAML examples", async () => {
     assert.equal(Object.hasOwn(apiPlans[id].api.check, "examples"), false, id)
     for (const source of [id, definition]) {
       const anonymousStatuses = api.anonymousCheckDenialStatuses(source)
-      const anonymousStatus = anonymousStatuses?.[0]
       assert.deepEqual(api.apiSetup(source).credentials.map(({ id: option }) => option),
         setup_credentials ?? [credential], id)
       for (const { setting, value } of rejected_settings) {
@@ -1326,12 +1353,14 @@ test("API credential checks follow their YAML examples", async () => {
         assert.throws(() => api.actionRequest(source, action, { url: "https://other.example/" }, settings),
           /Unexpected API action input/u, id)
       }
-      assert.deepEqual(await api.readCheck(source, Response.json(response.body), anonymousStatus), {
-        ok: true, account: response.account,
-      }, id)
-      for (const body of [Response.json({}), Response.json(response.body, { status: denied_status }),
-        ...refused_responses.map(payload => Response.json(payload))]) {
-        assert.deepEqual(await api.readCheck(source, body, anonymousStatus), { ok: false, account: null }, id)
+      for (const anonymousStatus of anonymousStatuses ?? [undefined]) {
+        assert.deepEqual(await api.readCheck(source, Response.json(response.body), anonymousStatus), {
+          ok: true, account: response.account,
+        }, id)
+        for (const body of [Response.json({}), Response.json(response.body, { status: denied_status }),
+          ...refused_responses.map(payload => Response.json(payload))]) {
+          assert.deepEqual(await api.readCheck(source, body, anonymousStatus), { ok: false, account: null }, id)
+        }
       }
     }
   }

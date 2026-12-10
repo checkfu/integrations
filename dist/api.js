@@ -173,16 +173,23 @@ function accountFrom(payload, template) {
     return missing || account === "" ? null : account;
 }
 const authDenials = Object.freeze([401, 403]);
+const authDenialsWithNotFound = Object.freeze([...authDenials, 404]);
+function anonymousDenialStatuses(rule) {
+    if (rule === "include_not_found")
+        return authDenialsWithNotFound;
+    return rule === true ? authDenials : null;
+}
 export function anonymousCheckDenialStatuses(source) {
-    return apiOf(source).api.check?.require_anonymous_denial === true ? authDenials : null;
+    return anonymousDenialStatuses(apiOf(source).api.check?.require_anonymous_denial);
 }
 export async function readCheck(source, response, anonymousStatus) {
     const { api } = apiOf(source);
     const check = api.check;
     if (check === undefined)
         throw new Error("This API does not describe a credential check.");
+    const denials = anonymousDenialStatuses(check.require_anonymous_denial);
     if (!response.ok || response.redirected ||
-        (check.require_anonymous_denial === true && (anonymousStatus === undefined || !authDenials.includes(anonymousStatus)))) {
+        (denials !== null && (anonymousStatus === undefined || !denials.includes(anonymousStatus)))) {
         await response.body?.cancel().catch(() => undefined);
         return { ok: false, account: null };
     }

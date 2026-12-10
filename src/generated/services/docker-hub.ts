@@ -23,7 +23,7 @@ export default {
         "label": "Docker Hub repository",
         "pattern": "^[a-z0-9_-]{2,255}$",
         "placeholder": "alpine",
-        "help": "Use the exact repository name inside the namespace."
+        "help": "Use the exact repository name inside the namespace. The credential check requires a private repository."
       }
     ],
     "credentials": {
@@ -54,6 +54,65 @@ export default {
             }
           }
         ],
+        "check": {
+          "request": "GET /v2/namespaces/{namespace}/repositories/{repository}",
+          "require_anonymous_denial": "include_not_found",
+          "response_type": "object",
+          "expect": {
+            "is_private": true,
+            "permissions.read": true
+          },
+          "account": "{namespace}/{name}",
+          "examples": [
+            {
+              "credential": "access_token",
+              "settings": {
+                "namespace": "example-team",
+                "repository": "private-image"
+              },
+              "credential_values": {
+                "token": "fixture-token"
+              },
+              "request": {
+                "method": "GET",
+                "url": "https://hub.docker.com/v2/namespaces/example-team/repositories/private-image"
+              },
+              "auth_headers": {
+                "Authorization": "Bearer fixture-token"
+              },
+              "response": {
+                "body": {
+                  "namespace": "example-team",
+                  "name": "private-image",
+                  "is_private": true,
+                  "permissions": {
+                    "read": true
+                  }
+                },
+                "account": "example-team/private-image"
+              },
+              "refused_responses": [
+                {
+                  "namespace": "example-team",
+                  "name": "private-image",
+                  "is_private": false,
+                  "permissions": {
+                    "read": true
+                  }
+                },
+                {
+                  "namespace": "example-team",
+                  "name": "private-image",
+                  "is_private": true,
+                  "permissions": {
+                    "read": false
+                  }
+                }
+              ],
+              "action": "get_repository"
+            }
+          ]
+        },
         "actions": [
           {
             "name": "get_repository",
@@ -65,7 +124,7 @@ export default {
     },
     "sources": {
       "api": {
-        "read": "2026-12-08",
+        "read": "2026-12-10",
         "from": [
           "https://docs.docker.com/reference/api/hub/latest/operations/GetRepository/",
           "https://docs.docker.com/docker-hub/repos/create/"
@@ -95,8 +154,8 @@ export default {
       },
       {
         "surface": "api",
-        "needs": "api.credential_check",
-        "detail": "The metadata API also serves public repositories anonymously. Verify a credential through a confirmed private repository or a narrower protected metadata endpoint."
+        "needs": "api.owner_read_receipt",
+        "detail": "A live protected read remains pending with an owner-provided read token and private repository. Public repository metadata does not qualify."
       },
       {
         "surface": "sign-in",

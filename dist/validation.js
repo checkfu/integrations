@@ -912,11 +912,16 @@ function validateSurface(name, surface, path, hasBatch = false) {
         }
         const check = isMapping(surface.check) ? surface.check : undefined;
         if (check?.require_anonymous_denial !== undefined &&
-            (check.require_anonymous_denial !== true || typeof check.request !== "string" ||
+            ((check.require_anonymous_denial !== true && check.require_anonymous_denial !== "include_not_found") ||
+                typeof check.request !== "string" ||
                 !check.request.startsWith("GET ") || surface.headers !== undefined ||
                 !Array.isArray(surface.accepts) || surface.accepts.length === 0 ||
                 surface.accepts.some(accepted => !isMapping(accepted) || !isMapping(accepted.send) || "path" in accepted.send))) {
-            throw new Error(`${path}.check.require_anonymous_denial: expected true on a GET with header credentials and no preset headers`);
+            throw new Error(`${path}.check.require_anonymous_denial: expected true or include_not_found on a GET with header credentials and no preset headers`);
+        }
+        if (check?.require_anonymous_denial === "include_not_found" &&
+            (!isMapping(check.expect) || !Object.values(check.expect).some(value => nonempty(value) || typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value))))) {
+            throw new Error(`${path}.check.require_anonymous_denial: include_not_found requires an exact expect field on the authenticated response`);
         }
         if (check?.body !== undefined &&
             (!isMapping(check.body) || typeof check.request !== "string" || !check.request.startsWith("POST "))) {

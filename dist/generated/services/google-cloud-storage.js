@@ -63,6 +63,56 @@ export default {
                         }
                     }
                 ],
+                "check": {
+                    "request": "GET /b/{bucket}?projection=noAcl&fields=kind,name,location,storageClass",
+                    "require_anonymous_denial": true,
+                    "response_type": "object",
+                    "expect": {
+                        "kind": "storage#bucket"
+                    },
+                    "response_fields": [
+                        "location",
+                        "storageClass"
+                    ],
+                    "account": "{name}",
+                    "examples": [
+                        {
+                            "credential": "google_oauth",
+                            "settings": {
+                                "bucket": "owner-example-private-bucket"
+                            },
+                            "credential_values": {
+                                "token": "fixture-token"
+                            },
+                            "setup_credentials": [],
+                            "request": {
+                                "method": "GET",
+                                "url": "https://storage.googleapis.com/storage/v1/b/owner-example-private-bucket?projection=noAcl&fields=kind%2Cname%2Clocation%2CstorageClass"
+                            },
+                            "auth_headers": {
+                                "Authorization": "Bearer fixture-token"
+                            },
+                            "response": {
+                                "body": {
+                                    "kind": "storage#bucket",
+                                    "name": "owner-example-private-bucket",
+                                    "location": "US",
+                                    "storageClass": "STANDARD"
+                                },
+                                "account": "owner-example-private-bucket"
+                            },
+                            "refused_responses": [
+                                {
+                                    "kind": "storage#object",
+                                    "name": "owner-example-private-bucket",
+                                    "location": "US",
+                                    "storageClass": "STANDARD"
+                                }
+                            ],
+                            "action": "get_bucket_metadata"
+                        }
+                    ]
+                },
                 "actions": [
                     {
                         "name": "get_bucket_metadata",
@@ -97,10 +147,11 @@ export default {
                 "quote": "Only allows access to read data, including listing buckets."
             },
             "api": {
-                "read": "2026-12-07",
+                "read": "2026-12-10",
                 "from": [
                     "https://docs.cloud.google.com/storage/docs/json_api/v1/buckets/get",
                     "https://docs.cloud.google.com/storage/docs/json_api/v1/buckets",
+                    "https://docs.cloud.google.com/storage/docs/json_api/v1/status-codes",
                     "https://docs.cloud.google.com/storage/docs/getting-bucket-metadata",
                     "https://docs.cloud.google.com/storage/docs/buckets",
                     "https://docs.cloud.google.com/storage/docs/access-control/iam-roles"
@@ -169,8 +220,8 @@ export default {
         "gaps": [
             {
                 "surface": "api",
-                "needs": "api.credential_check",
-                "detail": "A public bucket can return metadata and affirm storage.buckets.get through the IAM test without an OAuth token. The bounded metadata action is available, and the catalog does not treat its response as evidence of OAuth credential acceptance."
+                "needs": "api.owner_read_receipt",
+                "detail": "A live private bucket read remains pending with an owner-authorized OAuth credential. Catalog API key entry supports static secrets. An OAuth host must use its managed credential path for this check."
             },
             {
                 "surface": "api",

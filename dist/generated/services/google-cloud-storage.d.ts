@@ -49,6 +49,49 @@ declare const _default: {
                         readonly value: "Bearer {token}";
                     };
                 }];
+                readonly check: {
+                    readonly request: "GET /b/{bucket}?projection=noAcl&fields=kind,name,location,storageClass";
+                    readonly require_anonymous_denial: true;
+                    readonly response_type: "object";
+                    readonly expect: {
+                        readonly kind: "storage#bucket";
+                    };
+                    readonly response_fields: readonly ["location", "storageClass"];
+                    readonly account: "{name}";
+                    readonly examples: readonly [{
+                        readonly credential: "google_oauth";
+                        readonly settings: {
+                            readonly bucket: "owner-example-private-bucket";
+                        };
+                        readonly credential_values: {
+                            readonly token: "fixture-token";
+                        };
+                        readonly setup_credentials: readonly [];
+                        readonly request: {
+                            readonly method: "GET";
+                            readonly url: "https://storage.googleapis.com/storage/v1/b/owner-example-private-bucket?projection=noAcl&fields=kind%2Cname%2Clocation%2CstorageClass";
+                        };
+                        readonly auth_headers: {
+                            readonly Authorization: "Bearer fixture-token";
+                        };
+                        readonly response: {
+                            readonly body: {
+                                readonly kind: "storage#bucket";
+                                readonly name: "owner-example-private-bucket";
+                                readonly location: "US";
+                                readonly storageClass: "STANDARD";
+                            };
+                            readonly account: "owner-example-private-bucket";
+                        };
+                        readonly refused_responses: readonly [{
+                            readonly kind: "storage#object";
+                            readonly name: "owner-example-private-bucket";
+                            readonly location: "US";
+                            readonly storageClass: "STANDARD";
+                        }];
+                        readonly action: "get_bucket_metadata";
+                    }];
+                };
                 readonly actions: readonly [{
                     readonly name: "get_bucket_metadata";
                     readonly request: "GET /b/{bucket}?projection=noAcl&fields=kind,name,location,storageClass";
@@ -75,8 +118,8 @@ declare const _default: {
                 readonly quote: "Only allows access to read data, including listing buckets.";
             };
             readonly api: {
-                readonly read: "2026-12-07";
-                readonly from: readonly ["https://docs.cloud.google.com/storage/docs/json_api/v1/buckets/get", "https://docs.cloud.google.com/storage/docs/json_api/v1/buckets", "https://docs.cloud.google.com/storage/docs/getting-bucket-metadata", "https://docs.cloud.google.com/storage/docs/buckets", "https://docs.cloud.google.com/storage/docs/access-control/iam-roles"];
+                readonly read: "2026-12-10";
+                readonly from: readonly ["https://docs.cloud.google.com/storage/docs/json_api/v1/buckets/get", "https://docs.cloud.google.com/storage/docs/json_api/v1/buckets", "https://docs.cloud.google.com/storage/docs/json_api/v1/status-codes", "https://docs.cloud.google.com/storage/docs/getting-bucket-metadata", "https://docs.cloud.google.com/storage/docs/buckets", "https://docs.cloud.google.com/storage/docs/access-control/iam-roles"];
                 readonly quote: "The authenticated user must have the storage.buckets.get IAM permission to use this method.";
             };
             readonly public_access: {
@@ -114,8 +157,8 @@ declare const _default: {
         };
         readonly gaps: readonly [{
             readonly surface: "api";
-            readonly needs: "api.credential_check";
-            readonly detail: "A public bucket can return metadata and affirm storage.buckets.get through the IAM test without an OAuth token. The bounded metadata action is available, and the catalog does not treat its response as evidence of OAuth credential acceptance.";
+            readonly needs: "api.owner_read_receipt";
+            readonly detail: "A live private bucket read remains pending with an owner-authorized OAuth credential. Catalog API key entry supports static secrets. An OAuth host must use its managed credential path for this check.";
         }, {
             readonly surface: "api";
             readonly needs: "api.google_storage_document_projection";

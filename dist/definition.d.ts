@@ -167,7 +167,7 @@ export interface ApiSurface {
         };
         readonly expect?: JsonObject;
         readonly name?: string;
-        readonly require_anonymous_denial?: true;
+        readonly require_anonymous_denial?: true | "include_not_found";
         readonly response_fields?: readonly string[];
         readonly response_type?: "array" | "object";
         readonly examples?: readonly ApiCheckExample[];
