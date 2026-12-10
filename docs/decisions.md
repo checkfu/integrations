@@ -458,3 +458,13 @@ for resources that document them.
 [Subscription resource](https://learn.microsoft.com/en-us/graph/api/resources/subscription).
 [Validation callbacks](https://learn.microsoft.com/en-us/graph/change-notifications-delivery-webhooks).
 [Lifecycle event coverage](https://learn.microsoft.com/en-us/graph/change-notifications-lifecycle-events).
+
+### Require an idempotency key on a declared channel reply
+
+A direct write may declare `reply.idempotency_key: true`. The package validates
+and attaches the standard header using the host's stable reply identifier.
+The host owns the identifier, retry policy, and credential. The request builder
+refuses an absent key or a collision with a configured API or credential header.
+Photon documents the key on message creation. Its channel also needs a signed
+project and sender binding, plus an approved installation for live verification.
+[Photon reply request](https://photon.codes/docs/beta/get-started/send-messages).

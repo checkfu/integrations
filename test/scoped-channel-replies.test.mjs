@@ -8,6 +8,45 @@ import {
 import linq from "@checkfu/integrations/services/linq"
 import { defineService } from "@checkfu/integrations/validate"
 
+test("a reply definition can require the host's stable idempotency key", async () => {
+  const source = /** @type {any} */ (structuredClone(linq))
+  source.id = "private-idempotent-chat"
+  source.reference.surfaces.channel.reply.idempotency_key = true
+  const address = { space: "15fc5a73-aace-49f4-b303-8ee70851eb7e", thread: null }
+  const definition = defineService(source)
+  // Photon documents one idempotency key per logical reply, reused after a timeout.
+  // https://photon.codes/docs/beta/get-started/send-messages
+  const options = { idempotencyKey: "reply-fixture-message-1" }
+  const first = channelReplyRequest(definition, address, "Hello", undefined, options).request
+  const retry = channelReplyRequest(definition, address, "Hello", undefined, options).request
+  assert.equal(first.headers.get("idempotency-key"), options.idempotencyKey)
+  assert.equal(retry.headers.get("idempotency-key"), options.idempotencyKey)
+  assert.equal(first.headers.has("authorization"), false)
+  assert.equal(first.redirect, "manual")
+  assert.equal(first.url, retry.url)
+  assert.deepEqual(await first.json(), await retry.json())
+  const unrelated = channelReplyRequest("linq", address, "Hello", undefined, options).request
+  assert.equal(unrelated.headers.has("idempotency-key"), false)
+  assert.throws(() => channelReplyRequest(definition, address, "Hello"), /idempotency key/iu)
+  for (const idempotencyKey of ["", "bad\r\nkey", "contains a space", "x".repeat(256)]) {
+    assert.throws(() => channelReplyRequest(definition, address, "Hello", undefined, { idempotencyKey }), /idempotency key/iu)
+  }
+
+  const staticHeader = structuredClone(source)
+  staticHeader.reference.surfaces.api.headers = { "Idempotency-Key": "fixed" }
+  assert.throws(() => channelReplyRequest(defineService(staticHeader), address, "Hello", undefined, options), /idempotency key/iu)
+  const credentialHeader = structuredClone(source)
+  credentialHeader.reference.surfaces.api.accepts[0].send.header = "Idempotency-Key"
+  assert.throws(() => channelReplyRequest(defineService(credentialHeader), address, "Hello", undefined, options), /idempotency key/iu)
+
+  const invalid = structuredClone(source)
+  invalid.reference.surfaces.channel.reply.idempotency_key = "Authorization"
+  assert.throws(() => defineService(invalid), /reply.idempotency_key/u)
+  const read = structuredClone(source)
+  read.reference.surfaces.channel.reply.request = "GET /chats/{address.space}/messages"
+  assert.throws(() => defineService(read), /reply.idempotency_key/u)
+})
+
 test("a signed resource-addressed binding checks the exact private conversation before sending", async () => {
   const space = "15fc5a73-aace-49f4-b303-8ee70851eb7e"
   const source = /** @type {any} */ (structuredClone(linq))

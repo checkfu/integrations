@@ -29,6 +29,7 @@ export interface ChannelDelivery {
     readonly admission?: ChannelAdmission;
 }
 export type CatalogChannelSource = string | ServiceDefinition;
+export declare const CHANNEL_REPLY_IDEMPOTENCY_HEADER = "idempotency-key";
 /** Authenticate once and interpret each delivery with its own message and account metadata. */
 export declare function receiveChannelDeliveries(source: CatalogChannelSource, request: WebhookRequest, secrets: WebhookSecrets, options?: SignedWebhookOptions): Promise<readonly ChannelDelivery[] | null>;
 /** Authenticate and interpret a single channel delivery. */
@@ -69,7 +70,9 @@ export declare function readChannelFile(response: Response): Promise<ReadableStr
 /** Split a reply at the channel's length limit, preferring paragraph and line breaks. */
 export declare function splitText(source: CatalogChannelSource, text: string): readonly string[];
 /** Prepare a reply and report the credential that the host must attach when sending it. */
-export declare function channelReplyRequest(source: CatalogChannelSource, address: ChannelAddress, text: string, verified?: SharedChannelConversation): {
+export declare function channelReplyRequest(source: CatalogChannelSource, address: ChannelAddress, text: string, verified?: SharedChannelConversation, { idempotencyKey }?: {
+    readonly idempotencyKey?: string;
+}): {
     credential: string;
     request: Request;
 };

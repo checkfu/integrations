@@ -48,6 +48,13 @@ test("guided channels authenticate deliveries and prepare fixed-destination repl
   assert.deepEqual(credentialSend(source, credential), { header: "Authorization", value: "Bearer {token}" })
   assert.deepEqual(await readChannelReply(source, Response.json({ data: { id: "r1" } })), { ok: true, id: "r1" })
   assert.throws(() => channelReplyRequest(source, delivery.messages[0], "x".repeat(51)), /Invalid channel reply/u)
+
+  const keyed = fromForm("channel", { ...input, reply_idempotency_key: "required" })
+  const address = delivery.messages[0]
+  assert.throws(() => channelReplyRequest(keyed, address, "Hi"), /idempotency key/iu)
+  const keyedReply = channelReplyRequest(keyed, address, "Hi", undefined, { idempotencyKey: "reply-fixture-1" })
+  assert.equal(keyedReply.request.headers.get("idempotency-key"), "reply-fixture-1")
+  assert.equal(keyedReply.request.url, input.reply_url)
 })
 
 test("shared-token guided channels leave account authorization with the host", async () => {

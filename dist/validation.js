@@ -969,6 +969,12 @@ function validateSurface(name, surface, path, hasBatch = false) {
         }
     }
     if (name === "channel") {
+        const reply = isMapping(surface.reply) ? surface.reply : undefined;
+        if (reply?.idempotency_key !== undefined && (reply.idempotency_key !== true || typeof reply.request !== "string" ||
+            !/^(?:POST|PUT|PATCH|DELETE) \//u.test(reply.request) || surface.resource_notification !== undefined ||
+            (isMapping(surface.form_message_lookup) && surface.form_message_lookup.transport !== undefined))) {
+            throw new Error(`${path}.reply.idempotency_key: expected true on a direct write request`);
+        }
         if (surface.resource_notification !== undefined) {
             validateChannelResourceNotification(surface.resource_notification, `${path}.resource_notification`);
         }

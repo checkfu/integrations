@@ -37,6 +37,9 @@ const fields: readonly GuidedField[] = [
   { id: "reply_text", label: "Reply text field", required: true, pattern: jsonKey },
   { id: "reply_thread", label: "Reply thread field", pattern: jsonKey },
   { id: "reply_response_id", label: "Reply ID in the response", pattern: bodyPath },
+  { id: "reply_idempotency_key", label: "Reply idempotency key", options: [
+    { value: "none", label: "None" }, { value: "required", label: "Required" },
+  ] },
   { id: "max_reply_characters", label: "Reply character limit", pattern: "^[0-9]{1,5}$", placeholder: "4096" },
 ]
 
@@ -45,7 +48,7 @@ export const channelForm = { fields, verifiers: forms.webhook, replyCredential }
 export function channelFromForm(input: FormValues): ServiceDefinition {
   const values = readFields(fields, input)
   const { verifier, message_event, message_id, account, space, sender, text, thread, kind,
-    reply_url, reply_space, reply_text, reply_thread, reply_response_id } = values
+    reply_url, reply_space, reply_text, reply_thread, reply_response_id, reply_idempotency_key } = values
   const webhook = webhookFromForm(verifier as WebhookFormKind, input)
   if (account !== undefined && verifier === "shared_token") {
     throw new Error("account: account routing requires a signed delivery")
@@ -96,6 +99,7 @@ export function channelFromForm(input: FormValues): ServiceDefinition {
           }],
           reply: {
             request: `POST ${path}`, credential: "reply",
+            ...(reply_idempotency_key === "required" ? { idempotency_key: true } : {}),
             ...(reply_response_id === undefined ? {} : { id: `{body.${reply_response_id}}` }),
             body: {
               [reply_space!]: "{address.space}", [reply_text!]: "{text}",
