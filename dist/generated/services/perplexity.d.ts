@@ -27,6 +27,48 @@ declare const _default: {
                         readonly value: "Bearer {token}";
                     };
                 }];
+                readonly check: {
+                    readonly request: "GET /orchestrator/v1/models";
+                    readonly response_type: "object";
+                    readonly response_fields: readonly ["data.0.id"];
+                    readonly expect: {
+                        readonly object: "list";
+                        readonly "data.0.object": "model";
+                    };
+                    readonly examples: readonly [{
+                        readonly credential: "api_key";
+                        readonly credential_values: {
+                            readonly token: "fixture-token";
+                        };
+                        readonly request: {
+                            readonly method: "GET";
+                            readonly url: "https://api.perplexity.ai/orchestrator/v1/models";
+                        };
+                        readonly auth_headers: {
+                            readonly Authorization: "Bearer fixture-token";
+                        };
+                        readonly response: {
+                            readonly body: {
+                                readonly object: "list";
+                                readonly data: readonly [{
+                                    readonly id: "perplexity/example-model";
+                                    readonly object: "model";
+                                }];
+                            };
+                            readonly account: null;
+                        };
+                        readonly refused_responses: readonly [{
+                            readonly object: "list";
+                            readonly data: readonly [];
+                        }, {
+                            readonly object: "list";
+                            readonly data: readonly [{
+                                readonly id: "perplexity/example-model";
+                                readonly object: "error";
+                            }];
+                        }];
+                    }];
+                };
                 readonly actions: readonly [{
                     readonly name: "search";
                     readonly request: "POST /search";
@@ -53,14 +95,14 @@ declare const _default: {
                 readonly quote: "Authorization: Bearer $PERPLEXITY_API_KEY";
             };
             readonly api: {
-                readonly read: "2026-12-07";
-                readonly from: readonly ["https://docs.perplexity.ai/docs/search/quickstart"];
+                readonly read: "2026-12-10";
+                readonly from: readonly ["https://docs.perplexity.ai/docs/search/quickstart", "https://docs.perplexity.ai/api-reference/gateway-models-get", "https://docs.perplexity.ai/docs/orchestrator/faq"];
             };
         };
         readonly gaps: readonly [{
             readonly surface: "api";
-            readonly needs: "api.credential_check";
-            readonly detail: "The Search API charges per successful query. Search is an explicit action and is never used as an automatic key check.";
+            readonly needs: "api.owner_read_receipt";
+            readonly detail: "The documented Orchestrator model metadata read returned HTTP 401 both without credentials and with a placeholder bearer key. A successful live read with an owner-issued project key is pending. The Search API remains an explicit metered action.";
         }];
     };
 };

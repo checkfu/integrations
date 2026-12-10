@@ -45,6 +45,50 @@ declare const _default: {
                         readonly value: "Bearer {token}";
                     };
                 }];
+                readonly check: {
+                    readonly request: "GET /indexes/{index_uid}/stats";
+                    readonly require_anonymous_denial: true;
+                    readonly response_type: "object";
+                    readonly response_fields: readonly ["numberOfDocuments", "isIndexing", "fieldDistribution"];
+                    readonly examples: readonly [{
+                        readonly credential: "api_key";
+                        readonly settings: {
+                            readonly host: "search.example.com";
+                            readonly index_uid: "fixture_index";
+                        };
+                        readonly credential_values: {
+                            readonly token: "fixture-token";
+                        };
+                        readonly request: {
+                            readonly method: "GET";
+                            readonly url: "https://search.example.com/indexes/fixture_index/stats";
+                        };
+                        readonly auth_headers: {
+                            readonly Authorization: "Bearer fixture-token";
+                        };
+                        readonly response: {
+                            readonly body: {
+                                readonly numberOfDocuments: 0;
+                                readonly isIndexing: false;
+                                readonly fieldDistribution: {};
+                            };
+                            readonly account: null;
+                        };
+                        readonly denied_status: 403;
+                        readonly refused_responses: readonly [{
+                            readonly numberOfDocuments: 0;
+                            readonly isIndexing: false;
+                        }];
+                        readonly rejected_settings: readonly [{
+                            readonly setting: "host";
+                            readonly value: "127.0.0.1";
+                        }, {
+                            readonly setting: "index_uid";
+                            readonly value: "../other";
+                        }];
+                        readonly action: "get_index_stats";
+                    }];
+                };
                 readonly actions: readonly [{
                     readonly name: "get_index_stats";
                     readonly request: "GET /indexes/{index_uid}/stats";
@@ -54,7 +98,7 @@ declare const _default: {
         };
         readonly sources: {
             readonly api: {
-                readonly read: "2026-12-08";
+                readonly read: "2026-12-10";
                 readonly from: readonly ["https://www.meilisearch.com/docs/reference/api/indexes/get-stats-of-index"];
             };
             readonly credentials: {
@@ -64,8 +108,8 @@ declare const _default: {
         };
         readonly gaps: readonly [{
             readonly surface: "api";
-            readonly needs: "api.credential_check";
-            readonly detail: "Verify a key scoped to the selected index on an authenticated deployment. A credential check needs to establish that an unauthenticated request to the same index is denied, because self-hosted instances can permit anonymous stats requests.";
+            readonly needs: "api.owner_read_receipt";
+            readonly detail: "A live read with an owner-issued index stats key on the selected protected deployment is pending.";
         }];
     };
 };

@@ -10340,6 +10340,16 @@ export const api = {
                     }
                 }
             ],
+            "check": {
+                "request": "GET /indexes/{index_uid}/stats",
+                "require_anonymous_denial": true,
+                "response_type": "object",
+                "response_fields": [
+                    "numberOfDocuments",
+                    "isIndexing",
+                    "fieldDistribution"
+                ]
+            },
             "actions": [
                 {
                     "name": "get_index_stats",
@@ -12646,6 +12656,17 @@ export const api = {
                     }
                 }
             ],
+            "check": {
+                "request": "GET /orchestrator/v1/models",
+                "response_type": "object",
+                "response_fields": [
+                    "data.0.id"
+                ],
+                "expect": {
+                    "object": "list",
+                    "data.0.object": "model"
+                }
+            },
             "actions": [
                 {
                     "name": "search",

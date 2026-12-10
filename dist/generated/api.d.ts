@@ -8440,6 +8440,12 @@ export declare const api: {
                     readonly value: "Bearer {token}";
                 };
             }];
+            readonly check: {
+                readonly request: "GET /indexes/{index_uid}/stats";
+                readonly require_anonymous_denial: true;
+                readonly response_type: "object";
+                readonly response_fields: readonly ["numberOfDocuments", "isIndexing", "fieldDistribution"];
+            };
             readonly actions: readonly [{
                 readonly name: "get_index_stats";
                 readonly request: "GET /indexes/{index_uid}/stats";
@@ -10300,6 +10306,15 @@ export declare const api: {
                     readonly value: "Bearer {token}";
                 };
             }];
+            readonly check: {
+                readonly request: "GET /orchestrator/v1/models";
+                readonly response_type: "object";
+                readonly response_fields: readonly ["data.0.id"];
+                readonly expect: {
+                    readonly object: "list";
+                    readonly "data.0.object": "model";
+                };
+            };
             readonly actions: readonly [{
                 readonly name: "search";
                 readonly request: "POST /search";

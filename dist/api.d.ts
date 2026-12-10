@@ -33,7 +33,8 @@ export declare function apiSetup(source: ApiInput): {
 } | null;
 export declare function bodyCredentialCheckField(source: ApiInput, credential: string): string | null;
 export declare function checkRequest(source: ApiInput, credential: string, settings?: Values, bodyToken?: string): Request;
-export declare function readCheck(source: ApiInput, response: Response): Promise<{
+export declare function anonymousCheckDenialStatuses(source: ApiInput): readonly number[] | null;
+export declare function readCheck(source: ApiInput, response: Response, anonymousStatus?: number): Promise<{
     readonly ok: boolean;
     readonly account: string | null;
 }>;

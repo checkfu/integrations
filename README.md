@@ -96,7 +96,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Polling recipes | 20 | 20 | Vendor response fixtures |
 | Polling services | 12 | 12 | Distinct services with a recipe |
 | Services with an API base | 426 | 426 |  |
-| Credential checks | 417 | 417 | Request and response fixtures |
+| Credential checks | 419 | 419 | Request and response fixtures |
 | API actions | 384 | 384 | Request builders |
 | Linked OpenAPI documents | 69 | 69 | Import metadata |
 | Channels | 11 | 10 | Vendor SDK and message examples |
@@ -213,6 +213,11 @@ and action definitions. It returns credential placement instructions through
 `credentialSend`. Hosts control credential access and send requests themselves.
 
 Use `checkRequest` and `readCheck` to test the credentials a vendor API accepts.
+When a read may be public, `check.require_anonymous_denial: true` requires
+proof that it is protected. If `anonymousCheckDenialStatuses` returns a list,
+send the credential-free GET to the same URL with redirects disabled. Attach
+the credential only after a direct denial from that list, then pass the
+denial status as the third argument to `readCheck`.
 `actions` returns each documented tool's input schema, and `openApi` returns
 the document address and vendor facts a host needs for importing tools.
 `apiSetup` describes settings and checked single-secret credentials.
