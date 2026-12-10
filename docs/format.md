@@ -579,6 +579,11 @@ are available as typed JavaScript objects through the per-definition exports.
   A request can put fixed fields such as a GraphQL document in `static_body`.
   Those fields stay literal and their keys must be distinct from the templated
   `body`.
+  A direct reply write can set `idempotency_key` to `true` to require an
+  `Idempotency-Key` header. Pass `idempotencyKey` in the fifth argument to
+  `channelReplyRequest`. The host supplies the same value for attempts to send
+  the same reply. The value must contain 1 to 255 visible ASCII characters.
+  It cannot replace an API or credential header.
   Set `replyCharacterUnit: utf16` on the channel adapter to count UTF-16
   code units toward `maxReplyCharacters`. Catalog channels count Unicode
   code points by default.

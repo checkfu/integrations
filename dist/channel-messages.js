@@ -1,4 +1,4 @@
-import { apiRequest, checkRequest } from "./api.js";
+import { apiRequest, checkRequest, credentialSend } from "./api.js";
 import { channelAdmission, channelCoordinate, channelInstallation, matchesJsonFields, renderChannelFields } from "./channel-admission.js";
 import { channelFiles } from "./channel-files.js";
 import { channels } from "./generated/channels.js";
@@ -7,6 +7,7 @@ import { bodyValue, isRecord, nonempty, readValue, renderValue } from "./webhook
 import { verifyWebhook } from "./webhooks.js";
 export { formMessageInstallationRequest, formMessageReplyRequest, formMessageSetup, formMessageSetupDestinations, formMessageTransport, prepareFormMessageLookup, readFormMessageInstallation, readFormMessageLookup, readFormMessageReply, } from "./channel-form-lookup.js";
 export { channelResourceIdentityRequest, channelResourceLifecycle, channelResourceMessageRequest, channelResourceReplyRequest, channelResourceRequests, channelResourceSubscriptionDestinations, channelResourceSubscriptionLifetime, channelResourceSubscriptionListRequest, channelResourceSubscriptionSetup, channelResourceValidation, createChannelResourceSubscription, maintainChannelResourceSubscription, readChannelResourceIdentity, readChannelResourceMessage, readChannelResourceReply, readChannelResourceSubscription, readChannelResourceSubscriptionPage, } from "./channel-resource-notifications.js";
+export const CHANNEL_REPLY_IDEMPOTENCY_HEADER = "idempotency-key";
 function definition(source) {
     if (typeof source !== "string") {
         const channel = source.surfaces?.channel;
@@ -307,7 +308,7 @@ function prepareChannelRequest(source, rule, address, text, routeFormat) {
         }) };
 }
 /** Prepare a reply and report the credential that the host must attach when sending it. */
-export function channelReplyRequest(source, address, text, verified) {
+export function channelReplyRequest(source, address, text, verified, { idempotencyKey } = {}) {
     const channel = definition(source);
     if (channel === null)
         throw new Error("Unknown catalog channel.");
@@ -321,7 +322,22 @@ export function channelReplyRequest(source, address, text, verified) {
     if (!validAddress(address) || text === "" || text.length > channel.maxReplyCharacters * (utf16 ? 1 : 2) ||
         (!utf16 && [...text].length > channel.maxReplyCharacters))
         throw new Error("Invalid channel reply.");
-    return prepareChannelRequest(source, channel.rules.reply, address, text, channel.rules.route_format);
+    const reply = channel.rules.reply;
+    const prepared = prepareChannelRequest(source, reply, address, text, channel.rules.route_format);
+    if (reply.idempotency_key === true) {
+        const header = CHANNEL_REPLY_IDEMPOTENCY_HEADER;
+        if (typeof idempotencyKey !== "string" || idempotencyKey.length === 0 || idempotencyKey.length > 255 ||
+            /[^\x21-\x7e]/u.test(idempotencyKey))
+            throw new Error("A reply requires a valid idempotency key.");
+        const credential = credentialSend(source, reply.credential);
+        const named = credential !== undefined && "header" in credential;
+        if (prepared.request.headers.has(header) || (named && (credential.header.toLowerCase() === header ||
+            Object.keys(credential.headers ?? {}).some(name => name.toLowerCase() === header)))) {
+            throw new Error("A reply idempotency key cannot replace a configured header.");
+        }
+        prepared.request.headers.set(header, idempotencyKey);
+    }
+    return prepared;
 }
 /** Prepare a typing indication for the authorized conversation when the channel defines one. */
 export function channelTypingRequest(source, address) {

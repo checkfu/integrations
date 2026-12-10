@@ -655,7 +655,7 @@ export interface ChannelSurface {
     readonly thread?: readonly string[]
     readonly when?: JsonObject
   }[]
-  readonly reply: ChannelRequest
+  readonly reply: ChannelRequest & { readonly idempotency_key?: true }
   readonly route?: string
   readonly route_format?: "digits"
   readonly typing?: ChannelRequest
