@@ -84,6 +84,8 @@ declare const _default: {
                     };
                     readonly id: "{subscription.id}";
                     readonly unsubscribe: "DELETE /v2/webhooks/subscriptions/{subscription_id}";
+                    readonly response_callback_url: "subscription.notification_url";
+                    readonly response_events: "subscription.event_types";
                     readonly response_example: {
                         readonly source: "https://developer.squareup.com/reference/square/webhook-subscriptions-api/create-webhook-subscription";
                         readonly request_url: "https://example.com/webhooks";
@@ -120,6 +122,8 @@ declare const _default: {
                                 readonly id: "fixture-subscription";
                                 readonly enabled: true;
                                 readonly signature_key: "fixture-signing-key";
+                                readonly notification_url: "https://example.com/webhooks";
+                                readonly event_types: readonly ["invoice.published"];
                             };
                         };
                     };

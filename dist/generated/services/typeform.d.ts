@@ -118,6 +118,7 @@ declare const _default: {
                         readonly verify_ssl: true;
                     };
                     readonly unsubscribe: "DELETE /forms/{form_id}/webhooks/{subscription_id}";
+                    readonly response_callback_url: "url";
                     readonly response_example: {
                         readonly source: "https://www.typeform.com/developers/webhooks/reference/create-or-update-webhook/";
                         readonly request_url: "https://test.com/";
@@ -145,6 +146,7 @@ declare const _default: {
                             readonly tag: "phoenix";
                             readonly enabled: true;
                             readonly verify_ssl: true;
+                            readonly url: "https://test.com/";
                         };
                         readonly cleanup_request: {
                             readonly method: "DELETE";

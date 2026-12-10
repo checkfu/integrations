@@ -469,6 +469,8 @@ export default {
           },
           "id": "{id}",
           "unsubscribe": "DELETE /repos/{owner}/{repo}/hooks/{subscription_id}",
+          "response_callback_url": "config.url",
+          "response_events": "events",
           "response_example": {
             "source": "https://docs.github.com/en/rest/repos/webhooks?apiVersion=2022-11-28#create-a-repository-webhook",
             "request_url": "https://checks.example.com/received",
@@ -501,7 +503,13 @@ export default {
               "url": "https://api.github.com/repos/test-account/sample/hooks/12345678"
             },
             "body": {
-              "id": 12345678
+              "id": 12345678,
+              "config": {
+                "url": "https://checks.example.com/received"
+              },
+              "events": [
+                "issue_comment"
+              ]
             }
           }
         },

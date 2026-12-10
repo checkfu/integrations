@@ -38,8 +38,8 @@ test("staged registration requires a disabled create receipt and an exact succes
   assert.equal(request?.redirect, "manual")
   assert.equal(request?.headers.has("authorization"), false)
   assert.deepEqual(await request?.json(), { active: true })
-  const active = { id: 1234, active: true, config: { url: endpoint } }
-  const expected = { expectedSubscriptionId: "1234", expectedCallbackUrl: endpoint }
+  const active = { id: 1234, active: true, config: { url: endpoint }, events: ["issues"] }
+  const expected = { expectedSubscriptionId: "1234", expectedCallbackUrl: endpoint, expectedEvents: ["issues"] }
   const created = { ...active, active: false }
   await assert.rejects(readSubscription(source, Response.json(active), expected), /subscription response/u)
   await assert.rejects(readSubscription(source, Response.json(created)), /subscription response/u)
@@ -329,12 +329,13 @@ test("receipt conditions can require present empty lists despite HTTP success", 
   subscribe.expect = { "result.errors": [] }
   subscribe.unsubscribe_expect = { "result.errors": [] }
   const source = defineService(definition)
-  const success = { id: 42, result: { errors: [] } }
-  assert.equal((await readSubscription(source, Response.json(success))).id, "42")
+  const success = { id: 42, config: { url: endpoint }, events: ["issues"], result: { errors: [] } }
+  const registration = { expectedCallbackUrl: endpoint, expectedEvents: ["issues"] }
+  assert.equal((await readSubscription(source, Response.json(success), registration)).id, "42")
   assert.equal(await subscriptions.readUnsubscribe(source, Response.json(success)), true)
   for (const result of [{ errors: [{ message: "denied" }] }, { errors: {} }, {}, { errors: null }]) {
     const response = { ...success, result }
-    await assert.rejects(readSubscription(source, Response.json(response)), /invalid subscription response/iu)
+    await assert.rejects(readSubscription(source, Response.json(response), registration), /invalid subscription response/iu)
     assert.equal(await subscriptions.readUnsubscribe(source, Response.json(response)), false)
   }
   for (const expect of [{ "result.errors": ["denied"] }, { "result.errors": {} }]) {
@@ -357,7 +358,9 @@ test("a signing secret lookup uses the created resource ID and requires an expli
   assert.equal(subscriptions.subscriptionEvent(source, "issues.opened"), null)
   assert.equal(subscriptions.subscriptionEvent(source, "issues.opened", { retrieveSecret: true }), "issues")
   assert.equal(subscribeRequest(source, { url: endpoint, inputs, events: ["issues"] }).secret, "retrieved")
-  const receipt = await readSubscription(source, Response.json({ id: 1234 }))
+  const receipt = await readSubscription(source, Response.json({ id: 1234, config: { url: endpoint }, events: ["issues"] }), {
+    expectedCallbackUrl: endpoint, expectedEvents: ["issues"],
+  })
   assert.deepEqual(receipt, { id: "1234", secret: null, expiresAt: null })
   const request = subscriptions.subscriptionSecretRequest(source, receipt)
   assert.equal(request?.method, "GET")
@@ -956,15 +959,17 @@ test("Square prepares creation and deletion and parses the returned signing key"
   })
   assert.throws(() => subscribeRequest("square", { url: endpoint, inputs: { name: "" }, events }), /name/u)
   assert.throws(() => subscribeRequest("square", { url: endpoint, inputs, events: ["unknown"] }), /event/u)
-  const subscription = { id: "fixture-subscription", signature_key: "fixture-signing-key", enabled: true }
-  const receipt = await readSubscription("square", Response.json({ subscription }))
+  const subscription = { id: "fixture-subscription", signature_key: "fixture-signing-key", enabled: true,
+    notification_url: endpoint, event_types: ["invoice.published"] }
+  const registration = { expectedCallbackUrl: endpoint, expectedEvents: events }
+  const receipt = await readSubscription("square", Response.json({ subscription }), registration)
   assert.deepEqual(receipt, { id: "fixture-subscription", secret: "fixture-signing-key", expiresAt: null })
   for (const invalid of [
     { ...subscription, enabled: false },
     { ...subscription, id: null },
     { ...subscription, signature_key: null },
   ]) {
-    await assert.rejects(readSubscription("square", Response.json({ subscription: invalid })), /response|secret|id/u)
+    await assert.rejects(readSubscription("square", Response.json({ subscription: invalid }), registration), /response|secret|id/u)
   }
   const remove = unsubscribeRequest("square", { ...receipt, inputs })
   assert.equal(remove.method, "DELETE")
@@ -1154,7 +1159,9 @@ test("registration setup identifies the endpoint input and cleans up through the
     const { request } = subscribeRequest(source, options)
     assert.equal(request.method, "PUT")
     assert.equal(request.url, "https://api.typeform.com/forms/abc123/webhooks/phoenix")
-    const receipt = await readSubscription(source, Response.json(response_example.body))
+    const receipt = await readSubscription(source, Response.json({ ...response_example.body, url: options.url }), {
+      expectedCallbackUrl: options.url,
+    })
     assert.equal(receipt.id, inputs.tag)
     const removal = unsubscribeRequest(source, { ...receipt, inputs })
     assert.equal(removal.method, "DELETE")
@@ -1170,8 +1177,8 @@ test("registration setup identifies the endpoint input and cleans up through the
   assert.equal(privateSetup.endpointInput, "tag")
   assert.equal("accountInput" in privateSetup, false)
   const receipt = await readSubscription(privateSource, Response.json({
-    enabled: true, verify_ssl: true, webhook: { locator: "provider-hook-locator" },
-  }))
+    enabled: true, verify_ssl: true, url: endpoint, webhook: { locator: "provider-hook-locator" },
+  }), { expectedCallbackUrl: endpoint })
   assert.equal(unsubscribeRequest(privateSource, { ...receipt, inputs }).url, "https://api.typeform.com/webhooks/provider-hook-locator")
 })
 
@@ -1278,18 +1285,18 @@ test("a declared comma-separated receipt confirms the exact chosen event names",
   subscribe.response_events = "changeType"
   subscribe.response_events_format = "comma"
   subscribe.response_example.request_events = ["push", "issues"]
-  subscribe.response_example.body = { id: 42, changeType: "issues,push" }
+  subscribe.response_example.body = { id: 42, config: { url: endpoint }, changeType: "issues,push" }
   const source = defineService({ ...definition, id: "custom-comma-receipt" })
-  const options = { expectedEvents: subscribe.response_example.request_events }
+  const options = { expectedCallbackUrl: endpoint, expectedEvents: subscribe.response_example.request_events }
   const request = subscribeRequest(source, {
     url: endpoint, events: options.expectedEvents, secret: "fixture-secret", inputs,
   })
   assert.equal(/** @type {any} */ (await request.request.json()).events, "push,issues")
   for (const changeType of ["issues,push", "issues, push"]) {
-    assert.equal((await readSubscription(source, Response.json({ id: 42, changeType }), options)).id, "42")
+    assert.equal((await readSubscription(source, Response.json({ id: 42, config: { url: endpoint }, changeType }), options)).id, "42")
   }
   for (const changeType of ["", "issues", "issues,issues", "issues,push,", ["issues", "push"]]) {
-    await assert.rejects(readSubscription(source, Response.json({ id: 42, changeType }), options), /invalid subscription response/iu)
+    await assert.rejects(readSubscription(source, Response.json({ id: 42, config: { url: endpoint }, changeType }), options), /invalid subscription response/iu)
   }
   delete subscribe.response_events
   assert.throws(() => defineService(definition), /response_events_format/u)
@@ -1372,7 +1379,8 @@ test("registrations can serialize and verify an array of event records", async (
   const { request } = subscribeRequest(source, { events: expectedEvents, url: endpoint, secret: "fixture-signing-secret", inputs })
   const subscriptions = [{ event_type: "push" }, { event_type: "issues" }]
   assert.deepEqual(await request.json(), { callback: endpoint, subscriptions })
-  const read = items => readSubscription(source, Response.json({ id: 42, subscriptions: items }), { expectedEvents })
+  const read = items => readSubscription(source, Response.json({ id: 42, config: { url: endpoint }, subscriptions: items }),
+    { expectedCallbackUrl: endpoint, expectedEvents })
   assert.equal((await read([...subscriptions].reverse())).id, "42")
   for (const items of [["push", "issues"], [subscriptions[0], subscriptions[0]], [subscriptions[0], {}]]) {
     await assert.rejects(read(items), /Invalid subscription response/u)
@@ -1425,7 +1433,8 @@ test("registration can require one event and confirm the exact scalar receipt", 
   for (const events of [[], ["push", "issues"]]) {
     assert.throws(() => subscribeRequest(source, { ...selection, events }), /exactly one subscription event/u)
   }
-  const read = event => readSubscription(source, Response.json({ id: 42, event }), { expectedEvents: ["push"] })
+  const read = event => readSubscription(source, Response.json({ id: 42, config: { url: endpoint }, event }),
+    { expectedCallbackUrl: endpoint, expectedEvents: ["push"] })
   assert.equal((await read("push")).id, "42")
   for (const event of [["push"], "push,issues", " push", null]) {
     await assert.rejects(read(event), /Invalid subscription response/u)

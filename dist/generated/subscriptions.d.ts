@@ -1162,6 +1162,8 @@ export declare const subscriptions: {
             };
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /repos/{owner}/{repo}/hooks/{subscription_id}";
+            readonly response_callback_url: "config.url";
+            readonly response_events: "events";
         };
         readonly send: {
             readonly header: "Authorization";
@@ -2869,6 +2871,8 @@ export declare const subscriptions: {
             };
             readonly id: "{subscription.id}";
             readonly unsubscribe: "DELETE /v2/webhooks/subscriptions/{subscription_id}";
+            readonly response_callback_url: "subscription.notification_url";
+            readonly response_events: "subscription.event_types";
         };
         readonly send: {
             readonly header: "Authorization";
@@ -3672,6 +3676,7 @@ export declare const subscriptions: {
                 readonly verify_ssl: true;
             };
             readonly unsubscribe: "DELETE /forms/{form_id}/webhooks/{subscription_id}";
+            readonly response_callback_url: "url";
         };
         readonly send: {
             readonly header: "Authorization";

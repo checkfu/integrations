@@ -1520,7 +1520,9 @@ export const subscriptions = {
         "generate": true
       },
       "id": "{id}",
-      "unsubscribe": "DELETE /repos/{owner}/{repo}/hooks/{subscription_id}"
+      "unsubscribe": "DELETE /repos/{owner}/{repo}/hooks/{subscription_id}",
+      "response_callback_url": "config.url",
+      "response_events": "events"
     },
     "send": {
       "header": "Authorization",
@@ -3707,7 +3709,9 @@ export const subscriptions = {
         "subscription.enabled": true
       },
       "id": "{subscription.id}",
-      "unsubscribe": "DELETE /v2/webhooks/subscriptions/{subscription_id}"
+      "unsubscribe": "DELETE /v2/webhooks/subscriptions/{subscription_id}",
+      "response_callback_url": "subscription.notification_url",
+      "response_events": "subscription.event_types"
     },
     "send": {
       "header": "Authorization",
@@ -4839,7 +4843,8 @@ export const subscriptions = {
         "enabled": true,
         "verify_ssl": true
       },
-      "unsubscribe": "DELETE /forms/{form_id}/webhooks/{subscription_id}"
+      "unsubscribe": "DELETE /forms/{form_id}/webhooks/{subscription_id}",
+      "response_callback_url": "url"
     },
     "send": {
       "header": "Authorization",
