@@ -171,6 +171,7 @@ export default {
             "transaction.revised",
             "transaction.updated"
           ],
+          "response_callback_url": "data.destination",
           "response_example": {
             "source": "https://developer.paddle.com/api-reference/notification-settings/create-notification-setting/",
             "request_url": "https://checks.example.com/received",

@@ -558,6 +558,7 @@ export declare const subscriptions: {
             };
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /2.0/webhooks/{subscription_id}";
+            readonly response_callback_url: "address";
             readonly expect: {
                 readonly type: "webhook";
             };
@@ -699,6 +700,7 @@ export declare const subscriptions: {
             };
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /api/v2/webhook/{subscription_id}";
+            readonly response_callback_url: "url";
         };
         readonly send: {
             readonly header: "Circle-Token";
@@ -751,6 +753,7 @@ export declare const subscriptions: {
             };
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /api/v2/webhooks/outgoing/endpoints/{subscription_id}";
+            readonly response_callback_url: "url";
         };
         readonly send: {
             readonly header: "Authorization";
@@ -836,6 +839,7 @@ export declare const subscriptions: {
             };
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /api/v2/webhook/{subscription_id}";
+            readonly response_callback_url: "webhook.endpoint";
         };
         readonly send: {
             readonly header: "Authorization";
@@ -875,6 +879,7 @@ export declare const subscriptions: {
             };
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
+            readonly response_callback_url: "target";
         };
         readonly send: {
             readonly header: "X-PW-AccessToken";
@@ -1255,6 +1260,7 @@ export declare const subscriptions: {
             };
             readonly id: "{_id}";
             readonly unsubscribe: "DELETE /api/v2/webhooks/{subscription_id}";
+            readonly response_callback_url: "url";
         };
         readonly send: {
             readonly header: "Authorization";
@@ -1368,6 +1374,7 @@ export declare const subscriptions: {
             };
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /webhook-subscriptions/{subscription_id}";
+            readonly response_callback_url: "target_url";
         };
         readonly send: {
             readonly header: "Authorization";
@@ -1468,6 +1475,7 @@ export declare const subscriptions: {
             readonly expect: {
                 readonly "data.enabled": true;
             };
+            readonly response_callback_url: "data.address";
         };
         readonly send: {
             readonly basic: {
@@ -1773,6 +1781,7 @@ export declare const subscriptions: {
                 readonly "data.active": true;
                 readonly "data.type": "url";
             };
+            readonly response_callback_url: "data.destination";
         };
         readonly send: {
             readonly header: "Authorization";
@@ -2273,6 +2282,7 @@ export declare const subscriptions: {
             };
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /v1/webhooks/{subscription_id}";
+            readonly response_callback_url: "url";
         };
         readonly send: {
             readonly header: "Authorization";
@@ -2914,6 +2924,7 @@ export declare const subscriptions: {
             };
             readonly response_account: "websiteId";
             readonly unsubscribe: "DELETE /1.0/webhook_subscriptions/{subscription_id}";
+            readonly response_callback_url: "endpointUrl";
         };
         readonly send: {
             readonly header: "Authorization";
@@ -3525,6 +3536,7 @@ export declare const subscriptions: {
             };
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
+            readonly response_callback_url: "url";
         };
         readonly send: {
             readonly header: "Authorization";
@@ -3800,6 +3812,7 @@ export declare const subscriptions: {
             };
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /v1/webhooks/{subscription_id}";
+            readonly response_callback_url: "url";
         };
         readonly send: {
             readonly header: "Authorization";

@@ -62,6 +62,7 @@ reference:
           generate: true
         id: "{id}"
         unsubscribe: DELETE /api/v2/webhook/{subscription_id}
+        response_callback_url: url
         response_example:
           source: https://circleci.com/docs/api/v2/#tag/Webhook/operation/createWebhook
           request_url: https://example.com/hooks/circleci

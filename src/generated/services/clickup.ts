@@ -76,6 +76,7 @@ export default {
           },
           "id": "{id}",
           "unsubscribe": "DELETE /api/v2/webhook/{subscription_id}",
+          "response_callback_url": "webhook.endpoint",
           "response_example": {
             "source": "https://developer.clickup.com/openapi/clickup-api-v2-reference.json",
             "request_url": "https://yourdomain.com/webhook",

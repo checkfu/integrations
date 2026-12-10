@@ -137,6 +137,7 @@ export default {
           },
           "id": "{id}",
           "unsubscribe": "DELETE /webhook-subscriptions/{subscription_id}",
+          "response_callback_url": "target_url",
           "response_example": {
             "source": "https://docs.linqapp.com/channel/imessage/api/python/resources/webhook_subscriptions/methods/create/",
             "request_url": "https://receiver.example.test/linq",

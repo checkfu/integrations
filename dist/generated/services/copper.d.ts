@@ -99,6 +99,7 @@ declare const _default: {
                     };
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
+                    readonly response_callback_url: "target";
                     readonly response_example: {
                         readonly source: "https://developer.copper.com/webhooks/create-new-subscription.html";
                         readonly request_url: "https://checks.example.com/received";
@@ -136,7 +137,7 @@ declare const _default: {
                         };
                         readonly body: {
                             readonly id: 17065;
-                            readonly target: "https://your.endpoint.here";
+                            readonly target: "https://checks.example.com/received";
                             readonly type: "lead";
                             readonly event: "update";
                             readonly secret: {

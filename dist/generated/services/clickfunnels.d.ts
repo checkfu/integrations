@@ -149,6 +149,7 @@ declare const _default: {
                     };
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /api/v2/webhooks/outgoing/endpoints/{subscription_id}";
+                    readonly response_callback_url: "url";
                     readonly response_example: {
                         readonly source: "https://developers.myclickfunnels.com/reference/createwebhooksoutgoingendpoints";
                         readonly request_url: "https://receiver.example.test/clickfunnels";
