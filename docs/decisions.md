@@ -468,3 +468,11 @@ refuses an absent key or a collision with a configured API or credential header.
 Photon documents the key on message creation. Its channel also needs a signed
 project and sender binding, plus an approved installation for live verification.
 [Photon reply request](https://photon.codes/docs/beta/get-started/send-messages).
+
+### Credential checks for resources hidden from anonymous requests
+
+A credential check can opt into HTTP 404 as an anonymous denial when the
+authenticated response has an exact expected value. An exact expectation lets
+the same check refuse a public response or a success reply for a different kind
+of resource. A regular anonymous-denial check accepts HTTP 401 and 403.
+[Docker Hub repository API](https://docs.docker.com/reference/api/hub/latest/operations/GetRepository/).

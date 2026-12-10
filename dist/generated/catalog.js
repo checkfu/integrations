@@ -2349,6 +2349,15 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "configuredApiActions": [
+            {
+                "name": "get_repository",
+                "settings": [
+                    "namespace",
+                    "repository"
+                ]
+            }
+        ],
         "capabilities": [
             {
                 "kind": "connector",

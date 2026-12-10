@@ -66,13 +66,16 @@ are available as typed JavaScript objects through the per-definition exports.
   Set `response_type` when the check must return a top-level JSON `array`
   or `object`. An empty array can confirm a successful authenticated list.
   `response_fields` lists fields that must be present in a successful response.
+  Null fields and blank strings do not satisfy this check. Use dotted paths for nested
+  fields. Each segment may contain letters, digits, underscores, hyphens,
+  dollar signs, or colons, as they appear in the original response.
   Set `require_anonymous_denial` to `true` when a resource could be public. The
   host first sends the same GET without credentials or redirects and requires
   HTTP 401 or 403 before attaching credentials. This option supports only
   header credentials and a request without preset headers.
-  Null fields and blank strings do not satisfy this check. Use dotted paths for nested
-  fields. Each segment may contain letters, digits, underscores, hyphens,
-  dollar signs, or colons, as they appear in the original response.
+  Use `include_not_found` to also accept HTTP 404 where an API hides a
+  protected resource. Declare an exact scalar `expect` field to verify the
+  authenticated response identifies the intended kind of resource.
   A documented POST credential read can declare a fixed JSON `body`. The
   interpreter sends its values literally. Settings and credential headers
   are handled separately.

@@ -2352,6 +2352,15 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "configuredApiActions": [
+      {
+        "name": "get_repository",
+        "settings": [
+          "namespace",
+          "repository"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",

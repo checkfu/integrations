@@ -156,7 +156,7 @@ export interface ApiSurface {
     readonly body_credential?: { readonly credential: string; readonly field: string }
     readonly expect?: JsonObject
     readonly name?: string
-    readonly require_anonymous_denial?: true
+    readonly require_anonymous_denial?: true | "include_not_found"
     readonly response_fields?: readonly string[]
     readonly response_type?: "array" | "object"
     readonly examples?: readonly ApiCheckExample[]

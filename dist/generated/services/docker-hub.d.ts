@@ -16,7 +16,7 @@ declare const _default: {
             readonly label: "Docker Hub repository";
             readonly pattern: "^[a-z0-9_-]{2,255}$";
             readonly placeholder: "alpine";
-            readonly help: "Use the exact repository name inside the namespace.";
+            readonly help: "Use the exact repository name inside the namespace. The credential check requires a private repository.";
         }];
         readonly credentials: {
             readonly access_token: {
@@ -42,6 +42,60 @@ declare const _default: {
                         readonly value: "Bearer {token}";
                     };
                 }];
+                readonly check: {
+                    readonly request: "GET /v2/namespaces/{namespace}/repositories/{repository}";
+                    readonly require_anonymous_denial: "include_not_found";
+                    readonly response_type: "object";
+                    readonly expect: {
+                        readonly is_private: true;
+                        readonly "permissions.read": true;
+                    };
+                    readonly account: "{namespace}/{name}";
+                    readonly examples: readonly [{
+                        readonly credential: "access_token";
+                        readonly settings: {
+                            readonly namespace: "example-team";
+                            readonly repository: "private-image";
+                        };
+                        readonly credential_values: {
+                            readonly token: "fixture-token";
+                        };
+                        readonly request: {
+                            readonly method: "GET";
+                            readonly url: "https://hub.docker.com/v2/namespaces/example-team/repositories/private-image";
+                        };
+                        readonly auth_headers: {
+                            readonly Authorization: "Bearer fixture-token";
+                        };
+                        readonly response: {
+                            readonly body: {
+                                readonly namespace: "example-team";
+                                readonly name: "private-image";
+                                readonly is_private: true;
+                                readonly permissions: {
+                                    readonly read: true;
+                                };
+                            };
+                            readonly account: "example-team/private-image";
+                        };
+                        readonly refused_responses: readonly [{
+                            readonly namespace: "example-team";
+                            readonly name: "private-image";
+                            readonly is_private: false;
+                            readonly permissions: {
+                                readonly read: true;
+                            };
+                        }, {
+                            readonly namespace: "example-team";
+                            readonly name: "private-image";
+                            readonly is_private: true;
+                            readonly permissions: {
+                                readonly read: false;
+                            };
+                        }];
+                        readonly action: "get_repository";
+                    }];
+                };
                 readonly actions: readonly [{
                     readonly name: "get_repository";
                     readonly request: "GET /v2/namespaces/{namespace}/repositories/{repository}";
@@ -51,7 +105,7 @@ declare const _default: {
         };
         readonly sources: {
             readonly api: {
-                readonly read: "2026-12-08";
+                readonly read: "2026-12-10";
                 readonly from: readonly ["https://docs.docker.com/reference/api/hub/latest/operations/GetRepository/", "https://docs.docker.com/docker-hub/repos/create/"];
                 readonly quote: "/v2/namespaces/{namespace}/repositories/{repository}";
             };
@@ -71,8 +125,8 @@ declare const _default: {
             readonly detail: "Docker provides a local stdio server and an MCP Toolkit deployment. The published setup does not provide a hosted remote endpoint.";
         }, {
             readonly surface: "api";
-            readonly needs: "api.credential_check";
-            readonly detail: "The metadata API also serves public repositories anonymously. Verify a credential through a confirmed private repository or a narrower protected metadata endpoint.";
+            readonly needs: "api.owner_read_receipt";
+            readonly detail: "A live protected read remains pending with an owner-provided read token and private repository. Public repository metadata does not qualify.";
         }, {
             readonly surface: "sign-in";
             readonly needs: "oauth.docker_hub_token_exchange";

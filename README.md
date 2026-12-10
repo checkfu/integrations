@@ -96,7 +96,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Polling recipes | 20 | 20 | Vendor response fixtures |
 | Polling services | 12 | 12 | Distinct services with a recipe |
 | Services with an API base | 426 | 426 |  |
-| Credential checks | 419 | 419 | Request and response fixtures |
+| Credential checks | 421 | 421 | Request and response fixtures |
 | API actions | 384 | 384 | Request builders |
 | Linked OpenAPI documents | 69 | 69 | Import metadata |
 | Channels | 11 | 10 | Vendor SDK and message examples |
@@ -218,6 +218,8 @@ proof that it is protected. If `anonymousCheckDenialStatuses` returns a list,
 send the credential-free GET to the same URL with redirects disabled. Attach
 the credential only after a direct denial from that list, then pass the
 denial status as the third argument to `readCheck`.
+Use `include_not_found` for APIs that can mask a protected resource with 404.
+These checks require an exact expected field in the authenticated response.
 `actions` returns each documented tool's input schema, and `openApi` returns
 the document address and vendor facts a host needs for importing tools.
 `apiSetup` describes settings and checked single-secret credentials.

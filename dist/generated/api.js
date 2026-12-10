@@ -4316,6 +4316,16 @@ export const api = {
                     }
                 }
             ],
+            "check": {
+                "request": "GET /v2/namespaces/{namespace}/repositories/{repository}",
+                "require_anonymous_denial": "include_not_found",
+                "response_type": "object",
+                "expect": {
+                    "is_private": true,
+                    "permissions.read": true
+                },
+                "account": "{namespace}/{name}"
+            },
             "actions": [
                 {
                     "name": "get_repository",
@@ -4337,7 +4347,7 @@ export const api = {
                 "label": "Docker Hub repository",
                 "pattern": "^[a-z0-9_-]{2,255}$",
                 "placeholder": "alpine",
-                "help": "Use the exact repository name inside the namespace."
+                "help": "Use the exact repository name inside the namespace. The credential check requires a private repository."
             }
         ],
         "credentialLabels": {
@@ -6483,6 +6493,19 @@ export const api = {
                     }
                 }
             ],
+            "check": {
+                "request": "GET /b/{bucket}?projection=noAcl&fields=kind,name,location,storageClass",
+                "require_anonymous_denial": true,
+                "response_type": "object",
+                "expect": {
+                    "kind": "storage#bucket"
+                },
+                "response_fields": [
+                    "location",
+                    "storageClass"
+                ],
+                "account": "{name}"
+            },
             "actions": [
                 {
                     "name": "get_bucket_metadata",
