@@ -193,6 +193,7 @@ declare const _default: {
                     readonly response_account: "websiteId";
                     readonly unsubscribe: "DELETE /1.0/webhook_subscriptions/{subscription_id}";
                     readonly response_callback_url: "endpointUrl";
+                    readonly response_events: "topics";
                     readonly response_example: {
                         readonly source: "https://developers.squarespace.com/commerce-apis/v1/webhooksubscriptions";
                         readonly request_url: "https://checks.example.com/received";

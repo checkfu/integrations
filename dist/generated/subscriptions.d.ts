@@ -559,6 +559,7 @@ export declare const subscriptions: {
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /2.0/webhooks/{subscription_id}";
             readonly response_callback_url: "address";
+            readonly response_events: "triggers";
             readonly expect: {
                 readonly type: "webhook";
             };
@@ -701,6 +702,7 @@ export declare const subscriptions: {
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /api/v2/webhook/{subscription_id}";
             readonly response_callback_url: "url";
+            readonly response_events: "events";
         };
         readonly send: {
             readonly header: "Circle-Token";
@@ -754,6 +756,7 @@ export declare const subscriptions: {
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /api/v2/webhooks/outgoing/endpoints/{subscription_id}";
             readonly response_callback_url: "url";
+            readonly response_events: "event_type_ids";
         };
         readonly send: {
             readonly header: "Authorization";
@@ -1375,6 +1378,7 @@ export declare const subscriptions: {
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /webhook-subscriptions/{subscription_id}";
             readonly response_callback_url: "target_url";
+            readonly response_events: "subscribed_events";
         };
         readonly send: {
             readonly header: "Authorization";
@@ -2283,6 +2287,7 @@ export declare const subscriptions: {
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /v1/webhooks/{subscription_id}";
             readonly response_callback_url: "url";
+            readonly response_events: "eventFilter";
         };
         readonly send: {
             readonly header: "Authorization";
@@ -2925,6 +2930,7 @@ export declare const subscriptions: {
             readonly response_account: "websiteId";
             readonly unsubscribe: "DELETE /1.0/webhook_subscriptions/{subscription_id}";
             readonly response_callback_url: "endpointUrl";
+            readonly response_events: "topics";
         };
         readonly send: {
             readonly header: "Authorization";
@@ -3537,6 +3543,7 @@ export declare const subscriptions: {
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
             readonly response_callback_url: "url";
+            readonly response_events: "eventTypes";
         };
         readonly send: {
             readonly header: "Authorization";
@@ -3813,6 +3820,7 @@ export declare const subscriptions: {
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /v1/webhooks/{subscription_id}";
             readonly response_callback_url: "url";
+            readonly response_events: "events";
         };
         readonly send: {
             readonly header: "Authorization";

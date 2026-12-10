@@ -552,17 +552,17 @@ async function assertRequestExample(request, expected, credentialHeader, label) 
   else assert.deepEqual(await request.json(), expected.body, label)
 }
 
-/** Find receipt fields that echo the exact callback in a documented example.
+/** Find receipt fields that echo a request value in a documented example.
  * @param {unknown} value
- * @param {string} callbackUrl
+ * @param {(field: unknown) => boolean} matches
  * @param {string} [path]
  * @returns {string[]}
  */
-function receiptCallbackPaths(value, callbackUrl, path = "") {
-  if (value === callbackUrl) return path === "" ? [] : [path]
+function receiptPaths(value, matches, path = "") {
+  if (matches(value)) return path === "" ? [] : [path]
   if (value === null || typeof value !== "object" || Array.isArray(value)) return []
   return Object.entries(value).flatMap(([key, entry]) =>
-    receiptCallbackPaths(entry, callbackUrl, path === "" ? key : `${path}.${key}`))
+    receiptPaths(entry, matches, path === "" ? key : `${path}.${key}`))
 }
 
 test("catalog registration fixtures parse with no API credential or transport", async () => {
@@ -593,10 +593,19 @@ test("catalog registration fixtures parse with no API credential or transport", 
     }
     const { body } = example
     if (example.request_url !== undefined) {
-      const echoed = receiptCallbackPaths(body, example.request_url)
+      const echoed = receiptPaths(body, value => value === example.request_url)
       if (echoed.length > 0) {
         assert.ok(subscribe.response_callback_url !== undefined && echoed.includes(subscribe.response_callback_url),
           `${id}: declare the echoed callback field (${echoed.join(", ")})`)
+      }
+    }
+    if (example.request_events !== undefined && example.request_events.length > 0) {
+      const requested = new Set(example.request_events.map(event => types?.find(type => type.type === event)?.subscribe_as ?? event))
+      const echoed = receiptPaths(body, value => Array.isArray(value) && value.length === requested.size &&
+        new Set(value).size === requested.size && value.every(event => typeof event === "string" && requested.has(event)))
+      if (echoed.length > 0) {
+        assert.ok(subscribe.response_events !== undefined && echoed.includes(subscribe.response_events),
+          `${id}: declare the echoed event list (${echoed.join(", ")})`)
       }
     }
     let verifiedAccount
@@ -679,6 +688,22 @@ test("catalog registration fixtures parse with no API credential or transport", 
         for (const source of [id, definition]) {
           await assert.rejects(readFixture(source, wrong), /invalid subscription response/iu,
             `${id}: callback receipt ${replacement === null ? "missing" : "mismatch"}`)
+        }
+      }
+    }
+    if (subscribe.response_events !== undefined) {
+      const wrong = structuredClone(body)
+      const fields = subscribe.response_events.split(".")
+      const owner = fields.slice(0, -1).reduce((parent, field) => parent[field], wrong)
+      const key = fields.at(-1)
+      const observed = owner[key]
+      const mismatch = Array.isArray(observed) && observed.every(event => typeof event === "string")
+        ? ["unrequested.fixture.event", ...observed.slice(1)] : null
+      for (const replacement of new Set([mismatch, null])) {
+        owner[key] = replacement
+        for (const source of [id, definition]) {
+          await assert.rejects(readFixture(source, wrong), /invalid subscription response/iu,
+            `${id}: event receipt ${replacement === null ? "missing" : "mismatch"}`)
         }
       }
     }

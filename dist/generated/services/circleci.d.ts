@@ -71,6 +71,7 @@ declare const _default: {
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /api/v2/webhook/{subscription_id}";
                     readonly response_callback_url: "url";
+                    readonly response_events: "events";
                     readonly response_example: {
                         readonly source: "https://circleci.com/docs/api/v2/#tag/Webhook/operation/createWebhook";
                         readonly request_url: "https://example.com/hooks/circleci";
