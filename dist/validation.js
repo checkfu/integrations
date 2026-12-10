@@ -1131,8 +1131,17 @@ function validateSurface(name, surface, path, hasBatch = false) {
         }
         const responseFormat = subscribe?.response_events_format;
         if (responseFormat !== undefined && (subscribe?.response_events === undefined ||
-            (responseFormat !== "comma" && responseFormat !== "single" && !subscriptionEventRecords(responseFormat)))) {
-            throw new Error(`${path}.subscribe.response_events_format: expected comma, single, or item_field and a response_events field`);
+            (responseFormat !== "comma" && responseFormat !== "single" && responseFormat !== "flags" && !subscriptionEventRecords(responseFormat)))) {
+            throw new Error(`${path}.subscribe.response_events_format: expected comma, single, flags, or item_field and a response_events field`);
+        }
+        if (responseFormat === "flags") {
+            const names = (Array.isArray(surface.types) ? surface.types : []).map(type => {
+                const alias = isMapping(type) ? type.subscribe_as : undefined;
+                return jsonField(alias) ? alias.slice(alias.lastIndexOf(".") + 1) : null;
+            });
+            if (subscribe?.types_as !== "flags" || names.length === 0 || names.includes(null) || new Set(names).size !== names.length) {
+                throw new Error(`${path}.subscribe.response_events_format: flags require request flags with distinct field names`);
+            }
         }
         const renew = subscribe?.renew;
         if (isMapping(renew) && renew.response_id !== undefined) {

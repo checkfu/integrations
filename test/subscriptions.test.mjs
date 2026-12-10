@@ -1243,6 +1243,45 @@ test("registration endpoint input requires a distinct required path field and a 
   }
 })
 
+test("boolean event maps confirm exactly the requested selection", async () => {
+  const definition = /** @type {any} */ (structuredClone(typeform))
+  const { subscribe, types } = definition.reference.surfaces.events
+  subscribe.response_events = "configuration.selection"
+  subscribe.response_events_format = "flags"
+  subscribe.response_example.body.configuration = { selection: { form_response: true, other: false } }
+  subscribe.body.event_types.other = false
+  subscribe.response_example.request.body.event_types.other = false
+  types.push({ type: "other_event", summary: "Another event.", subscribe_as: "event_types.other" })
+  const source = defineService({ ...definition, id: "custom-flag-receipt" })
+  const options = { expectedCallbackUrl: "https://test.com/", expectedEvents: ["form_response"] }
+  const response = subscribe.response_example.body
+  assert.equal((await readSubscription(source, Response.json(response), options)).id, "phoenix")
+  const different = { ...response, configuration: { selection: { form_response: false, other: true } } }
+  const other = { ...options, expectedEvents: ["other_event"] }
+  assert.equal((await readSubscription(source, Response.json(different), other)).id, "phoenix")
+  for (const selection of [
+    null,
+    [],
+    { other: false },
+    { form_response: false },
+    { form_response: false, other: true },
+    { form_response: true, other: true },
+    { form_response: true, unrequested: true },
+    { form_response: "true" },
+  ]) {
+    const body = { ...response, configuration: { selection } }
+    await assert.rejects(readSubscription(source, Response.json(body), options), /invalid subscription response/iu)
+  }
+  await assert.rejects(readSubscription(source, Response.json(response), { expectedCallbackUrl: options.expectedCallbackUrl }),
+    /invalid subscription response/iu)
+  const ambiguous = structuredClone(definition)
+  ambiguous.reference.surfaces.events.types[1].subscribe_as = "different.form_response"
+  assert.throws(() => defineService(ambiguous), /flags require request flags with distinct field names/u)
+  const list = structuredClone(definition)
+  delete list.reference.surfaces.events.subscribe.types_as
+  assert.throws(() => defineService(list), /flags require request flags with distinct field names/u)
+})
+
 test("declared create receipts confirm exactly the requested callback and event selection", async () => {
   const definition = /** @type {any} */ (structuredClone(github))
   const { events } = definition.reference.surfaces

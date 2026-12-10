@@ -248,7 +248,7 @@ export interface WebhookSubscription {
     readonly response_account?: string;
     readonly response_callback_url?: string;
     readonly response_events?: string;
-    readonly response_events_format?: "comma" | "single" | SubscriptionEventRecords;
+    readonly response_events_format?: "comma" | "single" | "flags" | SubscriptionEventRecords;
     readonly endpoint_input?: string;
     readonly api_headers?: readonly string[];
     readonly secret: {
