@@ -7702,7 +7702,22 @@ export declare const api: {
                         readonly password: "{token}";
                     };
                 };
+            }, {
+                readonly credential: "encoded_agent_pat";
+                readonly send: {
+                    readonly header: "Authorization";
+                    readonly value: "Basic {token}";
+                };
             }];
+            readonly check: {
+                readonly request: "POST /get_agent";
+                readonly body_settings: {
+                    readonly id: "agent_id";
+                };
+                readonly response_type: "object";
+                readonly response_fields: readonly ["account_id"];
+                readonly account: "{id}";
+            };
             readonly actions: readonly [{
                 readonly name: "get_agent";
                 readonly request: "POST /get_agent";
@@ -7716,7 +7731,16 @@ export declare const api: {
                 };
             }];
         };
-        readonly credentialLabels: {};
+        readonly settings: readonly [{
+            readonly id: "agent_id";
+            readonly label: "Agent ID";
+            readonly placeholder: "agent@example.com";
+            readonly pattern: "^[^\\s\\x00-\\x1f\\x7f]{1,320}$";
+            readonly help: "Enter the agent ID for the token holder.";
+        }];
+        readonly credentialLabels: {
+            readonly encoded_agent_pat: "Base64-encoded LiveChat personal access token";
+        };
     };
     readonly logrocket: {
         readonly api: {

@@ -476,3 +476,12 @@ authenticated response has an exact expected value. An exact expectation lets
 the same check refuse a public response or a success reply for a different kind
 of resource. A regular anonymous-denial check accepts HTTP 401 and 403.
 [Docker Hub repository API](https://docs.docker.com/reference/api/hub/latest/operations/GetRepository/).
+
+### Settings in a POST credential read
+
+A declared setting can supply a top-level JSON field. Literal fields and
+credential fields keep their existing behavior. LiveChat uses this for its
+agent read and offers the vendor-issued Base64 credential for hosts that store
+one secret. The raw username and password are available as a separate form.
+[LiveChat Get Agent](https://platform.text.com/docs/management/configuration-api/v3.5#get-agent).
+[Text personal access tokens](https://platform.text.com/docs/authorization/personal-access-tokens).

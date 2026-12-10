@@ -77,8 +77,10 @@ are available as typed JavaScript objects through the per-definition exports.
   protected resource. Declare an exact scalar `expect` field to verify the
   authenticated response identifies the intended kind of resource.
   A documented POST credential read can declare a fixed JSON `body`. The
-  interpreter sends its values literally. Settings and credential headers
-  are handled separately.
+  interpreter sends its values literally. Use `body_settings` to map
+  additional top-level JSON fields to declared non-secret settings. The interpreter
+  validates each setting and keeps these fields separate from literal and
+  credential body fields.
   Use `body_credential` to associate an accepted single-secret `credential`
   with a top-level JSON `field` when the vendor requires that token in the
   check body. The fixed body leaves this field unused. The host passes the

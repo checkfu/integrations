@@ -25,6 +25,7 @@ export interface CatalogEntry {
   readonly domain?: string
   readonly categories?: readonly string[]
   readonly apiTools?: true
+  readonly standaloneApiCheck?: true
   readonly configuredApiActions?: readonly { readonly name: string; readonly settings: readonly string[] }[]
   readonly capabilities: readonly CatalogCapability[]
 }

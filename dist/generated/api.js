@@ -9449,8 +9449,26 @@ export const api = {
                             "password": "{token}"
                         }
                     }
+                },
+                {
+                    "credential": "encoded_agent_pat",
+                    "send": {
+                        "header": "Authorization",
+                        "value": "Basic {token}"
+                    }
                 }
             ],
+            "check": {
+                "request": "POST /get_agent",
+                "body_settings": {
+                    "id": "agent_id"
+                },
+                "response_type": "object",
+                "response_fields": [
+                    "account_id"
+                ],
+                "account": "{id}"
+            },
             "actions": [
                 {
                     "name": "get_agent",
@@ -9466,7 +9484,18 @@ export const api = {
                 }
             ]
         },
-        "credentialLabels": {}
+        "settings": [
+            {
+                "id": "agent_id",
+                "label": "Agent ID",
+                "placeholder": "agent@example.com",
+                "pattern": "^[^\\s\\x00-\\x1f\\x7f]{1,320}$",
+                "help": "Enter the agent ID for the token holder."
+            }
+        ],
+        "credentialLabels": {
+            "encoded_agent_pat": "Base64-encoded LiveChat personal access token"
+        }
     },
     "logrocket": {
         "api": {

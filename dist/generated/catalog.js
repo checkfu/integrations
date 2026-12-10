@@ -7,6 +7,7 @@ export const catalog = [
             "infrastructure",
             "communications"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -28,6 +29,7 @@ export const catalog = [
             "crm",
             "email"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -82,6 +84,7 @@ export const catalog = [
         "categories": [
             "e-signature"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -112,6 +115,7 @@ export const catalog = [
         "categories": [
             "payments"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -127,6 +131,7 @@ export const catalog = [
         "categories": [
             "crm"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -147,6 +152,7 @@ export const catalog = [
         "categories": [
             "commerce"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -296,6 +302,7 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -483,6 +490,7 @@ export const catalog = [
         "categories": [
             "analytics"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -515,6 +523,7 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -536,6 +545,7 @@ export const catalog = [
             "documents",
             "design"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -599,6 +609,7 @@ export const catalog = [
         "categories": [
             "recruiting"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -637,6 +648,7 @@ export const catalog = [
             "marketing",
             "messaging"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -714,6 +726,7 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -775,6 +788,7 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -790,6 +804,7 @@ export const catalog = [
         "categories": [
             "storage"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -806,6 +821,7 @@ export const catalog = [
             "code-hosting",
             "ci-cd"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -826,6 +842,7 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -841,6 +858,7 @@ export const catalog = [
         "categories": [
             "hr"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -926,6 +944,7 @@ export const catalog = [
             "email",
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -954,6 +973,7 @@ export const catalog = [
             "incident-management",
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -969,6 +989,7 @@ export const catalog = [
         "categories": [
             "commerce"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1010,6 +1031,7 @@ export const catalog = [
         "categories": [
             "communications"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1097,6 +1119,7 @@ export const catalog = [
         "categories": [
             "social"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1154,6 +1177,7 @@ export const catalog = [
         "categories": [
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1180,6 +1204,7 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1195,6 +1220,7 @@ export const catalog = [
         "categories": [
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1288,6 +1314,7 @@ export const catalog = [
             "website-builder",
             "databases"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1324,6 +1351,7 @@ export const catalog = [
         "categories": [
             "monitoring"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1435,6 +1463,7 @@ export const catalog = [
         "categories": [
             "email"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1491,6 +1520,7 @@ export const catalog = [
         "categories": [
             "payments"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1511,6 +1541,7 @@ export const catalog = [
         "categories": [
             "customer-support"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1526,6 +1557,7 @@ export const catalog = [
         "categories": [
             "monitoring"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1541,6 +1573,7 @@ export const catalog = [
         "categories": [
             "payments"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1577,6 +1610,7 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1597,6 +1631,7 @@ export const catalog = [
         "categories": [
             "social"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1700,6 +1735,7 @@ export const catalog = [
             "marketing",
             "commerce"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1763,6 +1799,7 @@ export const catalog = [
         "categories": [
             "productivity"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1927,6 +1964,7 @@ export const catalog = [
         "categories": [
             "analytics"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1979,6 +2017,7 @@ export const catalog = [
         "categories": [
             "cms"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -1999,6 +2038,7 @@ export const catalog = [
         "categories": [
             "crm"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2050,6 +2090,7 @@ export const catalog = [
             "analytics",
             "sales"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2070,6 +2111,7 @@ export const catalog = [
         "categories": [
             "hr"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2102,6 +2144,7 @@ export const catalog = [
             "email",
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2128,6 +2171,7 @@ export const catalog = [
             "analytics",
             "databases"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2163,6 +2207,7 @@ export const catalog = [
         "categories": [
             "cms"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2179,6 +2224,7 @@ export const catalog = [
             "analytics",
             "databases"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2399,6 +2445,7 @@ export const catalog = [
         "categories": [
             "it-service-management"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2446,6 +2493,7 @@ export const catalog = [
         "categories": [
             "files"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2509,6 +2557,7 @@ export const catalog = [
             "marketing",
             "analytics"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2524,6 +2573,7 @@ export const catalog = [
         "categories": [
             "monitoring"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2555,6 +2605,7 @@ export const catalog = [
         "categories": [
             "commerce"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2571,6 +2622,7 @@ export const catalog = [
             "databases",
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2586,6 +2638,7 @@ export const catalog = [
         "categories": [
             "communications"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2606,6 +2659,7 @@ export const catalog = [
         "categories": [
             "commerce"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2710,6 +2764,7 @@ export const catalog = [
         "categories": [
             "messaging"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2735,6 +2790,7 @@ export const catalog = [
         "categories": [
             "social"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2824,6 +2880,7 @@ export const catalog = [
         "categories": [
             "forms"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2931,6 +2988,7 @@ export const catalog = [
             "forms",
             "databases"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2962,6 +3020,7 @@ export const catalog = [
         "categories": [
             "accounting"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -2977,6 +3036,7 @@ export const catalog = [
         "categories": [
             "customer-support"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3003,6 +3063,7 @@ export const catalog = [
             "crm",
             "sales"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3019,6 +3080,7 @@ export const catalog = [
             "it-service-management",
             "customer-support"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3087,6 +3149,7 @@ export const catalog = [
             "crm",
             "customer-support"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3104,6 +3167,7 @@ export const catalog = [
             "documents",
             "productivity"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3120,6 +3184,7 @@ export const catalog = [
             "email",
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3275,6 +3340,7 @@ export const catalog = [
         "categories": [
             "payments"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3332,6 +3398,7 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3458,6 +3525,7 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3590,6 +3658,7 @@ export const catalog = [
         "categories": [
             "communications"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3605,6 +3674,7 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3620,6 +3690,7 @@ export const catalog = [
         "categories": [
             "communications"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3757,6 +3828,7 @@ export const catalog = [
         "categories": [
             "customer-support"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3773,6 +3845,7 @@ export const catalog = [
             "communications",
             "messaging"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3788,6 +3861,7 @@ export const catalog = [
         "categories": [
             "scheduling"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3809,6 +3883,7 @@ export const catalog = [
         "categories": [
             "monitoring"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3835,6 +3910,7 @@ export const catalog = [
             "documents",
             "productivity"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3898,6 +3974,7 @@ export const catalog = [
             "databases",
             "productivity"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3941,6 +4018,7 @@ export const catalog = [
         "categories": [
             "hr"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -3988,6 +4066,7 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4003,6 +4082,7 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4065,6 +4145,7 @@ export const catalog = [
             "hosting",
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4150,6 +4231,7 @@ export const catalog = [
             "analytics",
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4205,6 +4287,7 @@ export const catalog = [
             "analytics",
             "forms"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4322,6 +4405,7 @@ export const catalog = [
         "categories": [
             "crm"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4385,6 +4469,7 @@ export const catalog = [
         "categories": [
             "accounting"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4416,6 +4501,7 @@ export const catalog = [
         "categories": [
             "it-service-management"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4526,6 +4612,7 @@ export const catalog = [
             "identity-verification",
             "it-service-management"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4542,6 +4629,7 @@ export const catalog = [
             "cms",
             "commerce"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4574,6 +4662,7 @@ export const catalog = [
             "email",
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4599,6 +4688,7 @@ export const catalog = [
         "categories": [
             "payments"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4645,6 +4735,7 @@ export const catalog = [
         "categories": [
             "communications"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4683,6 +4774,7 @@ export const catalog = [
         "categories": [
             "monitoring"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4698,6 +4790,7 @@ export const catalog = [
         "categories": [
             "hr"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4761,6 +4854,7 @@ export const catalog = [
         "categories": [
             "payments"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4804,6 +4898,7 @@ export const catalog = [
         "categories": [
             "messaging"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4830,6 +4925,7 @@ export const catalog = [
         "categories": [
             "issue-tracking"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4897,6 +4993,7 @@ export const catalog = [
         "categories": [
             "messaging"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4923,6 +5020,7 @@ export const catalog = [
         "categories": [
             "customer-support"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4939,6 +5037,7 @@ export const catalog = [
             "analytics",
             "monitoring"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4954,6 +5053,7 @@ export const catalog = [
         "categories": [
             "productivity"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -4969,6 +5069,7 @@ export const catalog = [
         "categories": [
             "analytics"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5000,6 +5101,7 @@ export const catalog = [
             "email",
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5021,6 +5123,7 @@ export const catalog = [
         "categories": [
             "whiteboards"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5052,6 +5155,7 @@ export const catalog = [
         "categories": [
             "commerce"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5099,6 +5203,7 @@ export const catalog = [
             "email",
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5182,6 +5287,7 @@ export const catalog = [
         "categories": [
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5251,6 +5357,7 @@ export const catalog = [
         "categories": [
             "chat"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5271,6 +5378,7 @@ export const catalog = [
         "categories": [
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5332,6 +5440,7 @@ export const catalog = [
             "marketing",
             "analytics"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5347,6 +5456,7 @@ export const catalog = [
         "categories": [
             "analytics"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5378,6 +5488,7 @@ export const catalog = [
         "categories": [
             "crm"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5424,6 +5535,7 @@ export const catalog = [
             "documents",
             "productivity"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5528,6 +5640,7 @@ export const catalog = [
         "categories": [
             "documents"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5559,6 +5672,7 @@ export const catalog = [
             "scheduling",
             "commerce"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5579,6 +5693,7 @@ export const catalog = [
         "categories": [
             "documents"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5626,6 +5741,7 @@ export const catalog = [
             "email",
             "messaging"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5704,6 +5820,7 @@ export const catalog = [
             "design",
             "whiteboards"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5797,6 +5914,7 @@ export const catalog = [
         "categories": [
             "monitoring"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5897,6 +6015,7 @@ export const catalog = [
             "commerce",
             "crm"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5955,6 +6074,7 @@ export const catalog = [
         "categories": [
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -5991,6 +6111,7 @@ export const catalog = [
         "categories": [
             "authentication"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6027,6 +6148,7 @@ export const catalog = [
             "messaging",
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6225,6 +6347,7 @@ export const catalog = [
             "documents",
             "e-signature"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6245,6 +6368,7 @@ export const catalog = [
         "categories": [
             "forms"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6275,6 +6399,7 @@ export const catalog = [
         "categories": [
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6362,6 +6487,7 @@ export const catalog = [
         "categories": [
             "analytics"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6377,6 +6503,7 @@ export const catalog = [
         "categories": [
             "productivity"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6418,6 +6545,7 @@ export const catalog = [
         "categories": [
             "hr"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6561,6 +6689,7 @@ export const catalog = [
         "categories": [
             "analytics"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6643,6 +6772,7 @@ export const catalog = [
         "categories": [
             "analytics"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6663,6 +6793,7 @@ export const catalog = [
         "categories": [
             "email"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6738,6 +6869,7 @@ export const catalog = [
         "categories": [
             "messaging"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6800,6 +6932,7 @@ export const catalog = [
         "categories": [
             "databases"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6831,6 +6964,7 @@ export const catalog = [
         "categories": [
             "communications"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6846,6 +6980,7 @@ export const catalog = [
         "categories": [
             "hosting"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6861,6 +6996,7 @@ export const catalog = [
         "categories": [
             "productivity"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6877,6 +7013,7 @@ export const catalog = [
             "accounting",
             "payments"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6929,6 +7066,7 @@ export const catalog = [
         "categories": [
             "communications"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -6944,6 +7082,7 @@ export const catalog = [
         "categories": [
             "payments"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7108,6 +7247,7 @@ export const catalog = [
             "payments",
             "analytics"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7148,6 +7288,7 @@ export const catalog = [
         "categories": [
             "hr"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7184,6 +7325,7 @@ export const catalog = [
         "categories": [
             "error-monitoring"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7199,6 +7341,7 @@ export const catalog = [
         "categories": [
             "incident-management"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7229,6 +7372,7 @@ export const catalog = [
         "categories": [
             "accounting"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7282,6 +7426,7 @@ export const catalog = [
         "categories": [
             "crm"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7302,6 +7447,7 @@ export const catalog = [
         "categories": [
             "cms"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7373,6 +7519,7 @@ export const catalog = [
         "categories": [
             "analytics"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7394,6 +7541,7 @@ export const catalog = [
             "analytics",
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7564,6 +7712,7 @@ export const catalog = [
         "categories": [
             "commerce"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7579,6 +7728,7 @@ export const catalog = [
         "categories": [
             "commerce"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7599,6 +7749,7 @@ export const catalog = [
         "categories": [
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7615,6 +7766,7 @@ export const catalog = [
             "documents",
             "e-signature"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7738,6 +7890,7 @@ export const catalog = [
             "productivity",
             "project-management"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7775,6 +7928,7 @@ export const catalog = [
             "databases",
             "analytics"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7791,6 +7945,7 @@ export const catalog = [
             "ci-cd",
             "monitoring"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7806,6 +7961,7 @@ export const catalog = [
         "categories": [
             "ci-cd"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7844,6 +8000,7 @@ export const catalog = [
             "analytics",
             "monitoring"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7901,6 +8058,7 @@ export const catalog = [
             "commerce",
             "website-builder"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7966,6 +8124,7 @@ export const catalog = [
         "categories": [
             "cms"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -7981,6 +8140,7 @@ export const catalog = [
         "categories": [
             "cms"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8086,6 +8246,7 @@ export const catalog = [
             "forms",
             "analytics"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8101,6 +8262,7 @@ export const catalog = [
         "categories": [
             "video"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8121,6 +8283,7 @@ export const catalog = [
         "categories": [
             "analytics"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8179,6 +8342,7 @@ export const catalog = [
         "categories": [
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8216,6 +8380,7 @@ export const catalog = [
             "cms",
             "commerce"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8287,6 +8452,7 @@ export const catalog = [
             "communications",
             "messaging"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8312,6 +8478,7 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8328,6 +8495,7 @@ export const catalog = [
             "cms",
             "commerce"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8368,6 +8536,7 @@ export const catalog = [
             "social",
             "video"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8464,6 +8633,7 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8556,6 +8726,7 @@ export const catalog = [
         "categories": [
             "forms"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8608,6 +8779,7 @@ export const catalog = [
             "marketing",
             "website-builder"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8624,6 +8796,7 @@ export const catalog = [
             "databases",
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8666,6 +8839,7 @@ export const catalog = [
             "infrastructure",
             "monitoring"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8770,6 +8944,7 @@ export const catalog = [
         "categories": [
             "messaging"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8785,6 +8960,7 @@ export const catalog = [
         "categories": [
             "video"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8840,6 +9016,7 @@ export const catalog = [
         "categories": [
             "accounting"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -8971,6 +9148,7 @@ export const catalog = [
         "categories": [
             "messaging"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -9034,6 +9212,7 @@ export const catalog = [
         "categories": [
             "video"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -9049,6 +9228,7 @@ export const catalog = [
         "categories": [
             "website-builder"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -9135,6 +9315,7 @@ export const catalog = [
         "categories": [
             "hr"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -9172,6 +9353,7 @@ export const catalog = [
         "categories": [
             "authentication"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -9213,6 +9395,7 @@ export const catalog = [
         "categories": [
             "forms"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -9287,6 +9470,7 @@ export const catalog = [
         "categories": [
             "commerce"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -9302,6 +9486,7 @@ export const catalog = [
         "categories": [
             "infrastructure"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -9317,6 +9502,7 @@ export const catalog = [
         "categories": [
             "issue-tracking"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -9437,6 +9623,7 @@ export const catalog = [
         "categories": [
             "marketing"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",
@@ -9616,6 +9803,7 @@ export const catalog = [
         "categories": [
             "commerce"
         ],
+        "standaloneApiCheck": true,
         "capabilities": [
             {
                 "kind": "connector",

@@ -1,4 +1,5 @@
 import { actionInputs, apiActionDocument, fields, pathWith, safePath } from "./api-document.js";
+import { apiCredentialOptions, singleSecretLabel } from "./api-credential-options.js";
 import { readJson } from "./json-response.js";
 import { api as apiCatalog } from "./generated/api.js";
 import { checkedSetting, headersForCredential, headersForSettings, integrationUrl } from "./templates.js";
@@ -68,13 +69,6 @@ export function credentialSend(source, credential) {
 export function credentialHeaders(source, credential, values) {
     return headersForCredential(credentialSend(source, credential), values);
 }
-function singleSecret(send) {
-    if (send === undefined || "path" in send)
-        return false;
-    const templates = "basic" in send ? [send.basic.username, send.basic.password]
-        : send.headers === undefined ? [send.value] : [];
-    return templates.flatMap(template => [...template.matchAll(fields)]).length === 1;
-}
 export function apiSetup(source) {
     const definition = lookupApi(source);
     if (definition?.api.base_url === undefined)
@@ -87,14 +81,8 @@ export function apiSetup(source) {
         ...(api.document_path_item === undefined ? {} : { documentPathItem: api.document_path_item }),
         ...(api.document_omit_query_parameters === undefined ? {} : { documentOmitQueryParameters: api.document_omit_query_parameters }),
         ...(api.document_response_schemas === false ? { documentResponseSchemas: false } : {}),
-        credentials: api.check === undefined ? [] : (api.accepts ?? []).flatMap(({ credential: id, send }) => {
-            const option = typeof source === "string" ? undefined
-                : (Object.hasOwn(source.reference.credentials, id) ? source.reference.credentials[id] : undefined);
-            const label = option?.type === "secret" && option.fields.length === 1 && option.fields[0]?.secret !== false
-                ? option.label : credentialLabels?.[id];
-            const eligible = singleSecret(send) || api.check?.body_credential?.credential === id;
-            return typeof label !== "string" || !eligible ? [] : [{ id, label }];
-        }),
+        credentials: apiCredentialOptions(api, id => typeof source === "string" ? credentialLabels?.[id]
+            : singleSecretLabel(Object.hasOwn(source.reference.credentials, id) ? source.reference.credentials[id] : undefined)),
     };
 }
 function checkParts(template, values, settings = []) {
@@ -118,6 +106,7 @@ export function bodyCredentialCheckField(source, credential) {
     const attachment = apiOf(source).api.check?.body_credential;
     return attachment?.credential === credential ? attachment.field : null;
 }
+const checkBodyField = /^(?!(?:__proto__|constructor|prototype)$)[A-Za-z_][A-Za-z0-9_-]{0,127}$/u;
 export function checkRequest(source, credential, settings = {}, bodyToken) {
     const send = credentialSend(source, credential);
     const definition = apiOf(source);
@@ -126,21 +115,32 @@ export function checkRequest(source, credential, settings = {}, bodyToken) {
         throw new Error("This API does not describe a credential check.");
     const request = checkParts(check.request, settings, definition.settings);
     const field = bodyCredentialCheckField(source, credential);
+    const body = check.body_settings === undefined ? check.body : {
+        ...check.body,
+        ...Object.fromEntries(Object.entries(check.body_settings).map(([name, id]) => {
+            const setting = definition.settings?.find(candidate => candidate.id === id);
+            if (setting === undefined || setting.secret === true ||
+                !checkBodyField.test(name) || name === field || Object.hasOwn(check.body ?? {}, name)) {
+                throw new Error(`Invalid API credential check body setting: ${name}`);
+            }
+            return [name, checkedSetting(setting, Object.hasOwn(settings, id) ? settings[id] : setting.default)];
+        })),
+    };
     if (field !== null) {
         if (request.method !== "POST" || send !== undefined ||
-            !/^(?!(?:__proto__|constructor|prototype)$)[A-Za-z_][A-Za-z0-9_-]{0,127}$/u.test(field) || Object.hasOwn(check.body ?? {}, field) ||
+            !checkBodyField.test(field) || Object.hasOwn(body ?? {}, field) ||
             typeof bodyToken !== "string" || bodyToken.length === 0) {
             throw new Error("A body credential check requires a POST with a valid token and an unused JSON field.");
         }
-        return buildApiRequest(definition, { ...request, body: { ...check.body, [field]: bodyToken } }, settings, "application/json");
+        return buildApiRequest(definition, { ...request, body: { ...body, [field]: bodyToken } }, settings, "application/json");
     }
     if (bodyToken !== undefined)
         throw new Error("This check does not accept a body credential.");
-    if (check.body === undefined)
+    if (body === undefined)
         return buildApiRequest(definition, request, settings);
     if (request.method !== "POST")
         throw new Error("A credential check body requires POST.");
-    return buildApiRequest(definition, { ...request, body: check.body }, settings, "application/json");
+    return buildApiRequest(definition, { ...request, body }, settings, "application/json");
 }
 function at(value, path) {
     let cursor = value;
