@@ -1232,10 +1232,53 @@ test("account and profile checks verify their receipts and index stats stay scop
   assert.throws(() => api.actionRequest("meilisearch", "get_index_stats", {}, { ...settings, index_uid: "../other" }), /index_uid/u)
 })
 
-test("action-only credentials do not gain an automatic check", () => {
+test("documented read bodies use validated catalog settings and preserve literal JSON", async () => {
+  const draft = structuredClone(services.find(service => service.id === "livechat"))
+  draft.reference.settings = [{ id: "agent_id", label: "Agent ID", pattern: "^[a-z]+@example\\.com$" }]
+  draft.reference.surfaces.api.check = {
+    request: "POST /get_agent",
+    body: { literal: "{agent_id}" },
+    body_settings: { id: "agent_id" },
+  }
+  const source = defineService(draft)
+  const request = api.checkRequest(source, "agent_pat", { agent_id: "smith@example.com" })
+  assert.equal(request.headers.get("content-type"), "application/json")
+  assert.deepEqual(await request.json(), { literal: "{agent_id}", id: "smith@example.com" })
+  assert.throws(() => api.checkRequest(source, "agent_pat", {}), /Missing setting: agent_id/u)
+  assert.throws(() => api.checkRequest(source, "agent_pat", { agent_id: "wrong" }), /Invalid setting: agent_id/u)
+  for (const invalid of [
+    { body_settings: {} },
+    { body_settings: { id: "unknown" } },
+    { body_settings: { constructor: "agent_id" } },
+    { body_settings: { literal: "agent_id" } },
+    { body_credential: { field: "id", credential: "agent_pat" } },
+    { request: "GET /get_agent", body: undefined },
+  ]) {
+    const invalidDraft = structuredClone(draft)
+    Object.assign(invalidDraft.reference.surfaces.api.check, invalid)
+    assert.throws(() => defineService(invalidDraft), /check\.body_settings/u)
+  }
+  const secretDraft = structuredClone(draft)
+  secretDraft.reference.settings[0].secret = true
+  assert.throws(() => defineService(secretDraft), /non-secret setting/u)
+  assert.throws(() => api.checkRequest(secretDraft, "agent_pat", { agent_id: "smith@example.com" }),
+    /Invalid API credential check body setting/u)
+})
+
+test("compound credentials keep their documented Basic attachment", () => {
   assert.equal(api.credentialHeaders("livechat", "agent_pat", { account_id: "account", token: "fixture" }).get("Authorization"),
     "Basic YWNjb3VudDpmaXh0dXJl")
-  assert.throws(() => api.checkRequest("livechat", "agent_pat"), /credential check/u)
+})
+
+test("the catalog advertises standalone credential setup when no tool setup exposes it", () => {
+  const eligible = catalog.filter(({ id, apiTools, configuredApiActions }) => {
+    if (apiTools === true || configuredApiActions !== undefined) return false
+    const setup = api.apiSetup(id)
+    return setup?.credentials.some(({ id: credential }) => api.bodyCredentialCheckField(id, credential) === null) === true
+  })
+  assert.ok(eligible.length > 0)
+  assert.deepEqual(catalog.filter(entry => entry.standaloneApiCheck === true).map(entry => entry.id),
+    eligible.map(entry => entry.id))
 })
 
 test("an anonymous denial requirement is fail closed and limited to credential-free GETs", async () => {

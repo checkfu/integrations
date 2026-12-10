@@ -168,7 +168,7 @@ function serviceCapabilities(id, definition) {
   return capabilities
 }
 
-function directoryEntry(id, { name, reference }, capabilities, apiTools = false, configuredApiActions = []) {
+function directoryEntry(id, { name, reference }, capabilities, apiTools = false, configuredApiActions = [], standaloneApiCheck = false) {
   if (capabilities.length === 0) throw new Error(`No catalog capabilities for ${id}`)
   return {
     id,
@@ -176,6 +176,7 @@ function directoryEntry(id, { name, reference }, capabilities, apiTools = false,
     domain: reference?.domain,
     categories: reference?.categories,
     ...(apiTools ? { apiTools: true } : {}),
+    ...(standaloneApiCheck ? { standaloneApiCheck: true } : {}),
     ...(configuredApiActions.length > 0 ? { configuredApiActions } : {}),
     capabilities,
   }
@@ -217,15 +218,21 @@ function configuredActionDocuments(apiActionDocument, settingNames, id, referenc
   })
 }
 
-function renderCatalog(providers, services, apiActionDocument, settingNames) {
+function renderCatalog(providers, services, apiActionDocument, settingNames, apiCredentialOptions, singleSecretLabel) {
   const entries = [
     ...providers.map(([id, definition]) =>
       directoryEntry(id, definition, [{ kind: "provider", surface: "inference", supported: (definition.reference?.speaks?.length ?? 0) > 0 }]),
     ),
-    ...services.map(([id, definition]) => directoryEntry(
-      id, definition, serviceCapabilities(id, definition), hasApiTools(apiActionDocument, id, definition.reference),
-      configuredActionDocuments(apiActionDocument, settingNames, id, definition.reference),
-    )),
+    ...services.map(([id, definition]) => {
+      const { reference } = definition
+      const apiTools = hasApiTools(apiActionDocument, id, reference)
+      const configured = configuredActionDocuments(apiActionDocument, settingNames, id, reference)
+      const api = reference.surfaces.api
+      const standaloneCheck = !apiTools && configured.length === 0 && api?.base_url !== undefined &&
+        apiCredentialOptions(api, credential => singleSecretLabel(reference.credentials[credential]))
+          .some(({ id }) => api.check?.body_credential?.credential !== id)
+      return directoryEntry(id, definition, serviceCapabilities(id, definition), apiTools, configured, standaloneCheck)
+    }),
     { id: "webhook", name: "Signed webhook", capabilities: [{ kind: "trigger", surface: "webhook", supported: true }] },
   ].sort((left, right) => left.id.localeCompare(right.id, "en"))
   if (new Set(entries.map(entry => entry.id)).size !== entries.length) {
@@ -281,6 +288,7 @@ if (stale) {
   reportStaleSources([["providers", providers], ["services", services]], Number(days))
 } else {
   const { apiActionDocument } = await import("../src/api-document.ts")
+  const { apiCredentialOptions, singleSecretLabel } = await import("../src/api-credential-options.ts")
   const { configuredMcpSetup } = await import("../src/mcp-setup-plan.ts")
   const { configuredSubscription } = await import("../src/subscription-plan.ts")
   const { settingNames } = await import("../src/templates.ts")
@@ -327,9 +335,8 @@ if (stale) {
         },
         settings: reference.settings,
         credentialLabels: Object.fromEntries((api.accepts ?? []).flatMap(({ credential }) => {
-          const option = reference.credentials[credential]
-          return option.type === "secret" && option.fields.length === 1 && option.fields[0].secret !== false
-            ? [[credential, option.label]] : []
+          const label = singleSecretLabel(reference.credentials[credential])
+          return label === undefined ? [] : [[credential, label]]
         })),
       }
     }),
@@ -354,7 +361,7 @@ if (stale) {
     render(services, "services", "webhook-setup", "WebhookSetup", (definition, id) =>
       webhookSetup(id, definition),
     ),
-    renderCatalog(providers, services, apiActionDocument, settingNames),
+    renderCatalog(providers, services, apiActionDocument, settingNames, apiCredentialOptions, singleSecretLabel),
     renderIndex(services),
   ])
 }

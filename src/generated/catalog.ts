@@ -10,6 +10,7 @@ export const catalog: readonly CatalogEntry[] = [
       "infrastructure",
       "communications"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -31,6 +32,7 @@ export const catalog: readonly CatalogEntry[] = [
       "crm",
       "email"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -85,6 +87,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "e-signature"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -115,6 +118,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -130,6 +134,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "crm"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -150,6 +155,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "commerce"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -299,6 +305,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -486,6 +493,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -518,6 +526,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -539,6 +548,7 @@ export const catalog: readonly CatalogEntry[] = [
       "documents",
       "design"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -602,6 +612,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "recruiting"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -640,6 +651,7 @@ export const catalog: readonly CatalogEntry[] = [
       "marketing",
       "messaging"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -717,6 +729,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -778,6 +791,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -793,6 +807,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "storage"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -809,6 +824,7 @@ export const catalog: readonly CatalogEntry[] = [
       "code-hosting",
       "ci-cd"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -829,6 +845,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -844,6 +861,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hr"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -929,6 +947,7 @@ export const catalog: readonly CatalogEntry[] = [
       "email",
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -957,6 +976,7 @@ export const catalog: readonly CatalogEntry[] = [
       "incident-management",
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -972,6 +992,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "commerce"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1013,6 +1034,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "communications"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1100,6 +1122,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "social"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1157,6 +1180,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1183,6 +1207,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1198,6 +1223,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1291,6 +1317,7 @@ export const catalog: readonly CatalogEntry[] = [
       "website-builder",
       "databases"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1327,6 +1354,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "monitoring"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1438,6 +1466,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "email"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1494,6 +1523,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1514,6 +1544,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "customer-support"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1529,6 +1560,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "monitoring"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1544,6 +1576,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1580,6 +1613,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1600,6 +1634,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "social"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1703,6 +1738,7 @@ export const catalog: readonly CatalogEntry[] = [
       "marketing",
       "commerce"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1766,6 +1802,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "productivity"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1930,6 +1967,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1982,6 +2020,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "cms"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2002,6 +2041,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "crm"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2053,6 +2093,7 @@ export const catalog: readonly CatalogEntry[] = [
       "analytics",
       "sales"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2073,6 +2114,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hr"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2105,6 +2147,7 @@ export const catalog: readonly CatalogEntry[] = [
       "email",
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2131,6 +2174,7 @@ export const catalog: readonly CatalogEntry[] = [
       "analytics",
       "databases"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2166,6 +2210,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "cms"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2182,6 +2227,7 @@ export const catalog: readonly CatalogEntry[] = [
       "analytics",
       "databases"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2402,6 +2448,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "it-service-management"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2449,6 +2496,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "files"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2512,6 +2560,7 @@ export const catalog: readonly CatalogEntry[] = [
       "marketing",
       "analytics"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2527,6 +2576,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "monitoring"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2558,6 +2608,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "commerce"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2574,6 +2625,7 @@ export const catalog: readonly CatalogEntry[] = [
       "databases",
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2589,6 +2641,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "communications"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2609,6 +2662,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "commerce"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2713,6 +2767,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2738,6 +2793,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "social"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2827,6 +2883,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "forms"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2934,6 +2991,7 @@ export const catalog: readonly CatalogEntry[] = [
       "forms",
       "databases"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2965,6 +3023,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "accounting"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2980,6 +3039,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "customer-support"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3006,6 +3066,7 @@ export const catalog: readonly CatalogEntry[] = [
       "crm",
       "sales"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3022,6 +3083,7 @@ export const catalog: readonly CatalogEntry[] = [
       "it-service-management",
       "customer-support"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3090,6 +3152,7 @@ export const catalog: readonly CatalogEntry[] = [
       "crm",
       "customer-support"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3107,6 +3170,7 @@ export const catalog: readonly CatalogEntry[] = [
       "documents",
       "productivity"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3123,6 +3187,7 @@ export const catalog: readonly CatalogEntry[] = [
       "email",
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3278,6 +3343,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3335,6 +3401,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3461,6 +3528,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3593,6 +3661,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "communications"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3608,6 +3677,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3623,6 +3693,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "communications"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3760,6 +3831,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "customer-support"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3776,6 +3848,7 @@ export const catalog: readonly CatalogEntry[] = [
       "communications",
       "messaging"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3791,6 +3864,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "scheduling"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3812,6 +3886,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "monitoring"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3838,6 +3913,7 @@ export const catalog: readonly CatalogEntry[] = [
       "documents",
       "productivity"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3901,6 +3977,7 @@ export const catalog: readonly CatalogEntry[] = [
       "databases",
       "productivity"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3944,6 +4021,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hr"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3991,6 +4069,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4006,6 +4085,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4068,6 +4148,7 @@ export const catalog: readonly CatalogEntry[] = [
       "hosting",
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4153,6 +4234,7 @@ export const catalog: readonly CatalogEntry[] = [
       "analytics",
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4208,6 +4290,7 @@ export const catalog: readonly CatalogEntry[] = [
       "analytics",
       "forms"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4325,6 +4408,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "crm"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4388,6 +4472,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "accounting"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4419,6 +4504,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "it-service-management"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4529,6 +4615,7 @@ export const catalog: readonly CatalogEntry[] = [
       "identity-verification",
       "it-service-management"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4545,6 +4632,7 @@ export const catalog: readonly CatalogEntry[] = [
       "cms",
       "commerce"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4577,6 +4665,7 @@ export const catalog: readonly CatalogEntry[] = [
       "email",
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4602,6 +4691,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4648,6 +4738,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "communications"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4686,6 +4777,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "monitoring"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4701,6 +4793,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hr"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4764,6 +4857,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4807,6 +4901,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4833,6 +4928,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "issue-tracking"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4900,6 +4996,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4926,6 +5023,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "customer-support"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4942,6 +5040,7 @@ export const catalog: readonly CatalogEntry[] = [
       "analytics",
       "monitoring"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4957,6 +5056,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "productivity"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4972,6 +5072,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5003,6 +5104,7 @@ export const catalog: readonly CatalogEntry[] = [
       "email",
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5024,6 +5126,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "whiteboards"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5055,6 +5158,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "commerce"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5102,6 +5206,7 @@ export const catalog: readonly CatalogEntry[] = [
       "email",
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5185,6 +5290,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5254,6 +5360,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "chat"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5274,6 +5381,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5335,6 +5443,7 @@ export const catalog: readonly CatalogEntry[] = [
       "marketing",
       "analytics"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5350,6 +5459,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5381,6 +5491,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "crm"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5427,6 +5538,7 @@ export const catalog: readonly CatalogEntry[] = [
       "documents",
       "productivity"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5531,6 +5643,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "documents"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5562,6 +5675,7 @@ export const catalog: readonly CatalogEntry[] = [
       "scheduling",
       "commerce"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5582,6 +5696,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "documents"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5629,6 +5744,7 @@ export const catalog: readonly CatalogEntry[] = [
       "email",
       "messaging"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5707,6 +5823,7 @@ export const catalog: readonly CatalogEntry[] = [
       "design",
       "whiteboards"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5800,6 +5917,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "monitoring"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5900,6 +6018,7 @@ export const catalog: readonly CatalogEntry[] = [
       "commerce",
       "crm"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5958,6 +6077,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5994,6 +6114,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "authentication"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6030,6 +6151,7 @@ export const catalog: readonly CatalogEntry[] = [
       "messaging",
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6228,6 +6350,7 @@ export const catalog: readonly CatalogEntry[] = [
       "documents",
       "e-signature"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6248,6 +6371,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "forms"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6278,6 +6402,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6365,6 +6490,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6380,6 +6506,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "productivity"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6421,6 +6548,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hr"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6564,6 +6692,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6646,6 +6775,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6666,6 +6796,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "email"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6741,6 +6872,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6803,6 +6935,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "databases"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6834,6 +6967,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "communications"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6849,6 +6983,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hosting"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6864,6 +6999,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "productivity"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6880,6 +7016,7 @@ export const catalog: readonly CatalogEntry[] = [
       "accounting",
       "payments"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6932,6 +7069,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "communications"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6947,6 +7085,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7111,6 +7250,7 @@ export const catalog: readonly CatalogEntry[] = [
       "payments",
       "analytics"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7151,6 +7291,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hr"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7187,6 +7328,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "error-monitoring"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7202,6 +7344,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "incident-management"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7232,6 +7375,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "accounting"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7285,6 +7429,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "crm"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7305,6 +7450,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "cms"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7376,6 +7522,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7397,6 +7544,7 @@ export const catalog: readonly CatalogEntry[] = [
       "analytics",
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7567,6 +7715,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "commerce"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7582,6 +7731,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "commerce"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7602,6 +7752,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7618,6 +7769,7 @@ export const catalog: readonly CatalogEntry[] = [
       "documents",
       "e-signature"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7741,6 +7893,7 @@ export const catalog: readonly CatalogEntry[] = [
       "productivity",
       "project-management"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7778,6 +7931,7 @@ export const catalog: readonly CatalogEntry[] = [
       "databases",
       "analytics"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7794,6 +7948,7 @@ export const catalog: readonly CatalogEntry[] = [
       "ci-cd",
       "monitoring"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7809,6 +7964,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "ci-cd"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7847,6 +8003,7 @@ export const catalog: readonly CatalogEntry[] = [
       "analytics",
       "monitoring"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7904,6 +8061,7 @@ export const catalog: readonly CatalogEntry[] = [
       "commerce",
       "website-builder"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7969,6 +8127,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "cms"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7984,6 +8143,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "cms"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8089,6 +8249,7 @@ export const catalog: readonly CatalogEntry[] = [
       "forms",
       "analytics"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8104,6 +8265,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "video"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8124,6 +8286,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8182,6 +8345,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8219,6 +8383,7 @@ export const catalog: readonly CatalogEntry[] = [
       "cms",
       "commerce"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8290,6 +8455,7 @@ export const catalog: readonly CatalogEntry[] = [
       "communications",
       "messaging"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8315,6 +8481,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8331,6 +8498,7 @@ export const catalog: readonly CatalogEntry[] = [
       "cms",
       "commerce"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8371,6 +8539,7 @@ export const catalog: readonly CatalogEntry[] = [
       "social",
       "video"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8467,6 +8636,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8559,6 +8729,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "forms"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8611,6 +8782,7 @@ export const catalog: readonly CatalogEntry[] = [
       "marketing",
       "website-builder"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8627,6 +8799,7 @@ export const catalog: readonly CatalogEntry[] = [
       "databases",
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8669,6 +8842,7 @@ export const catalog: readonly CatalogEntry[] = [
       "infrastructure",
       "monitoring"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8773,6 +8947,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8788,6 +8963,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "video"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8843,6 +9019,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "accounting"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8974,6 +9151,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -9037,6 +9215,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "video"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -9052,6 +9231,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "website-builder"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -9138,6 +9318,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hr"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -9175,6 +9356,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "authentication"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -9216,6 +9398,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "forms"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -9290,6 +9473,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "commerce"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -9305,6 +9489,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -9320,6 +9505,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "issue-tracking"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -9440,6 +9626,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -9619,6 +9806,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "commerce"
     ],
+    "standaloneApiCheck": true,
     "capabilities": [
       {
         "kind": "connector",

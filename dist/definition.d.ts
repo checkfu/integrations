@@ -165,6 +165,7 @@ export interface ApiSurface {
             readonly credential: string;
             readonly field: string;
         };
+        readonly body_settings?: Readonly<Record<string, string>>;
         readonly expect?: JsonObject;
         readonly name?: string;
         readonly require_anonymous_denial?: true | "include_not_found";
