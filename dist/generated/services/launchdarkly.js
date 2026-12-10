@@ -65,6 +65,7 @@ export default {
                     },
                     "id": "{_id}",
                     "unsubscribe": "DELETE /api/v2/webhooks/{subscription_id}",
+                    "response_callback_url": "url",
                     "response_example": {
                         "source": "https://launchdarkly.com/docs/api/webhooks/creates-a-webhook",
                         "request_url": "https://example.com/webhooks",
@@ -87,7 +88,7 @@ export default {
                         },
                         "body": {
                             "_id": "57be1db38b75bf0772d11384",
-                            "url": "http://www.example.com",
+                            "url": "https://example.com/webhooks",
                             "on": true,
                             "secret": "fixture-signing-secret"
                         }

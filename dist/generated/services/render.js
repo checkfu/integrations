@@ -94,8 +94,9 @@ export default {
                     },
                     "id": "{id}",
                     "unsubscribe": "DELETE /v1/webhooks/{subscription_id}",
+                    "response_callback_url": "url",
                     "response_example": {
-                        "source": "https://api-docs.render.com/reference/create-webhook.md",
+                        "source": "https://api-docs.render.com/reference/create-webhook",
                         "request_url": "https://example.test/callback",
                         "request_events": [
                             "deploy_ended"

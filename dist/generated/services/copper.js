@@ -125,6 +125,7 @@ export default {
                     },
                     "id": "{id}",
                     "unsubscribe": "DELETE /webhooks/{subscription_id}",
+                    "response_callback_url": "target",
                     "response_example": {
                         "source": "https://developer.copper.com/webhooks/create-new-subscription.html",
                         "request_url": "https://checks.example.com/received",
@@ -164,7 +165,7 @@ export default {
                         },
                         "body": {
                             "id": 17065,
-                            "target": "https://your.endpoint.here",
+                            "target": "https://checks.example.com/received",
                             "type": "lead",
                             "event": "update",
                             "secret": {

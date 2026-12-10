@@ -240,6 +240,7 @@ export default {
           },
           "response_account": "websiteId",
           "unsubscribe": "DELETE /1.0/webhook_subscriptions/{subscription_id}",
+          "response_callback_url": "endpointUrl",
           "response_example": {
             "source": "https://developers.squarespace.com/commerce-apis/v1/webhooksubscriptions",
             "request_url": "https://checks.example.com/received",

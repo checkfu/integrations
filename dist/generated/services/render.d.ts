@@ -74,8 +74,9 @@ declare const _default: {
                     };
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /v1/webhooks/{subscription_id}";
+                    readonly response_callback_url: "url";
                     readonly response_example: {
-                        readonly source: "https://api-docs.render.com/reference/create-webhook.md";
+                        readonly source: "https://api-docs.render.com/reference/create-webhook";
                         readonly request_url: "https://example.test/callback";
                         readonly request_events: readonly ["deploy_ended"];
                         readonly request: {

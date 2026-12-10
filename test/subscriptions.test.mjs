@@ -552,6 +552,19 @@ async function assertRequestExample(request, expected, credentialHeader, label) 
   else assert.deepEqual(await request.json(), expected.body, label)
 }
 
+/** Find receipt fields that echo the exact callback in a documented example.
+ * @param {unknown} value
+ * @param {string} callbackUrl
+ * @param {string} [path]
+ * @returns {string[]}
+ */
+function receiptCallbackPaths(value, callbackUrl, path = "") {
+  if (value === callbackUrl) return path === "" ? [] : [path]
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return []
+  return Object.entries(value).flatMap(([key, entry]) =>
+    receiptCallbackPaths(entry, callbackUrl, path === "" ? key : `${path}.${key}`))
+}
+
 test("catalog registration fixtures parse with no API credential or transport", async () => {
   /** @type {Array<[string, import("@checkfu/integrations/subscriptions").SubscriptionDefinition]>} */
   const recipes = Object.entries(catalogRecipes)
@@ -579,6 +592,13 @@ test("catalog registration fixtures parse with no API credential or transport", 
       assert.ok(manualWebhookSetup(id, capabilities)?.events.length > 0, id)
     }
     const { body } = example
+    if (example.request_url !== undefined) {
+      const echoed = receiptCallbackPaths(body, example.request_url)
+      if (echoed.length > 0) {
+        assert.ok(subscribe.response_callback_url !== undefined && echoed.includes(subscribe.response_callback_url),
+          `${id}: declare the echoed callback field (${echoed.join(", ")})`)
+      }
+    }
     let verifiedAccount
     if (subscribe.account_check === true) {
       const check = definition.reference.surfaces.api.check.examples
@@ -645,6 +665,21 @@ test("catalog registration fixtures parse with no API credential or transport", 
       owner[fields.at(-1)] = expectedValue === false
       for (const source of [id, definition]) {
         await assert.rejects(readFixture(source, wrong), /invalid subscription response/iu, `${id}: ${path}`)
+      }
+    }
+    if (subscribe.response_callback_url !== undefined) {
+      assert.ok(example.request_url, id)
+      const otherCallback = new URL(example.request_url)
+      otherCallback.pathname += "/mismatched-callback"
+      const fields = subscribe.response_callback_url.split(".")
+      for (const replacement of [otherCallback.href, null]) {
+        const wrong = structuredClone(body)
+        const owner = fields.slice(0, -1).reduce((parent, field) => parent[field], wrong)
+        owner[fields.at(-1)] = replacement
+        for (const source of [id, definition]) {
+          await assert.rejects(readFixture(source, wrong), /invalid subscription response/iu,
+            `${id}: callback receipt ${replacement === null ? "missing" : "mismatch"}`)
+        }
       }
     }
     if (subscribe.response_account !== undefined && subscribe.account_check !== true) {

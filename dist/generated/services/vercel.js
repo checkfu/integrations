@@ -103,6 +103,7 @@ export default {
                     },
                     "id": "{id}",
                     "unsubscribe": "DELETE /v1/webhooks/{subscription_id}",
+                    "response_callback_url": "url",
                     "response_example": {
                         "source": "https://vercel.com/docs/rest-api/webhooks/creates-a-webhook",
                         "request_url": "https://example.com/hooks/vercel",

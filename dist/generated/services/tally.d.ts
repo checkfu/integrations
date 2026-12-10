@@ -94,6 +94,7 @@ declare const _default: {
                     };
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /webhooks/{subscription_id}";
+                    readonly response_callback_url: "url";
                     readonly response_example: {
                         readonly source: "https://developers.tally.so/api-reference/endpoint/webhooks/post.md";
                         readonly request_url: "https://example.com/hooks/tally";

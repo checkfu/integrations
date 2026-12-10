@@ -125,6 +125,7 @@ declare const _default: {
                     readonly expect: {
                         readonly "data.enabled": true;
                     };
+                    readonly response_callback_url: "data.address";
                     readonly response_example: {
                         readonly source: "https://www.mux.com/docs/api-reference/system/webhooks/create-webhook";
                         readonly request_url: "https://checks.example.com/received";

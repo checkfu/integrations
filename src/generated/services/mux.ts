@@ -147,6 +147,7 @@ export default {
           "expect": {
             "data.enabled": true
           },
+          "response_callback_url": "data.address",
           "response_example": {
             "source": "https://www.mux.com/docs/api-reference/system/webhooks/create-webhook",
             "request_url": "https://checks.example.com/received",
