@@ -438,6 +438,10 @@ are available as typed JavaScript objects through the per-definition exports.
   An optional `page_size_parameter` names the numeric `query` value a host
   can lower when requesting and reading a page. Set `minimum_page_size` if
   the vendor rejects requests below a documented size.
+  In a vendor `examples` row, `request` can record the exact initial
+  HTTPS `url` and optional public `headers` before credential attachment.
+  The repository checks that expectation with the supplied fixture inputs,
+  settings, and start time through both catalog and custom definitions.
   `items` selects the array by dotted path, with an empty path referring to
   the response array itself. `item_id` and `occurred_at` read each record's
   identity and timestamp. Use an array of literal keys for

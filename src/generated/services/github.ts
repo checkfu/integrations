@@ -184,6 +184,12 @@ export default {
                 "repo": "Hello-World"
               },
               "host": "api.github.com",
+              "request": {
+                "url": "https://api.github.com/repos/octocat/Hello-World/issues?state=all&sort=updated&direction=asc&per_page=100&since=2011-04-22T13%3A33%3A48Z",
+                "headers": {
+                  "accept": "application/vnd.github+json"
+                }
+              },
               "start": "2011-04-22T13:33:49.000Z",
               "body": [
                 {
@@ -234,6 +240,12 @@ export default {
                 "repo": "Hello-World"
               },
               "host": "api.github.com",
+              "request": {
+                "url": "https://api.github.com/repos/octocat/Hello-World/issues/comments?sort=updated&direction=asc&per_page=100&since=2011-04-14T16%3A00%3A49Z",
+                "headers": {
+                  "accept": "application/vnd.github+json"
+                }
+              },
               "start": "2011-04-14T16:00:50.000Z",
               "body": [
                 {
@@ -284,6 +296,12 @@ export default {
                 "repo": "Hello-World"
               },
               "host": "api.github.com",
+              "request": {
+                "url": "https://api.github.com/repos/octocat/Hello-World/pulls/comments?sort=updated&direction=asc&per_page=100&since=2011-04-14T16%3A00%3A49Z",
+                "headers": {
+                  "accept": "application/vnd.github+json"
+                }
+              },
               "start": "2011-04-14T16:00:50.000Z",
               "body": [
                 {

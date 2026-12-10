@@ -795,6 +795,10 @@ export interface PollDefinition {
         readonly inputs: Readonly<Record<string, string>>;
         readonly settings?: Readonly<Record<string, string>>;
         readonly host: string;
+        readonly request?: {
+            readonly url: string;
+            readonly headers?: Readonly<Record<string, string>>;
+        };
         readonly max_page_size?: number;
         readonly headers?: Readonly<Record<string, string>>;
         readonly body: JsonValue;

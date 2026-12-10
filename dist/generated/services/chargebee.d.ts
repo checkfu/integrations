@@ -91,6 +91,9 @@ declare const _default: {
                         readonly site_host: "sample-test.chargebee.com";
                     };
                     readonly host: "sample-test.chargebee.com";
+                    readonly request: {
+                        readonly url: "https://sample-test.chargebee.com/api/v2/events?event_type%5Bis%5D=subscription_created&sort_by%5Basc%5D=occurred_at&limit=10&occurred_at%5Bafter%5D=1702645901";
+                    };
                     readonly start: "2023-12-15T13:11:42Z";
                     readonly body: {
                         readonly list: readonly [{

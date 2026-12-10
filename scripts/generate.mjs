@@ -301,7 +301,13 @@ if (stale) {
       const { api, poll: polls } = reference.surfaces
       if (polls === undefined) return null
       const names = settingNames(api?.base_url ?? "")
-      return { polls, settings: (reference.settings ?? []).filter(({ id }) => names.has(id)) }
+      return {
+        polls: polls.map(({ examples, ...poll }) => ({
+          ...poll,
+          examples: examples.map(({ request: _, ...example }) => example),
+        })),
+        settings: (reference.settings ?? []).filter(({ id }) => names.has(id)),
+      }
     }),
     render(services, "services", "subscriptions", "SubscriptionDefinition", (definition, id) => {
       const subscribe = definition.reference.surfaces.events?.subscribe

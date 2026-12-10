@@ -67,6 +67,13 @@ declare const _default: {
                     readonly source: "https://developers.klaviyo.com/en/reference/get_events";
                     readonly inputs: {};
                     readonly host: "a.klaviyo.com";
+                    readonly request: {
+                        readonly url: "https://a.klaviyo.com/api/events?sort=datetime&fields%5Bevent%5D=datetime&page%5Bsize%5D=25&filter=greater-or-equal%28datetime%2C2022-11-08T01%3A23%3A45.999Z%29";
+                        readonly headers: {
+                            readonly accept: "application/vnd.api+json";
+                            readonly revision: "2026-10-15";
+                        };
+                    };
                     readonly start: "2022-11-08T01:23:46Z";
                     readonly body: {
                         readonly data: readonly [{

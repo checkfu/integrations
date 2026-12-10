@@ -88,6 +88,9 @@ declare const _default: {
                         readonly organization: "fabrikam";
                     };
                     readonly host: "dev.azure.com";
+                    readonly request: {
+                        readonly url: "https://dev.azure.com/fabrikam/Fabrikam-Fiber-Git/_apis/wit/reporting/workItemRevisions?api-version=7.1&fields=System.ChangedDate%2CSystem.WorkItemType%2CSystem.State&%24maxPageSize=25&startDateTime=2015-06-23T18%3A25%3A17.000Z";
+                    };
                     readonly start: "2015-06-23T18:25:17Z";
                     readonly body: {
                         readonly values: readonly [{

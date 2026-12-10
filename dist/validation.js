@@ -1409,6 +1409,17 @@ export function validateReference(reference, folder, { requireSources = true } =
                 }
                 for (const field of ["id", "summary", "credential", "request", "item_id"])
                     requireText(poll[field], `${path}.${field}`);
+                for (const [exampleIndex, example] of poll.examples.entries()) {
+                    const at = `${path}.examples.${exampleIndex}`;
+                    if (!isMapping(example))
+                        throw new Error(`${at}: expected a poll example`);
+                    const request = example.request;
+                    if (request !== undefined &&
+                        (!isMapping(request) || !hasOnlyKeys(request, ["url", "headers"]) || !resolvedHttps(request.url) ||
+                            (request.headers !== undefined && !stringMap(request.headers)))) {
+                        throw new Error(`${at}.request: expected a resolved HTTPS URL and optional string headers`);
+                    }
+                }
                 const timestampPath = poll.occurred_at.value;
                 if (Array.isArray(timestampPath)) {
                     if (timestampPath.length === 0)

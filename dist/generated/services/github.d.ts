@@ -162,6 +162,12 @@ declare const _default: {
                         readonly repo: "Hello-World";
                     };
                     readonly host: "api.github.com";
+                    readonly request: {
+                        readonly url: "https://api.github.com/repos/octocat/Hello-World/issues?state=all&sort=updated&direction=asc&per_page=100&since=2011-04-22T13%3A33%3A48Z";
+                        readonly headers: {
+                            readonly accept: "application/vnd.github+json";
+                        };
+                    };
                     readonly start: "2011-04-22T13:33:49.000Z";
                     readonly body: readonly [{
                         readonly id: 1;
@@ -204,6 +210,12 @@ declare const _default: {
                         readonly repo: "Hello-World";
                     };
                     readonly host: "api.github.com";
+                    readonly request: {
+                        readonly url: "https://api.github.com/repos/octocat/Hello-World/issues/comments?sort=updated&direction=asc&per_page=100&since=2011-04-14T16%3A00%3A49Z";
+                        readonly headers: {
+                            readonly accept: "application/vnd.github+json";
+                        };
+                    };
                     readonly start: "2011-04-14T16:00:50.000Z";
                     readonly body: readonly [{
                         readonly id: 1;
@@ -246,6 +258,12 @@ declare const _default: {
                         readonly repo: "Hello-World";
                     };
                     readonly host: "api.github.com";
+                    readonly request: {
+                        readonly url: "https://api.github.com/repos/octocat/Hello-World/pulls/comments?sort=updated&direction=asc&per_page=100&since=2011-04-14T16%3A00%3A49Z";
+                        readonly headers: {
+                            readonly accept: "application/vnd.github+json";
+                        };
+                    };
                     readonly start: "2011-04-14T16:00:50.000Z";
                     readonly body: readonly [{
                         readonly id: 10;

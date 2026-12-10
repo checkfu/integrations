@@ -82,6 +82,9 @@ declare const _default: {
                 readonly examples: readonly [{
                     readonly source: "https://airtable.com/developers/web/api/list-webhook-payloads";
                     readonly host: "api.airtable.com";
+                    readonly request: {
+                        readonly url: "https://api.airtable.com/v0/bases/app00000000000000/webhooks/ach00000000000000/payloads?limit=10&cursor=1";
+                    };
                     readonly start: "2022-02-02T00:00:00Z";
                     readonly inputs: {
                         readonly baseId: "app00000000000000";

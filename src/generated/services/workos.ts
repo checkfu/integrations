@@ -84,6 +84,9 @@ export default {
               "source": "https://workos.com/docs/reference/events.md",
               "inputs": {},
               "host": "api.workos.com",
+              "request": {
+                "url": "https://api.workos.com/events?events=dsync.user.created%2Cdsync.user.updated&limit=10&range_start=2026-12-07T12%3A00%3A00.000Z"
+              },
               "start": "2026-12-07T12:00:00Z",
               "body": {
                 "object": "list",

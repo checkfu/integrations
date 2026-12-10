@@ -73,6 +73,9 @@ export default {
                 "subdomain": "acme"
               },
               "host": "acme.freshdesk.com",
+              "request": {
+                "url": "https://acme.freshdesk.com/api/v2/tickets?order_by=updated_at&order_type=asc&per_page=25&updated_since=2015-08-17T12%3A02%3A07Z"
+              },
               "start": "2015-08-17T12:02:08Z",
               "body": [
                 {
