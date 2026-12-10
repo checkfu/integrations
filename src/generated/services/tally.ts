@@ -117,6 +117,7 @@ export default {
           "id": "{id}",
           "unsubscribe": "DELETE /webhooks/{subscription_id}",
           "response_callback_url": "url",
+          "response_events": "eventTypes",
           "response_example": {
             "source": "https://developers.tally.so/api-reference/endpoint/webhooks/post.md",
             "request_url": "https://example.com/hooks/tally",

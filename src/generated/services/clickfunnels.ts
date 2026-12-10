@@ -182,6 +182,7 @@ export default {
           "id": "{id}",
           "unsubscribe": "DELETE /api/v2/webhooks/outgoing/endpoints/{subscription_id}",
           "response_callback_url": "url",
+          "response_events": "event_type_ids",
           "response_example": {
             "source": "https://developers.myclickfunnels.com/reference/createwebhooksoutgoingendpoints",
             "request_url": "https://receiver.example.test/clickfunnels",

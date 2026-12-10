@@ -737,6 +737,7 @@ export const subscriptions = {
       "id": "{id}",
       "unsubscribe": "DELETE /2.0/webhooks/{subscription_id}",
       "response_callback_url": "address",
+      "response_events": "triggers",
       "expect": {
         "type": "webhook"
       }
@@ -922,7 +923,8 @@ export const subscriptions = {
       },
       "id": "{id}",
       "unsubscribe": "DELETE /api/v2/webhook/{subscription_id}",
-      "response_callback_url": "url"
+      "response_callback_url": "url",
+      "response_events": "events"
     },
     "send": {
       "header": "Circle-Token",
@@ -983,7 +985,8 @@ export const subscriptions = {
       },
       "id": "{id}",
       "unsubscribe": "DELETE /api/v2/webhooks/outgoing/endpoints/{subscription_id}",
-      "response_callback_url": "url"
+      "response_callback_url": "url",
+      "response_events": "event_type_ids"
     },
     "send": {
       "header": "Authorization",
@@ -1773,7 +1776,8 @@ export const subscriptions = {
       },
       "id": "{id}",
       "unsubscribe": "DELETE /webhook-subscriptions/{subscription_id}",
-      "response_callback_url": "target_url"
+      "response_callback_url": "target_url",
+      "response_events": "subscribed_events"
     },
     "send": {
       "header": "Authorization",
@@ -2927,7 +2931,8 @@ export const subscriptions = {
       },
       "id": "{id}",
       "unsubscribe": "DELETE /v1/webhooks/{subscription_id}",
-      "response_callback_url": "url"
+      "response_callback_url": "url",
+      "response_events": "eventFilter"
     },
     "send": {
       "header": "Authorization",
@@ -3777,7 +3782,8 @@ export const subscriptions = {
       },
       "response_account": "websiteId",
       "unsubscribe": "DELETE /1.0/webhook_subscriptions/{subscription_id}",
-      "response_callback_url": "endpointUrl"
+      "response_callback_url": "endpointUrl",
+      "response_events": "topics"
     },
     "send": {
       "header": "Authorization",
@@ -4669,7 +4675,8 @@ export const subscriptions = {
       },
       "id": "{id}",
       "unsubscribe": "DELETE /webhooks/{subscription_id}",
-      "response_callback_url": "url"
+      "response_callback_url": "url",
+      "response_events": "eventTypes"
     },
     "send": {
       "header": "Authorization",
@@ -5044,7 +5051,8 @@ export const subscriptions = {
       },
       "id": "{id}",
       "unsubscribe": "DELETE /v1/webhooks/{subscription_id}",
-      "response_callback_url": "url"
+      "response_callback_url": "url",
+      "response_events": "events"
     },
     "send": {
       "header": "Authorization",

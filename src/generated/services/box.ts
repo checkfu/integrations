@@ -318,6 +318,7 @@ export default {
           "id": "{id}",
           "unsubscribe": "DELETE /2.0/webhooks/{subscription_id}",
           "response_callback_url": "address",
+          "response_events": "triggers",
           "response_example": {
             "source": "https://developer.box.com/reference/post-webhooks",
             "request_url": "https://example.com/webhooks",

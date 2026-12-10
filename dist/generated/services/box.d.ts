@@ -248,6 +248,7 @@ declare const _default: {
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /2.0/webhooks/{subscription_id}";
                     readonly response_callback_url: "address";
+                    readonly response_events: "triggers";
                     readonly response_example: {
                         readonly source: "https://developer.box.com/reference/post-webhooks";
                         readonly request_url: "https://example.com/webhooks";
