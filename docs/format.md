@@ -584,6 +584,8 @@ are available as typed JavaScript objects through the per-definition exports.
   `channelReplyRequest`. The host supplies the same value for attempts to send
   the same reply. The value must contain 1 to 255 visible ASCII characters.
   It cannot replace an API or credential header.
+  Guided custom channels expose the same option as `reply_idempotency_key`
+  with the value `required`.
   Set `replyCharacterUnit: utf16` on the channel adapter to count UTF-16
   code units toward `maxReplyCharacters`. Catalog channels count Unicode
   code points by default.
