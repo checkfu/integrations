@@ -1,6 +1,6 @@
 {
   "name": "@checkfu/integrations",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "description": "Catalogs and protocol helpers for model providers, MCP, webhooks, and channels.",
   "keywords": ["integrations", "mcp", "webhooks", "model-providers", "openapi"],
   "homepage": "https://github.com/checkfu/integrations#readme",
