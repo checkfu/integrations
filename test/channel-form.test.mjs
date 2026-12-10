@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto"
 import { test } from "node:test"
 import { credentialSend } from "@checkfu/integrations/api"
 import { channelReplyRequest, readChannelReply, receiveChannel } from "@checkfu/integrations/channel-messages"
-import { allowedHosts, forms, fromForm } from "@checkfu/integrations/validate"
+import { allowedHosts, defineService, forms, fromForm } from "@checkfu/integrations/validate"
 
 const input = {
   id: "private-channel", name: "Private channel", domain: "chat.example.test",
@@ -55,6 +55,24 @@ test("guided channels authenticate deliveries and prepare fixed-destination repl
   const keyedReply = channelReplyRequest(keyed, address, "Hi", undefined, { idempotencyKey: "reply-fixture-1" })
   assert.equal(keyedReply.request.headers.get("idempotency-key"), "reply-fixture-1")
   assert.equal(keyedReply.request.url, input.reply_url)
+})
+
+test("channel authoring rejects unavailable body values before a reply can omit them", async () => {
+  const source = /** @type {any} */ (structuredClone(fromForm("channel", input)))
+  const reply = source.reference.surfaces.channel.reply
+  reply.body = {
+    room: "{address.space}",
+    content: [{ value: "{reply.text}" }],
+    thread: "{address.thread}",
+  }
+  assert.throws(() => defineService(source), /channel\.reply\.body\.content\.0\.value: unavailable channel value \{reply\.text\}/u)
+
+  reply.body.content[0].value = "{text}"
+  reply.static_body = { template: "{literal_value}" }
+  const prepared = channelReplyRequest(defineService(source), { space: "inbox", thread: null }, "Hi")
+  assert.deepEqual(await prepared.request.json(), {
+    room: "inbox", content: [{ value: "Hi" }], template: "{literal_value}",
+  })
 })
 
 test("shared-token guided channels leave account authorization with the host", async () => {
