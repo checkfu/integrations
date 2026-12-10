@@ -74,6 +74,7 @@ export default {
                     "id": "{id}",
                     "unsubscribe": "DELETE /api/v2/webhook/{subscription_id}",
                     "response_callback_url": "webhook.endpoint",
+                    "response_events": "webhook.events",
                     "response_example": {
                         "source": "https://developer.clickup.com/openapi/clickup-api-v2-reference.json",
                         "request_url": "https://yourdomain.com/webhook",
@@ -102,6 +103,9 @@ export default {
                             "webhook": {
                                 "id": "4b67ac88-e506-4a29-9d42-26e504e3435e",
                                 "endpoint": "https://yourdomain.com/webhook",
+                                "events": [
+                                    "taskCreated"
+                                ],
                                 "secret": "fixture-signing-secret"
                             }
                         }

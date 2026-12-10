@@ -843,6 +843,7 @@ export declare const subscriptions: {
             readonly id: "{id}";
             readonly unsubscribe: "DELETE /api/v2/webhook/{subscription_id}";
             readonly response_callback_url: "webhook.endpoint";
+            readonly response_events: "webhook.events";
         };
         readonly send: {
             readonly header: "Authorization";
@@ -1788,6 +1789,10 @@ export declare const subscriptions: {
                 readonly "data.type": "url";
             };
             readonly response_callback_url: "data.destination";
+            readonly response_events: "data.subscribed_events";
+            readonly response_events_format: {
+                readonly item_field: "name";
+            };
         };
         readonly send: {
             readonly header: "Authorization";

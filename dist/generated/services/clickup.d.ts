@@ -56,6 +56,7 @@ declare const _default: {
                     readonly id: "{id}";
                     readonly unsubscribe: "DELETE /api/v2/webhook/{subscription_id}";
                     readonly response_callback_url: "webhook.endpoint";
+                    readonly response_events: "webhook.events";
                     readonly response_example: {
                         readonly source: "https://developer.clickup.com/openapi/clickup-api-v2-reference.json";
                         readonly request_url: "https://yourdomain.com/webhook";
@@ -80,6 +81,7 @@ declare const _default: {
                             readonly webhook: {
                                 readonly id: "4b67ac88-e506-4a29-9d42-26e504e3435e";
                                 readonly endpoint: "https://yourdomain.com/webhook";
+                                readonly events: readonly ["taskCreated"];
                                 readonly secret: "fixture-signing-secret";
                             };
                         };

@@ -1103,7 +1103,8 @@ export const subscriptions = {
       },
       "id": "{id}",
       "unsubscribe": "DELETE /api/v2/webhook/{subscription_id}",
-      "response_callback_url": "webhook.endpoint"
+      "response_callback_url": "webhook.endpoint",
+      "response_events": "webhook.events"
     },
     "send": {
       "header": "Authorization",
@@ -2272,7 +2273,11 @@ export const subscriptions = {
         "data.active": true,
         "data.type": "url"
       },
-      "response_callback_url": "data.destination"
+      "response_callback_url": "data.destination",
+      "response_events": "data.subscribed_events",
+      "response_events_format": {
+        "item_field": "name"
+      }
     },
     "send": {
       "header": "Authorization",

@@ -568,6 +568,19 @@ function receiptPaths(value, matches, path = "") {
     receiptPaths(entry, matches, path === "" ? key : `${path}.${key}`))
 }
 
+/** @param {unknown} value @param {Set<string>} requested */
+function echoesEventSelection(value, requested) {
+  if (!Array.isArray(value) || value.length !== requested.size) return false
+  /** @param {unknown[]} events */
+  const matches = (events) => new Set(events).size === requested.size &&
+    events.every(event => typeof event === "string" && requested.has(event))
+  if (matches(value)) return true
+  const records = value.map(entry => entry !== null && typeof entry === "object" && !Array.isArray(entry)
+    ? Object.fromEntries(Object.entries(entry)) : null)
+  const first = records[0]
+  return first != null && Object.keys(first).some(field => matches(records.map(entry => entry?.[field])))
+}
+
 test("catalog registration fixtures parse with no API credential or transport", async () => {
   /** @type {Array<[string, import("@checkfu/integrations/subscriptions").SubscriptionDefinition]>} */
   const recipes = Object.entries(catalogRecipes)
@@ -604,8 +617,7 @@ test("catalog registration fixtures parse with no API credential or transport", 
     }
     if (example.request_events !== undefined && example.request_events.length > 0) {
       const requested = new Set(example.request_events.map(event => types?.find(type => type.type === event)?.subscribe_as ?? event))
-      const echoed = receiptPaths(body, value => Array.isArray(value) && value.length === requested.size &&
-        new Set(value).size === requested.size && value.every(event => typeof event === "string" && requested.has(event)))
+      const echoed = receiptPaths(body, value => echoesEventSelection(value, requested))
       if (echoed.length > 0) {
         assert.ok(subscribe.response_events !== undefined && echoed.includes(subscribe.response_events),
           `${id}: declare the echoed event list (${echoed.join(", ")})`)
@@ -700,8 +712,11 @@ test("catalog registration fixtures parse with no API credential or transport", 
       const owner = fields.slice(0, -1).reduce((parent, field) => parent[field], wrong)
       const key = fields.at(-1)
       const observed = owner[key]
-      const mismatch = Array.isArray(observed) && observed.every(event => typeof event === "string")
-        ? ["unrequested.fixture.event", ...observed.slice(1)] : null
+      const format = subscribe.response_events_format
+      const wrongEvent = "unrequested.fixture.event"
+      const mismatch = Array.isArray(observed) && observed.length > 0
+        ? [typeof format === "object" ? { ...observed[0], [format.item_field]: wrongEvent } : wrongEvent,
+          ...observed.slice(1)] : null
       for (const replacement of new Set([mismatch, null])) {
         owner[key] = replacement
         for (const source of [id, definition]) {
