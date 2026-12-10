@@ -220,17 +220,19 @@ function validateSubscriptionExample(subscribe, path) {
         requireHttps(cleanup.source, `${phase}.source`);
     }
 }
-function validateSubscriptionTemplate(value, names, path, requestPath = false) {
+function validateTemplateValues(value, names, path, options = {}) {
+    const kind = options.kind ?? "subscription";
     if (typeof value === "string") {
-        for (const [, name] of value.matchAll(/\{([A-Za-z][A-Za-z0-9_.]*)\}/gu)) {
-            if (name !== undefined && !names.has(name) && !(requestPath && name.startsWith("settings."))) {
-                throw new Error(`${path}: unavailable subscription value {${name}}`);
+        const pattern = kind === "channel" ? /\{([^{}]+)\}/gu : /\{([A-Za-z][A-Za-z0-9_.]*)\}/gu;
+        for (const [, name] of value.matchAll(pattern)) {
+            if (name !== undefined && !names.has(name) && !(options.requestPath && name.startsWith("settings."))) {
+                throw new Error(`${path}: unavailable ${kind} value {${name}}`);
             }
         }
     }
     else if (value !== null && typeof value === "object") {
         for (const [key, field] of Object.entries(value)) {
-            validateSubscriptionTemplate(field, names, `${path}.${key}`);
+            validateTemplateValues(field, names, `${path}.${key}`, { kind });
         }
     }
 }
@@ -251,18 +253,18 @@ function validateSubscriptionTemplates(subscribe, path) {
         create.delete("secret");
     }
     const followUp = new Set([...shared, "subscription_id"]);
-    validateSubscriptionTemplate(subscribe.request, create, `${path}.request`, true);
-    validateSubscriptionTemplate(subscribe.body, create, `${path}.body`);
+    validateTemplateValues(subscribe.request, create, `${path}.request`, { requestPath: true });
+    validateTemplateValues(subscribe.body, create, `${path}.body`);
     if (isMapping(subscribe.renew)) {
-        validateSubscriptionTemplate(subscribe.renew.request, followUp, `${path}.renew.request`, true);
-        validateSubscriptionTemplate(subscribe.renew.body, followUp, `${path}.renew.body`);
+        validateTemplateValues(subscribe.renew.request, followUp, `${path}.renew.request`, { requestPath: true });
+        validateTemplateValues(subscribe.renew.body, followUp, `${path}.renew.body`);
     }
     if (isMapping(subscribe.activate)) {
-        validateSubscriptionTemplate(subscribe.activate.request, followUp, `${path}.activate.request`, true);
-        validateSubscriptionTemplate(subscribe.activate.body, followUp, `${path}.activate.body`);
+        validateTemplateValues(subscribe.activate.request, followUp, `${path}.activate.request`, { requestPath: true });
+        validateTemplateValues(subscribe.activate.body, followUp, `${path}.activate.body`);
     }
-    validateSubscriptionTemplate(subscribe.unsubscribe, followUp, `${path}.unsubscribe`, true);
-    validateSubscriptionTemplate(subscribe.unsubscribe_body, followUp, `${path}.unsubscribe_body`);
+    validateTemplateValues(subscribe.unsubscribe, followUp, `${path}.unsubscribe`, { requestPath: true });
+    validateTemplateValues(subscribe.unsubscribe_body, followUp, `${path}.unsubscribe_body`);
 }
 function validateCredential(credential, path) {
     if (!isMapping(credential) || typeof credential.type !== "string" || !credentialTypes.includes(credential.type)) {
@@ -433,7 +435,7 @@ function validateSubscriptionSecretLookup(subscribe, path) {
         secret.generate !== undefined || secret.held !== undefined) {
         throw new Error(`${path}: expected a registration ID and an exclusive GET lookup by an entire subscription_id segment`);
     }
-    validateSubscriptionTemplate(lookup.request, new Set(["subscription_id"]), `${path}.request`, true);
+    validateTemplateValues(lookup.request, new Set(["subscription_id"]), `${path}.request`, { requestPath: true });
     requireJsonField(lookup.field, `${path}.field`);
     if (lookup.expect !== undefined)
         validateSubscriptionReceiptConditions(lookup.expect, `${path}.expect`);
@@ -449,7 +451,7 @@ function validateSubscriptionDeactivation(subscribe, path) {
         !isMapping(rule.expect) || Object.keys(rule.expect).length === 0) {
         throw new Error(`${path}: expected a mutation and subsequent removal of the same subscription ID with receipt conditions`);
     }
-    validateSubscriptionTemplate(rule.request, new Set(["subscription_id"]), `${path}.request`, true);
+    validateTemplateValues(rule.request, new Set(["subscription_id"]), `${path}.request`, { requestPath: true });
     requireJsonField(rule.response_id, `${path}.response_id`);
     validateSubscriptionReceiptConditions(rule.expect, `${path}.expect`);
 }
@@ -494,7 +496,7 @@ function validateSubscriptionActivation(subscribe, path) {
             throw new Error(`${path}.confirm: expected a success status and a GET for the entire subscription_id segment`);
         }
         requireJsonField(activate.response_callback_url, `${path}.response_callback_url`);
-        validateSubscriptionTemplate(confirm.request, new Set(["subscription_id"]), `${path}.confirm.request`, true);
+        validateTemplateValues(confirm.request, new Set(["subscription_id"]), `${path}.confirm.request`, { requestPath: true });
     }
     const getChallenge = activate.get_challenge;
     if (getChallenge !== undefined) {
@@ -555,8 +557,8 @@ function validateChannelResourceRegistration(registration, inputs, path) {
         !isMapping(registration.renew) || !hasExactValue(registration.renew, "{expires_at}")) {
         throw new Error(`${path}: expected all registration values in create and an expiry in renew`);
     }
-    validateSubscriptionTemplate(registration.create, new Set(createValues), `${path}.create`);
-    validateSubscriptionTemplate(registration.renew, new Set(["expires_at"]), `${path}.renew`);
+    validateTemplateValues(registration.create, new Set(createValues), `${path}.create`);
+    validateTemplateValues(registration.renew, new Set(["expires_at"]), `${path}.renew`);
     const { receipt, lifecycle } = registration;
     const fields = ["id", "resource", "callback", "lifecycle_callback", "creator", "expires_at", "token"];
     if (!isMapping(receipt) || !hasOnlyKeys(receipt, [...fields, "when"]) ||
@@ -986,7 +988,19 @@ function validateSurface(name, surface, path, hasBatch = false) {
         }
         const shared = surface.shared_conversation;
         const check = isMapping(shared) ? shared.check : undefined;
-        for (const [field, request] of [["reply", surface.reply], ["typing", surface.typing], ["shared_conversation.check", check]]) {
+        // A definition can retain its account-scoped form reply while using only the event verifier.
+        const formReply = typeof reply?.request === "string" && reply.request.split("/").includes("{account}");
+        const replyValues = new Set(["text", "address.space", formReply ? "address.route" : "address.thread"]);
+        const typingValues = new Set(["address.space", "address.thread"]);
+        const checkValues = new Set(["address.space"]);
+        for (const [field, request, values] of [
+            ["reply", surface.reply, replyValues],
+            ["typing", surface.typing, typingValues],
+            ["shared_conversation.check", check, checkValues],
+        ]) {
+            if (isMapping(request)) {
+                validateTemplateValues(request.body, values, `${path}.${field}.body`, { kind: "channel" });
+            }
             if (!isMapping(request) || request.static_body === undefined)
                 continue;
             const body = request.body;

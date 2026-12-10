@@ -539,6 +539,12 @@ are available as typed JavaScript objects through the per-definition exports.
   segment to decimal digits. The planner leaves credentials for the host to attach. The response ID
   template can read an array element by index, for example
   `{body.messages.0.id}`.
+  JSON reply bodies interpolate `{address.space}`, `{address.thread}`, and
+  `{text}`. Account-scoped form replies use `{address.route}` for the bound
+  reply address instead of a thread. Typing bodies use the conversation and thread,
+  and shared conversation checks use the conversation. Validation reports
+  unavailable placeholders at their body paths. Put values with literal braces
+  in `static_body`.
 - A catalog with no private recipient lookup can declare
   `signed_conversation` for a raw-body signed batch. An account-scoped
   credential check uses the selected account as its `identity_setting`
