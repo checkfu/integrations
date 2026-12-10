@@ -65,6 +65,9 @@ declare const _default: {
                         readonly company: "mycompany";
                     };
                     readonly host: "mycompany.pipedrive.com";
+                    readonly request: {
+                        readonly url: "https://mycompany.pipedrive.com/api/v2/deals?sort_by=update_time&sort_direction=asc&limit=10&updated_since=2021-01-01T00%3A00%3A00.999Z";
+                    };
                     readonly start: "2021-01-01T00:00:01Z";
                     readonly body: {
                         readonly success: true;

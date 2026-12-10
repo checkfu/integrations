@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { readdirSync, readFileSync } from "node:fs"
 import { parse } from "yaml"
 import { pollRequest, readPoll } from "@checkfu/integrations/polling"
-import { defineService } from "@checkfu/integrations/validate"
+import { defineService, validateDefinition } from "@checkfu/integrations/validate"
 import airtable from "@checkfu/integrations/services/airtable"
 import { manualWebhookSetup } from "@checkfu/integrations/webhook-setup"
 import * as webhook from "@checkfu/integrations/webhooks"
@@ -91,6 +91,10 @@ test("catalog and custom poll examples make the same requests and suppress exist
       assert.equal(request.redirect, "manual", service)
       assert.equal(request.headers.has("authorization"), false, service)
       assert.equal(new URL(request.url).hostname, example.host, service)
+      const context = `${service}.${poll.id} (${example.source})`
+      assert.ok(example.request, `Missing request expectation for ${context}`)
+      assert.equal(request.url, example.request.url, context)
+      assert.deepEqual([...request.headers], [...new Headers(example.request.headers)], context)
       const customRequest = pollRequest(custom, poll.id, options)
       assert.equal(customRequest.url, request.url, service)
       assert.equal(customRequest.method, request.method, service)
@@ -123,6 +127,24 @@ test("catalog and custom poll examples make the same requests and suppress exist
         assert.equal(replay.cursor, start.cursor, service)
       }
     }
+  }
+})
+
+test("poll examples reject malformed outbound request expectations", () => {
+  const definition = structuredClone(airtable)
+  const [poll] = definition.reference.surfaces.poll
+  const [example] = poll.examples
+  for (const request of [
+    { url: "http://example.com/poll" },
+    { url: "https://secret@example.com/poll" },
+    { url: "https://example.com/poll", headers: { accept: 7 } },
+    { url: "https://example.com/poll", body: "{}" },
+  ]) {
+    assert.throws(() => validateDefinition({
+      ...definition, reference: { ...definition.reference, surfaces: {
+        ...definition.reference.surfaces, poll: [{ ...poll, examples: [{ ...example, request }] }],
+      } },
+    }), /examples\.0\.request/u)
   }
 })
 

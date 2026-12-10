@@ -79,6 +79,12 @@ declare const _default: {
                         readonly host: "pagerduty.com";
                     };
                     readonly host: "api.pagerduty.com";
+                    readonly request: {
+                        readonly url: "https://api.pagerduty.com/incidents?sort_by=created_at%3Aasc%2Cincident_number%3Aasc&time_zone=UTC&limit=1&since=2015-10-06T21%3A30%3A41.000Z&until=2015-10-06T21%3A30%3A42.000Z&offset=0";
+                        readonly headers: {
+                            readonly accept: "application/vnd.pagerduty+json;version=2";
+                        };
+                    };
                     readonly start: "2015-10-06T21:30:42Z";
                     readonly max_page_size: 1;
                     readonly body: {

@@ -78,6 +78,13 @@ export default {
                             "source": "https://developers.klaviyo.com/en/reference/get_events",
                             "inputs": {},
                             "host": "a.klaviyo.com",
+                            "request": {
+                                "url": "https://a.klaviyo.com/api/events?sort=datetime&fields%5Bevent%5D=datetime&page%5Bsize%5D=25&filter=greater-or-equal%28datetime%2C2022-11-08T01%3A23%3A45.999Z%29",
+                                "headers": {
+                                    "accept": "application/vnd.api+json",
+                                    "revision": "2026-10-15"
+                                }
+                            },
                             "start": "2022-11-08T01:23:46Z",
                             "body": {
                                 "data": [

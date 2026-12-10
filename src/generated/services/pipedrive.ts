@@ -79,6 +79,9 @@ export default {
                 "company": "mycompany"
               },
               "host": "mycompany.pipedrive.com",
+              "request": {
+                "url": "https://mycompany.pipedrive.com/api/v2/deals?sort_by=update_time&sort_direction=asc&limit=10&updated_since=2021-01-01T00%3A00%3A00.999Z"
+              },
               "start": "2021-01-01T00:00:01Z",
               "body": {
                 "success": true,

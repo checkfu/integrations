@@ -70,6 +70,9 @@ declare const _default: {
                     readonly source: "https://workos.com/docs/reference/events.md";
                     readonly inputs: {};
                     readonly host: "api.workos.com";
+                    readonly request: {
+                        readonly url: "https://api.workos.com/events?events=dsync.user.created%2Cdsync.user.updated&limit=10&range_start=2026-12-07T12%3A00%3A00.000Z";
+                    };
                     readonly start: "2026-12-07T12:00:00Z";
                     readonly body: {
                         readonly object: "list";

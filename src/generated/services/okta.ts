@@ -69,6 +69,9 @@ export default {
             {
               "source": "https://developer.okta.com/docs/reference/system-log-query/",
               "host": "fixture-tenant.okta.com",
+              "request": {
+                "url": "https://fixture-tenant.okta.com/api/v1/logs?sortOrder=ASCENDING&filter=eventType+eq+%22group.user_membership.add%22&limit=10&since=2026-12-07T12%3A00%3A00.000Z"
+              },
               "settings": {
                 "host": "fixture-tenant.okta.com"
               },

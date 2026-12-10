@@ -108,6 +108,9 @@ export default {
                 "host": "gitlab.com"
               },
               "host": "gitlab.com",
+              "request": {
+                "url": "https://gitlab.com/api/v4/projects/4/issues?order_by=updated_at&sort=asc&per_page=100&updated_after=2016-01-04T15%3A31%3A47.175Z"
+              },
               "start": "2016-01-04T15:31:47.176Z",
               "body": [
                 {
@@ -158,6 +161,9 @@ export default {
                 "host": "gitlab.com"
               },
               "host": "gitlab.com",
+              "request": {
+                "url": "https://gitlab.com/api/v4/projects/1/merge_requests?order_by=updated_at&sort=asc&per_page=100&scope=all&updated_after=2017-04-29T08%3A46%3A00.000Z"
+              },
               "start": "2017-04-29T08:46:00.001Z",
               "body": [
                 {
@@ -207,6 +213,9 @@ export default {
                 "host": "gitlab.com"
               },
               "host": "gitlab.com",
+              "request": {
+                "url": "https://gitlab.com/api/v4/projects/1/pipelines?order_by=updated_at&sort=asc&per_page=100&updated_after=2016-08-11T11%3A32%3A35.169Z"
+              },
               "start": "2016-08-11T11:32:35.170Z",
               "body": [
                 {
@@ -256,6 +265,9 @@ export default {
                 "host": "gitlab.com"
               },
               "host": "gitlab.com",
+              "request": {
+                "url": "https://gitlab.com/api/v4/projects/1/deployments?order_by=updated_at&sort=asc&per_page=100&updated_after=2016-08-11T07%3A38%3A12.414Z"
+              },
               "start": "2016-08-11T07:38:12.415Z",
               "body": [
                 {
@@ -306,6 +318,9 @@ export default {
                 "host": "gitlab.com"
               },
               "host": "gitlab.com",
+              "request": {
+                "url": "https://gitlab.com/api/v4/groups/4/issues?order_by=updated_at&sort=asc&per_page=100&scope=all&updated_after=2016-01-04T15%3A31%3A47.175Z"
+              },
               "start": "2016-01-04T15:31:47.176Z",
               "body": [
                 {
@@ -354,6 +369,9 @@ export default {
                 "host": "gitlab.com"
               },
               "host": "gitlab.com",
+              "request": {
+                "url": "https://gitlab.com/api/v4/groups/5/milestones?sort=updated_asc&per_page=100&updated_after=2013-10-02T09%3A24%3A18.999Z"
+              },
               "start": "2013-10-02T09:24:19Z",
               "body": [
                 {
@@ -402,6 +420,9 @@ export default {
                 "host": "gitlab.com"
               },
               "host": "gitlab.com",
+              "request": {
+                "url": "https://gitlab.com/api/v4/projects/5/milestones?sort=updated_asc&per_page=100&updated_after=2013-10-02T09%3A24%3A18.999Z"
+              },
               "start": "2013-10-02T09:24:19Z",
               "body": [
                 {

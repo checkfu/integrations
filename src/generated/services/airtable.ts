@@ -101,6 +101,9 @@ export default {
             {
               "source": "https://airtable.com/developers/web/api/list-webhook-payloads",
               "host": "api.airtable.com",
+              "request": {
+                "url": "https://api.airtable.com/v0/bases/app00000000000000/webhooks/ach00000000000000/payloads?limit=10&cursor=1"
+              },
               "start": "2022-02-02T00:00:00Z",
               "inputs": {
                 "baseId": "app00000000000000",

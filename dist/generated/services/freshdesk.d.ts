@@ -62,6 +62,9 @@ declare const _default: {
                         readonly subdomain: "acme";
                     };
                     readonly host: "acme.freshdesk.com";
+                    readonly request: {
+                        readonly url: "https://acme.freshdesk.com/api/v2/tickets?order_by=updated_at&order_type=asc&per_page=25&updated_since=2015-08-17T12%3A02%3A07Z";
+                    };
                     readonly start: "2015-08-17T12:02:08Z";
                     readonly body: readonly [{
                         readonly id: 17;

@@ -105,6 +105,9 @@ export default {
                 "repo_slug": "aui"
               },
               "host": "api.bitbucket.org",
+              "request": {
+                "url": "https://api.bitbucket.org/2.0/repositories/atlassian/aui/pullrequests?sort=updated_on&pagelen=10&fields=next%2Cvalues.id%2Cvalues.updated_on%2Cvalues.title%2Cvalues.state&q=updated_on+%3E%3D+2014-01-03T03%3A18%3A10.970Z"
+              },
               "start": "2014-01-03T03:18:10.971Z",
               "body": {
                 "values": [
