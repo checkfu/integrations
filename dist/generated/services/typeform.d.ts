@@ -119,6 +119,8 @@ declare const _default: {
                     };
                     readonly unsubscribe: "DELETE /forms/{form_id}/webhooks/{subscription_id}";
                     readonly response_callback_url: "url";
+                    readonly response_events: "event_types";
+                    readonly response_events_format: "flags";
                     readonly response_example: {
                         readonly source: "https://www.typeform.com/developers/webhooks/reference/create-or-update-webhook/";
                         readonly request_url: "https://test.com/";
@@ -147,6 +149,10 @@ declare const _default: {
                             readonly enabled: true;
                             readonly verify_ssl: true;
                             readonly url: "https://test.com/";
+                            readonly event_types: {
+                                readonly form_response: true;
+                                readonly form_response_partial: false;
+                            };
                         };
                         readonly cleanup_request: {
                             readonly method: "DELETE";

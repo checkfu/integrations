@@ -581,6 +581,15 @@ function echoesEventSelection(value, requested) {
   return first != null && Object.keys(first).some(field => matches(records.map(entry => entry?.[field])))
 }
 
+/** @param {unknown} value @param {Set<string>} requested */
+function echoesEventFlags(value, requested) {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false
+  const flags = Object.entries(value)
+  if (flags.some(([, enabled]) => typeof enabled !== "boolean")) return false
+  const enabled = flags.filter(([, on]) => on).map(([name]) => name)
+  return enabled.length === requested.size && enabled.every(name => requested.has(name))
+}
+
 test("catalog registration fixtures parse with no API credential or transport", async () => {
   /** @type {Array<[string, import("@checkfu/integrations/subscriptions").SubscriptionDefinition]>} */
   const recipes = Object.entries(catalogRecipes)
@@ -617,7 +626,11 @@ test("catalog registration fixtures parse with no API credential or transport", 
     }
     if (example.request_events !== undefined && example.request_events.length > 0) {
       const requested = new Set(example.request_events.map(event => types?.find(type => type.type === event)?.subscribe_as ?? event))
-      const echoed = receiptPaths(body, value => echoesEventSelection(value, requested))
+      const flagNames = types?.map(({ subscribe_as }) => subscribe_as?.split(".").at(-1)) ?? []
+      const flags = subscribe.types_as === "flags" && flagNames.length === new Set(flagNames).size &&
+        !flagNames.includes(undefined) ? new Set([...requested].map(name => name.slice(name.lastIndexOf(".") + 1))) : null
+      const echoed = receiptPaths(body, value => echoesEventSelection(value, requested) ||
+        (flags !== null && echoesEventFlags(value, flags)))
       if (echoed.length > 0) {
         assert.ok(subscribe.response_events !== undefined && echoed.includes(subscribe.response_events),
           `${id}: declare the echoed event list (${echoed.join(", ")})`)
@@ -714,9 +727,13 @@ test("catalog registration fixtures parse with no API credential or transport", 
       const observed = owner[key]
       const format = subscribe.response_events_format
       const wrongEvent = "unrequested.fixture.event"
-      const mismatch = Array.isArray(observed) && observed.length > 0
+      let mismatch = Array.isArray(observed) && observed.length > 0
         ? [typeof format === "object" ? { ...observed[0], [format.item_field]: wrongEvent } : wrongEvent,
           ...observed.slice(1)] : null
+      if (format === "flags") {
+        const enabled = Object.keys(observed).find(name => observed[name] === true)
+        mismatch = { ...observed, ...(enabled === undefined ? {} : { [enabled]: false }), [wrongEvent]: true }
+      }
       for (const replacement of new Set([mismatch, null])) {
         owner[key] = replacement
         for (const source of [id, definition]) {
@@ -1176,6 +1193,7 @@ test("registration setup identifies the endpoint input and cleans up through the
     assert.equal(request.url, "https://api.typeform.com/forms/abc123/webhooks/phoenix")
     const receipt = await readSubscription(source, Response.json({ ...response_example.body, url: options.url }), {
       expectedCallbackUrl: options.url,
+      expectedEvents: options.events,
     })
     assert.equal(receipt.id, inputs.tag)
     const removal = unsubscribeRequest(source, { ...receipt, inputs })
@@ -1193,7 +1211,8 @@ test("registration setup identifies the endpoint input and cleans up through the
   assert.equal("accountInput" in privateSetup, false)
   const receipt = await readSubscription(privateSource, Response.json({
     enabled: true, verify_ssl: true, url: endpoint, webhook: { locator: "provider-hook-locator" },
-  }), { expectedCallbackUrl: endpoint })
+    event_types: response_example.body.event_types,
+  }), { expectedCallbackUrl: endpoint, expectedEvents: options.events })
   assert.equal(unsubscribeRequest(privateSource, { ...receipt, inputs }).url, "https://api.typeform.com/webhooks/provider-hook-locator")
 })
 

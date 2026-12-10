@@ -4849,7 +4849,9 @@ export const subscriptions = {
         "verify_ssl": true
       },
       "unsubscribe": "DELETE /forms/{form_id}/webhooks/{subscription_id}",
-      "response_callback_url": "url"
+      "response_callback_url": "url",
+      "response_events": "event_types",
+      "response_events_format": "flags"
     },
     "send": {
       "header": "Authorization",

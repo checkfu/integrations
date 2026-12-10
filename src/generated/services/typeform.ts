@@ -141,6 +141,8 @@ export default {
           },
           "unsubscribe": "DELETE /forms/{form_id}/webhooks/{subscription_id}",
           "response_callback_url": "url",
+          "response_events": "event_types",
+          "response_events_format": "flags",
           "response_example": {
             "source": "https://www.typeform.com/developers/webhooks/reference/create-or-update-webhook/",
             "request_url": "https://test.com/",
@@ -170,7 +172,11 @@ export default {
               "tag": "phoenix",
               "enabled": true,
               "verify_ssl": true,
-              "url": "https://test.com/"
+              "url": "https://test.com/",
+              "event_types": {
+                "form_response": true,
+                "form_response_partial": false
+              }
             },
             "cleanup_request": {
               "method": "DELETE",
