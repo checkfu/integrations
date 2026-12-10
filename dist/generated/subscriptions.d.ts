@@ -3682,6 +3682,8 @@ export declare const subscriptions: {
             };
             readonly unsubscribe: "DELETE /forms/{form_id}/webhooks/{subscription_id}";
             readonly response_callback_url: "url";
+            readonly response_events: "event_types";
+            readonly response_events_format: "flags";
         };
         readonly send: {
             readonly header: "Authorization";
