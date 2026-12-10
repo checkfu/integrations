@@ -7222,7 +7222,7 @@ export declare const api: {
             }];
             readonly check: {
                 readonly request: "GET /api/accounts";
-                readonly account: "{data[0].attributes.contact_information.organization_name}";
+                readonly account: "{data.0.attributes.contact_information.organization_name}";
             };
         };
         readonly credentialLabels: {

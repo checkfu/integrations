@@ -871,6 +871,30 @@ function targetsSharedSpace(request) {
     return typeof request.request === "string" && (request.request.split("/").includes("{address.space}") ||
         containsAddressSpace(request.body));
 }
+const apiResponseField = /^[A-Za-z0-9_$:-]+(?:\.[A-Za-z0-9_$:-]+)*$/u;
+function validateApiCheck(check, path) {
+    if (check === undefined)
+        return undefined;
+    if (!isMapping(check) || !hasOnlyKeys(check, [
+        "request", "account", "body", "body_credential", "body_settings", "expect", "name",
+        "require_anonymous_denial", "response_fields", "response_type", "examples",
+    ]))
+        throw new Error(`${path}: expected a credential check with recognized fields`);
+    if (typeof check.request !== "string" || !/^(?:GET|POST) \/(?!\/)[^\s#\\]*$/u.test(check.request)) {
+        throw new Error(`${path}.request: expected a relative GET or POST request`);
+    }
+    for (const key of ["account", "name"]) {
+        const template = check[key];
+        if (template !== undefined && (typeof template !== "string" || template.trim() === "" ||
+            /[{}]/u.test(template.replace(/\{([^{}]+)\}/gu, (match, field) => apiResponseField.test(field) ? "" : match)))) {
+            throw new Error(`${path}.${key}: expected text with dotted JSON receipt fields`);
+        }
+    }
+    if (check.expect !== undefined && !isMapping(check.expect)) {
+        throw new Error(`${path}.expect: expected a mapping of JSON response conditions`);
+    }
+    return check;
+}
 function validateSurface(name, surface, path, hasBatch = false) {
     validateAccepts(surface.accepts, `${path}.accepts`);
     if (name === "mcp")
@@ -910,7 +934,7 @@ function validateSurface(name, surface, path, hasBatch = false) {
             new Set(omittedQuery).size !== omittedQuery.length)) {
             throw new Error(`${path}.document_omit_query_parameters: expected distinct query names with explicit linked operations`);
         }
-        const check = isMapping(surface.check) ? surface.check : undefined;
+        const check = validateApiCheck(surface.check, `${path}.check`);
         if (check?.require_anonymous_denial !== undefined &&
             ((check.require_anonymous_denial !== true && check.require_anonymous_denial !== "include_not_found") ||
                 typeof check.request !== "string" ||
@@ -940,7 +964,7 @@ function validateSurface(name, surface, path, hasBatch = false) {
         }
         const required = check?.response_fields;
         if (required !== undefined && (!Array.isArray(required) || required.length === 0 ||
-            required.some(field => typeof field !== "string" || !/^[A-Za-z0-9_$:-]+(?:\.[A-Za-z0-9_$:-]+)*$/u.test(field)))) {
+            required.some(field => typeof field !== "string" || !apiResponseField.test(field)))) {
             throw new Error(`${path}.check.response_fields: expected JSON field paths`);
         }
     }

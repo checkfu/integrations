@@ -71,6 +71,27 @@ function referenceFixture() {
   }
 }
 
+test("credential checks reject malformed YAML and spell receipt paths as dotted JSON keys", () => {
+  const reference = /** @type {any} */ (referenceFixture())
+  const api = reference.surfaces.api
+  api.check = { request: "GET /identity?include=account", account: "Workspace {data.0.id}: {data.0.name}" }
+  validateReference(reference, "services")
+  for (const { check, error } of [
+    { check: true, error: /api\.check:/u },
+    { check: { request: "GET /identity", reponse_fields: ["id"] }, error: /api\.check:/u },
+    { check: { request: "GET https://other.example/identity" }, error: /check\.request:/u },
+    { check: { request: "GET //other.example/identity" }, error: /check\.request:/u },
+    { check: { request: "DELETE /identity" }, error: /check\.request:/u },
+    { check: { request: "GET /identity", account: "{data[0].id}" }, error: /check\.account:/u },
+    { check: { request: "GET /identity", account: "{data..id}" }, error: /check\.account:/u },
+    { check: { request: "GET /identity", name: "{data.0.name" }, error: /check\.name:/u },
+    { check: { request: "GET /identity", expect: true }, error: /check\.expect:/u },
+  ]) {
+    api.check = check
+    assert.throws(() => validateReference(reference, "services"), error)
+  }
+})
+
 test("credential check response paths accept literal JSON keys and reject expressions", () => {
   const reference = /** @type {any} */ (referenceFixture())
   reference.surfaces.api.check = { request: "GET /identity", response_fields: ["$rows", "ns::receipt.code"] }

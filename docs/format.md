@@ -60,9 +60,12 @@ are available as typed JavaScript objects through the per-definition exports.
   arguments out of the selection. The importer refuses a required parameter
   named by that list.
   `reads`, `writes`, and `refused` record access and response behavior.
-- `check` describes the credential check `request` and any expected response
-  in `expect`. The `account` and `name` templates read the identity. When
-  `account` is declared, the response must provide its identifier.
+- `check` describes a relative `GET` or `POST` credential read and any expected
+  response in the `expect` mapping. Unknown check fields are rejected when the
+  definition is loaded. The `account` and `name` templates read the identity
+  using the same dotted JSON paths as `response_fields`. A numeric path segment
+  selects an array item, as in `{data.0.id}`. When `account` is declared, the
+  response must provide its identifier.
   Set `response_type` when the check must return a top-level JSON `array`
   or `object`. An empty array can confirm a successful authenticated list.
   `response_fields` lists fields that must be present in a successful response.
