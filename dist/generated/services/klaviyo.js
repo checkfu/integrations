@@ -42,7 +42,47 @@ export default {
                 ],
                 "check": {
                     "request": "GET /api/accounts",
-                    "account": "{data[0].attributes.contact_information.organization_name}"
+                    "account": "{data.0.attributes.contact_information.organization_name}",
+                    "examples": [
+                        {
+                            "credential": "api_key",
+                            "credential_values": {
+                                "token": "pk_fixture_key"
+                            },
+                            "request": {
+                                "method": "GET",
+                                "url": "https://a.klaviyo.com/api/accounts",
+                                "headers": {
+                                    "accept": "application/vnd.api+json",
+                                    "revision": "2026-10-15"
+                                }
+                            },
+                            "auth_headers": {
+                                "authorization": "Klaviyo-API-Key pk_fixture_key"
+                            },
+                            "response": {
+                                "body": {
+                                    "data": [
+                                        {
+                                            "type": "account",
+                                            "id": "example",
+                                            "attributes": {
+                                                "contact_information": {
+                                                    "organization_name": "Klaviyo Demo"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                },
+                                "account": "Klaviyo Demo"
+                            },
+                            "refused_responses": [
+                                {
+                                    "data": []
+                                }
+                            ]
+                        }
+                    ]
                 }
             },
             "poll": [
@@ -215,8 +255,14 @@ export default {
             "api": {
                 "read": "2026-11-29",
                 "from": [
-                    "https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/stable.json",
-                    "https://developers.klaviyo.com/en/reference/get_accounts"
+                    "https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/stable.json"
+                ]
+            },
+            "api_check": {
+                "read": "2026-12-10",
+                "from": [
+                    "https://developers.klaviyo.com/en/reference/get_accounts",
+                    "https://raw.githubusercontent.com/klaviyo/openapi/2026-10-15/openapi/stable/apis/get_accounts.json"
                 ]
             },
             "events": {

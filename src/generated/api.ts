@@ -8868,7 +8868,7 @@ export const api = {
       ],
       "check": {
         "request": "GET /api/accounts",
-        "account": "{data[0].attributes.contact_information.organization_name}"
+        "account": "{data.0.attributes.contact_information.organization_name}"
       }
     },
     "credentialLabels": {

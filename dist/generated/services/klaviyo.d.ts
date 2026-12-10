@@ -33,7 +33,41 @@ declare const _default: {
                 }];
                 readonly check: {
                     readonly request: "GET /api/accounts";
-                    readonly account: "{data[0].attributes.contact_information.organization_name}";
+                    readonly account: "{data.0.attributes.contact_information.organization_name}";
+                    readonly examples: readonly [{
+                        readonly credential: "api_key";
+                        readonly credential_values: {
+                            readonly token: "pk_fixture_key";
+                        };
+                        readonly request: {
+                            readonly method: "GET";
+                            readonly url: "https://a.klaviyo.com/api/accounts";
+                            readonly headers: {
+                                readonly accept: "application/vnd.api+json";
+                                readonly revision: "2026-10-15";
+                            };
+                        };
+                        readonly auth_headers: {
+                            readonly authorization: "Klaviyo-API-Key pk_fixture_key";
+                        };
+                        readonly response: {
+                            readonly body: {
+                                readonly data: readonly [{
+                                    readonly type: "account";
+                                    readonly id: "example";
+                                    readonly attributes: {
+                                        readonly contact_information: {
+                                            readonly organization_name: "Klaviyo Demo";
+                                        };
+                                    };
+                                }];
+                            };
+                            readonly account: "Klaviyo Demo";
+                        };
+                        readonly refused_responses: readonly [{
+                            readonly data: readonly [];
+                        }];
+                    }];
                 };
             };
             readonly poll: readonly [{
@@ -166,7 +200,11 @@ declare const _default: {
             };
             readonly api: {
                 readonly read: "2026-11-29";
-                readonly from: readonly ["https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/stable.json", "https://developers.klaviyo.com/en/reference/get_accounts"];
+                readonly from: readonly ["https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/stable.json"];
+            };
+            readonly api_check: {
+                readonly read: "2026-12-10";
+                readonly from: readonly ["https://developers.klaviyo.com/en/reference/get_accounts", "https://raw.githubusercontent.com/klaviyo/openapi/2026-10-15/openapi/stable/apis/get_accounts.json"];
             };
             readonly events: {
                 readonly read: "2026-11-29";
