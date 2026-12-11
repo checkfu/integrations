@@ -10,6 +10,7 @@ import github from "@checkfu/integrations/services/github"
 import typeform from "@checkfu/integrations/services/typeform"
 import onedrive from "@checkfu/integrations/services/onedrive"
 import { subscriptions as catalogRecipes } from "../dist/generated/subscriptions.js"
+import { managedRegistration } from "./fixtures/managed-registration.mjs"
 
 const { subscribeRequest, readSubscription, renewRequest, unsubscribeRequest } = subscriptions
 const endpoint = "https://checks.example.com/received"
@@ -865,6 +866,76 @@ test("catalog registration fixtures parse with no API credential or transport", 
       }
     }
   }
+})
+
+test("documented managed lifecycles reconcile a lost renewal acknowledgement and remove the same registration", async t => {
+  /** @type {Array<[string, import("@checkfu/integrations/subscriptions").SubscriptionDefinition]>} */
+  const recipes = Object.entries(catalogRecipes)
+  let cases = 0
+  for (const [id, { subscribe }] of recipes) {
+    if (subscribe.renew?.response_id === undefined || subscribe.activate !== undefined ||
+      subscribe.deactivate !== undefined || subscribe.account_check === true) continue
+    const { default: definition } = await import(`@checkfu/integrations/services/${id}`)
+    const example = definition.reference.surfaces.events.subscribe.response_example
+    if (example?.request === undefined || example.renewal === undefined ||
+      example.cleanup_request === undefined || example.cleanup_response === undefined) continue
+    cases++
+    const custom = defineService({ ...definition, id: `private-${id}` })
+    for (const source of [id, custom]) {
+      const name = typeof source === "string" ? source : source.id
+      await t.test(name, async () => {
+        const options = {
+          nowMs: Date.parse(example.request.at), url: example.request_url, events: example.request_events,
+          inputs: example.request.inputs, settings: example.request.settings, secret: example.request.secret,
+        }
+        const authorization = "Bearer fixture-managed-subscription"
+        const upstream = managedRegistration(example, authorization)
+        const withCredential = request => {
+          assert.ok(request)
+          assert.equal(request.headers.has("authorization"), false)
+          const headers = new Headers(request.headers)
+          headers.set("authorization", authorization)
+          return new Request(request, { headers })
+        }
+
+        const prepared = subscribeRequest(source, options)
+        assert.equal((await upstream.fetch(prepared.request)).status, 401)
+        assert.deepEqual(upstream.calls, [])
+        const registered = await readSubscription(source, await upstream.fetch(withCredential(prepared.request)), {
+          nowMs: options.nowMs, expectedCallbackUrl: options.url, expectedEvents: options.events,
+        })
+        const date = Date.parse(example.renewal.at)
+        const binding = { id: registered.id, inputs: options.inputs, settings: options.settings, nowMs: date }
+        const request = () => withCredential(renewRequest(source, binding))
+        assert.ok(binding.id)
+        assert.ok(registered.expiresAt)
+        assert.ok(Date.parse(registered.expiresAt) < Date.parse(example.renewal.expires_at))
+        await assert.rejects(upstream.fetch(request()), /dropped the response after renewal/u)
+        const state = { registered: true, expiration: example.renewal.expires_at, renewals: 1 }
+        assert.deepEqual(upstream.snapshot(), state)
+        const response = await upstream.fetch(request())
+        await assert.rejects(readSubscription(source, response.clone(), {
+          phase: "renew", nowMs: date, expectedSubscriptionId: "different-subscription",
+        }), /invalid subscription response/iu)
+        const recovered = await readSubscription(source, response, {
+          phase: "renew", nowMs: date, expectedSubscriptionId: binding.id,
+        })
+        assert.equal(recovered.expiresAt, example.renewal.expires_at)
+        assert.deepEqual(upstream.snapshot(), state)
+
+        const removal = await upstream.fetch(withCredential(unsubscribeRequest(source, binding)))
+        assert.equal(await subscriptions.readUnsubscribe(source, removal, { expectedSubscriptionId: binding.id }), true)
+        const duplicateRemoval = await upstream.fetch(withCredential(unsubscribeRequest(source, binding)))
+        assert.equal(duplicateRemoval.status, 404)
+        await assert.rejects(readSubscription(source, await upstream.fetch(request()), {
+          phase: "renew", nowMs: date, expectedSubscriptionId: binding.id,
+        }), /invalid subscription response/iu)
+        assert.deepEqual(upstream.snapshot(), { registered: false, expiration: null, renewals: 1 })
+        assert.deepEqual(upstream.calls, ["create", "renew", "renew", "remove", "remove", "renew"])
+      })
+    }
+  }
+  assert.ok(cases > 0, "No complete documented managed lifecycle examples")
 })
 
 test("creation receipts preserve returned secrets and both finite and indefinite lifetimes", async () => {

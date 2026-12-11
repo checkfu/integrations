@@ -35,6 +35,12 @@ export const emulatorRuntimeEvidence = Object.freeze({
   linear: Object.freeze(["webhook"]),
 })
 
+// Services exercised end-to-end against reusable stateful local fixtures in test/subscriptions.test.mjs.
+export const localFixtureRuntimeEvidence = Object.freeze({
+  onedrive: Object.freeze(["webhook"]),
+  outlook: Object.freeze(["webhook"]),
+})
+
 // The strongest evidence a capability has. Order: sdk > example > openapi > probe > none.
 export function capabilityEvidence(id, definition, surface, { conformance = {}, probes = {} } = {}) {
   const surfaces = definition.reference?.surfaces ?? {}
@@ -79,7 +85,11 @@ export function capabilityEvidenceTiers(id, definition, surface, { conformance =
       scriptedContract = "example"
     }
   }
-  const scriptedRuntime = emulatorRuntimeEvidence[id]?.includes(surface) ? "emulate.dev" : null
+  const scriptedRuntime = emulatorRuntimeEvidence[id]?.includes(surface)
+    ? "emulate.dev"
+    : localFixtureRuntimeEvidence[id]?.includes(surface)
+      ? "local-fixture"
+      : null
   // Authorized live evidence is always reported separately from package checks and credential-free probes.
   return { observedProbe, scriptedContract, scriptedRuntime, authorizedLive: false }
 }
