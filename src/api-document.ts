@@ -40,6 +40,54 @@ function jsonMediaType(value: string | undefined): value is NonNullable<ApiActio
   return value === "application/json" || /^application\/[a-z0-9][a-z0-9._-]*\+json$/u.test(value ?? "")
 }
 
+const headerNamePattern = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]{1,256}$/u
+const forbiddenFixedHeaders = new Set([
+  "authorization", "cookie", "proxy-authorization", "host", "content-length", "transfer-encoding",
+  "accept-encoding", "connection", "upgrade", "te", "trailer", "keep-alive", "proxy-connection", "user-agent",
+])
+
+function credentialHeaderNames(api: ApiSurface): ReadonlySet<string> {
+  const names = new Set<string>()
+  for (const accepted of api.accepts ?? []) {
+    const send = accepted.send
+    if (send === undefined || "path" in send) continue
+    if ("basic" in send) names.add("authorization")
+    else {
+      names.add(send.header.toLowerCase())
+      for (const name of Object.keys(send.headers ?? {})) names.add(name.toLowerCase())
+    }
+  }
+  return names
+}
+
+function fixedHeaderParameters(
+  headers: readonly (readonly [string, string])[],
+  responseMediaType: string | undefined,
+  requestMediaType: string | undefined,
+  hasRequestBody: boolean,
+  credentialHeaders: ReadonlySet<string>,
+): JsonObject[] | null {
+  const seen = new Set<string>()
+  const parameters: JsonObject[] = []
+  for (const [name, value] of headers) {
+    const key = name.toLowerCase()
+    if (seen.has(key)) return null
+    seen.add(key)
+    if (key === "accept") {
+      if (responseMediaType === undefined || value.trim().toLowerCase() !== responseMediaType) return null
+      continue
+    }
+    if (key === "content-type") {
+      if (!hasRequestBody || requestMediaType === undefined || value.trim().toLowerCase() !== requestMediaType) return null
+      continue
+    }
+    if (!headerNamePattern.test(name) || forbiddenFixedHeaders.has(key) || credentialHeaders.has(key) ||
+        /[{}\u0000-\u001f\u007f]/u.test(value) || value.trim() === "") return null
+    parameters.push({ name, in: "header", required: true, schema: { type: "string", const: value } })
+  }
+  return parameters
+}
+
 function fixedQueryParameters(
   query: string,
   input: readonly string[],
@@ -80,22 +128,28 @@ export function apiActionDocument(
     api.refused?.some(rule => rule.method === "GET" && typeof rule.path === "string"))) return null
   const actions = (api.actions ?? []).filter(action => selected === undefined || action.name === selected)
   if (selected !== undefined && actions.length !== 1) return null
+  const credentialHeaders = selected === undefined ? new Set<string>() : credentialHeaderNames(api)
   const paths: Record<string, JsonObject> = {}
   for (const action of actions) {
     const responseType = action.response_media_type
     const mediaType = (selected === undefined ? responseType === "application/json" : jsonMediaType(responseType))
       ? responseType : undefined
-    if (headers.some(([name, value]) => name.toLowerCase() !== "accept" || value.trim().toLowerCase() !== mediaType)) {
-      continue
-    }
+    const requestMedia = jsonMediaType(action.request_media_type) ? action.request_media_type : undefined
     const [method, target, extra] = action.request.split(" ")
     const queryIndex = target?.indexOf("?") ?? -1
     const pathTemplate = queryIndex < 0 ? target : target?.slice(0, queryIndex)
     const query = queryIndex < 0 ? undefined : target?.slice(queryIndex + 1)
-    const post = selected !== undefined && method === "POST" && action.request_media_type === "application/json"
+    const writeWithBody = selected !== undefined && (method === "POST" || method === "PUT" || method === "PATCH") &&
+      requestMedia !== undefined
+    const emptySuccess = (action.success_status === 202 || action.success_status === 204) && responseType === undefined
+    const jsonSuccess = (action.success_status === undefined || action.success_status === 200 || action.success_status === 201) &&
+      mediaType !== undefined
+    const bodylessPost = selected !== undefined && method === "POST" && action.request_media_type === undefined &&
+      (emptySuccess || jsonSuccess)
     const remove = selected !== undefined && method === "DELETE" && action.request_media_type === undefined &&
       ((action.success_status === 204 && responseType === undefined) || (action.success_status === 200 && mediaType !== undefined))
-    if ((method !== "GET" && !post && !remove) || pathTemplate === undefined || !safePath(pathTemplate.replaceAll(fields, "example"))) continue
+    if ((method !== "GET" && !writeWithBody && !bodylessPost && !remove) ||
+        pathTemplate === undefined || !safePath(pathTemplate.replaceAll(fields, "example"))) continue
     if (query !== undefined && (selected === undefined || method !== "GET")) continue
     if (selected !== undefined && (extra !== undefined ||
       api.refused?.some(rule => rule.method === method && typeof rule.path === "string"))) continue
@@ -115,16 +169,25 @@ export function apiActionDocument(
     const input = Object.entries(actionInputs(action, settings))
     const fixed = query === undefined ? [] : fixedQueryParameters(query, input.map(([name]) => name), pathInputs)
     if (fixed === null) continue
-    if (input.some(([, field]) => !["string", "boolean", "integer", "number"].includes(field.type))) continue
+    const body = writeWithBody ? input.filter(([name, field]) => !pathInputs.has(name) && field.in !== "query") : []
+    const bodyNames = new Set(body.map(([name]) => name))
+    if (selected === undefined) {
+      if (headers.some(([name, value]) => name.toLowerCase() !== "accept" || value.trim().toLowerCase() !== mediaType)) continue
+    }
+    const fixedHeaders = selected === undefined
+      ? []
+      : fixedHeaderParameters(headers, mediaType, requestMedia, writeWithBody && body.length > 0, credentialHeaders)
+    if (fixedHeaders === null) continue
+    if (input.some(([name, field]) => bodyNames.has(name)
+      ? !["string", "boolean", "integer", "number", "array", "object"].includes(field.type)
+      : !["string", "boolean", "integer", "number"].includes(field.type))) continue
     if (selected !== undefined && input.some(([name, field]) => pathInputs.has(name)
       ? !["string", "integer", "number"].includes(field.type) || (field.in !== undefined && field.in !== "path")
-      : remove ? field.in !== "query"
-        : field.in !== undefined && field.in !== "query" && !(post && field.in === "body"))) continue
-    const body = post ? input.filter(([name, field]) => !pathInputs.has(name) && field.in !== "query") : []
-    if (post && (body.length === 0 || mediaType === undefined ||
-      (action.success_status !== undefined && action.success_status !== 200 && action.success_status !== 201))) continue
+      : remove || bodylessPost ? field.in !== "query"
+        : field.in !== undefined && field.in !== "query" && !(writeWithBody && field.in === "body"))) continue
+    if (writeWithBody && (body.length === 0 || (!jsonSuccess && !emptySuccess))) continue
     if (Object.hasOwn(paths, path)) return null
-    const parameters = (post ? input.filter(([name, field]) => pathInputs.has(name) || field.in === "query") : input)
+    const parameters = (writeWithBody ? input.filter(([name, field]) => pathInputs.has(name) || field.in === "query") : input)
       .map(([name, { type, description, enum: choices, required }]) => ({
         name,
         in: pathInputs.has(name) ? "path" : "query",
@@ -133,9 +196,9 @@ export function apiActionDocument(
         schema: { type, ...(choices === undefined ? {} : { enum: choices }) },
       }))
     const required = body.filter(([, field]) => field.required).map(([name]) => name)
-    const requestBody = post ? {
+    const requestBody = writeWithBody && requestMedia !== undefined ? {
       required: required.length > 0,
-      content: { "application/json": { schema: {
+      content: { [requestMedia]: { schema: {
         type: "object",
         additionalProperties: false,
         properties: Object.fromEntries(body.map(([name, { type, description, enum: choices }]) => [
@@ -145,10 +208,11 @@ export function apiActionDocument(
         required,
       } } },
     } : undefined
-    paths[path] = { [post ? "post" : remove ? "delete" : "get"]: {
-      operationId: action.name, summary: action.summary, parameters: [...parameters, ...fixed],
+    const status = writeWithBody || bodylessPost || remove ? (action.success_status ?? 200) : 200
+    paths[path] = { [method.toLowerCase()]: {
+      operationId: action.name, summary: action.summary, parameters: [...parameters, ...fixed, ...fixedHeaders],
       ...(requestBody === undefined ? {} : { requestBody }),
-      responses: { [post || remove ? (action.success_status ?? 200) : 200]: {
+      responses: { [status]: {
         description: "Successful response",
         ...(mediaType === undefined ? {} : { content: { [mediaType]: {} } }),
       } },

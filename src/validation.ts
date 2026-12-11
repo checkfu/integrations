@@ -814,11 +814,11 @@ function validateApiActionExamples(examples: unknown, path: string) {
     }
     if (operation !== undefined && (!isMapping(operation) ||
         !hasOnlyKeys(operation, ["path", "status", "media_type"]) || typeof operation.path !== "string" ||
-        !operation.path.startsWith("/") || (operation.status === 204
+        !operation.path.startsWith("/") || (operation.status === 202 || operation.status === 204
           ? operation.media_type !== undefined
           : (operation.status !== 200 && operation.status !== 201) ||
             typeof operation.media_type !== "string" || !/^application\/(?:json|[\w.+-]+\+json)$/u.test(operation.media_type)))) {
-      throw new Error(`${at}.operation: expected an OpenAPI path with a JSON 200/201 or an empty 204 response`)
+      throw new Error(`${at}.operation: expected an OpenAPI path with a JSON 200/201 or an empty 202/204 response`)
     }
   }
 }

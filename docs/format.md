@@ -120,13 +120,20 @@ are available as typed JavaScript objects through the per-definition exports.
   response variant. This qualifies an otherwise expressible GET whose only
   static header is `Accept: application/json`.
   `actionDocument(source, settings, { action: name })` selects one action.
-  It can represent a POST with explicit JSON request and response media types,
-  declared scalar inputs, and a `success_status` of 200 (the default) or 201.
+  It can represent a POST, PUT, or PATCH with explicit JSON (`application/json`
+  or `application/*+json`) request media types, declared scalar or structured
+  (`array`/`object`) body inputs, and a `success_status` of 200 (the default),
+  201, or an empty 202/204 response without `response_media_type`.
+  A bodyless POST requires an explicit JSON 200/201 or empty 202/204 response
+  and only path or query inputs.
+  Static non-credential, non-transport API headers project as required fixed
+  OpenAPI header parameters (`const`), while `Content-Type` requires a matching
+  request body and credential or transport header collisions are refused.
   Path placeholders, fields with `in: query`, and body fields remain separate.
   Explicitly selected bodyless DELETE actions need a documented `success_status`
   of 204 without a response media type, or 200 with a JSON response media type.
-  Declare non-path inputs with `in: query`. An example for a 204 response omits
-  `operation.media_type`.
+  Declare non-path inputs with `in: query`. An example for a 202 or 204 response
+  omits `operation.media_type`.
   A selected action can bind a public path setting supplied by the host or its
   catalog default. The resulting document exposes the remaining path inputs.
   Catalog entries list `configuredApiActions` when the selected action needs

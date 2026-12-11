@@ -74,7 +74,7 @@ function buildApiRequest(
     for (const value of Array.isArray(input) ? input : [input]) url.searchParams.append(name, String(value))
   }
   const headers = headersForSettings(api.headers, definition.settings, settings)
-  if (options.body !== undefined && mediaType === "application/json") headers.set("content-type", mediaType)
+  if (options.body !== undefined && mediaType !== undefined) headers.set("content-type", mediaType)
   return new Request(url, {
     method, headers, redirect: "manual",
     ...(options.body === undefined ? {} : {

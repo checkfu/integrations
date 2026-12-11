@@ -143,7 +143,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "crm"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4388,7 +4388,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hr"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5587,7 +5587,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "whiteboards"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6651,7 +6651,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7615,7 +7615,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "communications"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -9320,7 +9320,14 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
-    "standaloneApiCheck": true,
+    "configuredApiActions": [
+      {
+        "name": "get_namespace",
+        "settings": [
+          "namespace"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -10118,7 +10125,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "video"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
