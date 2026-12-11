@@ -10,12 +10,12 @@ export type { McpSetup, McpSetupAuthentication } from "./mcp-setup-plan.js"
 const setups: Readonly<Partial<Record<string, McpSetup>>> = generated
 
 export function mcpSetup(source: string | ServiceDefinition): McpSetup | undefined {
-  if (typeof source === "string") return Object.hasOwn(setups, source) ? setups[source] : undefined
-  return configuredMcpSetup(source)
+	if (typeof source === "string") return Object.hasOwn(setups, source) ? setups[source] : undefined
+	return configuredMcpSetup(source)
 }
 
 export function mcpSetupUrl(source: string | ServiceDefinition, settings: Values = {}): string {
-  const setup = mcpSetup(source)
-  if (setup === undefined) throw new Error("Unknown curated MCP connector.")
-  return integrationUrl(setup.url, setup.settings, settings).href
+	const setup = mcpSetup(source)
+	if (setup === undefined) throw new Error("Unknown curated MCP connector.")
+	return integrationUrl(setup.url, setup.settings, settings).href
 }

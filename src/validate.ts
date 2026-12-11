@@ -15,93 +15,108 @@ export type { FormValues, GuidedField } from "./form-fields.js"
 export type { WebhookFormKind, WebhookFormValues } from "./webhook-forms.js"
 
 export type {
-  ApiAction,
-  ApiSurface,
-  ChannelAdmissionRule,
-  ChannelFileRule,
-  ChannelInstallationFields,
-  ChannelSurface,
-  CredentialAcceptance,
-  CredentialDefinition,
-  CredentialSend,
-  Definition,
-  EventsSurface,
-  EventVerifier,
-  FormField,
-  McpSurface,
-  ProviderDefinition,
-  ServiceDefinition,
-  SettingField,
-  VendorSource,
+	ApiAction,
+	ApiSurface,
+	ChannelAdmissionRule,
+	ChannelFileRule,
+	ChannelInstallationFields,
+	ChannelSurface,
+	CredentialAcceptance,
+	CredentialDefinition,
+	CredentialSend,
+	Definition,
+	EventsSurface,
+	EventVerifier,
+	FormField,
+	McpSurface,
+	ProviderDefinition,
+	ServiceDefinition,
+	SettingField,
+	VendorSource,
 } from "./definition.js"
 
 function assertDefinition(definition: unknown): asserts definition is Definition {
-  if (!isMapping(definition) || definition.format !== 1 ||
-    typeof definition.id !== "string" || !/^[a-z][a-z0-9-]*$/u.test(definition.id) ||
-    typeof definition.name !== "string" || definition.name.trim() === "") {
-    throw new Error("A definition needs format 1, an id, and a name.")
-  }
-  const { reference } = definition
-  if (!isMapping(reference)) throw new Error("reference: expected vendor facts and sources")
-  const provider = Object.hasOwn(reference, "kind")
-  validateReference(reference, provider ? "providers" : "services", { requireSources: false })
-  if (!provider) {
-    try {
-      webhookPlan(definition.id, definition as unknown as ServiceDefinition)
-    } catch (error) {
-      const cause = error instanceof Error ? error.cause : undefined
-      const message = cause instanceof Error ? cause.message : "Invalid executable webhook definition."
-      throw new Error(`reference.surfaces.events: ${message}`, { cause: error })
-    }
-  }
+	if (
+		!isMapping(definition) ||
+		definition.format !== 1 ||
+		typeof definition.id !== "string" ||
+		!/^[a-z][a-z0-9-]*$/u.test(definition.id) ||
+		typeof definition.name !== "string" ||
+		definition.name.trim() === ""
+	) {
+		throw new Error("A definition needs format 1, an id, and a name.")
+	}
+	const { reference } = definition
+	if (!isMapping(reference)) throw new Error("reference: expected vendor facts and sources")
+	const provider = Object.hasOwn(reference, "kind")
+	validateReference(reference, provider ? "providers" : "services", { requireSources: false })
+	if (!provider) {
+		try {
+			webhookPlan(definition.id, definition as unknown as ServiceDefinition)
+		} catch (error) {
+			const cause = error instanceof Error ? error.cause : undefined
+			const message =
+				cause instanceof Error ? cause.message : "Invalid executable webhook definition."
+			throw new Error(`reference.surfaces.events: ${message}`, { cause: error })
+		}
+	}
 }
 
 export interface DefinitionIssue {
-  readonly path: string
-  readonly message: string
+	readonly path: string
+	readonly message: string
 }
 
 export type DefinitionValidation =
-  | { readonly ok: true; readonly definition: Definition }
-  | { readonly ok: false; readonly issues: readonly DefinitionIssue[] }
+	| { readonly ok: true; readonly definition: Definition }
+	| { readonly ok: false; readonly issues: readonly DefinitionIssue[] }
 
 /** Check the shape and references. Pass issues: true to receive a field-level report. */
 export function validateDefinition(definition: unknown): void
-export function validateDefinition(definition: unknown, options: { readonly issues: true }): DefinitionValidation
 export function validateDefinition(
-  definition: unknown, options?: { readonly issues: true },
+	definition: unknown,
+	options: { readonly issues: true },
+): DefinitionValidation
+export function validateDefinition(
+	definition: unknown,
+	options?: { readonly issues: true },
 ): DefinitionValidation | void {
-  if (options === undefined) return assertDefinition(definition)
-  try {
-    assertDefinition(definition)
-    return { ok: true, definition }
-  } catch (error) {
-    const details = error instanceof Error ? error.message : "Invalid definition."
-    const field = details.match(/^(reference(?:\.[A-Za-z0-9_-]+)*): (.+)$/su)
-    return { ok: false, issues: [{ path: field?.[1] ?? "$", message: field?.[2] ?? details }] }
-  }
+	if (options === undefined) return assertDefinition(definition)
+	try {
+		assertDefinition(definition)
+		return { ok: true, definition }
+	} catch (error) {
+		const details = error instanceof Error ? error.message : "Invalid definition."
+		const field = details.match(/^(reference(?:\.[A-Za-z0-9_-]+)*): (.+)$/su)
+		return { ok: false, issues: [{ path: field?.[1] ?? "$", message: field?.[2] ?? details }] }
+	}
 }
 
 export function defineService<const T extends ServiceDefinition>(definition: T): T {
-  assertDefinition(definition)
-  if (Object.hasOwn(definition.reference, "kind")) throw new Error("Expected a service definition.")
-  return definition
+	assertDefinition(definition)
+	if (Object.hasOwn(definition.reference, "kind")) throw new Error("Expected a service definition.")
+	return definition
 }
 
 export function defineProvider<const T extends ProviderDefinition>(definition: T): T {
-  assertDefinition(definition)
-  if (!Object.hasOwn(definition.reference, "kind")) throw new Error("Expected a provider definition.")
-  return definition
+	assertDefinition(definition)
+	if (!Object.hasOwn(definition.reference, "kind"))
+		throw new Error("Expected a provider definition.")
+	return definition
 }
 
 export type GuidedFormKind = WebhookFormKind | "mcp" | "poll" | "channel"
 
 /** Create a private service. The host collects and holds the credential separately. */
 export function fromForm(kind: GuidedFormKind, values: FormValues): ServiceDefinition {
-  switch (kind) {
-    case "mcp": return defineService(mcpFromForm(values))
-    case "poll": return defineService(pollFromForm(values))
-    case "channel": return defineService(channelFromForm(values))
-    default: return defineService(webhookFromForm(kind, values))
-  }
+	switch (kind) {
+		case "mcp":
+			return defineService(mcpFromForm(values))
+		case "poll":
+			return defineService(pollFromForm(values))
+		case "channel":
+			return defineService(channelFromForm(values))
+		default:
+			return defineService(webhookFromForm(kind, values))
+	}
 }

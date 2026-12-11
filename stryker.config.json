@@ -13,16 +13,8 @@
 	},
 	"coverageAnalysis": "off",
 	"tsconfigFile": "stryker-none.json",
-	"ignorePatterns": [
-		"src",
-		"docs",
-		"scripts",
-		".git"
-	],
-	"reporters": [
-		"clear-text",
-		"json"
-	],
+	"ignorePatterns": ["src", "docs", "scripts", ".git"],
+	"reporters": ["clear-text", "json"],
 	"tempDirName": ".stryker-tmp",
 	"concurrency": 4,
 	"thresholds": {
