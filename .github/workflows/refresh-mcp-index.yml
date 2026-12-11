@@ -67,7 +67,7 @@ jobs:
       - run: node scripts/probe-index.mjs
       - run: bun run generate && bun run build && bun run stats --write && bun run verify
       - name: Save reviewed change input
-        run: git diff -- README.md catalog/index/official.jsonl dist/generated/index.js src/generated/index.ts > "$RUNNER_TEMP/mcp-index.patch"
+        run: git diff -- README.md catalog/index/official.jsonl src/generated/index.ts > "$RUNNER_TEMP/mcp-index.patch"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: mcp-index-refresh

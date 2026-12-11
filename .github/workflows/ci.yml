@@ -31,7 +31,6 @@ jobs:
       - name: Report vendor pages last read more than a year ago
         run: bun run generate --stale 365
         continue-on-error: true
-      - run: test -z "$(git status --porcelain --untracked-files=all -- dist)"
       - name: Validate release tag
         if: github.ref_type == 'tag'
         run: |

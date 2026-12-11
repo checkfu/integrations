@@ -3,6 +3,14 @@
 Give each decision a dated heading. In three to six lines, record the decision,
 the evidence behind it, and the alternative considered.
 
+## 2026-12-10 · Build output is not committed
+
+Every `main` commit is now published to npm under `next` (`0.0.9-main-<commit>`), and
+Checkfu, the cloud host and harnesses all pin a published version. So no consumer installs this
+repository from Git, and `dist/` (1,318 files) no longer needs to be committed. The roadmap's Git
+pin needed it. The alternative was to keep committing `dist/` and guard it in CI, which doubled
+every diff.
+
 ## 2026-12-07 · Raw-body HMAC evidence for Docusign and Lemon Squeezy
 
 Docusign Connect sends one numbered signature header per configured key.
