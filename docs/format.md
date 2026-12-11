@@ -89,6 +89,9 @@ are available as typed JavaScript objects through the per-definition exports.
   check body. The fixed body leaves this field unused. The host passes the
   token separately when constructing this check request. Other operations
   keep their own credential rules.
+  A check or action example copied from the vendor's documentation names that
+  page in `source`, an HTTPS URL on a host the definition's `sources` list or
+  under its `domain`. Only an example with a `source` counts as evidence.
   In check `examples`, use sample `credential_values` and optional `settings`
   with an accepted `credential`. Record the expected public `request`,
   separate `auth_headers`, and the documented `response` body and account

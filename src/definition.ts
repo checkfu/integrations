@@ -91,6 +91,8 @@ interface VendorReference {
 }
 
 export interface ApiActionExample {
+  /** The vendor page the example was copied from. */
+  readonly source?: string
   readonly input: JsonObject
   readonly settings?: Readonly<Record<string, string>>
   readonly request: {
@@ -125,6 +127,8 @@ export interface ApiAction {
 }
 
 export interface ApiCheckExample {
+  /** The vendor page the example was copied from. */
+  readonly source?: string
   readonly credential: string
   readonly settings?: Readonly<Record<string, string>>
   readonly credential_values: Readonly<Record<string, string>>

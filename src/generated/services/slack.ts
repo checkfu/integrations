@@ -99,7 +99,38 @@ export default {
           "expect": {
             "ok": true
           },
-          "account": "{user} in {team}"
+          "account": "{user} in {team}",
+          "examples": [
+            {
+              "source": "https://docs.slack.dev/reference/methods/auth.test",
+              "credential": "token",
+              "credential_values": {
+                "token": "fixture"
+              },
+              "request": {
+                "method": "POST",
+                "url": "https://slack.com/api/auth.test"
+              },
+              "auth_headers": {
+                "Authorization": "Bearer fixture"
+              },
+              "setup_credentials": [
+                "token",
+                "bot_token"
+              ],
+              "response": {
+                "body": {
+                  "ok": true,
+                  "url": "https://subarachnoid.slack.com/",
+                  "team": "Subarachnoid Workspace",
+                  "user": "grace",
+                  "team_id": "T12345678",
+                  "user_id": "W12345678"
+                },
+                "account": "grace in Subarachnoid Workspace"
+              }
+            }
+          ]
         },
         "actions": [
           {

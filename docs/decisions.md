@@ -3,6 +3,14 @@
 Give each decision a dated heading. In three to six lines, record the decision,
 the evidence behind it, and the alternative considered.
 
+## 2026-12-10 · An API example counts only with its source
+
+A credential-check or action example now names the vendor page it was copied
+from in `source`. Only such an example makes `evidence: example`. The 109
+existing check examples carry no source, so API `example` evidence falls from
+111 to 2 until each is traced to its page. Counting them anyway was the
+alternative, but an example with no page could have been written from the YAML.
+
 ## 2026-12-10 · Evidence beside supported
 
 Every catalog capability now reports `evidence`: `sdk`, `example`, `openapi`, `probe` or `none`.

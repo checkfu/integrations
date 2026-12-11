@@ -36,7 +36,9 @@ export function capabilityEvidence(id, definition, surface, { conformance = {}, 
   if (surface === "poll") return (surfaces.poll ?? []).some((recipe) => recipe.examples?.length > 0) ? "example" : "none"
   if (surface === "api") {
     const api = surfaces.api ?? {}
-    if (api.check?.examples?.length > 0 || (api.actions ?? []).some((action) => action.examples?.length > 0)) return "example"
+    // Only an example that names the vendor page it was copied from counts.
+    const copied = (examples) => (examples ?? []).some((example) => example.source !== undefined)
+    if (copied(api.check?.examples) || (api.actions ?? []).some((action) => copied(action.examples))) return "example"
     if (Object.values(conformance[id]?.operations ?? {}).some((result) => result === "ok")) return "openapi"
   }
   return probes[id]?.[surface]?.ok === true ? "probe" : "none"
