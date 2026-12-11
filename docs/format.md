@@ -14,6 +14,9 @@ are available as typed JavaScript objects through the per-definition exports.
   `quote` can record a short passage supporting a security-sensitive fact.
 - `gaps` describes an unverified or missing capability. Each record uses
   `surface`, a reason identifier in `needs`, and the explanation in `detail`.
+- `probe`, set to `false`, keeps the service out of the weekly credential-free probes
+  (`scripts/probe-catalog.mjs`). It requires `probe_reason`, such as the
+  vendor's request not to be probed.
 
 ## Credentials and settings
 

@@ -3,6 +3,14 @@
 Give each decision a dated heading. In three to six lines, record the decision,
 the evidence behind it, and the alternative considered.
 
+## 2026-12-10 · Probes say suspect only for a 404, 405 or disagreeing metadata
+
+`scripts/probe-catalog.mjs` sends each credential check, OAuth metadata request
+and MCP handshake with no credential. `ok: false` is kept for answers that
+contradict the YAML. A 400, a GraphQL error in a 200, a server error or no
+answer is `ok: null`, so an outage does not fail the weekly job. Unlisted
+scopes are noted only, since RFC 8414 lets a server omit them.
+
 ## 2026-12-10 · A base address the builders refuse is invalid
 
 `validateDefinition` now refuses an API `base_url` or `document_base_url` with

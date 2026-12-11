@@ -1,0 +1,3295 @@
+{
+  "ably": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "action-network": {
+    "api": {
+      "ok": false,
+      "status": 404
+    }
+  },
+  "activecampaign": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "acuity-scheduling": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "status": 200
+    }
+  },
+  "adobe-acrobat-sign": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "adyen": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "affinity": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "aftership": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "agentmail": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": null,
+      "status": 401
+    }
+  },
+  "ahrefs": {
+    "api": {
+      "ok": true,
+      "status": 403
+    }
+  },
+  "airbyte": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "aircall": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "airtable": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": null,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true,
+      "unlisted_scopes": [
+        "webhook:manage"
+      ]
+    }
+  },
+  "airwallex": {
+    "mcp": {
+      "ok": true,
+      "registration": "none"
+    }
+  },
+  "algolia": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "amazon-bedrock": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "amplitude": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "apify": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": null,
+      "status": 401
+    }
+  },
+  "apitemplate-io": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "apollo": {
+    "api": {
+      "ok": null,
+      "status": 422
+    }
+  },
+  "asana": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "ashby": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "assemblyai": {
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "attentive": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "attio": {
+    "api": {
+      "ok": null,
+      "status": 400
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    },
+    "oauth": {
+      "ok": true,
+      "status": 200
+    }
+  },
+  "auth0": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "autotask": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "aws-cognito": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "azure-ai-foundry": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "azure-blob-storage": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "azure-devops": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "azure-openai": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "bamboohr": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "bannerbear": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "basecamp": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "baserow": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "beehiiv": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "better-stack": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "bigcommerce": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "none"
+    }
+  },
+  "bird": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "bitbucket": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    },
+    "oauth": {
+      "ok": true,
+      "status": 302
+    }
+  },
+  "bitly": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "key"
+    }
+  },
+  "bluesky": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "box": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "braintree": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "brandfetch": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "brave-search": {
+    "api": {
+      "ok": null,
+      "status": 422
+    }
+  },
+  "braze": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "brevo": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "bright-data": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "browserless": {
+    "mcp": {
+      "ok": true,
+      "registration": "key"
+    }
+  },
+  "bubble": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "buffer": {
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    },
+    "oauth": {
+      "ok": false,
+      "metadata": true,
+      "mismatches": [
+        "token_endpoint_auth_methods_supported"
+      ]
+    }
+  },
+  "bugsnag": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "buildkite": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "key"
+    }
+  },
+  "buttondown": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "calcom": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "calendly": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    },
+    "oauth": {
+      "ok": true,
+      "status": 301
+    }
+  },
+  "campaign-monitor": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "canny": {
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "canva": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    },
+    "oauth": {
+      "ok": false,
+      "metadata": true,
+      "mismatches": [
+        "token_endpoint"
+      ]
+    }
+  },
+  "chargebee": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "chatwoot": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "checkly": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "checkout-com": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "checkr": {
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "chroma": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": null,
+      "status": null
+    }
+  },
+  "circle": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "circleci": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "clay": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "clerk": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "clickfunnels": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "clickhouse": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "clickup": {
+    "api": {
+      "ok": null,
+      "status": 400
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    },
+    "oauth": {
+      "ok": null,
+      "status": null
+    }
+  },
+  "clockify": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "none"
+    }
+  },
+  "close": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "cloudconvert": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "cloudflare": {
+    "api": {
+      "ok": null,
+      "status": 400
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "cloudinary": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "coda": {
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "cohere": {
+    "api": {
+      "ok": null,
+      "status": 200
+    }
+  },
+  "coingecko": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "confluence": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "constant-contact": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "contentful": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": null,
+      "status": 401
+    }
+  },
+  "copper": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "crisp": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "crowdstrike": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "crunchbase": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "culture-amp": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "cursor": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "customer-io": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "databricks": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "datadog": {
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "datocms": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "dbt-cloud": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "deel": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "deepgram": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "deepl": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "dialpad": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "digitalocean": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": null,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "discord": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "discourse": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "docker-hub": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "docusign": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "drata": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "drift": {
+    "api": {
+      "skipped": "credential in body"
+    }
+  },
+  "drip": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "dropbox": {
+    "api": {
+      "ok": null,
+      "status": 400
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "dropcontact": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "dub": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "dynatrace": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "easypost": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "ebay": {
+    "api": {
+      "ok": null,
+      "status": 400
+    }
+  },
+  "elasticsearch": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "elevenlabs": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "etsy": {
+    "api": {
+      "ok": true,
+      "status": 403
+    }
+  },
+  "eventbrite": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "exa": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "facebook-messenger": {
+    "api": {
+      "ok": null,
+      "status": 400
+    }
+  },
+  "facebook-pages": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "fathom": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "fathom-analytics": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "figma": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true,
+      "unlisted_scopes": [
+        "current_user:read",
+        "file_comments:read",
+        "file_comments:write",
+        "file_content:read",
+        "file_dev_resources:read",
+        "file_dev_resources:write",
+        "file_metadata:read",
+        "file_versions:read",
+        "folder_metadata:read",
+        "folders:read",
+        "library_assets:read",
+        "library_content:read",
+        "team_library_content:read",
+        "webhooks:read",
+        "webhooks:write"
+      ]
+    }
+  },
+  "fillout": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "firebase": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "firecrawl": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "fivetran": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "fly-io": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "form-io": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "formstack": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "freshbooks": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "freshdesk": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "freshsales": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "freshservice": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "front": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": null,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "fullstory": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "gainsight": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "gamma": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "getresponse": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "gitea": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "github": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    },
+    "oauth": {
+      "ok": true,
+      "status": 302
+    }
+  },
+  "gitlab": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "gmail": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "gocardless": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "gong": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "google-ads": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "google-agent-search": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "google-analytics": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "google-bigquery": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "google-books": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "google-business-profile": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "google-calendar": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "google-chat": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "google-cloud-pubsub": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    }
+  },
+  "google-cloud-storage": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "google-contacts": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "google-docs": {
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    }
+  },
+  "google-drive": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "google-groups": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "google-maps": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "google-meet": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "google-search-console": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "google-sheets": {
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    }
+  },
+  "google-slides": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "google-tasks": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "google-translate": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "google-vertex-ai": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "google-workspace-admin": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "gorgias": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "gotify": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "goto-webinar": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "grafana": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "granola": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "gravity-forms": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "greenhouse": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "grist": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "gumroad": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "gusto": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "harvest": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "hashicorp-vault": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "hcp-terraform": {
+    "api": {
+      "ok": null,
+      "status": null
+    }
+  },
+  "heap": {
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "helpscout": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    },
+    "oauth": {
+      "ok": true,
+      "status": 307
+    }
+  },
+  "heroku": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "heygen": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "hibob": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "highlevel": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "hightouch": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "honeycomb": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "hootsuite": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "hotjar": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "hubspot": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    },
+    "oauth": {
+      "ok": false,
+      "metadata": true,
+      "mismatches": [
+        "token_endpoint"
+      ]
+    }
+  },
+  "hugging-face": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "hunter": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "incidentio": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "insightly": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "instantly": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "intercom": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "invoice-ninja": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "iterable": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "jamf": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "jenkins": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "jina-ai": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "none"
+    }
+  },
+  "jira": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "jira-service-management": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "jotform": {
+    "mcp": {
+      "ok": null,
+      "status": 401
+    }
+  },
+  "jumpcloud": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "kajabi": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "keap": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "kit": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "klarna": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "klaviyo": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    },
+    "oauth": {
+      "ok": true,
+      "status": 302
+    }
+  },
+  "knock": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "kustomer": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "langsmith": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "lattice": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "launchdarkly": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "lemlist": {
+    "api": {
+      "ok": null,
+      "status": 400
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "lemonsqueezy": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "lever": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "line": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "linear": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "linkedin": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "status": 200
+    }
+  },
+  "linkup": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": null,
+      "status": 200
+    }
+  },
+  "linq": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "livechat": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "logrocket": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "lokalise": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "looker": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "loops": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "lucid": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "lusha": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "magento": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "mailchimp": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "oauth": {
+      "ok": false,
+      "status": 404
+    }
+  },
+  "mailchimp-transactional": {
+    "api": {
+      "skipped": "credential in body"
+    }
+  },
+  "mailerlite": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "mailgun": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "mailjet": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": null,
+      "status": 200
+    }
+  },
+  "manychat": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "marketo": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "mastodon": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "matrix": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "mattermost": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "mautic": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "meilisearch": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "meta-ads": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "metabase": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "microsoft-dataverse": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "microsoft-entra-id": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "status": 200
+    }
+  },
+  "microsoft-excel": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "oauth": {
+      "ok": true,
+      "status": 200
+    }
+  },
+  "microsoft-onenote": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "microsoft-planner": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "oauth": {
+      "ok": true,
+      "status": 200
+    }
+  },
+  "microsoft-power-bi": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "oauth": {
+      "ok": true,
+      "status": 200
+    }
+  },
+  "microsoft-sharepoint": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "oauth": {
+      "ok": true,
+      "status": 200
+    }
+  },
+  "microsoft-teams": {
+    "oauth": {
+      "ok": true,
+      "status": 200
+    }
+  },
+  "microsoft-to-do": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "status": 200
+    }
+  },
+  "microsoft-word": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "mindbody": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "mindee": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "none"
+    }
+  },
+  "miro": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "missive": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "mixpanel": {
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "mollie": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "oauth": {
+      "ok": false,
+      "metadata": true,
+      "mismatches": [
+        "token_endpoint_auth_methods_supported"
+      ]
+    }
+  },
+  "monday": {
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "mural": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "mux": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "netlify": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "netsuite": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "new-relic": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "nocodb": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "notion": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "npm": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "odoo": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "okta": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "ollama": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "omnisend": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "onedrive": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "status": 200
+    }
+  },
+  "onelogin": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "onesignal": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "onfleet": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "opsgenie": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "otter": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "outlook": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "status": 200
+    }
+  },
+  "outreach": {
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "paddle": {
+    "api": {
+      "ok": null,
+      "status": 200
+    },
+    "mcp": {
+      "ok": null,
+      "status": 401
+    }
+  },
+  "pagerduty": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "pandadoc": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "paperform": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "parallel": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "pardot": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "patreon": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "paypal": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "pdfco": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "pendo": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "people-data-labs": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "perplexity": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "persona": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "personio": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "phantombuster": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "pinecone": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "pinterest": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "pipedrive": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true,
+      "unlisted_scopes": [
+        "webhooks:full"
+      ]
+    }
+  },
+  "plaid": {
+    "api": {
+      "ok": null,
+      "status": 400
+    }
+  },
+  "planetscale": {
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "plausible": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "plivo": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "podio": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "polar": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "posthog": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "postmark": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "printful": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "prismic": {
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "productboard": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "pushbullet": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "qdrant": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "quickbase": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "quo": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "railway": {
+    "api": {
+      "ok": null,
+      "status": 200
+    }
+  },
+  "raindrop": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "ramp": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "razorpay": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "readwise": {
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "recall-ai": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "recurly": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "render": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    }
+  },
+  "reply-io": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "resend": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": null,
+      "status": 401
+    }
+  },
+  "respond-io": {
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "retell-ai": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "retool": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "revenuecat": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "ringcentral": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "rippling": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "rocket-chat": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "rollbar": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "rootly": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "rudderstack": {
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "sage-accounting": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "sage-intacct": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "salesforce": {
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "salesloft": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "sanity": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "segment": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "semrush": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "sendgrid": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "sentry": {
+    "api": {
+      "ok": null,
+      "status": 200
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "serpapi": {
+    "mcp": {
+      "ok": true,
+      "registration": "none"
+    }
+  },
+  "servicenow": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "seven": {
+    "api": {
+      "ok": null,
+      "status": 200
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "shippo": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": null,
+      "status": 401
+    }
+  },
+  "shipstation": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "shopify": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "short-io": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "signnow": {
+    "api": {
+      "ok": null,
+      "status": 400
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "sinch": {
+    "mcp": {
+      "ok": true,
+      "registration": "none"
+    }
+  },
+  "slack": {
+    "api": {
+      "ok": null,
+      "status": 200
+    },
+    "mcp": {
+      "ok": null,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "status": 200
+    }
+  },
+  "smartlead": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "smartsheet": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "key"
+    },
+    "oauth": {
+      "ok": true,
+      "status": 302
+    }
+  },
+  "smartsuite": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "snapchat-ads": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "snowflake": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "snyk": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "sonarqube-cloud": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "sparkpost": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "splunk": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "spotify": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "square": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    },
+    "oauth": {
+      "ok": true,
+      "status": 302
+    }
+  },
+  "squarespace": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "stability-ai": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "statuspage": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "storyblok": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "strapi": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "strava": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "stripe": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "stytch": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "supabase": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "surveymonkey": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "synthesia": {
+    "api": {
+      "ok": true,
+      "status": 403
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "tableau": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "tailscale": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "tally": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "tapfiliate": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "tavily": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "teachable": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "teamwork": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "telegram": {
+    "api": {
+      "skipped": "credential in path"
+    }
+  },
+  "telnyx": {
+    "api": {
+      "skipped": "needs a setting"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "temporal": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "thinkific": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "ticktick": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "tiktok": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "todoist": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    },
+    "oauth": {
+      "ok": true,
+      "status": 400
+    }
+  },
+  "toggl-track": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "trello": {
+    "api": {
+      "ok": null,
+      "status": 400
+    }
+  },
+  "trigger-dev": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": null,
+      "status": 401
+    }
+  },
+  "trustpilot": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "twilio": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "twitch": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "typeform": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "typesense": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "unbounce": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "upstash": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "uptimerobot": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "vanta": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "vapi": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "vercel": {
+    "api": {
+      "ok": true,
+      "status": 403
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "vero": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "client_id_document"
+    }
+  },
+  "viber": {
+    "api": {
+      "ok": null,
+      "status": 200
+    }
+  },
+  "vimeo": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "vonage": {
+    "api": {
+      "ok": null,
+      "status": 422
+    }
+  },
+  "vtex": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "wave": {
+    "api": {
+      "ok": null,
+      "status": 200
+    }
+  },
+  "weaviate": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "webex": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    }
+  },
+  "webflow": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    },
+    "oauth": {
+      "ok": true,
+      "status": 302
+    }
+  },
+  "whatsapp": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "wise": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "wistia": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "wix": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "woocommerce": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "wordpress": {
+    "api": {
+      "ok": true,
+      "status": 403
+    },
+    "mcp": {
+      "ok": null,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "status": 400
+    }
+  },
+  "wordpress-site": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "workable": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "workos": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "wrike": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "key"
+    }
+  },
+  "wufoo": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "x": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "mcp": {
+      "ok": true,
+      "registration": "preregistered"
+    },
+    "oauth": {
+      "ok": true,
+      "status": 200
+    }
+  },
+  "xero": {
+    "api": {
+      "ok": true,
+      "status": 401
+    },
+    "oauth": {
+      "ok": true,
+      "status": 302
+    }
+  },
+  "yotpo": {
+    "api": {
+      "skipped": "needs a setting"
+    }
+  },
+  "you-com": {
+    "api": {
+      "ok": null,
+      "status": 402
+    }
+  },
+  "youtrack": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "youtube": {
+    "api": {
+      "ok": true,
+      "status": 403
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "zendesk": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    }
+  },
+  "zendesk-sell": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "zep": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "zoho-books": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "zoho-campaigns": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "zoho-crm": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "zoho-invoice": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "zoho-mail": {
+    "api": {
+      "ok": null,
+      "status": 400
+    }
+  },
+  "zoho-people": {
+    "api": {
+      "ok": null,
+      "status": 400
+    }
+  },
+  "zoho-projects": {
+    "api": {
+      "ok": true,
+      "status": 401
+    }
+  },
+  "zoom": {
+    "api": {
+      "skipped": "tenant host"
+    },
+    "mcp": {
+      "skipped": "tenant host"
+    },
+    "oauth": {
+      "ok": true,
+      "metadata": true
+    }
+  },
+  "zoominfo": {
+    "mcp": {
+      "ok": true,
+      "registration": "dynamic"
+    }
+  },
+  "zulip": {
+    "api": {
+      "skipped": "tenant host"
+    }
+  },
+  "zuora": {
+    "api": {
+      "ok": null,
+      "status": 400
+    }
+  }
+}
