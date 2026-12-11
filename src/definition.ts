@@ -107,7 +107,7 @@ export interface ApiActionExample {
   readonly rejected_inputs?: readonly JsonObject[]
   readonly operation?: { readonly path: string } & (
     | { readonly status: 200 | 201; readonly media_type: "application/json" | `application/${string}+json` }
-    | { readonly status: 204; readonly media_type?: never }
+    | { readonly status: 202 | 204; readonly media_type?: never }
   )
 }
 
@@ -115,9 +115,9 @@ export interface ApiAction {
   readonly name: string
   readonly request: string
   readonly summary: string
-  readonly request_media_type?: "application/json"
+  readonly request_media_type?: "application/json" | `application/${string}+json`
   readonly response_media_type?: "application/json" | `application/${string}+json`
-  readonly success_status?: 200 | 201 | 204
+  readonly success_status?: 200 | 201 | 202 | 204
   readonly examples?: readonly ApiActionExample[]
   readonly input?: Readonly<Record<string, {
     readonly type: string

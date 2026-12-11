@@ -633,13 +633,16 @@ test("explicit action selection preserves path, query and body placement and rej
   for (const change of [
     api => { api.actions[1].request = "POST /things/{id}?fixed=1" },
     api => { api.actions[1].request = "POST /things/{id} extra" },
-    api => { api.actions[1].request = "PATCH /things/{id}" },
+    api => { api.actions[1].request = "HEAD /things/{id}" },
     api => { delete api.actions[1].request_media_type },
     api => { api.actions[1].input.text.in = "header" },
     api => { api.actions[1].input.id = { type: "boolean" } },
+    api => { api.actions[1].input.verbose = { type: "object", in: "query" } },
     api => { api.actions[1].success_status = 500 },
     api => { api.actions.push({ ...api.actions[1] }) },
-    api => { api.headers = { "X-Api-Version": "1" } },
+    api => { api.headers = { Authorization: "Bearer leaked" } },
+    api => { api.headers = { "Content-Type": "text/plain" } },
+    api => { api.headers = { "X-Api-Version": "{region}" } },
     api => { api.headers = { Accept: "text/csv" } },
     api => { api.refused = [{ method: "POST", path: "/things/fixture" }] },
   ]) {
@@ -647,6 +650,89 @@ test("explicit action selection preserves path, query and body placement and rej
     change(unavailable.reference.surfaces.api)
     assert.equal(api.actionDocument(unavailable, {}, selected), null)
   }
+})
+
+test("selected writes project fixed non-credential headers, PUT/PATCH, bodyless POST, 202 and structured JSON bodies", async () => {
+  /** @type {ServiceDefinition} */
+  const source = {
+    format: 1, id: "fixture-writes", name: "Fixture Writes",
+    reference: {
+      domain: "example.test", categories: [], sources: {},
+      credentials: {
+        key: { type: "secret", label: "Key", fields: [{ id: "token", label: "Token", secret: true }] },
+      },
+      surfaces: { api: {
+        type: "actions", base_url: "https://api.example.test/v1",
+        headers: { "X-Vendor-Version": "2026-01-01", Accept: "application/vnd.api+json" },
+        accepts: [{ credential: "key", send: { header: "X-Vendor-Key", value: "{token}" } }],
+        actions: [
+          {
+            name: "ping", request: "POST /ping", summary: "Check key with empty POST.",
+            response_media_type: "application/vnd.api+json", success_status: 200, input: {},
+          },
+          {
+            name: "update", request: "PATCH /items/{id}", summary: "Patch structured JSON item.",
+            request_media_type: "application/vnd.api+json", response_media_type: "application/vnd.api+json",
+            success_status: 200,
+            input: {
+              tags: { type: "array", required: true },
+              meta: { type: "object" },
+            },
+          },
+          {
+            name: "replace", request: "PUT /items/{id}", summary: "Replace item.",
+            request_media_type: "application/json", success_status: 202,
+            input: { name: { type: "string", required: true } },
+          },
+        ],
+      } },
+    },
+  }
+  assert.equal(api.actionDocument(source), null)
+  const ping = api.actionDocument(source, {}, { action: "ping" })
+  assert.deepEqual(ping?.paths["/ping"]?.post?.parameters, [
+    { name: "X-Vendor-Version", in: "header", required: true, schema: { type: "string", const: "2026-01-01" } },
+  ])
+  assert.equal(ping?.paths["/ping"]?.post?.requestBody, undefined)
+  assert.deepEqual(ping?.paths["/ping"]?.post?.responses, {
+    200: { description: "Successful response", content: { "application/vnd.api+json": {} } },
+  })
+
+  const patch = api.actionDocument(source, {}, { action: "update" })
+  const patchOp = patch?.paths["/items/{id}"]?.patch
+  assert.deepEqual(patchOp?.parameters, [
+    { name: "id", in: "path", required: true, schema: { type: "string" } },
+    { name: "X-Vendor-Version", in: "header", required: true, schema: { type: "string", const: "2026-01-01" } },
+  ])
+  assert.deepEqual(patchOp?.requestBody?.content?.["application/vnd.api+json"]?.schema, {
+    type: "object",
+    additionalProperties: false,
+    properties: { tags: { type: "array" }, meta: { type: "object" } },
+    required: ["tags"],
+  })
+  const patchReq = api.actionRequest(source, "update", { id: "42", tags: ["a"], meta: { ok: true } })
+  assert.equal(patchReq.method, "PATCH")
+  assert.equal(patchReq.headers.get("content-type"), "application/vnd.api+json")
+  assert.equal(patchReq.headers.get("x-vendor-version"), "2026-01-01")
+  assert.deepEqual(await patchReq.json(), { tags: ["a"], meta: { ok: true } })
+
+  // 202 empty response refuses mismatched Accept header, succeeds without Accept header
+  assert.equal(api.actionDocument(source, {}, { action: "replace" }), null)
+  const noAccept = /** @type {any} */ (structuredClone(source))
+  delete noAccept.reference.surfaces.api.headers.Accept
+  const putOp = api.actionDocument(noAccept, {}, { action: "replace" })?.paths["/items/{id}"]?.put
+  assert.deepEqual(putOp?.responses, { 202: { description: "Successful response" } })
+
+  // Colliding fixed header with declared credential header is refused
+  const collision = /** @type {any} */ (structuredClone(source))
+  collision.reference.surfaces.api.headers["X-Vendor-Key"] = "fixed"
+  assert.equal(api.actionDocument(collision, {}, { action: "ping" }), null)
+
+  // Bodyless request with Content-Type header is refused
+  const bodylessMedia = /** @type {any} */ (structuredClone(source))
+  bodylessMedia.reference.surfaces.api.headers["Content-Type"] = "application/vnd.api+json"
+  assert.equal(api.actionDocument(bodylessMedia, {}, { action: "ping" }), null)
+  assert.ok(api.actionDocument(bodylessMedia, {}, { action: "update" }) !== null)
 })
 
 test("selected reads project fixed query values without exposing them as free inputs", () => {
@@ -1045,7 +1131,10 @@ test("Google catalog reads keep selected resources and request headers fixed", a
   assert.equal(place.headers.get("x-goog-fieldmask"), "id")
   assert.equal(place.headers.has("x-goog-api-key"), false)
   assert.equal(api.credentialHeaders("google-maps", "api_key", { key: "fixture-key" }).get("x-goog-api-key"), "fixture-key")
-  assert.equal(api.actionDocument("google-maps", maps, { action: "get_place_id" }), null)
+  assert.deepEqual(
+    api.actionDocument("google-maps", maps, { action: "get_place_id" })?.paths["/v1/places/" + maps.place_id]?.get?.parameters,
+    [{ name: "X-Goog-FieldMask", in: "header", required: true, schema: { type: "string", const: "id" } }],
+  )
   assert.throws(() => api.actionRequest("google-maps", "get_place_id", {}, { place_id: "places/other" }), /place_id/u)
   assert.deepEqual(await api.readCheck("google-maps", Response.json({ id: maps.place_id })), { ok: true, account: null })
   assert.deepEqual(await api.readCheck("google-maps", Response.json({ id: "" })), { ok: false, account: null })
@@ -1526,7 +1615,7 @@ test("named API actions follow their YAML examples", async () => {
         const projected = selected.paths[operation.path][request.method.toLowerCase()]
         assert.equal(projected.operationId, name, label)
         assert.deepEqual(projected.responses[operation.status].content,
-          operation.status === 204 ? undefined : { [operation.media_type]: {} }, label)
+          operation.status === 202 || operation.status === 204 ? undefined : { [operation.media_type]: {} }, label)
         if (request.method === "DELETE" && request.body === undefined) {
           assert.equal(projected.requestBody, undefined, label)
         }
