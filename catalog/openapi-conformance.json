@@ -1,0 +1,634 @@
+{
+  "activecampaign": {
+    "document": "https://developers.activecampaign.com/openapi/v3.json",
+    "sha256": "162dbf944a836f32b0f6853972aff0b1519e07238a7f3f54184b716f94f3a5ae",
+    "operations": {
+      "GET /tags?limit=1": "ok",
+      "GET /users/me": "ok"
+    }
+  },
+  "asana": {
+    "document": "https://raw.githubusercontent.com/Asana/openapi/master/defs/asana_oas.yaml",
+    "sha256": "1c9861dbbec1c70b0801b785f657c9b2304ddb0c6187b6abef6b9e3ac9e28201",
+    "operations": {
+      "GET /api/1.0/users/me": "ok"
+    }
+  },
+  "attio": {
+    "document": "https://api.attio.com/openapi/api",
+    "sha256": "c35711a007d9e72f1f6418cf39c0e325cfa5e9fede44c8fe35d47739aa8515a0",
+    "operations": {
+      "GET /v2/self": "ok"
+    }
+  },
+  "auth0": {
+    "document": "https://auth0.com/docs/oas/management/v2/management-api-oas.json",
+    "sha256": "12bb6b861cf8d955e9072c020babc3ec52cad3e022143eb0768ba2e23b14b259",
+    "operations": {
+      "GET /api/v2/tenants/settings": "ok"
+    }
+  },
+  "basecamp": {
+    "document": "https://raw.githubusercontent.com/basecamp/basecamp-sdk/main/openapi.json",
+    "sha256": "fa35cc82e9cfed4cd91dca7f79f600add5e1089cd359f3b335ebf89f24808e8a",
+    "operations": {
+      "GET /authorization.json": [
+        "A: GET /authorization.json is not in the document"
+      ]
+    }
+  },
+  "baserow": {
+    "document": "https://api.baserow.io/api/schema.json",
+    "sha256": "7a9f333fadaa8f87b65be96343c07512b461b5c0e4296b43338bb20bb7163e39",
+    "operations": {
+      "GET /api/database/rows/table/{table_id}/?size=1": "ok",
+      "GET /api/database/rows/table/{table_id}/?size=1&user_field_names=true": "ok"
+    }
+  },
+  "bitbucket": {
+    "document": "https://api.bitbucket.org/swagger.json",
+    "sha256": "2e0f0a6eb7f870c1d297a9c2db2fa7f3abd101a2f7e00c4f2ff1d10ecad508a6",
+    "operations": {
+      "GET /2.0/user": "ok"
+    }
+  },
+  "box": {
+    "document": "https://raw.githubusercontent.com/box/box-openapi/main/openapi.json",
+    "sha256": "89bc723c80b877a5f53a123e1c6151a72948e2d15f5baaf1738dab80044b9bb6",
+    "operations": {
+      "GET /2.0/users/me": "ok"
+    }
+  },
+  "brevo": {
+    "document": "https://developers.brevo.com/openapi/accounts-and-settings.json",
+    "more": [
+      "https://developers.brevo.com/openapi/email-api.json",
+      "https://developers.brevo.com/openapi/transactional-sms.json",
+      "https://developers.brevo.com/openapi/transactional-whatsapp.json",
+      "https://developers.brevo.com/openapi/marketing-campaigns.json",
+      "https://developers.brevo.com/openapi/contact-management.json",
+      "https://developers.brevo.com/openapi/events.json",
+      "https://developers.brevo.com/openapi/object-management.json",
+      "https://developers.brevo.com/openapi/sales-crm.json",
+      "https://developers.brevo.com/openapi/conversations.json",
+      "https://developers.brevo.com/openapi/ecommerce.json",
+      "https://developers.brevo.com/openapi/loyalty.json",
+      "https://developers.brevo.com/openapi/wallet.json"
+    ],
+    "sha256": "62868c5b1b430294418016c24b93c44a0ef8b7df44823f226820bedbb0ded963",
+    "operations": {
+      "GET /v3/account": "ok"
+    }
+  },
+  "calcom": {
+    "document": "https://cal.com/docs/api-reference/v2/openapi.json",
+    "sha256": "dd178c49b216be531ef0a8cf6893785c44daeb97b474ea31730d3632aec11978",
+    "operations": {
+      "GET /v2/me": "ok"
+    }
+  },
+  "calendly": {
+    "document": "https://developer.calendly.com/openapi/calendly-api.yaml",
+    "sha256": "48604865ff6c5f91f59a8d52d9a771bebeba5a6d71c0a7ddc7ecda2ed3976e1e",
+    "operations": {
+      "GET /users/me": "ok"
+    }
+  },
+  "circleci": {
+    "document": "https://circleci.com/docs/api/v2/openapi.json",
+    "sha256": "39adebed40ebce4a5cfb476b2f522a3480b3ab955bf72a58625d194a6fab40b6",
+    "operations": {
+      "GET /api/v2/me": "ok"
+    }
+  },
+  "clerk": {
+    "document": "https://raw.githubusercontent.com/clerk/openapi-specs/main/bapi/2025-11-10.yml",
+    "sha256": "735110f3c397a8afdc3a97d055a4159dfde962bb130f3a8b1fec523b655f050e",
+    "operations": {
+      "GET /v1/instance": "ok"
+    }
+  },
+  "clickup": {
+    "document": "https://developer.clickup.com/openapi/clickup-api-v2-reference.json",
+    "sha256": "3e941bf994925bceb2431276f194782d91676792f8adcbdd60ae6c22ea6e211b",
+    "operations": {
+      "GET /api/v2/user": "ok"
+    }
+  },
+  "confluence": {
+    "document": "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json",
+    "sha256": "9c680cd90b918f7b1d0bf9023e2ca24772d0e9a93bd4ede52e31f45c69f5d01e",
+    "operations": {
+      "GET /wiki/rest/api/user/current": [
+        "A: GET /wiki/rest/api/user/current is not in the document"
+      ]
+    }
+  },
+  "digitalocean": {
+    "document": "https://api-engineering.nyc3.digitaloceanspaces.com/spec-ci/DigitalOcean-public.v2.yaml",
+    "sha256": "06731d16b75cf20f580a08f318114bc50f09fccd557de8c9278a805ea386101a",
+    "operations": {
+      "GET /v2/account": "ok"
+    }
+  },
+  "discord": {
+    "document": "https://raw.githubusercontent.com/discord/discord-api-spec/main/specs/openapi.json",
+    "sha256": "0a20169d6e5a2f009e19b64f926b552299d8a5528b9e7fa225392fc50d9890b1",
+    "operations": {
+      "GET /api/v10/users/@me": "ok"
+    }
+  },
+  "docusign": {
+    "document": "https://raw.githubusercontent.com/docusign/OpenAPI-Specifications/master/esignature.rest.swagger-v2.1.json",
+    "sha256": "2e8841cd2c4b89c6265694ea487fe92c532f386e325c04840fd72dbe99877ae6",
+    "operations": {
+      "GET /restapi/v2.1/current_user/password_rules": "ok"
+    }
+  },
+  "figma": {
+    "document": "https://raw.githubusercontent.com/figma/rest-api-spec/refs/heads/main/openapi/openapi.yaml",
+    "sha256": "f7d13aea431df65ab4623f6f2a9ca717316e1bf49c10fc3e6a8f394c845ea54e",
+    "operations": {
+      "GET /v1/me": "ok"
+    }
+  },
+  "front": {
+    "document": "https://raw.githubusercontent.com/frontapp/front-api-specs/main/core-api/core-api.json",
+    "sha256": "0a750f550e63714015b1b7f029ec966dd7f06ff3f1447bd78ccec0cccaab8895",
+    "operations": {
+      "GET /me": "ok"
+    }
+  },
+  "github": {
+    "document": "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json",
+    "sha256": "c190b6add8af3436241af639c82a0c07c9b80dcc103b296c517f8b28c839f0ba",
+    "operations": {
+      "GET /user": "ok",
+      "POST /repos/{owner}/{repo}/issues": "ok"
+    }
+  },
+  "gitlab": {
+    "document": "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml",
+    "sha256": "bf49b091dc5032fa169712a1d31aa7dfbc00be652c68e3808b45ba989a06a046",
+    "operations": {
+      "GET /api/v4/user": "ok"
+    }
+  },
+  "highlevel": {
+    "document": "https://raw.githubusercontent.com/GoHighLevel/highlevel-api-docs/main/apps/locations.json",
+    "sha256": "befff4ac947d4d4cbe5f3ddc59e340cbb5ddc67740dc93f88f872c97f1c7528a",
+    "operations": {
+      "GET /locations/{location_id}": "ok"
+    }
+  },
+  "hubspot": {
+    "document": "https://api.hubspot.com/public/api/spec/v2/specs/release/165137/version/2026-09",
+    "more": [
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/138942/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211232/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211234/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/178981/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/160272/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211236/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165138/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165139/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211251/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165141/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165145/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165146/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165147/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211252/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165150/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165152/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211254/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211255/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165157/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165158/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165160/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165161/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165192/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165166/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211231/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165168/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211261/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165170/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165172/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/165173/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211265/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/75320/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211266/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211267/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211268/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211269/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211270/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/143236/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/122230/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211277/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211271/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211272/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211273/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/216499/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211274/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/211275/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/183672/version/2026-09",
+      "https://api.hubspot.com/public/api/spec/v2/specs/release/179638/version/2026-09"
+    ],
+    "sha256": "4faf092920c01fd0bf479426514854e52c28af71997840b10c4482163c2fe950",
+    "operations": {
+      "GET /crm/objects/2026-09/contacts?limit=1": "ok"
+    }
+  },
+  "hugging-face": {
+    "document": "https://huggingface.co/.well-known/openapi.json",
+    "sha256": "dc3841acf4b487dbc0476e935dd69ab04dc5a5ed3cbd52432f9cf38a168cd551",
+    "operations": {
+      "GET /api/models/{namespace}/{repo}/refs": "ok",
+      "GET /api/whoami-v2": "ok"
+    }
+  },
+  "hunter": {
+    "document": "https://hunter.io/openapi.json",
+    "sha256": "57a2b53e30d7f61fb37c215581396573cec6a6f3f110b0d1a86677018b42961e",
+    "operations": {
+      "GET /account-stats": "ok",
+      "GET /email-count?domain={domain}": "ok"
+    }
+  },
+  "incidentio": {
+    "document": "https://api.incident.io/v1/openapiV3.json",
+    "sha256": "5651e22b1653fcc720ee5c65a8113938ae999b7c245a4a8fdab53d1bd7d467ac",
+    "operations": {
+      "GET /v1/identity": "ok"
+    }
+  },
+  "intercom": {
+    "document": "https://raw.githubusercontent.com/intercom/Intercom-OpenAPI/main/descriptions/2.18/api.intercom.io.yaml",
+    "sha256": "768b0d8f6fe3dadace3304555b3b080bf52530257cd47cdd822d14f6be8bd0be",
+    "operations": {
+      "GET /me": "ok"
+    }
+  },
+  "jina-ai": {
+    "document": "https://api.jina.ai/openapi.json",
+    "sha256": "fe8ab97c667ea6b237b4bb3920b2e32a781e45b5ba4471108d7ca1f1f7df0221",
+    "operations": {
+      "GET /v1/batches?limit=1": "ok",
+      "GET /v1/models": "ok"
+    }
+  },
+  "jira": {
+    "document": "https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json",
+    "sha256": "b6054f199c3b1dee9aee7f667b56799e135a5930f40f9b8d2d34291d25819977",
+    "operations": {
+      "GET /rest/api/3/myself": "ok"
+    }
+  },
+  "klaviyo": {
+    "document": "https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/stable.json",
+    "sha256": "b5b8cb50a65d7accf72501f957633dbc96100f79e74875ad0871f6c7f102cf12",
+    "operations": {
+      "GET /api/accounts": "ok"
+    }
+  },
+  "launchdarkly": {
+    "document": "https://app.launchdarkly.com/api/v2/openapi.json",
+    "sha256": "0808dd9f884d0420f2d5d5c28d3484e0562a7e11b01afb2e753ea50c5623a64b",
+    "operations": {
+      "GET /api/v2/caller-identity": "ok"
+    }
+  },
+  "lemlist": {
+    "document": "https://developer.lemlist.com/api-reference/openapi/v2.json",
+    "sha256": "631b2cd6b2dfacdc72a66adde06e8783ae763cd054019c2e54ed3846c1fe8cdf",
+    "operations": {
+      "GET /campaigns?version=v2&limit=10": "ok",
+      "GET /team/credits": "ok"
+    }
+  },
+  "mailchimp": {
+    "document": "https://api.mailchimp.com/schema/openapi/Paths/Ping/Namespace.json",
+    "error": "not an OpenAPI document",
+    "operations": {}
+  },
+  "mailgun": {
+    "document": "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml",
+    "sha256": "008070b8eb72ae1942efbf7ba73a8e62f6e9df28106970e58b77d212047d936f",
+    "operations": {
+      "GET /v4/domains": "ok"
+    }
+  },
+  "matrix": {
+    "document": "https://spec.matrix.org/v1.18/client-server-api/api.json",
+    "sha256": "b7325797a0d6c1258fa9a312a7c9374633b1e0600f66fff84bdc6f2431625bb0",
+    "operations": {
+      "GET /_matrix/client/v3/account/whoami": "ok",
+      "GET /_matrix/client/v3/capabilities": "ok"
+    }
+  },
+  "miro": {
+    "document": "https://raw.githubusercontent.com/miroapp/api-clients/main/packages/generator/spec.json",
+    "sha256": "d3929523061e95724dbacbdfe91563a40750aa2d09f582b03869e5ede98e5035",
+    "operations": {
+      "GET /v1/oauth-token": "ok"
+    }
+  },
+  "netlify": {
+    "document": "https://open-api.netlify.com/swagger.json",
+    "sha256": "c0eb9f8bb34aaa0407a30620f266465600a4aa9b053e83be8ddd3a92d2d57193",
+    "operations": {
+      "GET /api/v1/sites": "ok"
+    }
+  },
+  "nocodb": {
+    "document": "https://nocodb.com/apis/v3/swagger-v3.json",
+    "sha256": "588173bbbb2f3ee3f6ae29bc65fa87dc8cbe7f7ab6f03910817d4254d936fd57",
+    "operations": {
+      "GET /api/v3/data/{base_id}/{table_id}/records?pageSize=1": "ok"
+    }
+  },
+  "notion": {
+    "document": "https://raw.githubusercontent.com/makenotion/notion-mcp-server/9a8a94cdfaaaac98fa5a7023ad76257bbd26ed3e/scripts/notion-openapi.json",
+    "sha256": "6e8d89afe71e3769e14d68d626a260f79e1107adb4f4c0faad210cd0cc23761f",
+    "operations": {
+      "GET /v1/users/me": "ok"
+    }
+  },
+  "okta": {
+    "document": "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/master/dist/current/management-minimal.yaml",
+    "sha256": "62eb26395e20155b5a9cf1e8b6f810ad98639b96bea6348f37c8b2aa415f516c",
+    "operations": {
+      "GET /api/v1/org": "ok"
+    }
+  },
+  "paddle": {
+    "document": "https://raw.githubusercontent.com/PaddleHQ/paddle-openapi/main/v1/openapi.yaml",
+    "sha256": "f229787254a27133767302e9b2309758cf66f0195a8d0ee0a5a8f3751f8ac242",
+    "operations": {
+      "GET /": "ok"
+    }
+  },
+  "pagerduty": {
+    "document": "https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json",
+    "sha256": "c132c63fd3f20e5b24c8c830291d23fc624b5e35c760a2c7ecb513c0707e71fb",
+    "operations": {
+      "GET /abilities": "ok"
+    }
+  },
+  "paypal": {
+    "document": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/notifications_webhooks_v1.json",
+    "more": [
+      "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/checkout_orders_v2.json",
+      "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payment_v2.json",
+      "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/shipping_shipment_tracking_v1.json",
+      "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/catalogs_products_v1.json",
+      "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/customer_disputes_v1.json",
+      "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/invoicing_v2.json",
+      "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/customer_partner_referrals_v2.json",
+      "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payment-experience_web_experience_profiles_v1.json",
+      "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/vault_payment_tokens_v3.json",
+      "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payouts_batch_v1.json",
+      "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/billing_subscriptions_v1.json",
+      "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/reporting_transactions_v1.json"
+    ],
+    "sha256": "f3358f38faa3dcdd3df20b2f890ad994da16b867d302b1bc36d855d3f8e40925",
+    "operations": {
+      "GET /v1/notifications/webhooks": "ok"
+    }
+  },
+  "persona": {
+    "document": "https://raw.githubusercontent.com/persona-id/persona-openapi/main/2026-09-29/openapi-bundled.yaml",
+    "sha256": "aca847d5de12a6e3320f572cc507c734cf8b5ebf38250dede087c49b6f678b12",
+    "operations": {
+      "GET /api/v1/api-keys": "ok"
+    }
+  },
+  "pinecone": {
+    "document": "https://raw.githubusercontent.com/pinecone-io/pinecone-api/refs/heads/main/2026-07/db_control_2026-07.oas.yaml",
+    "sha256": "06c9219df65832c581819923a11e18eacf048a5ed4c816b7382d8da77479229f",
+    "operations": {
+      "GET /indexes/{index_name}": "ok"
+    }
+  },
+  "pipedrive": {
+    "document": "https://developers.pipedrive.com/docs/api/v1/openapi.yaml",
+    "sha256": "3bc5c05fa2c9ca3beb73da86124f01c15a6c8d19a8f72fbd1647fb0afa3f1d3c",
+    "operations": {
+      "GET /api/v1/users/me": "ok"
+    }
+  },
+  "polar": {
+    "document": "https://polar.sh/docs/openapi/2026-10.openapi.json",
+    "sha256": "5f9ced9cb8055b7dddcffed8ffec4a55394721551b06f0932e5ae8065a3123b4",
+    "operations": {
+      "GET /v1/organizations/": "ok"
+    }
+  },
+  "qdrant": {
+    "document": "https://raw.githubusercontent.com/qdrant/qdrant/v1.20.3/docs/redoc/master/openapi.json",
+    "sha256": "9931ee3a32b40d6cf19fa581347fbbe35a3ce06cbcd6a40da36db938c94da6ab",
+    "operations": {
+      "GET /collections/{collection_name}": "ok",
+      "GET /collections/{collection_name}/exists": "ok"
+    }
+  },
+  "render": {
+    "document": "https://api-docs.render.com/openapi/render-public-api-1.json",
+    "sha256": "1a42fab5762a753c6f6d42cd9f9ab14c757c3f3a209c52dfddf24b7e883a3556",
+    "operations": {
+      "GET /v1/owners": "ok"
+    }
+  },
+  "resend": {
+    "document": "https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml",
+    "sha256": "28e8a3dc5ec7b07de45e82f04ea0312c9be265d1801ddffce1e9a362d4bcf25d",
+    "operations": {
+      "GET /domains": "ok"
+    }
+  },
+  "sendgrid": {
+    "document": "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mail_v3.yaml",
+    "more": [
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_account_provisioning_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_alerts_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_api_keys_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_domain_authentication_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_email_activity_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_email_validation_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_enforced_tls_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_integrations_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_ip_access_management_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_ip_address_management_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_ip_provisioning_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_ip_warmup_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_ips_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_link_branding_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_logs_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mail_settings_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_contacts_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_custom_fields_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_designs_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_lists_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_segments_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_senders_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_singlesends_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_stats_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_mc_test_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_partner_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_recipients_data_erasure_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_reverse_dns_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_scheduled_sends_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_sso_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_stats_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_subusers_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_suppressions_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_teammates_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_templates_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_tracking_settings_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_user_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_verified_senders_v3.yaml",
+      "https://raw.githubusercontent.com/twilio/sendgrid-oai/main/spec/yaml/tsg_webhooks_v3.yaml"
+    ],
+    "sha256": "1d6df809483ca11feb63e16ade8f1eb2e43db2eb6363de901cbaf3d2c6e4e1b3",
+    "operations": {
+      "GET /v3/user/username": "ok"
+    }
+  },
+  "sentry": {
+    "document": "https://raw.githubusercontent.com/getsentry/sentry-api-schema/main/openapi-derefed.json",
+    "sha256": "39aad26c3aca2cb05133f65a688788cbe99d39cabe3f46ce45c1c030d11db342",
+    "operations": {
+      "GET /api/0/": "ok"
+    }
+  },
+  "seven": {
+    "document": "https://raw.githubusercontent.com/seven-io/api-schemes/master/json/openapi.json",
+    "sha256": "d42f23e097e38cf42127880fcc9af96c64b282a7f611673d7541ef8a22e32a45",
+    "operations": {
+      "GET /balance": [
+        "G: api_key sends header X-Api-Key, which no security scheme documents"
+      ]
+    }
+  },
+  "shippo": {
+    "document": "https://docs.goshippo.com/spec/shippoapi/public-api.yaml",
+    "sha256": "08b77e3ef6e30457e9204ad2f6ca29d5c03cec6747c9e422a4243608ab914e79",
+    "operations": {
+      "GET /carrier_accounts?results=1": "ok"
+    }
+  },
+  "slack": {
+    "document": "https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json",
+    "sha256": "0b562a8e5a11920e8f32fb1fa4f59cc3a4a9cabeead603f475a72792ed9db657",
+    "operations": {
+      "POST /api/auth.test": [
+        "A: POST /api/auth.test is not in the document"
+      ],
+      "POST /api/chat.postMessage": "ok"
+    }
+  },
+  "smartsheet": {
+    "document": "https://developers.smartsheet.com/_bundle/api/smartsheet/openapi.yaml",
+    "sha256": "6c05394782dd3477e2d20583d8d395eab2a3967c271ef46e7d4369064ee51e4b",
+    "operations": {
+      "GET /2.0/users/me": "ok"
+    }
+  },
+  "square": {
+    "document": "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json",
+    "sha256": "ce1d16637abea85efe0e48cbf8b385653a5f11acf7d7554baf3c59c5ec7af401",
+    "operations": {
+      "GET /v2/locations": "ok"
+    }
+  },
+  "stripe": {
+    "document": "https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json",
+    "sha256": "1a5da7a52d7ce0881cf2a461d7722a720b9023a40a9c329f344adf24bdd837c6",
+    "operations": {
+      "GET /v1/account": "ok",
+      "GET /v1/customers": "ok",
+      "GET /v1/customers/{customer}": "ok"
+    }
+  },
+  "supabase": {
+    "document": "https://api.supabase.com/api/v1-json",
+    "sha256": "44b867fe228bf106bf8fcb0e7e69b56256cedd3bafb73c656e66670c903632ff",
+    "operations": {
+      "GET /v1/organizations": "ok"
+    }
+  },
+  "tally": {
+    "document": "https://developers.tally.so/api-reference/openapi.json",
+    "sha256": "92168ebd3c50dcd172224bb5dc399b11d6fbacc5cce501380b2a40c2d2a87e69",
+    "operations": {
+      "GET /users/me": "ok"
+    }
+  },
+  "todoist": {
+    "document": "https://developer.todoist.com/openapi.json",
+    "sha256": "60b834f930a2e41077a2447a73c5816f9993b42b878f7153a94a5d64d3a29eba",
+    "operations": {
+      "GET /api/v1/user": "ok"
+    }
+  },
+  "twilio": {
+    "document": "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json",
+    "sha256": "f7348dd5059b5af003717efea90a8a3ae402ea073a500642945fe4899b367dcc",
+    "operations": {
+      "GET /2010-04-01/Accounts.json": "ok"
+    }
+  },
+  "vercel": {
+    "document": "https://vercel.com/openapi.json",
+    "sha256": "a4a03376753fdf2100f9ced22cc6c87c8dc346c5033c5c2b47ad6aa37adf8f34",
+    "operations": {
+      "GET /v7/deployments?limit=1": "ok"
+    }
+  },
+  "webflow": {
+    "document": "https://raw.githubusercontent.com/webflow/openapi-spec/main/openapi/v2.yml",
+    "sha256": "703041068c050f986cca0e598f7c8ec56f91a2f8b45a043a18f821b03f3b8515",
+    "operations": {
+      "GET /v2/sites": "ok"
+    }
+  },
+  "wrike": {
+    "document": "https://developers.wrike.com/openapi/wrike_api_v4_ver154.yaml",
+    "sha256": "70a53c274c426a8e167500bed892c4652bfbf23b36448954114a557fad6b0c27",
+    "operations": {
+      "GET /account": "ok",
+      "GET /contacts?me=true": "ok"
+    }
+  },
+  "x": {
+    "document": "https://docs.x.com/openapi.json",
+    "sha256": "13dba06e96ab64dd21234b2b8d96864a789df993b412a6ca09b38b60e988d36a",
+    "operations": {
+      "GET /2/users/me": "ok"
+    }
+  },
+  "zendesk": {
+    "document": "https://developer.zendesk.com/zendesk/oas.yaml",
+    "sha256": "ddd87437dd4ec39e78586f5e8e3c30df4470d6aa88bbd6eda71f18570dad60ee",
+    "operations": {
+      "GET /api/v2/users/me": "ok"
+    }
+  },
+  "zoom": {
+    "document": "https://developers.zoom.us/api/zoap/meetings/methods/",
+    "more": [
+      "https://developers.zoom.us/api/zoap/users/methods/",
+      "https://developers.zoom.us/api/zoap/accounts/methods/",
+      "https://developers.zoom.us/api/zoap/chat/methods/",
+      "https://developers.zoom.us/api/zoap/phone/methods/",
+      "https://developers.zoom.us/api/zoap/calendar/methods/",
+      "https://developers.zoom.us/api/zoap/mail/methods/",
+      "https://developers.zoom.us/api/zoap/scheduler/methods/",
+      "https://developers.zoom.us/api/zoap/whiteboard/methods/",
+      "https://developers.zoom.us/api/zoap/tasks/methods/"
+    ],
+    "sha256": "13a8ea9080d796f84ffb68a72e613d23947a588f692f0d8029987a9fcb41b6a8",
+    "operations": {
+      "GET /v2/users/me": "ok"
+    }
+  }
+}
