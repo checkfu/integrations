@@ -24,7 +24,7 @@ export function subscriptionEventSelection(
   return events
 }
 
-export const referenceSurfaces = ["api", "mcp", "cli", "events", "channel", "poll"]
+const referenceSurfaces = ["api", "mcp", "cli", "events", "channel", "poll"]
 
 const serviceCategories = new Set([
   "accounting",

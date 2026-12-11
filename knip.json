@@ -1,0 +1,6 @@
+{
+	"$schema": "https://unpkg.com/knip@6/schema.json",
+	"entry": ["scripts/*.mjs", "test/*.mjs"],
+	"project": ["src/**/*.ts", "scripts/**/*.mjs", "test/**/*.mjs"],
+	"ignoreDependencies": ["@arethetypeswrong/cli", "publint", "@stryker-mutator/command-runner"]
+}

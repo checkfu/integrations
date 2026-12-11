@@ -12,7 +12,7 @@ export const settingNames = (template: string) =>
 export const valueNames = (template: string) =>
   new Set(Array.from(template.matchAll(valuePlaceholder), ([, name]) => name).filter(name => name !== undefined))
 
-export function fillCredential(template: string, values: Values): string {
+function fillCredential(template: string, values: Values): string {
   return template.replace(valuePlaceholder, (_, name: string) => {
     const value = Object.hasOwn(values, name) ? values[name] : undefined
     if (typeof value !== "string" || value === "") throw new Error(`Missing credential field: ${name}`)
