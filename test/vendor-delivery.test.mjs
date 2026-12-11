@@ -4,7 +4,10 @@ import { test } from "node:test"
 import { createServer, serve } from "@emulators/core"
 import { githubPlugin, seedFromConfig as seedGitHub } from "@emulators/github"
 import { linearPlugin, seedFromConfig as seedLinear } from "@emulators/linear"
+import github from "@checkfu/integrations/services/github"
+import linear from "@checkfu/integrations/services/linear"
 import { readSubscription, subscribeRequest, unsubscribeRequest } from "@checkfu/integrations/subscriptions"
+import { defineService } from "@checkfu/integrations/validate"
 import { verifyWebhook } from "@checkfu/integrations/webhooks"
 
 const secret = "example-emulator-webhook-secret"
@@ -87,7 +90,18 @@ test("registration through the catalog delivers and removes a GitHub emulator we
     assert.equal(result.ok, true)
     assert.equal(result.account, String(repo.id))
     assert.equal(result.event, "issues.opened")
+    const customGitHub = defineService({ ...github, id: "custom-github" })
+    const customResult = await verifyWebhook(customGitHub, { body, headers }, secret)
+    assert.equal(customResult.ok, true)
+    assert.equal(customResult.account, String(repo.id))
+    assert.equal(customResult.event, "issues.opened")
+    const customCreated = subscribeRequest(customGitHub, { url: publicCallback, inputs, events, secret })
+    assert.equal(customCreated.request.url, created.request.url)
+    assert.equal(customCreated.request.method, created.request.method)
     const remove = unsubscribeRequest("github", { ...hook, inputs })
+    const customRemove = unsubscribeRequest(customGitHub, { ...hook, inputs })
+    assert.equal(customRemove.url, remove.url)
+    assert.equal(customRemove.method, remove.method)
     assert.equal((await send(new URL(remove.url).pathname, { method: remove.method })).status, 204)
     assert.deepEqual(await request("/hooks", 200), [])
   })
@@ -128,5 +142,11 @@ test("a Linear emulator issue delivery verifies with the expected organization a
     assert.equal(result.ok, true)
     assert.equal(result.account, organization.id)
     assert.equal(result.event, "Issue.create")
+    const customLinear = defineService({ ...linear, id: "custom-linear" })
+    const customResult = await verifyWebhook(customLinear, { body, headers }, secret)
+    assert.equal(customResult.ok, true)
+    assert.equal(customResult.account, organization.id)
+    assert.equal(customResult.event, "Issue.create")
+    assert.equal(customResult.id, result.id)
   })
 })

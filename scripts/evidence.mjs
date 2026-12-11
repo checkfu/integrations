@@ -29,6 +29,12 @@ export function webhookEvidence(id, definition) {
 // Services whose credential check and actions test/vendor-requests.test.mjs compares with the vendor's SDK.
 export const apiSdkEvidence = Object.freeze(["github", "linear", "polar", "stripe"])
 
+// Services exercised end-to-end against pinned emulate.dev stateful servers in test/vendor-delivery.test.mjs.
+export const emulatorRuntimeEvidence = Object.freeze({
+  github: Object.freeze(["webhook"]),
+  linear: Object.freeze(["webhook"]),
+})
+
 // The strongest evidence a capability has. Order: sdk > example > openapi > probe > none.
 export function capabilityEvidence(id, definition, surface, { conformance = {}, probes = {} } = {}) {
   const surfaces = definition.reference?.surfaces ?? {}
@@ -46,4 +52,34 @@ export function capabilityEvidence(id, definition, surface, { conformance = {}, 
     if (Object.values(conformance[id]?.operations ?? {}).some((result) => result === "ok")) return "openapi"
   }
   return probes[id]?.[surface]?.ok === true ? "probe" : "none"
+}
+
+// Separate observed probes, scripted contract checks, scripted runtime fixtures, and live vendor evidence.
+export function capabilityEvidenceTiers(id, definition, surface, { conformance = {}, probes = {} } = {}) {
+  const surfaces = definition.reference?.surfaces ?? {}
+  const observedProbe = probes[id]?.[surface]?.ok === true
+  let scriptedContract = null
+  if (surface === "webhook") {
+    const evidence = webhookEvidence(id, definition)
+    if (evidence === "sdk" || evidence === "example") scriptedContract = evidence
+  } else if (surface === "poll") {
+    if ((surfaces.poll ?? []).some(recipe => recipe.examples?.length > 0)) scriptedContract = "example"
+  } else if (surface === "api") {
+    if (apiSdkEvidence.includes(id)) scriptedContract = "sdk"
+    else {
+      const api = surfaces.api ?? {}
+      const copied = examples => (examples ?? []).some(example => example.source !== undefined)
+      if (copied(api.check?.examples) || (api.actions ?? []).some(action => copied(action.examples))) scriptedContract = "example"
+      else if (Object.values(conformance[id]?.operations ?? {}).some(result => result === "ok")) scriptedContract = "openapi"
+    }
+  } else if (surface === "channel") {
+    if (definition.surfaces?.channel !== undefined ||
+        surfaces.channel?.form_message_lookup?.transport?.setup !== undefined ||
+        surfaces.channel?.resource_notification?.registration?.setup !== undefined) {
+      scriptedContract = "example"
+    }
+  }
+  const scriptedRuntime = emulatorRuntimeEvidence[id]?.includes(surface) ? "emulate.dev" : null
+  // Authorized live evidence is always reported separately from package checks and credential-free probes.
+  return { observedProbe, scriptedContract, scriptedRuntime, authorizedLive: false }
 }

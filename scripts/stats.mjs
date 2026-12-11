@@ -1,5 +1,6 @@
 import { readFile, readdir, writeFile } from "node:fs/promises"
 import { readDefinition } from "./catalog-yaml.mjs"
+import { evaluateCatalogConformance } from "./catalog-conformance.mjs"
 import { webhookEvidence } from "./evidence.mjs"
 import { catalog } from "@checkfu/integrations/catalog"
 import { indexedConnectors } from "@checkfu/integrations/index"
@@ -52,6 +53,8 @@ if (missingAssignments.length > 0) {
   throw new Error("Assign the reviewed matching definitions in catalog/targets.csv:\n" + missingAssignments.join("\n"))
 }
 const matched = registered.size
+const conformanceSummary = evaluateCatalogConformance().summary
+const tiers = conformanceSummary.evidenceTiers
 const rows = [
   ["Ranked definitions", ranked.length, matched, `${ranked.length - matched} remaining`],
   ["Curated services", services.length, "—", "Vendor sources in definitions"],
@@ -72,6 +75,8 @@ const rows = [
   ["Linked OpenAPI documents", serviceSurfaces.filter(({ api }) => api?.type === "openapi").length, serviceSurfaces.filter(({ api }) => api?.type === "openapi" && api.description !== undefined).length, "Import metadata"],
   ["Channels", listed("channel"), supported("channel"), "Vendor SDK and message examples"],
   ["Guided custom surfaces", Object.keys(forms).length, Object.keys(forms).length, "Package forms for MCP, polls, channels, and webhooks"],
+  ["Executable catalog conformance", conformanceSummary.rowsTotal, conformanceSummary.customParityPassed,
+    `probe ${tiers.observedProbe}, contract ${tiers.scriptedContract.sdk + tiers.scriptedContract.example + tiers.scriptedContract.openapi}, runtime ${tiers.scriptedRuntime.emulateDev + tiers.scriptedRuntime.localFixture}, live ${tiers.authorizedLive}`],
   ...[["inference", "Model provider"], ["api", "API"], ["mcp", "MCP"], ["cli", "CLI"], ["webhook", "Webhook"], ["poll", "Polling"], ["channel", "Channel"]]
     .map(([surface, label]) => {
       const onSurface = capabilities.filter(item => item.surface === surface)
