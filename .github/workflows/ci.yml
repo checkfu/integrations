@@ -38,6 +38,11 @@ jobs:
           [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$GITHUB_REF_NAME" == "v$(node -p "require('./package.json').version")" ]]
           git merge-base --is-ancestor HEAD origin/main
+      - name: Version a main commit as a prerelease of the next patch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          next="$(node -p "const [major, minor, patch] = require('./package.json').version.split('-')[0].split('.').map(Number); [major, minor, patch + 1].join('.')")"
+          npm version "$next-main-${GITHUB_SHA::9}" --no-git-tag-version --ignore-scripts
       - name: Verify the npm package in clean Node and Bun projects
         run: |
           directory="$RUNNER_TEMP/package"
@@ -89,7 +94,7 @@ jobs:
 
   publish:
     name: Publish verified release
-    if: github.ref_type == 'tag' && github.event_name == 'push'
+    if: github.event_name == 'push' && (github.ref_type == 'tag' || github.ref == 'refs/heads/main')
     needs: [test, downstream]
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -112,7 +117,15 @@ jobs:
           sha256sum --check SHA256SUMS
           artifact=(checkfu-integrations-*.tgz)
           [[ "${#artifact[@]}" == 1 && -f "${artifact[0]}" ]]
-          version="${GITHUB_REF_NAME#v}"
+          version="${artifact[0]#checkfu-integrations-}"
+          version="${version%.tgz}"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$version" == "${GITHUB_REF_NAME#v}" ]]
+            tag=latest
+          else
+            [[ "$version" == *"-main-${GITHUB_SHA::9}" ]]
+            tag=next
+          fi
           spec="@checkfu/integrations@$version"
           expected="sha512-$(openssl dgst -sha512 -binary "${artifact[0]}" | openssl base64 -A)"
           if actual=$(npm view "$spec" dist.integrity); then
@@ -134,9 +147,10 @@ jobs:
               sha256sum "${artifact[0]}" > SHA256SUMS
             fi
           else
-            npm publish "./${artifact[0]}" --access public --ignore-scripts
+            npm publish "./${artifact[0]}" --access public --ignore-scripts --tag "$tag"
           fi
       - name: Create GitHub release
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

@@ -121,10 +121,10 @@ npm install @checkfu/integrations
 bun add @checkfu/integrations
 ```
 
-To try an unpublished catalog change, install a Git snapshot by its full commit SHA.
+Every commit on `main` is published under the `next` tag, as the next patch version with the commit appended (`0.0.9-main-<commit>`). To try a catalog change before its release:
 
 ```sh
-bun add 'github:checkfu/integrations#<full-commit-sha>'
+bun add @checkfu/integrations@next
 ```
 
 ## Browse the catalog
