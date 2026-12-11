@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs"
 import { test } from "node:test"
 import { catalog } from "@checkfu/integrations/catalog"
 import { parse } from "yaml"
-import { nativeWebhookEvidence } from "../scripts/evidence.mjs"
+import { apiSdkEvidence, nativeWebhookEvidence } from "../scripts/evidence.mjs"
 
 const testDirectory = new URL("./", import.meta.url)
 const vendorTests = readdirSync(testDirectory)
@@ -60,4 +60,9 @@ test("every API example names a vendor page the definition already cites", () =>
       assert.ok(cited.has(host) || host === reference.domain || host.endsWith(`.${reference.domain}`), `${id}: ${source}`)
     }
   }
+})
+
+test("every API credited to a vendor SDK is compared with it", () => {
+  const comparisons = readFileSync(new URL("vendor-requests.test.mjs", testDirectory), "utf8")
+  assert.deepEqual(apiSdkEvidence.filter(id => !comparisons.includes(`"${id}"`)), [])
 })

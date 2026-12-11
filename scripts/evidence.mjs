@@ -26,6 +26,9 @@ export function webhookEvidence(id, definition) {
   return nativeWebhookEvidence[id] ?? (examples?.length > 0 ? "example" : undefined)
 }
 
+// Services whose credential check and actions test/vendor-requests.test.mjs compares with the vendor's SDK.
+export const apiSdkEvidence = Object.freeze(["github", "linear", "polar", "stripe"])
+
 // The strongest evidence a capability has. Order: sdk > example > openapi > probe > none.
 export function capabilityEvidence(id, definition, surface, { conformance = {}, probes = {} } = {}) {
   const surfaces = definition.reference?.surfaces ?? {}
@@ -35,6 +38,7 @@ export function capabilityEvidence(id, definition, surface, { conformance = {}, 
   }
   if (surface === "poll") return (surfaces.poll ?? []).some((recipe) => recipe.examples?.length > 0) ? "example" : "none"
   if (surface === "api") {
+    if (apiSdkEvidence.includes(id)) return "sdk"
     const api = surfaces.api ?? {}
     // Only an example that names the vendor page it was copied from counts.
     const copied = (examples) => (examples ?? []).some((example) => example.source !== undefined)
