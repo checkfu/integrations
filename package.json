@@ -63,6 +63,10 @@
       "types": "./dist/mcp-authorization.d.ts",
       "default": "./dist/mcp-authorization.js"
     },
+    "./mcp-events": {
+      "types": "./dist/mcp-events.d.ts",
+      "default": "./dist/mcp-events.js"
+    },
     "./mcp-setup": {
       "types": "./dist/mcp-setup.d.ts",
       "default": "./dist/mcp-setup.js"

@@ -5,6 +5,7 @@ import * as api from "@checkfu/integrations/api"
 import { catalog } from "@checkfu/integrations/catalog"
 import * as channelMessages from "@checkfu/integrations/channel-messages"
 import * as mcp from "@checkfu/integrations/connectors"
+import { mcpEventProfile } from "@checkfu/integrations/mcp-events"
 import { mcpSetup, mcpSetupUrl } from "@checkfu/integrations/mcp-setup"
 import { pollRequest, pollSetups } from "@checkfu/integrations/polling"
 import { providerRequest } from "@checkfu/integrations/providers"
@@ -232,6 +233,7 @@ function checkMcpRow(id, definition, custom, capability, tiers) {
   assert.deepEqual(mcpSetup(custom), mcpSetup(id), `${id}: mcpSetup parity`)
   assert.equal(mcpSetupUrl(custom, settings), mcpSetupUrl(id, settings), `${id}: mcpSetupUrl parity`)
   assert.equal(mcp.mcpUrl(custom, settings), mcp.mcpUrl(id, settings), `${id}: mcpUrl parity`)
+  assert.deepEqual(mcpEventProfile(custom), mcpEventProfile(id), `${id}: mcpEventProfile parity`)
   for (const accepted of definition.reference.surfaces.mcp?.accepts ?? []) {
     assert.deepEqual(
       mcp.credentialSend(custom, accepted.credential),
