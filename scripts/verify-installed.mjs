@@ -17,7 +17,9 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const [path] = process.argv.slice(2)
-if (path === undefined) throw new Error("Supply the npm tarball to install and verify.")
+if (path === undefined) {
+	throw new Error("Supply the npm tarball to install and verify.")
+}
 
 const archive = await realpath(path)
 const sha256 = createHash("sha256")

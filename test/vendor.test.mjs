@@ -28,20 +28,22 @@ const verifiedStandardId = async (body, headers, secret, nowMs) => {
 	return result.ok ? result.id : null
 }
 const eventFields = (result) => {
-	if (!result.ok) return result
+	if (!result.ok) {
+		return result
+	}
 	const { ok, account, event, id } = result
 	return { ok, account, event, id }
 }
 const eventReceipt = (id, event) => ({ ok: true, id, event, account: null })
 
-test("the packaged library has no runtime or peer dependencies", () => {
+void test("the packaged library has no runtime or peer dependencies", () => {
 	const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"))
 	assert.equal(manifest.dependencies, undefined)
 	assert.equal(manifest.peerDependencies, undefined)
 	assert.equal(manifest.optionalDependencies, undefined)
 })
 
-test("Standard Webhooks signs a delivery this library verifies", async () => {
+void test("Standard Webhooks signs a delivery this library verifies", async () => {
 	const body = Buffer.from('{"message":"café"}\n')
 	const now = nowSeconds()
 	const sdk = new StandardWebhook(endpointSecret)
@@ -71,7 +73,7 @@ for (const [source, event] of [
 	["clerk", "user.created"],
 	["resend", "email.received"],
 ]) {
-	test(`Svix signs a ${source} delivery this library verifies`, async () => {
+	void test(`Svix signs a ${source} delivery this library verifies`, async () => {
 		const sdk = new SvixWebhook(endpointSecret)
 		const body = Buffer.from(JSON.stringify({ type: event }))
 		const now = nowSeconds()
@@ -87,7 +89,7 @@ for (const [source, event] of [
 	})
 }
 
-test("the Standard Webhooks SDK signs a brandfetch delivery this library verifies", async () => {
+void test("the Standard Webhooks SDK signs a brandfetch delivery this library verifies", async () => {
 	// Brandfetch documents Standard Webhooks signing: https://docs.brandfetch.com/delivery-methods/webhooks/overview.md
 	const sdk = new StandardWebhook(endpointSecret)
 	const event = "brand.updated"
@@ -104,7 +106,7 @@ test("the Standard Webhooks SDK signs a brandfetch delivery this library verifie
 	)
 })
 
-test("AgentMail Svix proof preserves the event ID across distinct delivery IDs", async () => {
+void test("AgentMail Svix proof preserves the event ID across distinct delivery IDs", async () => {
 	const sdk = new SvixWebhook(endpointSecret)
 	const event = "message.opened"
 	const eventId = "agentmail-event-fixture"
@@ -153,7 +155,7 @@ test("AgentMail Svix proof preserves the event ID across distinct delivery IDs",
 	)
 })
 
-test("Beehiiv uses the signed event UID rather than the Svix delivery ID", async () => {
+void test("Beehiiv uses the signed event UID rather than the Svix delivery ID", async () => {
 	assert.deepEqual(manualWebhookSetup("beehiiv")?.events, ["post.sent", "subscription.confirmed"])
 	assert.equal(manualWebhookSetup("beehiiv")?.requiresAccount, false)
 	const sdk = new SvixWebhook(endpointSecret)
@@ -163,7 +165,7 @@ test("Beehiiv uses the signed event UID rather than the Svix delivery ID", async
 	const body = Buffer.from(
 		JSON.stringify({
 			data: { id: "post_00000000-0000-0000-0000-000000000000", slug: "more_news" },
-			event_timestamp: 1666800076,
+			event_timestamp: 1_666_800_076,
 			event_type: event,
 			uid,
 		}),
@@ -189,7 +191,7 @@ test("Beehiiv uses the signed event UID rather than the Svix delivery ID", async
 	}
 })
 
-test("BigCommerce uses Standard Webhooks with its raw client secret and signed store scope", async () => {
+void test("BigCommerce uses Standard Webhooks with its raw client secret and signed store scope", async () => {
 	assert.deepEqual(manualWebhookSetup("bigcommerce")?.events, ["store/order/statusUpdated"])
 	assert.equal(manualWebhookSetup("bigcommerce")?.requiresAccount, true)
 	const secret = "example-bigcommerce-app-client-secret"
@@ -198,7 +200,7 @@ test("BigCommerce uses Standard Webhooks with its raw client secret and signed s
 		store_id: "11111",
 		producer: "stores/abcde",
 		scope: "store/order/statusUpdated",
-		data: { type: "order", id: 173331 },
+		data: { type: "order", id: 173_331 },
 		hash: "3f9ea420af83450d7ef9f78b08c8af25b2213637",
 	}
 	const body = Buffer.from(JSON.stringify(document))
@@ -223,7 +225,7 @@ test("BigCommerce uses Standard Webhooks with its raw client secret and signed s
 	}
 })
 
-test("Stripe signs a delivery this library verifies", async () => {
+void test("Stripe signs a delivery this library verifies", async () => {
 	const event = "charge.refunded"
 	const body = JSON.stringify({ id: deliveryId, type: event }) + "\n"
 	const now = nowSeconds()
@@ -243,7 +245,7 @@ test("Stripe signs a delivery this library verifies", async () => {
 	)
 })
 
-test("Octokit signs a GitHub delivery this library verifies", async () => {
+void test("Octokit signs a GitHub delivery this library verifies", async () => {
 	const secret = "example-github-webhook-secret"
 	const body = JSON.stringify({ action: "opened", issue: { number: 1 }, repository: { id: 53 } })
 	const signature = await signGitHub(secret, body)
@@ -259,7 +261,7 @@ test("Octokit signs a GitHub delivery this library verifies", async () => {
 	)
 })
 
-test("Discord and this library agree on signed interaction bytes", async () => {
+void test("Discord and this library agree on signed interaction bytes", async () => {
 	const { privateKey, publicKey } = generateKeyPairSync("ed25519")
 	const key = publicKey.export({ type: "spki", format: "der" }).subarray(-32).toString("hex")
 	const body = Buffer.from('{"type":1}\n')
@@ -281,7 +283,7 @@ test("Discord and this library agree on signed interaction bytes", async () => {
 	}
 })
 
-test("Linear and this library agree on a signed body and its freshness", async () => {
+void test("Linear and this library agree on a signed body and its freshness", async () => {
 	const secret = "example-linear-webhook-secret"
 	const sdk = new LinearWebhookClient(secret)
 	const account = "ae69a7ad-9d20-459f-9d46-152f5376b8a3"
@@ -298,8 +300,11 @@ test("Linear and this library agree on a signed body and its freshness", async (
 		)
 		const { headers } = await signedRequest("linear", body, secret, { nowMs: now })
 		const signature = headers.get("linear-signature")
-		if (valid) assert.equal(sdk.verify(body, signature), true)
-		else assert.throws(() => sdk.verify(body, signature))
+		if (valid) {
+			assert.equal(sdk.verify(body, signature), true)
+		} else {
+			assert.throws(() => sdk.verify(body, signature))
+		}
 		const result = await verifyWebhook("linear", { body, headers }, secret, { nowMs: now })
 		assert.equal(result.ok, valid)
 		if (valid) {
@@ -310,7 +315,7 @@ test("Linear and this library agree on a signed body and its freshness", async (
 	}
 })
 
-test("Paddle and this library enforce the same signature freshness limit", async () => {
+void test("Paddle and this library enforce the same signature freshness limit", async () => {
 	const sdk = new Paddle("paddle_example_api_key")
 	const secret = "pdl_ntfset_example_webhook_secret"
 	const event = "transaction.completed"
@@ -342,7 +347,7 @@ const polarKeys = [
 ]
 
 for (const [format, secret, key] of polarKeys) {
-	test(`Polar signatures using ${format} key material`, async () => {
+	void test(`Polar signatures using ${format} key material`, async () => {
 		const body = Buffer.from('{"type":"fixture.unsupported"}')
 		const now = nowSeconds()
 		const headers =

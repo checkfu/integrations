@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { evaluateLifecycleCoverage } from "../scripts/lifecycle-coverage.mjs"
 
-test("executable lifecycle coverage accounts for all documented webhook registrations and polling cursor shapes", () => {
+void test("executable lifecycle coverage accounts for all documented webhook registrations and polling cursor shapes", () => {
 	const { summary, registrations, polls } = evaluateLifecycleCoverage()
 	assert.ok(
 		summary.registrationsTotal >= 44,

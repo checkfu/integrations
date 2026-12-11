@@ -20,7 +20,7 @@ const now = 1_800_000_000_000
 const timestamp = String(now / 1000)
 const body = Buffer.from('{"text":"café"}\n')
 
-test("verifies the webhook delivery ID, raw bytes, and timestamp on a signed request", async () => {
+void test("verifies the webhook delivery ID, raw bytes, and timestamp on a signed request", async () => {
 	const key = randomBytes(32)
 	const secret = "whsec_" + key.toString("base64")
 	const id = "delivery_1"
@@ -33,7 +33,7 @@ test("verifies the webhook delivery ID, raw bytes, and timestamp on a signed req
 	assert.equal(await verifiedStandardId(body, headers, secret, now), null)
 })
 
-test("verifies a Discord interaction with a generated application key", async () => {
+void test("verifies a Discord interaction with a generated application key", async () => {
 	const { publicKey, privateKey } = generateKeyPairSync("ed25519")
 	const key = publicKey.export({ type: "spki", format: "der" }).subarray(-32).toString("hex")
 	const signature = sign(null, Buffer.concat([Buffer.from(timestamp), body]), privateKey)
@@ -47,7 +47,7 @@ test("verifies a Discord interaction with a generated application key", async ()
 })
 
 // https://docs.discord.com/developers/interactions/receiving-and-responding
-test("decodes authenticated Discord guild commands and supplies private interaction responses", async () => {
+void test("decodes authenticated Discord guild commands and supplies private interaction responses", async () => {
 	const { publicKey, privateKey } = generateKeyPairSync("ed25519")
 	const key = publicKey.export({ type: "spki", format: "der" }).subarray(-32).toString("hex")
 	function signed(bytes) {
@@ -113,7 +113,7 @@ test("decodes authenticated Discord guild commands and supplies private interact
 	})
 })
 
-test("Discord replies edit the original interaction without following redirects or pinging mentions", async () => {
+void test("Discord replies edit the original interaction without following redirects or pinging mentions", async () => {
 	const reply = discordReplyRequest("123", "test_token", "@everyone")
 	assert.equal(reply.url, "https://discord.com/api/v10/webhooks/123/test_token/messages/@original")
 	assert.equal(reply.method, "PATCH")

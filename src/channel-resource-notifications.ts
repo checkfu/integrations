@@ -38,7 +38,7 @@ function ruleFor(source: CatalogChannelSource) {
 		: source.reference.surfaces.channel?.resource_notification
 }
 
-function coordinate(value: unknown, pattern?: string): value is string {
+function coordinate<T>(value: T, pattern?: string): value is T & string {
 	return (
 		typeof value === "string" &&
 		value.length <= 256 &&
@@ -54,8 +54,9 @@ function scopeFor(rule: ChannelResourceNotification, inputs: Values): Values | n
 		entries.some(
 			([key, pattern]) => !Object.hasOwn(inputs, key) || !coordinate(inputs[key], pattern),
 		)
-	)
+	) {
 		return null
+	}
 	return inputs
 }
 
@@ -75,8 +76,9 @@ function fixedUrl(base: string, path: string | null) {
 		path === null ||
 		!path.startsWith("/") ||
 		path.startsWith("//")
-	)
+	) {
 		return null
+	}
 	const request = URL.parse(path, origin)
 	return request === null ||
 		request.origin !== origin.origin ||
@@ -98,7 +100,9 @@ export function channelResourceMessageRequest(
 ): ResourceRequest | null {
 	const rule = ruleFor(source)
 	const scope = rule === undefined ? null : scopeFor(rule, inputs)
-	if (rule === undefined || scope === null || !coordinate(id, rule.id_pattern)) return null
+	if (rule === undefined || scope === null || !coordinate(id, rule.id_pattern)) {
+		return null
+	}
 	return scopedMessageRequest(rule, scope, id)
 }
 
@@ -122,8 +126,10 @@ function matchesRequest(rule: ChannelResourceNotification, lookup: ResourceReque
 	)
 }
 
-function notificationItems(raw: Uint8Array, path: string): readonly unknown[] | null {
-	if (raw.byteLength > 32 * 1024) return null
+function notificationItems(raw: Uint8Array, path: string): ReadonlyArray<unknown> | null {
+	if (raw.byteLength > 32 * 1024) {
+		return null
+	}
 	try {
 		const payload: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(raw))
 		const items = bodyValue(payload, path)
@@ -138,16 +144,21 @@ export async function channelResourceRequests(
 	source: CatalogChannelSource,
 	raw: Uint8Array,
 	binding: NotificationBinding,
-): Promise<readonly ResourceRequest[] | null> {
+): Promise<ReadonlyArray<ResourceRequest> | null> {
 	const rule = ruleFor(source)
-	if (rule === undefined || !coordinate(binding.subscription) || !coordinate(binding.tenant))
+	if (rule === undefined || !coordinate(binding.subscription) || !coordinate(binding.tenant)) {
 		return null
+	}
 	const scope = scopeFor(rule, binding.inputs)
-	if (scope === null) return null
+	if (scope === null) {
+		return null
+	}
 	const { notification } = rule
 	const items = notificationItems(raw, notification.items)
-	if (items === null) return null
-	const reads: ResourceRequest[] = []
+	if (items === null) {
+		return null
+	}
+	const reads: Array<ResourceRequest> = []
 	const seen = new Set<string>()
 	for (const item of items) {
 		const id = bodyValue(item, notification.id)
@@ -158,16 +169,21 @@ export async function channelResourceRequests(
 			bodyValue(item, notification.tenant) !== binding.tenant ||
 			!matchesJsonFields(item, notification.when, false) ||
 			bodyValue(item, notification.resource) !== render(rule.resource_template, { ...scope, id })
-		)
+		) {
 			continue
+		}
 		const proof = await verifyToken(
 			bodyValue(item, notification.token),
 			binding.secret,
 			notification.token_max_length,
 		)
-		if (typeof proof === "string") continue
+		if (typeof proof === "string") {
+			continue
+		}
 		const request = scopedMessageRequest(rule, scope, id)
-		if (request === null) continue
+		if (request === null) {
+			continue
+		}
 		seen.add(id)
 		reads.push(request)
 	}
@@ -218,15 +234,18 @@ export async function readChannelResourceMessage(
 		!Number.isFinite(occurredAt) ||
 		occurredAt > nowMs ||
 		nowMs - occurredAt > maxAgeMs
-	)
+	) {
 		return null
+	}
 	return { id: lookup.id, sender, content, format, occurredAt }
 }
 
 /** Prepare the identity read used to pin the delegated reply author. */
 export function channelResourceIdentityRequest(source: CatalogChannelSource) {
 	const rule = ruleFor(source)
-	if (rule?.reply === undefined) return null
+	if (rule?.reply === undefined) {
+		return null
+	}
 	const url = fixedUrl(rule.base_url, rule.reply.identity.request)
 	return url === null
 		? null
@@ -262,8 +281,9 @@ export function channelResourceReplyRequest(
 		text === "" ||
 		text.length > 16_384 ||
 		!/^\/[a-z][a-z0-9_-]*$/iu.test(rule.reply.suffix)
-	)
+	) {
 		return null
+	}
 	const body = renderChannelFields(rule.reply.body, (key) => (key === "text" ? text : null))
 	return {
 		credential: rule.credential,
@@ -334,8 +354,9 @@ function scopedCallbacks({ callback, lifecycleCallback, nonce }: ResourceCallbac
 		!valid(lifecycle, lifecycleCallback) ||
 		delivery.origin !== lifecycle.origin ||
 		delivery.pathname === lifecycle.pathname
-	)
+	) {
 		return null
+	}
 	return [delivery, lifecycle] as const
 }
 
@@ -343,7 +364,7 @@ function parseTimestamp(value: unknown): number {
 	return typeof value === "string" &&
 		/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/u.test(value)
 		? Date.parse(value)
-		: NaN
+		: Number.NaN
 }
 
 function resourceSubscription(
@@ -360,8 +381,9 @@ function resourceSubscription(
 		input.token.length > rule.notification.token_max_length ||
 		!/^[!-~]+$/u.test(input.token) ||
 		!Number.isSafeInteger(input.nowMs)
-	)
+	) {
 		return null
+	}
 	const registration = rule.registration
 	const scope = scopeFor(rule, input.inputs)
 	const resource = scope === null ? null : render(registration.resource, scope)
@@ -374,8 +396,9 @@ function resourceSubscription(
 		!Number.isFinite(expiry) ||
 		lifetime < registration.min_lifetime_seconds * 1000 ||
 		lifetime > registration.max_lifetime_seconds * 1000
-	)
+	) {
 		return null
+	}
 	return { rule, registration, collection, resource, expiry }
 }
 
@@ -392,7 +415,9 @@ function subscriptionRequest(url: string, method: "POST" | "PATCH", body: JsonOb
 export function channelResourceSubscriptionSetup(source: CatalogChannelSource) {
 	const rule = ruleFor(source)
 	const setup = rule?.registration?.setup
-	if (rule === undefined || setup === undefined) return null
+	if (rule === undefined || setup === undefined) {
+		return null
+	}
 	const fields = Object.entries(rule.inputs).flatMap(([id, pattern]) => {
 		const label = Object.hasOwn(setup.input_labels, id) ? setup.input_labels[id] : undefined
 		return label === undefined ? [] : [{ id, label, pattern }]
@@ -410,10 +435,13 @@ export function channelResourceSubscriptionDestinations(
 		rule?.registration === undefined ||
 		rule.reply === undefined ||
 		!rule.request.endsWith("/{id}")
-	)
+	) {
 		return null
+	}
 	const scope = scopeFor(rule, inputs)
-	if (scope === null) return null
+	if (scope === null) {
+		return null
+	}
 	const identity = fixedUrl(rule.base_url, rule.reply.identity.request)
 	const subscriptions = fixedUrl(rule.base_url, rule.registration.collection)
 	const messages = fixedUrl(
@@ -441,17 +469,17 @@ export function createChannelResourceSubscription(
 	input: ChannelResourceSubscriptionInput,
 ) {
 	const plan = resourceSubscription(source, input)
-	if (plan === null) return null
-	const fields: Values = {
-		resource: plan.resource,
-		callback: input.callback,
-		lifecycle_callback: input.lifecycleCallback,
-		expires_at: input.expiresAt,
-		secret: input.token,
+	if (plan === null) {
+		return null
 	}
-	const body = renderChannelFields(plan.registration.create, (key) =>
-		Object.hasOwn(fields, key) ? (fields[key] ?? null) : null,
-	)
+	const fields = new Map([
+		["resource", plan.resource],
+		["callback", input.callback],
+		["lifecycle_callback", input.lifecycleCallback],
+		["expires_at", input.expiresAt],
+		["secret", input.token],
+	])
+	const body = renderChannelFields(plan.registration.create, (key) => fields.get(key) ?? null)
 	return {
 		credential: plan.rule.credential,
 		request: subscriptionRequest(plan.collection, "POST", body),
@@ -504,25 +532,29 @@ async function readResourceSubscriptionReceipt(
 		!Number.isFinite(expiry) ||
 		expiry <= input.nowMs ||
 		expiry > plan.expiry
-	)
+	) {
 		return null
+	}
 	const token = bodyValue(body, receipt.token)
 	if (
 		token !== undefined &&
 		token !== null &&
 		typeof (await verifyToken(token, input.token, plan.rule.notification.token_max_length)) ===
 			"string"
-	)
+	) {
 		return null
+	}
 	return { id, expiresAt }
 }
 
 function subscriptionPageUrl(
 	collection: string,
-	allowed: readonly string[],
+	allowed: ReadonlyArray<string>,
 	cursor: unknown,
 ): string | null {
-	if (typeof cursor !== "string" || cursor.length > 2048) return null
+	if (typeof cursor !== "string" || cursor.length > 2048) {
+		return null
+	}
 	const url = URL.parse(cursor)
 	const scope = new URL(collection)
 	if (
@@ -533,8 +565,9 @@ function subscriptionPageUrl(
 		url.username !== "" ||
 		url.password !== "" ||
 		url.hash !== ""
-	)
+	) {
 		return null
+	}
 	const query = [...url.searchParams]
 	return query.length === 1 &&
 		query.every(([key, value]) => allowed.includes(key.toLowerCase()) && value !== "")
@@ -550,7 +583,9 @@ export function channelResourceSubscriptionListRequest(
 ) {
 	const plan = resourceSubscription(source, input)
 	const list = plan?.registration.list
-	if (plan === null || list === undefined) return null
+	if (plan === null || list === undefined) {
+		return null
+	}
 	const url =
 		next === undefined
 			? plan.collection
@@ -574,16 +609,24 @@ export async function readChannelResourceSubscriptionPage(
 	}
 	const body = await readJson(response, 128 * 1024)
 	const rows = bodyValue(body, list.items)
-	if (!isRecord(body) || !Array.isArray(rows) || rows.length > 256) return null
+	if (!isRecord(body) || !Array.isArray(rows) || rows.length > 256) {
+		return null
+	}
 	const link = Object.hasOwn(body, list.next_link) ? body[list.next_link] : undefined
 	const next =
 		link === undefined ? null : subscriptionPageUrl(plan.collection, list.cursor_query, link)
-	if (link !== undefined && next === null) return null
+	if (link !== undefined && next === null) {
+		return null
+	}
 	let match: Awaited<ReturnType<typeof readResourceSubscriptionReceipt>> = null
 	for (const row of rows) {
 		const current = await readResourceSubscriptionReceipt(plan, row, input)
-		if (current === null) continue
-		if (match !== null) return null
+		if (current === null) {
+			continue
+		}
+		if (match !== null) {
+			return null
+		}
 		match = current
 	}
 	return { match, next }
@@ -595,7 +638,9 @@ export function maintainChannelResourceSubscription(
 	input: ChannelResourceSubscriptionInput,
 ) {
 	const plan = resourceSubscription(source, input)
-	if (plan === null || !coordinate(subscription)) return null
+	if (plan === null || !coordinate(subscription)) {
+		return null
+	}
 	const url = plan.collection + "/" + encodeURIComponent(subscription)
 	const body = renderChannelFields(plan.registration.renew, (key) =>
 		key === "expires_at" ? input.expiresAt : null,
@@ -625,8 +670,9 @@ export function channelResourceValidation(
 		request.body.byteLength !== 0 ||
 		!callbacks.some((callback) => request.url.startsWith(callback.href + "?")) ||
 		url.hash !== ""
-	)
+	) {
 		return null
+	}
 	const values = [...url.searchParams]
 	const value = values[0]?.[1]
 	if (
@@ -636,8 +682,9 @@ export function channelResourceValidation(
 		value.length > 2048 ||
 		!/^[ -~]+$/u.test(value) ||
 		/[<>]/u.test(value)
-	)
+	) {
 		return null
+	}
 	return {
 		status: 200,
 		headers: {
@@ -663,8 +710,9 @@ export async function channelResourceLifecycle(
 		scopeFor(rule, binding.inputs) === null ||
 		!coordinate(binding.subscription) ||
 		!coordinate(binding.tenant)
-	)
+	) {
 		return []
+	}
 	const { notification } = rule
 	const actions = new Set<ChannelResourceRegistration["lifecycle"]["actions"][string]>()
 	for (const item of notificationItems(raw, notification.items) ?? []) {
@@ -674,8 +722,9 @@ export async function channelResourceLifecycle(
 			!Object.hasOwn(lifecycle.actions, event) ||
 			bodyValue(item, notification.subscription) !== binding.subscription ||
 			bodyValue(item, notification.tenant) !== binding.tenant
-		)
+		) {
 			continue
+		}
 		const action = lifecycle.actions[event]
 		if (
 			action === undefined ||
@@ -685,8 +734,9 @@ export async function channelResourceLifecycle(
 				binding.secret,
 				notification.token_max_length,
 			)) === "string"
-		)
+		) {
 			continue
+		}
 		actions.add(action)
 	}
 	return [...actions]

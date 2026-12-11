@@ -7,14 +7,14 @@ export type OutboundHost =
 	| {
 			readonly kind: "setting"
 			readonly authority: string
-			readonly fields: readonly SettingField[]
+			readonly fields: ReadonlyArray<SettingField>
 	  }
 	| { readonly kind: "discovery"; readonly address: string }
 	| { readonly kind: "delivery"; readonly field: string }
 
 function authorityOf(
 	address: string,
-	fields: readonly SettingField[],
+	fields: ReadonlyArray<SettingField>,
 	values: Values,
 ): OutboundHost {
 	const authority = /^https:\/\/([^/?#]+)/u.exec(address)?.[1]
@@ -23,8 +23,9 @@ function authorityOf(
 	}
 	const names = settingNames(authority)
 	const authorityFields = fields.filter(({ id }) => names.has(id))
-	if (authorityFields.length !== names.size)
+	if (authorityFields.length !== names.size) {
 		throw new Error("An outbound address uses an undeclared hostname setting.")
+	}
 	if (
 		authorityFields.some(
 			({ id, default: fallback }) =>
@@ -39,7 +40,7 @@ function authorityOf(
 	}
 }
 
-function credentialAddresses(credential: CredentialDefinition): readonly (string | undefined)[] {
+function credentialAddresses(credential: CredentialDefinition): ReadonlyArray<string | undefined> {
 	switch (credential.type) {
 		case "secret":
 			return []
@@ -59,7 +60,7 @@ const keyAddress = (spec: EventVerifier | undefined) =>
 export function allowedHosts(
 	definition: Definition,
 	settings: Values = {},
-): readonly OutboundHost[] {
+): ReadonlyArray<OutboundHost> {
 	const { reference } = definition
 	const credentials = Object.values(reference.credentials)
 	const addresses = credentials.flatMap(credentialAddresses)
@@ -71,27 +72,42 @@ export function allowedHosts(
 	const deliveryFields = new Set<string>()
 
 	if ("speaks" in reference) {
-		for (const protocol of reference.speaks) addresses.push(protocol.base_url)
+		for (const protocol of reference.speaks) {
+			addresses.push(protocol.base_url)
+		}
 	} else {
 		const { api, mcp, events, channel } = reference.surfaces
 		addresses.push(api?.base_url, mcp?.url, keyAddress(events?.verify))
-		for (const verifier of events?.more_verify ?? []) addresses.push(keyAddress(verifier))
-		if (api?.type === "openapi")
+		for (const verifier of events?.more_verify ?? []) {
+			addresses.push(keyAddress(verifier))
+		}
+		if (api?.type === "openapi") {
 			addresses.push(api.description, api.document_base_url, ...(api.more_descriptions ?? []))
+		}
 		if (channel?.base !== undefined) {
 			const field = /^\{body\.([A-Za-z][A-Za-z0-9_.-]*)\}$/u.exec(channel.base)?.[1]
-			if (field === undefined) addresses.push(channel.base)
-			else deliveryFields.add(field)
+			if (field === undefined) {
+				addresses.push(channel.base)
+			} else {
+				deliveryFields.add(field)
+			}
 		}
-		for (const rule of channel?.messages ?? []) addresses.push(rule.files?.base_url)
+		for (const rule of channel?.messages ?? []) {
+			addresses.push(rule.files?.base_url)
+		}
 	}
 
 	const targets = new Map<string, OutboundHost>()
 	for (const address of addresses) {
-		if (address === undefined) continue
+		if (address === undefined) {
+			continue
+		}
 		const destination = authorityOf(address, reference.settings ?? [], settings)
-		if (destination.kind === "host") targets.set(destination.host, destination)
-		else if (destination.kind === "setting") targets.set(destination.authority, destination)
+		if (destination.kind === "host") {
+			targets.set(destination.host, destination)
+		} else if (destination.kind === "setting") {
+			targets.set(destination.authority, destination)
+		}
 	}
 	return [
 		...[...targets]

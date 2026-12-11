@@ -1,3 +1,4 @@
+import { hasControlCharacter } from "./control-characters.ts"
 import type { EventVerifier, TimestampRule } from "./definition.js"
 import {
 	decodeBase64,
@@ -54,9 +55,13 @@ export interface HmacVerificationOptions extends SignedWebhookOptions {
 }
 
 export function hmacKeyBytes(spec: Pick<EventVerifier, "secret">, secret: string) {
-	if (secret === "") return null
+	if (secret === "") {
+		return null
+	}
 	const prefix = spec.secret?.strip_prefix
-	if (prefix !== undefined && !secret.startsWith(prefix)) return null
+	if (prefix !== undefined && !secret.startsWith(prefix)) {
+		return null
+	}
 	const value = secret.slice(prefix?.length ?? 0)
 	switch (spec.secret?.decode) {
 		case "base64":
@@ -78,15 +83,18 @@ function headerFields(spec: HmacVerifier) {
 
 function capture(fragment: string, marker: string, raw: string): string | null {
 	const index = fragment.indexOf(marker)
-	if (index < 0) return null
+	if (index < 0) {
+		return null
+	}
 	const prefix = fragment.slice(0, index)
 	const suffix = fragment.slice(index + marker.length)
 	if (
 		!raw.startsWith(prefix) ||
 		!raw.endsWith(suffix) ||
 		raw.length <= prefix.length + suffix.length
-	)
+	) {
 		return null
+	}
 	return raw.slice(prefix.length, raw.length - suffix.length)
 }
 
@@ -96,8 +104,9 @@ function configuredAddress(value: string | undefined): string | null {
 		value.length > 2048 ||
 		!value.startsWith("https://") ||
 		/[\s\\#]/u.test(value)
-	)
+	) {
 		return null
+	}
 	const url = URL.parse(value)
 	return url !== null && url.username === "" && url.password === "" ? value : null
 }
@@ -109,14 +118,20 @@ function decodeFormField(value: string): string {
 function canonicalForm(body: Uint8Array): string | null {
 	try {
 		const text = formDecoder.decode(body)
-		if (/[\u0000-\u0020\u007f]/u.test(text)) return null
+		if (hasControlCharacter(text) || text.includes(" ")) {
+			return null
+		}
 		const fields = new Map<string, string>()
 		for (const entry of text.split("&")) {
 			const separator = entry.indexOf("=")
-			if (separator <= 0) return null
+			if (separator <= 0) {
+				return null
+			}
 			const name = decodeFormField(entry.slice(0, separator))
 			const value = decodeFormField(entry.slice(separator + 1))
-			if (!/^[A-Za-z0-9_.-]+$/u.test(name) || value.includes("\0") || fields.has(name)) return null
+			if (!/^[A-Za-z0-9_.-]+$/u.test(name) || value.includes("\0") || fields.has(name)) {
+				return null
+			}
 			fields.set(name, value)
 		}
 		return [...fields.keys()]
@@ -136,7 +151,9 @@ function signedContent(
 ) {
 	if (spec.signed_content === timestampSuffixSignedContent) {
 		// A JSON object ends before the timestamp begins.
-		if (timestamp === null || !isRecord(parsePayload(body))) return null
+		if (timestamp === null || !isRecord(parsePayload(body))) {
+			return null
+		}
 		const suffix = encoder.encode(timestamp)
 		const content = new Uint8Array(body.length + suffix.length)
 		content.set(body)
@@ -153,7 +170,8 @@ function signedContent(
 		if (
 			address === null ||
 			!/^https:\/\/[^/?#]+/u.test(address) ||
-			/[\u0000-\u001f\u007f]|%(?![0-9a-f]{2})/iu.test(address) ||
+			hasControlCharacter(address) ||
+			/%(?![0-9a-f]{2})/iu.test(address) ||
 			(rejectedParameter !== undefined && new URL(address).searchParams.has(rejectedParameter))
 		) {
 			return null
@@ -163,7 +181,9 @@ function signedContent(
 	}
 	const signingId = spec.signing_id?.slice(1, -1).toLowerCase()
 	const prefix = renderValue(spec.signed_content.slice(0, -"{body}".length), (name) => {
-		if (name === "timestamp") return timestamp
+		if (name === "timestamp") {
+			return timestamp
+		}
 		const value = nonempty(readValue(name, headers, null))
 		return name.toLowerCase() === signingId && value !== null && !isOpaqueId(value) ? null : value
 	})
@@ -177,12 +197,13 @@ function isoTimestamp(value: unknown): number {
 			value,
 		)
 	) {
-		return NaN
+		return Number.NaN
 	}
 	const date = value.slice(0, 10)
 	const midnight = new Date(date + "T00:00:00Z")
-	if (!Number.isFinite(midnight.getTime()) || midnight.toISOString().slice(0, 10) !== date)
-		return NaN
+	if (!Number.isFinite(midnight.getTime()) || midnight.toISOString().slice(0, 10) !== date) {
+		return Number.NaN
+	}
 	return Date.parse(value)
 }
 
@@ -192,7 +213,9 @@ function timestampValid(
 	limit: number,
 	nowMs: number,
 ): boolean {
-	if (unit === "s") return typeof value === "string" && isFreshTimestamp(value, limit, nowMs)
+	if (unit === "s") {
+		return typeof value === "string" && isFreshTimestamp(value, limit, nowMs)
+	}
 	const time = unit === "iso" ? isoTimestamp(value) : value
 	return (
 		typeof time === "number" && Number.isSafeInteger(time) && Math.abs(nowMs - time) <= limit * 1000
@@ -206,15 +229,22 @@ export async function verifyHmac(
 	{ nowMs, receiverUrl, timestampToleranceSeconds }: HmacVerificationOptions,
 ): Promise<SignatureResult> {
 	const key = hmacKeyBytes(spec, secret)
-	if (key === null || key.byteLength === 0) return "secret"
-	const headers = [spec.header, ...(spec.more_headers ?? [])]
-		.map((name) => request.headers.get(name))
-		.filter((value): value is string => value !== null && value.length <= signatureLimit)
-	if (headers.length === 0) return "signature"
+	if (key === null || key.byteLength === 0) {
+		return "secret"
+	}
+	const headers = [spec.header, ...(spec.more_headers ?? [])].flatMap((name) => {
+		const value = request.headers.get(name)
+		return value !== null && value.length <= signatureLimit ? [value] : []
+	})
+	if (headers.length === 0) {
+		return "signature"
+	}
 
 	const { fragments, separator } = headerFields(spec)
 	const signatureFormat = fragments.find((fragment) => fragment.includes("{signature}"))
-	if (signatureFormat === undefined) return "signature"
+	if (signatureFormat === undefined) {
+		return "signature"
+	}
 	const values =
 		separator === undefined
 			? headers
@@ -250,20 +280,29 @@ export async function verifyHmac(
 			/^(?:0|[1-9][0-9]{0,15})$/u.test(timestamp)
 				? Number(timestamp)
 				: timestamp
-		if (captures.length > 1 || !timestampValid(time, timestampRule.unit, tolerance, nowMs))
+		if (captures.length > 1 || !timestampValid(time, timestampRule.unit, tolerance, nowMs)) {
 			return "timestamp"
+		}
 	}
 	const content = signedContent(spec, request, timestamp, receiverUrl)
-	if (content === null) return "signature"
+	if (content === null) {
+		return "signature"
+	}
 	const { hash, byteLength } = algorithms[spec.type]
 	const mac = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash }, false, ["verify"])
 	for (const value of values) {
 		const signature = capture(signatureFormat, "{signature}", value)
-		if (signature === null) continue
+		if (signature === null) {
+			continue
+		}
 		const bytes =
 			spec.encoding === "hex" ? decodeHex(signature, byteLength) : decodeBase64(signature)
-		if (bytes?.length !== byteLength || !(await crypto.subtle.verify("HMAC", mac, bytes, content)))
+		if (
+			bytes?.length !== byteLength ||
+			!(await crypto.subtle.verify("HMAC", mac, bytes, content))
+		) {
 			continue
+		}
 		if (
 			timestampRule !== undefined &&
 			typeof tolerance === "number" &&
@@ -292,7 +331,9 @@ export async function signHmacRequest(
 	receiverUrl?: string,
 ): Promise<WebhookRequest> {
 	const key = hmacKeyBytes(spec, secret)
-	if (key === null || key.byteLength === 0) throw new Error("Invalid webhook signing secret.")
+	if (key === null || key.byteLength === 0) {
+		throw new Error("Invalid webhook signing secret.")
+	}
 	const headers = new Headers()
 	const unit = spec.timestamp?.unit
 	const time =
@@ -301,12 +342,19 @@ export async function signHmacRequest(
 			: String(Math.floor(unit === "ms" ? nowMs : nowMs / 1000))
 	const timeHeader = spec.timestamp?.value?.match(/^\{header\.([^{}]+)\}$/u)?.[1]
 	const idHeader = (spec.signing_id ?? idTemplate)?.match(/^\{header\.([^{}]+)\}$/u)?.[1]
-	if (timeHeader !== undefined) headers.set(timeHeader, time)
-	if (idHeader !== undefined) headers.set(idHeader, id)
-	if (spec.signed_content === sortedFormSignedContent)
+	if (timeHeader !== undefined) {
+		headers.set(timeHeader, time)
+	}
+	if (idHeader !== undefined) {
+		headers.set(idHeader, id)
+	}
+	if (spec.signed_content === sortedFormSignedContent) {
 		headers.set("content-type", "application/x-www-form-urlencoded")
+	}
 	const content = signedContent(spec, { body, headers }, time, receiverUrl)
-	if (content === null) throw new Error("Missing signed webhook inputs.")
+	if (content === null) {
+		throw new Error("Missing signed webhook inputs.")
+	}
 	const { hash } = algorithms[spec.type]
 	const signingKey = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash }, false, [
 		"sign",

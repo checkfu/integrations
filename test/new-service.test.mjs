@@ -9,7 +9,7 @@ import { parse } from "yaml"
 
 const script = fileURLToPath(new URL("../scripts/new.mjs", import.meta.url))
 
-test("a service draft is created once under the catalog directory", async () => {
+void test("a service draft is created once under the catalog directory", async () => {
 	const root = await mkdtemp(join(tmpdir(), "integration-service-draft-"))
 	try {
 		const services = join(root, "catalog", "services")

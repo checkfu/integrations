@@ -1,11 +1,11 @@
 import type { ChannelDefinition } from "./channels.js"
 import type { WebhookAdapter, WebhookFieldFormat } from "./webhooks.js"
 
-export type JsonValue = null | boolean | number | string | readonly JsonValue[] | JsonObject
+export type JsonValue = null | boolean | number | string | ReadonlyArray<JsonValue> | JsonObject
 export type JsonObject = { readonly [key: string]: JsonValue }
 
 export interface VendorSource {
-	readonly from: readonly string[]
+	readonly from: ReadonlyArray<string>
 	readonly read: string
 	readonly quote?: string
 }
@@ -21,13 +21,13 @@ export interface FormField {
 
 export interface SettingField extends FormField {
 	readonly default?: string
-	readonly choices?: readonly {
+	readonly choices?: ReadonlyArray<{
 		readonly value: string
 		readonly label: string
 		readonly hosts: Readonly<Record<string, string>>
-		readonly surfaces?: readonly (keyof ServiceSurfaces)[]
-	}[]
-	readonly host?: { readonly owner_named?: boolean; readonly suffixes?: readonly string[] }
+		readonly surfaces?: ReadonlyArray<keyof ServiceSurfaces>
+	}>
+	readonly host?: { readonly owner_named?: boolean; readonly suffixes?: ReadonlyArray<string> }
 }
 
 interface CredentialDescription {
@@ -36,13 +36,13 @@ interface CredentialDescription {
 }
 
 interface OAuthDescription extends CredentialDescription {
-	readonly client?: { readonly setup: readonly string[] }
+	readonly client?: { readonly setup: ReadonlyArray<string> }
 }
 
 export type CredentialDefinition =
 	| (CredentialDescription & {
 			readonly type: "secret"
-			readonly fields: readonly FormField[]
+			readonly fields: ReadonlyArray<FormField>
 			readonly two_secrets?: JsonObject
 	  })
 	| (OAuthDescription & {
@@ -52,7 +52,7 @@ export type CredentialDefinition =
 			readonly authorization_params?: Readonly<Record<string, string>>
 			readonly client_auth?: string
 			readonly scope_separator?: string
-			readonly scopes?: readonly string[]
+			readonly scopes?: ReadonlyArray<string>
 			readonly refresh?: {
 				readonly default_lifetime_seconds?: number
 				readonly include_redirect_uri?: boolean
@@ -69,7 +69,7 @@ export type CredentialDefinition =
 	| (OAuthDescription & {
 			readonly type: "client_credentials"
 			readonly client_auth?: string
-			readonly scopes?: readonly string[]
+			readonly scopes?: ReadonlyArray<string>
 			readonly token_url: string
 	  })
 
@@ -90,13 +90,13 @@ export interface CredentialAcceptance {
 interface VendorReference {
 	readonly domain: string
 	readonly credentials: Readonly<Record<string, CredentialDefinition>>
-	readonly settings?: readonly SettingField[]
+	readonly settings?: ReadonlyArray<SettingField>
 	readonly sources: Readonly<Record<string, VendorSource>>
-	readonly gaps?: readonly {
+	readonly gaps?: ReadonlyArray<{
 		readonly surface: keyof ServiceSurfaces | "sign-in" | "settings"
 		readonly needs: string
 		readonly detail: string
-	}[]
+	}>
 	/** `false` keeps the service out of the weekly credential-free probes. */
 	readonly probe?: false
 	readonly probe_reason?: string
@@ -113,7 +113,7 @@ export interface ApiActionExample {
 		readonly headers?: Readonly<Record<string, string>>
 		readonly body?: JsonObject | string
 	}
-	readonly rejected_inputs?: readonly JsonObject[]
+	readonly rejected_inputs?: ReadonlyArray<JsonObject>
 	readonly operation?: { readonly path: string } & (
 		| {
 				readonly status: 200 | 201
@@ -130,7 +130,7 @@ export interface ApiAction {
 	readonly request_media_type?: "application/json" | `application/${string}+json`
 	readonly response_media_type?: "application/json" | `application/${string}+json`
 	readonly success_status?: 200 | 201 | 202 | 204
-	readonly examples?: readonly ApiActionExample[]
+	readonly examples?: ReadonlyArray<ApiActionExample>
 	readonly input?: Readonly<
 		Record<
 			string,
@@ -138,7 +138,7 @@ export interface ApiAction {
 				readonly type: string
 				readonly description?: string
 				readonly required?: boolean
-				readonly enum?: readonly JsonValue[]
+				readonly enum?: ReadonlyArray<JsonValue>
 				readonly in?: string
 			}
 		>
@@ -158,21 +158,21 @@ export interface ApiCheckExample {
 		readonly body?: JsonObject
 	}
 	readonly auth_headers: Readonly<Record<string, string>>
-	readonly setup_credentials?: readonly string[]
+	readonly setup_credentials?: ReadonlyArray<string>
 	readonly response: {
-		readonly body: JsonObject | readonly JsonValue[]
+		readonly body: JsonObject | ReadonlyArray<JsonValue>
 		readonly account: string | null
 	}
 	readonly action?: string
 	readonly denied_status?: number
-	readonly refused_responses?: readonly (JsonObject | readonly JsonValue[])[]
-	readonly rejected_settings?: readonly { readonly setting: string; readonly value: string }[]
+	readonly refused_responses?: ReadonlyArray<JsonObject | ReadonlyArray<JsonValue>>
+	readonly rejected_settings?: ReadonlyArray<{ readonly setting: string; readonly value: string }>
 }
 
 export interface ApiSurface {
 	readonly type: "openapi" | "actions" | "discovery" | "graphql"
-	readonly accepts?: readonly CredentialAcceptance[]
-	readonly actions?: readonly ApiAction[]
+	readonly accepts?: ReadonlyArray<CredentialAcceptance>
+	readonly actions?: ReadonlyArray<ApiAction>
 	readonly base_url?: string
 	readonly body?: string
 	readonly check?: {
@@ -184,29 +184,29 @@ export interface ApiSurface {
 		readonly expect?: JsonObject
 		readonly name?: string
 		readonly require_anonymous_denial?: true | "include_not_found"
-		readonly response_fields?: readonly string[]
+		readonly response_fields?: ReadonlyArray<string>
 		readonly response_type?: "array" | "object"
-		readonly examples?: readonly ApiCheckExample[]
+		readonly examples?: ReadonlyArray<ApiCheckExample>
 	}
 	readonly description?: string
 	readonly document_base_url?: string
-	readonly document_operations?: readonly string[]
+	readonly document_operations?: ReadonlyArray<string>
 	readonly document_path_item?: { readonly path: string; readonly openapi: string }
-	readonly document_omit_query_parameters?: readonly string[]
+	readonly document_omit_query_parameters?: ReadonlyArray<string>
 	readonly document_response_schemas?: false
 	readonly headers?: Readonly<Record<string, string>>
-	readonly more_descriptions?: readonly string[]
-	readonly reads?: readonly string[]
-	readonly refused?: readonly JsonObject[]
+	readonly more_descriptions?: ReadonlyArray<string>
+	readonly reads?: ReadonlyArray<string>
+	readonly refused?: ReadonlyArray<JsonObject>
 	readonly url?: string
-	readonly writes?: readonly string[]
+	readonly writes?: ReadonlyArray<string>
 }
 
 export interface McpEventArgumentHint {
 	readonly type: "string" | "boolean" | "integer" | "number"
 	readonly description?: string
 	readonly required?: boolean
-	readonly enum?: readonly (string | number | boolean)[]
+	readonly enum?: ReadonlyArray<string | number | boolean>
 }
 
 export interface McpEventEditorHint {
@@ -235,13 +235,13 @@ export interface McpEventProfileDefinition {
 		readonly max_bytes?: number
 		readonly max_depth?: number
 		readonly max_nodes?: number
-		readonly editor_hints?: readonly McpEventEditorHint[]
+		readonly editor_hints?: ReadonlyArray<McpEventEditorHint>
 	}
 }
 
 export interface McpSurface {
 	readonly url: string
-	readonly accepts?: readonly CredentialAcceptance[]
+	readonly accepts?: ReadonlyArray<CredentialAcceptance>
 	readonly registration?: "client_id_document" | "dynamic" | "preregistered"
 	readonly events?: McpEventProfileDefinition
 }
@@ -275,8 +275,8 @@ export interface EventVerifier {
 	readonly issuer?: string
 	readonly keys?: string
 	readonly keys_max_age_seconds?: number
-	readonly more_headers?: readonly string[]
-	readonly more_issuers?: readonly string[]
+	readonly more_headers?: ReadonlyArray<string>
+	readonly more_issuers?: ReadonlyArray<string>
 	readonly name?: string
 	readonly reject_url_query_parameter?: string
 	readonly secret?: { readonly decode?: string; readonly strip_prefix?: string }
@@ -317,7 +317,7 @@ export interface WebhookSubscription {
 	readonly response_events?: string
 	readonly response_events_format?: "comma" | "single" | "flags" | SubscriptionEventRecords
 	readonly endpoint_input?: string
-	readonly api_headers?: readonly string[]
+	readonly api_headers?: ReadonlyArray<string>
 	readonly secret: {
 		readonly from_response?: string
 		readonly generate?: boolean | { readonly max_length: number }
@@ -333,14 +333,14 @@ export interface WebhookSubscription {
 	readonly body?: JsonObject
 	readonly body_encoding?: "form"
 	readonly id?: string
-	readonly inputs?: readonly SubscriptionInputField[]
+	readonly inputs?: ReadonlyArray<SubscriptionInputField>
 	readonly lasts_seconds?: number
 	readonly expires_at?: string
 	readonly expect?: SubscriptionReceiptConditions
 	readonly response_example?: {
 		readonly source: string
 		readonly request_url?: string
-		readonly request_events?: readonly string[]
+		readonly request_events?: ReadonlyArray<string>
 		readonly request?: SubscriptionRequestExample & {
 			readonly at?: string
 			readonly inputs?: Readonly<Record<string, string>>
@@ -414,7 +414,7 @@ export interface WebhookSubscription {
 			readonly reply_field: string
 		}
 	}
-	readonly event_types?: readonly string[]
+	readonly event_types?: ReadonlyArray<string>
 	readonly require_events?: boolean
 	readonly types_as?: string | SubscriptionEventRecords
 	readonly deactivate?: {
@@ -436,9 +436,9 @@ interface WebhookExampleMetadata {
 
 export interface EventsSurface {
 	readonly verify: EventVerifier
-	readonly require_equal?: readonly (readonly [string, string])[]
-	readonly body_formats?: readonly ("json" | "form")[]
-	readonly examples?: readonly {
+	readonly require_equal?: ReadonlyArray<readonly [string, string]>
+	readonly body_formats?: ReadonlyArray<"json" | "form">
+	readonly examples?: ReadonlyArray<{
 		readonly name: string
 		readonly source: string
 		readonly at: string
@@ -448,7 +448,7 @@ export interface EventsSurface {
 		readonly expected:
 			| (WebhookExampleMetadata & {
 					readonly proof: "signature"
-					readonly events?: readonly WebhookExampleMetadata[]
+					readonly events?: ReadonlyArray<WebhookExampleMetadata>
 					readonly claimed?: { readonly event: string | null; readonly id: string | null }
 					readonly payload?: JsonValue
 			  })
@@ -459,33 +459,33 @@ export interface EventsSurface {
 					readonly account: null
 					readonly events?: never
 			  }
-	}[]
-	readonly accepts?: readonly CredentialAcceptance[]
+	}>
+	readonly accepts?: ReadonlyArray<CredentialAcceptance>
 	readonly batch?: string
 	readonly body?: string
 	readonly by_hand?: boolean
 	readonly deliveries_repeat?: boolean
-	readonly delivery_types?: readonly string[]
+	readonly delivery_types?: ReadonlyArray<string>
 	readonly event_id?: string
 	readonly event_id_from?: "signed_body_without_timestamp" | "authenticated_signature"
 	readonly event_account?: string
 	readonly field_formats?: Readonly<Partial<Record<"account" | "id", WebhookFieldFormat>>>
 	readonly event_type?: string
 	readonly event_type_fallback?: string
-	readonly event_shapes?: readonly {
+	readonly event_shapes?: ReadonlyArray<{
 		readonly value: string
-		readonly objects: readonly string[]
-		readonly absent?: readonly string[]
-		readonly when?: Readonly<Record<string, readonly string[]>>
-	}[]
+		readonly objects: ReadonlyArray<string>
+		readonly absent?: ReadonlyArray<string>
+		readonly when?: Readonly<Record<string, ReadonlyArray<string>>>
+	}>
 	readonly handshake?: {
 		readonly capture?: JsonObject
 		readonly respond?: JsonObject
 		readonly verify?: boolean
 		readonly when: JsonObject
 	}
-	readonly ignore_types?: readonly string[]
-	readonly more_verify?: readonly EventVerifier[]
+	readonly ignore_types?: ReadonlyArray<string>
+	readonly more_verify?: ReadonlyArray<EventVerifier>
 	readonly notification_poll?: { readonly poll: string } & (
 		| {
 				readonly auth: "registration_token"
@@ -504,14 +504,14 @@ export interface EventsSurface {
 	)
 	readonly occurred_at?: { readonly unit: "s" | "ms" | "iso"; readonly value: string }
 	readonly requires?: string
-	readonly setup?: readonly string[]
+	readonly setup?: ReadonlyArray<string>
 	readonly subscribe?: WebhookSubscription
-	readonly type_from_key?: { readonly in: string; readonly keys: readonly string[] }
-	readonly types?: readonly {
+	readonly type_from_key?: { readonly in: string; readonly keys: ReadonlyArray<string> }
+	readonly types?: ReadonlyArray<{
 		readonly type: string
 		readonly summary?: string
 		readonly subscribe_as?: string
-	}[]
+	}>
 }
 
 export interface ChannelFileRule {
@@ -520,10 +520,10 @@ export interface ChannelFileRule {
 	readonly name?: string
 	readonly media_type?: string
 	readonly size?: string
-	readonly url: readonly string[]
+	readonly url: ReadonlyArray<string>
 	readonly base_url: string
 	readonly credential: string
-	readonly scopes?: readonly string[]
+	readonly scopes?: ReadonlyArray<string>
 	readonly when?: JsonObject
 	readonly skip_when?: JsonObject
 	readonly skip_delivery_when?: JsonObject
@@ -554,7 +554,7 @@ export interface ChannelAdmissionRule {
 	readonly application: string
 	readonly message: string
 	readonly parent: string
-	readonly account_fields?: readonly string[]
+	readonly account_fields?: ReadonlyArray<string>
 	readonly when?: JsonObject
 	readonly when_present?: JsonObject
 	readonly installation: ChannelInstallationFields & { readonly items: string }
@@ -622,7 +622,7 @@ export interface ChannelResourceRegistration {
 	readonly list?: {
 		readonly items: string
 		readonly next_link: string
-		readonly cursor_query: readonly string[]
+		readonly cursor_query: ReadonlyArray<string>
 	}
 	readonly create: JsonObject
 	readonly renew: JsonObject
@@ -661,7 +661,7 @@ export interface ChannelResourceExample {
 }
 
 export interface ChannelResourceNotification {
-	readonly examples?: readonly ChannelResourceExample[]
+	readonly examples?: ReadonlyArray<ChannelResourceExample>
 	readonly base_url: string
 	readonly credential: string
 	readonly inputs: Readonly<Record<string, string>>
@@ -706,7 +706,9 @@ export interface ChannelSurface {
 	readonly resource_notification?: ChannelResourceNotification
 	readonly form_message_lookup?: FormMessageLookup
 	readonly base?: string
-	readonly credential_check?: ChannelInstallationFields & { readonly required: readonly string[] }
+	readonly credential_check?: ChannelInstallationFields & {
+		readonly required: ReadonlyArray<string>
+	}
 	readonly private_conversation_check?: ChannelPrivateConversationCheck
 	readonly shared_conversation?: {
 		readonly check: ChannelRequest
@@ -731,7 +733,7 @@ export interface ChannelSurface {
 				readonly reply_recipient?: never
 		  }
 	)
-	readonly messages: readonly {
+	readonly messages: ReadonlyArray<{
 		readonly admission?: ChannelAdmissionRule
 		readonly each?: string
 		readonly event: string
@@ -740,7 +742,7 @@ export interface ChannelSurface {
 		readonly kind: "direct" | "shared"
 		readonly respond?: JsonObject
 		readonly sender: string
-		readonly skip_if?: readonly string[]
+		readonly skip_if?: ReadonlyArray<string>
 		readonly space: string
 		readonly text:
 			| string
@@ -749,9 +751,9 @@ export interface ChannelSurface {
 					readonly value: string
 					readonly when?: JsonObject
 			  }
-		readonly thread?: readonly string[]
+		readonly thread?: ReadonlyArray<string>
 		readonly when?: JsonObject
-	}[]
+	}>
 	readonly reply: ChannelRequest & { readonly idempotency_key?: true }
 	readonly route?: string
 	readonly route_format?: "digits"
@@ -762,12 +764,12 @@ export interface CliSurface {
 	readonly command?: string
 	readonly credential?: string
 	readonly env?: string
-	readonly hosts?: readonly string[]
-	readonly install?: readonly {
+	readonly hosts?: ReadonlyArray<string>
+	readonly install?: ReadonlyArray<{
 		readonly manager: string
 		readonly package: string
 		readonly version: string
-	}[]
+	}>
 	readonly name: string
 }
 
@@ -776,7 +778,7 @@ export interface PollDefinition {
 	readonly summary: string
 	readonly credential: string
 	readonly request: string
-	readonly inputs?: readonly FormField[]
+	readonly inputs?: ReadonlyArray<FormField>
 	readonly query?: Readonly<Record<string, string | number | boolean>>
 	readonly page_size_parameter?: string
 	readonly minimum_page_size?: number
@@ -784,7 +786,7 @@ export interface PollDefinition {
 	readonly item_id: string
 	readonly occurred_at: {
 		readonly unit: "iso" | "s" | "ms"
-		readonly value: string | readonly string[]
+		readonly value: string | ReadonlyArray<string>
 	}
 	readonly cursor:
 		| {
@@ -860,7 +862,7 @@ export interface PollDefinition {
 				readonly more_field: string
 				readonly ordinal_field: string
 		  }
-	readonly examples: readonly {
+	readonly examples: ReadonlyArray<{
 		readonly source: string
 		readonly inputs: Readonly<Record<string, string>>
 		readonly settings?: Readonly<Record<string, string>>
@@ -873,16 +875,16 @@ export interface PollDefinition {
 		readonly headers?: Readonly<Record<string, string>>
 		readonly body: JsonValue
 		readonly start: string
-	}[]
+	}>
 }
 
 export interface ServiceSurfaces {
 	readonly api?: ApiSurface
 	readonly mcp?: McpSurface
-	readonly poll?: readonly PollDefinition[]
+	readonly poll?: ReadonlyArray<PollDefinition>
 	readonly events?: EventsSurface
 	readonly channel?: ChannelSurface
-	readonly cli?: readonly CliSurface[]
+	readonly cli?: ReadonlyArray<CliSurface>
 }
 
 interface DefinitionIdentity {
@@ -893,7 +895,7 @@ interface DefinitionIdentity {
 
 export interface ServiceDefinition extends DefinitionIdentity {
 	readonly reference: VendorReference & {
-		readonly categories: readonly string[]
+		readonly categories: ReadonlyArray<string>
 		readonly surfaces: ServiceSurfaces
 	}
 	readonly surfaces?: {
@@ -918,7 +920,7 @@ export interface ProviderDefinition extends DefinitionIdentity {
 		readonly kind: "direct" | "gateway"
 		readonly environment?: string
 		readonly key_prefix?: string | null
-		readonly speaks: readonly (ProviderRoute & { readonly format: ProviderFormat })[]
+		readonly speaks: ReadonlyArray<ProviderRoute & { readonly format: ProviderFormat }>
 		readonly models?: {
 			readonly request?: string
 			readonly send?: CredentialSend

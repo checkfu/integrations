@@ -1,19 +1,19 @@
 import type { EventVerifier, FormField, ServiceDefinition } from "./definition.js"
 
-import { readFields } from "./form-fields.js"
+import { readFields, requiredValue } from "./form-fields.js"
 import type { FormValues, GuidedField } from "./form-fields.js"
 import { isHmacType } from "./webhook-hmac.js"
 
 const headerPattern = "^[a-zA-Z0-9_-]{1,100}$"
-const propertyPath = "^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*$"
-const prefixPattern = "^[\\x20-\\x7A|~]{1,80}$"
+const propertyPath = String.raw`^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$`
+const prefixPattern = String.raw`^[\x20-\x7A|~]{1,80}$`
 const tolerance: GuidedField = {
 	id: "timestamp_tolerance",
 	label: "Timestamp tolerance in seconds",
 	placeholder: "300",
 	pattern: "^[0-9]{1,5}$",
 }
-const metadata: readonly GuidedField[] = [
+const metadata: ReadonlyArray<GuidedField> = [
 	{ id: "id", label: "Identifier", required: true, pattern: "^[a-z][a-z0-9-]*$" },
 	{ id: "name", label: "Name", required: true },
 	{ id: "domain", label: "Sender domain", required: true, pattern: "^[a-zA-Z0-9][a-zA-Z0-9.-]*$" },
@@ -115,7 +115,7 @@ export const forms = {
 		Record<
 			string,
 			{
-				readonly fields: readonly GuidedField[]
+				readonly fields: ReadonlyArray<GuidedField>
 				readonly credential: FormField
 			}
 		>
@@ -132,25 +132,22 @@ function verifier(kind: WebhookFormKind, values: Record<string, string>): EventV
 	if (kind === "shared_token") {
 		return {
 			type: "token",
-			header: values.token_header!,
+			header: requiredValue(values, "token_header"),
 			...(values.token_max_length === undefined
 				? {}
 				: { token_max_length: Number(values.token_max_length) }),
 		}
 	}
-	const {
-		signature_header,
-		algorithm,
-		encoding,
-		key_encoding,
-		signature_prefix = "",
-		timestamp_header,
-	} = values
-	if (!isHmacType(algorithm)) throw new Error("algorithm: enter a supported value")
+	const { algorithm, key_encoding, signature_prefix = "", timestamp_header } = values
+	const signature_header = requiredValue(values, "signature_header")
+	const encoding = requiredValue(values, "encoding")
+	if (!isHmacType(algorithm)) {
+		throw new Error("algorithm: enter a supported value")
+	}
 	const base = {
 		type: algorithm,
-		encoding: encoding!,
-		header: signature_header!,
+		encoding,
+		header: signature_header,
 		header_format: signature_prefix + "{signature}",
 		...(key_encoding === "hex" ? { secret: { decode: key_encoding } } : {}),
 	}
@@ -165,7 +162,7 @@ function verifier(kind: WebhookFormKind, values: Record<string, string>): EventV
 		}
 		return { ...base, signed_content: "{body}" }
 	}
-	if (timestamp_header.toLowerCase() === signature_header!.toLowerCase()) {
+	if (timestamp_header.toLowerCase() === signature_header.toLowerCase()) {
 		throw new Error("timestamp_header: use a header separate from the signature")
 	}
 	return {
@@ -184,9 +181,14 @@ export function webhookFromForm(
 	kind: WebhookFormKind,
 	input: WebhookFormValues,
 ): ServiceDefinition {
-	if (!Object.hasOwn(forms.webhook, kind)) throw new Error("kind: unknown webhook form")
+	if (!Object.hasOwn(forms.webhook, kind)) {
+		throw new Error("kind: unknown webhook form")
+	}
 	const values = readFields(forms.webhook[kind].fields, input)
-	const { id, name, domain, event_path, id_path } = values
+	const { event_path, id_path } = values
+	const id = requiredValue(values, "id")
+	const name = requiredValue(values, "name")
+	const domain = requiredValue(values, "domain")
 	const credential = forms.webhook[kind].credential
 	const event_id =
 		id_path === undefined
@@ -196,10 +198,10 @@ export function webhookFromForm(
 			: `{body.${id_path}}`
 	return {
 		format: 1,
-		id: id!,
-		name: name!,
+		id,
+		name,
 		reference: {
-			domain: domain!,
+			domain,
 			categories: [],
 			sources: {},
 			credentials: { signing: { type: "secret", label: credential.label, fields: [credential] } },

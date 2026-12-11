@@ -3,11 +3,11 @@ import { mcpAuthorization } from "./generated/mcp-authorization.js"
 export interface McpAuthorization {
 	readonly issuer: string
 	readonly authorizationUrl: string
-	readonly servers: readonly string[]
+	readonly servers: ReadonlyArray<string>
 	readonly params: Readonly<Record<string, string>>
 }
 
-const options: readonly McpAuthorization[] = mcpAuthorization
+const options: ReadonlyArray<McpAuthorization> = mcpAuthorization
 
 /** Additive browser authorization parameters for the exact curated MCP and discovered OAuth addresses. */
 export function mcpAuthorizationOptions(

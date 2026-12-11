@@ -1,3 +1,5 @@
+import { isList } from "./json.ts"
+import { hasControlCharacter } from "./control-characters.ts"
 import {
 	hasExactValue,
 	isSubscriptionLookup,
@@ -19,9 +21,13 @@ export function subscriptionEventSelection(
 	path: string,
 ): ReadonlySet<string> | undefined {
 	const selected = isMapping(surface.subscribe) ? surface.subscribe.event_types : undefined
-	if (selected === undefined) return undefined
+	if (selected === undefined) {
+		return undefined
+	}
 	const expected = `${path}.subscribe.event_types: expected a nonempty list of distinct delivery event names`
-	if (!Array.isArray(selected) || selected.length === 0) throw new Error(expected)
+	if (!Array.isArray(selected) || selected.length === 0) {
+		throw new Error(expected)
+	}
 	const keyTypes = isMapping(surface.type_from_key) ? surface.type_from_key.keys : undefined
 	const available = new Set(
 		Array.isArray(surface.types)
@@ -32,8 +38,9 @@ export function subscriptionEventSelection(
 	)
 	const events = new Set<string>()
 	for (const event of selected) {
-		if (typeof event !== "string" || !available.has(event) || events.has(event))
+		if (typeof event !== "string" || !available.has(event) || events.has(event)) {
 			throw new Error(expected)
+		}
 		events.add(event)
 	}
 	return events
@@ -91,7 +98,7 @@ const serviceCategories = new Set([
 	"whiteboards",
 ])
 
-const credentialTypes = ["oauth", "oauth_discovered", "secret", "client_credentials"]
+const credentialTypes = new Set(["oauth", "oauth_discovered", "secret", "client_credentials"])
 const settingId = /^[a-z][a-z0-9_]*$/u
 const gapCapability = /^[a-z]+(?:\.[a-z0-9_]+)+$/u
 const placeholder = /\{[A-Za-z][A-Za-z0-9_.-]*\}/gu
@@ -104,27 +111,32 @@ export function channelFileBase(value: unknown): URL | null {
 		value.length > 512 ||
 		!/^https:\/\/[a-z0-9.-]+\/(?:[A-Za-z0-9_-]+\/)+$/u.test(value) ||
 		!URL.canParse(value)
-	)
+	) {
 		return null
+	}
 	const url = new URL(value)
 	return url.href === value && !url.hostname.endsWith(".") ? url : null
 }
 
 function requireText(value: unknown, path: string): asserts value is string {
-	if (!nonempty(value)) throw new Error(`${path}: expected nonempty text`)
+	if (!nonempty(value)) {
+		throw new Error(`${path}: expected nonempty text`)
+	}
 }
 
 function requireHttps(value: unknown, path: string) {
 	if (typeof value === "string" && value.startsWith("https://") && !/\s/u.test(value)) {
-		const sample = value.replace(placeholder, "example.invalid")
-		if (!/[{}]/u.test(sample) && URL.canParse(sample) && new URL(sample).hostname !== "") return
+		const sample = value.replaceAll(placeholder, "example.invalid")
+		if (!/[{}]/u.test(sample) && URL.canParse(sample) && new URL(sample).hostname !== "") {
+			return
+		}
 	}
 	throw new Error(`${path}: expected an HTTPS URL or a balanced HTTPS template`)
 }
 
 function validSubscriptionRequestExample(
 	request: unknown,
-	keys: readonly string[],
+	keys: ReadonlyArray<string>,
 	lookup = false,
 ): boolean {
 	return (
@@ -157,10 +169,16 @@ function subscriptionExampleDate(value: unknown): value is string {
 
 function validateSubscriptionExample(subscribe: Record<string, unknown>, path: string) {
 	const example = subscribe.response_example
-	if (example === undefined) return
-	if (!isMapping(example)) throw new Error(`${path}: expected a registration receipt mapping`)
+	if (example === undefined) {
+		return
+	}
+	if (!isMapping(example)) {
+		throw new Error(`${path}: expected a registration receipt mapping`)
+	}
 	requireHttps(example.source, `${path}.source`)
-	if (!isMapping(example.body)) throw new Error(`${path}.body: expected a response mapping`)
+	if (!isMapping(example.body)) {
+		throw new Error(`${path}.body: expected a response mapping`)
+	}
 	if (
 		subscribe.response_callback_url !== undefined ||
 		example.request_url !== undefined ||
@@ -409,7 +427,7 @@ function validateCredential(credential: unknown, path: string) {
 	if (
 		!isMapping(credential) ||
 		typeof credential.type !== "string" ||
-		!credentialTypes.includes(credential.type)
+		!credentialTypes.has(credential.type)
 	) {
 		throw new Error(`${path}.type: expected a recognized credential type`)
 	}
@@ -421,10 +439,14 @@ function validateCredential(credential: unknown, path: string) {
 		const fieldIds = new Set<string>()
 		for (const [index, field] of credential.fields.entries()) {
 			const at = `${path}.fields.${index}`
-			if (!isMapping(field)) throw new Error(`${at}: expected a field mapping`)
+			if (!isMapping(field)) {
+				throw new Error(`${at}: expected a field mapping`)
+			}
 			requireText(field.id, `${at}.id`)
 			requireText(field.label, `${at}.label`)
-			if (fieldIds.has(field.id)) throw new Error(`${at}.id: duplicate credential field`)
+			if (fieldIds.has(field.id)) {
+				throw new Error(`${at}.id: duplicate credential field`)
+			}
 			fieldIds.add(field.id)
 			if (field.secret !== undefined && typeof field.secret !== "boolean") {
 				throw new Error(`${at}.secret: expected a boolean`)
@@ -432,9 +454,12 @@ function validateCredential(credential: unknown, path: string) {
 		}
 		return
 	}
-	if (credential.type === "oauth")
+	if (credential.type === "oauth") {
 		requireHttps(credential.authorization_url, `${path}.authorization_url`)
-	if (credential.type === "oauth_discovered") requireHttps(credential.discover, `${path}.discover`)
+	}
+	if (credential.type === "oauth_discovered") {
+		requireHttps(credential.discover, `${path}.discover`)
+	}
 	if (credential.type !== "oauth_discovered" || credential.token_url !== undefined) {
 		requireHttps(credential.token_url, `${path}.token_url`)
 	}
@@ -448,26 +473,40 @@ function validateCredential(credential: unknown, path: string) {
 }
 
 function validateAccepts(accepts: unknown, path: string) {
-	if (accepts === undefined) return
-	if (!Array.isArray(accepts)) throw new Error(`${path}: expected an array`)
+	if (accepts === undefined) {
+		return
+	}
+	if (!Array.isArray(accepts)) {
+		throw new Error(`${path}: expected an array`)
+	}
 	for (const [index, acceptance] of accepts.entries()) {
 		const at = `${path}.${index}`
-		if (!isMapping(acceptance)) throw new Error(`${at}: expected an acceptance mapping`)
+		if (!isMapping(acceptance)) {
+			throw new Error(`${at}: expected an acceptance mapping`)
+		}
 		requireText(acceptance.credential, `${at}.credential`)
 		const { send } = acceptance
-		if (send === undefined) continue
+		if (send === undefined) {
+			continue
+		}
 		validateSend(send, `${at}.send`)
 	}
 }
 
 function validateSend(send: unknown, path: string) {
-	if (!isMapping(send)) throw new Error(`${path}: expected a send mapping`)
+	if (!isMapping(send)) {
+		throw new Error(`${path}: expected a send mapping`)
+	}
 	if (send.basic !== undefined) {
-		if (!isMapping(send.basic)) throw new Error(`${path}.basic: expected username and password`)
-		if (typeof send.basic.username !== "string")
+		if (!isMapping(send.basic)) {
+			throw new Error(`${path}.basic: expected username and password`)
+		}
+		if (typeof send.basic.username !== "string") {
 			throw new Error(`${path}.basic.username: expected text`)
-		if (typeof send.basic.password !== "string")
+		}
+		if (typeof send.basic.password !== "string") {
 			throw new Error(`${path}.basic.password: expected text`)
+		}
 		return
 	}
 	if (send.path !== undefined) {
@@ -480,7 +519,9 @@ function validateSend(send: unknown, path: string) {
 		return
 	}
 	requireText(send.header, `${path}.header`)
-	if (typeof send.value !== "string") throw new Error(`${path}.value: expected text`)
+	if (typeof send.value !== "string") {
+		throw new Error(`${path}.value: expected text`)
+	}
 }
 
 function requireTolerance(value: unknown, path: string) {
@@ -490,16 +531,22 @@ function requireTolerance(value: unknown, path: string) {
 }
 
 function validateTimestamp(timestamp: unknown, path: string) {
-	if (!isMapping(timestamp)) throw new Error(`${path}: expected timestamp settings`)
+	if (!isMapping(timestamp)) {
+		throw new Error(`${path}: expected timestamp settings`)
+	}
 	if (timestamp.unit !== "s" && timestamp.unit !== "ms" && timestamp.unit !== "iso") {
 		throw new Error(`${path}.unit: expected s, ms, or iso`)
 	}
 	requireTolerance(timestamp.tolerance_seconds, `${path}.tolerance_seconds`)
-	if (timestamp.value !== undefined) requireText(timestamp.value, `${path}.value`)
+	if (timestamp.value !== undefined) {
+		requireText(timestamp.value, `${path}.value`)
+	}
 }
 
 function validateVerifier(verifier: unknown, path: string) {
-	if (!isMapping(verifier)) throw new Error(`${path}: expected a verifier mapping`)
+	if (!isMapping(verifier)) {
+		throw new Error(`${path}: expected a verifier mapping`)
+	}
 	switch (verifier.type) {
 		case "hmac_sha1":
 		case "hmac_sha256":
@@ -515,8 +562,11 @@ function validateVerifier(verifier: unknown, path: string) {
 			}
 			break
 		case "token":
-			if (verifier.body_field === undefined) requireText(verifier.header, `${path}.header`)
-			else requireText(verifier.body_field, `${path}.body_field`)
+			if (verifier.body_field === undefined) {
+				requireText(verifier.header, `${path}.header`)
+			} else {
+				requireText(verifier.body_field, `${path}.body_field`)
+			}
 			break
 		case "standard_webhooks":
 			requireTolerance(verifier.tolerance_seconds, `${path}.tolerance_seconds`)
@@ -526,21 +576,28 @@ function validateVerifier(verifier: unknown, path: string) {
 			for (const key of ["header", "algorithm", "issuer"]) {
 				requireText(verifier[key], `${path}.${key}`)
 			}
-			if (verifier.type === "jwt") requireText(verifier.keys, `${path}.keys`)
-			if (!isMapping(verifier.claims)) throw new Error(`${path}.claims: expected a mapping`)
+			if (verifier.type === "jwt") {
+				requireText(verifier.keys, `${path}.keys`)
+			}
+			if (!isMapping(verifier.claims)) {
+				throw new Error(`${path}.claims: expected a mapping`)
+			}
 			break
 		default:
 			throw new Error(`${path}.type: expected a recognized verifier`)
 	}
-	if (verifier.timestamp !== undefined) validateTimestamp(verifier.timestamp, `${path}.timestamp`)
+	if (verifier.timestamp !== undefined) {
+		validateTimestamp(verifier.timestamp, `${path}.timestamp`)
+	}
 	if (
 		verifier.signing_id !== undefined &&
 		(typeof verifier.type !== "string" ||
 			!verifier.type.startsWith("hmac_") ||
 			typeof verifier.signing_id !== "string" ||
 			!/^\{header\.[a-z0-9_-]+\}$/iu.test(verifier.signing_id))
-	)
+	) {
 		throw new Error(`${path}.signing_id: expected a header reference for an HMAC verifier`)
+	}
 }
 
 function jsonField(value: unknown): value is string {
@@ -557,7 +614,9 @@ function subscriptionEventRecords(value: unknown): boolean {
 }
 
 function requireJsonField(value: unknown, path: string) {
-	if (!jsonField(value)) throw new Error(`${path}: expected a JSON field path`)
+	if (!jsonField(value)) {
+		throw new Error(`${path}: expected a JSON field path`)
+	}
 }
 
 function validateJsonConditions(conditions: unknown, path: string) {
@@ -590,7 +649,9 @@ function validateSubscriptionReceiptConditions(conditions: unknown, path: string
 
 function validateSubscriptionSecretLookup(subscribe: Record<string, unknown>, path: string) {
 	const secret = subscribe.secret
-	if (!isMapping(secret) || secret.retrieve === undefined) return
+	if (!isMapping(secret) || secret.retrieve === undefined) {
+		return
+	}
 	const lookup = secret.retrieve
 	const idField =
 		typeof subscribe.id === "string"
@@ -614,13 +675,16 @@ function validateSubscriptionSecretLookup(subscribe: Record<string, unknown>, pa
 		requestPath: true,
 	})
 	requireJsonField(lookup.field, `${path}.field`)
-	if (lookup.expect !== undefined)
+	if (lookup.expect !== undefined) {
 		validateSubscriptionReceiptConditions(lookup.expect, `${path}.expect`)
+	}
 }
 
 function validateSubscriptionDeactivation(subscribe: Record<string, unknown>, path: string) {
 	const rule = subscribe.deactivate
-	if (rule === undefined) return
+	if (rule === undefined) {
+		return
+	}
 	if (
 		!isMapping(rule) ||
 		!hasOnlyKeys(rule, ["request", "response_id", "expect"]) ||
@@ -644,7 +708,9 @@ function validateSubscriptionDeactivation(subscribe: Record<string, unknown>, pa
 
 function validateSubscriptionActivation(subscribe: Record<string, unknown>, path: string) {
 	const activate = subscribe.activate
-	if (activate === undefined) return
+	if (activate === undefined) {
+		return
+	}
 	const removalPath = subscriptionPath(subscribe.unsubscribe)
 	if (
 		!isMapping(activate) ||
@@ -671,8 +737,9 @@ function validateSubscriptionActivation(subscribe: Record<string, unknown>, path
 		throw new Error(`${path}.body: expected a JSON object`)
 	}
 	requireJsonField(activate.response_id, `${path}.response_id`)
-	if (activate.response_callback_url !== undefined)
+	if (activate.response_callback_url !== undefined) {
 		requireJsonField(activate.response_callback_url, `${path}.response_callback_url`)
+	}
 	for (const name of ["create_expect", "expect"]) {
 		const conditions = activate[name]
 		if (!isMapping(conditions) || Object.keys(conditions).length === 0) {
@@ -751,7 +818,7 @@ function validateSubscriptionActivation(subscribe: Record<string, unknown>, path
 
 function validateChannelResourceRegistration(
 	registration: unknown,
-	inputs: readonly string[],
+	inputs: ReadonlyArray<string>,
 	path: string,
 ) {
 	if (
@@ -776,8 +843,8 @@ function validateChannelResourceRegistration(
 		JSON.stringify(
 			Array.from(
 				registration.resource.matchAll(/\{([a-z][a-z0-9_]*)\}/gu),
-				(match) => match[1],
-			).sort(),
+				(match) => match[1] ?? "",
+			).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
 		) !== JSON.stringify(inputs) ||
 		typeof registration.max_lifetime_seconds !== "number" ||
 		!Number.isSafeInteger(registration.max_lifetime_seconds) ||
@@ -858,7 +925,9 @@ function validateChannelResourceRegistration(
 	) {
 		throw new Error(`${path}.receipt: expected distinct JSON field paths and receipt conditions`)
 	}
-	for (const field of fields) requireJsonField(receipt[field], `${path}.receipt.${field}`)
+	for (const field of fields) {
+		requireJsonField(receipt[field], `${path}.receipt.${field}`)
+	}
 	validateJsonConditions(receipt.when, `${path}.receipt.when`)
 	if (
 		!isMapping(lifecycle) ||
@@ -874,6 +943,12 @@ function validateChannelResourceRegistration(
 		throw new Error(`${path}.lifecycle: expected an event field and supported maintenance actions`)
 	}
 	requireJsonField(lifecycle.event, `${path}.lifecycle.event`)
+}
+
+function templateFields(value: string) {
+	return Array.from(value.matchAll(/\{([a-z][a-z0-9_]*)\}/gu), (match) => match[1] ?? "").sort(
+		(a, b) => (a < b ? -1 : a > b ? 1 : 0),
+	)
 }
 
 function validateChannelResourceNotification(rule: unknown, path: string) {
@@ -914,16 +989,15 @@ function validateChannelResourceNotification(rule: unknown, path: string) {
 		new RegExp(pattern, "u")
 	}
 	const names = [...Object.keys(rule.inputs), "id"].sort()
-	const fields = (value: string) =>
-		Array.from(value.matchAll(/\{([a-z][a-z0-9_]*)\}/gu), (match) => match[1]).sort()
-	const expected = (value: string) => JSON.stringify(fields(value)) === JSON.stringify(names)
+	const expected = (value: string) =>
+		JSON.stringify(templateFields(value)) === JSON.stringify(names)
 	if (
 		typeof rule.request !== "string" ||
 		!/^(?:\/(?:[a-z0-9][a-z0-9_.-]*|\{[a-z][a-z0-9_]*\}))+$/iu.test(rule.request) ||
 		!rule.request.endsWith("/{id}") ||
 		!expected(rule.request) ||
 		typeof rule.resource_template !== "string" ||
-		!/^[a-z0-9()'{}_.\/-]+$/iu.test(rule.resource_template) ||
+		!/^[a-z0-9()'{}_./-]+$/iu.test(rule.resource_template) ||
 		!expected(rule.resource_template)
 	) {
 		throw new Error(`${path}: expected scoped lookup and notification resource templates`)
@@ -971,11 +1045,14 @@ function validateChannelResourceNotification(rule: unknown, path: string) {
 		) {
 			throw new Error(`${path}.${group}: expected distinct JSON field paths and conditions`)
 		}
-		for (const field of paths) requireJsonField(entry[field], `${path}.${group}.${field}`)
+		for (const field of paths) {
+			requireJsonField(entry[field], `${path}.${group}.${field}`)
+		}
 		validateJsonConditions(entry.when, `${path}.${group}.when`)
 	}
-	for (const [key, field] of Object.entries(response.inputs))
+	for (const [key, field] of Object.entries(response.inputs)) {
 		requireJsonField(field, `${path}.response.inputs.${key}`)
+	}
 	if (rule.registration !== undefined) {
 		validateChannelResourceRegistration(
 			rule.registration,
@@ -1026,10 +1103,12 @@ function validateChannelResourceNotification(rule: unknown, path: string) {
 			}
 			requireHttps(example.from, `${item}.from`)
 			requireHttps(example.expected.url, `${item}.expected.url`)
-			for (const field of ["tenant", "subscription", "secret"])
+			for (const field of ["tenant", "subscription", "secret"]) {
 				requireText(example[field], `${item}.${field}`)
-			for (const field of ["id", "sender", "content"])
+			}
+			for (const field of ["id", "sender", "content"]) {
 				requireText(example.expected[field], `${item}.expected.${field}`)
+			}
 		}
 	}
 	const { reply } = rule
@@ -1049,8 +1128,9 @@ function validateChannelResourceNotification(rule: unknown, path: string) {
 		) {
 			throw new Error(`${at}: expected a fixed identity read and a scoped reply body and suffix`)
 		}
-		for (const field of ["id", "parent", "sender", "tenant"])
+		for (const field of ["id", "parent", "sender", "tenant"]) {
 			requireJsonField(reply[field], `${at}.${field}`)
+		}
 		requireJsonField(reply.identity.id, `${at}.identity.id`)
 	}
 }
@@ -1108,7 +1188,9 @@ function validateFormMessageLookup(lookup: unknown, path: string) {
 			`${path}.response: expected distinct JSON fields, a UTC timestamp and conditions`,
 		)
 	}
-	for (const field of fields) requireJsonField(response[field], `${path}.response.${field}`)
+	for (const field of fields) {
+		requireJsonField(response[field], `${path}.response.${field}`)
+	}
 	validateJsonConditions(response.when, `${path}.response.when`)
 }
 
@@ -1157,16 +1239,21 @@ function validateFormMessageTransport(transport: unknown, reply: unknown, path: 
 			`${path}: expected a scoped installation read, fixed acknowledgement and addressed reply`,
 		)
 	}
-	for (const field of ["items", "next", "account", "recipient"])
+	for (const field of ["items", "next", "account", "recipient"]) {
 		requireJsonField(installation[field], `${path}.installation.${field}`)
+	}
 	validateJsonConditions(installation.when, `${path}.installation.when`)
 }
 
 function validateChannelFiles(files: unknown, path: string) {
-	if (!isMapping(files)) throw new Error(`${path}: expected a file mapping`)
+	if (!isMapping(files)) {
+		throw new Error(`${path}: expected a file mapping`)
+	}
 	for (const name of ["items", "id", "name", "media_type", "size"]) {
 		const field = files[name]
-		if (field === undefined && name !== "items" && name !== "id") continue
+		if (field === undefined && name !== "items" && name !== "id") {
+			continue
+		}
 		requireJsonField(field, `${path}.${name}`)
 	}
 	if (
@@ -1242,18 +1329,22 @@ function resolvedHttps(value: unknown): boolean {
 	return url?.protocol === "https:" && url.username === "" && url.password === "" && url.hash === ""
 }
 
-function hasOnlyKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
+function hasOnlyKeys(value: Record<string, unknown>, keys: ReadonlyArray<string>): boolean {
 	return Object.keys(value).every((key) => keys.includes(key))
 }
 
 function validateApiActionExamples(examples: unknown, path: string) {
-	if (examples === undefined) return
-	if (!Array.isArray(examples) || examples.length === 0)
+	if (examples === undefined) {
+		return
+	}
+	if (!Array.isArray(examples) || examples.length === 0) {
 		throw new Error(`${path}: expected action examples`)
+	}
 	for (const [index, example] of examples.entries()) {
 		const at = `${path}.${index}`
-		if (!isMapping(example) || !isMapping(example.input))
+		if (!isMapping(example) || !isMapping(example.input)) {
 			throw new Error(`${at}.input: expected a JSON object`)
+		}
 		if (
 			!hasOnlyKeys(example, [
 				"source",
@@ -1266,10 +1357,13 @@ function validateApiActionExamples(examples: unknown, path: string) {
 		) {
 			throw new Error(`${at}: unexpected action example field`)
 		}
-		if (example.source !== undefined) requireHttps(example.source, `${at}.source`)
+		if (example.source !== undefined) {
+			requireHttps(example.source, `${at}.source`)
+		}
 		const { request, settings, rejected_inputs, operation } = example
-		if (settings !== undefined && !stringMap(settings))
+		if (settings !== undefined && !stringMap(settings)) {
 			throw new Error(`${at}.settings: expected string settings`)
+		}
 		if (
 			!isMapping(request) ||
 			!hasOnlyKeys(request, ["url", "method", "headers", "body"]) ||
@@ -1314,9 +1408,12 @@ function validateApiCheckExamples(
 	examples: unknown,
 	path: string,
 ) {
-	if (examples === undefined) return
-	if (!Array.isArray(examples) || examples.length === 0)
+	if (examples === undefined) {
+		return
+	}
+	if (!Array.isArray(examples) || examples.length === 0) {
 		throw new Error(`${path}: expected check examples`)
+	}
 	const accepts = Array.isArray(surface.accepts)
 		? new Set(surface.accepts.filter(isMapping).map((accepted) => accepted.credential))
 		: new Set()
@@ -1334,7 +1431,9 @@ function validateApiCheckExamples(
 		) {
 			throw new Error(`${at}.credential: expected a credential accepted by the API`)
 		}
-		if (example.source !== undefined) requireHttps(example.source, `${at}.source`)
+		if (example.source !== undefined) {
+			requireHttps(example.source, `${at}.source`)
+		}
 		const {
 			request,
 			response,
@@ -1409,8 +1508,12 @@ function validateApiCheckExamples(
 }
 
 function containsAddressSpace(value: unknown): boolean {
-	if (value === "{address.space}") return true
-	if (Array.isArray(value)) return value.some(containsAddressSpace)
+	if (value === "{address.space}") {
+		return true
+	}
+	if (Array.isArray(value)) {
+		return value.some(containsAddressSpace)
+	}
 	return isMapping(value) && Object.values(value).some(containsAddressSpace)
 }
 
@@ -1424,7 +1527,9 @@ function targetsSharedSpace(request: Record<string, unknown>): boolean {
 const apiResponseField = /^[A-Za-z0-9_$:-]+(?:\.[A-Za-z0-9_$:-]+)*$/u
 
 function validateApiCheck(check: unknown, path: string): Record<string, unknown> | undefined {
-	if (check === undefined) return undefined
+	if (check === undefined) {
+		return undefined
+	}
 	if (
 		!isMapping(check) ||
 		!hasOnlyKeys(check, [
@@ -1440,8 +1545,9 @@ function validateApiCheck(check: unknown, path: string): Record<string, unknown>
 			"response_type",
 			"examples",
 		])
-	)
+	) {
 		throw new Error(`${path}: expected a credential check with recognized fields`)
+	}
 
 	if (
 		typeof check.request !== "string" ||
@@ -1456,7 +1562,7 @@ function validateApiCheck(check: unknown, path: string): Record<string, unknown>
 			(typeof template !== "string" ||
 				template.trim() === "" ||
 				/[{}]/u.test(
-					template.replace(/\{([^{}]+)\}/gu, (match, field: string) =>
+					template.replaceAll(/\{([^{}]+)\}/gu, (match, field: string) =>
 						apiResponseField.test(field) ? "" : match,
 					),
 				))
@@ -1470,6 +1576,206 @@ function validateApiCheck(check: unknown, path: string): Record<string, unknown>
 	return check
 }
 
+function validateMcpEvents(events: unknown, path: string) {
+	if (
+		!isMapping(events) ||
+		!hasOnlyKeys(events, [
+			"delivery",
+			"capability_advertisement",
+			"signing",
+			"challenge",
+			"subscription_header",
+			"replay",
+			"lease",
+			"reconciliation",
+			"arguments",
+		])
+	) {
+		throw new Error(`${path}: expected a validated MCP Events webhook profile`)
+	}
+	if (events.delivery !== "webhook") {
+		throw new Error(`${path}.delivery: expected webhook`)
+	}
+	if (events.capability_advertisement !== true) {
+		throw new Error(`${path}.capability_advertisement: expected true`)
+	}
+	if (events.signing !== "standard_webhooks") {
+		throw new Error(`${path}.signing: expected standard_webhooks`)
+	}
+	if (events.challenge !== "signed_body") {
+		throw new Error(`${path}.challenge: expected signed_body`)
+	}
+	if (
+		events.subscription_header !== undefined &&
+		events.subscription_header !== "x-mcp-subscription-id"
+	) {
+		throw new Error(`${path}.subscription_header: expected x-mcp-subscription-id`)
+	}
+	if (events.replay !== "unsupported") {
+		throw new Error(`${path}.replay: expected unsupported`)
+	}
+
+	const lease = events.lease
+	if (
+		!isMapping(lease) ||
+		!hasOnlyKeys(lease, ["renewable", "default_ttl_seconds", "max_ttl_seconds"]) ||
+		typeof lease.renewable !== "boolean"
+	) {
+		throw new Error(`${path}.lease: expected renewable lease metadata`)
+	}
+	const ttlBound = (value: unknown, field: string) => {
+		if (value === undefined) {
+			return undefined
+		}
+		if (
+			typeof value !== "number" ||
+			!Number.isSafeInteger(value) ||
+			value < 60 ||
+			value > 2_592_000
+		) {
+			throw new Error(`${path}.lease.${field}: expected an integer between 60 and 2592000`)
+		}
+		return value
+	}
+	const defaultTtl = ttlBound(lease.default_ttl_seconds, "default_ttl_seconds")
+	const maxTtl = ttlBound(lease.max_ttl_seconds, "max_ttl_seconds")
+	if (defaultTtl !== undefined && maxTtl !== undefined && defaultTtl > maxTtl) {
+		throw new Error(`${path}.lease.default_ttl_seconds: cannot exceed max_ttl_seconds`)
+	}
+
+	const reconciliation = events.reconciliation
+	if (
+		!isMapping(reconciliation) ||
+		!hasOnlyKeys(reconciliation, ["matching_tuple_resubscribe", "source"]) ||
+		typeof reconciliation.matching_tuple_resubscribe !== "boolean"
+	) {
+		throw new Error(
+			`${path}.reconciliation: expected matching_tuple_resubscribe reconciliation metadata`,
+		)
+	}
+	if (reconciliation.source !== undefined) {
+		if (typeof reconciliation.source !== "string" || /[{}]/u.test(reconciliation.source)) {
+			throw new Error(`${path}.reconciliation.source: expected a resolved HTTPS evidence URL`)
+		}
+		requireHttps(reconciliation.source, `${path}.reconciliation.source`)
+	}
+	if (reconciliation.matching_tuple_resubscribe && reconciliation.source === undefined) {
+		throw new Error(
+			`${path}.reconciliation.source: matching_tuple_resubscribe requires an HTTPS protocol evidence URL`,
+		)
+	}
+
+	const args = events.arguments
+	if (args === undefined) {
+		return
+	}
+	if (
+		!isMapping(args) ||
+		!hasOnlyKeys(args, ["max_bytes", "max_depth", "max_nodes", "editor_hints"])
+	) {
+		throw new Error(`${path}.arguments: expected bounded MCP Events argument metadata`)
+	}
+	const bound = (value: unknown, field: string, max: number) => {
+		if (
+			value !== undefined &&
+			(typeof value !== "number" || !Number.isSafeInteger(value) || value < 1 || value > max)
+		) {
+			throw new Error(`${path}.arguments.${field}: expected an integer from 1 to ${max}`)
+		}
+	}
+	bound(args.max_bytes, "max_bytes", 32 * 1024)
+	bound(args.max_depth, "max_depth", 16)
+	bound(args.max_nodes, "max_nodes", 1024)
+
+	const hints = args.editor_hints
+	if (hints === undefined) {
+		return
+	}
+	if (!Array.isArray(hints) || hints.length > 64) {
+		throw new Error(
+			`${path}.arguments.editor_hints: expected at most 64 bounded event editor hints`,
+		)
+	}
+	const seenNames = new Set<string>()
+	for (const [index, hint] of hints.entries()) {
+		const at = `${path}.arguments.editor_hints.${index}`
+		if (
+			!isMapping(hint) ||
+			!hasOnlyKeys(hint, ["name", "summary", "arguments"]) ||
+			typeof hint.name !== "string" ||
+			hint.name.length === 0 ||
+			hint.name.length > 256 ||
+			hasControlCharacter(hint.name) ||
+			hint.name.includes(" ") ||
+			seenNames.has(hint.name)
+		) {
+			throw new Error(`${at}: expected a distinct event name`)
+		}
+		seenNames.add(hint.name)
+		if (
+			hint.summary !== undefined &&
+			(typeof hint.summary !== "string" || hint.summary.trim() === "" || hint.summary.length > 240)
+		) {
+			throw new Error(`${at}.summary: expected bounded text up to 240 characters`)
+		}
+		if (hint.arguments === undefined) {
+			continue
+		}
+		if (!isMapping(hint.arguments)) {
+			throw new Error(`${at}.arguments: expected a mapping of argument hints`)
+		}
+		const entries = Object.entries(hint.arguments)
+		if (entries.length > 32) {
+			throw new Error(`${at}.arguments: expected at most 32 argument hints`)
+		}
+		for (const [fieldName, field] of entries) {
+			const fieldPath = `${at}.arguments.${fieldName}`
+			if (
+				!/^[A-Za-z_][A-Za-z0-9_.-]{0,127}$/u.test(fieldName) ||
+				!isMapping(field) ||
+				!hasOnlyKeys(field, ["type", "description", "required", "enum"]) ||
+				(field.type !== "string" &&
+					field.type !== "boolean" &&
+					field.type !== "integer" &&
+					field.type !== "number")
+			) {
+				throw new Error(
+					`${fieldPath}: expected a bounded scalar argument hint without remote schema references`,
+				)
+			}
+			if (
+				field.description !== undefined &&
+				(typeof field.description !== "string" ||
+					field.description.trim() === "" ||
+					field.description.length > 240)
+			) {
+				throw new Error(`${fieldPath}.description: expected bounded text up to 240 characters`)
+			}
+			if (field.required !== undefined && typeof field.required !== "boolean") {
+				throw new Error(`${fieldPath}.required: expected a boolean`)
+			}
+			if (field.enum !== undefined) {
+				const primitiveMatch = (item: unknown) =>
+					field.type === "string"
+						? typeof item === "string" && item.length <= 256
+						: field.type === "boolean"
+							? typeof item === "boolean"
+							: field.type === "integer"
+								? typeof item === "number" && Number.isSafeInteger(item)
+								: typeof item === "number" && Number.isFinite(item)
+				if (
+					!Array.isArray(field.enum) ||
+					field.enum.length === 0 ||
+					field.enum.length > 64 ||
+					!field.enum.every(primitiveMatch)
+				) {
+					throw new Error(`${fieldPath}.enum: expected up to 64 typed primitive values`)
+				}
+			}
+		}
+	}
+}
+
 function validateSurface(
 	name: string,
 	surface: Record<string, unknown>,
@@ -1477,17 +1783,21 @@ function validateSurface(
 	hasBatch = false,
 ) {
 	validateAccepts(surface.accepts, `${path}.accepts`)
-	if (name === "mcp") requireHttps(surface.url, `${path}.url`)
+	if (name === "mcp") {
+		requireHttps(surface.url, `${path}.url`)
+	}
 	if (name === "api") {
 		for (const key of ["base_url", "document_base_url", "url", "description"]) {
-			if (surface[key] !== undefined) requireHttps(surface[key], `${path}.${key}`)
+			if (surface[key] !== undefined) {
+				requireHttps(surface[key], `${path}.${key}`)
+			}
 		}
 		// The request builders refuse these, so a definition that has them cannot be used.
 		for (const key of ["base_url", "document_base_url"]) {
 			const value = surface[key]
 			const address =
 				typeof value === "string"
-					? URL.parse(value.replace(placeholder, "example.invalid"))
+					? URL.parse(value.replaceAll(placeholder, "example.invalid"))
 					: undefined
 			if (
 				address === null ||
@@ -1609,8 +1919,9 @@ function validateSurface(
 		validateApiCheckExamples(surface, check?.examples, `${path}.check.examples`)
 		if (Array.isArray(surface.actions)) {
 			for (const [index, action] of surface.actions.entries()) {
-				if (isMapping(action))
+				if (isMapping(action)) {
 					validateApiActionExamples(action.examples, `${path}.actions.${index}.examples`)
+				}
 			}
 		}
 		const responseType = check?.response_type
@@ -1644,7 +1955,9 @@ function validateSurface(
 	if (name === "channel" && Array.isArray(surface.messages)) {
 		const itemPaths = new Map<unknown, unknown>()
 		for (const [index, rule] of surface.messages.entries()) {
-			if (!isMapping(rule)) continue
+			if (!isMapping(rule)) {
+				continue
+			}
 			const at = `${path}.messages.${index}`
 			if (
 				rule.each !== undefined &&
@@ -1676,8 +1989,12 @@ function validateSurface(
 				requireJsonField(text.value, `${at}.text.value`)
 				validateJsonConditions(text.when, `${at}.text.when`)
 			}
-			if (rule.files !== undefined) validateChannelFiles(rule.files, `${at}.files`)
-			if (rule.admission !== undefined) validateChannelAdmission(rule.admission, `${at}.admission`)
+			if (rule.files !== undefined) {
+				validateChannelFiles(rule.files, `${at}.files`)
+			}
+			if (rule.admission !== undefined) {
+				validateChannelAdmission(rule.admission, `${at}.admission`)
+			}
 		}
 	}
 	if (name === "channel") {
@@ -1732,7 +2049,9 @@ function validateSurface(
 			if (isMapping(request)) {
 				validateTemplateValues(request.body, values, `${path}.${field}.body`, { kind: "channel" })
 			}
-			if (!isMapping(request) || request.static_body === undefined) continue
+			if (!isMapping(request) || request.static_body === undefined) {
+				continue
+			}
 			const body = request.body
 			if (
 				!isMapping(request.static_body) ||
@@ -1764,8 +2083,9 @@ function validateSurface(
 					`${at}: expected a read and reply bound to the shared conversation with the same credential`,
 				)
 			}
-			for (const field of ["organization", "viewer", "space"])
+			for (const field of ["organization", "viewer", "space"]) {
 				requireJsonField(shared[field], `${at}.${field}`)
+			}
 		}
 	}
 	if (name === "channel" && surface.typing !== undefined) {
@@ -1775,8 +2095,9 @@ function validateSurface(
 			!nonempty(typing.credential) ||
 			!nonempty(typing.request) ||
 			!isMapping(typing.body)
-		)
+		) {
 			throw new Error(`${path}.typing: expected a credential, request, and body`)
+		}
 		validateJsonConditions(typing.expect, `${path}.typing.expect`)
 	}
 	if (name === "channel" && surface.credential_check !== undefined) {
@@ -1809,7 +2130,9 @@ function validateSurface(
 		}
 		requireJsonField(check.response_id, `${at}.response_id`)
 		const direct = Array.isArray(surface.messages)
-			? surface.messages.filter((rule) => isMapping(rule) && rule.kind === "direct")
+			? surface.messages.flatMap((rule: unknown) =>
+					isMapping(rule) && rule.kind === "direct" ? [rule] : [],
+				)
 			: []
 		if (check.request !== undefined) {
 			const read =
@@ -1934,189 +2257,6 @@ function validateSurface(
 			validateJsonConditions(rule.when, `${at}.${name}.when`)
 		}
 	}
-	function validateMcpEvents(events: unknown, path: string) {
-		if (
-			!isMapping(events) ||
-			!hasOnlyKeys(events, [
-				"delivery",
-				"capability_advertisement",
-				"signing",
-				"challenge",
-				"subscription_header",
-				"replay",
-				"lease",
-				"reconciliation",
-				"arguments",
-			])
-		) {
-			throw new Error(`${path}: expected a validated MCP Events webhook profile`)
-		}
-		if (events.delivery !== "webhook") throw new Error(`${path}.delivery: expected webhook`)
-		if (events.capability_advertisement !== true)
-			throw new Error(`${path}.capability_advertisement: expected true`)
-		if (events.signing !== "standard_webhooks")
-			throw new Error(`${path}.signing: expected standard_webhooks`)
-		if (events.challenge !== "signed_body")
-			throw new Error(`${path}.challenge: expected signed_body`)
-		if (
-			events.subscription_header !== undefined &&
-			events.subscription_header !== "x-mcp-subscription-id"
-		) {
-			throw new Error(`${path}.subscription_header: expected x-mcp-subscription-id`)
-		}
-		if (events.replay !== "unsupported") throw new Error(`${path}.replay: expected unsupported`)
-
-		const lease = events.lease
-		if (
-			!isMapping(lease) ||
-			!hasOnlyKeys(lease, ["renewable", "default_ttl_seconds", "max_ttl_seconds"]) ||
-			typeof lease.renewable !== "boolean"
-		) {
-			throw new Error(`${path}.lease: expected renewable lease metadata`)
-		}
-		const ttlBound = (value: unknown, field: string) => {
-			if (value === undefined) return undefined
-			if (
-				typeof value !== "number" ||
-				!Number.isSafeInteger(value) ||
-				value < 60 ||
-				value > 2_592_000
-			) {
-				throw new Error(`${path}.lease.${field}: expected an integer between 60 and 2592000`)
-			}
-			return value
-		}
-		const defaultTtl = ttlBound(lease.default_ttl_seconds, "default_ttl_seconds")
-		const maxTtl = ttlBound(lease.max_ttl_seconds, "max_ttl_seconds")
-		if (defaultTtl !== undefined && maxTtl !== undefined && defaultTtl > maxTtl) {
-			throw new Error(`${path}.lease.default_ttl_seconds: cannot exceed max_ttl_seconds`)
-		}
-
-		const reconciliation = events.reconciliation
-		if (
-			!isMapping(reconciliation) ||
-			!hasOnlyKeys(reconciliation, ["matching_tuple_resubscribe", "source"]) ||
-			typeof reconciliation.matching_tuple_resubscribe !== "boolean"
-		) {
-			throw new Error(
-				`${path}.reconciliation: expected matching_tuple_resubscribe reconciliation metadata`,
-			)
-		}
-		if (reconciliation.source !== undefined) {
-			if (typeof reconciliation.source !== "string" || /[{}]/u.test(reconciliation.source)) {
-				throw new Error(`${path}.reconciliation.source: expected a resolved HTTPS evidence URL`)
-			}
-			requireHttps(reconciliation.source, `${path}.reconciliation.source`)
-		}
-		if (reconciliation.matching_tuple_resubscribe && reconciliation.source === undefined) {
-			throw new Error(
-				`${path}.reconciliation.source: matching_tuple_resubscribe requires an HTTPS protocol evidence URL`,
-			)
-		}
-
-		const args = events.arguments
-		if (args === undefined) return
-		if (
-			!isMapping(args) ||
-			!hasOnlyKeys(args, ["max_bytes", "max_depth", "max_nodes", "editor_hints"])
-		) {
-			throw new Error(`${path}.arguments: expected bounded MCP Events argument metadata`)
-		}
-		const bound = (value: unknown, field: string, max: number) => {
-			if (
-				value !== undefined &&
-				(typeof value !== "number" || !Number.isSafeInteger(value) || value < 1 || value > max)
-			) {
-				throw new Error(`${path}.arguments.${field}: expected an integer from 1 to ${max}`)
-			}
-		}
-		bound(args.max_bytes, "max_bytes", 32 * 1024)
-		bound(args.max_depth, "max_depth", 16)
-		bound(args.max_nodes, "max_nodes", 1024)
-
-		const hints = args.editor_hints
-		if (hints === undefined) return
-		if (!Array.isArray(hints) || hints.length > 64) {
-			throw new Error(
-				`${path}.arguments.editor_hints: expected at most 64 bounded event editor hints`,
-			)
-		}
-		const seenNames = new Set<string>()
-		for (const [index, hint] of hints.entries()) {
-			const at = `${path}.arguments.editor_hints.${index}`
-			if (
-				!isMapping(hint) ||
-				!hasOnlyKeys(hint, ["name", "summary", "arguments"]) ||
-				typeof hint.name !== "string" ||
-				hint.name.length === 0 ||
-				hint.name.length > 256 ||
-				/[\u0000-\u0020\u007f]/u.test(hint.name) ||
-				seenNames.has(hint.name)
-			) {
-				throw new Error(`${at}: expected a distinct event name`)
-			}
-			seenNames.add(hint.name)
-			if (
-				hint.summary !== undefined &&
-				(typeof hint.summary !== "string" ||
-					hint.summary.trim() === "" ||
-					hint.summary.length > 240)
-			) {
-				throw new Error(`${at}.summary: expected bounded text up to 240 characters`)
-			}
-			if (hint.arguments === undefined) continue
-			if (!isMapping(hint.arguments))
-				throw new Error(`${at}.arguments: expected a mapping of argument hints`)
-			const entries = Object.entries(hint.arguments)
-			if (entries.length > 32)
-				throw new Error(`${at}.arguments: expected at most 32 argument hints`)
-			for (const [fieldName, field] of entries) {
-				const fieldPath = `${at}.arguments.${fieldName}`
-				if (
-					!/^[A-Za-z_][A-Za-z0-9_.-]{0,127}$/u.test(fieldName) ||
-					!isMapping(field) ||
-					!hasOnlyKeys(field, ["type", "description", "required", "enum"]) ||
-					(field.type !== "string" &&
-						field.type !== "boolean" &&
-						field.type !== "integer" &&
-						field.type !== "number")
-				) {
-					throw new Error(
-						`${fieldPath}: expected a bounded scalar argument hint without remote schema references`,
-					)
-				}
-				if (
-					field.description !== undefined &&
-					(typeof field.description !== "string" ||
-						field.description.trim() === "" ||
-						field.description.length > 240)
-				) {
-					throw new Error(`${fieldPath}.description: expected bounded text up to 240 characters`)
-				}
-				if (field.required !== undefined && typeof field.required !== "boolean") {
-					throw new Error(`${fieldPath}.required: expected a boolean`)
-				}
-				if (field.enum !== undefined) {
-					const primitiveMatch = (item: unknown) =>
-						field.type === "string"
-							? typeof item === "string" && item.length <= 256
-							: field.type === "boolean"
-								? typeof item === "boolean"
-								: field.type === "integer"
-									? typeof item === "number" && Number.isSafeInteger(item)
-									: typeof item === "number" && Number.isFinite(item)
-					if (
-						!Array.isArray(field.enum) ||
-						field.enum.length === 0 ||
-						field.enum.length > 64 ||
-						!field.enum.every(primitiveMatch)
-					) {
-						throw new Error(`${fieldPath}.enum: expected up to 64 typed primitive values`)
-					}
-				}
-			}
-		}
-	}
 
 	if (name === "mcp" && surface.events !== undefined) {
 		validateMcpEvents(surface.events, `${path}.events`)
@@ -2134,8 +2274,9 @@ function validateSurface(
 		}
 		subscriptionEventSelection(surface, path)
 		const subscribe = isMapping(surface.subscribe) ? surface.subscribe : undefined
-		if (typeof subscribe?.request === "string")
+		if (typeof subscribe?.request === "string") {
 			validateSubscriptionTemplates(subscribe, `${path}.subscribe`)
+		}
 		const generate = isMapping(subscribe?.secret) ? subscribe.secret.generate : undefined
 		if (
 			generate !== undefined &&
@@ -2162,7 +2303,9 @@ function validateSurface(
 		}
 		for (const field of ["response_callback_url", "response_events"]) {
 			const value = subscribe?.[field]
-			if (value !== undefined) requireJsonField(value, `${path}.subscribe.${field}`)
+			if (value !== undefined) {
+				requireJsonField(value, `${path}.subscribe.${field}`)
+			}
 		}
 		if (typeof subscribe?.types_as === "object" && !subscriptionEventRecords(subscribe.types_as)) {
 			throw new Error(`${path}.subscribe.types_as: expected a safe item_field name`)
@@ -2237,8 +2380,9 @@ function validateSurface(
 		}
 		if (subscribe !== undefined) {
 			validateSubscriptionSecretLookup(subscribe, `${path}.subscribe.secret.retrieve`)
-			if (subscribe.expect !== undefined)
+			if (subscribe.expect !== undefined) {
 				validateSubscriptionReceiptConditions(subscribe.expect, `${path}.subscribe.expect`)
+			}
 			validateSubscriptionActivation(subscribe, `${path}.subscribe.activate`)
 			validateSubscriptionDeactivation(subscribe, `${path}.subscribe.deactivate`)
 			validateSubscriptionExample(subscribe, `${path}.subscribe.response_example`)
@@ -2272,8 +2416,9 @@ function validateSurface(
 			throw new Error(`${path}.body_formats: expected json or form`)
 		}
 		if (surface.examples !== undefined) {
-			if (!Array.isArray(surface.examples) || surface.examples.length === 0)
+			if (!Array.isArray(surface.examples) || surface.examples.length === 0) {
 				throw new Error(`${path}.examples: expected a nonempty array`)
+			}
 			const hasMetadata = (value: unknown) =>
 				isMapping(value) &&
 				["event", "id", "account"].every(
@@ -2332,8 +2477,9 @@ function validateSurface(
 		}
 
 		if (surface.more_verify !== undefined) {
-			if (!Array.isArray(surface.more_verify))
+			if (!Array.isArray(surface.more_verify)) {
 				throw new Error(`${path}.more_verify: expected an array`)
+			}
 			surface.more_verify.forEach((verifier, index) =>
 				validateVerifier(verifier, `${path}.more_verify.${index}`),
 			)
@@ -2344,8 +2490,9 @@ function validateSurface(
 function validateSettingReferences(value: unknown, declared: ReadonlySet<string>, path: string) {
 	if (typeof value === "string") {
 		for (const [, id] of value.matchAll(/\{settings\.([^{}]*)\}/gu)) {
-			if (id === undefined || !declared.has(id))
+			if (id === undefined || !declared.has(id)) {
 				throw new Error(`${path}: refers to an undeclared setting`)
+			}
 		}
 	} else if (value !== null && typeof value === "object") {
 		for (const [key, field] of Object.entries(value)) {
@@ -2357,7 +2504,9 @@ function validateSettingReferences(value: unknown, declared: ReadonlySet<string>
 function validateSettings(reference: Record<string, unknown>) {
 	const declared = new Set<string>()
 	if (reference.settings !== undefined) {
-		if (!Array.isArray(reference.settings)) throw new Error("reference.settings: expected an array")
+		if (!Array.isArray(reference.settings)) {
+			throw new Error("reference.settings: expected an array")
+		}
 		for (const [index, field] of reference.settings.entries()) {
 			const path = `reference.settings.${index}`
 			if (
@@ -2370,7 +2519,9 @@ function validateSettings(reference: Record<string, unknown>) {
 			) {
 				throw new Error(`${path}: expected a named non-secret setting`)
 			}
-			if (declared.has(field.id)) throw new Error(`${path}.id: duplicate setting`)
+			if (declared.has(field.id)) {
+				throw new Error(`${path}.id: duplicate setting`)
+			}
 			declared.add(field.id)
 			if (
 				field.choices !== undefined &&
@@ -2383,8 +2534,9 @@ function validateSettings(reference: Record<string, unknown>) {
 							typeof choice.label !== "string" ||
 							!isMapping(choice.hosts),
 					))
-			)
+			) {
 				throw new Error(`${path}.choices: expected named host choices`)
+			}
 			if (field.host !== undefined && !isMapping(field.host)) {
 				throw new Error(`${path}.host: expected host rules`)
 			}
@@ -2403,8 +2555,9 @@ function validateSettings(reference: Record<string, unknown>) {
 					typeof gap.detail !== "string" ||
 					gap.detail.trim() === "",
 			))
-	)
+	) {
 		throw new Error("reference.gaps: expected capability caveats")
+	}
 	if (
 		reference.probe !== undefined &&
 		(reference.probe !== false ||
@@ -2426,7 +2579,9 @@ function validateCredentialReferences(
 	credentials: Record<string, unknown>,
 	path: string,
 ) {
-	if (value === null || typeof value !== "object") return
+	if (value === null || typeof value !== "object") {
+		return
+	}
 	for (const [key, field] of Object.entries(value)) {
 		const at = `${path}.${key}`
 		if (key === "credential") {
@@ -2444,7 +2599,9 @@ export function validateReference(
 	folder: string,
 	{ requireSources = true }: { readonly requireSources?: boolean } = {},
 ) {
-	if (reference === undefined) return
+	if (reference === undefined) {
+		return
+	}
 	const provider = folder === "providers"
 	if (
 		!isMapping(reference) ||
@@ -2486,7 +2643,9 @@ export function validateReference(
 		}
 		for (const [index, protocol] of reference.speaks.entries()) {
 			const at = `reference.speaks.${index}`
-			if (!isMapping(protocol)) throw new Error(`${at}: expected a protocol mapping`)
+			if (!isMapping(protocol)) {
+				throw new Error(`${at}: expected a protocol mapping`)
+			}
 			requireText(protocol.format, `${at}.format`)
 			requireHttps(protocol.base_url, `${at}.base_url`)
 			validateSend(protocol.send, `${at}.send`)
@@ -2510,8 +2669,9 @@ export function validateReference(
 		throw new Error("Invalid service categories or surfaces")
 	}
 	for (const category of reference.categories) {
-		if (typeof category !== "string" || !serviceCategories.has(category))
+		if (typeof category !== "string" || !serviceCategories.has(category)) {
 			throw new Error(`Unknown service category: ${category}`)
+		}
 	}
 	const api = reference.surfaces.api
 	const check = isMapping(api) && isMapping(api.check) ? api.check : undefined
@@ -2545,7 +2705,7 @@ export function validateReference(
 	}
 	if (attachment !== undefined) {
 		const accepted =
-			isMapping(attachment) && isMapping(api) && Array.isArray(api.accepts)
+			isMapping(attachment) && isMapping(api) && isList(api.accepts)
 				? api.accepts.find(
 						(option) => isMapping(option) && option.credential === attachment.credential,
 					)
@@ -2564,9 +2724,9 @@ export function validateReference(
 			accepted.send !== undefined ||
 			!isMapping(credential) ||
 			credential.type !== "secret" ||
-			!Array.isArray(credential.fields) ||
+			!isList(credential.fields) ||
 			credential.fields.length !== 1 ||
-			credential.fields[0]?.secret === false ||
+			(isMapping(credential.fields[0]) && credential.fields[0].secret === false) ||
 			typeof check?.request !== "string" ||
 			!check.request.startsWith("POST ") ||
 			(isMapping(check.body) && Object.hasOwn(check.body, attachment.field))
@@ -2593,7 +2753,7 @@ export function validateReference(
 		const { api, events } = reference.surfaces
 		const verifier = isMapping(events) ? events.verify : undefined
 		const accepted =
-			isMapping(api) && Array.isArray(api.accepts)
+			isMapping(api) && isList(api.accepts)
 				? api.accepts.find((option) => isMapping(option) && option.credential === rule.credential)
 				: undefined
 		if (
@@ -2638,7 +2798,7 @@ export function validateReference(
 		const api = reference.surfaces.api
 		const reply = channel.reply
 		const accepted =
-			isMapping(api) && Array.isArray(api.accepts) && isMapping(reply)
+			isMapping(api) && isList(api.accepts) && isMapping(reply)
 				? api.accepts.find(
 						(credential) => isMapping(credential) && credential.credential === reply.credential,
 					)
@@ -2679,11 +2839,14 @@ export function validateReference(
 				) {
 					throw new Error(`${path}: expected a poll definition with a position and vendor example`)
 				}
-				for (const field of ["id", "summary", "credential", "request", "item_id"])
+				for (const field of ["id", "summary", "credential", "request", "item_id"]) {
 					requireText(poll[field], `${path}.${field}`)
+				}
 				for (const [exampleIndex, example] of poll.examples.entries()) {
 					const at = `${path}.examples.${exampleIndex}`
-					if (!isMapping(example)) throw new Error(`${at}: expected a poll example`)
+					if (!isMapping(example)) {
+						throw new Error(`${at}: expected a poll example`)
+					}
 					const request = example.request
 					if (
 						request !== undefined &&
@@ -2699,9 +2862,12 @@ export function validateReference(
 				}
 				const timestampPath = poll.occurred_at.value
 				if (Array.isArray(timestampPath)) {
-					if (timestampPath.length === 0)
+					if (timestampPath.length === 0) {
 						throw new Error(`${path}.occurred_at.value: expected a field path`)
-					for (const segment of timestampPath) requireText(segment, `${path}.occurred_at.value`)
+					}
+					for (const segment of timestampPath) {
+						requireText(segment, `${path}.occurred_at.value`)
+					}
 				} else {
 					requireText(timestampPath, `${path}.occurred_at.value`)
 				}
@@ -2743,8 +2909,9 @@ export function validateReference(
 							)
 						}
 					}
-					if (cursor.end_field !== undefined)
+					if (cursor.end_field !== undefined) {
 						requireText(cursor.end_field, `${path}.cursor.end_field`)
+					}
 					if (
 						cursor.initial_unit !== undefined &&
 						cursor.initial_unit !== "s" &&
@@ -2899,7 +3066,7 @@ export function validateReference(
 							(typeof settle !== "number" ||
 								!Number.isSafeInteger(settle) ||
 								settle < 0 ||
-								settle > 86400)) ||
+								settle > 86_400)) ||
 						(template !== undefined &&
 							(typeof template !== "string" ||
 								template.length > 256 ||

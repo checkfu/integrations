@@ -10,9 +10,13 @@ const maxConcurrent = 12
 
 function curatedMcpVariants(setup) {
 	const match = /^https:\/\/\{([A-Za-z][A-Za-z0-9_-]*)\.mcp\}(?:\/[^{}]*)?$/u.exec(setup.url)
-	if (match === null) return []
+	if (match === null) {
+		return []
+	}
 	const setting = setup.settings.find(({ id }) => id === match[1])
-	if (setting?.choices === undefined) return []
+	if (setting?.choices === undefined) {
+		return []
+	}
 	const choices = setting.choices.filter(
 		({ hosts, surfaces }) =>
 			typeof hosts?.mcp === "string" && (surfaces === undefined || surfaces.includes("mcp")),
@@ -47,7 +51,9 @@ export function curatedMcpInputs(entries = catalog, setupFor = mcpSetup, definit
 			const capability = capabilities.find(
 				(item) => item.kind === "connector" && item.surface === "mcp",
 			)
-			if (capability === undefined) return []
+			if (capability === undefined) {
+				return []
+			}
 			const setup = setupFor(id)
 			const rawAddress = setup?.url
 			const template =
@@ -94,7 +100,9 @@ async function observe(url, send) {
 		async (target, request) => {
 			try {
 				const response = await send(target, request)
-				if (isFirst) initialHttpStatus = response?.status ?? null
+				if (isFirst) {
+					initialHttpStatus = response?.status ?? null
+				}
 				isFirst = false
 				return response
 			} catch (error) {
@@ -120,7 +128,9 @@ async function observe(url, send) {
 }
 
 export async function reportCuratedMcp(inputs, send, { now = new Date() } = {}) {
-	if (inputs.length === 0) throw new Error("No curated MCP connectors found")
+	if (inputs.length === 0) {
+		throw new Error("No curated MCP connectors found")
+	}
 	const targets = [
 		...new Set(inputs.filter(({ skipReason }) => skipReason === null).map(({ url }) => url)),
 	]
@@ -159,7 +169,9 @@ export async function reportCuratedMcp(inputs, send, { now = new Date() } = {}) 
 			observed.observedRegistration !== null &&
 			!observed.observedRegistrations.includes(input.declaredRegistration)
 		summary[observed.status]++
-		if (declarationDiffers) summary.mismatches++
+		if (declarationDiffers) {
+			summary.mismatches++
+		}
 		return { ...input, ...observed, declarationDiffers }
 	})
 	return { checkedAt: now.toISOString(), summary, entries }
@@ -173,9 +185,15 @@ const unprobedReasons = {
 }
 
 function summaryResult({ status, reason, initialHttpStatus, declarationDiffers }) {
-	if (status === "unprobed") return `unprobed (${unprobedReasons[reason]})`
-	if (status === "observed") return declarationDiffers ? "declaration differs" : "observed"
-	if (reason === "request_failed") return "inconclusive (request failed)"
+	if (status === "unprobed") {
+		return `unprobed (${unprobedReasons[reason]})`
+	}
+	if (status === "observed") {
+		return declarationDiffers ? "declaration differs" : "observed"
+	}
+	if (reason === "request_failed") {
+		return "inconclusive (request failed)"
+	}
 	return initialHttpStatus === null
 		? "inconclusive (no discovery evidence)"
 		: `inconclusive (HTTP ${initialHttpStatus})`
@@ -219,8 +237,9 @@ export async function writeCuratedMcpReport(directory, report) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
 	const [directory, ...extra] = process.argv.slice(2)
-	if (!directory || extra.length > 0)
+	if (!directory || extra.length > 0) {
 		throw new Error("Usage: node scripts/curated-mcp-discovery.mjs <output-directory>")
+	}
 	await writeCuratedMcpReport(
 		directory,
 		await reportCuratedMcp(curatedMcpInputs(), makeProbeRequest()),

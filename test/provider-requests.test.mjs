@@ -4,7 +4,7 @@ import { catalog } from "@checkfu/integrations/catalog"
 import deepseek from "@checkfu/integrations/providers/deepseek"
 import { providerRequest, providers } from "@checkfu/integrations/providers"
 
-test("every provider and inference format builds its documented address and authentication", () => {
+void test("every provider and inference format builds its documented address and authentication", () => {
 	const listed = catalog.filter((entry) =>
 		entry.capabilities.some((item) => item.surface === "inference"),
 	)
@@ -20,13 +20,13 @@ test("every provider and inference format builds its documented address and auth
 			assert.equal(new URL(baseURL).protocol, "https:", id)
 			assert.equal(
 				headers.get(route.send.header),
-				route.send.value.replace(/\{key\}|\{token\}/gu, key),
+				route.send.value.replaceAll(/\{key\}|\{token\}/gu, key),
 			)
 		}
 	}
 })
 
-test("DeepSeek uses different header placement for its two inference formats", () => {
+void test("DeepSeek uses different header placement for its two inference formats", () => {
 	const key = "example_provider_key"
 	const native = providerRequest("deepseek", "openai-completions", key)
 	assert.equal(native.baseURL, "https://api.deepseek.com")
@@ -36,7 +36,7 @@ test("DeepSeek uses different header placement for its two inference formats", (
 	assert.deepEqual([...messages.headers], [["x-api-key", key]])
 })
 
-test("provider requests refuse an unavailable format or missing tenant settings", () => {
+void test("provider requests refuse an unavailable format or missing tenant settings", () => {
 	const key = "example_provider_key"
 	assert.throws(
 		() => providerRequest("anthropic", "gemini-generate-content", key),

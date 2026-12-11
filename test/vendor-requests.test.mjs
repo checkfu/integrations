@@ -60,7 +60,7 @@ function assertSameRequest(
 	)
 }
 
-test("Stripe's SDK builds the credential check and actions the catalog builds", async () => {
+void test("Stripe's SDK builds the credential check and actions the catalog builds", async () => {
 	const { requests, fetch } = recorder({ object: "account", id: "acct_sample" })
 	const stripe = new Stripe("sk_test_sample", {
 		httpClient: Stripe.createFetchHttpClient(fetch),
@@ -91,7 +91,7 @@ test("Stripe's SDK builds the credential check and actions the catalog builds", 
 	)
 })
 
-test("GitHub's SDK builds the credential check and actions the catalog builds", async () => {
+void test("GitHub's SDK builds the credential check and actions the catalog builds", async () => {
 	const { requests, fetch } = recorder({ login: "octocat" })
 	const octokit = new Octokit({ auth: "sample", request: { fetch } })
 	const authorization = credentialHeaders("github", "token", { token: "sample" }).get(
@@ -122,7 +122,7 @@ test("GitHub's SDK builds the credential check and actions the catalog builds", 
 	)
 })
 
-test("Linear's SDK builds the credential check the catalog builds", async () => {
+void test("Linear's SDK builds the credential check the catalog builds", async () => {
 	const { requests, fetch } = recorder({ data: { viewer: { id: "user_sample" } } })
 	// The SDK's own fetch adds the API key, so a custom fetch option would drop it.
 	await withGlobalFetch(fetch, () => new LinearClient({ apiKey: "lin_api_sample" }).viewer)
@@ -133,7 +133,7 @@ test("Linear's SDK builds the credential check the catalog builds", async () => 
 	assertSameRequest(requests.at(-1), checkRequest("linear", "api_key"), authorization, "check")
 })
 
-test("Polar's SDK builds the credential check the catalog builds", async () => {
+void test("Polar's SDK builds the credential check the catalog builds", async () => {
 	const { requests, fetch } = recorder({ items: [], pagination: { total_count: 0, max_page: 1 } })
 	await withGlobalFetch(fetch, () =>
 		createPolar({ accessToken: "polar_oat_sample" }).organizations.list(),

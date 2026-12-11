@@ -38,7 +38,7 @@ function settingsFor(definition) {
 	])
 }
 
-test("every API base builds a credentials-free request to the declared origin", () => {
+void test("every API base builds a credentials-free request to the declared origin", () => {
 	const bases = services.filter(
 		(definition) => definition.reference.surfaces.api?.base_url !== undefined,
 	)
@@ -58,7 +58,7 @@ test("every API base builds a credentials-free request to the declared origin", 
 	}
 })
 
-test("protected API bases declare a credential check or record what blocks it", () => {
+void test("protected API bases declare a credential check or record what blocks it", () => {
 	const unaccounted = services.filter(({ reference }) => {
 		const surface = reference.surfaces.api
 		return (
@@ -71,10 +71,13 @@ test("protected API bases declare a credential check or record what blocks it", 
 			)
 		)
 	})
-	assert.deepEqual(unaccounted.map(({ id }) => id).sort(), [])
+	assert.deepEqual(
+		unaccounted.map(({ id }) => id).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
+		[],
+	)
 })
 
-test("all declared checks resolve their path and select the vendor's API credential", () => {
+void test("all declared checks resolve their path and select the vendor's API credential", () => {
 	const withCheck = services.filter(
 		(definition) => definition.reference.surfaces.api?.check !== undefined,
 	)
@@ -100,7 +103,7 @@ test("all declared checks resolve their path and select the vendor's API credent
 	}
 })
 
-test("readCheck uses the vendor's expectations and keeps unsigned API credential values out", async () => {
+void test("readCheck uses the vendor's expectations and keeps unsigned API credential values out", async () => {
 	assert.deepEqual(
 		await api.readCheck(
 			"slack",
@@ -128,7 +131,7 @@ test("readCheck uses the vendor's expectations and keeps unsigned API credential
 	})
 })
 
-test("Linq checks and reads a bounded chat page through its partner API", async () => {
+void test("Linq checks and reads a bounded chat page through its partner API", async () => {
 	const check = api.checkRequest("linq", "api_key")
 	assert.equal(check.url, "https://api.linqapp.com/api/partner/v3/chats?limit=1")
 	assert.equal(check.headers.has("authorization"), false)
@@ -149,7 +152,7 @@ test("Linq checks and reads a bounded chat page through its partner API", async 
 	)
 })
 
-test("regional catalog checks keep API and MCP credentials on their documented hosts", async () => {
+void test("regional catalog checks keep API and MCP credentials on their documented hosts", async () => {
 	assert.equal(mcp.mcpUrl("fullstory", { region: "us" }), "https://api.fullstory.com/mcp/fullstory")
 	assert.equal(
 		mcp.mcpUrl("fullstory", { region: "eu" }),
@@ -199,14 +202,14 @@ test("regional catalog checks keep API and MCP credentials on their documented h
 	})
 })
 
-test("API requests refuse ambiguous paths and preserve the base path", () => {
+void test("API requests refuse ambiguous paths and preserve the base path", () => {
 	for (const path of [
 		"https://other.test/example",
 		"//other.test/example",
 		"/../outside",
 		"/a/%2E%2E/b",
 		"/a/%2f%2fother.test",
-		"/a\\b",
+		String.raw`/a\b`,
 		"/example?token=abc",
 		"/example#target",
 	]) {
@@ -214,7 +217,7 @@ test("API requests refuse ambiguous paths and preserve the base path", () => {
 	}
 })
 
-test("Stripe encodes its documented form bodies and Telegram exposes its path credential placement", async () => {
+void test("Stripe encodes its documented form bodies and Telegram exposes its path credential placement", async () => {
 	const request = api.apiRequest("stripe", {
 		method: "POST",
 		path: "/v1/customers",
@@ -232,7 +235,7 @@ test("Stripe encodes its documented form bodies and Telegram exposes its path cr
 	}
 })
 
-test("the catalog describes Stripe key entry and produces bounded read tools", () => {
+void test("the catalog describes Stripe key entry and produces bounded read tools", () => {
 	const setup = api.apiSetup("stripe")
 	assert.ok(setup.credentials.some(({ id, label }) => id === "api_key" && label.length > 0))
 	assert.deepEqual(setup.settings, [])
@@ -254,7 +257,7 @@ test("the catalog describes Stripe key entry and produces bounded read tools", (
 	assert.equal(api.actionDocument("unknown-catalog-source"), null)
 })
 
-test("all written actions expose schemas and build valid requests", () => {
+void test("all written actions expose schemas and build valid requests", () => {
 	let count = 0
 	const samples = {
 		string: "fixture",
@@ -266,7 +269,9 @@ test("all written actions expose schemas and build valid requests", () => {
 	}
 	for (const definition of services) {
 		const items = definition.reference.surfaces.api?.actions ?? []
-		if (items.length === 0) continue
+		if (items.length === 0) {
+			continue
+		}
 		const tools = api.actions(definition.id)
 		assert.equal(tools.length, items.length, definition.id)
 		for (const item of items) {
@@ -297,7 +302,7 @@ test("all written actions expose schemas and build valid requests", () => {
 	assert.ok(count >= 86)
 })
 
-test("all linked OpenAPI sources provide an import address and API behavior", () => {
+void test("all linked OpenAPI sources provide an import address and API behavior", () => {
 	const definitions = services.filter(
 		(definition) => definition.reference.surfaces.api?.type === "openapi",
 	)
@@ -311,14 +316,14 @@ test("all linked OpenAPI sources provide an import address and API behavior", ()
 	}
 })
 
-test("an HTML response does not confirm a credential even with status 200", async () => {
+void test("an HTML response does not confirm a credential even with status 200", async () => {
 	assert.deepEqual(await api.readCheck("github", new Response("<h1>Sign in</h1>")), {
 		ok: false,
 		account: null,
 	})
 })
 
-test("credential checks require a declared account identifier in the vendor response", async () => {
+void test("credential checks require a declared account identifier in the vendor response", async () => {
 	assert.deepEqual(await api.readCheck("stripe", Response.json({ object: "account" })), {
 		ok: false,
 		account: null,
@@ -355,7 +360,7 @@ test("credential checks require a declared account identifier in the vendor resp
 	)
 })
 
-test("every listed API credential retains the documented placement", () => {
+void test("every listed API credential retains the documented placement", () => {
 	for (const definition of services) {
 		for (const accepted of definition.reference.surfaces.api?.accepts ?? []) {
 			assert.deepEqual(
@@ -367,7 +372,7 @@ test("every listed API credential retains the documented placement", () => {
 	}
 })
 
-test("a Basic credential can use the vendor's empty username", () => {
+void test("a Basic credential can use the vendor's empty username", () => {
 	const request = api.checkRequest("lemlist", "api_key")
 	assert.equal(request.url, "https://api.lemlist.com/api/team/credits")
 	const headers = api.credentialHeaders("lemlist", "api_key", { api_key: "catalog-fixture" })
@@ -377,7 +382,7 @@ test("a Basic credential can use the vendor's empty username", () => {
 	)
 })
 
-test("resource checks require their response fields without claiming account identity", async () => {
+void test("resource checks require their response fields without claiming account identity", async () => {
 	assert.deepEqual(await api.readCheck("google-slides", Response.json({})), {
 		ok: false,
 		account: null,
@@ -405,15 +410,15 @@ test("resource checks require their response fields without claiming account ide
 	})
 })
 
-test("an operation refusal from a custom definition is applied before a request is built", () => {
+void test("an operation refusal from a custom definition is applied before a request is built", () => {
 	const source = structuredClone(services.find((entry) => entry.id === "github"))
 	source.reference.surfaces.api.refused = [{ method: "POST", path: "/write" }]
 	assert.throws(() => api.apiRequest(source, { method: "POST", path: "/write" }), /refuses/u)
 	assert.equal(api.apiRequest(source, { method: "GET", path: "/write" }).method, "GET")
 })
 
-test("new ranked service checks distinguish the credential response from anonymous data", async () => {
-	assert.deepEqual(await api.readCheck("hunter", Response.json({ data: { id: 48494 } })), {
+void test("new ranked service checks distinguish the credential response from anonymous data", async () => {
+	assert.deepEqual(await api.readCheck("hunter", Response.json({ data: { id: 48_494 } })), {
 		ok: true,
 		account: "48494",
 	})
@@ -443,7 +448,7 @@ test("new ranked service checks distinguish the credential response from anonymo
 	}
 })
 
-test("catalog checks preserve the account boundary of Graph, Qdrant, and WordPress", async () => {
+void test("catalog checks preserve the account boundary of Graph, Qdrant, and WordPress", async () => {
 	assert.deepEqual(
 		await api.readCheck("microsoft-entra-id", Response.json({ id: "principal-fixture" })),
 		{
@@ -488,7 +493,7 @@ test("catalog checks preserve the account boundary of Graph, Qdrant, and WordPre
 	)
 })
 
-test("Jina's key check uses its authenticated bounded batch read", async () => {
+void test("Jina's key check uses its authenticated bounded batch read", async () => {
 	assert.equal(api.checkRequest("jina-ai", "api_key").url, "https://api.jina.ai/v1/batches?limit=1")
 	assert.deepEqual(await api.readCheck("jina-ai", Response.json([])), { ok: true, account: null })
 	assert.deepEqual(await api.readCheck("jina-ai", Response.json({})), { ok: false, account: null })
@@ -504,7 +509,7 @@ test("Jina's key check uses its authenticated bounded batch read", async () => {
 	)
 })
 
-test("Magento storefront view codes start with a letter", () => {
+void test("Magento storefront view codes start with a letter", () => {
 	const settings = { host: "store.example.org", store_code: "Shop_2" }
 	assert.equal(
 		api.checkRequest("magento", "customer_token", settings).url,
@@ -518,7 +523,7 @@ test("Magento storefront view codes start with a letter", () => {
 	}
 })
 
-test("Podio sends the documented OAuth2 header and checks the user ID", async () => {
+void test("Podio sends the documented OAuth2 header and checks the user ID", async () => {
 	assert.equal(
 		api.credentialHeaders("podio", "access_token", { token: "fixture" }).get("authorization"),
 		"OAuth2 fixture",
@@ -543,7 +548,7 @@ test("Podio sends the documented OAuth2 header and checks the user ID", async ()
 	})
 })
 
-test("Rocket.Chat sends its token and user ID together and requires a successful profile", async () => {
+void test("Rocket.Chat sends its token and user ID together and requires a successful profile", async () => {
 	const settings = { host: "chat.example.org" }
 	const headers = api.credentialHeaders("rocket-chat", "personal_access_token", {
 		token: "fixture",
@@ -571,7 +576,7 @@ test("Rocket.Chat sends its token and user ID together and requires a successful
 	)
 })
 
-test("Baserow and NocoDB use bounded confirmed reads with separate REST and MCP credentials", async () => {
+void test("Baserow and NocoDB use bounded confirmed reads with separate REST and MCP credentials", async () => {
 	/** @type {Array<[string, Record<string, string>, string, { header: string, value: string }, string, string, string, string]>} */
 	const cases = [
 		[
@@ -626,7 +631,7 @@ test("Baserow and NocoDB use bounded confirmed reads with separate REST and MCP 
 	}
 })
 
-test("NocoDB setup accepts the v3 OpenAPI base identifier format", () => {
+void test("NocoDB setup accepts the v3 OpenAPI base identifier format", () => {
 	const setting = api.apiSetup("nocodb").settings.find(({ id }) => id === "base_id")
 	assert.ok(setting?.pattern)
 	const pattern = new RegExp(setting.pattern, "u")
@@ -635,7 +640,7 @@ test("NocoDB setup accepts the v3 OpenAPI base identifier format", () => {
 	assert.equal(pattern.test("p_/other"), false)
 })
 
-test("Facebook Pages checks the selected Page feed without claiming account identity", async () => {
+void test("Facebook Pages checks the selected Page feed without claiming account identity", async () => {
 	const page = { page_id: "123456789" }
 	const check = api.checkRequest("facebook-pages", "page_token", page)
 	assert.equal(check.url, "https://graph.facebook.com/v27.0/123456789/feed?fields=id&limit=1")
@@ -660,7 +665,7 @@ test("Facebook Pages checks the selected Page feed without claiming account iden
 	assert.equal(new URL(action.url).searchParams.get("limit"), "1")
 })
 
-test("Spotify provides an app credential check and leaves agent tools unavailable", async () => {
+void test("Spotify provides an app credential check and leaves agent tools unavailable", async () => {
 	const entry = catalog.find(({ id }) => id === "spotify")
 	assert.ok(entry)
 	assert.equal(entry.apiTools, undefined)
@@ -674,7 +679,7 @@ test("Spotify provides an app credential check and leaves agent tools unavailabl
 	})
 })
 
-test("Gotify checks a client through the configured owner's single-message read", async () => {
+void test("Gotify checks a client through the configured owner's single-message read", async () => {
 	const request = api.checkRequest("gotify", "client", { host: "gotify.example.test" })
 	assert.equal(request.url, "https://gotify.example.test/message?limit=1")
 	assert.deepEqual(api.credentialSend("gotify", "client"), {
@@ -691,7 +696,7 @@ test("Gotify checks a client through the configured owner's single-message read"
 	})
 })
 
-test("the directory leaves unsigned SNS transport reference-only", () => {
+void test("the directory leaves unsigned SNS transport reference-only", () => {
 	const entry = catalog.find(({ id }) => id === "amazon-sns")
 	assert.ok(entry)
 	assert.equal(entry.apiTools, undefined)
@@ -701,7 +706,7 @@ test("the directory leaves unsigned SNS transport reference-only", () => {
 	assert.equal(api.apiSetup("amazon-sns"), null)
 })
 
-test("Elasticsearch accepts one configured index and rejects index patterns in the action", () => {
+void test("Elasticsearch accepts one configured index and rejects index patterns in the action", () => {
 	const settings = { deployment_host: "elastic.example.test", index_name: "sample-index" }
 	const selected = api.actionRequest("elasticsearch", "read_index_field_limit", {}, settings)
 	const url = new URL(selected.url)
@@ -721,14 +726,14 @@ test("Elasticsearch accepts one configured index and rejects index patterns in t
 	}
 })
 
-test("Mailjet and APITemplate expose governed request builders without requiring a YAML importer", () => {
+void test("Mailjet and APITemplate expose governed request builders without requiring a YAML importer", () => {
 	for (const id of ["mailjet", "apitemplate-io"]) {
 		assert.equal(api.openApi(id), null, id)
 		assert.equal(catalog.find((entry) => entry.id === id)?.apiTools, undefined, id)
 	}
 })
 
-test("an API operation refusal applies to equivalent encodings of the documented route", () => {
+void test("an API operation refusal applies to equivalent encodings of the documented route", () => {
 	for (const path of [
 		"/v2/delete-object",
 		"/v2/%64elete-object",
@@ -743,7 +748,7 @@ test("an API operation refusal applies to equivalent encodings of the documented
 	}
 })
 
-test("Mailjet contact list actions take the vendor's numeric list ID", () => {
+void test("Mailjet contact list actions take the vendor's numeric list ID", () => {
 	const settings = { region: "standard" }
 	assert.throws(
 		() => api.actionRequest("mailjet", "get_contact_list", { list_id: "invalid-id" }, settings),
@@ -755,7 +760,7 @@ test("Mailjet contact list actions take the vendor's numeric list ID", () => {
 	)
 })
 
-test("DynamoDB is listed without offering an unsigned transport", () => {
+void test("DynamoDB is listed without offering an unsigned transport", () => {
 	const entry = catalog.find(({ id }) => id === "amazon-dynamodb")
 	assert.ok(entry)
 	assert.equal(entry.apiTools, undefined)
@@ -765,7 +770,7 @@ test("DynamoDB is listed without offering an unsigned transport", () => {
 	assert.equal(api.apiSetup("amazon-dynamodb"), null)
 })
 
-test("PhantomBuster deploys the v2 workspace key separately from its MCP OAuth connection", async () => {
+void test("PhantomBuster deploys the v2 workspace key separately from its MCP OAuth connection", async () => {
 	assert.equal(mcp.connectors.phantombuster.mcp.registration, "client_id_document")
 	assert.equal(
 		api.checkRequest("phantombuster", "workspace_key").url,
@@ -796,7 +801,7 @@ test("PhantomBuster deploys the v2 workspace key separately from its MCP OAuth c
 	)
 })
 
-test("DeepL sends usage checks only to the selected documented API endpoint", async () => {
+void test("DeepL sends usage checks only to the selected documented API endpoint", async () => {
 	for (const [endpoint, host] of Object.entries({
 		pro: "api.deepl.com",
 		free: "api-free.deepl.com",
@@ -812,7 +817,7 @@ test("DeepL sends usage checks only to the selected documented API endpoint", as
 		value: "DeepL-Auth-Key {token}",
 	})
 	assert.deepEqual(
-		await api.readCheck("deepl", Response.json({ character_count: 0, character_limit: 500000 })),
+		await api.readCheck("deepl", Response.json({ character_count: 0, character_limit: 500_000 })),
 		{ ok: true, account: null },
 	)
 	assert.deepEqual(
@@ -822,7 +827,7 @@ test("DeepL sends usage checks only to the selected documented API endpoint", as
 	assert.equal(mcp.connectors.deepl.mcp.url, "https://mcp.deepl.com/v1/mcp")
 })
 
-test("Dropcontact prepares independent REST and MCP authentication for the same key", async () => {
+void test("Dropcontact prepares independent REST and MCP authentication for the same key", async () => {
 	const request = api.checkRequest("dropcontact", "api_key")
 	assert.equal(request.url, "https://api.dropcontact.com/v1/account/credits")
 	assert.equal(request.headers.has("x-access-token"), false)
@@ -844,7 +849,7 @@ test("Dropcontact prepares independent REST and MCP authentication for the same 
 	})
 })
 
-test("Grist profile checks reject the anonymous user even when the endpoint returns an ID", async () => {
+void test("Grist profile checks reject the anonymous user even when the endpoint returns an ID", async () => {
 	assert.deepEqual(await api.readCheck("grist", Response.json({ id: 42, anonymous: true })), {
 		ok: false,
 		account: null,
@@ -855,7 +860,7 @@ test("Grist profile checks reject the anonymous user even when the endpoint retu
 	)
 })
 
-test("Customer.io reads one configured automation in the designated credential region", async () => {
+void test("Customer.io reads one configured automation in the designated credential region", async () => {
 	assert.deepEqual(api.credentialSend("customer-io", "app_key"), {
 		header: "Authorization",
 		value: "Bearer {token}",
@@ -885,7 +890,7 @@ test("Customer.io reads one configured automation in the designated credential r
 	assert.equal(mcp.mcpUrl("customer-io", { region: "eu" }), "https://mcp-eu.customer.io/mcp")
 })
 
-test("action documents preserve JSON negotiation without dropping vendor-specific headers", () => {
+void test("action documents preserve JSON negotiation without dropping vendor-specific headers", () => {
 	/** @type {ServiceDefinition} */
 	const base = {
 		format: 1,
@@ -928,7 +933,7 @@ test("action documents preserve JSON negotiation without dropping vendor-specifi
 	assert.equal(api.actionDocument(needsOtherMedia), null)
 })
 
-test("a named write projects one documented JSON operation and prepares the same request", async () => {
+void test("a named write projects one documented JSON operation and prepares the same request", async () => {
 	const issuePath = "/repos/{owner}/{repo}/issues"
 	const issue = api.actionDocument("github", {}, { action: "create_issue" })
 	assert.deepEqual(Object.keys(issue.paths), [issuePath])
@@ -993,7 +998,7 @@ test("a named write projects one documented JSON operation and prepares the same
 	assert.equal(api.actionDocument("slack", {}, { action: "missing" }), null)
 })
 
-test("explicit action selection preserves path, query and body placement and rejects unrepresentable writes", () => {
+void test("explicit action selection preserves path, query and body placement and rejects unrepresentable writes", () => {
 	/** @type {ServiceDefinition} */
 	const source = {
 		format: 1,
@@ -1092,7 +1097,7 @@ test("explicit action selection preserves path, query and body placement and rej
 	}
 })
 
-test("selected writes project fixed non-credential headers, PUT/PATCH, bodyless POST, 202 and structured JSON bodies", async () => {
+void test("selected writes project fixed non-credential headers, PUT/PATCH, bodyless POST, 202 and structured JSON bodies", async () => {
 	/** @type {ServiceDefinition} */
 	const source = {
 		format: 1,
@@ -1210,7 +1215,7 @@ test("selected writes project fixed non-credential headers, PUT/PATCH, bodyless 
 	assert.ok(api.actionDocument(bodylessMedia, {}, { action: "update" }) !== null)
 })
 
-test("selected reads project fixed query values without exposing them as free inputs", () => {
+void test("selected reads project fixed query values without exposing them as free inputs", () => {
 	/** @returns {ServiceDefinition} */
 	const definition = (request) => ({
 		format: 1,
@@ -1292,7 +1297,7 @@ test("selected reads project fixed query values without exposing them as free in
 	}
 })
 
-test("selected action documents bind only declared public path settings", () => {
+void test("selected action documents bind only declared public path settings", () => {
 	/** @type {ServiceDefinition} */
 	const source = {
 		format: 1,
@@ -1344,7 +1349,7 @@ test("selected action documents bind only declared public path settings", () => 
 	assert.equal(api.actionDocument(missing, {}, selected), null)
 })
 
-test("Hacker News prepares an anonymous read of one public Firebase item", () => {
+void test("Hacker News prepares an anonymous read of one public Firebase item", () => {
 	const request = api.actionRequest("hacker-news", "get_item", { item_id: 8863 })
 	assert.equal(request.url, "https://hacker-news.firebaseio.com/v0/item/8863.json")
 	assert.equal(request.method, "GET")
@@ -1356,7 +1361,7 @@ test("Hacker News prepares an anonymous read of one public Firebase item", () =>
 	)
 })
 
-test("seven advertises only the balance read with the JSON response it needs", () => {
+void test("seven advertises only the balance read with the JSON response it needs", () => {
 	const document = api.actionDocument("seven")
 	assert.deepEqual(Object.keys(document.paths), ["/balance"])
 	const action = document.paths["/balance"].get
@@ -1368,7 +1373,7 @@ test("seven advertises only the balance read with the JSON response it needs", (
 	)
 })
 
-test("Onfleet checks the credential's organization with blank-password Basic placement", async () => {
+void test("Onfleet checks the credential's organization with blank-password Basic placement", async () => {
 	const check = api.checkRequest("onfleet", "organization_key")
 	assert.equal(check.url, "https://onfleet.com/api/v2/organization")
 	assert.equal(check.headers.has("authorization"), false)
@@ -1386,7 +1391,7 @@ test("Onfleet checks the credential's organization with blank-password Basic pla
 	assert.equal(api.actionRequest("onfleet", "get_organization", {}).url, check.url)
 })
 
-test("Discourse keeps both API key headers and connects MCP on the selected forum", async () => {
+void test("Discourse keeps both API key headers and connects MCP on the selected forum", async () => {
 	const settings = { host: "forum.example.com" }
 	const check = api.checkRequest("discourse", "api_key", settings)
 	assert.equal(check.url, "https://forum.example.com/session/current.json")
@@ -1414,7 +1419,7 @@ test("Discourse keeps both API key headers and connects MCP on the selected foru
 	assert.throws(() => mcp.mcpUrl("discourse", { host: "forum.example.com/redirect" }), /host/u)
 })
 
-test("Grafana builds a bounded dashboard read without advertising the upstream write operations", () => {
+void test("Grafana builds a bounded dashboard read without advertising the upstream write operations", () => {
 	const settings = { stack_host: "fixture.grafana.net", namespace: "stacks-12345" }
 	const request = api.actionRequest("grafana", "list_one_dashboard", {}, settings)
 	assert.equal(
@@ -1425,7 +1430,7 @@ test("Grafana builds a bounded dashboard read without advertising the upstream w
 	assert.equal(api.actionDocument("grafana", settings), null)
 })
 
-test("Bannerbear uses the V5 quota read rather than the V2 project key check", async () => {
+void test("Bannerbear uses the V5 quota read rather than the V2 project key check", async () => {
 	const input = api.checkRequest("bannerbear", "v5_api_key")
 	assert.equal(input.url, "https://api.bannerbear.com/v5/account")
 	assert.deepEqual(api.credentialSend("bannerbear", "v5_api_key"), {
@@ -1445,7 +1450,7 @@ test("Bannerbear uses the V5 quota read rather than the V2 project key check", a
 	assert.equal(mcp.connectors.bannerbear.mcp.url, "https://mcp.bannerbear.com/")
 })
 
-test("Form.io uses a session JWT on the selected project and reads one form definition", async () => {
+void test("Form.io uses a session JWT on the selected project and reads one form definition", async () => {
 	const settings = { host: "tenant.form.io" }
 	assert.equal(
 		api.checkRequest("form-io", "user_session", settings).url,
@@ -1474,7 +1479,7 @@ test("Form.io uses a session JWT on the selected project and reads one form defi
 	assert.throws(() => api.credentialSend("form-io", "project_api_key"), /credential/u)
 })
 
-test("Google Cloud Storage does not present public bucket metadata as an OAuth credential check", async () => {
+void test("Google Cloud Storage does not present public bucket metadata as an OAuth credential check", async () => {
 	const settings = { bucket: "gcp-public-data-landsat" }
 	assert.deepEqual(api.apiSetup("google-cloud-storage").credentials, [])
 	assert.deepEqual(
@@ -1503,7 +1508,7 @@ test("Google Cloud Storage does not present public bucket metadata as an OAuth c
 	})
 })
 
-test("Formstack uses the V2025 PAT and one documented list page to check access", async () => {
+void test("Formstack uses the V2025 PAT and one documented list page to check access", async () => {
 	assert.equal(
 		api.checkRequest("formstack", "personal_token").url,
 		"https://www.formstack.com/api/v2025/forms?pageNumber=1&pageSize=10",
@@ -1532,7 +1537,7 @@ test("Formstack uses the V2025 PAT and one documented list page to check access"
 	)
 })
 
-test("Webex uses the signed-in user read and names the preregistered Messaging MCP", async () => {
+void test("Webex uses the signed-in user read and names the preregistered Messaging MCP", async () => {
 	const request = api.checkRequest("webex", "access_token")
 	assert.equal(request.url, "https://webexapis.com/v1/people/me")
 	assert.deepEqual(api.credentialSend("webex", "access_token"), {
@@ -1552,7 +1557,7 @@ test("Webex uses the signed-in user read and names the preregistered Messaging M
 	assert.equal(mcp.connectors.webex.mcp.url, "https://mcp.webexapis.com/mcp/webex-messaging")
 })
 
-test("Workable checks at most one published role and reads one job shortcode", async () => {
+void test("Workable checks at most one published role and reads one job shortcode", async () => {
 	const settings = { subdomain: "fixture" }
 	const check = api.checkRequest("workable", "spi_token", settings)
 	assert.equal(check.url, "https://fixture.workable.com/spi/v3/jobs?state=published&limit=1")
@@ -1576,7 +1581,7 @@ test("Workable checks at most one published role and reads one job shortcode", a
 	assert.equal(mcp.connectors.workable.mcp.url, "https://mcp.workable.com/mcp")
 })
 
-test("Wufoo uses one forms page and exposes no users read", async () => {
+void test("Wufoo uses one forms page and exposes no users read", async () => {
 	const settings = { subdomain: "fixture" }
 	const check = api.checkRequest("wufoo", "api_key", settings)
 	assert.equal(check.url, "https://fixture.wufoo.com/api/v3/forms.json?limit=1&page=1")
@@ -1598,7 +1603,7 @@ test("Wufoo uses one forms page and exposes no users read", async () => {
 	assert.throws(() => api.actionRequest("wufoo", "get_users", {}, settings), /Unknown API action/u)
 })
 
-test("Freshservice and Freshsales use the documented host and key mechanism", async () => {
+void test("Freshservice and Freshsales use the documented host and key mechanism", async () => {
 	const service = { subdomain: "fixture" }
 	assert.equal(
 		api.checkRequest("freshservice", "api_key", service).url,
@@ -1657,7 +1662,7 @@ test("Freshservice and Freshsales use the documented host and key mechanism", as
 	)
 })
 
-test("Quickbase binds the chosen region, realm, application and table for both reads", async () => {
+void test("Quickbase binds the chosen region, realm, application and table for both reads", async () => {
 	const settings = { region: "eu", realm: "fixture", table_id: "btesttable", app_id: "btestapp" }
 	const check = api.checkRequest("quickbase", "user_token", settings)
 	assert.equal(check.url, "https://api.quickbase.eu/v1/tables/btesttable?appId=btestapp")
@@ -1688,7 +1693,7 @@ test("Quickbase binds the chosen region, realm, application and table for both r
 	)
 })
 
-test("Affinity checks the API-key grant and returns the checked tenant identity", async () => {
+void test("Affinity checks the API-key grant and returns the checked tenant identity", async () => {
 	const request = api.checkRequest("affinity", "api_key")
 	assert.equal(request.url, "https://api.affinity.co/v2/auth/whoami")
 	assert.equal(request.headers.get("x-affinity-api-version"), "2026-09-17")
@@ -1714,7 +1719,7 @@ test("Affinity checks the API-key grant and returns the checked tenant identity"
 	assert.equal(mcp.connectors.affinity.mcp.registration, "client_id_document")
 })
 
-test("GetResponse checks account access and limits the named list read", async () => {
+void test("GetResponse checks account access and limits the named list read", async () => {
 	assert.equal(
 		api.checkRequest("getresponse", "api_key").url,
 		"https://api.getresponse.com/v3/accounts?fields=accountId",
@@ -1734,7 +1739,7 @@ test("GetResponse checks account access and limits the named list read", async (
 	assert.equal(mcp.connectors.getresponse.mcp.registration, "dynamic")
 })
 
-test("Google Books checks an authenticated predefined shelf and reads one volume", async () => {
+void test("Google Books checks an authenticated predefined shelf and reads one volume", async () => {
 	const check = api.checkRequest("google-books", "google_oauth")
 	assert.equal(check.url, "https://www.googleapis.com/books/v1/mylibrary/bookshelves/0")
 	assert.deepEqual(
@@ -1762,7 +1767,7 @@ test("Google Books checks an authenticated predefined shelf and reads one volume
 	)
 })
 
-test("Copper scopes the credential check to the account and retains the key-owner read", async () => {
+void test("Copper scopes the credential check to the account and retains the key-owner read", async () => {
 	const settings = { user_email: "owner@example.test" }
 	const request = api.checkRequest("copper", "api_key", settings)
 	assert.equal(request.url, "https://api.copper.com/developer_api/v1/account")
@@ -1794,7 +1799,7 @@ test("Copper scopes the credential check to the account and retains the key-owne
 	)
 })
 
-test("Tapfiliate checks only the configured program without returning an account identity", async () => {
+void test("Tapfiliate checks only the configured program without returning an account identity", async () => {
 	const settings = { program_id: "fixture-program" }
 	const request = api.checkRequest("tapfiliate", "advertiser_key", settings)
 	assert.equal(request.url, "https://api.tapfiliate.com/1.6/programs/fixture-program/")
@@ -1812,7 +1817,7 @@ test("Tapfiliate checks only the configured program without returning an account
 	assert.equal(api.actionRequest("tapfiliate", "get_program", {}, settings).url, request.url)
 })
 
-test("Google Business Profile checks the first unfiltered personal account", async () => {
+void test("Google Business Profile checks the first unfiltered personal account", async () => {
 	const source = services.find(({ id }) => id === "google-business-profile")
 	const request = api.checkRequest(source, "google_oauth")
 	const endpoint = new URL(request.url)
@@ -1844,7 +1849,7 @@ test("Google Business Profile checks the first unfiltered personal account", asy
 	})
 })
 
-test("Google catalog reads keep selected resources and request headers fixed", async () => {
+void test("Google catalog reads keep selected resources and request headers fixed", async () => {
 	const pubsub = { project: "fixture-project", topic: "sample-topic" }
 	const topic = api.checkRequest("google-cloud-pubsub", "api_token", pubsub)
 	assert.equal(
@@ -1918,7 +1923,7 @@ test("Google catalog reads keep selected resources and request headers fixed", a
 	})
 })
 
-test("scoped account reads match their documented hosts and response identities", async () => {
+void test("scoped account reads match their documented hosts and response identities", async () => {
 	const helpdesk = { host: "fixture.gorgias.com" }
 	assert.equal(
 		api.checkRequest("gorgias", "access_token", helpdesk).url,
@@ -1993,7 +1998,7 @@ test("scoped account reads match their documented hosts and response identities"
 	)
 })
 
-test("scoped metadata reads only address the configured resource or the held key", async () => {
+void test("scoped metadata reads only address the configured resource or the held key", async () => {
 	const key = api.checkRequest("heygen", "api_key")
 	assert.equal(key.url, "https://api.heygen.com/v3/api_keys/self")
 	assert.equal(key.headers.has("x-api-key"), false)
@@ -2054,7 +2059,7 @@ test("scoped metadata reads only address the configured resource or the held key
 	})
 })
 
-test("bounded employee and host checks use only the declared resource and regional credentials", async () => {
+void test("bounded employee and host checks use only the declared resource and regional credentials", async () => {
 	const employee = { employee_id: "00000000-0000-4000-8000-000000000000" }
 	const employeeRead = api.checkRequest("culture-amp", "access_token", employee)
 	assert.equal(employeeRead.url, "https://api.cultureamp.com/v1/employees/" + employee.employee_id)
@@ -2127,7 +2132,7 @@ test("bounded employee and host checks use only the declared resource and region
 	}
 })
 
-test("administration and localization credential checks use bounded reads and verify the principal", async () => {
+void test("administration and localization credential checks use bounded reads and verify the principal", async () => {
 	const vault = api.checkRequest("hashicorp-vault", "service_token", { host: "vault.vendor.com" })
 	assert.equal(vault.url, "https://vault.vendor.com/v1/auth/token/lookup-self")
 	assert.equal(vault.headers.has("X-Vault-Token"), false)
@@ -2199,7 +2204,7 @@ test("administration and localization credential checks use bounded reads and ve
 	)
 })
 
-test("tenant credential checks read only one selected record on the configured origin", async () => {
+void test("tenant credential checks read only one selected record on the configured origin", async () => {
 	const jamf = { tenant: "test-tenant", building_id: "42" }
 	assert.equal(
 		api.checkRequest("jamf", "client", jamf).url,
@@ -2274,7 +2279,7 @@ test("tenant credential checks read only one selected record on the configured o
 	)
 })
 
-test("member and merchant checks read only the authorized profile, site, or order", async () => {
+void test("member and merchant checks read only the authorized profile, site, or order", async () => {
 	assert.equal(
 		api.checkRequest("hootsuite", "access_token").url,
 		"https://platform.hootsuite.com/v1/me",
@@ -2347,7 +2352,7 @@ test("member and merchant checks read only the authorized profile, site, or orde
 	})
 })
 
-test("account and profile checks verify their receipts and index stats stay scoped", async () => {
+void test("account and profile checks verify their receipts and index stats stay scoped", async () => {
 	const lucid = api.checkRequest("lucid", "api_key")
 	assert.equal(lucid.url, "https://api.lucid.co/v1/accounts/me")
 	assert.equal(lucid.headers.get("Lucid-Api-Version"), "1")
@@ -2406,10 +2411,10 @@ test("account and profile checks verify their receipts and index stats stay scop
 	)
 })
 
-test("documented read bodies use validated catalog settings and preserve literal JSON", async () => {
+void test("documented read bodies use validated catalog settings and preserve literal JSON", async () => {
 	const draft = structuredClone(services.find((service) => service.id === "livechat"))
 	draft.reference.settings = [
-		{ id: "agent_id", label: "Agent ID", pattern: "^[a-z]+@example\\.com$" },
+		{ id: "agent_id", label: "Agent ID", pattern: String.raw`^[a-z]+@example\.com$` },
 	]
 	draft.reference.surfaces.api.check = {
 		request: "POST /get_agent",
@@ -2446,7 +2451,7 @@ test("documented read bodies use validated catalog settings and preserve literal
 	)
 })
 
-test("compound credentials keep their documented Basic attachment", () => {
+void test("compound credentials keep their documented Basic attachment", () => {
 	assert.equal(
 		api
 			.credentialHeaders("livechat", "agent_pat", { account_id: "account", token: "fixture" })
@@ -2455,10 +2460,11 @@ test("compound credentials keep their documented Basic attachment", () => {
 	)
 })
 
-test("the catalog advertises standalone credential setup when no tool setup exposes it", () => {
+void test("the catalog advertises standalone credential setup when no tool setup exposes it", () => {
 	const eligible = catalog.filter(({ id, apiTools, namedApiActions, configuredApiActions }) => {
-		if (apiTools === true || namedApiActions === true || configuredApiActions !== undefined)
+		if (apiTools === true || namedApiActions === true || configuredApiActions !== undefined) {
 			return false
+		}
 		const setup = api.apiSetup(id)
 		return (
 			setup?.credentials.some(
@@ -2473,7 +2479,7 @@ test("the catalog advertises standalone credential setup when no tool setup expo
 	)
 })
 
-test("an anonymous denial requirement is fail closed and limited to credential-free GETs", async () => {
+void test("an anonymous denial requirement is fail closed and limited to credential-free GETs", async () => {
 	const fixture = services.find(
 		(service) =>
 			service.reference.surfaces.api?.check?.examples?.some(
@@ -2527,7 +2533,7 @@ test("an anonymous denial requirement is fail closed and limited to credential-f
 	}
 })
 
-test("masked resources require an explicit 404 policy and a matching protected receipt", async () => {
+void test("masked resources require an explicit 404 policy and a matching protected receipt", async () => {
 	const draft = structuredClone(services.find((service) => service.id === "meilisearch"))
 	const check = draft.reference.surfaces.api.check
 	check.require_anonymous_denial = "include_not_found"
@@ -2570,7 +2576,7 @@ test("masked resources require an explicit 404 policy and a matching protected r
 	}
 })
 
-test("API credential checks follow their YAML examples", async () => {
+void test("API credential checks follow their YAML examples", async () => {
 	const examples = services.flatMap((definition) =>
 		(definition.reference.surfaces.api?.check?.examples ?? []).map((example) => ({
 			definition,
@@ -2632,21 +2638,26 @@ test("API credential checks follow their YAML examples", async () => {
 				id,
 			)
 			assert.equal(check.headers.has("Authorization"), false, id)
-			for (const header of expectedAuthHeaders.keys())
+			for (const header of expectedAuthHeaders.keys()) {
 				assert.equal(check.headers.has(header), false, id)
+			}
 			for (const [header, value] of Object.entries(request.headers ?? {})) {
 				assert.equal(check.headers.get(header), value, id)
 			}
-			if (request.body === undefined) assert.equal(check.body, null, id)
-			else assert.deepEqual(await check.json(), request.body, id)
+			if (request.body === undefined) {
+				assert.equal(check.body, null, id)
+			} else {
+				assert.deepEqual(await check.json(), request.body, id)
+			}
 
 			if (action !== undefined) {
 				const named = api.actionRequest(source, action, {}, settings)
 				assert.equal(named.url, request.url, id)
 				assert.equal(named.method, request.method, id)
 				assert.equal(named.redirect, "manual", id)
-				for (const header of expectedAuthHeaders.keys())
+				for (const header of expectedAuthHeaders.keys()) {
 					assert.equal(named.headers.has(header), false, id)
+				}
 				assert.throws(
 					() => api.actionRequest(source, action, { url: "https://other.example/" }, settings),
 					/Unexpected API action input/u,
@@ -2678,7 +2689,7 @@ test("API credential checks follow their YAML examples", async () => {
 	}
 })
 
-test("bodyless DELETE actions require explicit selection, documented responses and path or query inputs", () => {
+void test("bodyless DELETE actions require explicit selection, documented responses and path or query inputs", () => {
 	/** @type {ServiceDefinition} */
 	const source = {
 		format: 1,
@@ -2743,7 +2754,7 @@ test("bodyless DELETE actions require explicit selection, documented responses a
 	}
 })
 
-test("named API actions follow their YAML examples", async () => {
+void test("named API actions follow their YAML examples", async () => {
 	const examples = services.flatMap((definition) =>
 		(definition.reference.surfaces.api?.actions ?? []).flatMap((action) =>
 			(action.examples ?? []).map((example) => ({ definition, action, example })),
@@ -2766,10 +2777,13 @@ test("named API actions follow their YAML examples", async () => {
 			assert.equal(actual.method, request.method, label)
 			assert.equal(actual.redirect, "manual", label)
 			assert.deepEqual([...actual.headers], [...new Headers(request.headers)], label)
-			if (request.body === undefined) assert.equal(actual.body, null, label)
-			else if (typeof request.body === "string")
+			if (request.body === undefined) {
+				assert.equal(actual.body, null, label)
+			} else if (typeof request.body === "string") {
 				assert.equal(await actual.text(), request.body, label)
-			else assert.deepEqual(await actual.json(), request.body, label)
+			} else {
+				assert.deepEqual(await actual.json(), request.body, label)
+			}
 			for (const denied of [{ ...input, fixture_undeclared: "unexpected" }, ...rejected_inputs]) {
 				assert.throws(
 					() => api.actionRequest(source, name, denied, settings),
@@ -2798,7 +2812,7 @@ test("named API actions follow their YAML examples", async () => {
 	}
 })
 
-test("the YAML schema rejects misconfigured API check evidence", () => {
+void test("the YAML schema rejects misconfigured API check evidence", () => {
 	const fixture = services.find(
 		(service) => service.reference.surfaces.api?.check?.examples?.length,
 	)
@@ -2847,7 +2861,7 @@ test("the YAML schema rejects misconfigured API check evidence", () => {
 	}
 })
 
-test("a linked document can declare the default operations used for import", () => {
+void test("a linked document can declare the default operations used for import", () => {
 	const definition = {
 		format: /** @type {const} */ (1),
 		id: "fixture-documents",

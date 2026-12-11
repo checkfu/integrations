@@ -15,7 +15,7 @@ const catalog = ["providers", "services"].flatMap((folder) => {
 		}))
 })
 
-test("all reference YAML satisfies the generator's structural checks", () => {
+void test("all reference YAML satisfies the generator's structural checks", () => {
 	for (const { folder, file, reference } of catalog) {
 		assert.doesNotThrow(() => validateReference(reference, folder), `${folder}/${file}`)
 	}
@@ -23,12 +23,12 @@ test("all reference YAML satisfies the generator's structural checks", () => {
 
 const definition = "format: 1\nid: example\nname: Example\n"
 
-test("reading YAML with a parser warning preserves the parsed value", () => {
+void test("reading YAML with a parser warning preserves the parsed value", () => {
 	const parsed = readDefinition("example.yaml", definition + "notes: !unresolved fixture-value\n")
 	assert.equal(parsed.notes, "fixture-value")
 })
 
-test("a signed delivery example requires an executable webhook declaration", () => {
+void test("a signed delivery example requires an executable webhook declaration", () => {
 	const signedDelivery = `
 reference:
   surfaces:
@@ -54,7 +54,7 @@ for (const [invalidDocument, invalidSuffix] of [
 	["duplicate keys", "name: Duplicate\n"],
 	["multiple documents", "---\nname: Second document\n"],
 ]) {
-	test(`reading YAML rejects ${invalidDocument}`, () => {
+	void test(`reading YAML rejects ${invalidDocument}`, () => {
 		assert.throws(() => readDefinition("example.yaml", definition + invalidSuffix))
 	})
 }
@@ -105,7 +105,7 @@ function referenceFixture() {
 	}
 }
 
-test("credential checks reject malformed YAML and spell receipt paths as dotted JSON keys", () => {
+void test("credential checks reject malformed YAML and spell receipt paths as dotted JSON keys", () => {
 	const reference = /** @type {any} */ (referenceFixture())
 	const api = reference.surfaces.api
 	api.check = {
@@ -129,7 +129,7 @@ test("credential checks reject malformed YAML and spell receipt paths as dotted 
 	}
 })
 
-test("credential check response paths accept literal JSON keys and reject expressions", () => {
+void test("credential check response paths accept literal JSON keys and reject expressions", () => {
 	const reference = /** @type {any} */ (referenceFixture())
 	reference.surfaces.api.check = {
 		request: "GET /identity",
@@ -145,7 +145,7 @@ test("credential check response paths accept literal JSON keys and reject expres
 	}
 })
 
-test("a credential check body must be a fixed JSON object on POST", () => {
+void test("a credential check body must be a fixed JSON object on POST", () => {
 	const reference = /** @type {any} */ (referenceFixture())
 	const check = { request: "POST /identity", body: { query: "{ actor { id } }" } }
 	reference.surfaces.api.check = check
@@ -162,7 +162,7 @@ test("a credential check body must be a fixed JSON object on POST", () => {
 	}
 })
 
-test("a body credential cannot collide with fixed JSON or another attachment", () => {
+void test("a body credential cannot collide with fixed JSON or another attachment", () => {
 	const reference = /** @type {any} */ (referenceFixture())
 	const api = reference.surfaces.api
 	const check = {
@@ -221,7 +221,7 @@ const wrongFields = [
 	["surfaces.events.verify.timestamp.value", {}],
 ]
 
-test("required credential, endpoint, and verifier fields identify their path on failure", async (t) => {
+void test("required credential, endpoint, and verifier fields identify their path on failure", async (t) => {
 	const valid = referenceFixture()
 	validateReference(valid, "services")
 	for (const [path, replacement] of wrongFields) {
@@ -230,8 +230,11 @@ test("required credential, endpoint, and verifier fields identify their path on 
 			const segments = path.split(".")
 			const key = segments.pop()
 			const parent = segments.reduce((value, segment) => value[segment], malformed)
-			if (replacement === undefined) delete parent[key]
-			else parent[key] = replacement
+			if (replacement === undefined) {
+				delete parent[key]
+			} else {
+				parent[key] = replacement
+			}
 			assert.throws(
 				() => validateReference(malformed, "services"),
 				(/** @type {Error} */ error) => {
@@ -244,7 +247,7 @@ test("required credential, endpoint, and verifier fields identify their path on 
 	}
 })
 
-test("provider protocol bases are URLs and preserve valid address placeholders", () => {
+void test("provider protocol bases are URLs and preserve valid address placeholders", () => {
 	const reference = {
 		domain: "example.com",
 		kind: "direct",
@@ -264,7 +267,7 @@ test("provider protocol bases are URLs and preserve valid address placeholders",
 	assert.throws(() => validateReference(reference, "providers"), /reference\.speaks\.0\.base_url/u)
 })
 
-test("preserves source variants for compound signatures, body tokens, and token claims", () => {
+void test("preserves source variants for compound signatures, body tokens, and token claims", () => {
 	for (const [id, type] of [
 		["mailgun", "hmac_sha256"],
 		["persona", "hmac_sha256"],
@@ -283,7 +286,7 @@ test("preserves source variants for compound signatures, body tokens, and token 
 	validateReference(teams.reference, teams.folder)
 })
 
-test("verification variants require their own fields", async (t) => {
+void test("verification variants require their own fields", async (t) => {
 	for (const [id, path, value] of /** @type {Array<[string, string, unknown]>} */ ([
 		["mailgun", "body_field", undefined],
 		["zoho-crm", "body_field", ""],
@@ -306,7 +309,7 @@ test("verification variants require their own fields", async (t) => {
 	}
 })
 
-test("preserves the upstream Basic and path credential send forms", () => {
+void test("preserves the upstream Basic and path credential send forms", () => {
 	for (const [id, variant, malformed] of /** @type {Array<[string, string, unknown]>} */ ([
 		["mailgun", "basic", { username: "example", password: false }],
 		["telegram", "path", "/multiple/segments/{token}"],

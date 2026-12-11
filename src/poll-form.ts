@@ -1,12 +1,12 @@
 import { safePath } from "./api-document.js"
 import type { ServiceDefinition } from "./definition.js"
-import { readFields } from "./form-fields.js"
+import { readFields, requiredValue } from "./form-fields.js"
 import type { FormValues, GuidedField } from "./form-fields.js"
 
 const token = { id: "token", label: "Bearer token", secret: true } as const
-const fieldPath = "^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*$"
+const fieldPath = String.raw`^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$`
 const parameterName = "^[a-zA-Z][a-zA-Z0-9_.-]*$"
-const fields: readonly GuidedField[] = [
+const fields: ReadonlyArray<GuidedField> = [
 	{ id: "id", label: "Identifier", required: true, pattern: "^[a-z][a-z0-9-]*$" },
 	{ id: "name", label: "Name", required: true },
 	{
@@ -73,20 +73,17 @@ export const pollForm = { fields, credential: token } as const
 
 export function pollFromForm(input: FormValues): ServiceDefinition {
 	const data = readFields(fields, input)
-	const {
-		id,
-		name,
-		url,
-		items = "",
-		item_id,
-		timestamp,
-		timestamp_unit,
-		cursor_parameter,
-		page_parameter = "page",
-		page_size_parameter,
-	} = data
-	const endpoint = URL.parse(url!)
-	const written = /^https:\/\/[^/?#]+(\/[^?#]*)?(?:\?[^#]*)?$/iu.exec(url!)
+	const { items = "", page_parameter = "page" } = data
+	const id = requiredValue(data, "id")
+	const name = requiredValue(data, "name")
+	const url = requiredValue(data, "url")
+	const item_id = requiredValue(data, "item_id")
+	const timestamp = requiredValue(data, "timestamp")
+	const timestamp_unit = requiredValue(data, "timestamp_unit")
+	const cursor_parameter = requiredValue(data, "cursor_parameter")
+	const page_size_parameter = requiredValue(data, "page_size_parameter")
+	const endpoint = URL.parse(url)
+	const written = /^https:\/\/[^/?#]+(\/[^?#]*)?(?:\?[^#]*)?$/iu.exec(url)
 	const path = written?.[1] ?? "/"
 	if (
 		written === null ||
@@ -94,22 +91,23 @@ export function pollFromForm(input: FormValues): ServiceDefinition {
 		endpoint.username !== "" ||
 		endpoint.password !== "" ||
 		endpoint.hash !== "" ||
-		/[\s\\]/u.test(url!) ||
+		/[\s\\]/u.test(url) ||
 		!safePath(path)
 	) {
 		throw new Error(
 			"url: enter an HTTPS polling endpoint with a safe path and no credentials or fragment",
 		)
 	}
-	if (cursor_parameter === page_parameter)
+	if (cursor_parameter === page_parameter) {
 		throw new Error("page_parameter: use a different parameter from the cursor")
+	}
 	if (page_size_parameter === cursor_parameter || page_size_parameter === page_parameter) {
 		throw new Error("page_size_parameter: use a separate page size parameter")
 	}
 	const params = [...endpoint.searchParams]
 	if (
 		new Set(params.map(([key]) => key)).size !== params.length ||
-		[cursor_parameter!, page_parameter, page_size_parameter!].some((key) =>
+		[cursor_parameter, page_parameter, page_size_parameter].some((key) =>
 			endpoint.searchParams.has(key),
 		)
 	) {
@@ -120,8 +118,8 @@ export function pollFromForm(input: FormValues): ServiceDefinition {
 	const unit = timestamp_unit === "iso" ? "iso" : timestamp_unit === "s" ? "s" : "ms"
 	return {
 		format: 1,
-		id: id!,
-		name: name!,
+		id,
+		name,
 		reference: {
 			domain: endpoint.hostname,
 			categories: [],
@@ -138,16 +136,16 @@ export function pollFromForm(input: FormValues): ServiceDefinition {
 				poll: [
 					{
 						id: "poll",
-						summary: name!,
+						summary: name,
 						credential: "token",
 						request: `GET ${path}`,
-						page_size_parameter: page_size_parameter!,
-						query: { ...Object.fromEntries(params), [page_size_parameter!]: 50 },
+						page_size_parameter,
+						query: { ...Object.fromEntries(params), [page_size_parameter]: 50 },
 						items,
-						item_id: item_id!,
-						occurred_at: { unit, value: timestamp! },
+						item_id,
+						occurred_at: { unit, value: timestamp },
 						cursor: {
-							parameter: cursor_parameter!,
+							parameter: cursor_parameter,
 							page_parameter,
 							precision_ms: unit === "ms" ? 1 : 1000,
 						},

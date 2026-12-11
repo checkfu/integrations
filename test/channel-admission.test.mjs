@@ -32,7 +32,7 @@ const dm = {
 	},
 }
 const secret = "local-slack-admission-fixture"
-const seconds = 1780000000
+const seconds = 1_780_000_000
 const options = { nowMs: seconds * 1000 }
 const receive = (payload, source = "slack") =>
 	channels.receiveChannel(source, signed(payload), secret, options)
@@ -52,7 +52,7 @@ function signed(payload) {
 	}
 }
 
-test("Slack admission derives both the root and the reply address from one signed DM", async () => {
+void test("Slack admission derives both the root and the reply address from one signed DM", async () => {
 	const delivery = await receive(dm)
 	assert.deepEqual(delivery.admission, {
 		deliveryId: "Ev0PV52K21",
@@ -105,7 +105,7 @@ test("Slack admission derives both the root and the reply address from one signe
 	assert.equal(fileOnly.messages[0].files[0].id, "F0RDC39U1")
 })
 
-test("Slack admission requires one local bot installation and stable signed coordinates", async () => {
+void test("Slack admission requires one local bot installation and stable signed coordinates", async () => {
 	const withAuth = (...authorizations) => ({ ...dm, authorizations })
 	const withEvent = (event) => ({ ...dm, event: { ...dm.event, ...event } })
 	for (const payload of [
@@ -133,7 +133,7 @@ test("Slack admission requires one local bot installation and stable signed coor
 		withAuth({ ...authorization, user_id: undefined }),
 		withAuth({ ...authorization, user_id: "U2147483697" }),
 		withAuth(null),
-		withEvent({ ts: 1355517523 }),
+		withEvent({ ts: 1_355_517_523 }),
 		withEvent({ ts: undefined, thread_ts: "1355517500.000005" }),
 		withEvent({ thread_ts: "foreign/path" }),
 		withEvent({ thread_ts: null }),
@@ -147,7 +147,7 @@ test("Slack admission requires one local bot installation and stable signed coor
 		const delivery = await receive(payload)
 		assert.equal(Object.hasOwn(delivery, "admission"), false)
 	}
-	const { authorizations, api_app_id, ...legacy } = dm
+	const { authorizations: _authorizations, api_app_id: _apiAppId, ...legacy } = dm
 	const old = await receive(legacy)
 	assert.deepEqual(Object.keys(old), ["proof", "account", "messages"])
 	assert.equal(old.messages[0].text, dm.event.text)
@@ -162,7 +162,7 @@ test("Slack admission requires one local bot installation and stable signed coor
 	}
 })
 
-test("Custom channels use the same signed admission mapping and reject token-only claims", async () => {
+void test("Custom channels use the same signed admission mapping and reject token-only claims", async () => {
 	const custom = /** @type {any} */ (structuredClone(slack))
 	custom.id = "private-channel"
 	const rules = custom.reference.surfaces.channel
@@ -198,7 +198,7 @@ test("Custom channels use the same signed admission mapping and reject token-onl
 	assert.equal(Object.hasOwn(verified, "admission"), false)
 })
 
-test("Slack bot identity uses its documented auth.test receipt and a credential-free request", async () => {
+void test("Slack bot identity uses its documented auth.test receipt and a credential-free request", async () => {
 	// https://docs.slack.dev/reference/methods/auth.test/
 	const bot = {
 		ok: true,
@@ -227,8 +227,9 @@ test("Slack bot identity uses its documented auth.test receipt and a credential-
 		{ ...bot, user_id: undefined },
 		{ ...bot, team_id: 42 },
 		{ ...bot, enterprise_id: "E123" },
-	])
+	]) {
 		assert.equal(await channels.readChannelCredentialCheck("slack", Response.json(payload)), null)
+	}
 	assert.equal(
 		await channels.readChannelCredentialCheck("slack", Response.json(bot, { status: 302 })),
 		null,
@@ -245,7 +246,7 @@ test("Slack bot identity uses its documented auth.test receipt and a credential-
 
 // https://core.telegram.org/bots/api#getme
 // https://core.telegram.org/bots/api#getchat
-test("a private conversation check identifies both the bot and the configured chat", async () => {
+void test("a private conversation check identifies both the bot and the configured chat", async () => {
 	const bot = "123456"
 	const chat = "900719925474099"
 	const prepared = channels.channelPrivateConversationChecks("telegram", chat)

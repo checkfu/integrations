@@ -19,8 +19,9 @@ for (const [address, prefix] of /** @type {Array<[string, number]>} */ ([
 	["198.51.100.0", 24],
 	["203.0.113.0", 24],
 	["224.0.0.0", 3],
-]))
+])) {
 	blocked.addSubnet(address, prefix, "ipv4")
+}
 for (const [address, prefix] of /** @type {Array<[string, number]>} */ ([
 	["2001::", 23],
 	["2001:db8::", 32],
@@ -34,27 +35,43 @@ globalV6.addSubnet("2000::", 3, "ipv6")
 
 export function isPublicAddress(address) {
 	const version = isIP(address)
-	if (version === 4) return !blocked.check(address, "ipv4")
+	if (version === 4) {
+		return !blocked.check(address, "ipv4")
+	}
 	return version === 6 && globalV6.check(address, "ipv6") && !blocked.check(address, "ipv6")
+}
+
+export function hasControlCharacter(value) {
+	for (const character of value) {
+		if (character < " " || character === "\u007F") {
+			return true
+		}
+	}
+	return false
 }
 
 function destination(value, allowQuery = false) {
 	if (
 		typeof value !== "string" ||
 		!value.startsWith("https://") ||
-		/[\s\u0000-\u001f\u007f\\#{}]/u.test(value) ||
+		/[\s\\#{}]/u.test(value) ||
+		hasControlCharacter(value) ||
 		(!allowQuery && value.includes("?"))
-	)
+	) {
 		return null
+	}
 	const url = URL.parse(value)
-	if (url === null || url.port !== "" || url.username !== "" || url.password !== "") return null
+	if (url === null || url.port !== "" || url.username !== "" || url.password !== "") {
+		return null
+	}
 	const host = url.hostname
 	if (
 		!/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/u.test(host) ||
 		isIP(host) ||
 		/\.(arpa|example|home|internal|invalid|lan|local|localdomain|localhost|onion|test)$/u.test(host)
-	)
+	) {
 		return null
+	}
 	return url
 }
 
@@ -70,7 +87,9 @@ async function publicAnswer(host) {
 	const dns = new Resolver({ timeout: 1750, tries: 1 })
 	const results = await Promise.allSettled([dns.resolve4(host), dns.resolve6(host)])
 	const addresses = results.flatMap((result) => (result.status === "fulfilled" ? result.value : []))
-	if (addresses.length === 0 || addresses.some((ip) => !isPublicAddress(ip))) return null
+	if (addresses.length === 0 || addresses.some((ip) => !isPublicAddress(ip))) {
+		return null
+	}
 	return addresses[0]
 }
 
@@ -79,15 +98,18 @@ async function boundedBody(response, sse, maximumBytes) {
 	let size = 0
 	for await (const chunk of response) {
 		size += chunk.length
-		if (size > maximumBytes) throw new Error("Response exceeded its byte limit")
+		if (size > maximumBytes) {
+			throw new Error("Response exceeded its byte limit")
+		}
 		chunks.push(chunk)
 		if (sse) {
 			const body = Buffer.concat(chunks).toString("utf8")
 			if (
 				initialized(body) ||
 				/(?:^|\n)event:\s*endpoint\s*\r?\n(?:[^\n]+\n)*data:[^\n]+/u.test(body)
-			)
+			) {
 				return body
+			}
 		}
 	}
 	return Buffer.concat(chunks).toString("utf8")
@@ -98,12 +120,16 @@ function publicRequest({ waitMs, allowQuery, timeoutMs, maximumBytes, userAgent 
 	let nextStart = 0
 	return async (target, { method, body, headers }) => {
 		const url = destination(target, allowQuery)
-		if (url === null) return null
+		if (url === null) {
+			return null
+		}
 		const scheduled = Math.max(Date.now(), nextStart)
 		nextStart = scheduled + waitMs
 		await pause(Math.max(0, scheduled - Date.now()))
 		const address = await publicAnswer(url.hostname)
-		if (address === null) return null
+		if (address === null) {
+			return null
+		}
 		const family = isIP(address)
 		const signal = AbortSignal.timeout(timeoutMs)
 		return new Promise((resolve, reject) => {
@@ -121,8 +147,11 @@ function publicRequest({ waitMs, allowQuery, timeoutMs, maximumBytes, userAgent 
 					signal,
 					lookup: (_host, { all }, done) => {
 						queueMicrotask(() => {
-							if (all) done(null, [{ address, family }])
-							else done(null, address, family)
+							if (all) {
+								done(null, [{ address, family }])
+							} else {
+								done(null, address, family)
+							}
 						})
 					},
 				},
@@ -220,7 +249,9 @@ function objectResponse(response) {
 
 function advertisedMetadata(resource, response) {
 	const challenge = response.headers.get("www-authenticate") ?? ""
-	if (!/^Bearer\b/iu.test(challenge)) return null
+	if (!/^Bearer\b/iu.test(challenge)) {
+		return null
+	}
 	const metadataUrl = destination(challenge.match(/\bresource_metadata="([^"]{1,2048})"/iu)?.[1])
 	return metadataUrl?.origin === resource.origin ? metadataUrl.href : null
 }
@@ -229,10 +260,13 @@ async function oauthRegistration(resource, metadata, send, strictDiscovery) {
 	if (
 		destination(metadata?.resource)?.href !== resource.href ||
 		!Array.isArray(metadata.authorization_servers)
-	)
+	) {
 		return []
+	}
 	const issuer = destination(metadata.authorization_servers[0])
-	if (issuer === null) return []
+	if (issuer === null) {
+		return []
+	}
 	const suffix = issuer.pathname === "/" ? "" : issuer.pathname.replace(/\/$/u, "")
 	const discovery = `${issuer.origin}/.well-known/oauth-authorization-server${suffix}`
 	const authorization = objectResponse(await send(discovery, metadataRequest))
@@ -240,26 +274,35 @@ async function oauthRegistration(resource, metadata, send, strictDiscovery) {
 		destination(authorization?.issuer)?.href !== issuer.href ||
 		destination(authorization.authorization_endpoint) === null ||
 		destination(authorization.token_endpoint) === null
-	)
+	) {
 		return []
+	}
 	const methods = []
-	if (authorization.client_id_metadata_document_supported === true)
+	if (authorization.client_id_metadata_document_supported === true) {
 		methods.push("client_id_document")
-	if (destination(authorization.registration_endpoint) !== null) methods.push("dynamic")
-	if (methods.length > 0) return methods
+	}
+	if (destination(authorization.registration_endpoint) !== null) {
+		methods.push("dynamic")
+	}
+	if (methods.length > 0) {
+		return methods
+	}
 	if (
 		strictDiscovery &&
 		(Object.hasOwn(authorization, "registration_endpoint") ||
 			(authorization.client_id_metadata_document_supported !== undefined &&
 				typeof authorization.client_id_metadata_document_supported !== "boolean"))
-	)
+	) {
 		return []
+	}
 	return ["preregistered"]
 }
 
 async function handshakeRegistration(resource, reply, send, strictDiscovery) {
 	const declared = advertisedMetadata(resource, reply)
-	if (strictDiscovery && declared === null && reply.headers.has("www-authenticate")) return []
+	if (strictDiscovery && declared === null && reply.headers.has("www-authenticate")) {
+		return []
+	}
 	const path = resource.pathname === "/" ? "" : resource.pathname
 	const address = declared ?? `${resource.origin}/.well-known/oauth-protected-resource${path}`
 	let response
@@ -268,7 +311,9 @@ async function handshakeRegistration(resource, reply, send, strictDiscovery) {
 	} catch {
 		return []
 	}
-	if (response === null) return []
+	if (response === null) {
+		return []
+	}
 	const metadata = objectResponse(response)
 	if (metadata?.resource === undefined && declared === null) {
 		return !strictDiscovery || response.status === 404 || response.status === 410 ? ["none"] : []
@@ -289,7 +334,9 @@ const initialize = JSON.stringify({
 
 export async function probeMcpRegistrationMethods(row, send, { strictDiscovery = false } = {}) {
 	const resource = mcpProbeAddress(row.url)
-	if (resource === null) return []
+	if (resource === null) {
+		return []
+	}
 	const streamable = row.transport === "streamable-http"
 	const reply = await send(
 		resource.href,
@@ -310,7 +357,9 @@ export async function probeMcpRegistrationMethods(row, send, { strictDiscovery =
 		const methods = await oauthRegistration(resource, metadata, send, strictDiscovery)
 		return methods.length === 0 && !strictDiscovery && row.auth === "key" ? ["key"] : methods
 	}
-	if (reply?.status !== 200) return []
+	if (reply?.status !== 200) {
+		return []
+	}
 	const content = reply.headers.get("content-type") ?? ""
 	if (streamable) {
 		return /^(application\/json|text\/event-stream)\b/iu.test(content) &&
@@ -332,9 +381,12 @@ export async function classifyMcp(row, send, options) {
 
 export function qualifiedObservation(row, registration, date, previous) {
 	const candidate = previous === undefined ? row : { ...row, found: previous.found }
-	if (registration !== null)
+	if (registration !== null) {
 		return { ...candidate, registration, checked: date, status: "active", failedWeeks: 0 }
-	if (previous === undefined) return null
+	}
+	if (previous === undefined) {
+		return null
+	}
 	const week = Math.floor((Date.parse(date + "T00:00:00Z") + 3 * 86_400_000) / 604_800_000)
 	const failedWeeks =
 		previous.status === "gone" || previous.lastFailureWeek === week

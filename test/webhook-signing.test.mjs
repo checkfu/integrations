@@ -14,7 +14,7 @@ const payload = Buffer.from('{"text":"café"}\n')
 const id = "delivery/example"
 const timestampSeconds = Math.floor(Date.now() / 1000)
 
-test("signStandardWebhook agrees with the vendor reference for both rotation keys", async () => {
+void test("signStandardWebhook agrees with the vendor reference for both rotation keys", async () => {
 	const signature = await signStandardWebhook({
 		id,
 		timestampSeconds,
@@ -44,7 +44,7 @@ test("signStandardWebhook agrees with the vendor reference for both rotation key
 	})
 })
 
-test("signing validates IDs and secret material", async () => {
+void test("signing validates IDs and secret material", async () => {
 	for (const invalid of [
 		{ id: "includes.dot" },
 		{ id: "" },
@@ -59,7 +59,7 @@ test("signing validates IDs and secret material", async () => {
 	}
 })
 
-test("generated secrets round-trip through the test request and the verifier", async () => {
+void test("generated secrets round-trip through the test request and the verifier", async () => {
 	const secret = generateWebhookSecret()
 	assert.match(secret, /^whsec_[a-z0-9+/]{43}=$/iu)
 	const request = await signedRequest("webhook", payload, secret, {

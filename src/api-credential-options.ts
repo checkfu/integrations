@@ -12,7 +12,9 @@ export function singleSecretLabel(
 }
 
 function singleSecret(send: CredentialSend | undefined): boolean {
-	if (send === undefined || "path" in send) return false
+	if (send === undefined || "path" in send) {
+		return false
+	}
 	const templates =
 		"basic" in send
 			? [send.basic.username, send.basic.password]
@@ -23,7 +25,9 @@ function singleSecret(send: CredentialSend | undefined): boolean {
 }
 
 export function apiCredentialOptions(api: ApiSurface, labelOf: (id: string) => string | undefined) {
-	if (api.check === undefined) return []
+	if (api.check === undefined) {
+		return []
+	}
 	return (api.accepts ?? []).flatMap(({ credential: id, send }) => {
 		const label = labelOf(id)
 		const eligible = singleSecret(send) || api.check?.body_credential?.credential === id

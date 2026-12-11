@@ -42,7 +42,7 @@ function activated() {
 	return read(receipt([incident(1, -1), incident(2, 0)], true), first)
 }
 
-test("PagerDuty qualifies a regional read-only creation poll with a no-replay bootstrap", () => {
+void test("PagerDuty qualifies a regional read-only creation poll with a no-replay bootstrap", () => {
 	assert.deepEqual(
 		pollSetups(source).map(({ id, credential }) => [id, credential]),
 		[[poll, "incident_read_key"]],
@@ -79,7 +79,7 @@ test("PagerDuty qualifies a regional read-only creation poll with a no-replay bo
 	})
 })
 
-test("PagerDuty keeps its earliest-first window and request limit fixed through pages and retries", () => {
+void test("PagerDuty keeps its earliest-first window and request limit fixed through pages and retries", () => {
 	const active = { ...first, cursor: activated().cursor, nowMs: Date.parse(at(5)) }
 	const firstPage = receipt([incident(2, 0), incident(3, 1)], true)
 	const second = read(firstPage, active)
@@ -109,7 +109,7 @@ test("PagerDuty keeps its earliest-first window and request limit fixed through 
 	assert.deepEqual(read(receipt([incident(5, 4)]), next).items, [])
 })
 
-test("an incident exactly at the end is eligible in the next window under either vendor bound convention", () => {
+void test("an incident exactly at the end is eligible in the next window under either vendor bound convention", () => {
 	const opened = { ...first, cursor: activated().cursor, nowMs: Date.parse(at(5)) }
 	for (const rows of [[incident(3, 4)], [incident(3, 4), incident(4, 5)]]) {
 		const finished = read(receipt(rows), opened)
@@ -127,7 +127,7 @@ test("an incident exactly at the end is eligible in the next window under either
 	}
 })
 
-test("PagerDuty rejects ambiguous ordering and invalid or missing vendor receipts", () => {
+void test("PagerDuty rejects ambiguous ordering and invalid or missing vendor receipts", () => {
 	const active = { ...first, cursor: activated().cursor, nowMs: Date.parse(at(5)) }
 	assert.throws(() => read({ incidents: [] }, first), /receipt/u)
 	for (const bad of [
@@ -137,23 +137,25 @@ test("PagerDuty rejects ambiguous ordering and invalid or missing vendor receipt
 		receipt([], "true"),
 		receipt([incident(3, 1)], true),
 		receipt([incident(3, 1), incident(4, 2), incident(5, 3)], false),
-	])
+	]) {
 		assert.throws(() => read(bad, active), /receipt|page/u)
+	}
 	for (const bad of [
 		receipt([incident(3, 2), incident(4, 1)]),
 		receipt([incident(4, 1), incident(3, 1)]),
 		receipt([incident(3, 1), incident(3, 1, "another")]),
 		receipt([incident(3, 6)]),
 		receipt([{ ...incident(3, 1), incident_number: "3" }]),
-	])
+	]) {
 		assert.throws(() => read(bad, active), /order|window/u)
+	}
 	const pending = read(receipt([incident(3, 1), incident(4, 2)], true), active)
 	const next = { ...active, cursor: pending.cursor }
 	assert.throws(() => read(receipt([incident(4, 2)], false, 2), next), /order/u)
 	assert.throws(() => request({ ...next, maxPageSize: 1 }), /page size/u)
 })
 
-test("PagerDuty fails closed when the next offset would cross the vendor's 10,000-row cap", () => {
+void test("PagerDuty fails closed when the next offset would cross the vendor's 10,000-row cap", () => {
 	const { activation, start } = JSON.parse(activated().cursor)
 	const scan = {
 		end: Date.parse(at(8)),
@@ -163,7 +165,7 @@ test("PagerDuty fails closed when the next offset would cross the vendor's 10,00
 	}
 	const active = { ...first, cursor: JSON.stringify({ activation, start, scan }) }
 	assert.equal(params(active).get("offset"), "9998")
-	const rows = [incident(9999, 1), incident(10000, 1)]
+	const rows = [incident(9999, 1), incident(10_000, 1)]
 	assert.throws(() => read(receipt(rows, true, 9998), active), /cap/u)
 	assert.deepEqual(
 		read(receipt(rows, false, 9998), active).items.map((item) => item.id),
@@ -173,13 +175,13 @@ test("PagerDuty fails closed when the next offset would cross the vendor's 10,00
 		() =>
 			request({
 				...active,
-				cursor: JSON.stringify({ activation, start, scan: { ...scan, offset: 10000 } }),
+				cursor: JSON.stringify({ activation, start, scan: { ...scan, offset: 10_000 } }),
 			}),
 		/cursor/u,
 	)
 })
 
-test("PagerDuty caps catch-up windows without changing the original activation", () => {
+void test("PagerDuty caps catch-up windows without changing the original activation", () => {
 	const active = { ...first, cursor: activated().cursor, nowMs: Date.parse(at(7200)) }
 	assert.equal(params(active).get("until"), at(3600))
 	const caught = read(receipt([]), active)

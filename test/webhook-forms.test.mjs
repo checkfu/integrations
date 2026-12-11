@@ -11,7 +11,7 @@ const payload = JSON.stringify({ data: { event: "created", id: "object-1" } })
 const body = Buffer.from(payload)
 const event = { event_path: "data.event", id_path: "data.id" }
 
-test("a generated HMAC form verifies original bytes using the separate host-held credential", async () => {
+void test("a generated HMAC form verifies original bytes using the separate host-held credential", async () => {
 	const secret = "supplied-at-delivery-only"
 	const input = {
 		...base,
@@ -48,7 +48,7 @@ test("a generated HMAC form verifies original bytes using the separate host-held
 	)
 })
 
-test("a guided SHA-512 definition round-trips hex keys independently of base64 signatures", async () => {
+void test("a guided SHA-512 definition round-trips hex keys independently of base64 signatures", async () => {
 	const verifier = {
 		type: "hmac_sha512",
 		encoding: "base64",
@@ -85,7 +85,7 @@ test("a guided SHA-512 definition round-trips hex keys independently of base64 s
 	})
 })
 
-test("an omitted or explicit text key encoding keeps SHA-1 and SHA-256 signing keys literal", async () => {
+void test("an omitted or explicit text key encoding keeps SHA-1 and SHA-256 signing keys literal", async () => {
 	const key = "000102037f80feff"
 	for (const [type, algorithm] of [
 		["hmac_sha1", "sha1"],
@@ -106,7 +106,7 @@ test("an omitted or explicit text key encoding keeps SHA-1 and SHA-256 signing k
 	}
 })
 
-test("forms keep a token event claimed and a Standard Webhooks fallback ID signed", async () => {
+void test("forms keep a token event claimed and a Standard Webhooks fallback ID signed", async () => {
 	const token = fromForm("shared_token", { ...base, ...event, token_header: "X-Webhook-Token" })
 	assert.deepEqual(
 		await verifyWebhook(
@@ -125,7 +125,7 @@ test("forms keep a token event claimed and a Standard Webhooks fallback ID signe
 		},
 	)
 
-	const timestampSeconds = 1765152000
+	const timestampSeconds = 1_765_152_000
 	const id = "evt-private"
 	const secret = "whsec_" + Buffer.alloc(32, 71).toString("base64")
 	const signature = await signStandardWebhook({
@@ -154,7 +154,7 @@ test("forms keep a token event claimed and a Standard Webhooks fallback ID signe
 	)
 })
 
-test("the form rejects a template in an event path and timestamp settings without a header", () => {
+void test("the form rejects a template in an event path and timestamp settings without a header", () => {
 	assert.throws(
 		() => fromForm("shared_token", { ...base, token_header: "X-Token", id_path: "{body.data.id}" }),
 		/id_path/u,
@@ -172,7 +172,7 @@ test("the form rejects a template in an event path and timestamp settings withou
 	)
 })
 
-test("the separate timestamp is signed and checked against its configured tolerance", async () => {
+void test("the separate timestamp is signed and checked against its configured tolerance", async () => {
 	const definition = fromForm("hmac_header", {
 		...base,
 		...event,
@@ -184,7 +184,7 @@ test("the separate timestamp is signed and checked against its configured tolera
 		timestamp_separator: ":",
 		timestamp_tolerance: "60",
 	})
-	const timestamp = 1765152000
+	const timestamp = 1_765_152_000
 	const secret = "timestamp-fixture"
 	const signed = createHmac("sha256", secret).update(`v0:${timestamp}:`).update(body).digest("hex")
 	const headers = new Headers({ "X-Signature": signed, "X-Sent-At": String(timestamp) })
@@ -235,15 +235,19 @@ function formFor(spec) {
 			"timestamp",
 			"secret",
 		])
-	)
+	) {
 		return
+	}
 	if (
 		spec.secret !== undefined &&
 		(spec.secret.decode !== "hex" || !allowedKeys(spec.secret, ["decode"]))
-	)
+	) {
 		return
+	}
 	const signature = (spec.header_format ?? "").match(/^([^{}]*)\{signature\}$/u)
-	if (signature === null) return
+	if (signature === null) {
+		return
+	}
 	const input = {
 		algorithm: spec.type,
 		encoding: spec.encoding,
@@ -251,12 +255,17 @@ function formFor(spec) {
 		signature_prefix: signature[1],
 		...(spec.secret === undefined ? {} : { key_encoding: spec.secret.decode }),
 	}
-	if (spec.timestamp === undefined && spec.signed_content === "{body}")
+	if (spec.timestamp === undefined && spec.signed_content === "{body}") {
 		return ["hmac_header", input]
-	if (spec.timestamp?.unit !== "s" || typeof spec.timestamp.tolerance_seconds !== "number") return
+	}
+	if (spec.timestamp?.unit !== "s" || typeof spec.timestamp.tolerance_seconds !== "number") {
+		return
+	}
 	const time = spec.timestamp.value?.match(/^\{header\.([A-Za-z0-9_-]+)\}$/u)
 	const signed = spec.signed_content?.match(/^([^{}]*)\{timestamp\}([.:])\{body\}$/u)
-	if (!time || !signed) return
+	if (!time || !signed) {
+		return
+	}
 	return [
 		"hmac_header",
 		{
@@ -269,17 +278,23 @@ function formFor(spec) {
 	]
 }
 
-test("every curated verifier expressible by the guided fields round-trips exactly", (t) => {
+void test("every curated verifier expressible by the guided fields round-trips exactly", (t) => {
 	const catalog = new URL("../catalog/services/", import.meta.url)
 	const cases = []
 	for (const name of readdirSync(catalog).filter((name) => name.endsWith(".yaml"))) {
 		const definition = parse(readFileSync(new URL(name, catalog), "utf8"))
 		const events = definition.reference.surfaces.events
-		if (!events) continue
+		if (!events) {
+			continue
+		}
 		for (const verifier of [events.verify, ...(events.more_verify ?? [])]) {
-			if (!verifier) continue
+			if (!verifier) {
+				continue
+			}
 			const input = formFor(verifier)
-			if (!input) continue
+			if (!input) {
+				continue
+			}
 			const [kind, values] = input
 			const guided = fromForm(kind, {
 				id: definition.id,

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { fileURLToPath } from "node:url"
 import * as api from "@checkfu/integrations/api"
 import { catalog } from "@checkfu/integrations/catalog"
 import { defineService } from "@checkfu/integrations/validate"
@@ -153,10 +152,14 @@ export function evaluateActionIntake() {
 		let customDocument = null
 		try {
 			document = api.actionDocument(id, settings, { action: name })
-		} catch {}
+		} catch {
+			// The action has no document for these settings.
+		}
 		try {
 			customDocument = api.actionDocument(custom, settings, { action: name })
-		} catch {}
+		} catch {
+			// The action has no document for these settings.
+		}
 		const projected = document !== null
 		assert.equal(customDocument !== null, projected, `${id}.${name}: custom projection parity`)
 		const advertised =
@@ -176,7 +179,9 @@ export function evaluateActionIntake() {
 
 	const gapsByReason = {}
 	for (const row of rows) {
-		if (row.gapReason !== null) gapsByReason[row.gapReason] = (gapsByReason[row.gapReason] ?? 0) + 1
+		if (row.gapReason !== null) {
+			gapsByReason[row.gapReason] = (gapsByReason[row.gapReason] ?? 0) + 1
+		}
 	}
 	return {
 		summary: {
@@ -190,7 +195,7 @@ export function evaluateActionIntake() {
 	}
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && import.meta.filename === process.argv[1]) {
 	const { summary, rows } = evaluateActionIntake()
 	console.log(
 		JSON.stringify(

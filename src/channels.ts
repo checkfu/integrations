@@ -26,10 +26,12 @@ export interface ChannelDefinition {
 	readonly surface?: ChannelSurface
 }
 
-export const isDiscordId = (value: unknown): value is string =>
+const discordId = <T>(value: T): value is T & string =>
 	typeof value === "string" && /^[0-9]{1,20}$/u.test(value)
 
-const validToken = (value: unknown): value is string =>
+export const isDiscordId = (value: unknown): value is string => discordId(value)
+
+const validToken = <T>(value: T): value is T & string =>
 	typeof value === "string" && /^[A-Za-z0-9._~-]{3,512}$/u.test(value)
 
 export const isDiscordPublicKey = (value: string): boolean => decodeHex(value, 32) !== null
@@ -82,11 +84,17 @@ export async function receiveDiscordInteraction(
 ): Promise<DiscordInteraction | null> {
 	const body = new Uint8Array(request.body)
 	const headers = new Headers(request.headers)
-	if (!(await verifyDiscordInteraction(body, headers, publicKey, nowMs))) return null
+	if (!(await verifyDiscordInteraction(body, headers, publicKey, nowMs))) {
+		return null
+	}
 
 	const payload = parsePayload(body)
-	if (!isRecord(payload)) return { kind: "ignored" }
-	if (payload.type === 1) return { kind: "ping" }
+	if (!isRecord(payload)) {
+		return { kind: "ignored" }
+	}
+	if (payload.type === 1) {
+		return { kind: "ping" }
+	}
 	const {
 		id,
 		application_id: applicationId,
@@ -124,8 +132,9 @@ export function discordPrivateResponse(content: string) {
 }
 
 export function discordReplyRequest(applicationId: string, token: string, reply: string): Request {
-	if (!isDiscordId(applicationId) || !validToken(token))
+	if (!discordId(applicationId) || !validToken(token)) {
 		throw new Error("Invalid Discord reply credentials.")
+	}
 	const limit = channels.discord.channel.maxReplyCharacters
 	const content =
 		reply.length > limit ? reply.slice(0, limit - 1).replace(/[\uD800-\uDBFF]$/u, "") + "…" : reply

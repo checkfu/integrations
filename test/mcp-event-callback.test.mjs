@@ -29,7 +29,7 @@ const event = {
 	cursor: null,
 }
 
-test("answers a signed verification challenge from the body and refuses unsigned or ambiguous controls", async () => {
+void test("answers a signed verification challenge from the body and refuses unsigned or ambiguous controls", async () => {
 	// https://developers.openai.com/plugins/build/mcp-events#verify-the-callback
 	// https://docs.agentmail.to/integrations/mcp-events
 	const challenge = signed(
@@ -67,7 +67,7 @@ test("answers a signed verification challenge from the body and refuses unsigned
 	})
 })
 
-test("authenticates rotated keys and retry-stable IDs while requiring the stored binding", async () => {
+void test("authenticates rotated keys and retry-stable IDs while requiring the stored binding", async () => {
 	const expected = {
 		ok: true,
 		kind: "event",
@@ -78,11 +78,11 @@ test("authenticates rotated keys and retry-stable IDs while requiring the stored
 	}
 	const first = signed(event)
 	assert.deepEqual(await verifyMcpEventCallback(first, secret(key), binding), expected)
-	const later = signed(event, { timestamp: nowMs + 1_000, keys: [key, nextKey] })
+	const later = signed(event, { timestamp: nowMs + 1000, keys: [key, nextKey] })
 	assert.deepEqual(
 		await verifyMcpEventCallback(later, [secret(nextKey), secret(key)], {
 			...binding,
-			nowMs: nowMs + 1_000,
+			nowMs: nowMs + 1000,
 		}),
 		expected,
 	)
@@ -111,7 +111,7 @@ test("authenticates rotated keys and retry-stable IDs while requiring the stored
 	)
 })
 
-test("refuses changes to exact signed bytes, conflicting event IDs, wrong event and replay", async () => {
+void test("refuses changes to exact signed bytes, conflicting event IDs, wrong event and replay", async () => {
 	const request = signed(event)
 	assert.deepEqual(
 		await verifyMcpEventCallback(

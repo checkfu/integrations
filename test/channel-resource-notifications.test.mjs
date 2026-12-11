@@ -22,7 +22,7 @@ const row = {
 }
 const encode = (value) => new TextEncoder().encode(JSON.stringify(value))
 
-test("subscription-scoped notification rows can only locate messages in the configured channel", async () => {
+void test("subscription-scoped notification rows can only locate messages in the configured channel", async () => {
 	// The notification is the documented basic Teams message notification, wrapped in the Graph delivery envelope.
 	// https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage#notifications-without-resource-data
 	const foreign = { ...row, resource: resource.replace(space, "19:wrong@thread.tacv2") }
@@ -86,7 +86,7 @@ test("subscription-scoped notification rows can only locate messages in the conf
 		assert.equal(
 			await channels.channelResourceRequests(
 				source,
-				encode({ value: Array(33).fill(row) }),
+				encode({ value: Array.from({ length: 33 }, () => row) }),
 				client,
 			),
 			null,
@@ -101,7 +101,7 @@ test("subscription-scoped notification rows can only locate messages in the conf
 	}
 })
 
-test("message content and identity come from the credentialed, scoped resource response", async () => {
+void test("message content and identity come from the credentialed, scoped resource response", async () => {
 	const [lookup] = await channels.channelResourceRequests(
 		teams.id,
 		encode({ value: [row] }),
@@ -131,7 +131,7 @@ test("message content and identity come from the credentialed, scoped resource r
 			sender: body.from.user.id,
 			content: "<p>Canonical message</p>",
 			format: "html",
-			occurredAt: 1796817600123,
+			occurredAt: 1_796_817_600_123,
 		},
 	)
 	for (const patch of [
@@ -144,7 +144,7 @@ test("message content and identity come from the credentialed, scoped resource r
 		{ body: { content: "text", contentType: "unknown" } },
 		{ createdDateTime: "2026-12-09T11:00:00Z" },
 		{ createdDateTime: "2026-12-09T12:00:02Z" },
-	])
+	]) {
 		assert.equal(
 			await channels.readChannelResourceMessage(
 				teams.id,
@@ -155,6 +155,7 @@ test("message content and identity come from the credentialed, scoped resource r
 			),
 			null,
 		)
+	}
 	assert.equal(
 		await channels.readChannelResourceMessage(
 			teams.id,
@@ -183,7 +184,7 @@ test("message content and identity come from the credentialed, scoped resource r
 	)
 })
 
-test("resource notification definitions reject movable origins and unscoped reads", () => {
+void test("resource notification definitions reject movable origins and unscoped reads", () => {
 	for (const [field, value] of [
 		["base_url", "https://graph.microsoft.com/path"],
 		["base_url", "https://{host}.example.com"],
@@ -198,7 +199,7 @@ test("resource notification definitions reject movable origins and unscoped read
 	}
 })
 
-test("delegated replies use the checked author and the same admitted root", async () => {
+void test("delegated replies use the checked author and the same admitted root", async () => {
 	// https://learn.microsoft.com/en-us/graph/api/chatmessage-post-replies?view=graph-rest-1.0
 	const author = "8c0a1a67-50ce-4114-bb6c-da9c5dbcf6ca"
 	const [lookup] = await channels.channelResourceRequests(
@@ -249,7 +250,7 @@ test("delegated replies use the checked author and the same admitted root", asyn
 		{ ...receipt, replyToId: "other-message" },
 		{ ...receipt, from: { user: { id: "other-user", tenantId: tenant } } },
 		{ ...receipt, from: { user: { id: author, tenantId: team } } },
-	])
+	]) {
 		assert.equal(
 			await channels.readChannelResourceReply(
 				teams.id,
@@ -258,4 +259,5 @@ test("delegated replies use the checked author and the same admitted root", asyn
 			),
 			null,
 		)
+	}
 })

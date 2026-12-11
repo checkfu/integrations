@@ -19,7 +19,7 @@ const headers = new Headers({
 const verify = (rawBody, requestHeaders, key = secret) =>
 	verifyWebhook("shopify", { body: Buffer.from(rawBody), headers: requestHeaders }, key)
 
-test("Shopify's SDK and the catalog verify exact webhook bytes", async () => {
+void test("Shopify's SDK and the catalog verify exact webhook bytes", async () => {
 	const sdk = shopifyApi({
 		apiKey: "integration fixture",
 		apiSecretKey: secret,

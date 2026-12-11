@@ -9,7 +9,7 @@ const toleranceMs = 300_000
 const body = fc.jsonValue().map((value) => Buffer.from(JSON.stringify({ value })))
 const runs = { numRuns: 200 }
 
-test("a delivery signed with a secret verifies with that secret", async () => {
+void test("a delivery signed with a secret verifies with that secret", async () => {
 	await fc.assert(
 		fc.asyncProperty(body, async (payload) => {
 			const secret = generateWebhookSecret()
@@ -20,7 +20,7 @@ test("a delivery signed with a secret verifies with that secret", async () => {
 	)
 })
 
-test("changing any one body byte fails the signature", async () => {
+void test("changing any one body byte fails the signature", async () => {
 	await fc.assert(
 		fc.asyncProperty(
 			body,
@@ -41,7 +41,7 @@ test("changing any one body byte fails the signature", async () => {
 	)
 })
 
-test("a different secret fails the signature", async () => {
+void test("a different secret fails the signature", async () => {
 	await fc.assert(
 		fc.asyncProperty(body, async (payload) => {
 			const request = await signedRequest("webhook", payload, generateWebhookSecret(), { nowMs })
@@ -54,7 +54,7 @@ test("a different secret fails the signature", async () => {
 	)
 })
 
-test("a delivery older or newer than the tolerance fails", async () => {
+void test("a delivery older or newer than the tolerance fails", async () => {
 	await fc.assert(
 		fc.asyncProperty(
 			body,

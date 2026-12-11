@@ -8,7 +8,7 @@ import {
 	staleSourceLines,
 	validateReference,
 } from "./catalog-yaml.mjs"
-import { makeSourceRequest, sourceDocumentUrl } from "./mcp-probe.mjs"
+import { hasControlCharacter, makeSourceRequest, sourceDocumentUrl } from "./mcp-probe.mjs"
 
 const trackedDefinition = /^catalog\/(services|providers)\/([a-z0-9-]+\.yaml)$/u
 const redirectStatuses = new Set([301, 302, 303, 307, 308])
@@ -21,7 +21,9 @@ export function sourceCutoff(now) {
 	const month = cutoff.getUTCMonth()
 	cutoff.setUTCHours(0, 0, 0, 0)
 	cutoff.setUTCFullYear(cutoff.getUTCFullYear() - 1)
-	if (cutoff.getUTCMonth() !== month) cutoff.setUTCDate(0)
+	if (cutoff.getUTCMonth() !== month) {
+		cutoff.setUTCDate(0)
+	}
 	return cutoff
 }
 
@@ -40,7 +42,9 @@ export async function trackedCatalogSources(root) {
 	const citations = []
 	for (const path of tracked) {
 		const [, folder, file] = path.match(trackedDefinition) ?? []
-		if (file === undefined) continue
+		if (file === undefined) {
+			continue
+		}
 		const absolute = join(directory, path)
 		if (!(await lstat(absolute)).isFile() || (await realpath(absolute)) !== absolute) {
 			throw new Error(`${path} is not a regular curated YAML file`)
@@ -57,11 +61,15 @@ export function groupSourceLinks(citations) {
 	const seen = new Set()
 	for (const source of citations) {
 		const citation = JSON.stringify([source.path, source.area, source.read, source.url])
-		if (seen.has(citation)) continue
+		if (seen.has(citation)) {
+			continue
+		}
 		seen.add(citation)
 		const url = sourceDocumentUrl(source.url)?.href ?? null
 		const key = url ?? source.url
-		if (!targets.has(key)) targets.set(key, { url, citations: [] })
+		if (!targets.has(key)) {
+			targets.set(key, { url, citations: [] })
+		}
 		targets.get(key).citations.push(source)
 	}
 	return [...targets.values()]
@@ -71,10 +79,14 @@ const unconfirmed = (detail) => ({ status: "unconfirmed", detail })
 
 export async function probeSourceLink(url, send) {
 	let target = sourceDocumentUrl(url)
-	if (target === null) return unconfirmed("destination refused")
+	if (target === null) {
+		return unconfirmed("destination refused")
+	}
 	const visited = new Set()
 	for (let redirects = 0; redirects <= maxRedirects; redirects++) {
-		if (visited.has(target.href)) return unconfirmed("redirect loop")
+		if (visited.has(target.href)) {
+			return unconfirmed("redirect loop")
+		}
 		visited.add(target.href)
 		let response
 		try {
@@ -89,25 +101,41 @@ export async function probeSourceLink(url, send) {
 			}
 			return unconfirmed("request failed")
 		}
-		if (response === null) return unconfirmed("destination refused or DNS unavailable")
+		if (response === null) {
+			return unconfirmed("destination refused or DNS unavailable")
+		}
 		const { status, headers } = response
 		if (redirectStatuses.has(status)) {
 			const location = headers.get("location")
-			if (!location) return unconfirmed("redirect has no location")
-			if (redirects === maxRedirects) return unconfirmed("redirect limit reached")
-			const redirect = /[\s\u0000-\u001f\u007f\\{}]/u.test(location)
-				? null
-				: URL.parse(location, target)
+			if (!location) {
+				return unconfirmed("redirect has no location")
+			}
+			if (redirects === maxRedirects) {
+				return unconfirmed("redirect limit reached")
+			}
+			const redirect =
+				/[\s\\{}]/u.test(location) || hasControlCharacter(location)
+					? null
+					: URL.parse(location, target)
 			target = sourceDocumentUrl(redirect?.href)
-			if (target === null) return unconfirmed("redirect destination refused")
+			if (target === null) {
+				return unconfirmed("redirect destination refused")
+			}
 			continue
 		}
 		const detail = `HTTP ${status}`
-		if (status === 404 || status === 410) return { status: "missing", detail }
-		if (status === 405 || status === 501) return unconfirmed(`HEAD unavailable (${detail})`)
-		if ([401, 403, 407, 451].includes(status)) return unconfirmed(`access refused (${detail})`)
-		if ([408, 425, 429].includes(status) || status >= 500)
+		if (status === 404 || status === 410) {
+			return { status: "missing", detail }
+		}
+		if (status === 405 || status === 501) {
+			return unconfirmed(`HEAD unavailable (${detail})`)
+		}
+		if ([401, 403, 407, 451].includes(status)) {
+			return unconfirmed(`access refused (${detail})`)
+		}
+		if ([408, 425, 429].includes(status) || status >= 500) {
 			return unconfirmed(`transient response (${detail})`)
+		}
 		if (
 			status === 204 ||
 			status === 205 ||
@@ -123,13 +151,17 @@ export async function probeSourceLink(url, send) {
 
 export async function reportSourceHealth(root, send, { now = new Date(), log = console.log } = {}) {
 	const citations = await trackedCatalogSources(root)
-	if (citations.length === 0) throw new Error("No tracked curated source citations found")
+	if (citations.length === 0) {
+		throw new Error("No tracked curated source citations found")
+	}
 	const cutoff = sourceCutoff(now)
 	const stale = staleSourceLines(citations, cutoff)
 	log(
 		`Sources read before ${cutoff.toISOString().slice(0, 10)} (one UTC calendar year ago): ${stale.length} of ${citations.length}`,
 	)
-	for (const line of stale) log(line)
+	for (const line of stale) {
+		log(line)
+	}
 
 	const targets = groupSourceLinks(citations)
 	const observations = new Array(targets.length)
@@ -145,10 +177,14 @@ export async function reportSourceHealth(root, send, { now = new Date(), log = c
 	const counts = { answered: 0, missing: 0, unconfirmed: 0 }
 	for (const [index, observation] of observations.entries()) {
 		counts[observation.status]++
-		if (observation.status === "answered") continue
+		if (observation.status === "answered") {
+			continue
+		}
 		const { url, citations } = targets[index]
 		log(`${observation.status.toUpperCase()} ${url ?? "(refused URL)"}: ${observation.detail}`)
-		for (const { path, area } of citations) log(`  ${path} ${area}`)
+		for (const { path, area } of citations) {
+			log(`  ${path} ${area}`)
+		}
 	}
 	log(
 		`HEAD checks: ${targets.length} unique links, ${counts.answered} answered, ${counts.missing} missing, ${counts.unconfirmed} unconfirmed. Document contents were not checked.`,

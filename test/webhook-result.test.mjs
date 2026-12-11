@@ -24,7 +24,7 @@ async function verifyGitHub(event, payload) {
 	])
 }
 
-test("GitHub event inference agrees with every published example it classifies", async () => {
+void test("GitHub event inference agrees with every published example it classifies", async () => {
 	assert.equal(examples.length, 58)
 	let classified = 0
 	for (const { name, examples: payloads } of examples) {
@@ -43,7 +43,7 @@ test("GitHub event inference agrees with every published example it classifies",
 	assert.ok(classified > 0)
 })
 
-test("GitHub push succeeds with signed payload and claimed metadata", async () => {
+void test("GitHub push succeeds with signed payload and claimed metadata", async () => {
 	const payload = examples.find((example) => example.name === "push").examples[0]
 	const receipt = await verifyGitHub("push", payload)
 	assert.equal(receipt.ok, true)
@@ -55,7 +55,7 @@ test("GitHub push succeeds with signed payload and claimed metadata", async () =
 	assert.deepEqual(receipt.payload, payload)
 })
 
-test("unknown source IDs return a reason even when they name Object prototype properties", async () => {
+void test("unknown source IDs return a reason even when they name Object prototype properties", async () => {
 	for (const source of ["no-such-source", "__proto__", "constructor"]) {
 		const receipt = await verifyWebhook(
 			source,
@@ -66,7 +66,7 @@ test("unknown source IDs return a reason even when they name Object prototype pr
 	}
 })
 
-test("signed webhook shapes classify comment threads independently of the claimed event", async () => {
+void test("signed webhook shapes classify comment threads independently of the claimed event", async () => {
 	const comments = examples.find((example) => example.name === "issue_comment")
 	const payload = comments.examples.find((example) => example.action === "created")
 	const receipt = await verifyGitHub("push", payload)
@@ -80,7 +80,7 @@ test("signed webhook shapes classify comment threads independently of the claime
 	assert.equal(unclassified.event, null)
 })
 
-test("signed event inference leaves overlapping issue relationship payloads unclassified", async () => {
+void test("signed event inference leaves overlapping issue relationship payloads unclassified", async () => {
 	const issues = examples.find((example) => example.name === "issues")
 	const issue = issues.examples.find((example) => example.action === "opened")
 	const opened = await verifyGitHub("unrelated-claim", issue)
@@ -103,7 +103,7 @@ test("signed event inference leaves overlapping issue relationship payloads uncl
 	}
 })
 
-test("a custom shape needs the original body under every delivery proof", async () => {
+void test("a custom shape needs the original body under every delivery proof", async () => {
 	const { defineService } = await import("@checkfu/integrations/validate")
 	/** @type {import("@checkfu/integrations/validate").ServiceDefinition} */
 	const source = {

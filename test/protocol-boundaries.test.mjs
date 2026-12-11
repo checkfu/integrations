@@ -81,7 +81,7 @@ async function nativeReceipt(source, bytes, edit = () => {}, verifySecret = secr
 }
 
 for (const [source, fixture] of Object.entries(native)) {
-	test(`${source} rejects authenticated bodies that are not UTF-8 JSON objects`, async (t) => {
+	void test(`${source} rejects authenticated bodies that are not UTF-8 JSON objects`, async (t) => {
 		for (const [name, bytes] of /** @type {Array<[string, Buffer]>} */ ([
 			["invalid JSON", Buffer.from("{")],
 			["invalid UTF-8 in a JSON string", Buffer.from([34, 255, 34])],
@@ -94,7 +94,7 @@ for (const [source, fixture] of Object.entries(native)) {
 		}
 	})
 
-	test(`${source} fails closed on malformed signatures and wrong keys`, async (t) => {
+	void test(`${source} fails closed on malformed signatures and wrong keys`, async (t) => {
 		const bytes = json(Object.values(fixture.events)[0])
 		for (const [name, edit, verifySecret] of /** @type {Array<[string, HeaderEdit, string?]>} */ ([
 			["missing header", (headers, header) => headers.delete(header)],
@@ -113,7 +113,7 @@ for (const [source, fixture] of Object.entries(native)) {
 		}
 	})
 
-	test(`${source} reports authenticated event fields`, async (t) => {
+	void test(`${source} reports authenticated event fields`, async (t) => {
 		for (const [event, payload] of Object.entries(fixture.events)) {
 			await t.test(event, async () => {
 				const receipt = await nativeReceipt(source, json(payload))
@@ -126,7 +126,7 @@ for (const [source, fixture] of Object.entries(native)) {
 	})
 }
 
-test("authenticated deliveries report fields independently of Checkfu routing", async (t) => {
+void test("authenticated deliveries report fields independently of Checkfu routing", async (t) => {
 	const github = native.github.events["issues.opened"]
 	const linear = native.linear.events["Issue.create"]
 	const notion = native.notion.events["page.created"]
@@ -149,12 +149,14 @@ test("authenticated deliveries report fields independently of Checkfu routing", 
 		await t.test(`${source} ${Object.keys(changes)[0]}`, async () => {
 			const receipt = await nativeReceipt(source, json({ ...fixture, ...changes }))
 			assert.equal(receipt.ok, true)
-			for (const [field, value] of Object.entries(expected)) assert.equal(receipt[field], value)
+			for (const [field, value] of Object.entries(expected)) {
+				assert.equal(receipt[field], value)
+			}
 		})
 	}
 })
 
-test("Linear checks signed millisecond freshness before routing", async (t) => {
+void test("Linear checks signed millisecond freshness before routing", async (t) => {
 	const fixture = native.linear.events["Issue.create"]
 	for (const offset of [-60_001, -60_000, 60_000, 60_001]) {
 		await t.test(String(offset), async () => {
@@ -201,7 +203,7 @@ function discordHeaders(time) {
 	return new Headers({ "x-signature-timestamp": time, "x-signature-ed25519": mac.toString("hex") })
 }
 
-test("Standard Webhooks and Discord enforce both 300-second edges", async (t) => {
+void test("Standard Webhooks and Discord enforce both 300-second edges", async (t) => {
 	for (const offset of [-301, -300, 300, 301]) {
 		await t.test(String(offset), async () => {
 			const time = String(now / 1000 + offset)
@@ -230,7 +232,7 @@ test("Standard Webhooks and Discord enforce both 300-second edges", async (t) =>
 	)
 })
 
-test("Standard Webhooks validates headers, key length, and versioned signatures", async () => {
+void test("Standard Webhooks validates headers, key length, and versioned signatures", async () => {
 	for (const name of ["webhook-id", "webhook-timestamp", "webhook-signature"]) {
 		const headers = standardHeaders(timestamp)
 		headers.delete(name)
@@ -257,7 +259,7 @@ test("Standard Webhooks validates headers, key length, and versioned signatures"
 	assert.equal(await verifiedStandardId(body, headers, webhookSecret(webhookKey), now), "receipt")
 })
 
-test("Discord declines absent or malformed metadata and a different valid key", async () => {
+void test("Discord declines absent or malformed metadata and a different valid key", async () => {
 	for (const name of ["x-signature-timestamp", "x-signature-ed25519"]) {
 		const headers = discordHeaders(timestamp)
 		headers.delete(name)
@@ -273,7 +275,7 @@ test("Discord declines absent or malformed metadata and a different valid key", 
 	}
 })
 
-test("Notion accepts an isolated challenge with a token within the supported length", async () => {
+void test("Notion accepts an isolated challenge with a token within the supported length", async () => {
 	const challenge = (value) =>
 		webhookHandshake("notion", { body: json(value), headers: new Headers(), method: "POST" })
 	for (const length of [19, 20, 512, 513]) {
@@ -289,7 +291,7 @@ test("Notion accepts an isolated challenge with a token within the supported len
 	}
 })
 
-test("Discord reply truncation preserves Unicode and suppresses parsed mentions", async () => {
+void test("Discord reply truncation preserves Unicode and suppresses parsed mentions", async () => {
 	for (const [reply, expected] of [
 		["a".repeat(1997) + "😀", "a".repeat(1997) + "😀"],
 		["a".repeat(1998) + "😀", "a".repeat(1998) + "😀"],

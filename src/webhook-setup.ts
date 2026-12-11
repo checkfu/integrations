@@ -1,3 +1,4 @@
+import { isOwnKey } from "./own-key.js"
 import type { ServiceDefinition } from "./definition.js"
 import type { SignedWebhookOptions } from "./webhooks.js"
 import { webhook_setup as setups } from "./generated/webhook-setup.js"
@@ -19,21 +20,24 @@ export function webhookSetup(
 	try {
 		setup =
 			typeof source === "string"
-				? Object.hasOwn(setups, source)
-					? setups[source as keyof typeof setups]
+				? isOwnKey(setups, source)
+					? setups[source]
 					: null
 				: configuredWebhookSetup(source.id, source)
 	} catch {
 		return null
 	}
-	if (setup?.requiresProvisioningAcknowledgement && acknowledgeProvisioning !== true) return null
+	if (setup?.requiresProvisioningAcknowledgement && acknowledgeProvisioning !== true) {
+		return null
+	}
 	if (
 		setup?.requiresTimestampTolerance &&
 		(timestampToleranceSeconds === undefined ||
 			!Number.isSafeInteger(timestampToleranceSeconds) ||
 			timestampToleranceSeconds < 0)
-	)
+	) {
 		return null
+	}
 	return setup
 }
 

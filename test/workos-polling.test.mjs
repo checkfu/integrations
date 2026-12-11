@@ -40,7 +40,7 @@ const planned = (
 	/** @type {import("@checkfu/integrations/polling").PollOptions} */ options = initial,
 ) => new URL(pollRequest(source, poll, options).url)
 
-test("WorkOS bootstraps its documented directory event filter at an exact UTC timestamp", async () => {
+void test("WorkOS bootstraps its documented directory event filter at an exact UTC timestamp", async () => {
 	const setup = pollSetups(source)[0]
 	assert.equal(setup?.id, poll)
 	assert.equal(setup.credential, "environment_key")
@@ -84,7 +84,7 @@ test("WorkOS bootstraps its documented directory event filter at an exact UTC ti
 	})
 })
 
-test("WorkOS preserves an empty bootstrap range and checkpoints the last event on terminal pages", async () => {
+void test("WorkOS preserves an empty bootstrap range and checkpoints the last event on terminal pages", async () => {
 	const boot = await read(page([], null))
 	assert.deepEqual(JSON.parse(boot.cursor), { activation: nowMs, token: null })
 	const inProgress = { ...initial, cursor: boot.cursor, nowMs: nowMs + 60_000 }
@@ -108,7 +108,7 @@ test("WorkOS preserves an empty bootstrap range and checkpoints the last event o
 	assert.equal(planned({ ...continued, cursor: tail.cursor }).searchParams.get("after"), "event_C")
 })
 
-test("WorkOS neither advances past a late bootstrap delivery nor follows response links", async () => {
+void test("WorkOS neither advances past a late bootstrap delivery nor follows response links", async () => {
 	const pending = page([event("B")], "event_B")
 	const boot = await read(pending)
 	assert.deepEqual(boot, { items: [], cursor: JSON.stringify({ activation: nowMs, token: null }) })
@@ -123,7 +123,7 @@ test("WorkOS neither advances past a late bootstrap delivery nor follows respons
 	assert.deepEqual([...next.searchParams.keys()], ["events", "limit", "after"])
 })
 
-test("WorkOS checks an expired bootstrap range before advancing its empty window", async () => {
+void test("WorkOS checks an expired bootstrap range before advancing its empty window", async () => {
 	const first = await read(page([], null))
 	const day = 86_400_000
 	const end = nowMs + 30 * day - 5000
@@ -155,7 +155,7 @@ test("WorkOS checks an expired bootstrap range before advancing its empty window
 	assert.equal(next.get("range_end"), null)
 })
 
-test("WorkOS requires an explicit clock while scanning from a range start", () => {
+void test("WorkOS requires an explicit clock while scanning from a range start", () => {
 	const boundary = nowMs + 30 * 86_400_000
 	const options = { cursor: JSON.stringify({ activation: nowMs, token: null }) }
 	const clock = Date.now
@@ -172,7 +172,7 @@ test("WorkOS requires an explicit clock while scanning from a range start", () =
 	}
 })
 
-test("WorkOS can resume a vendor event ID without a clock", () => {
+void test("WorkOS can resume a vendor event ID without a clock", () => {
 	const options = { cursor: JSON.stringify({ activation: nowMs, token: "event_B" }) }
 	assert.equal(planned(options).searchParams.get("after"), "event_B")
 	const result = readPollPage(source, poll, page([event("C")], null), new Headers(), options)
@@ -183,7 +183,7 @@ test("WorkOS can resume a vendor event ID without a clock", () => {
 	assert.deepEqual(JSON.parse(result.cursor), { activation: nowMs, token: "event_C" })
 })
 
-test("WorkOS refuses invalid, inconsistent or backwards event checkpoints", async () => {
+void test("WorkOS refuses invalid, inconsistent or backwards event checkpoints", async () => {
 	const started = await read(page([event("B", old)], "event_B"))
 	const active = { ...initial, cursor: started.cursor }
 	for (const bad of [
@@ -201,7 +201,7 @@ test("WorkOS refuses invalid, inconsistent or backwards event checkpoints", asyn
 	await assert.rejects(read(page([event("C"), event("D"), event("E")], null), active), /page/u)
 })
 
-test("WorkOS checks its environment key with the same fixed event filter and a one-item response", async () => {
+void test("WorkOS checks its environment key with the same fixed event filter and a one-item response", async () => {
 	const request = checkRequest(source, "environment_key")
 	assert.equal(request.method, "GET")
 	assert.deepEqual(Object.fromEntries(new URL(request.url).searchParams), { events, limit: "1" })

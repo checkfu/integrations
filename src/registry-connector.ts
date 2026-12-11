@@ -1,3 +1,4 @@
+import { hasControlCharacter } from "./control-characters.js"
 import type { ConnectorDefinition } from "./connectors.js"
 import { isMapping } from "./validation.js"
 
@@ -24,11 +25,15 @@ function address(value: unknown): URL | null {
 	if (
 		typeof value !== "string" ||
 		!value.startsWith("https://") ||
-		/[\s\u0000-\u001f\u007f\\{}?#]/u.test(value)
-	)
+		/[\s\\{}?#]/u.test(value) ||
+		hasControlCharacter(value)
+	) {
 		return null
+	}
 	const url = URL.parse(value)
-	if (url === null || url.username !== "" || url.password !== "" || url.port !== "") return null
+	if (url === null || url.username !== "" || url.password !== "" || url.port !== "") {
+		return null
+	}
 
 	const labels = url.hostname.split(".")
 	const suffix = labels.at(-1) ?? ""
@@ -37,16 +42,21 @@ function address(value: unknown): URL | null {
 		!/[a-z]/u.test(suffix) ||
 		labels.some((label) => !dnsLabel.test(label)) ||
 		nonPublicSuffix.test(url.hostname)
-	)
+	) {
 		return null
+	}
 	return url
 }
 
 /** Convert a public remote from the MCP Registry JSON format. The host supplies any credentials. */
 export function fromRegistryEntry(input: unknown): RegistryConnector | null {
-	if (!isMapping(input)) return null
+	if (!isMapping(input)) {
+		return null
+	}
 	const status = isMapping(input._meta) ? input._meta[officialMetadata] : undefined
-	if (isMapping(status) && status.status !== undefined && status.status !== "active") return null
+	if (isMapping(status) && status.status !== undefined && status.status !== "active") {
+		return null
+	}
 	const server = input.server ?? input
 	if (
 		!isMapping(server) ||
@@ -54,16 +64,23 @@ export function fromRegistryEntry(input: unknown): RegistryConnector | null {
 		server.name.length > 200 ||
 		!registryName.test(server.name) ||
 		!Array.isArray(server.remotes)
-	)
+	) {
 		return null
+	}
 	const [, serverName] = server.name.split("/")
-	if (serverName === undefined) return null
+	if (serverName === undefined) {
+		return null
+	}
 	const name = typeof server.title === "string" ? server.title.trim().slice(0, 128) : ""
 	let legacy: RegistryConnector | null = null
 	for (const remote of server.remotes) {
-		if (!isMapping(remote) || (remote.type !== "streamable-http" && remote.type !== "sse")) continue
+		if (!isMapping(remote) || (remote.type !== "streamable-http" && remote.type !== "sse")) {
+			continue
+		}
 		const url = address(remote.url)
-		if (url === null) continue
+		if (url === null) {
+			continue
+		}
 		const usesKey =
 			Array.isArray(remote.headers) &&
 			remote.headers.some((header) => isMapping(header) && header.isSecret === true)
@@ -75,7 +92,9 @@ export function fromRegistryEntry(input: unknown): RegistryConnector | null {
 			mcp: { url: url.href, transport: remote.type, auth: usesKey ? "key" : "unknown" },
 			credentials: {},
 		}
-		if (remote.type === "streamable-http") return connector
+		if (remote.type === "streamable-http") {
+			return connector
+		}
 		legacy ??= connector
 	}
 	return legacy

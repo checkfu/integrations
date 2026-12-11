@@ -34,7 +34,7 @@ const read = (data, options = initial) =>
 	)
 const request = (options = initial) => pollRequest(zendesk, poll, options)
 
-test("Zendesk's documented ticket export starts behind activation and resumes with a query value only", async () => {
+void test("Zendesk's documented ticket export starts behind activation and resumes with a query value only", async () => {
 	assert.deepEqual(pollSetups("zendesk"), [])
 	validateDefinition(zendesk)
 	const [setup] = pollSetups(zendesk)
@@ -71,7 +71,7 @@ test("Zendesk's documented ticket export starts behind activation and resumes wi
 	})
 })
 
-test("opaque pages retain the initial cutoff and use ticket generation time across pages", async () => {
+void test("opaque pages retain the initial cutoff and use ticket generation time across pages", async () => {
 	const first = await read(body([ticket(1, seconds - 1)], "opaque/one+=&start_time=0", false))
 	assert.deepEqual(first.items, [])
 	const continued = { ...initial, cursor: first.cursor, nowMs: nowMs + 600_000 }
@@ -104,7 +104,7 @@ test("opaque pages retain the initial cutoff and use ticket generation time acro
 	assert.equal(JSON.parse(third.cursor).activation, nowMs)
 })
 
-test("empty terminal opaque pages preserve their first start, previous token, or newly issued token", async () => {
+void test("empty terminal opaque pages preserve their first start, previous token, or newly issued token", async () => {
 	const elapsed = { ...initial, nowMs: nowMs + 600_000 }
 	const empty = await read(body([], null))
 	assert.deepEqual(JSON.parse(empty.cursor), { activation: nowMs, token: null })
@@ -120,7 +120,7 @@ test("empty terminal opaque pages preserve their first start, previous token, or
 	assert.equal(JSON.parse(delayed.cursor).activation, nowMs)
 })
 
-test("first opaque read defers any post-activation rows without advancing past them", async () => {
+void test("first opaque read defers any post-activation rows without advancing past them", async () => {
 	const delayed = body([ticket(1, seconds + 1)], "next-token")
 	const boot = await read(delayed)
 	assert.deepEqual(boot, { items: [], cursor: JSON.stringify({ activation: nowMs, token: null }) })
@@ -131,7 +131,7 @@ test("first opaque read defers any post-activation rows without advancing past t
 	assert.equal(JSON.parse(next.cursor).token, "next-token")
 })
 
-test("opaque pages fail closed on invalid token, terminal flag, or stalled progress", async () => {
+void test("opaque pages fail closed on invalid token, terminal flag, or stalled progress", async () => {
 	const boot = await read(body([], "old-token"))
 	const continued = { ...initial, cursor: boot.cursor }
 	for (const token of [null, "old-token"]) {
@@ -164,7 +164,7 @@ test("opaque pages fail closed on invalid token, terminal flag, or stalled progr
 	}
 })
 
-test("private opaque definitions reject managed query collisions and invalid delays", () => {
+void test("private opaque definitions reject managed query collisions and invalid delays", () => {
 	const custom = structuredClone(zendesk)
 	const definition = custom.reference.surfaces.poll[0]
 	definition.query.start_time = 1

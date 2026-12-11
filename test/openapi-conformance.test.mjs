@@ -29,7 +29,7 @@ const requestsOf = (definition) => {
 	]
 }
 
-test("every service with a linked OpenAPI document has a conformance entry", () => {
+void test("every service with a linked OpenAPI document has a conformance entry", () => {
 	assert.deepEqual(
 		linked
 			.filter((definition) => conformance[definition.id] === undefined)
@@ -38,10 +38,12 @@ test("every service with a linked OpenAPI document has a conformance entry", () 
 	)
 })
 
-test("every credential check and action of those services was checked", () => {
+void test("every credential check and action of those services was checked", () => {
 	for (const definition of linked) {
 		const entry = conformance[definition.id]
-		if (entry === undefined || entry.error !== undefined) continue
+		if (entry === undefined || entry.error !== undefined) {
+			continue
+		}
 		assert.deepEqual(
 			requestsOf(definition).filter((request) => entry.operations[request] === undefined),
 			[],
@@ -50,10 +52,12 @@ test("every credential check and action of those services was checked", () => {
 	}
 })
 
-test("findings against the vendors' documents do not grow", () => {
+void test("findings against the vendors' documents do not grow", () => {
 	const findings = linked.flatMap((definition) => {
 		const entry = conformance[definition.id]
-		if (entry === undefined) return []
+		if (entry === undefined) {
+			return []
+		}
 		return requestsOf(definition)
 			.filter((request) => entry.error !== undefined || entry.operations[request] !== "ok")
 			.map((request) => `${definition.id} ${request}`)

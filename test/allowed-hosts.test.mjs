@@ -8,7 +8,7 @@ import { allowedHosts, fromForm } from "@checkfu/integrations/validate"
 
 /** @typedef {import("@checkfu/integrations/validate").ServiceDefinition} ServiceDefinition */
 
-test("private webhooks declare no outbound destination", () => {
+void test("private webhooks declare no outbound destination", () => {
 	const webhook = fromForm("shared_token", {
 		id: "private-service",
 		name: "Private service",
@@ -18,7 +18,7 @@ test("private webhooks declare no outbound destination", () => {
 	assert.deepEqual(allowedHosts(webhook), [])
 })
 
-test("fixed credential domains are reported separately from runtime discovery", () => {
+void test("fixed credential domains are reported separately from runtime discovery", () => {
 	/** @type {ServiceDefinition} */
 	const definition = {
 		format: 1,
@@ -46,7 +46,7 @@ test("fixed credential domains are reported separately from runtime discovery", 
 	])
 })
 
-test("an unresolved tenant setting stays explicit and a supplied value uses the normal hostname rules", () => {
+void test("an unresolved tenant setting stays explicit and a supplied value uses the normal hostname rules", () => {
 	/** @type {ServiceDefinition} */
 	const definition = {
 		format: 1,
@@ -84,7 +84,7 @@ test("an unresolved tenant setting stays explicit and a supplied value uses the 
 	assert.throws(() => allowedHosts(definition), /without user information/u)
 })
 
-test("an address taken from a delivery remains unresolved until the host checks that delivery", () => {
+void test("an address taken from a delivery remains unresolved until the host checks that delivery", () => {
 	const definition = /** @type {any} */ (structuredClone(slack))
 	definition.reference.surfaces.channel.base = "{body.replyUrl}"
 	assert.ok(
@@ -99,7 +99,7 @@ test("an address taken from a delivery remains unresolved until the host checks 
 	)
 })
 
-test("all curated service and provider destinations can be enumerated before setup", () => {
+void test("all curated service and provider destinations can be enumerated before setup", () => {
 	for (const category of ["services", "providers"]) {
 		const folder = new URL(`../catalog/${category}/`, import.meta.url)
 		for (const file of readdirSync(folder).filter((name) => name.endsWith(".yaml"))) {

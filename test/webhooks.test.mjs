@@ -12,7 +12,7 @@ const now = 1_800_000_000_000
 
 const signed = (source, event) => signedRequest(source, JSON.stringify(event) + "\n", secret)
 
-test("GitHub keeps changed unsigned claims out of the trusted fields", async () => {
+void test("GitHub keeps changed unsigned claims out of the trusted fields", async () => {
 	const payload = { repository: { id: 2345 }, action: "opened", issue: { number: 1 } }
 	const { body, headers } = await signed("github", payload)
 	const result = await verifyWebhook("github", { body, headers }, secret)
@@ -37,10 +37,10 @@ test("GitHub keeps changed unsigned claims out of the trusted fields", async () 
 	})
 })
 
-test("Linear checks the signed timestamp but keeps one identity when the same event is resent", async () => {
+void test("Linear checks the signed timestamp but keeps one identity when the same event is resent", async () => {
 	const event = { type: "Issue", action: "update", organizationId: account, data: { id: eventId } }
 	const first = await signed("linear", { ...event, webhookTimestamp: now })
-	const later = now + 1_000
+	const later = now + 1000
 	const retry = await signed("linear", { ...event, webhookTimestamp: later })
 	retry.headers.set("linear-delivery", "retry-claim")
 	const result = await verifyWebhook("linear", first, secret, { nowMs: now })
@@ -58,7 +58,7 @@ test("Linear checks the signed timestamp but keeps one identity when the same ev
 	})
 })
 
-test("Notion setup recognizes only the challenge and events require its verification token", async () => {
+void test("Notion setup recognizes only the challenge and events require its verification token", async () => {
 	const challenge = (value) =>
 		webhookHandshake("notion", {
 			body: Buffer.from(JSON.stringify(value)),
@@ -143,7 +143,7 @@ const endpointEvents = {
 }
 
 for (const spec of newSources) {
-	test(`${spec.source}${spec.literalKey ? " legacy" : ""} reports authenticated events and preserves signed delivery identity`, async () => {
+	void test(`${spec.source}${spec.literalKey ? " legacy" : ""} reports authenticated events and preserves signed delivery identity`, async () => {
 		const id = "evt_01hv8x2axb33yr5y238zfwcn5p"
 		const payloadFor = (event) =>
 			spec.source === "paddle"
@@ -175,16 +175,16 @@ for (const spec of newSources) {
 				payload,
 			}
 			assert.deepEqual(await read(), receipt)
-			const retry = await signEndpoint(spec, payload, id, now + 1_000)
-			assert.deepEqual(await read({ requestHeaders: retry.headers, nowMs: now + 1_000 }), receipt)
+			const retry = await signEndpoint(spec, payload, id, now + 1000)
+			assert.deepEqual(await read({ requestHeaders: retry.headers, nowMs: now + 1000 }), receipt)
 			assert.deepEqual(await read({ requestBody: body.subarray(0, -1) }), {
 				ok: false,
 				reason: "signature",
 			})
 			assert.equal((await read({ secret: "whsec_incorrect_endpoint_secret" })).ok, false)
-			const maxAge = spec.source === "paddle" ? 5_000 : 300_000
+			const maxAge = spec.source === "paddle" ? 5000 : 300_000
 			assert.deepEqual(await read({ nowMs: now - maxAge - 1 }), { ok: false, reason: "timestamp" })
-			assert.deepEqual(await read({ nowMs: now + maxAge + 1_000 }), {
+			assert.deepEqual(await read({ nowMs: now + maxAge + 1000 }), {
 				ok: false,
 				reason: "timestamp",
 			})

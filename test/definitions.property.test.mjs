@@ -107,7 +107,7 @@ function attempt(build) {
 
 const runs = { numRuns: 300 }
 
-test("a built request keeps the definition's host and the template's segments", () => {
+void test("a built request keeps the definition's host and the template's segments", () => {
 	fc.assert(
 		fc.property(definition, hostile, hostile, (candidate, item, q) => {
 			const base = new URL(api(candidate).base_url)
@@ -120,7 +120,9 @@ test("a built request keeps the definition's host and the template's segments", 
 						...(api(candidate).actions.find((a) => a.name === name).input.q ? { q } : {}),
 					}),
 				)
-				if (built === null) continue
+				if (built === null) {
+					continue
+				}
 				assert.equal(new URL(built.url).host, base.host)
 				assert.equal(
 					pathSegments(built.url).length,
@@ -132,22 +134,29 @@ test("a built request keeps the definition's host and the template's segments", 
 	)
 })
 
-test("no built header holds a line break", () => {
+void test("no built header holds a line break", () => {
 	fc.assert(
 		fc.property(definition, hostile, hostile, (candidate, item, value) => {
 			for (const { name } of api(candidate).actions) {
 				const built = attempt(() => actionRequest(candidate, name, { item }))
-				if (built !== null)
-					for (const [, header] of built.headers) assert.doesNotMatch(header, /[\r\n]/u)
+				if (built !== null) {
+					for (const [, header] of built.headers) {
+						assert.doesNotMatch(header, /[\r\n]/u)
+					}
+				}
 			}
 			const headers = attempt(() => credentialHeaders(candidate, "key", { token: value }))
-			if (headers !== null) for (const [, header] of headers) assert.doesNotMatch(header, /[\r\n]/u)
+			if (headers !== null) {
+				for (const [, header] of headers) {
+					assert.doesNotMatch(header, /[\r\n]/u)
+				}
+			}
 		}),
 		runs,
 	)
 })
 
-test("the credential goes only where its send rule says", () => {
+void test("the credential goes only where its send rule says", () => {
 	fc.assert(
 		fc.property(definition, secret, (candidate, token) => {
 			const rule = api(candidate).accepts[0].send
@@ -158,13 +167,15 @@ test("the credential goes only where its send rule says", () => {
 			assert.ok("basic" in rule ? value.startsWith("Basic ") : value.includes(token))
 			const check = checkRequest(candidate, "key")
 			assert.ok(!check.url.includes(token))
-			for (const [, header] of check.headers) assert.ok(!header.includes(token))
+			for (const [, header] of check.headers) {
+				assert.ok(!header.includes(token))
+			}
 		}),
 		runs,
 	)
 })
 
-test("an accepted definition builds its credential check", () => {
+void test("an accepted definition builds its credential check", () => {
 	fc.assert(
 		fc.property(definition, (candidate) => {
 			assert.equal(new URL(checkRequest(candidate, "key").url).protocol, "https:")
@@ -174,7 +185,7 @@ test("an accepted definition builds its credential check", () => {
 })
 
 // A base_url on another host than reference.domain stays valid: Basecamp's API is 3.basecampapi.com.
-test("a definition the validator rejects is refused by the builders", () => {
+void test("a definition the validator rejects is refused by the builders", () => {
 	const broken = fc.constantFrom(
 		(base) => base.replace("https://", "http://"),
 		(base) => base.replace("https://", "https://user:secret@"),
@@ -202,7 +213,7 @@ const hmacRule = fc.record({
 const webhookSecret = fc.stringMatching(/^[A-Za-z0-9_]{16,40}$/u)
 const payload = fc.record({ id: fc.stringMatching(/^evt_[a-z0-9]{4,12}$/u), value: fc.jsonValue() })
 
-test("a generated HMAC rule verifies what it signs and refuses a changed body", async () => {
+void test("a generated HMAC rule verifies what it signs and refuses a changed body", async () => {
 	await fc.assert(
 		fc.asyncProperty(
 			hmacRule,

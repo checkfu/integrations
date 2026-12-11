@@ -9,7 +9,7 @@ import {
 } from "@checkfu/integrations/connectors"
 import intercom from "@checkfu/integrations/services/intercom"
 
-test("every listed curated connector resolves from its default or sample settings", () => {
+void test("every listed curated connector resolves from its default or sample settings", () => {
 	const expected = catalog
 		.filter((entry) => entry.capabilities.some((capability) => capability.surface === "mcp"))
 		.map(({ id }) => id)
@@ -31,7 +31,9 @@ test("every listed curated connector resolves from its default or sample setting
 		for (const { credential, send } of connector.mcp.accepts ?? []) {
 			const definition = connector.credentials[credential]
 			assert.ok(definition, id)
-			if (definition.type !== "secret" || send === undefined || "path" in send) continue
+			if (definition.type !== "secret" || send === undefined || "path" in send) {
+				continue
+			}
 			const values = Object.fromEntries(
 				definition.fields.map((field) => [field.id, "test-" + field.id]),
 			)
@@ -40,7 +42,7 @@ test("every listed curated connector resolves from its default or sample setting
 	}
 })
 
-test("address templates check declared settings and reject URL delimiter injection", () => {
+void test("address templates check declared settings and reject URL delimiter injection", () => {
 	assert.equal(mcpUrl("bamboohr", { subdomain: "acme" }), "https://acme.bamboohr.com/api/mcp")
 	assert.equal(
 		mcpUrl("salesforce", { my_domain: "acme" }),
@@ -58,7 +60,7 @@ test("address templates check declared settings and reject URL delimiter injecti
 	assert.throws(() => mcpUrl("bamboohr", { subdomain: "acme%2fevil" }), /subdomain/u)
 })
 
-test("secret helpers expose the same rule as data and as request headers", () => {
+void test("secret helpers expose the same rule as data and as request headers", () => {
 	const [acceptance] = connectors.smartsheet.mcp.accepts
 	const values = { token: "example-token" }
 	assert.deepEqual(credentialSend("smartsheet", acceptance.credential), {

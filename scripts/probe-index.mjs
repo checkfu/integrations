@@ -20,11 +20,16 @@ if (
 }
 
 const folder = new URL("../catalog/index/", import.meta.url)
-const read = (file, missing) =>
-	readFile(new URL(file, folder), "utf8").catch((error) => {
-		if (missing && error.code === "ENOENT") return ""
+async function read(file, missing) {
+	try {
+		return await readFile(new URL(file, folder), "utf8")
+	} catch (error) {
+		if (missing && error instanceof Error && "code" in error && error.code === "ENOENT") {
+			return ""
+		}
 		throw error
-	})
+	}
+}
 const rowsOf = (text) =>
 	text
 		.split("\n")
@@ -42,8 +47,9 @@ const candidates = new Map(
 const targets = [...candidates.entries()]
 	.filter(([, row]) => values.id === undefined || row.id === values.id)
 	.slice(0, limit)
-if (values.id !== undefined && targets.length === 0)
+if (values.id !== undefined && targets.length === 0) {
 	throw new Error(`No registry entries for ${values.id}`)
+}
 const send = makeProbeRequest()
 const date = new Date().toISOString().slice(0, 10)
 const counts = {}
@@ -56,14 +62,15 @@ const wait = Array.from({ length: Math.min(24, targets.length) }, async () => {
 			key === null ||
 			row.source !== "official" ||
 			!registryOwnsAddress(row.id, new URL(row.url).hostname)
-		)
+		) {
 			continue
+		}
 		const {
-			checked,
-			failedWeeks,
-			lastFailureWeek,
-			registration: oldRegistration,
-			status,
+			checked: _checked,
+			failedWeeks: _failedWeeks,
+			lastFailureWeek: _lastFailureWeek,
+			registration: _registration,
+			status: _status,
 			...candidate
 		} = row
 		const registration = await classifyMcp(candidate, send).catch(() => null)
@@ -71,7 +78,9 @@ const wait = Array.from({ length: Math.min(24, targets.length) }, async () => {
 		counts[observed] = (counts[observed] ?? 0) + 1
 		outcomes.set(key, { url: row.url, registration: observed })
 		const result = qualifiedObservation(candidate, registration, date, previous.get(key))
-		if (result !== null) previous.set(key, result)
+		if (result !== null) {
+			previous.set(key, result)
+		}
 	}
 })
 await Promise.all(wait)
@@ -86,7 +95,9 @@ console.log(
 if (values.id !== undefined) {
 	for (const [key] of targets) {
 		const outcome = outcomes.get(key)
-		if (outcome !== undefined) console.log(JSON.stringify(outcome))
+		if (outcome !== undefined) {
+			console.log(JSON.stringify(outcome))
+		}
 	}
 }
 if (!values.sample) {

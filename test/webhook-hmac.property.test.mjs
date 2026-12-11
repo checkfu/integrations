@@ -66,7 +66,7 @@ const changeOneByte = (source, body, at, flip) => {
 }
 
 for (const { source, timestamped, body } of layouts) {
-	test(`${source}: a delivery signed with a secret verifies with that secret`, async () => {
+	void test(`${source}: a delivery signed with a secret verifies with that secret`, async () => {
 		await fc.assert(
 			fc.asyncProperty(body, secret, async (payload, key) => {
 				const request = await signedRequest(source, payload, key, options)
@@ -76,7 +76,7 @@ for (const { source, timestamped, body } of layouts) {
 		)
 	})
 
-	test(`${source}: changing the signed content fails the signature`, async () => {
+	void test(`${source}: changing the signed content fails the signature`, async () => {
 		await fc.assert(
 			fc.asyncProperty(
 				body,
@@ -96,7 +96,7 @@ for (const { source, timestamped, body } of layouts) {
 		)
 	})
 
-	test(`${source}: a different secret fails the signature`, async () => {
+	void test(`${source}: a different secret fails the signature`, async () => {
 		await fc.assert(
 			fc.asyncProperty(body, twoSecrets, async (payload, [signer, verifier]) => {
 				const request = await signedRequest(source, payload, signer, options)
@@ -110,7 +110,7 @@ for (const { source, timestamped, body } of layouts) {
 	})
 
 	if (timestamped) {
-		test(`${source}: a delivery older or newer than the tolerance fails`, async () => {
+		void test(`${source}: a delivery older or newer than the tolerance fails`, async () => {
 			await fc.assert(
 				fc.asyncProperty(
 					body,
@@ -132,7 +132,7 @@ for (const { source, timestamped, body } of layouts) {
 	}
 }
 
-test("github: an unsigned event header changes only the claimed event", async () => {
+void test("github: an unsigned event header changes only the claimed event", async () => {
 	await fc.assert(
 		fc.asyncProperty(
 			layouts[0].body,
@@ -147,7 +147,9 @@ test("github: an unsigned event header changes only the claimed event", async ()
 					return verifyWebhook("github", { ...request, headers }, key, options)
 				}
 				const [left, right] = [await withEvent(first), await withEvent(second)]
-				if (!left.ok || !right.ok) return assert.fail("a signed delivery failed to verify")
+				if (!left.ok || !right.ok) {
+					return assert.fail("a signed delivery failed to verify")
+				}
 				const { claimed: leftClaim, ...leftProven } = left
 				const { claimed: rightClaim, ...rightProven } = right
 				assert.deepEqual(leftProven, rightProven)
@@ -159,7 +161,7 @@ test("github: an unsigned event header changes only the claimed event", async ()
 	)
 })
 
-test("telegram: any token other than the secret fails", async () => {
+void test("telegram: any token other than the secret fails", async () => {
 	await fc.assert(
 		fc.asyncProperty(twoSecrets, async ([key, token]) => {
 			const body = Buffer.from(JSON.stringify({ update_id: 1, message: { text: "hello" } }))

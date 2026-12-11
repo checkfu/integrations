@@ -12,7 +12,7 @@ const callbackUrl = "https://receiver.example.test/callback_123"
 const input = { name: "message.received", args: { inboxId: "agent@example.test" }, callbackUrl }
 const rpc = (id, method, params) => ({ jsonrpc: "2.0", id, method, params })
 
-test("builds the documented webhook request tuple with a separate opaque catalog cursor", () => {
+void test("builds the documented webhook request tuple with a separate opaque catalog cursor", () => {
 	// https://developers.openai.com/plugins/build/mcp-events
 	// https://github.com/agentmail-to/agentmail-mcp/blob/303fcd8550b621fe21badec2b660843e3f4add5e/tests/server-mcp-events.test.mjs
 	assert.deepEqual(mcpEventDiscoveryRequest("discover"), rpc("discover", "server/discover", {}))
@@ -47,11 +47,13 @@ test("builds the documented webhook request tuple with a separate opaque catalog
 	)
 })
 
-test("fails closed on invalid request IDs, page tokens, lifetime or callback address", () => {
-	for (const id of ["", "bad\nid", NaN, 1.5])
+void test("fails closed on invalid request IDs, page tokens, lifetime or callback address", () => {
+	for (const id of ["", "bad\nid", Number.NaN, 1.5]) {
 		assert.throws(() => mcpEventDiscoveryRequest(id), /request ID/u)
-	for (const cursor of ["", "bad\npage", "x".repeat(2049)])
+	}
+	for (const cursor of ["", "bad\npage", "x".repeat(2049)]) {
 		assert.throws(() => mcpEventListRequest(1, cursor), /page cursor/u)
+	}
 	for (const url of [
 		"http://receiver.example.test/cb",
 		"https://name@receiver.example.test/cb",
@@ -60,20 +62,22 @@ test("fails closed on invalid request IDs, page tokens, lifetime or callback add
 		"https://127.0.0.1/cb",
 		"https://[::1]/cb",
 		"https://localhost/cb",
-	])
+	]) {
 		assert.throws(
 			() => mcpEventUnsubscribeRequest(1, { ...input, callbackUrl: url }),
 			/callback URL/u,
 		)
-	for (const ttlMs of [0, -1, Infinity, 1.5])
+	}
+	for (const ttlMs of [0, -1, Infinity, 1.5]) {
 		assert.throws(() => mcpEventSubscribeRequest(1, { ...input, secret, ttlMs }), /lifetime/u)
+	}
 	assert.throws(
 		() => mcpEventSubscribeRequest(1, { ...input, secret: secret.slice(6) }),
 		/signing secret/u,
 	)
 })
 
-test("snapshots bounded JSON arguments and rejects values JSON would silently rewrite", () => {
+void test("snapshots bounded JSON arguments and rejects values JSON would silently rewrite", () => {
 	const args = { filter: { inbox: ["primary", "archive"] } }
 	const request = mcpEventUnsubscribeRequest(1, { ...input, args })
 	args.filter.inbox.pop()
@@ -82,8 +86,10 @@ test("snapshots bounded JSON arguments and rejects values JSON would silently re
 	cyclic.self = cyclic
 	/** @type {import("../dist/definition.js").JsonObject} */
 	let deep = { value: 0 }
-	for (let i = 0; i < 20; i++) deep = { child: deep }
-	const oversized = "é".repeat(20000)
+	for (let i = 0; i < 20; i++) {
+		deep = { child: deep }
+	}
+	const oversized = "é".repeat(20_000)
 	for (const malformed of [
 		cyclic,
 		deep,

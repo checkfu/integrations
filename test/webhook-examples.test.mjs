@@ -18,16 +18,16 @@ const examples = readdirSync(folder)
 		}))
 	})
 
-test("the first published form-encoded webhook example is present", () => {
+void test("the first published form-encoded webhook example is present", () => {
 	assert.ok(examples.some((example) => example.source === "slack"))
 })
 
-test("Checkr's published compact JSON signature is covered", () => {
+void test("Checkr's published compact JSON signature is covered", () => {
 	assert.ok(examples.some((example) => example.source === "checkr"))
 })
 
 // https://circleci.com/docs/guides/integration/outbound-webhooks/#verify-webhook-signatures
-test("CircleCI signing agrees with the published non-JSON golden vector", async () => {
+void test("CircleCI signing agrees with the published non-JSON golden vector", async () => {
 	const request = await signedRequest("circleci", "foo", "secret")
 	assert.equal(
 		request.headers.get("circleci-signature"),
@@ -41,7 +41,7 @@ test("CircleCI signing agrees with the published non-JSON golden vector", async 
 
 // https://developers.docusign.com/platform/webhooks/connect/json-sim-event-model
 // https://github.com/docusign/code-examples-node/blob/master/lib/connect/examples/validateWebhookMessage.js
-test("Docusign verifies the JSON SIM bytes against any configured signature slot", async () => {
+void test("Docusign verifies the JSON SIM bytes against any configured signature slot", async () => {
 	const secret = "fixture-docusign-connect-key"
 	const body = Buffer.from('{"event":"envelope-sent","configurationId":10242474,"retryCount":0}\n')
 	const hmac = createHmac("sha256", secret)
@@ -82,7 +82,7 @@ for (const {
 	body: sampleBody,
 	expected,
 } of examples) {
-	test(`${source}: ${name} agrees with the vendor example and refuses changes`, async () => {
+	void test(`${source}: ${name} agrees with the vendor example and refuses changes`, async () => {
 		const headers = new Headers(sampleHeaders)
 		const body = Buffer.from(sampleBody)
 		const nowMs = Date.parse(at)
@@ -114,7 +114,9 @@ for (const {
 			},
 			expectedMetadata,
 		)
-		if (payload !== undefined) assert.deepEqual(result.payload, payload)
+		if (payload !== undefined) {
+			assert.deepEqual(result.payload, payload)
+		}
 		if (claimed !== undefined) {
 			assert.deepEqual(result.claimed, claimed)
 			for (const [field, template] of [
@@ -122,7 +124,9 @@ for (const {
 				["id", plan.fields.claimedId],
 			]) {
 				const name = /^\{header\.([a-z0-9_-]+)\}$/iu.exec(template ?? "")?.[1]
-				if (name === undefined || claimed[field] === null) continue
+				if (name === undefined || claimed[field] === null) {
+					continue
+				}
 				const tamperedHeaders = new Headers(headers)
 				const tamperedValue = "altered-unsigned-value"
 				tamperedHeaders.set(name, tamperedValue)
@@ -146,10 +150,14 @@ for (const {
 			const usedHeaders = new Set(["webhook-id", "webhook-timestamp", proofHeader])
 			for (const template of Object.values(plan.fields)) {
 				const header = /\{header\.([a-z0-9_-]+)\}/iu.exec(template)?.[1]
-				if (header !== undefined) usedHeaders.add(header.toLowerCase())
+				if (header !== undefined) {
+					usedHeaders.add(header.toLowerCase())
+				}
 			}
 			for (const name of headers.keys()) {
-				if (!usedHeaders.has(name)) extra.set(name, "altered-unsigned-value")
+				if (!usedHeaders.has(name)) {
+					extra.set(name, "altered-unsigned-value")
+				}
 			}
 			extra.set("x-fixture-attempt", "retry")
 			assert.deepEqual(
@@ -216,7 +224,7 @@ for (const {
 	})
 }
 
-test("unsigned content type cannot change the interpretation of a signed body", async () => {
+void test("unsigned content type cannot change the interpretation of a signed body", async () => {
 	const secret = "test-slack-signing-secret"
 	const payload = { event: { type: "app_mention" }, event_id: "Ev123", note: "&event_id=another" }
 	const request = await signedRequest("slack", JSON.stringify(payload), secret)
@@ -228,7 +236,7 @@ test("unsigned content type cannot change the interpretation of a signed body", 
 })
 
 // https://raw.githubusercontent.com/square/square-nodejs-sdk/master/tests/integration/webhooks.test.ts
-test("Square authenticates the raw body with exactly the configured notification address", async () => {
+void test("Square authenticates the raw body with exactly the configured notification address", async () => {
 	const receiverUrl = "https://webhook.site/webhooks"
 	const secret = "signature-key"
 	const body = Buffer.from('{"data":{"type":"webhooks","id":">id<"}}')
@@ -274,7 +282,7 @@ test("Square authenticates the raw body with exactly the configured notification
 })
 
 // Razorpay signs event data in the JSON body. The delivery ID comes from a separate header.
-test("Razorpay reports its authenticated event and leaves a caller-supplied delivery ID as a claim", async () => {
+void test("Razorpay reports its authenticated event and leaves a caller-supplied delivery ID as a claim", async () => {
 	const secret = "razorpay-fixture-secret"
 	const request = await signedRequest(
 		"razorpay",
@@ -294,9 +302,9 @@ test("Razorpay reports its authenticated event and leaves a caller-supplied deli
 	})
 })
 
-test("Customer.io retains SDK-compatible proof while requiring a configured freshness limit", async () => {
+void test("Customer.io retains SDK-compatible proof while requiring a configured freshness limit", async () => {
 	const secret = "signing-secret"
-	const nowMs = 1614265384000
+	const nowMs = 1_614_265_384_000
 	const fixture = '{"event_id":"abc","object_type":"email","metric":"delivered"}'
 	const request = await signedRequest("customer-io", fixture, secret, { nowMs })
 	assert.equal(
@@ -316,7 +324,7 @@ test("Customer.io retains SDK-compatible proof while requiring a configured fres
 	)
 })
 
-test("Discourse signs its body and leaves delivery routing headers as claims", async () => {
+void test("Discourse signs its body and leaves delivery routing headers as claims", async () => {
 	const { at, body, headers, secret } = examples.find((example) => example.source === "discourse")
 	const input = new TextEncoder().encode(body)
 	const signedHeaders = new Headers(headers)

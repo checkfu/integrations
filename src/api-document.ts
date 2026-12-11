@@ -1,3 +1,4 @@
+import { hasControlCharacter } from "./control-characters.js"
 import type { ApiAction, ApiSurface, JsonObject, SettingField } from "./definition.js"
 import { checkedSetting, integrationUrl } from "./templates.js"
 import type { Values } from "./templates.js"
@@ -5,12 +6,14 @@ import type { Values } from "./templates.js"
 export const fields = /\{([A-Za-z][A-Za-z0-9_-]*)\}/gu
 
 export function pathWith(path: string, read: (name: string) => string | undefined): string {
-	return path.replace(fields, (matched, name: string, offset: number) => {
+	return path.replaceAll(fields, (matched, name: string, offset: number) => {
 		const raw = read(name)
-		if (raw === undefined) return matched
+		if (raw === undefined) {
+			return matched
+		}
 		const quoted = path[offset - 1] === "'" && path[offset + matched.length] === "'"
 		const value = quoted ? raw.replaceAll("'", "''") : raw
-		return encodeURIComponent(value).replace(
+		return encodeURIComponent(value).replaceAll(
 			/[!'()*]/gu,
 			(character) => "%" + character.charCodeAt(0).toString(16).toUpperCase(),
 		)
@@ -18,21 +21,27 @@ export function pathWith(path: string, read: (name: string) => string | undefine
 }
 
 export function safePath(path: string): boolean {
-	if (!path.startsWith("/") || /[\\?#{}\s]/u.test(path) || path.includes("//")) return false
+	if (!path.startsWith("/") || /[\\?#{}\s]/u.test(path) || path.includes("//")) {
+		return false
+	}
 	try {
 		return path.split("/").every((segment) => {
 			const value = decodeURIComponent(segment)
-			return value !== "." && value !== ".." && !/[\\/%\u0000-\u001f\u007f]/u.test(value)
+			return (
+				value !== "." && value !== ".." && !/[\\/%]/u.test(value) && !hasControlCharacter(value)
+			)
 		})
 	} catch {
 		return false
 	}
 }
 
-export function actionInputs(action: ApiAction, settings: readonly SettingField[] | undefined) {
+export function actionInputs(action: ApiAction, settings: ReadonlyArray<SettingField> | undefined) {
 	const declared = { ...action.input }
 	for (const [, field] of action.request.matchAll(fields)) {
-		if (field === undefined || settings?.some((setting) => setting.id === field)) continue
+		if (field === undefined || settings?.some((setting) => setting.id === field)) {
+			continue
+		}
 		declared[field] = {
 			...declared[field],
 			type: declared[field]?.type ?? "string",
@@ -72,32 +81,40 @@ function credentialHeaderNames(api: ApiSurface): ReadonlySet<string> {
 	const names = new Set<string>()
 	for (const accepted of api.accepts ?? []) {
 		const send = accepted.send
-		if (send === undefined || "path" in send) continue
-		if ("basic" in send) names.add("authorization")
-		else {
+		if (send === undefined || "path" in send) {
+			continue
+		}
+		if ("basic" in send) {
+			names.add("authorization")
+		} else {
 			names.add(send.header.toLowerCase())
-			for (const name of Object.keys(send.headers ?? {})) names.add(name.toLowerCase())
+			for (const name of Object.keys(send.headers ?? {})) {
+				names.add(name.toLowerCase())
+			}
 		}
 	}
 	return names
 }
 
 function fixedHeaderParameters(
-	headers: readonly (readonly [string, string])[],
+	headers: ReadonlyArray<readonly [string, string]>,
 	responseMediaType: string | undefined,
 	requestMediaType: string | undefined,
 	hasRequestBody: boolean,
 	credentialHeaders: ReadonlySet<string>,
-): JsonObject[] | null {
+): Array<JsonObject> | null {
 	const seen = new Set<string>()
-	const parameters: JsonObject[] = []
+	const parameters: Array<JsonObject> = []
 	for (const [name, value] of headers) {
 		const key = name.toLowerCase()
-		if (seen.has(key)) return null
+		if (seen.has(key)) {
+			return null
+		}
 		seen.add(key)
 		if (key === "accept") {
-			if (responseMediaType === undefined || value.trim().toLowerCase() !== responseMediaType)
+			if (responseMediaType === undefined || value.trim().toLowerCase() !== responseMediaType) {
 				return null
+			}
 			continue
 		}
 		if (key === "content-type") {
@@ -105,18 +122,21 @@ function fixedHeaderParameters(
 				!hasRequestBody ||
 				requestMediaType === undefined ||
 				value.trim().toLowerCase() !== requestMediaType
-			)
+			) {
 				return null
+			}
 			continue
 		}
 		if (
 			!headerNamePattern.test(name) ||
 			forbiddenFixedHeaders.has(key) ||
 			credentialHeaders.has(key) ||
-			/[{}\u0000-\u001f\u007f]/u.test(value) ||
+			/[{}]/u.test(value) ||
+			hasControlCharacter(value) ||
 			value.trim() === ""
-		)
+		) {
 			return null
+		}
 		parameters.push({
 			name,
 			in: "header",
@@ -129,19 +149,25 @@ function fixedHeaderParameters(
 
 function fixedQueryParameters(
 	query: string,
-	input: readonly string[],
+	input: ReadonlyArray<string>,
 	pathInputs: ReadonlySet<string>,
-): JsonObject[] | null {
-	if (/[?#]/u.test(query)) return null
+): Array<JsonObject> | null {
+	if (/[?#]/u.test(query)) {
+		return null
+	}
 	const used = new Set<string>()
-	const parameters: JsonObject[] = []
+	const parameters: Array<JsonObject> = []
 	for (const pair of query.split("&")) {
 		const equals = pair.indexOf("=")
 		const entry = new URLSearchParams(pair).entries().next().value
-		if (equals < 1 || entry === undefined) return null
+		if (equals < 1 || entry === undefined) {
+			return null
+		}
 		const [name, value] = entry
 		const key = name.toLowerCase()
-		if (!/^[A-Za-z0-9_.$~\[\]-]{1,256}$/u.test(name) || used.has(key)) return null
+		if (!/^[A-Za-z0-9_.$~[\]-]{1,256}$/u.test(name) || used.has(key)) {
+			return null
+		}
 		used.add(key)
 
 		const collisions = input.filter((field) => field.toLowerCase() === key)
@@ -150,9 +176,12 @@ function fixedQueryParameters(
 			collisions.length === 1 &&
 			collisions[0] === name &&
 			!pathInputs.has(name)
-		)
+		) {
 			continue
-		if (collisions.length > 0 || /[{}\u0000-\u001f\u007f]/u.test(value)) return null
+		}
+		if (collisions.length > 0 || /[{}]/u.test(value) || hasControlCharacter(value)) {
+			return null
+		}
 		parameters.push({ name, in: "query", required: true, schema: { type: "string", const: value } })
 	}
 	return parameters
@@ -161,12 +190,14 @@ function fixedQueryParameters(
 export function apiActionDocument(
 	name: string,
 	api: ApiSurface,
-	settings: readonly SettingField[] | undefined,
+	settings: ReadonlyArray<SettingField> | undefined,
 	values: Values,
 	selected?: string,
 ): JsonObject | null {
 	const headers = Object.entries(api.headers ?? {})
-	if (api.base_url === undefined) return null
+	if (api.base_url === undefined) {
+		return null
+	}
 	if (
 		selected === undefined &&
 		(headers.some(
@@ -174,12 +205,15 @@ export function apiActionDocument(
 				name.toLowerCase() !== "accept" || value.trim().toLowerCase() !== "application/json",
 		) ||
 			api.refused?.some((rule) => rule.method === "GET" && typeof rule.path === "string"))
-	)
+	) {
 		return null
+	}
 	const actions = (api.actions ?? []).filter(
 		(action) => selected === undefined || action.name === selected,
 	)
-	if (selected !== undefined && actions.length !== 1) return null
+	if (selected !== undefined && actions.length !== 1) {
+		return null
+	}
 	const credentialHeaders = selected === undefined ? new Set<string>() : credentialHeaderNames(api)
 	const paths: Record<string, JsonObject> = {}
 	for (const action of actions) {
@@ -222,15 +256,19 @@ export function apiActionDocument(
 			(method !== "GET" && !writeWithBody && !bodylessPost && !remove) ||
 			pathTemplate === undefined ||
 			!safePath(pathTemplate.replaceAll(fields, "example"))
-		)
+		) {
 			continue
-		if (query !== undefined && (selected === undefined || method !== "GET")) continue
+		}
+		if (query !== undefined && (selected === undefined || method !== "GET")) {
+			continue
+		}
 		if (
 			selected !== undefined &&
 			(extra !== undefined ||
 				api.refused?.some((rule) => rule.method === method && typeof rule.path === "string"))
-		)
+		) {
 			continue
+		}
 		const pathFields = new Set(
 			Array.from(pathTemplate.matchAll(fields), ([, field]) => field).filter(
 				(field) => field !== undefined,
@@ -244,17 +282,24 @@ export function apiActionDocument(
 					field.secret === true ||
 					(action.input !== undefined && Object.hasOwn(action.input, field.id)),
 			)
-		)
+		) {
 			continue
+		}
 		const bindings = new Map<string, string>()
 		for (const field of pathSettings) {
 			const value = Object.hasOwn(values, field.id) ? values[field.id] : field.default
-			if (value !== undefined && value !== "") bindings.set(field.id, checkedSetting(field, value))
+			if (value !== undefined && value !== "") {
+				bindings.set(field.id, checkedSetting(field, value))
+			}
 		}
-		if (bindings.size !== pathSettings.length) continue
+		if (bindings.size !== pathSettings.length) {
+			continue
+		}
 		const path =
 			bindings.size === 0 ? pathTemplate : pathWith(pathTemplate, (name) => bindings.get(name))
-		if (bindings.size > 0 && !safePath(path.replaceAll(fields, "example"))) continue
+		if (bindings.size > 0 && !safePath(path.replaceAll(fields, "example"))) {
+			continue
+		}
 		const pathInputs = new Set([...pathFields].filter((field) => !bindings.has(field)))
 		const input = Object.entries(actionInputs(action, settings))
 		const fixed =
@@ -265,7 +310,9 @@ export function apiActionDocument(
 						input.map(([name]) => name),
 						pathInputs,
 					)
-		if (fixed === null) continue
+		if (fixed === null) {
+			continue
+		}
 		const body = writeWithBody
 			? input.filter(([name, field]) => !pathInputs.has(name) && field.in !== "query")
 			: []
@@ -276,8 +323,9 @@ export function apiActionDocument(
 					([name, value]) =>
 						name.toLowerCase() !== "accept" || value.trim().toLowerCase() !== mediaType,
 				)
-			)
+			) {
 				continue
+			}
 		}
 		const fixedHeaders =
 			selected === undefined
@@ -289,15 +337,18 @@ export function apiActionDocument(
 						writeWithBody && body.length > 0,
 						credentialHeaders,
 					)
-		if (fixedHeaders === null) continue
+		if (fixedHeaders === null) {
+			continue
+		}
 		if (
 			input.some(([name, field]) =>
 				bodyNames.has(name)
 					? !["string", "boolean", "integer", "number", "array", "object"].includes(field.type)
 					: !["string", "boolean", "integer", "number"].includes(field.type),
 			)
-		)
+		) {
 			continue
+		}
 		if (
 			selected !== undefined &&
 			input.some(([name, field]) =>
@@ -310,10 +361,15 @@ export function apiActionDocument(
 							field.in !== "query" &&
 							!(writeWithBody && field.in === "body"),
 			)
-		)
+		) {
 			continue
-		if (writeWithBody && (body.length === 0 || (!jsonSuccess && !emptySuccess))) continue
-		if (Object.hasOwn(paths, path)) return null
+		}
+		if (writeWithBody && (body.length === 0 || (!jsonSuccess && !emptySuccess))) {
+			continue
+		}
+		if (Object.hasOwn(paths, path)) {
+			return null
+		}
 		const parameters = (
 			writeWithBody
 				? input.filter(([name, field]) => pathInputs.has(name) || field.in === "query")
@@ -367,7 +423,9 @@ export function apiActionDocument(
 			},
 		}
 	}
-	if (Object.keys(paths).length === 0) return null
+	if (Object.keys(paths).length === 0) {
+		return null
+	}
 	return {
 		openapi: "3.1.0",
 		info: { title: name, version: "catalog" },

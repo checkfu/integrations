@@ -67,7 +67,7 @@ export function createMcpEventsServer({
 			return {
 				revoked,
 				leaseCount: leasesById.size,
-				leaseIds: [...leasesById.keys()].sort(),
+				leaseIds: [...leasesById.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
 			}
 		},
 		/** @param {any} message @param {{ authorization?: string, onChallenge?: (req: any) => Promise<string> }} [options] */
@@ -83,7 +83,7 @@ export function createMcpEventsServer({
 					body: {
 						jsonrpc: "2.0",
 						id: message.id,
-						error: { code: -32001, message: "Unauthorized" },
+						error: { code: -32_001, message: "Unauthorized" },
 					},
 				}
 			}
@@ -146,7 +146,7 @@ export function createMcpEventsServer({
 									body: {
 										jsonrpc: "2.0",
 										id: message.id,
-										error: { code: -32010, message: "Challenge rejected" },
+										error: { code: -32_010, message: "Challenge rejected" },
 									},
 								}
 							}
@@ -196,7 +196,7 @@ export function createMcpEventsServer({
 						body: {
 							jsonrpc: "2.0",
 							id: message.id,
-							error: { code: -32601, message: "Method not found" },
+							error: { code: -32_601, message: "Method not found" },
 						},
 					}
 			}

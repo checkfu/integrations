@@ -1,10 +1,10 @@
 import type { CredentialDefinition, CredentialAcceptance, ServiceDefinition } from "./definition.js"
-import { readFields } from "./form-fields.js"
+import { readFields, requiredValue } from "./form-fields.js"
 import type { FormValues, GuidedField } from "./form-fields.js"
 import { integrationUrl } from "./templates.js"
 
 const token = { id: "token", label: "Bearer token", secret: true } as const
-const fields: readonly GuidedField[] = [
+const fields: ReadonlyArray<GuidedField> = [
 	{ id: "id", label: "Identifier", required: true, pattern: "^[a-z][a-z0-9-]*$" },
 	{ id: "name", label: "Name", required: true },
 	{
@@ -28,10 +28,14 @@ const fields: readonly GuidedField[] = [
 export const mcpForm = { fields, credentials: { bearer: token } } as const
 
 export function mcpFromForm(input: FormValues): ServiceDefinition {
-	const { id, name, url, auth } = readFields(fields, input)
+	const values = readFields(fields, input)
+	const id = requiredValue(values, "id")
+	const name = requiredValue(values, "name")
+	const url = requiredValue(values, "url")
+	const auth = requiredValue(values, "auth")
 	let endpoint: URL
 	try {
-		endpoint = integrationUrl(url!)
+		endpoint = integrationUrl(url)
 	} catch {
 		throw new Error(
 			"url: enter an HTTPS MCP address without user information, a query, or a fragment",
@@ -39,7 +43,7 @@ export function mcpFromForm(input: FormValues): ServiceDefinition {
 	}
 
 	const credentials: Record<string, CredentialDefinition> = {}
-	let accepts: readonly CredentialAcceptance[] | undefined
+	let accepts: ReadonlyArray<CredentialAcceptance> | undefined
 	if (auth === "bearer") {
 		credentials.token = { type: "secret", label: token.label, fields: [token] }
 		accepts = [{ credential: "token", send: { header: "Authorization", value: "Bearer {token}" } }]
@@ -50,8 +54,8 @@ export function mcpFromForm(input: FormValues): ServiceDefinition {
 
 	return {
 		format: 1,
-		id: id!,
-		name: name!,
+		id,
+		name,
 		reference: {
 			domain: endpoint.hostname,
 			credentials,

@@ -38,7 +38,7 @@ function definition(overrides = {}) {
 	}
 }
 
-test("the published empty batch authenticates without producing an event", async () => {
+void test("the published empty batch authenticates without producing an event", async () => {
 	const source = definition()
 	assert.deepEqual(await verifyWebhook(source, rawRequest(body, signature), secret), {
 		ok: true,
@@ -62,7 +62,7 @@ test("the published empty batch authenticates without producing an event", async
 	})
 })
 
-test("direct and nested array selectors resolve authenticated items in delivery order", async () => {
+void test("direct and nested array selectors resolve authenticated items in delivery order", async () => {
 	const first = { type: "message", webhookEventId: "event-a" }
 	const second = { type: "follow", webhookEventId: "event-b" }
 	const events = [
@@ -119,7 +119,7 @@ test("direct and nested array selectors resolve authenticated items in delivery 
 	assert.equal(claimed.events[0].id, null)
 })
 
-test("a signed body timestamp cannot be skipped by sending a root array", async () => {
+void test("a signed body timestamp cannot be skipped by sending a root array", async () => {
 	const nowMs = Date.parse("2026-12-07T07:00:00Z")
 	const timing = { nowMs, timestampToleranceSeconds: 60 }
 	/** @type {import("@checkfu/integrations/validate").EventVerifier} */
@@ -143,7 +143,7 @@ test("a signed body timestamp cannot be skipped by sending a root array", async 
 	)
 })
 
-test("batch verification rejects malformed items and plans without a raw-body proof", async () => {
+void test("batch verification rejects malformed items and plans without a raw-body proof", async () => {
 	const invalidPayloads = [
 		{ destination },
 		{ destination, events: { type: "message" } },

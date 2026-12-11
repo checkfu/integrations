@@ -34,25 +34,25 @@ export interface CatalogEntry {
 	readonly id: string
 	readonly name: string
 	readonly domain?: string
-	readonly categories?: readonly string[]
+	readonly categories?: ReadonlyArray<string>
 	readonly apiTools?: true
 	readonly namedApiActions?: true
 	readonly standaloneApiCheck?: true
-	readonly configuredApiActions?: readonly {
+	readonly configuredApiActions?: ReadonlyArray<{
 		readonly name: string
-		readonly settings: readonly string[]
-	}[]
-	readonly capabilities: readonly CatalogCapability[]
+		readonly settings: ReadonlyArray<string>
+	}>
+	readonly capabilities: ReadonlyArray<CatalogCapability>
 }
 
-export const catalogByKind: Readonly<Record<CatalogKind, readonly CatalogEntry[]>> = {
+export const catalogByKind: Readonly<Record<CatalogKind, ReadonlyArray<CatalogEntry>>> = {
 	provider: entriesFor("provider"),
 	connector: entriesFor("connector"),
 	trigger: entriesFor("trigger"),
 	channel: entriesFor("channel"),
 }
 
-function entriesFor(kind: CatalogKind): readonly CatalogEntry[] {
+function entriesFor(kind: CatalogKind): ReadonlyArray<CatalogEntry> {
 	return catalog.filter((entry) =>
 		entry.capabilities.some((capability) => capability.kind === kind),
 	)

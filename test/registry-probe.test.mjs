@@ -4,18 +4,18 @@ import { fileURLToPath } from "node:url"
 import { test } from "node:test"
 import { classifyMcp, isPublicAddress, qualifiedObservation } from "../scripts/mcp-probe.mjs"
 
-test("a missing exact registry ID fails before any probes", () => {
+void test("a missing exact registry ID fails before any probes", () => {
 	const script = fileURLToPath(new URL("../scripts/probe-index.mjs", import.meta.url))
 	const run = spawnSync(process.execPath, [script, "--id", "invalid.invalid/missing", "--sample"], {
 		encoding: "utf8",
-		timeout: 5_000,
+		timeout: 5000,
 	})
 	assert.equal(run.status, 1)
 	assert.equal(run.stdout, "")
 	assert.match(run.stderr, /No registry entries for invalid\.invalid\/missing/u)
 })
 
-test("registry probes permit only globally routable DNS answers", () => {
+void test("registry probes permit only globally routable DNS answers", () => {
 	for (const address of [
 		"0.0.0.0",
 		"10.0.0.1",
@@ -56,7 +56,7 @@ const initialized = {
 	},
 }
 
-test("an MCP endpoint must answer with the protocol before its public handshake is recorded", async () => {
+void test("an MCP endpoint must answer with the protocol before its public handshake is recorded", async () => {
 	assert.equal(
 		await classifyMcp(row, async () =>
 			result(200, JSON.stringify(initialized), { "content-type": "application/json" }),
@@ -83,7 +83,7 @@ test("an MCP endpoint must answer with the protocol before its public handshake 
 	assert.equal(await classifyMcp(row, async () => result(401)), null)
 })
 
-test("a public handshake can still advertise OAuth for tool calls", async () => {
+void test("a public handshake can still advertise OAuth for tool calls", async () => {
 	const server = { ...row, url: "https://people.googleapis.com/mcp/v1" }
 	const calls = []
 	const registration = await classifyMcp(server, async (url, request) => {
@@ -121,7 +121,7 @@ test("a public handshake can still advertise OAuth for tool calls", async () => 
 	])
 })
 
-test("OAuth registration comes from unauthenticated, resource-bound metadata", async () => {
+void test("OAuth registration comes from unauthenticated, resource-bound metadata", async () => {
 	const requests = []
 	const answers = [
 		result(401, "", {
@@ -173,7 +173,7 @@ test("OAuth registration comes from unauthenticated, resource-bound metadata", a
 	assert.equal(count, 1)
 })
 
-test("prior successful entries become gone after four unsuccessful weeks and can recover", () => {
+void test("prior successful entries become gone after four unsuccessful weeks and can recover", () => {
 	const active = qualifiedObservation(row, "none", "2026-11-01")
 	let updated = active
 	for (const date of ["2026-11-08", "2026-11-08", "2026-11-15", "2026-11-22"]) {
@@ -187,7 +187,7 @@ test("prior successful entries become gone after four unsuccessful weeks and can
 	assert.equal(qualifiedObservation(row, null, "2026-11-29"), null)
 })
 
-test("the verified index keeps curated precedence and requires probe evidence", async () => {
+void test("the verified index keeps curated precedence and requires probe evidence", async () => {
 	const { verifiedIndex } = await import("../scripts/index-records.mjs")
 	const entry = {
 		id: "com.example/search",
@@ -220,7 +220,7 @@ test("the verified index keeps curated precedence and requires probe evidence", 
 	)
 })
 
-test("the index stays out of the connector entry point and within its compressed budget", async () => {
+void test("the index stays out of the connector entry point and within its compressed budget", async () => {
 	const { readFile } = await import("node:fs/promises")
 	const { gzipSync } = await import("node:zlib")
 	const { indexedConnectors } = await import("@checkfu/integrations/index")
@@ -239,7 +239,7 @@ test("the index stays out of the connector entry point and within its compressed
 	assert.ok(gzipSync(files[2]).length <= 160 * 1024, "index data exceeds 160 KiB gzip")
 })
 
-test("refreshes preserve first discovery and count consecutive unsuccessful weeks", () => {
+void test("refreshes preserve first discovery and count consecutive unsuccessful weeks", () => {
 	const original = { ...row, found: "2026-11-01" }
 	const rediscovered = { ...row, found: "2026-12-01" }
 	const checked = qualifiedObservation(original, "none", "2026-11-02")

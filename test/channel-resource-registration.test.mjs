@@ -29,12 +29,12 @@ const input = {
 const resource = `/teams/${team}/channels/${space}/messages`
 const source = teams.id
 
-test("resource subscription creation and renewal verify the same delegated channel and exact callback URLs", async () => {
+void test("resource subscription creation and renewal verify the same delegated channel and exact callback URLs", async () => {
 	// https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage#example-3-subscribe-to-messages-and-replies-in-a-channel-without-resource-data
 	for (const definition of [source, defineService({ ...teams, id: "private-managed-resource" })]) {
 		assert.deepEqual(channels.channelResourceSubscriptionLifetime(definition), {
 			minSeconds: 2700,
-			maxSeconds: 259200,
+			maxSeconds: 259_200,
 		})
 		assert.equal(channels.channelResourceSubscriptionLifetime("unlisted-fixture"), null)
 		const planned = channels.createChannelResourceSubscription(definition, input)
@@ -69,7 +69,7 @@ test("resource subscription creation and renewal verify the same delegated chann
 			{ clientState: "not-our-token" },
 			{ expirationDateTime: "2026-12-11T12:00:00Z" },
 			{ changeType: "deleted" },
-		])
+		]) {
 			assert.equal(
 				await channels.readChannelResourceSubscription(
 					definition,
@@ -78,6 +78,7 @@ test("resource subscription creation and renewal verify the same delegated chann
 				),
 				null,
 			)
+		}
 		assert.deepEqual(
 			await channels.readChannelResourceSubscription(
 				definition,
@@ -133,7 +134,7 @@ test("resource subscription creation and renewal verify the same delegated chann
 	}
 })
 
-test("POST validation only reflects a single plain token on either exact pending path", () => {
+void test("POST validation only reflects a single plain token on either exact pending path", () => {
 	const request = (url, method = "POST", body = new Uint8Array()) => ({ url, method, body })
 	for (const url of [callback, lifecycleCallback]) {
 		assert.deepEqual(
@@ -162,11 +163,12 @@ test("POST validation only reflects a single plain token on either exact pending
 		request(
 			callback.replace("receiver.example.test", "different.example.test") + "?validationToken=x",
 		),
-	])
+	]) {
 		assert.equal(channels.channelResourceValidation(source, rejected, input), null)
+	}
 })
 
-test("lifecycle notices expose only authenticated deduplicated maintenance intents", async () => {
+void test("lifecycle notices expose only authenticated deduplicated maintenance intents", async () => {
 	// https://learn.microsoft.com/en-us/graph/change-notifications-lifecycle-events#structure-of-a-lifecycle-notification
 	const row = { subscriptionId: subscription, clientState: token, tenantId: tenant }
 	/** @param {unknown[]} rows @param {import("@checkfu/integrations/channel-messages").CatalogChannelSource} [definition] */
@@ -186,8 +188,9 @@ test("lifecycle notices expose only authenticated deduplicated maintenance inten
 		{ ...row, tenantId: team, lifecycleEvent: "subscriptionRemoved" },
 		{ ...row, subscriptionId: team, lifecycleEvent: "subscriptionRemoved" },
 		{ ...row, lifecycleEvent: "made-up" },
-	])
+	]) {
 		assert.deepEqual(await verify([change]), [])
+	}
 	assert.deepEqual(
 		await verify([
 			{ ...row, lifecycleEvent: "missed" },
@@ -199,7 +202,7 @@ test("lifecycle notices expose only authenticated deduplicated maintenance inten
 	)
 
 	// A custom definition reuses the same interpreter with an alternate lifecycle mapping.
-	const custom = JSON.parse(JSON.stringify(teams))
+	const custom = /** @type {any} */ (structuredClone(teams))
 	custom.id = "custom-resource-registration"
 	const rule = custom.reference.surfaces.channel.resource_notification
 	rule.registration.lifecycle.actions.missed = "resync"
@@ -208,7 +211,7 @@ test("lifecycle notices expose only authenticated deduplicated maintenance inten
 	])
 })
 
-test("registration definitions reject drift before generation or custom setup", () => {
+void test("registration definitions reject drift before generation or custom setup", () => {
 	for (const change of [
 		(registration) => {
 			registration.resource = "/teams/{team}/messages"
@@ -232,14 +235,14 @@ test("registration definitions reject drift before generation or custom setup", 
 			delete registration.setup.input_labels.team
 		},
 	]) {
-		const custom = JSON.parse(JSON.stringify(teams))
+		const custom = /** @type {any} */ (structuredClone(teams))
 		custom.id = "invalid-resource-registration"
 		change(custom.reference.surfaces.channel.resource_notification.registration)
 		assert.throws(() => defineService(custom), /resource_notification[.]registration/u)
 	}
 })
 
-test("finds a pending registration through the same fixed collection and bounded opaque pages", async () => {
+void test("finds a pending registration through the same fixed collection and bounded opaque pages", async () => {
 	// https://learn.microsoft.com/en-us/graph/api/subscription-list
 	// https://learn.microsoft.com/en-us/graph/paging
 	const collection = "https://graph.microsoft.com/v1.0/subscriptions"
@@ -324,7 +327,7 @@ test("finds a pending registration through the same fixed collection and bounded
 	}
 })
 
-test("describes managed resource setup and the exact credential path requirements from YAML", () => {
+void test("describes managed resource setup and the exact credential path requirements from YAML", () => {
 	const capability = catalogByKind.channel
 		.find((entry) => entry.id === source)
 		?.capabilities.find((capability) => capability.kind === "channel")

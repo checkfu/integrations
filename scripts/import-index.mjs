@@ -14,10 +14,13 @@ export function candidate(entry, found = today) {
 	if (
 		entry?._meta?.[officialMeta]?.status !== "active" ||
 		entry._meta[officialMeta].isLatest !== true
-	)
+	) {
 		return null
+	}
 	const decoded = fromRegistryEntry(entry)
-	if (decoded === null || !registryOwnsAddress(decoded.id, decoded.domain)) return null
+	if (decoded === null || !registryOwnsAddress(decoded.id, decoded.domain)) {
+		return null
+	}
 	return {
 		id: decoded.id,
 		name: decoded.name,
@@ -32,10 +35,14 @@ export function candidate(entry, found = today) {
 }
 
 async function lastImport(file) {
-	const text = await readFile(file, "utf8").catch((error) => {
-		if (error.code === "ENOENT") return ""
-		throw error
-	})
+	let text = ""
+	try {
+		text = await readFile(file, "utf8")
+	} catch (error) {
+		if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) {
+			throw error
+		}
+	}
 	return new Map(
 		text
 			.split("\n")
@@ -61,30 +68,46 @@ async function importOfficial(pages, output) {
 	endpoint.searchParams.set("limit", "100")
 	let cursor = null
 	for (let page = 0; page < pages; page++) {
-		if (cursor !== null) endpoint.searchParams.set("cursor", cursor)
+		if (cursor !== null) {
+			endpoint.searchParams.set("cursor", cursor)
+		}
 		const response = await fetch(endpoint, {
 			redirect: "error",
 			signal: AbortSignal.timeout(25_000),
 			headers: { "user-agent": "checkfu/integrations MCP index importer" },
 		})
-		if (!response.ok) throw new Error(`MCP Registry returned HTTP ${response.status}`)
+		if (!response.ok) {
+			throw new Error(`MCP Registry returned HTTP ${response.status}`)
+		}
 		const body = /** @type {{ servers?: unknown, metadata?: { nextCursor?: unknown } }} */ (
 			await response.json()
 		)
-		if (!Array.isArray(body.servers)) throw new Error("Unexpected MCP Registry response")
+		if (!Array.isArray(body.servers)) {
+			throw new Error("Unexpected MCP Registry response")
+		}
 		for (const entry of body.servers) {
 			const row = candidate(entry)
-			if (row === null) continue
+			if (row === null) {
+				continue
+			}
 			const key = addressKey(row.url)
-			if (curated.has(key) || rows.has(key)) continue
+			if (curated.has(key) || rows.has(key)) {
+				continue
+			}
 			const existing = previous.get(key)
 			rows.set(key, existing === undefined ? row : { ...existing, ...row, found: existing.found })
 		}
 		const next = body.metadata?.nextCursor
-		if (typeof next !== "string" || next === "") break
-		if (next === cursor) throw new Error("MCP Registry returned the same cursor twice")
+		if (typeof next !== "string" || next === "") {
+			break
+		}
+		if (next === cursor) {
+			throw new Error("MCP Registry returned the same cursor twice")
+		}
 		cursor = next
-		await new Promise((resolve) => setTimeout(resolve, 125))
+		await new Promise((resolve) => {
+			setTimeout(resolve, 125)
+		})
 	}
 	const sorted = [...rows.values()].sort((left, right) => left.id.localeCompare(right.id, "en"))
 	const staging = new URL(output.href + ".next")

@@ -6,9 +6,11 @@ export const subscriptionResponseFieldPattern = /^\{([A-Za-z0-9_.-]+)\}$/u
 export function subscriptionPath(
 	template: unknown,
 	pattern = subscriptionRequestPattern,
-): readonly string[] | undefined {
+): ReadonlyArray<string> | undefined {
 	const request = typeof template === "string" ? pattern.exec(template)?.[2] : undefined
-	if (request === undefined || request.startsWith("//") || request.includes("#")) return undefined
+	if (request === undefined || request.startsWith("//") || request.includes("#")) {
+		return undefined
+	}
 	const segments = request.split("?", 1)[0]?.split("/")
 	return segments?.some((segment) => /^(?:\.|%2e){1,2}$/iu.test(segment)) ? undefined : segments
 }

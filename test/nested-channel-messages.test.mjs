@@ -38,7 +38,7 @@ const signed = (...changes) => {
 	return { body, headers: new Headers({ "X-Hub-Signature-256": "sha256=" + signature }) }
 }
 
-test("nested signed text items retain each message, sender and outer account", async () => {
+void test("nested signed text items retain each message, sender and outer account", async () => {
 	const request = signed(
 		change(phoneId, {
 			messages: [
@@ -109,7 +109,7 @@ test("nested signed text items retain each message, sender and outer account", a
 	assert.equal((await receiveChannel("whatsapp", single, secret))?.messages[0]?.id, "one")
 })
 
-test("configured reply routes preserve HTTPS origin and parse a per-message receipt", async () => {
+void test("configured reply routes preserve HTTPS origin and parse a per-message receipt", async () => {
 	const address = { route: phoneId, space: first, thread: null }
 	const reply = channelReplyRequest("whatsapp", address, "Hello")
 	assert.equal(reply.credential, "access_token")
@@ -160,7 +160,7 @@ test("configured reply routes preserve HTTPS origin and parse a per-message rece
 	)
 })
 
-test("nested channel rules require a signed webhook batch and a common item path", () => {
+void test("nested channel rules require a signed webhook batch and a common item path", () => {
 	const reference = /** @type {any} */ (structuredClone(whatsapp.reference))
 	const rules = reference.surfaces.channel.messages
 	assert.doesNotThrow(() => validateReference(reference, "services"))
@@ -171,7 +171,7 @@ test("nested channel rules require a signed webhook batch and a common item path
 	assert.throws(() => validateReference(reference, "services"), /same item path/u)
 })
 
-test("signed conversations plan only the owned account read before receiving a signed message", async () => {
+void test("signed conversations plan only the owned account read before receiving a signed message", async () => {
 	const { channelSignedConversationCheck, readChannelSignedConversationIdentity } =
 		await import("@checkfu/integrations/channel-messages")
 	const check = channelSignedConversationCheck("whatsapp", phoneId)
@@ -192,9 +192,13 @@ test("signed conversations plan only the owned account read before receiving a s
 	for (const field of ["route", "sender", "space", "id", "text", "reply_recipient"]) {
 		const invalid = /** @type {any} */ (structuredClone(whatsapp.reference))
 		const channel = invalid.surfaces.channel
-		if (field === "route") channel.route = phoneId
-		else if (field === "reply_recipient") channel.reply.body.recipient = first
-		else channel.messages[0][field] = first
+		if (field === "route") {
+			channel.route = phoneId
+		} else if (field === "reply_recipient") {
+			channel.reply.body.recipient = first
+		} else {
+			channel.messages[0][field] = first
+		}
 		assert.throws(() => validateReference(invalid, "services"), /signed_conversation/u, field)
 	}
 	assert.equal(

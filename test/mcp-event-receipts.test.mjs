@@ -28,7 +28,7 @@ const variants = [
 	{ id: "sub_123", refreshBefore: "2026-10-12T00:00:00Z", cursor: null, truncated: false },
 ]
 
-test("advertises MCP Events only through correlated discovery and explicit webhook delivery", () => {
+void test("advertises MCP Events only through correlated discovery and explicit webhook delivery", () => {
 	assert.deepEqual(
 		readMcpEventCapabilities(envelope({ ...complete, capabilities: { events: {} } }), 1),
 		{
@@ -76,7 +76,7 @@ test("advertises MCP Events only through correlated discovery and explicit webho
 	)
 })
 
-test("list pagination preserves a bounded opaque cursor without treating it as a delivery cursor", () => {
+void test("list pagination preserves a bounded opaque cursor without treating it as a delivery cursor", () => {
 	// https://github.com/modelcontextprotocol/ext-events/blob/main/docs/design-sketch-proposal.md
 	const cursor = " next/+%25?= token "
 	const events = [{ name: "message.received", delivery: ["webhook"] }]
@@ -99,7 +99,7 @@ test("list pagination preserves a bounded opaque cursor without treating it as a
 	}
 })
 
-test("a lease confirms its identity, future refresh deadline and lack of replay", () => {
+void test("a lease confirms its identity, future refresh deadline and lack of replay", () => {
 	for (const result of variants) {
 		const read = (receipt, expectedId) =>
 			readMcpEventLease(envelope(receipt), 1, { nowMs: before, expectedId })
@@ -140,18 +140,18 @@ test("a lease confirms its identity, future refresh deadline and lack of replay"
 	}
 })
 
-test("removal requires a correlated empty acknowledgement and redacts upstream errors", () => {
+void test("removal requires a correlated empty acknowledgement and redacts upstream errors", () => {
 	assert.deepEqual(readMcpEventRemoval(envelope(complete), 1), { ok: true })
 	assert.deepEqual(readMcpEventRemoval(envelope({}), 1), { ok: true })
 	assert.deepEqual(readMcpEventRemoval(envelope({ removed: false }), 1), {
 		ok: false,
 		reason: "invalid_receipt",
 	})
-	const error = { code: -32015, message: "sensitive request details", data: { reason: "timeout" } }
+	const error = { code: -32_015, message: "sensitive request details", data: { reason: "timeout" } }
 	assert.deepEqual(readMcpEventRemoval({ jsonrpc: "2.0", id: 1, error }, 1), {
 		ok: false,
 		reason: "remote_error",
-		code: -32015,
+		code: -32_015,
 	})
 	assert.deepEqual(readMcpEventRemoval({ ...envelope({}), error }, 1), {
 		ok: false,

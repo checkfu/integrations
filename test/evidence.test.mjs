@@ -14,7 +14,7 @@ const vendorTests = readdirSync(testDirectory)
 const definition = (id) =>
 	parse(readFileSync(new URL(`../catalog/services/${id}.yaml`, import.meta.url), "utf8"))
 
-test("every webhook source credited to a vendor SDK is named in a vendor test", () => {
+void test("every webhook source credited to a vendor SDK is named in a vendor test", () => {
 	const missing = Object.entries(nativeWebhookEvidence)
 		.filter(([id, evidence]) => evidence === "sdk" && !vendorTests.includes(`"${id}"`))
 		.map(([id]) => id)
@@ -26,9 +26,11 @@ const webhookTests = readdirSync(testDirectory)
 	.map((file) => readFileSync(new URL(file, testDirectory), "utf8"))
 	.join("\n")
 
-test("every webhook source credited to an example has documented examples", () => {
+void test("every webhook source credited to an example has documented examples", () => {
 	for (const [id, evidence] of Object.entries(nativeWebhookEvidence)) {
-		if (evidence !== "example") continue
+		if (evidence !== "example") {
+			continue
+		}
 		const examples = definition(id).reference.surfaces.events?.examples ?? []
 		assert.ok(
 			examples.length > 0 || webhookTests.includes(`verifyWebhook("${id}"`),
@@ -40,7 +42,7 @@ test("every webhook source credited to an example has documented examples", () =
 	}
 })
 
-test("no supported webhook lacks evidence", () => {
+void test("no supported webhook lacks evidence", () => {
 	const unsupported = catalog.flatMap((entry) =>
 		entry.capabilities
 			.filter(
@@ -54,7 +56,7 @@ test("no supported webhook lacks evidence", () => {
 	assert.deepEqual(unsupported, [])
 })
 
-test("every API example names a vendor page the definition already cites", () => {
+void test("every API example names a vendor page the definition already cites", () => {
 	const services = readdirSync(new URL("../catalog/services/", import.meta.url)).filter((file) =>
 		file.endsWith(".yaml"),
 	)
@@ -71,7 +73,9 @@ test("every API example names a vendor page the definition already cites", () =>
 				.map((url) => new URL(url).hostname),
 		)
 		for (const { source } of examples) {
-			if (source === undefined) continue
+			if (source === undefined) {
+				continue
+			}
 			const host = new URL(source).hostname
 			assert.ok(
 				cited.has(host) || host === reference.domain || host.endsWith(`.${reference.domain}`),
@@ -81,7 +85,7 @@ test("every API example names a vendor page the definition already cites", () =>
 	}
 })
 
-test("every API credited to a vendor SDK is compared with it", () => {
+void test("every API credited to a vendor SDK is compared with it", () => {
 	const comparisons = readFileSync(new URL("vendor-requests.test.mjs", testDirectory), "utf8")
 	assert.deepEqual(
 		apiSdkEvidence.filter((id) => !comparisons.includes(`"${id}"`)),

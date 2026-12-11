@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { providers, providerRequest } from "@checkfu/integrations/providers"
 
-test("provider endpoints are HTTPS base URLs without credentials or query parameters", () => {
+void test("provider endpoints are HTTPS base URLs without credentials or query parameters", () => {
 	for (const [id, provider] of Object.entries(providers)) {
 		const routes = /** @type {Array<import("@checkfu/integrations/providers").ProviderFormat>} */ (
 			Object.keys(provider.routes)
@@ -21,7 +21,7 @@ test("provider endpoints are HTTPS base URLs without credentials or query parame
 	}
 })
 
-test("OpenRouter's native Messages and OpenAI-compatible routes use the same origin", () => {
+void test("OpenRouter's native Messages and OpenAI-compatible routes use the same origin", () => {
 	const { routes } = providers.openrouter
 	assert.equal(
 		new URL(routes["anthropic-messages"].base_url + "/v1/messages").href,

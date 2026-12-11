@@ -1,6 +1,5 @@
 import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
-import { fileURLToPath } from "node:url"
 import { pollSetups } from "@checkfu/integrations/polling"
 import { subscriptionSetup } from "@checkfu/integrations/subscriptions"
 import { defineService } from "@checkfu/integrations/validate"
@@ -85,6 +84,6 @@ export function evaluateLifecycleCoverage() {
 	}
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && import.meta.filename === process.argv[1]) {
 	console.log(JSON.stringify(evaluateLifecycleCoverage().summary, null, 2))
 }

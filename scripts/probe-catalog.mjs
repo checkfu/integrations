@@ -19,12 +19,18 @@ const hosts = new Map()
 const limited = new Set()
 async function request(target, init) {
 	const host = new URL(target).host
-	if (limited.has(host)) return { limited: true }
+	if (limited.has(host)) {
+		return { limited: true }
+	}
 	const previous = hosts.get(host) ?? Promise.resolve()
 	const current = previous.then(async () => {
-		if (limited.has(host)) return { limited: true }
+		if (limited.has(host)) {
+			return { limited: true }
+		}
 		const response = await send(target, init).catch(() => null)
-		if (response?.headers.has("retry-after")) limited.add(host)
+		if (response?.headers.has("retry-after")) {
+			limited.add(host)
+		}
 		return response
 	})
 	hosts.set(
@@ -41,8 +47,12 @@ const suspect = (status) => status === 404 || status === 405
 
 async function probeApi(definition) {
 	const api = definition.reference.surfaces?.api
-	if (api?.check === undefined) return undefined
-	if (api.base_url?.includes("{")) return { skipped: "tenant host" }
+	if (api?.check === undefined) {
+		return undefined
+	}
+	if (api.base_url?.includes("{")) {
+		return { skipped: "tenant host" }
+	}
 	const accepted = api.accepts?.[0]
 	if (accepted?.send?.path !== undefined || /\{token\}|\{credential\./u.test(api.check.request)) {
 		return { skipped: "credential in path" }
@@ -51,10 +61,12 @@ async function probeApi(definition) {
 	try {
 		built = checkRequest(definition.id, accepted?.credential)
 	} catch (error) {
-		if (/^Missing (setting|credential field)/u.test(error.message))
+		if (/^Missing (setting|credential field)/u.test(error.message)) {
 			return { skipped: "needs a setting" }
-		if (error.message.startsWith("A body credential check"))
+		}
+		if (error.message.startsWith("A body credential check")) {
 			return { skipped: "credential in body" }
+		}
 		throw error
 	}
 	const body = built.body === null ? undefined : await built.text()
@@ -63,15 +75,20 @@ async function probeApi(definition) {
 		headers: Object.fromEntries(built.headers),
 		body,
 	})
-	if (!answered(response)) return failed(response)
-	if (response.status === 401 || response.status === 403)
+	if (!answered(response)) {
+		return failed(response)
+	}
+	if (response.status === 401 || response.status === 403) {
 		return { ok: true, status: response.status }
+	}
 	return { ok: suspect(response.status) ? false : null, status: response.status }
 }
 
 const metadataInit = { method: "GET", headers: { accept: "application/json" } }
 function metadata(response) {
-	if (!answered(response) || response.status !== 200) return null
+	if (!answered(response) || response.status !== 200) {
+		return null
+	}
 	try {
 		const value = JSON.parse(response.body)
 		return typeof value?.authorization_endpoint === "string" ? value : null
@@ -87,7 +104,9 @@ async function probeOauth(definition) {
 			typeof credential.authorization_url === "string" &&
 			!credential.authorization_url.includes("{"),
 	)
-	if (oauth === undefined) return undefined
+	if (oauth === undefined) {
+		return undefined
+	}
 	const origin = new URL(oauth.authorization_url).origin
 	const found =
 		metadata(await request(`${origin}/.well-known/oauth-authorization-server`, metadataInit)) ??
@@ -96,8 +115,12 @@ async function probeOauth(definition) {
 	// so it is compared only when it names the YAML's authorization endpoint.
 	if (found?.authorization_endpoint !== oauth.authorization_url) {
 		const response = await request(oauth.authorization_url, { method: "GET", headers: {} })
-		if (!answered(response)) return failed(response)
-		if (suspect(response.status)) return { ok: false, status: response.status }
+		if (!answered(response)) {
+			return failed(response)
+		}
+		if (suspect(response.status)) {
+			return { ok: false, status: response.status }
+		}
 		return { ok: response.status < 500 ? true : null, status: response.status }
 	}
 	const mismatches = []
@@ -129,10 +152,16 @@ async function probeOauth(definition) {
 
 async function probeMcp(definition) {
 	const mcp = definition.reference.surfaces?.mcp
-	if (typeof mcp?.url !== "string") return undefined
-	if (mcp.url.includes("{")) return { skipped: "tenant host" }
+	if (typeof mcp?.url !== "string") {
+		return undefined
+	}
+	if (mcp.url.includes("{")) {
+		return { skipped: "tenant host" }
+	}
 	const host = new URL(mcp.url).host
-	if (limited.has(host)) return { skipped: "rate limited" }
+	if (limited.has(host)) {
+		return { skipped: "rate limited" }
+	}
 	const row = {
 		url: mcp.url,
 		transport: /\/sse\/?$/u.test(new URL(mcp.url).pathname) ? "sse" : "streamable-http",
@@ -141,11 +170,15 @@ async function probeMcp(definition) {
 	let handshake = null
 	const methods = await probeMcpRegistrationMethods(row, (target, init) =>
 		request(target, init).then((response) => {
-			if (target === new URL(mcp.url).href && handshake === null) handshake = response
+			if (target === new URL(mcp.url).href && handshake === null) {
+				handshake = response
+			}
 			return response?.limited === true ? null : response
 		}),
 	).catch(() => [])
-	if (handshake?.limited === true) return { skipped: "rate limited" }
+	if (handshake?.limited === true) {
+		return { skipped: "rate limited" }
+	}
 	// A 401 or 200 shows the server is there even when its metadata cannot confirm the registration,
 	// for example when it names its origin rather than this URL as the resource.
 	if (
@@ -164,7 +197,9 @@ async function probeMcp(definition) {
 }
 
 async function probe(definition) {
-	if (definition.reference.probe === false) return { skipped: "opted out" }
+	if (definition.reference.probe === false) {
+		return { skipped: "opted out" }
+	}
 	const [api, oauth, mcp] = await Promise.all([
 		probeApi(definition),
 		probeOauth(definition),
@@ -187,7 +222,9 @@ for (const file of files) {
 		file,
 		await readFile(new URL(`services/${file}`, catalogDirectory), "utf8"),
 	)
-	if (only.size === 0 || only.has(definition.id)) definitions.push(definition)
+	if (only.size === 0 || only.has(definition.id)) {
+		definitions.push(definition)
+	}
 }
 let next = 0
 await Promise.all(
@@ -195,8 +232,11 @@ await Promise.all(
 		while (next < definitions.length) {
 			const definition = definitions[next++]
 			const entry = await probe(definition)
-			if (Object.keys(entry).length > 0) result[definition.id] = entry
-			else delete result[definition.id]
+			if (Object.keys(entry).length > 0) {
+				result[definition.id] = entry
+			} else {
+				delete result[definition.id]
+			}
 			process.stderr.write(`${definition.id}: ${JSON.stringify(entry)}\n`)
 		}
 	}),

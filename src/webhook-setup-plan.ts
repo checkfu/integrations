@@ -5,7 +5,7 @@ export interface ManualWebhookSetup {
 	readonly name: string
 	readonly requiresAccount: boolean
 	readonly requiresTimestampTolerance?: true
-	readonly events: readonly string[]
+	readonly events: ReadonlyArray<string>
 	readonly requires?: string
 }
 
@@ -27,15 +27,19 @@ export function configuredWebhookSetup(
 		plan === null ||
 		(handshake !== undefined && !provisioningAcknowledgement) ||
 		plan.verify.some((spec) => spec.type === "ed25519" || spec.signed_content?.includes("{url}"))
-	)
+	) {
 		return null
+	}
 	const notification = plan.notificationPoll
-	if (plan.verify.length === 0 && notification?.registrationToken !== true) return null
+	if (plan.verify.length === 0 && notification?.registrationToken !== true) {
+		return null
+	}
 	if (
 		notification === undefined &&
 		(plan.setup !== "import" || plan.fields.event === undefined || plan.fields.id === undefined)
-	)
+	) {
 		return null
+	}
 
 	const requiresTimestampTolerance = plan.verify.some(
 		(spec) => spec.type !== "standard_webhooks" && spec.timestamp?.tolerance_seconds === "host",
@@ -45,14 +49,17 @@ export function configuredWebhookSetup(
 		plan.verify.some(
 			(spec) => spec.type === "standard_webhooks" || spec.timestamp?.tolerance_seconds !== "host",
 		)
-	)
+	) {
 		return null
+	}
 
 	const choices =
 		notification === undefined
 			? (events?.delivery_types ?? events?.types?.map(({ type }) => type))
 			: [notification.event]
-	if (choices === undefined || choices.length === 0) return null
+	if (choices === undefined || choices.length === 0) {
+		return null
+	}
 	return {
 		name: plan.name,
 		requiresAccount: notification === undefined && plan.fields.account !== undefined,
