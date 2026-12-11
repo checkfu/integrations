@@ -3,6 +3,14 @@
 Give each decision a dated heading. In three to six lines, record the decision,
 the evidence behind it, and the alternative considered.
 
+## 2026-12-10 · Evidence beside supported
+
+Every catalog capability now reports `evidence`: `sdk`, `example`, `openapi`, `probe` or `none`.
+On the webhook surface, `supported` already requires `sdk` or `example`. On the api and mcp
+surfaces, `supported` will come to mean that `evidence` is not `none` once 90% of them have
+evidence. Until then `evidence` is reported beside it. The alternative, narrowing `supported` now,
+would drop most API and MCP entries from hosts at once.
+
 ## 2026-12-10 · Build output is not committed
 
 Every `main` commit is now published to npm under `next` (`0.0.9-main-<commit>`), and

@@ -1,6 +1,6 @@
 import { readFile, readdir, writeFile } from "node:fs/promises"
 import { readDefinition } from "./catalog-yaml.mjs"
-import { webhookEvidence } from "./webhook-evidence.mjs"
+import { webhookEvidence } from "./evidence.mjs"
 import { catalog } from "@checkfu/integrations/catalog"
 import { indexedConnectors } from "@checkfu/integrations/index"
 import { forms } from "@checkfu/integrations/validate"
@@ -68,6 +68,13 @@ const rows = [
   ["Linked OpenAPI documents", serviceSurfaces.filter(({ api }) => api?.type === "openapi").length, serviceSurfaces.filter(({ api }) => api?.type === "openapi" && api.description !== undefined).length, "Import metadata"],
   ["Channels", listed("channel"), supported("channel"), "Vendor SDK and message examples"],
   ["Guided custom surfaces", Object.keys(forms).length, Object.keys(forms).length, "Package forms for MCP, polls, channels, and webhooks"],
+  ...[["inference", "Model provider"], ["api", "API"], ["mcp", "MCP"], ["cli", "CLI"], ["webhook", "Webhook"], ["poll", "Polling"], ["channel", "Channel"]]
+    .map(([surface, label]) => {
+      const onSurface = capabilities.filter(item => item.surface === surface)
+      const levels = ["sdk", "example", "openapi", "probe", "none"]
+        .map(level => `${level} ${onSurface.filter(item => item.evidence === level).length}`).join(", ")
+      return [`${label} evidence`, onSurface.length, "—", levels]
+    }),
 ]
 
 const sortedEvidence = services.map(definition => [definition.id, webhookEvidence(definition.id, definition)]).sort()

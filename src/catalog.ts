@@ -4,7 +4,10 @@ export { catalog }
 
 export type CatalogKind = "provider" | "connector" | "trigger" | "channel"
 
-export type CatalogCapability = { readonly supported: boolean } & (
+/** The strongest evidence behind a capability: a vendor SDK, a documented example, the vendor's OpenAPI document, a probe, or none. */
+export type CatalogEvidence = "sdk" | "example" | "openapi" | "probe" | "none"
+
+export type CatalogCapability = { readonly supported: boolean; readonly evidence: CatalogEvidence } & (
   | { readonly kind: "provider"; readonly surface: "inference" }
   | { readonly kind: "connector"; readonly surface: "api" | "mcp" | "cli" }
   | {

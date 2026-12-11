@@ -75,6 +75,16 @@ for (const [source, event] of [["clerk", "user.created"], ["resend", "email.rece
   })
 }
 
+test("the Standard Webhooks SDK signs a brandfetch delivery this library verifies", async () => {
+  // Brandfetch documents Standard Webhooks signing: https://docs.brandfetch.com/delivery-methods/webhooks/overview.md
+  const sdk = new StandardWebhook(endpointSecret)
+  const event = "brand.updated"
+  const body = Buffer.from(JSON.stringify({ type: event, timestamp: "2026-12-07T00:00:00Z" }))
+  const now = nowSeconds()
+  const headers = new Headers(standardHeaders(deliveryId, now, sdk.sign(deliveryId, new Date(now), body)))
+  assert.deepEqual(eventFields(await verifyWebhook("brandfetch", { body, headers }, endpointSecret, { nowMs: now })), eventReceipt(deliveryId, event))
+})
+
 test("AgentMail Svix proof preserves the event ID across distinct delivery IDs", async () => {
   const sdk = new SvixWebhook(endpointSecret)
   const event = "message.opened"
