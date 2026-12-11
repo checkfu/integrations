@@ -14,6 +14,8 @@ if (stale && (!/^\d+$/u.test(days ?? "") || !Number.isSafeInteger(Number(days)) 
 }
 const source = new URL("../catalog/", import.meta.url)
 const output = new URL("../src/generated/", import.meta.url)
+// Written by scripts/openapi-conformance.mjs, which reads the vendors' documents over the network.
+const conformance = JSON.parse(await readFile(new URL("openapi-conformance.json", source), "utf8"))
 
 async function readFolder(folder) {
   const directory = new URL(`${folder}/`, source)
@@ -166,7 +168,7 @@ function serviceCapabilities(id, definition) {
     })
   }
   return capabilities.map(({ kind, surface, supported, ...setup }) =>
-    ({ kind, surface, supported, evidence: capabilityEvidence(id, definition, surface), ...setup }))
+    ({ kind, surface, supported, evidence: capabilityEvidence(id, definition, surface, { conformance }), ...setup }))
 }
 
 function directoryEntry(id, { name, reference }, capabilities, apiTools = false, configuredApiActions = [], standaloneApiCheck = false) {
