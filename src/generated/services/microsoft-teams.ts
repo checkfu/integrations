@@ -23,6 +23,35 @@ export default {
           {
             "name": "send_to_conversation",
             "request": "POST /teams/v3/conversations/{conversationId}/activities",
+            "request_media_type": "application/json",
+            "response_media_type": "application/json",
+            "success_status": 201,
+            "examples": [
+              {
+                "source": "https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-send-and-receive-messages",
+                "input": {
+                  "conversationId": "conv-123",
+                  "type": "message",
+                  "text": "Hello from the bot"
+                },
+                "request": {
+                  "method": "POST",
+                  "url": "https://smba.trafficmanager.net/teams/v3/conversations/conv-123/activities",
+                  "headers": {
+                    "Content-Type": "application/json"
+                  },
+                  "body": {
+                    "type": "message",
+                    "text": "Hello from the bot"
+                  }
+                },
+                "operation": {
+                  "path": "/teams/v3/conversations/{conversationId}/activities",
+                  "status": 201,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Sends an activity (message) to the specified conversation; it is appended to the end of the conversation. The body is an Activity, such as {\"type\": \"message\", \"text\": \"...\"}.",
             "input": {
               "type": {

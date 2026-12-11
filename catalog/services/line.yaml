@@ -24,6 +24,18 @@ reference:
       actions:
         - name: push_message
           request: POST /v2/bot/message/push
+          request_media_type: application/json
+          response_media_type: application/json
+          success_status: 200
+          examples:
+            - source: https://developers.line.biz/en/docs/messaging-api/sending-messages/
+              input: { to: "U4af4980629", messages: [{ type: text, text: "Hello, world!" }] }
+              request:
+                method: POST
+                url: https://api.line.me/v2/bot/message/push
+                headers: { Content-Type: application/json }
+                body: { to: "U4af4980629", messages: [{ type: text, text: "Hello, world!" }] }
+              operation: { path: "/v2/bot/message/push", status: 200, media_type: application/json }
           summary: Sends messages to a user, group chat or multi-person chat, by its ID, at any time.
           input:
             to:

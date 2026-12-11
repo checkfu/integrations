@@ -65,6 +65,67 @@ export default {
           {
             "name": "create_webhook",
             "request": "POST /v1/webhooks",
+            "request_media_type": "application/vnd.api+json",
+            "response_media_type": "application/vnd.api+json",
+            "success_status": 201,
+            "examples": [
+              {
+                "source": "https://docs.lemonsqueezy.com/api/webhooks/create-webhook",
+                "input": {
+                  "data": {
+                    "type": "webhooks",
+                    "attributes": {
+                      "url": "https://example.test/webhooks/lemonsqueezy",
+                      "events": [
+                        "order_created"
+                      ],
+                      "secret": "sample-secret"
+                    },
+                    "relationships": {
+                      "store": {
+                        "data": {
+                          "type": "stores",
+                          "id": "1"
+                        }
+                      }
+                    }
+                  }
+                },
+                "request": {
+                  "method": "POST",
+                  "url": "https://api.lemonsqueezy.com/v1/webhooks",
+                  "headers": {
+                    "Accept": "application/vnd.api+json",
+                    "Content-Type": "application/vnd.api+json"
+                  },
+                  "body": {
+                    "data": {
+                      "type": "webhooks",
+                      "attributes": {
+                        "url": "https://example.test/webhooks/lemonsqueezy",
+                        "events": [
+                          "order_created"
+                        ],
+                        "secret": "sample-secret"
+                      },
+                      "relationships": {
+                        "store": {
+                          "data": {
+                            "type": "stores",
+                            "id": "1"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "operation": {
+                  "path": "/v1/webhooks",
+                  "status": 201,
+                  "media_type": "application/vnd.api+json"
+                }
+              }
+            ],
             "summary": "Create a webhook from a JSON:API body of type webhooks with attributes url, events and secret (all required) and optional test_mode, and a store relationship.",
             "input": {
               "data": {

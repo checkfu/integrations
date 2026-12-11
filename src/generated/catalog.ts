@@ -660,13 +660,13 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "recruiting"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "probe"
+        "evidence": "example"
       },
       {
         "kind": "trigger",
@@ -934,6 +934,18 @@ export const catalog: readonly CatalogEntry[] = [
         "settings": [
           "subdomain"
         ]
+      },
+      {
+        "name": "create_webhook",
+        "settings": [
+          "subdomain"
+        ]
+      },
+      {
+        "name": "delete_webhook",
+        "settings": [
+          "subdomain"
+        ]
       }
     ],
     "capabilities": [
@@ -941,7 +953,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "example"
       },
       {
         "kind": "connector",
@@ -3002,13 +3014,13 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "example"
       },
       {
         "kind": "trigger",
@@ -5295,13 +5307,13 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "payments"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "probe"
+        "evidence": "example"
       },
       {
         "kind": "trigger",
@@ -5342,13 +5354,13 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "probe"
+        "evidence": "example"
       },
       {
         "kind": "trigger",
@@ -5868,6 +5880,12 @@ export const catalog: readonly CatalogEntry[] = [
         "settings": [
           "host"
         ]
+      },
+      {
+        "name": "CreatePost",
+        "settings": [
+          "host"
+        ]
       }
     ],
     "capabilities": [
@@ -5875,7 +5893,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "example"
       },
       {
         "kind": "connector",
@@ -6127,12 +6145,13 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "example"
       },
       {
         "kind": "trigger",
@@ -7439,7 +7458,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "probe"
+        "evidence": "example"
       },
       {
         "kind": "trigger",
@@ -8142,7 +8161,19 @@ export const catalog: readonly CatalogEntry[] = [
         ]
       },
       {
+        "name": "create_webhook",
+        "settings": [
+          "project_id"
+        ]
+      },
+      {
         "name": "get_webhook",
+        "settings": [
+          "project_id"
+        ]
+      },
+      {
+        "name": "update_webhook",
         "settings": [
           "project_id"
         ]

@@ -73,6 +73,46 @@ export default {
           {
             "name": "create_webhook",
             "request": "POST /api/v1/webhooks",
+            "request_media_type": "application/json",
+            "response_media_type": "application/json",
+            "success_status": 201,
+            "examples": [
+              {
+                "source": "https://documentation.bamboohr.com/reference/create-webhook.md",
+                "settings": {
+                  "subdomain": "mycompany"
+                },
+                "input": {
+                  "name": "Employee lifecycle",
+                  "url": "https://example.test/webhooks/bamboohr",
+                  "format": "json",
+                  "events": [
+                    "employee.created"
+                  ]
+                },
+                "request": {
+                  "method": "POST",
+                  "url": "https://mycompany.bamboohr.com/api/v1/webhooks",
+                  "headers": {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json"
+                  },
+                  "body": {
+                    "name": "Employee lifecycle",
+                    "url": "https://example.test/webhooks/bamboohr",
+                    "format": "json",
+                    "events": [
+                      "employee.created"
+                    ]
+                  }
+                },
+                "operation": {
+                  "path": "/api/v1/webhooks",
+                  "status": 201,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Create a webhook. Body: name, url (https) and format (json or form-encoded) are required; monitorFields (field names, required unless events is given without employee.updated), postFields, includeCompanyDomain and events (employee.created, employee.updated, employee.deleted, employee_with_fields.created, employee_with_fields.updated, employee_with_fields.deleted, company.updated, company.deleted, company-integrations.updated; the employee_with_fields and employee kinds cannot be mixed). The answer holds the privateKey, shown only once.",
             "input": {
               "name": {
@@ -107,6 +147,31 @@ export default {
           {
             "name": "delete_webhook",
             "request": "DELETE /api/v1/webhooks/{id}",
+            "response_media_type": "application/json",
+            "success_status": 200,
+            "examples": [
+              {
+                "source": "https://documentation.bamboohr.com/reference/delete-webhook.md",
+                "settings": {
+                  "subdomain": "mycompany"
+                },
+                "input": {
+                  "id": "123"
+                },
+                "request": {
+                  "method": "DELETE",
+                  "url": "https://mycompany.bamboohr.com/api/v1/webhooks/123",
+                  "headers": {
+                    "Accept": "application/json"
+                  }
+                },
+                "operation": {
+                  "path": "/api/v1/webhooks/{id}",
+                  "status": 200,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Delete a webhook by its id. Only the credentials that created it can delete it.",
             "input": {}
           }

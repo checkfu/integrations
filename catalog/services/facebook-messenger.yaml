@@ -24,6 +24,18 @@ reference:
       actions:
         - name: send_message
           request: POST /v27.0/me/messages
+          request_media_type: application/json
+          response_media_type: application/json
+          success_status: 200
+          examples:
+            - source: https://developers.facebook.com/documentation/business-messaging/messenger-platform/send-messages
+              input: { recipient: { id: "1254477777772919" }, messaging_type: RESPONSE, message: { text: "Hello, world!" } }
+              request:
+                method: POST
+                url: https://graph.facebook.com/v27.0/me/messages
+                headers: { Content-Type: application/json }
+                body: { recipient: { id: "1254477777772919" }, messaging_type: RESPONSE, message: { text: "Hello, world!" } }
+              operation: { path: "/v27.0/me/messages", status: 200, media_type: application/json }
           summary: Sends a message from the Page to a person, by the Page-scoped ID they wrote from.
           input:
             recipient:

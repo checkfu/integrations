@@ -26,10 +26,32 @@ reference:
       actions:
         - name: api_key_info
           request: POST /apiKey.info
+          response_media_type: application/json
+          success_status: 200
+          examples:
+            - source: https://developers.ashbyhq.com/reference/apikeyinfo
+              input: {}
+              request:
+                method: POST
+                url: https://api.ashbyhq.com/apiKey.info
+                headers: { Ashby-Version: "2026-01-01" }
+              operation: { path: "/apiKey.info", status: 200, media_type: application/json }
           summary: Return details about the API key that made the request (title, creation time, scopes).
           input: {}
         - name: create_webhook
           request: POST /webhook.create
+          request_media_type: application/json
+          response_media_type: application/json
+          success_status: 200
+          examples:
+            - source: https://developers.ashbyhq.com/reference/webhookcreate-1
+              input: { webhookType: applicationSubmit, requestUrl: https://example.test/webhooks/ashby, secretToken: sample-webhook-secret }
+              request:
+                method: POST
+                url: https://api.ashbyhq.com/webhook.create
+                headers: { Ashby-Version: "2026-01-01", Content-Type: application/json }
+                body: { webhookType: applicationSubmit, requestUrl: https://example.test/webhooks/ashby, secretToken: sample-webhook-secret }
+              operation: { path: "/webhook.create", status: 200, media_type: application/json }
           summary: Create a webhook setting from webhookType, requestUrl and secretToken (all required). Needs
             the apiKeysWrite permission.
           input:
@@ -77,6 +99,18 @@ reference:
               description: The secret token used to sign the webhook request.
         - name: delete_webhook
           request: POST /webhook.delete
+          request_media_type: application/json
+          response_media_type: application/json
+          success_status: 200
+          examples:
+            - source: https://developers.ashbyhq.com/reference/webhookdelete-1
+              input: { webhookId: "hook-123" }
+              request:
+                method: POST
+                url: https://api.ashbyhq.com/webhook.delete
+                headers: { Ashby-Version: "2026-01-01", Content-Type: application/json }
+                body: { webhookId: "hook-123" }
+              operation: { path: "/webhook.delete", status: 200, media_type: application/json }
           summary: Delete a webhook setting by its webhookId. Needs the apiKeysWrite permission.
           input:
             webhookId:

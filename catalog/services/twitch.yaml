@@ -26,6 +26,25 @@ reference:
             may be used per request."
         - name: create_eventsub_subscription
           request: POST /helix/eventsub/subscriptions
+          request_media_type: application/json
+          success_status: 202
+          examples:
+            - source: https://dev.twitch.tv/docs/api/reference/eventsub
+              input:
+                type: stream.online
+                version: "1"
+                condition: { broadcaster_user_id: "12826" }
+                transport: { method: webhook, callback: https://example.test/webhooks/twitch, secret: sample-secret-value }
+              request:
+                method: POST
+                url: https://api.twitch.tv/helix/eventsub/subscriptions
+                headers: { Content-Type: application/json }
+                body:
+                  type: stream.online
+                  version: "1"
+                  condition: { broadcaster_user_id: "12826" }
+                  transport: { method: webhook, callback: https://example.test/webhooks/twitch, secret: sample-secret-value }
+              operation: { path: "/helix/eventsub/subscriptions", status: 202 }
           summary: Create one EventSub subscription. The JSON body needs type, version, condition and
             transport (method webhook with callback and a secret of 10 to 100 ASCII characters); an
             app access token is required for the webhook transport.

@@ -47,6 +47,34 @@ export default {
           {
             "name": "create_folder_in_root",
             "request": "POST /v1.0/me/drive/root/children",
+            "request_media_type": "application/json",
+            "response_media_type": "application/json",
+            "success_status": 201,
+            "examples": [
+              {
+                "source": "https://learn.microsoft.com/en-us/graph/api/driveitem-post-children?view=graph-rest-1.0",
+                "input": {
+                  "name": "New Folder",
+                  "folder": {}
+                },
+                "request": {
+                  "method": "POST",
+                  "url": "https://graph.microsoft.com/v1.0/me/drive/root/children",
+                  "headers": {
+                    "Content-Type": "application/json"
+                  },
+                  "body": {
+                    "name": "New Folder",
+                    "folder": {}
+                  }
+                },
+                "operation": {
+                  "path": "/v1.0/me/drive/root/children",
+                  "status": 201,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Create a folder in the root of the drive. The body is a driveItem such as name, an empty folder object and @microsoft.graph.conflictBehavior.",
             "input": {
               "name": {
@@ -68,6 +96,35 @@ export default {
           {
             "name": "create_folder",
             "request": "POST /v1.0/me/drive/items/{parent-item-id}/children",
+            "request_media_type": "application/json",
+            "response_media_type": "application/json",
+            "success_status": 201,
+            "examples": [
+              {
+                "source": "https://learn.microsoft.com/en-us/graph/api/driveitem-post-children?view=graph-rest-1.0",
+                "input": {
+                  "parent-item-id": "parent-123",
+                  "name": "Subfolder",
+                  "folder": {}
+                },
+                "request": {
+                  "method": "POST",
+                  "url": "https://graph.microsoft.com/v1.0/me/drive/items/parent-123/children",
+                  "headers": {
+                    "Content-Type": "application/json"
+                  },
+                  "body": {
+                    "name": "Subfolder",
+                    "folder": {}
+                  }
+                },
+                "operation": {
+                  "path": "/v1.0/me/drive/items/{parent-item-id}/children",
+                  "status": 201,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Create a folder under a parent item. The body is a driveItem such as name, an empty folder object and @microsoft.graph.conflictBehavior.",
             "input": {
               "name": {
@@ -112,6 +169,35 @@ export default {
           {
             "name": "create_sharing_link",
             "request": "POST /v1.0/me/drive/items/{item-id}/createLink",
+            "request_media_type": "application/json",
+            "response_media_type": "application/json",
+            "success_status": 201,
+            "examples": [
+              {
+                "source": "https://learn.microsoft.com/en-us/graph/api/driveitem-createlink?view=graph-rest-1.0",
+                "input": {
+                  "item-id": "fixture-item",
+                  "type": "view",
+                  "scope": "organization"
+                },
+                "request": {
+                  "method": "POST",
+                  "url": "https://graph.microsoft.com/v1.0/me/drive/items/fixture-item/createLink",
+                  "headers": {
+                    "Content-Type": "application/json"
+                  },
+                  "body": {
+                    "type": "view",
+                    "scope": "organization"
+                  }
+                },
+                "operation": {
+                  "path": "/v1.0/me/drive/items/{item-id}/createLink",
+                  "status": 201,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Create a sharing link. The body holds type (view, edit or embed) and optionally scope (anonymous, organization or users).",
             "input": {
               "type": {
