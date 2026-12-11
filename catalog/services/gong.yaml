@@ -25,6 +25,12 @@ reference:
       actions:
         - name: list_users
           request: GET /v2/users
+          examples:
+            - settings: { host: company-17.api.gong.io }
+              input: {}
+              request:
+                method: GET
+                url: https://company-17.api.gong.io/v2/users
           summary: List the company's Gong users, including inactive users, up to 100 per response.
           input:
             cursor:

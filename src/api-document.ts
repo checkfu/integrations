@@ -40,6 +40,32 @@ function jsonMediaType(value: string | undefined): value is NonNullable<ApiActio
   return value === "application/json" || /^application\/[a-z0-9][a-z0-9._-]*\+json$/u.test(value ?? "")
 }
 
+function fixedQueryParameters(
+  query: string,
+  input: readonly string[],
+  pathInputs: ReadonlySet<string>,
+): JsonObject[] | null {
+  if (/[?#]/u.test(query)) return null
+  const used = new Set<string>()
+  const parameters: JsonObject[] = []
+  for (const pair of query.split("&")) {
+    const equals = pair.indexOf("=")
+    const entry = new URLSearchParams(pair).entries().next().value
+    if (equals < 1 || entry === undefined) return null
+    const [name, value] = entry
+    const key = name.toLowerCase()
+    if (!/^[A-Za-z0-9_.$~\[\]-]{1,256}$/u.test(name) || used.has(key)) return null
+    used.add(key)
+
+    const collisions = input.filter(field => field.toLowerCase() === key)
+    if (pair.slice(equals + 1) === `{${name}}` && collisions.length === 1 &&
+      collisions[0] === name && !pathInputs.has(name)) continue
+    if (collisions.length > 0 || /[{}\u0000-\u001f\u007f]/u.test(value)) return null
+    parameters.push({ name, in: "query", required: true, schema: { type: "string", const: value } })
+  }
+  return parameters
+}
+
 export function apiActionDocument(
   name: string,
   api: ApiSurface,
@@ -62,9 +88,13 @@ export function apiActionDocument(
     if (headers.some(([name, value]) => name.toLowerCase() !== "accept" || value.trim().toLowerCase() !== mediaType)) {
       continue
     }
-    const [method, pathTemplate, extra] = action.request.split(" ")
+    const [method, target, extra] = action.request.split(" ")
+    const queryIndex = target?.indexOf("?") ?? -1
+    const pathTemplate = queryIndex < 0 ? target : target?.slice(0, queryIndex)
+    const query = queryIndex < 0 ? undefined : target?.slice(queryIndex + 1)
     const post = selected !== undefined && method === "POST" && action.request_media_type === "application/json"
     if ((method !== "GET" && !post) || pathTemplate === undefined || !safePath(pathTemplate.replaceAll(fields, "example"))) continue
+    if (query !== undefined && (selected === undefined || method !== "GET")) continue
     if (selected !== undefined && (extra !== undefined ||
       api.refused?.some(rule => rule.method === method && typeof rule.path === "string"))) continue
     const pathFields = new Set(Array.from(pathTemplate.matchAll(fields), ([, field]) => field).filter(field => field !== undefined))
@@ -81,6 +111,8 @@ export function apiActionDocument(
     if (bindings.size > 0 && !safePath(path.replaceAll(fields, "example"))) continue
     const pathInputs = new Set([...pathFields].filter(field => !bindings.has(field)))
     const input = Object.entries(actionInputs(action, settings))
+    const fixed = query === undefined ? [] : fixedQueryParameters(query, input.map(([name]) => name), pathInputs)
+    if (fixed === null) continue
     if (input.some(([, field]) => !["string", "boolean", "integer", "number"].includes(field.type))) continue
     if (selected !== undefined && input.some(([name, field]) => pathInputs.has(name)
       ? !["string", "integer", "number"].includes(field.type) || (field.in !== undefined && field.in !== "path")
@@ -111,7 +143,7 @@ export function apiActionDocument(
       } } },
     } : undefined
     paths[path] = { [post ? "post" : "get"]: {
-      operationId: action.name, summary: action.summary, parameters,
+      operationId: action.name, summary: action.summary, parameters: [...parameters, ...fixed],
       ...(requestBody === undefined ? {} : { requestBody }),
       responses: { [post ? (action.success_status ?? 200) : 200]: {
         description: "Successful response",

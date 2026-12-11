@@ -45,16 +45,57 @@ export default {
           {
             "name": "GetUser",
             "request": "GET /api/v4/users/me",
+            "examples": [
+              {
+                "settings": {
+                  "host": "chat.example.com"
+                },
+                "input": {},
+                "request": {
+                  "method": "GET",
+                  "url": "https://chat.example.com/api/v4/users/me"
+                }
+              }
+            ],
             "summary": "Get the signed-in user. Sensitive information is sanitized out."
           },
           {
             "name": "GetTeamsForUser",
             "request": "GET /api/v4/users/{user_id}/teams",
+            "examples": [
+              {
+                "settings": {
+                  "host": "chat.example.com"
+                },
+                "input": {
+                  "user_id": "fixture-user"
+                },
+                "request": {
+                  "method": "GET",
+                  "url": "https://chat.example.com/api/v4/users/fixture-user/teams"
+                }
+              }
+            ],
             "summary": "Get a list of teams that a user is on."
           },
           {
             "name": "GetChannelsForTeamForUser",
             "request": "GET /api/v4/users/{user_id}/teams/{team_id}/channels",
+            "examples": [
+              {
+                "settings": {
+                  "host": "chat.example.com"
+                },
+                "input": {
+                  "user_id": "fixture-user",
+                  "team_id": "fixture-team"
+                },
+                "request": {
+                  "method": "GET",
+                  "url": "https://chat.example.com/api/v4/users/fixture-user/teams/fixture-team/channels"
+                }
+              }
+            ],
             "summary": "Get all the channels on a team for a user.",
             "input": {
               "include_deleted": {
@@ -70,6 +111,20 @@ export default {
           {
             "name": "GetPostsForChannel",
             "request": "GET /api/v4/channels/{channel_id}/posts",
+            "examples": [
+              {
+                "settings": {
+                  "host": "chat.example.com"
+                },
+                "input": {
+                  "channel_id": "fixture-channel"
+                },
+                "request": {
+                  "method": "GET",
+                  "url": "https://chat.example.com/api/v4/channels/fixture-channel/posts"
+                }
+              }
+            ],
             "summary": "Get a page of posts in a channel. since must not be used with before, after, page or per_page.",
             "input": {
               "page": {
@@ -97,6 +152,20 @@ export default {
           {
             "name": "GetPostThread",
             "request": "GET /api/v4/posts/{post_id}/thread",
+            "examples": [
+              {
+                "settings": {
+                  "host": "chat.example.com"
+                },
+                "input": {
+                  "post_id": "fixture-post"
+                },
+                "request": {
+                  "method": "GET",
+                  "url": "https://chat.example.com/api/v4/posts/fixture-post/thread"
+                }
+              }
+            ],
             "summary": "Get a post and the rest of the posts in the same thread."
           },
           {

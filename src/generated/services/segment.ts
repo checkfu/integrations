@@ -36,6 +36,18 @@ export default {
           {
             "name": "get_workspace",
             "request": "GET /",
+            "examples": [
+              {
+                "settings": {
+                  "region": "us"
+                },
+                "input": {},
+                "request": {
+                  "method": "GET",
+                  "url": "https://api.segmentapis.com/"
+                }
+              }
+            ],
             "summary": "Get the workspace the token belongs to: data.workspace holds its id, name and slug. The token is scoped to one workspace, so no other is returned."
           }
         ]

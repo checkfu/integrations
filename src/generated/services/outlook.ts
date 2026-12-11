@@ -234,6 +234,7 @@ export default {
           {
             "name": "list_calendar_view",
             "request": "GET /v1.0/me/calendar/calendarView?startDateTime={startDateTime}&endDateTime={endDateTime}",
+            "response_media_type": "application/json",
             "summary": "List the events, including occurrences of recurring ones, between two ISO 8601 times. A time with no offset is read as UTC.",
             "examples": [
               {
@@ -246,6 +247,26 @@ export default {
                   "method": "GET",
                   "url": "https://graph.microsoft.com/v1.0/me/calendar/calendarView?startDateTime=2017-01-01T19%3A00%3A00-08%3A00&endDateTime=2017-01-07T19%3A00%3A00-08%3A00",
                   "headers": {}
+                },
+                "operation": {
+                  "path": "/v1.0/me/calendar/calendarView",
+                  "status": 200,
+                  "media_type": "application/json"
+                }
+              },
+              {
+                "input": {
+                  "startDateTime": "2026-12-10T10:00:00+01:00",
+                  "endDateTime": "2026-12-10T11:00:00+01:00"
+                },
+                "request": {
+                  "method": "GET",
+                  "url": "https://graph.microsoft.com/v1.0/me/calendar/calendarView?startDateTime=2026-12-10T10%3A00%3A00%2B01%3A00&endDateTime=2026-12-10T11%3A00%3A00%2B01%3A00"
+                },
+                "operation": {
+                  "path": "/v1.0/me/calendar/calendarView",
+                  "status": 200,
+                  "media_type": "application/json"
                 }
               }
             ]

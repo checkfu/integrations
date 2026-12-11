@@ -649,6 +649,50 @@ test("explicit action selection preserves path, query and body placement and rej
   }
 })
 
+test("selected reads project fixed query values without exposing them as free inputs", () => {
+  /** @returns {ServiceDefinition} */
+  const definition = request => ({
+    format: 1, id: "fixture", name: "Fixture",
+    reference: {
+      domain: "example.test", categories: [], sources: {}, credentials: {},
+      surfaces: { api: {
+        type: "actions", base_url: "https://api.example.test/v1",
+        actions: [{
+          name: "read", request, summary: "List things.",
+          input: { page: { type: "integer", in: "query", required: true } },
+        }],
+      } },
+    },
+  })
+  const source = definition("GET /things?limit=10&view=small%20set")
+  const selection = { action: "read" }
+  const document = api.actionDocument(source, {}, selection)
+  assert.deepEqual(document?.paths["/things"]?.get?.parameters, [
+    { name: "page", in: "query", required: true, schema: { type: "integer" } },
+    { name: "limit", in: "query", required: true, schema: { type: "string", const: "10" } },
+    { name: "view", in: "query", required: true, schema: { type: "string", const: "small set" } },
+  ])
+  const request = new URL(api.actionRequest(source, "read", { page: 2 }).url)
+  assert.deepEqual([...request.searchParams], [["limit", "10"], ["view", "small set"], ["page", "2"]])
+  assert.throws(() => api.actionRequest(source, "read", { page: 2, limit: "50" }), /Unexpected/u)
+  assert.equal(api.actionDocument(source), null)
+  const dynamic = definition("GET /things?start={start}&limit=10")
+  assert.deepEqual(api.actionDocument(dynamic, {}, selection)?.paths["/things"]?.get?.parameters, [
+    { name: "page", in: "query", required: true, schema: { type: "integer" } },
+    { name: "start", in: "query", required: true, schema: { type: "string" } },
+    { name: "limit", in: "query", required: true, schema: { type: "string", const: "10" } },
+  ])
+  const dated = new URL(api.actionRequest(dynamic, "read", { page: 2, start: "2026-12-10T00:00:00+01:00" }).url)
+  assert.deepEqual([...dated.searchParams], [["start", "2026-12-10T00:00:00+01:00"], ["limit", "10"], ["page", "2"]])
+  for (const query of [
+    "limit=10&limit=50", "limit=10&%6cimit=50", "limit=10&Limit=50", "PaGe=2", "limit={page}",
+    "limit=%7Bpage%7D", "page=%7Bpage%7D", "limit=10?extra=1", "limit=%0A", "=10",
+    "start={start}&Start=else", "start=prefix-{start}", "start={Start}",
+  ]) {
+    assert.equal(api.actionDocument(definition("GET /things?" + query), {}, selection), null, query)
+  }
+})
+
 test("selected action documents bind only declared public path settings", () => {
   /** @type {ServiceDefinition} */
   const source = {
@@ -1271,8 +1315,8 @@ test("compound credentials keep their documented Basic attachment", () => {
 })
 
 test("the catalog advertises standalone credential setup when no tool setup exposes it", () => {
-  const eligible = catalog.filter(({ id, apiTools, configuredApiActions }) => {
-    if (apiTools === true || configuredApiActions !== undefined) return false
+  const eligible = catalog.filter(({ id, apiTools, namedApiActions, configuredApiActions }) => {
+    if (apiTools === true || namedApiActions === true || configuredApiActions !== undefined) return false
     const setup = api.apiSetup(id)
     return setup?.credentials.some(({ id: credential }) => api.bodyCredentialCheckField(id, credential) === null) === true
   })

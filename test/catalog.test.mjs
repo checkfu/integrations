@@ -52,11 +52,12 @@ test("the catalog advertises tools from linked documents and shared YAML action 
 
 test("the catalog includes every action that its YAML examples configure using public settings", () => {
   let configured = 0
-  for (const { id, configuredApiActions = [] } of catalog) {
+  for (const { id, apiTools, namedApiActions, configuredApiActions = [] } of catalog) {
     const indexed = new Map(configuredApiActions.map(({ name, settings }) => [name, settings]))
     assert.equal(indexed.size, configuredApiActions.length, id)
     const setup = apiSetup(id)
     const api = setup !== null ? serviceDefinitions.get(id)?.reference.surfaces.api : undefined
+    let projectsWithoutSetup = false
     for (const action of api?.actions ?? []) {
       const name = action.name
       const selection = { action: name }
@@ -64,7 +65,9 @@ test("the catalog includes every action that its YAML examples configure using p
         ...(action.examples ?? []),
         ...(api.check?.examples ?? []).filter(example => example.action === name),
       ]
-      const example = hasProjection(id, {}, selection) ? undefined : examples.find(({ settings }) =>
+      const projected = hasProjection(id, {}, selection)
+      projectsWithoutSetup ||= projected
+      const example = projected ? undefined : examples.find(({ settings }) =>
         settings !== undefined && hasProjection(id, settings, selection),
       )
       const fields = indexed.get(name)
@@ -86,6 +89,7 @@ test("the catalog includes every action that its YAML examples configure using p
         return hasProjection(id, publicValues, selection)
       }), `${id}.${name} must project with only the advertised public settings`)
     }
+    assert.equal(namedApiActions === true, apiTools !== true && projectsWithoutSetup, id)
     assert.equal(indexed.size, 0, id)
   }
   assert.ok(configured > 0)

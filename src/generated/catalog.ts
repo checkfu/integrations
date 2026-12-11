@@ -566,7 +566,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -928,7 +928,14 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hr"
     ],
-    "standaloneApiCheck": true,
+    "configuredApiActions": [
+      {
+        "name": "get_employees_directory",
+        "settings": [
+          "subdomain"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -1214,7 +1221,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "social"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -1466,7 +1473,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "monitoring"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2652,7 +2659,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "it-service-management"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -2773,7 +2780,7 @@ export const catalog: readonly CatalogEntry[] = [
       "marketing",
       "analytics"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3433,7 +3440,7 @@ export const catalog: readonly CatalogEntry[] = [
       "documents",
       "productivity"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3451,7 +3458,7 @@ export const catalog: readonly CatalogEntry[] = [
       "email",
       "marketing"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3648,6 +3655,14 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "sales"
     ],
+    "configuredApiActions": [
+      {
+        "name": "list_users",
+        "settings": [
+          "host"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -3738,6 +3753,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "documents"
     ],
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3754,6 +3770,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing"
     ],
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -3849,6 +3866,14 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "storage"
     ],
+    "configuredApiActions": [
+      {
+        "name": "get_bucket_metadata",
+        "settings": [
+          "bucket"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -3871,6 +3896,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "productivity"
     ],
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4139,6 +4165,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "authentication"
     ],
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -4244,7 +4271,7 @@ export const catalog: readonly CatalogEntry[] = [
       "documents",
       "productivity"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5059,7 +5086,7 @@ export const catalog: readonly CatalogEntry[] = [
       "email",
       "marketing"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5140,7 +5167,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "communications"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5420,7 +5447,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -5811,7 +5838,38 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "chat"
     ],
-    "standaloneApiCheck": true,
+    "configuredApiActions": [
+      {
+        "name": "GetUser",
+        "settings": [
+          "host"
+        ]
+      },
+      {
+        "name": "GetTeamsForUser",
+        "settings": [
+          "host"
+        ]
+      },
+      {
+        "name": "GetChannelsForTeamForUser",
+        "settings": [
+          "host"
+        ]
+      },
+      {
+        "name": "GetPostsForChannel",
+        "settings": [
+          "host"
+        ]
+      },
+      {
+        "name": "GetPostThread",
+        "settings": [
+          "host"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -5968,6 +6026,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "authentication"
     ],
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6001,7 +6060,7 @@ export const catalog: readonly CatalogEntry[] = [
       "documents",
       "productivity"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6114,7 +6173,14 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "documents"
     ],
-    "standaloneApiCheck": true,
+    "configuredApiActions": [
+      {
+        "name": "get_word_document_metadata",
+        "settings": [
+          "document_id"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -6171,7 +6237,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "documents"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -6224,7 +6290,7 @@ export const catalog: readonly CatalogEntry[] = [
       "email",
       "messaging"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7093,7 +7159,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hr"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7248,7 +7314,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7337,7 +7403,14 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
-    "standaloneApiCheck": true,
+    "configuredApiActions": [
+      {
+        "name": "get_current_user",
+        "settings": [
+          "region"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -7360,7 +7433,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "email"
     ],
-    "standaloneApiCheck": true,
+    "apiTools": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7576,7 +7649,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "productivity"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7845,7 +7918,7 @@ export const catalog: readonly CatalogEntry[] = [
       "payments",
       "analytics"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7862,6 +7935,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "communications"
     ],
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7890,7 +7964,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "hr"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -7980,7 +8054,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "accounting"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8060,7 +8134,32 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "cms"
     ],
-    "standaloneApiCheck": true,
+    "configuredApiActions": [
+      {
+        "name": "list_webhooks",
+        "settings": [
+          "project_id"
+        ]
+      },
+      {
+        "name": "get_webhook",
+        "settings": [
+          "project_id"
+        ]
+      },
+      {
+        "name": "list_webhook_attempts",
+        "settings": [
+          "project_id"
+        ]
+      },
+      {
+        "name": "list_webhook_messages",
+        "settings": [
+          "project_id"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -8138,7 +8237,14 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
-    "standaloneApiCheck": true,
+    "configuredApiActions": [
+      {
+        "name": "get_workspace",
+        "settings": [
+          "region"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -8286,6 +8392,26 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "it-service-management"
     ],
+    "configuredApiActions": [
+      {
+        "name": "list_users",
+        "settings": [
+          "host"
+        ]
+      },
+      {
+        "name": "list_records",
+        "settings": [
+          "host"
+        ]
+      },
+      {
+        "name": "get_record",
+        "settings": [
+          "host"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -8348,7 +8474,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "commerce"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8388,7 +8514,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "marketing"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8602,7 +8728,7 @@ export const catalog: readonly CatalogEntry[] = [
       "ci-cd",
       "monitoring"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8945,7 +9071,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "video"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -8968,7 +9094,15 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "analytics"
     ],
-    "standaloneApiCheck": true,
+    "configuredApiActions": [
+      {
+        "name": "list_first_project",
+        "settings": [
+          "host",
+          "site_id"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -9073,7 +9207,7 @@ export const catalog: readonly CatalogEntry[] = [
       "cms",
       "commerce"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -9241,7 +9375,7 @@ export const catalog: readonly CatalogEntry[] = [
       "social",
       "video"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -9347,7 +9481,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "infrastructure"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -9505,7 +9639,7 @@ export const catalog: readonly CatalogEntry[] = [
       "marketing",
       "website-builder"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -9570,7 +9704,7 @@ export const catalog: readonly CatalogEntry[] = [
       "infrastructure",
       "monitoring"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -9902,7 +10036,14 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "messaging"
     ],
-    "standaloneApiCheck": true,
+    "configuredApiActions": [
+      {
+        "name": "get_phone_number",
+        "settings": [
+          "phone_number_id"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -9988,7 +10129,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "website-builder"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",
@@ -10251,7 +10392,14 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "commerce"
     ],
-    "standaloneApiCheck": true,
+    "configuredApiActions": [
+      {
+        "name": "list_first_product",
+        "settings": [
+          "store_id"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -10285,7 +10433,14 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "issue-tracking"
     ],
-    "standaloneApiCheck": true,
+    "configuredApiActions": [
+      {
+        "name": "read_current_user",
+        "settings": [
+          "site_host"
+        ]
+      }
+    ],
     "capabilities": [
       {
         "kind": "connector",
@@ -10431,6 +10586,14 @@ export const catalog: readonly CatalogEntry[] = [
     "domain": "zoho.com",
     "categories": [
       "crm"
+    ],
+    "configuredApiActions": [
+      {
+        "name": "get_current_user",
+        "settings": [
+          "api_host"
+        ]
+      }
     ],
     "capabilities": [
       {
@@ -10608,7 +10771,7 @@ export const catalog: readonly CatalogEntry[] = [
     "categories": [
       "commerce"
     ],
-    "standaloneApiCheck": true,
+    "namedApiActions": true,
     "capabilities": [
       {
         "kind": "connector",

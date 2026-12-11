@@ -29,6 +29,15 @@ reference:
       actions:
         - name: get_employees_directory
           request: GET /api/v1/employees/directory
+          response_media_type: application/json
+          examples:
+            - settings: { subdomain: mycompany }
+              input: {}
+              request:
+                method: GET
+                url: https://mycompany.bamboohr.com/api/v1/employees/directory
+                headers: { Accept: application/json }
+              operation: { path: "/api/v1/employees/directory", status: 200, media_type: application/json }
           summary: "Get the company directory: a fields list (id, type, name) and the employees, each keyed by
             field id. Optional query onlyCurrent (default true); false includes future-dated hires."
         - name: create_webhook
