@@ -3,6 +3,14 @@
 Give each decision a dated heading. In three to six lines, record the decision,
 the evidence behind it, and the alternative considered.
 
+## 2026-12-10 · A base address the builders refuse is invalid
+
+`validateDefinition` now refuses an API `base_url` or `document_base_url` with
+credentials, a query or a fragment. The request builders already refused them,
+so a definition could pass validation and never build a request. The property
+tests in `test/definitions.property.test.mjs` found this. Loopback and private
+hosts are still accepted; issue #296 holds that question.
+
 ## 2026-12-10 · An API example counts only with its source
 
 A credential-check or action example now names the vendor page it was copied
