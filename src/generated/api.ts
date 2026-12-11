@@ -13955,7 +13955,7 @@ export const api = {
         }
       ],
       "check": {
-        "request": "GET /domains"
+        "request": "GET /domains?limit=1"
       }
     },
     "credentialLabels": {

@@ -34,7 +34,7 @@ reference:
       refused:
         - status: 400
       check:
-        request: GET /domains
+        request: GET /domains?limit=1
     events:
       accepts:
         - credential: signing_secret
@@ -215,10 +215,11 @@ reference:
       from:
         - https://resend.com/docs/mcp-server
     api:
-      read: 2026-11-29
+      read: 2026-12-10
       from:
         - https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml
         - https://resend.com/docs/api-reference/errors
+        - https://resend.com/docs/api-reference/domains/list-domains
     events:
       read: 2026-11-29
       from:

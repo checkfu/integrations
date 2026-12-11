@@ -58,7 +58,7 @@ export default {
           }
         ],
         "check": {
-          "request": "GET /domains"
+          "request": "GET /domains?limit=1"
         }
       },
       "events": {
@@ -347,10 +347,11 @@ export default {
         ]
       },
       "api": {
-        "read": "2026-11-29",
+        "read": "2026-12-10",
         "from": [
           "https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml",
-          "https://resend.com/docs/api-reference/errors"
+          "https://resend.com/docs/api-reference/errors",
+          "https://resend.com/docs/api-reference/domains/list-domains"
         ]
       },
       "events": {
