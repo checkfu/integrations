@@ -4,7 +4,7 @@ import { test } from "node:test"
 import telegram from "@checkfu/integrations/services/telegram"
 import { explain } from "@checkfu/integrations/webhooks"
 
-test("the explanation shows the verification stage without returning request or secret values", async () => {
+void test("the explanation shows the verification stage without returning request or secret values", async () => {
 	const signingKey = "fixture-key-kept-private"
 	const attemptedKey = "wrong-key-kept-private"
 	const payload = '{"event_type":"test","private":"body-never-in-diagnostics"}'
@@ -45,7 +45,7 @@ test("the explanation shows the verification stage without returning request or 
 	])
 })
 
-test("custom shared-token explanations report proof and omit key material from configured header names", async () => {
+void test("custom shared-token explanations report proof and omit key material from configured header names", async () => {
 	const secret = "fixture-private-key"
 	const name = "x-unsafe-" + secret
 	const input = {

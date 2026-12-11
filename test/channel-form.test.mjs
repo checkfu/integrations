@@ -42,7 +42,7 @@ const body = Buffer.from(
 	}),
 )
 
-test("guided channels authenticate deliveries and prepare fixed-destination replies", async () => {
+void test("guided channels authenticate deliveries and prepare fixed-destination replies", async () => {
 	const signing = "fixture-signing"
 	const token = "fixture-reply-token"
 	const source = fromForm("channel", { ...input, secret: signing, token })
@@ -91,7 +91,7 @@ test("guided channels authenticate deliveries and prepare fixed-destination repl
 	assert.equal(keyedReply.request.url, input.reply_url)
 })
 
-test("channel authoring rejects unavailable body values before a reply can omit them", async () => {
+void test("channel authoring rejects unavailable body values before a reply can omit them", async () => {
 	const source = /** @type {any} */ (structuredClone(fromForm("channel", input)))
 	const reply = source.reference.surfaces.channel.reply
 	reply.body = {
@@ -118,7 +118,7 @@ test("channel authoring rejects unavailable body values before a reply can omit 
 	})
 })
 
-test("shared-token guided channels leave account authorization with the host", async () => {
+void test("shared-token guided channels leave account authorization with the host", async () => {
 	const source = fromForm("channel", {
 		...input,
 		verifier: "shared_token",
@@ -140,7 +140,7 @@ test("shared-token guided channels leave account authorization with the host", a
 	)
 })
 
-test("guided reply addresses and body keys reject ambiguous configuration", () => {
+void test("guided reply addresses and body keys reject ambiguous configuration", () => {
 	for (const reply_url of [
 		"https://reply.example.test/v1?token=x",
 		"https://u@reply.example.test/v1",

@@ -12,7 +12,7 @@ const definitions = readdirSync(servicesDirectory)
 	.filter((file) => file.endsWith(".yaml"))
 	.map((file) => parse(readFileSync(new URL(file, servicesDirectory), "utf8")))
 
-test("every service with a credential check has an api probe result", () => {
+void test("every service with a credential check has an api probe result", () => {
 	const missing = definitions
 		.filter(
 			(definition) =>
@@ -24,7 +24,7 @@ test("every service with a credential check has an api probe result", () => {
 	assert.deepEqual(missing, [])
 })
 
-test("a service that opts out is not probed", () => {
+void test("a service that opts out is not probed", () => {
 	for (const definition of definitions.filter(
 		(candidate) => candidate.reference?.probe === false,
 	)) {
@@ -32,10 +32,12 @@ test("a service that opts out is not probed", () => {
 	}
 })
 
-test("every result is ok, suspect, unconfirmed or skipped", () => {
+void test("every result is ok, suspect, unconfirmed or skipped", () => {
 	for (const [id, entry] of Object.entries(probes)) {
 		for (const [surface, result] of Object.entries(entry)) {
-			if (surface === "skipped") continue
+			if (surface === "skipped") {
+				continue
+			}
 			assert.ok(["api", "mcp", "oauth"].includes(surface), `${id}.${surface}`)
 			assert.ok(
 				typeof result.skipped === "string" || [true, false, null].includes(result.ok),
@@ -45,7 +47,7 @@ test("every result is ok, suspect, unconfirmed or skipped", () => {
 	}
 })
 
-test("suspect probe results do not grow", () => {
+void test("suspect probe results do not grow", () => {
 	const suspect = Object.entries(probes).flatMap(([id, entry]) =>
 		Object.entries(entry)
 			.filter(([, result]) => result?.ok === false)

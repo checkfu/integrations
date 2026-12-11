@@ -17,11 +17,11 @@ const {
 // https://core.telegram.org/bots/api#sendmessage
 const secret = "receiver_fixture_token"
 const direct = {
-	update_id: 10000,
+	update_id: 10_000,
 	message: {
 		message_id: 1365,
-		from: { id: 1111111 },
-		chat: { id: 1111111, type: "private" },
+		from: { id: 1_111_111 },
+		chat: { id: 1_111_111, type: "private" },
 		text: "/start",
 	},
 }
@@ -30,7 +30,7 @@ const transport = (payload, token) => ({
 	headers: new Headers({ "X-Telegram-Bot-Api-Secret-Token": token }),
 })
 
-test("signed channel batches map each message under its own authenticated account", async () => {
+void test("signed channel batches map each message under its own authenticated account", async () => {
 	const { receiveChannelDeliveries } = channelMessages
 	const source = /** @type {any} */ (structuredClone(line))
 	source.surfaces.channel = { protocol: "catalog", maxReplyCharacters: 5000 }
@@ -87,7 +87,7 @@ test("signed channel batches map each message under its own authenticated accoun
 	assert.equal(await receiveChannelDeliveries(source, request, "wrong_signing_key"), null)
 })
 
-test("private conversation checks can read an address from a fixed API path", async () => {
+void test("private conversation checks can read an address from a fixed API path", async () => {
 	const source = /** @type {any} */ (structuredClone(line))
 	source.surfaces.channel = { protocol: "catalog", maxReplyCharacters: 5000 }
 	source.reference.surfaces.channel.private_conversation_check = {
@@ -113,7 +113,7 @@ test("private conversation checks can read an address from a fixed API path", as
 	)
 })
 
-test("LINE uses the signed bot account and prepares direct text replies", async () => {
+void test("LINE uses the signed bot account and prepares direct text replies", async () => {
 	const [receipt] = line.reference.surfaces.events.examples
 	assert.deepEqual(
 		await channelMessages.receiveChannelDeliveries(
@@ -165,7 +165,7 @@ test("LINE uses the signed bot account and prepares direct text replies", async 
 	)
 })
 
-test("Telegram verifies the receiver token and preserves the text conversation address", async () => {
+void test("Telegram verifies the receiver token and preserves the text conversation address", async () => {
 	assert.equal(await receiveChannel("telegram", transport(direct, "incorrect"), secret), null)
 	assert.deepEqual(await receiveChannel("telegram", transport(direct, secret), secret), {
 		proof: "shared_token",
@@ -184,7 +184,7 @@ test("Telegram verifies the receiver token and preserves the text conversation a
 		...direct,
 		message: {
 			...direct.message,
-			chat: { id: -1001111111, type: "supergroup" },
+			chat: { id: -1_001_111_111, type: "supergroup" },
 			message_thread_id: 42,
 		},
 	}
@@ -194,7 +194,7 @@ test("Telegram verifies the receiver token and preserves the text conversation a
 		[["shared", "-1001111111", "42"]],
 	)
 	assert.deepEqual(
-		await receiveChannel("telegram", transport({ update_id: 10001, message: {} }, secret), secret),
+		await receiveChannel("telegram", transport({ update_id: 10_001, message: {} }, secret), secret),
 		{
 			proof: "shared_token",
 			messages: [],
@@ -202,7 +202,7 @@ test("Telegram verifies the receiver token and preserves the text conversation a
 	)
 })
 
-test("Telegram replies prepare the exact bot operation without attaching the Vault token", async () => {
+void test("Telegram replies prepare the exact bot operation without attaching the Vault token", async () => {
 	const { request, credential } = channelReplyRequest(
 		"telegram",
 		{ space: "-1001111111", thread: "42" },
@@ -250,7 +250,7 @@ test("Telegram replies prepare the exact bot operation without attaching the Vau
 // https://docs.slack.dev/reference/events/app_mention/
 // https://docs.slack.dev/reference/events/message.im/
 // https://docs.slack.dev/reference/methods/chat.postMessage/
-const slackNow = 1780000000000
+const slackNow = 1_780_000_000_000
 const slack = {
 	type: "event_callback",
 	team_id: "T123ABC456",
@@ -265,7 +265,7 @@ const slack = {
 	},
 }
 
-test("Slack authenticates direct messages and threads app mentions under their original message", async () => {
+void test("Slack authenticates direct messages and threads app mentions under their original message", async () => {
 	const signed = (payload, signingKey = secret) =>
 		signedRequest("slack", JSON.stringify(payload), signingKey, { nowMs: slackNow })
 	const receive = async (payload, signingKey) =>
@@ -312,7 +312,7 @@ test("Slack authenticates direct messages and threads app mentions under their o
 	}
 })
 
-test("Slack replies use the bot credential and preserve plain text and thread address", async () => {
+void test("Slack replies use the bot credential and preserve plain text and thread address", async () => {
 	const address = { space: "C123ABC456", thread: "1355517523.000005" }
 	const { request, credential } = channelReplyRequest("slack", address, "Plain <@U123> & café")
 	assert.equal(credential, "bot_token")
@@ -354,7 +354,7 @@ test("Slack replies use the bot credential and preserve plain text and thread ad
 	)
 })
 
-test("channel splitting preserves paragraphs, line endings, and exact message text", () => {
+void test("channel splitting preserves paragraphs, line endings, and exact message text", () => {
 	const prefix = "A paragraph\r\n\r\n"
 	const next = "x".repeat(4096)
 	const text = prefix + next
@@ -368,7 +368,7 @@ test("channel splitting preserves paragraphs, line endings, and exact message te
 	assert.throws(() => splitText("unknown-channel", text), /unknown catalog channel/iu)
 })
 
-test("channel splitting respects vendor character units without breaking surrogate pairs", () => {
+void test("channel splitting respects vendor character units without breaking surrogate pairs", () => {
 	const telegram = "🙂".repeat(4096)
 	const discord = "🙂".repeat(1000)
 	assert.deepEqual(splitText("telegram", telegram + "🙂"), [telegram, "🙂"])
@@ -376,7 +376,7 @@ test("channel splitting respects vendor character units without breaking surroga
 	assert.deepEqual(splitText("discord", "x".repeat(1999) + "🙂"), ["x".repeat(1999), "🙂"])
 })
 
-test("Telegram prepares its typing indicator within the authorized chat and optional topic", async () => {
+void test("Telegram prepares its typing indicator within the authorized chat and optional topic", async () => {
 	const typing = channelTypingRequest("telegram", { space: "-1001111111", thread: "42" })
 	assert.equal(typing.credential, "bot_token")
 	assert.equal(typing.request.url, "https://api.telegram.org/sendChatAction")
@@ -415,14 +415,14 @@ test("Telegram prepares its typing indicator within the authorized chat and opti
 	)
 })
 
-test("a signed page envelope admits text from its own sender and binds the credential to that profile", async () => {
+void test("a signed page envelope admits text from its own sender and binds the credential to that profile", async () => {
 	const source = "facebook-messenger"
 	const page = "13335557779"
 	const person = "12446668880"
 	const event = {
 		recipient: { id: page },
 		sender: { id: person },
-		timestamp: 1796688000000,
+		timestamp: 1_796_688_000_000,
 		message: { mid: "m_fixture_message", text: "Hello" },
 	}
 	const body = JSON.stringify({
@@ -488,7 +488,7 @@ test("a signed page envelope admits text from its own sender and binds the crede
 	})
 })
 
-test("shared conversation replies require the exact thread and organization verified by the reply credential", async () => {
+void test("shared conversation replies require the exact thread and organization verified by the reply credential", async () => {
 	const source = /** @type {any} */ ({
 		format: 1,
 		id: "discussion",

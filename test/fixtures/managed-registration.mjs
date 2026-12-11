@@ -31,8 +31,11 @@ export function managedRegistration(example, authorization) {
 			assert.ok(route, `Unexpected fixture request: ${request.method} ${request.url}`)
 			const [phase, expected] = route
 			assert.equal(request.redirect, "manual")
-			if (expected.body === undefined) assert.equal(request.body, null)
-			else assert.deepEqual(await request.json(), expected.body)
+			if (expected.body === undefined) {
+				assert.equal(request.body, null)
+			} else {
+				assert.deepEqual(await request.json(), expected.body)
+			}
 			calls.push(phase)
 
 			switch (phase) {
@@ -41,7 +44,9 @@ export function managedRegistration(example, authorization) {
 					registered = true
 					return Response.json(example.body, { status: 201 })
 				case "renew":
-					if (!registered) return new Response(null, { status: 404 })
+					if (!registered) {
+						return new Response(null, { status: 404 })
+					}
 					if (expiration !== renewal.expires_at) {
 						expiration = renewal.expires_at
 						renewals += 1
@@ -52,7 +57,9 @@ export function managedRegistration(example, authorization) {
 					}
 					return Response.json(renewal.body)
 				case "remove":
-					if (!registered) return new Response(null, { status: 404 })
+					if (!registered) {
+						return new Response(null, { status: 404 })
+					}
 					registered = false
 					expiration = null
 					return removed.body === undefined

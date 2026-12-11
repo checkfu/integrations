@@ -21,7 +21,7 @@ const citation = (url, read = "2025-02-28", path = "services/example.yaml", area
 })
 const reply = (status, headers) => ({ status, headers: new Headers(headers), body: "" })
 
-test("the cutoff is the same UTC calendar day last year, clamped on leap day", () => {
+void test("the cutoff is the same UTC calendar day last year, clamped on leap day", () => {
 	const cutoff = sourceCutoff(new Date("2024-02-29T23:59:59Z"))
 	assert.equal(cutoff.toISOString(), "2023-02-28T00:00:00.000Z")
 	assert.equal(
@@ -45,7 +45,7 @@ test("the cutoff is the same UTC calendar day last year, clamped on leap day", (
 	)
 })
 
-test("only tracked curated service and provider YAML supplies citations", async (t) => {
+void test("only tracked curated service and provider YAML supplies citations", async (t) => {
 	const folder = await mkdtemp(join(tmpdir(), "catalog-health-git-"))
 	t.after(() => rm(folder, { recursive: true, force: true }))
 	const git = (...args) => execFileSync("git", args, { cwd: folder })
@@ -124,7 +124,7 @@ reference:
 	])
 })
 
-test("an empty checkout never prints a successful scan", async (t) => {
+void test("an empty checkout never prints a successful scan", async (t) => {
 	const folder = await mkdtemp(join(tmpdir(), "empty-catalog-git-"))
 	t.after(() => rm(folder, { recursive: true, force: true }))
 	execFileSync("git", ["init", "-q"], { cwd: folder })
@@ -136,7 +136,7 @@ test("an empty checkout never prints a successful scan", async (t) => {
 	)
 })
 
-test("link grouping deduplicates anchors and preserves query strings and citations", () => {
+void test("link grouping deduplicates anchors and preserves query strings and citations", () => {
 	const first = citation("https://VENDOR.com/docs?view=a#first")
 	const second = citation(
 		"https://vendor.com/docs?view=a#second",
@@ -153,7 +153,7 @@ test("link grouping deduplicates anchors and preserves query strings and citatio
 	])
 })
 
-test("a source HEAD distinguishes missing, refusal, transient errors, and empty responses", async () => {
+void test("a source HEAD distinguishes missing, refusal, transient errors, and empty responses", async () => {
 	const url = "https://vendor.com/docs"
 	const cases = [
 		[reply(200, { "content-length": "36" }), "answered", "HTTP 200"],
@@ -194,7 +194,7 @@ test("a source HEAD distinguishes missing, refusal, transient errors, and empty 
 	)
 })
 
-test("redirects preserve HEAD, refuse unsafe destinations and stop after a bounded chain", async () => {
+void test("redirects preserve HEAD, refuse unsafe destinations and stop after a bounded chain", async () => {
 	const url = "https://vendor.com/docs"
 	const calls = []
 	assert.deepEqual(

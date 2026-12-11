@@ -1,6 +1,5 @@
 import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
-import { fileURLToPath } from "node:url"
 import * as api from "@checkfu/integrations/api"
 import { catalog } from "@checkfu/integrations/catalog"
 import * as channelMessages from "@checkfu/integrations/channel-messages"
@@ -59,21 +58,33 @@ function sampleCredentialValues(credential, send) {
 	const names = new Set((credential?.fields ?? []).map((field) => field.id))
 	const templates = []
 	if (send !== undefined) {
-		if ("value" in send && typeof send.value === "string") templates.push(send.value)
+		if ("value" in send && typeof send.value === "string") {
+			templates.push(send.value)
+		}
 		if ("headers" in send && send.headers !== undefined) {
 			for (const value of Object.values(send.headers)) {
-				if (typeof value === "string") templates.push(value)
+				if (typeof value === "string") {
+					templates.push(value)
+				}
 			}
 		}
 		if ("basic" in send && send.basic !== undefined) {
-			if (typeof send.basic.username === "string") templates.push(send.basic.username)
-			if (typeof send.basic.password === "string") templates.push(send.basic.password)
+			if (typeof send.basic.username === "string") {
+				templates.push(send.basic.username)
+			}
+			if (typeof send.basic.password === "string") {
+				templates.push(send.basic.password)
+			}
 		}
 	}
 	for (const template of templates) {
-		for (const [, name] of template.matchAll(/\{([A-Za-z][A-Za-z0-9_]*)\}/gu)) names.add(name)
+		for (const [, name] of template.matchAll(/\{([A-Za-z][A-Za-z0-9_]*)\}/gu)) {
+			names.add(name)
+		}
 	}
-	if (names.size === 0) names.add("token")
+	if (names.size === 0) {
+		names.add("token")
+	}
 	return Object.fromEntries([...names].map((name) => [name, `sample-${name}`]))
 }
 
@@ -560,7 +571,9 @@ export function evaluateCatalogConformance() {
 	).length
 	const gapsByReason = {}
 	for (const row of rows) {
-		if (row.gapReason !== null) gapsByReason[row.gapReason] = (gapsByReason[row.gapReason] ?? 0) + 1
+		if (row.gapReason !== null) {
+			gapsByReason[row.gapReason] = (gapsByReason[row.gapReason] ?? 0) + 1
+		}
 	}
 
 	return {
@@ -595,7 +608,7 @@ export function evaluateCatalogConformance() {
 	}
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && import.meta.filename === process.argv[1]) {
 	const report = evaluateCatalogConformance()
 	if (process.argv.includes("--json")) {
 		console.log(JSON.stringify(report.summary, null, 2))
@@ -613,7 +626,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
 				`Scripted runtime evidence: emulate.dev ${summary.evidenceTiers.scriptedRuntime.emulateDev}, local-fixture ${summary.evidenceTiers.scriptedRuntime.localFixture}`,
 				`Authorized live evidence: ${summary.evidenceTiers.authorizedLive} (reported separately)`,
 				`Protocol-level gaps: ${Object.entries(summary.gapsByReason)
-					.sort()
+					.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
 					.map(([k, v]) => `${k}=${v}`)
 					.join(", ")}`,
 			].join("\n"),

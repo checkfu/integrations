@@ -24,7 +24,7 @@ const polls = readdirSync(folder)
 		return (definition.reference.surfaces.poll ?? []).map((poll) => [definition, poll])
 	})
 
-test("opaque Link streams bind continuation to the initial route and checkpoint empty pages", async () => {
+void test("opaque Link streams bind continuation to the initial route and checkpoint empty pages", async () => {
 	const definition = parse(readFileSync(new URL("airtable.yaml", folder), "utf8"))
 	const {
 		poll: [poll],
@@ -121,7 +121,7 @@ test("opaque Link streams bind continuation to the initial route and checkpoint 
 	}
 })
 
-test("catalog and custom poll examples make the same requests and suppress existing items", async () => {
+void test("catalog and custom poll examples make the same requests and suppress existing items", async () => {
 	assert.ok(polls.length >= 2)
 	for (const [definition, poll] of polls) {
 		const service = definition.id
@@ -170,7 +170,9 @@ test("catalog and custom poll examples make the same requests and suppress exist
 				service,
 			)
 			assert.deepEqual(await readExample(custom, nextOptions, followup), replay, service)
-			if (streaming) assert.equal(replay.hasMore, false, service)
+			if (streaming) {
+				assert.equal(replay.hasMore, false, service)
+			}
 			assert.deepEqual(replay.items, [], service)
 			if (poll.cursor.kind === "watermark" && replay.cursor !== start.cursor) {
 				const resumed = new URL(
@@ -189,7 +191,7 @@ test("catalog and custom poll examples make the same requests and suppress exist
 	}
 })
 
-test("poll examples reject malformed outbound request expectations", () => {
+void test("poll examples reject malformed outbound request expectations", () => {
 	const definition = structuredClone(airtable)
 	const [poll] = definition.reference.surfaces.poll
 	const [example] = poll.examples
@@ -216,7 +218,7 @@ test("poll examples reject malformed outbound request expectations", () => {
 	}
 })
 
-test("numeric continuation positions distinguish split changes and reject lost history", async () => {
+void test("numeric continuation positions distinguish split changes and reject lost history", async () => {
 	// https://airtable.com/developers/web/api/list-webhook-payloads
 	// https://airtable.com/developers/web/api/model/webhooks-payload
 	const definition = parse(readFileSync(new URL("airtable.yaml", folder), "utf8"))
@@ -313,7 +315,7 @@ test("numeric continuation positions distinguish split changes and reject lost h
 	}
 })
 
-test("GitHub pages keep a stable since value and preserve separate events with the same update time", async () => {
+void test("GitHub pages keep a stable since value and preserve separate events with the same update time", async () => {
 	const source = "github"
 	const poll = "updated_issues"
 	const nowMs = Date.parse("2026-12-07T12:00:00Z")
@@ -361,7 +363,7 @@ test("GitHub pages keep a stable since value and preserve separate events with t
 	assert.deepEqual(retry, { items: [], cursor: secondPage.cursor })
 })
 
-test("bounded numeric pages refuse invalid sizes and ambiguous vendor truncation", async () => {
+void test("bounded numeric pages refuse invalid sizes and ambiguous vendor truncation", async () => {
 	const source = /** @type {any} */ (
 		structuredClone((await import("@checkfu/integrations/services/github")).default)
 	)
@@ -415,7 +417,7 @@ test("bounded numeric pages refuse invalid sizes and ambiguous vendor truncation
 	)
 })
 
-test("a Bitbucket pull request page continues at the same time filter and repository", async () => {
+void test("a Bitbucket pull request page continues at the same time filter and repository", async () => {
 	const options = {
 		inputs: { workspace: "atlassian", repo_slug: "aui" },
 		cursor: null,
@@ -448,7 +450,7 @@ test("a Bitbucket pull request page continues at the same time filter and reposi
 	)
 })
 
-test("opaque continuation links can read literal field names and retain a terminal checkpoint", async () => {
+void test("opaque continuation links can read literal field names and retain a terminal checkpoint", async () => {
 	const options = {
 		settings: { organization: "fabrikam" },
 		inputs: { project: "Fabrikam-Fiber-Git" },
@@ -496,7 +498,7 @@ test("opaque continuation links can read literal field names and retain a termin
 	)
 })
 
-test("watermark polls reuse a bounded vendor token with the same scope and reset it after the terminal page", async () => {
+void test("watermark polls reuse a bounded vendor token with the same scope and reset it after the terminal page", async () => {
 	const source = (await import("@checkfu/integrations/services/github")).default
 	const custom = /** @type {any} */ (structuredClone(source))
 	const poll = custom.reference.surfaces.poll[0]
@@ -571,7 +573,7 @@ test("watermark polls reuse a bounded vendor token with the same scope and reset
 	assert.equal(nextRound.searchParams.has("page[cursor]"), false)
 })
 
-test("watermark polls defer unsettled rows without retaining a continuation past them", async () => {
+void test("watermark polls defer unsettled rows without retaining a continuation past them", async () => {
 	const source = (await import("@checkfu/integrations/services/github")).default
 	const custom = /** @type {any} */ (structuredClone(source))
 	const poll = custom.reference.surfaces.poll[0]
@@ -631,7 +633,7 @@ test("watermark polls defer unsettled rows without retaining a continuation past
 	)
 })
 
-test("GitLab project merge requests, pipelines and deployments poll in update order", async () => {
+void test("GitLab project merge requests, pipelines and deployments poll in update order", async () => {
 	for (const [
 		id,
 		endpoint,
@@ -682,7 +684,7 @@ test("GitLab project merge requests, pipelines and deployments poll in update or
 	}
 })
 
-test("GitHub comment polls separate issues from review comments and keep edited comments", async () => {
+void test("GitHub comment polls separate issues from review comments and keep edited comments", async () => {
 	const updatedAt = "2011-04-14T16:00:49Z"
 	const nowMs = Date.parse(updatedAt) - 1000
 	const options = { inputs: { owner: "octocat", repo: "Hello-World" }, nowMs, cursor: null }
@@ -721,7 +723,7 @@ test("GitHub comment polls separate issues from review comments and keep edited 
 	}
 })
 
-test("poll setup describes the inputs, endpoint settings, and the exact credential", async () => {
+void test("poll setup describes the inputs, endpoint settings, and the exact credential", async () => {
 	const { pollSetups } = await import("@checkfu/integrations/polling")
 	const gitlab = (await import("@checkfu/integrations/services/gitlab")).default
 	const setups = pollSetups("gitlab")
@@ -744,7 +746,7 @@ test("poll setup describes the inputs, endpoint settings, and the exact credenti
 	assert.deepEqual(pollSetups("toString"), [])
 })
 
-test("hosts can bound a catalog poll page without changing the vendor's default", async () => {
+void test("hosts can bound a catalog poll page without changing the vendor's default", async () => {
 	const options = {
 		inputs: { owner: "fixture", repo: "sample" },
 		cursor: null,
@@ -775,7 +777,7 @@ test("hosts can bound a catalog poll page without changing the vendor's default"
 	)
 })
 
-test("GitLab keeps group issues and both milestone scopes on their documented polling routes", async () => {
+void test("GitLab keeps group issues and both milestone scopes on their documented polling routes", async () => {
 	/** @type {Array<[string, string, Record<string, string>, string, number, string]>} */
 	const fixtures = [
 		[
@@ -834,7 +836,7 @@ test("GitLab keeps group issues and both milestone scopes on their documented po
 	}
 })
 
-test("a signed notification wakes only its registered poll and never supplies a delivery identity", async () => {
+void test("a signed notification wakes only its registered poll and never supplies a delivery identity", async () => {
 	const baseId = "app00000000000000"
 	const id = "ach00000000000000"
 	const timestamp = "2022-02-01T21:25:05.663Z"
@@ -890,12 +892,13 @@ test("a signed notification wakes only its registered poll and never supplies a 
 	assert.equal(webhookPoll("typeform", binding), null)
 })
 
-test("a registration token can only wake its bound stream without interpreting callback bytes", async () => {
+void test("a registration token can only wake its bound stream without interpreting callback bytes", async () => {
 	const definition = parse(readFileSync(new URL("okta.yaml", folder), "utf8"))
 	definition.surfaces = { webhook: { setup: "generate" } }
 	const events = definition.reference.surfaces.events
-	for (const key of ["handshake", "batch", "event_type", "event_id", "occurred_at"])
+	for (const key of ["handshake", "batch", "event_type", "event_id", "occurred_at"]) {
 		delete events[key]
+	}
 	events.notification_poll = { poll: "group_membership_additions", auth: "registration_token" }
 	const source = defineService({ ...definition, id: "private-registration-wake" })
 	const binding = { id: "bound-registration", inputs: {} }
@@ -938,7 +941,7 @@ test("a registration token can only wake its bound stream without interpreting c
 	}
 })
 
-test("notification poll definitions require a signed and fully bound subscription", () => {
+void test("notification poll definitions require a signed and fully bound subscription", () => {
 	const { reference } = airtable
 	const events = reference.surfaces.events
 	const rule = events.notification_poll

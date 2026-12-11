@@ -11,7 +11,7 @@ import {
 import linq from "@checkfu/integrations/services/linq"
 import { defineService } from "@checkfu/integrations/validate"
 
-test("a reply definition can require the host's stable idempotency key", async () => {
+void test("a reply definition can require the host's stable idempotency key", async () => {
 	const source = /** @type {any} */ (structuredClone(linq))
 	source.id = "private-idempotent-chat"
 	source.reference.surfaces.channel.reply.idempotency_key = true
@@ -60,7 +60,7 @@ test("a reply definition can require the host's stable idempotency key", async (
 	assert.throws(() => defineService(read), /reply.idempotency_key/u)
 })
 
-test("a signed resource-addressed binding checks the exact private conversation before sending", async () => {
+void test("a signed resource-addressed binding checks the exact private conversation before sending", async () => {
 	const space = "15fc5a73-aace-49f4-b303-8ee70851eb7e"
 	const source = /** @type {any} */ (structuredClone(linq))
 	source.id = "private-resource-chat"
@@ -103,7 +103,7 @@ test("a signed resource-addressed binding checks the exact private conversation 
 	}
 })
 
-test("a resource-addressed binding requires matching read and reply paths and the original JSON bytes", () => {
+void test("a resource-addressed binding requires matching read and reply paths and the original JSON bytes", () => {
 	for (const mutate of [
 		(channel) => {
 			channel.signed_conversation.request = "POST /chats/{address.space}"
@@ -153,7 +153,7 @@ test("a resource-addressed binding requires matching read and reply paths and th
 	assert.throws(() => defineService(duplicate), /API accepting the reply credential/u)
 })
 
-test("a signed inbound message keeps its conversation and the reply uses the vendor's chat receipt", async () => {
+void test("a signed inbound message keeps its conversation and the reply uses the vendor's chat receipt", async () => {
 	const [fixture] = linq.reference.surfaces.events.examples
 	const auth = new Webhook(fixture.secret)
 	const event = JSON.parse(fixture.body)

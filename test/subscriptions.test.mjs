@@ -17,7 +17,7 @@ const endpoint = "https://checks.example.com/received"
 const nowMs = Date.parse("2026-12-07T12:00:00Z")
 const inputs = { owner: "test-account", repo: "sample" }
 
-test("staged registration requires a disabled create receipt and an exact successful activation receipt", async () => {
+void test("staged registration requires a disabled create receipt and an exact successful activation receipt", async () => {
 	const definition = /** @type {any} */ (structuredClone(github))
 	const { subscribe } = definition.reference.surfaces.events
 	subscribe.body.active = false
@@ -57,11 +57,12 @@ test("staged registration requires a disabled create receipt and an exact succes
 		{ ...active, id: 4321 },
 		{ ...active, active: false },
 		{ ...active, config: { url: "https://elsewhere.example.com/received" } },
-	])
+	]) {
 		assert.equal(
 			await subscriptions.readActivation(source, Response.json(invalid), expected),
 			false,
 		)
+	}
 	assert.equal(
 		await subscriptions.readActivation(source, Response.json(active, { status: 409 }), expected),
 		false,
@@ -80,7 +81,7 @@ test("staged registration requires a disabled create receipt and an exact succes
 	}
 })
 
-test("a bodyless activation requires a read-back of the same active registration", async () => {
+void test("a bodyless activation requires a read-back of the same active registration", async () => {
 	const definition = /** @type {any} */ (structuredClone(github))
 	const { subscribe } = definition.reference.surfaces.events
 	delete subscribe.response_example
@@ -143,7 +144,7 @@ test("a bodyless activation requires a read-back of the same active registration
 	assert.throws(() => defineService(definition), /activate\.confirm/u)
 })
 
-test("a pending GET challenge requires the registration secret and removal requires its deactivation receipt", async () => {
+void test("a pending GET challenge requires the registration secret and removal requires its deactivation receipt", async () => {
 	const definition = /** @type {any} */ (structuredClone(github))
 	const { subscribe } = definition.reference.surfaces.events
 	delete subscribe.response_example
@@ -236,7 +237,7 @@ test("a pending GET challenge requires the registration secret and removal requi
 	assert.throws(() => defineService(definition), /subscribe\.deactivate/u)
 })
 
-test("a registration challenge echoes only the nonce bound to its stored receipt", () => {
+void test("a registration challenge echoes only the nonce bound to its stored receipt", () => {
 	const definition = /** @type {any} */ (structuredClone(github))
 	const { subscribe } = definition.reference.surfaces.events
 	subscribe.body.active = false
@@ -277,7 +278,7 @@ test("a registration challenge echoes only the nonce bound to its stored receipt
 	assert.equal(respond({ ...body, challenge: "a".repeat(4097) }), null)
 })
 
-test("a declared integer input stays text in paths and becomes a JSON number in bodies", async () => {
+void test("a declared integer input stays text in paths and becomes a JSON number in bodies", async () => {
 	const definition = /** @type {any} */ (structuredClone(github))
 	const { subscribe } = definition.reference.surfaces.events
 	subscribe.inputs.push({ id: "resource_id", label: "Resource", body_type: "integer" })
@@ -307,7 +308,7 @@ test("a declared integer input stays text in paths and becomes a JSON number in 
 	assert.throws(() => defineService(changed), /body_type/u)
 })
 
-test("subscription headers opt in to checked API settings for every request", () => {
+void test("subscription headers opt in to checked API settings for every request", () => {
 	const source = /** @type {any} */ (structuredClone(github))
 	source.reference.settings = [
 		{ id: "team", label: "Team", pattern: "^[a-z]+$", default: "default" },
@@ -344,7 +345,7 @@ test("subscription headers opt in to checked API settings for every request", ()
 	)
 })
 
-test("subscription header selection rejects credentials, undeclared inputs, and secret settings", () => {
+void test("subscription header selection rejects credentials, undeclared inputs, and secret settings", () => {
 	const source = /** @type {any} */ (structuredClone(github))
 	source.reference.settings = [{ id: "private_value", label: "Secret", secret: true }]
 	const { api, events } = source.reference.surfaces
@@ -382,7 +383,7 @@ test("subscription header selection rejects credentials, undeclared inputs, and 
 	}
 })
 
-test("subscription templates reject unresolved values during definition validation", () => {
+void test("subscription templates reject unresolved values during definition validation", () => {
 	const invalid = [
 		[
 			"request",
@@ -434,7 +435,7 @@ test("subscription templates reject unresolved values during definition validati
 	}
 })
 
-test("registration request evidence requires exact HTTPS destinations and typed inputs", () => {
+void test("registration request evidence requires exact HTTPS destinations and typed inputs", () => {
 	const source = /** @type {any} */ (structuredClone(github))
 	const example = source.reference.surfaces.events.subscribe.response_example
 	example.request_url = endpoint
@@ -515,7 +516,7 @@ test("registration request evidence requires exact HTTPS destinations and typed 
 	}
 })
 
-test("a held signing secret cannot be sent in a registration request", () => {
+void test("a held signing secret cannot be sent in a registration request", () => {
 	const definition = /** @type {any} */ (structuredClone(github))
 	const { subscribe } = definition.reference.surfaces.events
 	subscribe.secret = { held: true }
@@ -532,7 +533,7 @@ test("a held signing secret cannot be sent in a registration request", () => {
 	)
 })
 
-test("receipt conditions can require present empty lists despite HTTP success", async () => {
+void test("receipt conditions can require present empty lists despite HTTP success", async () => {
 	const definition = /** @type {any} */ (structuredClone(github))
 	const { subscribe } = definition.reference.surfaces.events
 	subscribe.expect = { "result.errors": [] }
@@ -561,7 +562,7 @@ test("receipt conditions can require present empty lists despite HTTP success", 
 	}
 })
 
-test("a signing secret lookup uses the created resource ID and requires an explicit host capability", async () => {
+void test("a signing secret lookup uses the created resource ID and requires an explicit host capability", async () => {
 	const definition = /** @type {any} */ (structuredClone(github))
 	const { subscribe } = definition.reference.surfaces.events
 	subscribe.secret = {
@@ -618,8 +619,9 @@ test("a signing secret lookup uses the created resource ID and requires an expli
 		Response.json({ key: { kind: "hmac", value: "" } }),
 		Response.json(valid, { status: 403 }),
 		new Response("broken json"),
-	])
+	]) {
 		assert.equal(await subscriptions.readSubscriptionSecret(source, response), null)
+	}
 	const goodRule = subscribe.secret.retrieve
 	const redirected = Object.defineProperty(Response.json(valid), "redirected", { value: true })
 	assert.equal(await subscriptions.readSubscriptionSecret(source, redirected), null)
@@ -638,7 +640,7 @@ test("a signing secret lookup uses the created resource ID and requires an expli
 	}
 })
 
-test("a source can keep verified delivery events outside managed registration", async () => {
+void test("a source can keep verified delivery events outside managed registration", async () => {
 	const draft = /** @type {any} */ (structuredClone(github))
 	const events = draft.reference.surfaces.events
 	events.subscribe.event_types = ["issue_comment"]
@@ -666,7 +668,7 @@ test("a source can keep verified delivery events outside managed registration", 
 	}
 })
 
-test("subscription API header names must be valid HTTP field names", () => {
+void test("subscription API header names must be valid HTTP field names", () => {
 	const source = /** @type {any} */ (structuredClone(github))
 	const { api, events } = source.reference.surfaces
 	api.headers = { "X-Bad Header": "fixture" }
@@ -679,7 +681,7 @@ test("subscription API header names must be valid HTTP field names", () => {
 	)
 })
 
-test("subscription headers preserve the HTTP transport and JSON media type", async () => {
+void test("subscription headers preserve the HTTP transport and JSON media type", async () => {
 	const source = /** @type {any} */ (structuredClone(github))
 	source.reference.settings = [{ id: "content_type", label: "Content type" }]
 	const { api, events } = source.reference.surfaces
@@ -744,7 +746,7 @@ test("subscription headers preserve the HTTP transport and JSON media type", asy
 const privateAgentMail = { ...agentmail, id: "private-agentmail" }
 const agentMailSources = ["agentmail", privateAgentMail]
 
-test("AgentMail builds the documented organization webhook requests for curated and private sources", async () => {
+void test("AgentMail builds the documented organization webhook requests for curated and private sources", async () => {
 	const setup = subscriptions.subscriptionSetup("agentmail")
 	assert.ok(setup)
 	assert.deepEqual(setup, subscriptions.subscriptionSetup(privateAgentMail))
@@ -802,7 +804,7 @@ test("AgentMail builds the documented organization webhook requests for curated 
 	}
 })
 
-test("AgentMail refuses empty or unsupported selections and incomplete registration receipts", async () => {
+void test("AgentMail refuses empty or unsupported selections and incomplete registration receipts", async () => {
 	const invalid = /** @type {any} */ (structuredClone(privateAgentMail))
 	invalid.reference.surfaces.events.subscribe.require_events = "true"
 	assert.throws(() => defineService(invalid), /require_events: expected a boolean/u)
@@ -828,12 +830,12 @@ test("AgentMail refuses empty or unsupported selections and incomplete registrat
 	}
 })
 
-test("URL template arguments cannot change the destination or resource path", async () => {
+void test("URL template arguments cannot change the destination or resource path", async () => {
 	for (const owner of [
 		"..",
 		"x/../../",
 		"x%2fy",
-		"other\\path",
+		String.raw`other\path`,
 		"user?key=value",
 		"x#new",
 		"",
@@ -881,15 +883,19 @@ async function assertRequestExample(request, expected, credentialHeader, label) 
 	assert.equal(request.url, expected.url, label)
 	assert.equal(request.redirect, "manual", label)
 	assert.equal(request.headers.has("authorization"), false, label)
-	if (credentialHeader !== undefined)
+	if (credentialHeader !== undefined) {
 		assert.equal(request.headers.has(credentialHeader), false, label)
+	}
 	for (const [name, value] of Object.entries(expected.headers ?? {})) {
 		assert.equal(request.headers.get(name), value, `${label}: ${name}`)
 	}
-	if (expected.body === undefined) assert.equal(request.body, null, label)
-	else if (typeof expected.body === "string")
+	if (expected.body === undefined) {
+		assert.equal(request.body, null, label)
+	} else if (typeof expected.body === "string") {
 		assert.equal(await request.text(), expected.body, label)
-	else assert.deepEqual(await request.json(), expected.body, label)
+	} else {
+		assert.deepEqual(await request.json(), expected.body, label)
+	}
 }
 
 /** Find receipt fields that echo a request value in a documented example.
@@ -899,8 +905,12 @@ async function assertRequestExample(request, expected, credentialHeader, label) 
  * @returns {string[]}
  */
 function receiptPaths(value, matches, path = "") {
-	if (matches(value)) return path === "" ? [] : [path]
-	if (value === null || typeof value !== "object" || Array.isArray(value)) return []
+	if (matches(value)) {
+		return path === "" ? [] : [path]
+	}
+	if (value === null || typeof value !== "object" || Array.isArray(value)) {
+		return []
+	}
 	return Object.entries(value).flatMap(([key, entry]) =>
 		receiptPaths(entry, matches, path === "" ? key : `${path}.${key}`),
 	)
@@ -908,12 +918,16 @@ function receiptPaths(value, matches, path = "") {
 
 /** @param {unknown} value @param {Set<string>} requested */
 function echoesEventSelection(value, requested) {
-	if (!Array.isArray(value) || value.length !== requested.size) return false
+	if (!Array.isArray(value) || value.length !== requested.size) {
+		return false
+	}
 	/** @param {unknown[]} events */
 	const matches = (events) =>
 		new Set(events).size === requested.size &&
 		events.every((event) => typeof event === "string" && requested.has(event))
-	if (matches(value)) return true
+	if (matches(value)) {
+		return true
+	}
 	const records = value.map((entry) =>
 		entry !== null && typeof entry === "object" && !Array.isArray(entry)
 			? Object.fromEntries(Object.entries(entry))
@@ -921,21 +935,26 @@ function echoesEventSelection(value, requested) {
 	)
 	const first = records[0]
 	return (
-		first != null &&
+		first !== null &&
+		first !== undefined &&
 		Object.keys(first).some((field) => matches(records.map((entry) => entry?.[field])))
 	)
 }
 
 /** @param {unknown} value @param {Set<string>} requested */
 function echoesEventFlags(value, requested) {
-	if (value === null || typeof value !== "object" || Array.isArray(value)) return false
+	if (value === null || typeof value !== "object" || Array.isArray(value)) {
+		return false
+	}
 	const flags = Object.entries(value)
-	if (flags.some(([, enabled]) => typeof enabled !== "boolean")) return false
+	if (flags.some(([, enabled]) => typeof enabled !== "boolean")) {
+		return false
+	}
 	const enabled = flags.filter(([, on]) => on).map(([name]) => name)
 	return enabled.length === requested.size && enabled.every((name) => requested.has(name))
 }
 
-test("catalog registration fixtures parse with no API credential or transport", async () => {
+void test("catalog registration fixtures parse with no API credential or transport", async () => {
 	/** @type {Array<[string, import("@checkfu/integrations/subscriptions").SubscriptionDefinition]>} */
 	const recipes = Object.entries(catalogRecipes)
 	for (const [id, { subscribe, types, provisioningAcknowledgement }] of recipes) {
@@ -946,15 +965,21 @@ test("catalog registration fixtures parse with no API credential or transport", 
 			assert.ok(example.activation, `${id} activation fixture`)
 			assert.ok(example.cleanup_response, `${id} cleanup response fixture`)
 		}
-		if (subscribe.renew !== undefined) assert.ok(example.renewal, `${id} renewal fixture`)
-		if (subscribe.secret.retrieve !== undefined)
+		if (subscribe.renew !== undefined) {
+			assert.ok(example.renewal, `${id} renewal fixture`)
+		}
+		if (subscribe.secret.retrieve !== undefined) {
 			assert.ok(example.secret_retrieval, `${id} secret retrieval fixture`)
-		if (subscribe.activate?.confirm !== undefined)
+		}
+		if (subscribe.activate?.confirm !== undefined) {
 			assert.ok(example.activation?.confirmation, `${id} activation confirmation fixture`)
-		if (subscribe.activate?.get_challenge !== undefined)
+		}
+		if (subscribe.activate?.get_challenge !== undefined) {
 			assert.ok(example.activation?.verification, `${id} verification GET fixture`)
-		if (subscribe.deactivate !== undefined)
+		}
+		if (subscribe.deactivate !== undefined) {
 			assert.ok(example.deactivation, `${id} deactivation fixture`)
+		}
 		const capabilities = /** @type {const} */ ({
 			retrieveSecret: true,
 			confirmActivation: true,
@@ -1163,7 +1188,9 @@ test("catalog registration fixtures parse with no API credential or transport", 
 			}
 		}
 		const expectedRequest = example.request
-		if (expectedRequest === undefined) continue
+		if (expectedRequest === undefined) {
+			continue
+		}
 		if (subscribe.types_as === "flags") {
 			const changed = structuredClone(definition)
 			const rules = changed.reference.surfaces.events.types
@@ -1235,7 +1262,9 @@ test("catalog registration fixtures parse with no API credential or transport", 
 				)
 			}
 			for (const { id: field, pattern } of setup.inputs) {
-				if (pattern === undefined) continue
+				if (pattern === undefined) {
+					continue
+				}
 				const constraint = new RegExp(pattern, "u")
 				if (!constraint.test("0")) {
 					const inputs = { ...options.inputs, [field]: "0" }
@@ -1371,7 +1400,7 @@ test("catalog registration fixtures parse with no API credential or transport", 
 	}
 })
 
-test("documented managed lifecycles reconcile a lost renewal acknowledgement and remove the same registration", async (t) => {
+void test("documented managed lifecycles reconcile a lost renewal acknowledgement and remove the same registration", async (t) => {
 	/** @type {Array<[string, import("@checkfu/integrations/subscriptions").SubscriptionDefinition]>} */
 	const recipes = Object.entries(catalogRecipes)
 	let cases = 0
@@ -1381,8 +1410,9 @@ test("documented managed lifecycles reconcile a lost renewal acknowledgement and
 			subscribe.activate !== undefined ||
 			subscribe.deactivate !== undefined ||
 			subscribe.account_check === true
-		)
+		) {
 			continue
+		}
 		const { default: definition } = await import(`@checkfu/integrations/services/${id}`)
 		const example = definition.reference.surfaces.events.subscribe.response_example
 		if (
@@ -1390,8 +1420,9 @@ test("documented managed lifecycles reconcile a lost renewal acknowledgement and
 			example.renewal === undefined ||
 			example.cleanup_request === undefined ||
 			example.cleanup_response === undefined
-		)
+		) {
 			continue
+		}
 		cases++
 		const custom = defineService({ ...definition, id: `private-${id}` })
 		for (const source of [id, custom]) {
@@ -1485,7 +1516,7 @@ test("documented managed lifecycles reconcile a lost renewal acknowledgement and
 	assert.ok(cases > 0, "No complete documented managed lifecycle examples")
 })
 
-test("creation receipts preserve returned secrets and both finite and indefinite lifetimes", async () => {
+void test("creation receipts preserve returned secrets and both finite and indefinite lifetimes", async () => {
 	const example = airtable.reference.surfaces.events.subscribe.response_example
 	assert.deepEqual(await readSubscription(airtable, Response.json(example.body), { nowMs }), {
 		id: example.body.id,
@@ -1501,7 +1532,7 @@ test("creation receipts preserve returned secrets and both finite and indefinite
 })
 
 // https://learn.microsoft.com/en-us/graph/api/subscription-update?view=graph-rest-1.0
-test("a declared renewal receipt confirms the original subscription ID", async () => {
+void test("a declared renewal receipt confirms the original subscription ID", async () => {
 	const definition = /** @type {any} */ (structuredClone(onedrive))
 	definition.reference.surfaces.events.subscribe.renew.response_id = "id"
 	const source = defineService({ ...definition, id: "custom-renewable" })
@@ -1570,7 +1601,7 @@ test("a declared renewal receipt confirms the original subscription ID", async (
 // The Bot API uses one webhook per bot and returns true in the result envelope.
 // https://core.telegram.org/bots/api#setwebhook
 // https://core.telegram.org/bots/api#deletewebhook
-test("Telegram prepares the bot's webhook lifecycle and checks the result envelope", async () => {
+void test("Telegram prepares the bot's webhook lifecycle and checks the result envelope", async () => {
 	const telegram = (await import("@checkfu/integrations/services/telegram")).default
 	const options = {
 		url: endpoint,
@@ -1617,7 +1648,7 @@ test("Telegram prepares the bot's webhook lifecycle and checks the result envelo
 
 // Mautic can create a disabled webhook when the user lacks publish permission.
 // https://devdocs.mautic.org/en/7.3/rest_api/webhooks.html#create-webhook
-test("Mautic registration confirms publication before accepting the receipt", async () => {
+void test("Mautic registration confirms publication before accepting the receipt", async () => {
 	const settings = { host: "mautic.example.com" }
 	const prepared = subscribeRequest("mautic", {
 		url: endpoint,
@@ -1646,7 +1677,7 @@ test("Mautic registration confirms publication before accepting the receipt", as
 })
 
 // https://developer.squareup.com/reference/square/webhook-subscriptions-api/create-webhook-subscription
-test("Square prepares creation and deletion and parses the returned signing key", async () => {
+void test("Square prepares creation and deletion and parses the returned signing key", async () => {
 	const inputs = { name: "Invoices" }
 	const events = ["invoice.published", "invoice.published"]
 	const prepared = subscribeRequest("square", { url: endpoint, inputs, events })
@@ -1707,7 +1738,7 @@ test("Square prepares creation and deletion and parses the returned signing key"
 	assert.equal(renewRequest("square", receipt), null)
 })
 
-test("registration setup exposes the credential, inputs, events and lifecycle without a receipt", () => {
+void test("registration setup exposes the credential, inputs, events and lifecycle without a receipt", () => {
 	const { subscriptionSetup } = subscriptions
 	const gitHub = subscriptionSetup("github")
 	assert.deepEqual(gitHub, subscriptionSetup(github))
@@ -1778,7 +1809,7 @@ test("registration setup exposes the credential, inputs, events and lifecycle wi
 	)
 })
 
-test("registration setup identifies the directly used signed account input for curated and private sources", async () => {
+void test("registration setup identifies the directly used signed account input for curated and private sources", async () => {
 	const privateTypeform = defineService({ ...typeform, id: "private-typeform" })
 	const typeformSetup = subscriptions.subscriptionSetup("typeform")
 	assert.equal(typeformSetup.accountInput, "form_id")
@@ -1806,11 +1837,13 @@ test("registration setup identifies the directly used signed account input for c
 	}
 	assert.deepEqual(
 		/** @type {any} */ (await subscribeRequest(privateSource, options).request.json()).form,
-		{ id: "lT4Z3j" },
+		{
+			id: "lT4Z3j",
+		},
 	)
 })
 
-test("registration account input rejects unverified accounts and inputs that cannot bind the create request", () => {
+void test("registration account input rejects unverified accounts and inputs that cannot bind the create request", () => {
 	const mutations = {
 		"missing account": (_source, events) => {
 			delete events.event_account
@@ -1882,7 +1915,7 @@ test("registration account input rejects unverified accounts and inputs that can
 	}
 })
 
-test("a registration-specific signing key can bind the selected signed account", async () => {
+void test("a registration-specific signing key can bind the selected signed account", async () => {
 	const example = Object.entries(catalogRecipes).find(
 		([, recipe]) =>
 			/** @type {import("../dist/definition.js").WebhookSubscription} */ (recipe.subscribe)
@@ -1945,7 +1978,7 @@ test("a registration-specific signing key can bind the selected signed account",
 	}
 })
 
-test("registration maps a routed event to its nearest documented subscription event", () => {
+void test("registration maps a routed event to its nearest documented subscription event", () => {
 	assert.equal(subscriptions.subscriptionEvent("github", "issues.opened"), "issues")
 	assert.equal(subscriptions.subscriptionEvent("resend", "email.delivered"), "email.delivered")
 	assert.equal(subscriptions.subscriptionEvent("github", "email.delivered"), null)
@@ -1953,7 +1986,7 @@ test("registration maps a routed event to its nearest documented subscription ev
 	assert.equal(subscriptions.subscriptionEvent("unknown", "issues.opened"), null)
 })
 
-test("registration setup identifies the endpoint input and cleans up through the documented receipt", async () => {
+void test("registration setup identifies the endpoint input and cleans up through the documented receipt", async () => {
 	const privateTypeform = defineService({ ...typeform, id: "private-typeform" })
 	const setup = subscriptions.subscriptionSetup("typeform")
 	assert.equal(setup.endpointInput, "tag")
@@ -2006,7 +2039,7 @@ test("registration setup identifies the endpoint input and cleans up through the
 	)
 })
 
-test("registration endpoint input requires a distinct required path field and a cleanup receipt locator", () => {
+void test("registration endpoint input requires a distinct required path field and a cleanup receipt locator", () => {
 	const mutations = {
 		"same account input": (subscribe) => {
 			subscribe.endpoint_input = "form_id"
@@ -2084,7 +2117,7 @@ test("registration endpoint input requires a distinct required path field and a 
 	}
 })
 
-test("boolean event maps confirm exactly the requested selection", async () => {
+void test("boolean event maps confirm exactly the requested selection", async () => {
 	const definition = /** @type {any} */ (structuredClone(typeform))
 	const { subscribe, types } = definition.reference.surfaces.events
 	subscribe.response_events = "configuration.selection"
@@ -2138,7 +2171,7 @@ test("boolean event maps confirm exactly the requested selection", async () => {
 	assert.throws(() => defineService(list), /flags require request flags with distinct field names/u)
 })
 
-test("declared create receipts confirm exactly the requested callback and event selection", async () => {
+void test("declared create receipts confirm exactly the requested callback and event selection", async () => {
 	const definition = /** @type {any} */ (structuredClone(github))
 	const { events } = definition.reference.surfaces
 	events.types.find((option) => option.type === "issue_comment").subscribe_as = "comments"
@@ -2210,7 +2243,7 @@ test("declared create receipts confirm exactly the requested callback and event 
 	}
 })
 
-test("a declared comma-separated receipt confirms the exact chosen event names", async () => {
+void test("a declared comma-separated receipt confirms the exact chosen event names", async () => {
 	const definition = /** @type {any} */ (structuredClone(github))
 	const { subscribe } = definition.reference.surfaces.events
 	subscribe.types_as = "comma"
@@ -2256,7 +2289,7 @@ test("a declared comma-separated receipt confirms the exact chosen event names",
 	assert.throws(() => defineService(definition), /response_events_format/u)
 })
 
-test("private registration definitions can encode nested form fields and event arrays", async () => {
+void test("private registration definitions can encode nested form fields and event arrays", async () => {
 	const definition = /** @type {any} */ (structuredClone(github))
 	const { subscribe } = definition.reference.surfaces.events
 	subscribe.body_encoding = "form"
@@ -2279,7 +2312,7 @@ test("private registration definitions can encode nested form fields and event a
 	assert.throws(() => defineService(definition), /body_encoding/u)
 })
 
-test("registration setup exposes bounds for a generated signing secret", async () => {
+void test("registration setup exposes bounds for a generated signing secret", async () => {
 	const definition = /** @type {any} */ (structuredClone(github))
 	const { subscribe } = definition.reference.surfaces.events
 	subscribe.secret.generate = { max_length: 40 }
@@ -2301,7 +2334,7 @@ test("registration setup exposes bounds for a generated signing secret", async (
 	}
 })
 
-test("registration and cleanup can reuse the same declared tenant setting in the host and path", () => {
+void test("registration and cleanup can reuse the same declared tenant setting in the host and path", () => {
 	const definition = /** @type {any} */ (structuredClone(github))
 	definition.reference.settings = [{ id: "tenant", label: "Tenant", pattern: "^[a-z0-9]+$" }]
 	const { api, events } = definition.reference.surfaces
@@ -2330,7 +2363,7 @@ test("registration and cleanup can reuse the same declared tenant setting in the
 	assert.throws(() => defineService(definition), /undeclared setting/u)
 })
 
-test("registrations can serialize and verify an array of event records", async () => {
+void test("registrations can serialize and verify an array of event records", async () => {
 	const definition = /** @type {any} */ (structuredClone(github))
 	const { subscribe } = definition.reference.surfaces.events
 	Object.assign(subscribe, {
@@ -2368,7 +2401,7 @@ test("registrations can serialize and verify an array of event records", async (
 	assert.throws(() => defineService(definition), /types_as/u)
 })
 
-test("cleanup can send a receipt ID as JSON and require an explicit success receipt", async () => {
+void test("cleanup can send a receipt ID as JSON and require an explicit success receipt", async () => {
 	const definition = /** @type {any} */ (structuredClone(github))
 	const { subscribe } = definition.reference.surfaces.events
 	subscribe.unsubscribe = "POST /receipt-cleanup"
@@ -2413,7 +2446,7 @@ test("cleanup can send a receipt ID as JSON and require an explicit success rece
 	)
 })
 
-test("registration can require one event and confirm the exact scalar receipt", async () => {
+void test("registration can require one event and confirm the exact scalar receipt", async () => {
 	const definition = /** @type {any} */ (structuredClone(github))
 	const { subscribe } = definition.reference.surfaces.events
 	Object.assign(subscribe, {

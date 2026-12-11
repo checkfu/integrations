@@ -31,7 +31,7 @@ const custom = {
 	},
 }
 
-test("custom webhook definitions verify the raw body through the same HMAC interpreter", async () => {
+void test("custom webhook definitions verify the raw body through the same HMAC interpreter", async () => {
 	const headers = new Headers({
 		"x-private-signature": await sign(secret, json),
 		"x-private-event": "comment",
@@ -57,7 +57,7 @@ test("custom webhook definitions verify the raw body through the same HMAC inter
 	)
 })
 
-test("custom definitions can be checked before saving and do not acquire vendor exceptions by ID", async () => {
+void test("custom definitions can be checked before saving and do not acquire vendor exceptions by ID", async () => {
 	const { defineService, validateDefinition } = await import("@checkfu/integrations/validate")
 	assert.equal(defineService(custom), custom)
 	assert.deepEqual(validateDefinition(custom, { issues: true }), { ok: true, definition: custom })

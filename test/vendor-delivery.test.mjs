@@ -23,13 +23,17 @@ async function withReceiver(accept, run) {
 		port: 0,
 		fetch: async (request) => {
 			const body = new Uint8Array(await request.arrayBuffer())
-			if (accept(request.headers)) resolve({ body, headers: request.headers })
+			if (accept(request.headers)) {
+				resolve({ body, headers: request.headers })
+			}
 			return new Response(null, { status: 204 })
 		},
 	})
 	let timer
 	try {
-		if (!server.listening) await once(server, "listening")
+		if (!server.listening) {
+			await once(server, "listening")
+		}
 		const address = server.address()
 		assert.ok(address !== null && typeof address !== "string")
 		const receive = () =>
@@ -52,7 +56,7 @@ async function withReceiver(accept, run) {
 	}
 }
 
-test("registration through the catalog delivers and removes a GitHub emulator webhook", async () => {
+void test("registration through the catalog delivers and removes a GitHub emulator webhook", async () => {
 	await withReceiver(
 		(headers) => headers.get("x-github-event") === "issues",
 		async (url, receive) => {
@@ -142,7 +146,7 @@ test("registration through the catalog delivers and removes a GitHub emulator we
 	)
 })
 
-test("a Linear emulator issue delivery verifies with the expected organization and event", async () => {
+void test("a Linear emulator issue delivery verifies with the expected organization and event", async () => {
 	await withReceiver(
 		() => true,
 		async (url, receive) => {

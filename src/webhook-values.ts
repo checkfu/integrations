@@ -50,7 +50,9 @@ export function parsePayload(
 						},
 			)
 		}
-		if (!/^[a-zA-Z0-9_.-]+=/u.test(text)) return null
+		if (!/^[a-zA-Z0-9_.-]+=/u.test(text)) {
+			return null
+		}
 		const fields = new URLSearchParams(text)
 		const payload = Object.fromEntries(fields)
 		return Object.keys(payload).length === fields.size ? payload : null
@@ -63,10 +65,12 @@ export function nonempty(value: unknown): string | null {
 	return typeof value === "string" && value !== "" ? value : null
 }
 
-export function bodyValue(payload: unknown, path: string): unknown {
+export function bodyValue(payload: unknown, path: string) {
 	let value = payload
 	for (const field of path.split(".")) {
-		if (!isRecord(value) || !Object.hasOwn(value, field)) return undefined
+		if (!isRecord(value) || !Object.hasOwn(value, field)) {
+			return undefined
+		}
 		value = value[field]
 	}
 	return value
@@ -82,9 +86,13 @@ export function positiveInt64Value(
 	return isRecord(owner) ? (integers.get(owner)?.get(path.slice(separator + 1)) ?? null) : null
 }
 
-export function readValue(input: string, headers: Headers, payload: unknown): unknown {
-	if (input.startsWith("header.")) return headers.get(input.slice("header.".length))
-	if (input.startsWith("body.")) return bodyValue(payload, input.slice("body.".length))
+export function readValue(input: string, headers: Headers, payload: unknown) {
+	if (input.startsWith("header.")) {
+		return headers.get(input.slice("header.".length))
+	}
+	if (input.startsWith("body.")) {
+		return bodyValue(payload, input.slice("body.".length))
+	}
 	return undefined
 }
 
@@ -93,9 +101,11 @@ export function renderValue(
 	value: (input: string) => string | null,
 ): string | null {
 	let complete = true
-	const output = template.replace(/\{([^{}]+)\}/gu, (_, name: string) => {
+	const output = template.replaceAll(/\{([^{}]+)\}/gu, (_, name: string) => {
 		const part = value(name)
-		if (part !== null) return part
+		if (part !== null) {
+			return part
+		}
 		complete = false
 		return ""
 	})

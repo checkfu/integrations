@@ -1,3 +1,5 @@
+import { isList } from "./json.js"
+import { isOwnKey } from "./own-key.js"
 import { apiRequest, checkRequest, credentialSend } from "./api.js"
 import {
 	channelAdmission,
@@ -70,7 +72,7 @@ export interface ChannelMessage extends ChannelAddress {
 	readonly kind: "direct" | "shared"
 	readonly sender: string
 	readonly text: string
-	readonly files?: readonly ChannelFile[]
+	readonly files?: ReadonlyArray<ChannelFile>
 }
 
 export interface SharedChannelConversation extends ChannelInstallation {
@@ -80,7 +82,7 @@ export interface SharedChannelConversation extends ChannelInstallation {
 export interface ChannelDelivery {
 	readonly proof: "signature" | "shared_token"
 	readonly account?: string
-	readonly messages: readonly ChannelMessage[]
+	readonly messages: ReadonlyArray<ChannelMessage>
 	readonly admission?: ChannelAdmission
 }
 
@@ -97,16 +99,17 @@ function definition(source: CatalogChannelSource) {
 			rules === undefined ||
 			!Number.isSafeInteger(channel.maxReplyCharacters) ||
 			channel.maxReplyCharacters < 1
-		)
+		) {
 			return null
+		}
 		return {
 			rules,
 			maxReplyCharacters: channel.maxReplyCharacters,
 			replyCharacterUnit: channel.replyCharacterUnit,
 		}
 	}
-	const entry: ChannelDefinition | undefined = Object.hasOwn(channels, source)
-		? channels[source as keyof typeof channels]
+	const entry: ChannelDefinition | undefined = isOwnKey(channels, source)
+		? channels[source]
 		: undefined
 	return entry?.channel.protocol === "catalog" && entry.surface !== undefined
 		? {
@@ -121,10 +124,10 @@ function textValue(value: unknown): string | null {
 	return typeof value === "number" && Number.isSafeInteger(value) ? String(value) : nonempty(value)
 }
 
-function conditionsMatch(
+function conditionsMatch<T>(
 	conditions: JsonObject | undefined,
 	render: (template: string) => string | null,
-	read: (name: string) => unknown,
+	read: (name: string) => T,
 ) {
 	return (
 		conditions === undefined ||
@@ -164,10 +167,13 @@ function interpretMessage(
 				? signedAccount
 				: renderValue(rules.route, (name) => textValue(readBody(name)))
 			: null
-	if (rules.route_format !== undefined && !channelRouteMatches(account, rules.route_format))
+	if (rules.route_format !== undefined && !channelRouteMatches(account, rules.route_format)) {
 		return { proof, messages: [] }
+	}
 	const delivery = { proof, ...(account === null ? {} : { account }) }
-	if (rules.route !== undefined && account === null) return { ...delivery, messages: [] }
+	if (rules.route !== undefined && account === null) {
+		return { ...delivery, messages: [] }
+	}
 	const rule = rules.messages.find(
 		(rule) =>
 			rule.event === event &&
@@ -175,7 +181,9 @@ function interpretMessage(
 			conditionsMatch(rule.when, render, read) &&
 			!rule.skip_if?.some((template) => renderValue(template, readFlag) !== null),
 	)
-	if (rule === undefined) return { ...delivery, messages: [] }
+	if (rule === undefined) {
+		return { ...delivery, messages: [] }
+	}
 	const space = render(rule.space)
 	const sender = render(rule.sender)
 	const id = render(rule.id)
@@ -193,12 +201,16 @@ function interpretMessage(
 					)
 				: null
 	const thread = rule.thread?.map(render).find((part) => part !== null) ?? null
-	if (space === null || sender === null || id === null) return { ...delivery, messages: [] }
+	if (space === null || sender === null || id === null) {
+		return { ...delivery, messages: [] }
+	}
 	const files =
 		proof === "signature" && nested === undefined && rule.files !== undefined
 			? channelFiles(rule.files, payload)
 			: []
-	if (text === null && files.length === 0) return { ...delivery, messages: [] }
+	if (text === null && files.length === 0) {
+		return { ...delivery, messages: [] }
+	}
 	const messages = [
 		{
 			kind: rule.kind,
@@ -233,20 +245,27 @@ export async function receiveChannelDeliveries(
 	request: WebhookRequest,
 	secrets: WebhookSecrets,
 	options: SignedWebhookOptions = {},
-): Promise<readonly ChannelDelivery[] | null> {
+): Promise<ReadonlyArray<ChannelDelivery> | null> {
 	const channel = definition(source)
-	if (channel === null) return null
+	if (channel === null) {
+		return null
+	}
 	const verified = await verifyWebhook(source, request, secrets, options)
-	if (!verified.ok || verified.proof === "jwt") return null
+	if (!verified.ok || verified.proof === "jwt") {
+		return null
+	}
 	if (verified.proof === "signature" && verified.events !== undefined) {
 		return verified.events.flatMap(({ event, payload, id, account }) => {
 			const selector = channel.rules.messages.find(
 				(rule) => rule.event === event && rule.each !== undefined,
 			)?.each
-			if (selector === undefined)
+			if (selector === undefined) {
 				return [interpretMessage(channel.rules, "signature", event, payload, id, account)]
+			}
 			const items = selector.startsWith("body.") ? bodyValue(payload, selector.slice(5)) : undefined
-			if (!Array.isArray(items)) return []
+			if (!Array.isArray(items)) {
+				return []
+			}
 			return items
 				.filter(isRecord)
 				.map((item) =>
@@ -285,7 +304,9 @@ export async function receiveChannel(
 /** Prepare the configured credential check for the channel's reply credential. */
 export function channelCredentialCheckRequest(source: CatalogChannelSource) {
 	const rules = definition(source)?.rules
-	if (rules?.credential_check === undefined) return null
+	if (rules?.credential_check === undefined) {
+		return null
+	}
 	const { credential } = rules.reply
 	return { credential, request: checkRequest(source, credential) }
 }
@@ -301,7 +322,9 @@ export async function readChannelCredentialCheck(
 		return null
 	}
 	const body = await readJson(response, 16 * 1024)
-	if (check.required.some((path) => channelCoordinate(bodyValue(body, path)) === null)) return null
+	if (check.required.some((path) => channelCoordinate(bodyValue(body, path)) === null)) {
+		return null
+	}
 	return channelInstallation(check, body)
 }
 
@@ -309,8 +332,9 @@ export async function readChannelCredentialCheck(
 export function channelPrivateConversationChecks(source: CatalogChannelSource, space: string) {
 	const rules = definition(source)?.rules
 	const conversation = rules?.private_conversation_check?.conversation
-	if (conversation === undefined || rules === undefined || channelCoordinate(space) === null)
+	if (conversation === undefined || rules === undefined || channelCoordinate(space) === null) {
 		return null
+	}
 	const { credential } = rules.reply
 	return {
 		credential,
@@ -340,16 +364,21 @@ export function channelSignedConversationCheck(
 ) {
 	const rules = definition(source)?.rules
 	const check = rules?.signed_conversation
-	if (rules === undefined || check === undefined || channelCoordinate(identity) === null)
+	if (rules === undefined || check === undefined || channelCoordinate(identity) === null) {
 		return null
+	}
 	const { credential } = rules.reply
 	try {
 		if (check.request !== undefined) {
-			if (space !== identity) return null
+			if (space !== identity) {
+				return null
+			}
 			const path = check.request.slice("GET ".length).replace("{address.space}", identity)
 			return { credential, identity: apiRequest(source, { method: "GET", path }) }
 		}
-		if (!channelRouteMatches(identity, rules.route_format)) return null
+		if (!channelRouteMatches(identity, rules.route_format)) {
+			return null
+		}
 		const request = checkRequest(source, credential, { [check.identity_setting]: identity })
 		return request.method === "GET" ? { credential, identity: request } : null
 	} catch {
@@ -366,7 +395,9 @@ async function readPrivateCoordinate(
 		return null
 	}
 	const body = await readJson(response, 16 * 1024)
-	if (!isRecord(body) || !matchesJsonFields(body, check.when, false)) return null
+	if (!isRecord(body) || !matchesJsonFields(body, check.when, false)) {
+		return null
+	}
 	return channelCoordinate(textValue(bodyValue(body, check.id)))
 }
 
@@ -388,7 +419,9 @@ export function readChannelSignedConversationIdentity(
 	const receipt =
 		check === undefined ? undefined : { id: check.response_id, when: check.response_when ?? {} }
 	const identity = readPrivateCoordinate(receipt, response)
-	if (check?.request !== undefined) return identity
+	if (check?.request !== undefined) {
+		return identity
+	}
 	return identity.then((value) => (channelRouteMatches(value, rules?.route_format) ? value : null))
 }
 
@@ -400,7 +433,7 @@ export function readChannelPrivateConversation(source: CatalogChannelSource, res
 	)
 }
 
-function sharedCoordinate(value: unknown): value is string {
+function sharedCoordinate<T>(value: T): value is T & string {
 	return (
 		typeof value === "string" &&
 		value.length <= 256 &&
@@ -412,7 +445,9 @@ function sharedCoordinate(value: unknown): value is string {
 export function channelSharedConversationCheck(source: CatalogChannelSource, space: string) {
 	const rules = definition(source)?.rules
 	const check = rules?.shared_conversation
-	if (rules === undefined || check === undefined || !sharedCoordinate(space)) return null
+	if (rules === undefined || check === undefined || !sharedCoordinate(space)) {
+		return null
+	}
 	return prepareChannelRequest(
 		source,
 		check.check,
@@ -444,8 +479,9 @@ export async function readChannelSharedConversation(
 	if (
 		bodyValue(body, check.space) !== space ||
 		bodyValue(body, check.organization) !== organization
-	)
+	) {
 		return null
+	}
 	const botUser = bodyValue(body, check.viewer)
 	return sharedCoordinate(botUser) ? { team: organization, space, botUser } : null
 }
@@ -454,28 +490,34 @@ export async function readChannelSharedConversation(
 export async function readChannelFile(
 	response: Response,
 ): Promise<ReadableStream<Uint8Array> | null> {
-	if (response.status === 200 && !response.redirected) return response.body
+	if (response.status === 200 && !response.redirected) {
+		return response.body
+	}
 	await response.body?.cancel().catch(() => undefined)
 	return null
 }
 
 /** Split a reply at the channel's length limit, preferring paragraph and line breaks. */
-export function splitText(source: CatalogChannelSource, text: string): readonly string[] {
+export function splitText(source: CatalogChannelSource, text: string): ReadonlyArray<string> {
 	const discord = source === "discord"
 	const channel = discord ? null : definition(source)
 	const limit = discord ? channels.discord.channel.maxReplyCharacters : channel?.maxReplyCharacters
 	const utf16 = discord || channel?.replyCharacterUnit === "utf16"
-	if (limit === undefined) throw new Error("Unknown catalog channel.")
+	if (limit === undefined) {
+		throw new Error("Unknown catalog channel.")
+	}
 
-	const chunks: string[] = []
+	const chunks: Array<string> = []
 	let start = 0
 	while (start < text.length) {
 		let end = start
 		let characters = 0
 		while (end < text.length && characters < limit) {
-			const width = (text.codePointAt(end) ?? 0) > 0xffff ? 2 : 1
+			const width = (text.codePointAt(end) ?? 0) > 0xff_ff ? 2 : 1
 			const units = utf16 ? width : 1
-			if (characters + units > limit) break
+			if (characters + units > limit) {
+				break
+			}
 			end += width
 			characters += units
 		}
@@ -483,8 +525,12 @@ export function splitText(source: CatalogChannelSource, text: string): readonly 
 			chunks.push(text.slice(start))
 			break
 		}
-		if (end === start) throw new Error("A character exceeds the channel reply limit.")
-		if (end - start > 1 && text[end - 1] === "\r" && text[end] === "\n") end--
+		if (end === start) {
+			throw new Error("A character exceeds the channel reply limit.")
+		}
+		if (end - start > 1 && text[end - 1] === "\r" && text[end] === "\n") {
+			end--
+		}
 		const chunk = text.slice(start, end)
 		const unix = chunk.lastIndexOf("\n\n")
 		const windows = chunk.lastIndexOf("\r\n\r\n")
@@ -513,34 +559,37 @@ function prepareChannelRequest(
 	routeFormat: ChannelSurface["route_format"],
 ) {
 	const [method, path] = rule.request.split(" ")
-	if (method === undefined || path === undefined)
+	if (method === undefined || path === undefined) {
 		throw new Error("Invalid channel request definition.")
-	const values: Readonly<Record<string, string | null>> = {
-		"address.space": address.space,
-		"address.thread": address.thread,
-		text,
 	}
+	const values = new Map([
+		["address.space", address.space],
+		["address.thread", address.thread],
+		["text", text],
+	])
 	if (Object.keys(rule.static_body ?? {}).some((key) => Object.hasOwn(rule.body, key))) {
 		throw new Error("Static and templated channel fields must be distinct.")
 	}
 	const body = {
 		...rule.static_body,
-		...renderChannelFields(rule.body, (name) =>
-			Object.hasOwn(values, name) ? (values[name] ?? null) : null,
-		),
+		...renderChannelFields(rule.body, (name) => values.get(name) ?? null),
 	}
-	if (method === "GET" && Object.keys(body).length !== 0)
+	if (method === "GET" && Object.keys(body).length !== 0) {
 		throw new Error("A channel read cannot send a body.")
+	}
 	const segments = path.split("/")
 	const routed = segments.includes("{address.route}")
 	const route = routed ? channelCoordinate(address.route) : null
-	if (routed && (route === null || !channelRouteMatches(route, routeFormat)))
+	if (routed && (route === null || !channelRouteMatches(route, routeFormat))) {
 		throw new Error("Invalid channel route.")
+	}
 	const addressedPath = segments
 		.map((segment) => {
 			if (segment === "{address.space}") {
 				const space = channelCoordinate(address.space)
-				if (space === null) throw new Error("Invalid channel space.")
+				if (space === null) {
+					throw new Error("Invalid channel space.")
+				}
 				return space
 			}
 			return segment === "{address.route}" && route !== null ? route : segment
@@ -565,7 +614,9 @@ export function channelReplyRequest(
 	{ idempotencyKey }: { readonly idempotencyKey?: string } = {},
 ) {
 	const channel = definition(source)
-	if (channel === null) throw new Error("Unknown catalog channel.")
+	if (channel === null) {
+		throw new Error("Unknown catalog channel.")
+	}
 	if (
 		channel.rules.shared_conversation !== undefined &&
 		(verified === undefined ||
@@ -582,9 +633,10 @@ export function channelReplyRequest(
 		!validAddress(address) ||
 		text === "" ||
 		text.length > channel.maxReplyCharacters * (utf16 ? 1 : 2) ||
-		(!utf16 && [...text].length > channel.maxReplyCharacters)
-	)
+		(!utf16 && Array.from(text).length > channel.maxReplyCharacters)
+	) {
 		throw new Error("Invalid channel reply.")
+	}
 	const reply = channel.rules.reply
 	const prepared = prepareChannelRequest(source, reply, address, text, channel.rules.route_format)
 	if (reply.idempotency_key === true) {
@@ -593,9 +645,10 @@ export function channelReplyRequest(
 			typeof idempotencyKey !== "string" ||
 			idempotencyKey.length === 0 ||
 			idempotencyKey.length > 255 ||
-			/[^\x21-\x7e]/u.test(idempotencyKey)
-		)
+			/[^\u0021-\u007e]/u.test(idempotencyKey)
+		) {
 			throw new Error("A reply requires a valid idempotency key.")
+		}
 		const credential = credentialSend(source, reply.credential)
 		const named = credential !== undefined && "header" in credential
 		if (
@@ -614,19 +667,27 @@ export function channelReplyRequest(
 /** Prepare a typing indication for the authorized conversation when the channel defines one. */
 export function channelTypingRequest(source: CatalogChannelSource, address: ChannelAddress) {
 	const rules = definition(source)?.rules
-	if (rules?.typing === undefined) return null
-	if (!validAddress(address)) throw new Error("Invalid channel typing address.")
+	if (rules?.typing === undefined) {
+		return null
+	}
+	if (!validAddress(address)) {
+		throw new Error("Invalid channel typing address.")
+	}
 	return prepareChannelRequest(source, rules.typing, address, null, rules.route_format)
 }
 
-function receiptField(payload: unknown, path: string): unknown {
+function receiptField(payload: unknown, path: string) {
 	let value = payload
 	for (const field of path.split(".")) {
-		if (Array.isArray(value)) {
-			if (!/^(?:0|[1-9][0-9]*)$/u.test(field) || !Object.hasOwn(value, field)) return undefined
+		if (isList(value)) {
+			if (!/^(?:0|[1-9][0-9]*)$/u.test(field) || !Object.hasOwn(value, field)) {
+				return undefined
+			}
 			value = value[Number(field)]
 		} else {
-			if (!isRecord(value) || !Object.hasOwn(value, field)) return undefined
+			if (!isRecord(value) || !Object.hasOwn(value, field)) {
+				return undefined
+			}
 			value = value[field]
 		}
 	}
@@ -660,7 +721,9 @@ async function readChannelReceipt(rule: ChannelRequest | undefined, response: Re
 
 export async function readChannelReply(source: CatalogChannelSource, response: Response) {
 	const channel = definition(source)
-	if (channel === null) throw new Error("Unknown catalog channel.")
+	if (channel === null) {
+		throw new Error("Unknown catalog channel.")
+	}
 	return readChannelReceipt(channel.rules.reply, response)
 }
 

@@ -53,7 +53,7 @@ export function ed25519Plan(spec: EventVerifier): Ed25519Verifier {
 		toleranceSeconds < 0 ||
 		signed_content === undefined ||
 		timestampDelimiter === null ||
-		!/^[ .:_|\-]{0,8}$/u.test(timestampDelimiter)
+		!/^[ .:_|-]{0,8}$/u.test(timestampDelimiter)
 	) {
 		throw new Error(
 			"Ed25519 must sign a timestamp and raw body with a separate hex or base64 signature header",
@@ -77,8 +77,12 @@ function decodeWireValue(
 	encoding: Encoding,
 	byteLength: number,
 ): Uint8Array<ArrayBuffer> | null {
-	if (encoding === "hex") return decodeHex(value, byteLength)
-	if (value.length !== Math.ceil(byteLength / 3) * 4) return null
+	if (encoding === "hex") {
+		return decodeHex(value, byteLength)
+	}
+	if (value.length !== Math.ceil(byteLength / 3) * 4) {
+		return null
+	}
 	const bytes = decodeBase64(value)
 	return bytes?.length === byteLength && encodeBase64(bytes) === value ? bytes : null
 }
@@ -93,11 +97,16 @@ export async function verifyEd25519(
 	wire: Ed25519Wire = { encoding: "hex" },
 ): Promise<SignatureResult> {
 	const key = decodeWireValue(publicKey, wire.keyEncoding ?? "hex", 32)
-	if (key === null) return "secret"
-	if (timestamp === null || !isFreshTimestamp(timestamp, toleranceSeconds, nowMs))
+	if (key === null) {
+		return "secret"
+	}
+	if (timestamp === null || !isFreshTimestamp(timestamp, toleranceSeconds, nowMs)) {
 		return "timestamp"
+	}
 	const signature = decodeWireValue(signatureHeader ?? "", wire.encoding, 64)
-	if (signature === null) return "signature"
+	if (signature === null) {
+		return "signature"
+	}
 	const imported = await crypto.subtle.importKey("raw", key, "Ed25519", false, ["verify"])
 	return (await crypto.subtle.verify(
 		"Ed25519",

@@ -1,3 +1,4 @@
+import { isJsonArray } from "./json.js"
 import type {
 	ChannelAdmissionRule,
 	ChannelInstallationFields,
@@ -43,8 +44,9 @@ export function channelInstallation(
 		!isRecord(value) ||
 		!matchesJsonFields(value, fields.when, false) ||
 		!matchesJsonFields(value, fields.when_present, true)
-	)
+	) {
 		return null
+	}
 	const team = channelCoordinate(bodyValue(value, fields.team))
 	const botUser = channelCoordinate(bodyValue(value, fields.bot_user))
 	return team === null || botUser === null ? null : { team, botUser }
@@ -71,8 +73,9 @@ export function channelAdmission(
 		route.account === null ||
 		!matchesJsonFields(payload, rule.when, false) ||
 		!matchesJsonFields(payload, rule.when_present, true)
-	)
+	) {
 		return null
+	}
 	const parent = bodyValue(payload, rule.parent)
 	const thread = parent === undefined ? message : channelCoordinate(parent)
 	if (
@@ -81,11 +84,14 @@ export function channelAdmission(
 			const account = bodyValue(payload, path)
 			return account !== undefined && account !== route.account
 		})
-	)
+	) {
 		return null
+	}
 
 	const items = bodyValue(payload, rule.installation.items)
-	if (!Array.isArray(items) || items.length !== 1) return null
+	if (!Array.isArray(items) || items.length !== 1) {
+		return null
+	}
 	const installation = channelInstallation(rule.installation, items[0])
 	return installation === null ||
 		installation.team !== route.account ||
@@ -95,9 +101,15 @@ export function channelAdmission(
 }
 
 function renderChannelBody(value: JsonValue, read: (name: string) => string | null): JsonValue {
-	if (typeof value === "string") return renderValue(value, read)
-	if (Array.isArray(value)) return value.map((item) => renderChannelBody(item, read))
-	if (!isRecord(value)) return value
+	if (typeof value === "string") {
+		return renderValue(value, read)
+	}
+	if (isJsonArray(value)) {
+		return value.map((item) => renderChannelBody(item, read))
+	}
+	if (!isRecord(value)) {
+		return value
+	}
 	return renderChannelFields(value, read)
 }
 

@@ -71,7 +71,7 @@ const service = defineService({
 })
 const secret = "private-channel-fixture"
 
-test("private channels receive authenticated text and prepare credential-free threaded replies", async () => {
+void test("private channels receive authenticated text and prepare credential-free threaded replies", async () => {
 	const body = Buffer.from(
 		'{"event":"message","id":"evt1","workspace":"work1","room":"inbox","thread":"topic","user":"sender","text":"Hi"}',
 	)
@@ -109,7 +109,7 @@ test("private channels receive authenticated text and prepare credential-free th
 	)
 })
 
-test("signed text parts stay in one message and replies target the verified conversation", async () => {
+void test("signed text parts stay in one message and replies target the verified conversation", async () => {
 	const source = /** @type {any} */ (structuredClone(service))
 	const { events, channel } = source.reference.surfaces
 	events.event_account = "{body.workspace}"

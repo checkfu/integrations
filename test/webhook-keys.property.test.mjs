@@ -6,7 +6,7 @@ import { defineService } from "@checkfu/integrations/validate"
 import { verifyWebhook } from "@checkfu/integrations/webhooks"
 
 const runs = { numRuns: 100 }
-const time = 1765152000
+const time = 1_765_152_000
 const nowMs = time * 1000
 const body = fc
 	.record({ action: fc.string({ minLength: 1 }), value: fc.jsonValue() })
@@ -60,7 +60,7 @@ const ed25519Delivery = (payload, privateKey = signer.privateKey) => ({
 	}),
 })
 
-test("ed25519: a signed delivery verifies with the signer's public key", async () => {
+void test("ed25519: a signed delivery verifies with the signer's public key", async () => {
 	await fc.assert(
 		fc.asyncProperty(body, async (payload) => {
 			assert.equal(
@@ -72,7 +72,7 @@ test("ed25519: a signed delivery verifies with the signer's public key", async (
 	)
 })
 
-test("ed25519: changing any one body byte fails the signature", async () => {
+void test("ed25519: changing any one body byte fails the signature", async () => {
 	await fc.assert(
 		fc.asyncProperty(
 			body,
@@ -92,7 +92,7 @@ test("ed25519: changing any one body byte fails the signature", async () => {
 	)
 })
 
-test("ed25519: another key's signature fails", async () => {
+void test("ed25519: another key's signature fails", async () => {
 	await fc.assert(
 		fc.asyncProperty(body, async (payload) => {
 			const request = ed25519Delivery(payload, other.privateKey)
@@ -150,7 +150,7 @@ const jwtDelivery = (signed, payload) => ({
 })
 const action = (payload) => JSON.parse(payload.toString()).action
 
-test("jwt: a token signed by a published key verifies", async () => {
+void test("jwt: a token signed by a published key verifies", async () => {
 	await fc.assert(
 		fc.asyncProperty(claims, body, async (extra, payload) => {
 			assert.equal(
@@ -169,7 +169,7 @@ test("jwt: a token signed by a published key verifies", async () => {
 	)
 })
 
-test("jwt: changing any one byte of the signed token fails", async () => {
+void test("jwt: changing any one byte of the signed token fails", async () => {
 	await fc.assert(
 		fc.asyncProperty(
 			claims,
@@ -188,7 +188,7 @@ test("jwt: changing any one byte of the signed token fails", async () => {
 						.split(".")
 						.map((segment) => Buffer.from(segment, "base64url").toString("hex"))
 						.join(".")
-				fc.pre(/^[\x21-\x7e]+$/.test(changed) && decoded(changed) !== decoded(original))
+				fc.pre(/^[\u0021-\u007e]+$/.test(changed) && decoded(changed) !== decoded(original))
 				assert.equal(
 					(await verifyWebhook(jwt, jwtDelivery(changed, payload), [], jwtOptions)).ok,
 					false,
@@ -199,7 +199,7 @@ test("jwt: changing any one byte of the signed token fails", async () => {
 	)
 })
 
-test("jwt: a token signed by an unpublished key fails", async () => {
+void test("jwt: a token signed by an unpublished key fails", async () => {
 	await fc.assert(
 		fc.asyncProperty(claims, body, async (extra, payload) => {
 			const request = jwtDelivery(

@@ -5,7 +5,7 @@ import { mcpSetup, mcpSetupUrl } from "@checkfu/integrations/mcp-setup"
 import freshservice from "@checkfu/integrations/services/freshservice"
 import workable from "@checkfu/integrations/services/workable"
 
-test("the setup catalog resolves the same curated addresses and settings", () => {
+void test("the setup catalog resolves the same curated addresses and settings", () => {
 	for (const [id, connector] of Object.entries(connectors)) {
 		const setup = mcpSetup(id)
 		assert.ok(setup, id)
@@ -36,7 +36,7 @@ test("the setup catalog resolves the same curated addresses and settings", () =>
 	)
 })
 
-test("MCP setup describes the documented authentication mode and safe credential placement", () => {
+void test("MCP setup describes the documented authentication mode and safe credential placement", () => {
 	const clockify = mcpSetup("clockify")
 	assert.deepEqual(
 		clockify.authentication.map((/** @type {any} */ { kind, header, format }) => ({
@@ -50,7 +50,7 @@ test("MCP setup describes the documented authentication mode and safe credential
 	assert.deepEqual(mcpSetup("mailjet").authentication, [])
 })
 
-test("MCP setup projects curated prerequisites for each authentication option", () => {
+void test("MCP setup projects curated prerequisites for each authentication option", () => {
 	const workableSetup = mcpSetup("workable")
 	assert.deepEqual(workableSetup, mcpSetup(workable))
 	assert.deepEqual(workableSetup.authentication, [
@@ -88,7 +88,7 @@ test("MCP setup projects curated prerequisites for each authentication option", 
 	)
 })
 
-test("custom OAuth setup projects only its documented public prerequisites", () => {
+void test("custom OAuth setup projects only its documented public prerequisites", () => {
 	const permissions = "An administrator must approve tool access."
 	const clientSetup = ["Register the callback.", "Ask an administrator to approve the client."]
 	const privateSecret = "private-oauth-secret-in-config"
@@ -130,7 +130,7 @@ test("custom OAuth setup projects only its documented public prerequisites", () 
 	assert.deepEqual(mcpSetup(definition).authentication, [{ kind: "oauth", label: "Account OAuth" }])
 })
 
-test("setup projects static credential metadata without copying secret values", () => {
+void test("setup projects static credential metadata without copying secret values", () => {
 	const privateSecret = "private-secret-supplied-in-config"
 	/** @type {import("@checkfu/integrations/validate").ServiceDefinition} */
 	const definition = {

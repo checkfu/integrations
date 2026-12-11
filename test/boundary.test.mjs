@@ -9,7 +9,7 @@ import { readDefinition, validateReference } from "../scripts/catalog-yaml.mjs"
 const root = new URL("../", import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), "utf8")
 
-test("the distribution cannot open a connection or send a request", () => {
+void test("the distribution cannot open a connection or send a request", () => {
 	const built = new URL("dist/", root)
 	const generated = fileURLToPath(new URL("generated/", built))
 	// The browser class name is also the vendor's literal header value. Ignore
@@ -17,18 +17,22 @@ test("the distribution cannot open a connection or send a request", () => {
 	const requestedWithMetadata =
 		/^ *?(?:readonly )?(?:"X-Requested-With": "XMLHttpRequest"|(?:"quote"|quote): "X-Requested-With: XMLHttpRequest")[,;]? *$/gmu
 	for (const path of readdirSync(built, { recursive: true, withFileTypes: true })) {
-		if (!path.isFile()) continue
+		if (!path.isFile()) {
+			continue
+		}
 		const contents = readFileSync(`${path.parentPath}/${path.name}`, "utf8")
 		const emittedMetadata = (path.parentPath + sep).startsWith(generated)
-		const code = emittedMetadata ? contents.replace(requestedWithMetadata, "") : contents
+		const code = emittedMetadata ? contents.replaceAll(requestedWithMetadata, "") : contents
 		assert.ok(!/\b(?:fetch\s*\(|XMLHttpRequest\b|WebSocket\b)/u.test(code), path.name)
 	}
 })
 
 for (const folder of ["providers", "services"]) {
-	test(`catalog/${folder} holds vendor facts`, () => {
+	void test(`catalog/${folder} holds vendor facts`, () => {
 		for (const file of readdirSync(new URL(`catalog/${folder}/`, root))) {
-			if (!file.endsWith(".yaml")) continue
+			if (!file.endsWith(".yaml")) {
+				continue
+			}
 			const source = read(`catalog/${folder}/${file}`)
 			assert.ok(!/checkfu/iu.test(source), file)
 			const definition = readDefinition(file, source)
@@ -37,7 +41,7 @@ for (const folder of ["providers", "services"]) {
 	})
 }
 
-test("the source age report shows old vendor pages oldest first", () => {
+void test("the source age report shows old vendor pages oldest first", () => {
 	const report = execFileSync(process.execPath, ["scripts/generate.mjs", "--stale", "0"], {
 		cwd: root,
 		encoding: "utf8",

@@ -8,7 +8,7 @@ const issuer = "https://issuer.example.test"
 const audience = "fixture-application"
 const url = issuer + "/keys"
 const keyId = "fixture-key"
-const time = 1765152000
+const time = 1_765_152_000
 const nowMs = time * 1000
 const serviceUrl = "https://tickets.example.test/connector"
 const body = Buffer.from(
@@ -75,7 +75,7 @@ const delivery = ({ claims = {}, protectedHeader = {}, payload = body } = {}) =>
 	}
 }
 
-test("a private JWT webhook checks the sender and leaves unsigned delivery metadata claimed", async () => {
+void test("a private JWT webhook checks the sender and leaves unsigned delivery metadata claimed", async () => {
 	const source = defineService(definition)
 	assert.deepEqual(webhookKeysUrl(source), { url, maxAgeSeconds: 600 })
 	assert.deepEqual(await verifyWebhook(source, delivery(), [], options), {
@@ -89,7 +89,7 @@ test("a private JWT webhook checks the sender and leaves unsigned delivery metad
 	})
 })
 
-test("key selection accepts a large rotating public key set with one matching key", async () => {
+void test("key selection accepts a large rotating public key set with one matching key", async () => {
 	const source = defineService(definition)
 	const keys = [...Array.from({ length: 300 }, (_, i) => ({ ...key, kid: `unmatched-${i}` })), key]
 	assert.equal(
@@ -103,7 +103,7 @@ test("key selection accepts a large rotating public key set with one matching ke
 	)
 })
 
-test("JWT verification refuses altered claims, stale keys, ambiguous keys, and unnamed algorithms", async () => {
+void test("JWT verification refuses altered claims, stale keys, ambiguous keys, and unnamed algorithms", async () => {
 	const source = defineService(definition)
 	for (const claims of [
 		{ iss: "https://wrong.example.test" },
@@ -147,7 +147,7 @@ test("JWT verification refuses altered claims, stale keys, ambiguous keys, and u
 	)
 })
 
-test("JWT diagnostics report the proof without including bearer tokens, bodies, or keys", async () => {
+void test("JWT diagnostics report the proof without including bearer tokens, bodies, or keys", async () => {
 	const source = defineService(definition)
 	const request = delivery()
 	const steps = await explain(source, request, [], options)

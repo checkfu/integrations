@@ -35,7 +35,7 @@ const initialized = {
 	result: { protocolVersion: "2025-11-25", serverInfo: { name: "Example" } },
 }
 
-test("the installed curated catalog supplies addresses, auth methods, and registration declarations", () => {
+void test("the installed curated catalog supplies addresses, auth methods, and registration declarations", () => {
 	const inputs = curatedMcpInputs()
 	const expected = catalog.filter(({ capabilities }) =>
 		capabilities.some((item) => item.surface === "mcp"),
@@ -57,7 +57,7 @@ test("the installed curated catalog supplies addresses, auth methods, and regist
 	}
 })
 
-test("input selection rejects unsafe addresses and leaves defaulted templates unprobed", async () => {
+void test("input selection rejects unsafe addresses and leaves defaulted templates unprobed", async () => {
 	const installed = {
 		templated: setup(
 			"https://{host}/mcp",
@@ -125,7 +125,7 @@ test("input selection rejects unsafe addresses and leaves defaulted templates un
 	)
 })
 
-test("the report probes every declared MCP host choice and never fills private tenant fields", async () => {
+void test("the report probes every declared MCP host choice and never fills private tenant fields", async () => {
 	const choices = [
 		{ value: "us", hosts: { mcp: "mcp.vendor.com" } },
 		{ value: "eu", hosts: { mcp: "mcp.eu.vendor.com" } },
@@ -161,7 +161,10 @@ test("the report probes every declared MCP host choice and never fills private t
 		calls.push(url)
 		return response(429)
 	})
-	assert.deepEqual(calls.sort(), ["https://mcp.eu.vendor.com/mcp", "https://mcp.vendor.com/mcp"])
+	assert.deepEqual(
+		calls.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
+		["https://mcp.eu.vendor.com/mcp", "https://mcp.vendor.com/mcp"],
+	)
 	assert.deepEqual(report.summary, {
 		curated: 2,
 		uniqueTargets: 2,
@@ -173,7 +176,7 @@ test("the report probes every declared MCP host choice and never fills private t
 	assert.match(formatCuratedMcpSummary(report), /regional \(region=eu\)/u)
 })
 
-test("the report observes public registration without credentials or tool calls and deduplicates addresses", async (t) => {
+void test("the report observes public registration without credentials or tool calls and deduplicates addresses", async (t) => {
 	const primary = "https://vendor.com/mcp"
 	const refused = "https://other-vendor.com/mcp"
 	const metadata = "https://vendor.com/discovery"
@@ -203,7 +206,9 @@ test("the report observes public registration without credentials or tool calls 
 				return response(401)
 			}
 			assert.equal(request.body, undefined)
-			if (url === metadata) return json({ resource: primary, authorization_servers: [issuer] })
+			if (url === metadata) {
+				return json({ resource: primary, authorization_servers: [issuer] })
+			}
 			assert.equal(url, issuer + "/.well-known/oauth-authorization-server")
 			return json({
 				issuer,
@@ -216,13 +221,13 @@ test("the report observes public registration without credentials or tool calls 
 	)
 	assert.equal(calls.filter(([url]) => url === primary).length, 1)
 	assert.deepEqual(
-		calls.slice().sort(),
+		calls.slice().sort((a, b) => (String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0)),
 		[
 			[primary, "POST"],
 			[refused, "POST"],
 			[metadata, "GET"],
 			[issuer + "/.well-known/oauth-authorization-server", "GET"],
-		].sort(),
+		].sort((a, b) => (String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0)),
 	)
 	assert.deepEqual(report.summary, {
 		curated: 3,
@@ -255,7 +260,7 @@ test("the report observes public registration without credentials or tool calls 
 	assert.equal(await readFile(join(directory, "curated-mcp-discovery.md"), "utf8"), summary)
 })
 
-test("curated declarations can match any advertised registration method while index preference stays stable", async () => {
+void test("curated declarations can match any advertised registration method while index preference stays stable", async () => {
 	const url = "https://vendor.com/mcp"
 	const resource = "https://vendor.com/discovery"
 	const issuer = "https://login.vendor.com"
@@ -263,9 +268,12 @@ test("curated declarations can match any advertised registration method while in
 		vendor: { mcp: { registration: "dynamic" } },
 	})
 	const sendWith = (registration) => (address) => {
-		if (address === url)
+		if (address === url) {
 			return response(401, "", { "www-authenticate": `Bearer resource_metadata="${resource}"` })
-		if (address === resource) return json({ resource: url, authorization_servers: [issuer] })
+		}
+		if (address === resource) {
+			return json({ resource: url, authorization_servers: [issuer] })
+		}
 		assert.equal(address, `${issuer}/.well-known/oauth-authorization-server`)
 		return json({
 			issuer,
@@ -291,7 +299,7 @@ test("curated declarations can match any advertised registration method while in
 	assert.deepEqual(refused.entries[0].observedRegistrations, ["client_id_document"])
 })
 
-test("strict discovery leaves blocked or malformed metadata inconclusive", async () => {
+void test("strict discovery leaves blocked or malformed metadata inconclusive", async () => {
 	const url = "https://vendor.com/mcp"
 	const row = { url, auth: "key", transport: "streamable-http" }
 	for (const metadata of [
@@ -314,7 +322,7 @@ test("strict discovery leaves blocked or malformed metadata inconclusive", async
 	assert.equal(await classifyMcp(row, () => response(401), { strictDiscovery: true }), null)
 })
 
-test("invalid challenge or registration addresses cannot imply a curated registration mode", async () => {
+void test("invalid challenge or registration addresses cannot imply a curated registration mode", async () => {
 	const url = "https://vendor.com/mcp"
 	const row = { url, auth: "unknown", transport: "streamable-http" }
 	const unsafeChallenge = {
@@ -336,8 +344,12 @@ test("invalid challenge or registration addresses cannot imply a curated registr
 	const metadata = "https://vendor.com/.well-known/oauth-protected-resource/mcp"
 	const issuer = "https://login.vendor.com"
 	const send = (address) => {
-		if (address === url) return json(initialized)
-		if (address === metadata) return json({ resource: url, authorization_servers: [issuer] })
+		if (address === url) {
+			return json(initialized)
+		}
+		if (address === metadata) {
+			return json({ resource: url, authorization_servers: [issuer] })
+		}
 		assert.equal(address, issuer + "/.well-known/oauth-authorization-server")
 		return json({
 			issuer,
@@ -350,7 +362,7 @@ test("invalid challenge or registration addresses cannot imply a curated registr
 	assert.equal(await classifyMcp(row, send, { strictDiscovery: true }), null)
 })
 
-test("discovery limits concurrent targets and counts request failures as inconclusive", async () => {
+void test("discovery limits concurrent targets and counts request failures as inconclusive", async () => {
 	const entries = Array.from({ length: 30 }, (_, i) => entry(`id-${i}`))
 	const inputs = curatedMcpInputs(entries, (id) => setup(`https://vendor.com/${id}`), {})
 	let inFlight = 0

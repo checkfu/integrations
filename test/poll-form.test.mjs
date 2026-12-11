@@ -20,7 +20,7 @@ const nowMs = Date.parse("2026-12-07T12:00:00Z")
 const json = (...tickets) => ({ data: { tickets } })
 const record = { id: "new-ticket", updated_at: "2026-12-07T12:00:01Z" }
 
-test("private poll forms use the catalog request and cursor rules with separately held credentials", () => {
+void test("private poll forms use the catalog request and cursor rules with separately held credentials", () => {
 	const token = "separate-fixture-token"
 	const source = fromForm("poll", { ...input, token })
 	assert.equal(forms.poll.credential.secret, true)
@@ -70,7 +70,7 @@ test("private poll forms use the catalog request and cursor rules with separatel
 	assert.equal(next.searchParams.get("page"), "2")
 })
 
-test("private polling forms reject conflicting request settings and ambiguous URLs", () => {
+void test("private polling forms reject conflicting request settings and ambiguous URLs", () => {
 	assert.throws(
 		() => fromForm("poll", { ...input, url: "https://tickets.example.test/v1/items?limit=99" }),
 		/url:/u,

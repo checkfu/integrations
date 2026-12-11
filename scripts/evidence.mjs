@@ -42,6 +42,9 @@ export const localFixtureRuntimeEvidence = Object.freeze({
 })
 
 // The strongest evidence a capability has. Order: sdk > example > openapi > probe > none.
+// Only an example that names the vendor page it was copied from counts.
+const copied = (examples) => (examples ?? []).some((example) => example.source !== undefined)
+
 export function capabilityEvidence(
 	id,
 	definition,
@@ -53,20 +56,23 @@ export function capabilityEvidence(
 		const evidence = webhookEvidence(id, definition)
 		return evidence === "sdk" || evidence === "example" ? evidence : "none"
 	}
-	if (surface === "poll")
+	if (surface === "poll") {
 		return (surfaces.poll ?? []).some((recipe) => recipe.examples?.length > 0) ? "example" : "none"
+	}
 	if (surface === "api") {
-		if (apiSdkEvidence.includes(id)) return "sdk"
+		if (apiSdkEvidence.includes(id)) {
+			return "sdk"
+		}
 		const api = surfaces.api ?? {}
-		// Only an example that names the vendor page it was copied from counts.
-		const copied = (examples) => (examples ?? []).some((example) => example.source !== undefined)
 		if (
 			copied(api.check?.examples) ||
 			(api.actions ?? []).some((action) => copied(action.examples))
-		)
+		) {
 			return "example"
-		if (Object.values(conformance[id]?.operations ?? {}).some((result) => result === "ok"))
+		}
+		if (Object.values(conformance[id]?.operations ?? {}).some((result) => result === "ok")) {
 			return "openapi"
+		}
 	}
 	return probes[id]?.[surface]?.ok === true ? "probe" : "none"
 }
@@ -83,22 +89,28 @@ export function capabilityEvidenceTiers(
 	let scriptedContract = null
 	if (surface === "webhook") {
 		const evidence = webhookEvidence(id, definition)
-		if (evidence === "sdk" || evidence === "example") scriptedContract = evidence
+		if (evidence === "sdk" || evidence === "example") {
+			scriptedContract = evidence
+		}
 	} else if (surface === "poll") {
-		if ((surfaces.poll ?? []).some((recipe) => recipe.examples?.length > 0))
+		if ((surfaces.poll ?? []).some((recipe) => recipe.examples?.length > 0)) {
 			scriptedContract = "example"
+		}
 	} else if (surface === "api") {
-		if (apiSdkEvidence.includes(id)) scriptedContract = "sdk"
-		else {
+		if (apiSdkEvidence.includes(id)) {
+			scriptedContract = "sdk"
+		} else {
 			const api = surfaces.api ?? {}
-			const copied = (examples) => (examples ?? []).some((example) => example.source !== undefined)
 			if (
 				copied(api.check?.examples) ||
 				(api.actions ?? []).some((action) => copied(action.examples))
-			)
+			) {
 				scriptedContract = "example"
-			else if (Object.values(conformance[id]?.operations ?? {}).some((result) => result === "ok"))
+			} else if (
+				Object.values(conformance[id]?.operations ?? {}).some((result) => result === "ok")
+			) {
 				scriptedContract = "openapi"
+			}
 		}
 	} else if (surface === "channel") {
 		if (

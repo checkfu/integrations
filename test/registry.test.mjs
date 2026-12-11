@@ -8,7 +8,7 @@ const official = JSON.parse(
 	readFileSync(new URL("./fixtures/registry/official.json", import.meta.url), "utf8"),
 )
 
-test("official registry entries become connector definitions without embedded credentials", () => {
+void test("official registry entries become connector definitions without embedded credentials", () => {
 	const connectors = official.servers.map(fromRegistryEntry)
 	assert.deepEqual(
 		connectors.filter(Boolean).map(({ id, tier, mcp }) => [id, tier, mcp.transport, mcp.auth]),
@@ -22,7 +22,7 @@ test("official registry entries become connector definitions without embedded cr
 	assert.equal(connectors[1], null)
 })
 
-test("requests streamable HTTP over SSE independent of registry listing order", () => {
+void test("requests streamable HTTP over SSE independent of registry listing order", () => {
 	const input = {
 		name: "com.example/search",
 		remotes: [
@@ -33,7 +33,7 @@ test("requests streamable HTTP over SSE independent of registry listing order", 
 	assert.equal(fromRegistryEntry(input)?.mcp.url, "https://mcp.example.com/mcp")
 })
 
-test("registry records refuse unsafe and ambiguous remote addresses", () => {
+void test("registry records refuse unsafe and ambiguous remote addresses", () => {
 	for (const url of [
 		"http://example.com/mcp",
 		"https://local.network.internal/mcp",
@@ -48,7 +48,7 @@ test("registry records refuse unsafe and ambiguous remote addresses", () => {
 		"https://{host}.example.com/mcp",
 		"https://example.com/mcp{path}",
 		"https://example.com./mcp",
-		"https://example.net\\mcp",
+		String.raw`https://example.net\mcp`,
 	]) {
 		assert.equal(
 			fromRegistryEntry({
@@ -78,7 +78,7 @@ test("registry records refuse unsafe and ambiguous remote addresses", () => {
 	)
 })
 
-test("candidate import requires active domain ownership and deduplicates equivalent address spelling", async () => {
+void test("candidate import requires active domain ownership and deduplicates equivalent address spelling", async () => {
 	const { addressKey, candidate, registryOwnsAddress } = await import("../scripts/import-index.mjs")
 	const row = candidate(official.servers[0], "2026-12-07")
 	assert.equal(row.found, "2026-12-07")

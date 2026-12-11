@@ -1,16 +1,16 @@
 import linear from "@checkfu/integrations/connectors/linear"
 import { providerNames } from "@checkfu/integrations/provider-names"
 import { catalogByKind } from "@checkfu/integrations/catalog"
-import { connectors, type ConnectorDefinition } from "@checkfu/integrations/connectors"
-import { webhookSetup, type WebhookSetup } from "@checkfu/integrations/webhook-setup"
-import { verifyWebhook, type WebhookVerification } from "@checkfu/integrations/webhooks"
+import { connectors } from "@checkfu/integrations/connectors"
+import type { ConnectorDefinition } from "@checkfu/integrations/connectors"
+import { webhookSetup } from "@checkfu/integrations/webhook-setup"
+import type { WebhookSetup } from "@checkfu/integrations/webhook-setup"
+import { verifyWebhook } from "@checkfu/integrations/webhooks"
+import type { WebhookVerification } from "@checkfu/integrations/webhooks"
 import slack from "@checkfu/integrations/services/slack"
 import openai from "@checkfu/integrations/providers/openai"
-import {
-	validateDefinition,
-	type ServiceDefinition,
-	type ProviderDefinition,
-} from "@checkfu/integrations/validate"
+import { validateDefinition } from "@checkfu/integrations/validate"
+import type { ServiceDefinition, ProviderDefinition } from "@checkfu/integrations/validate"
 
 const connector: ConnectorDefinition = connectors.linear
 const delivery: Promise<WebhookVerification> = verifyWebhook(

@@ -1,5 +1,7 @@
 export async function readJson(response: Response, limit: number): Promise<unknown> {
-	if (response.body === null) return null
+	if (response.body === null) {
+		return null
+	}
 	const reader = response.body.getReader()
 	const decode = new TextDecoder("utf-8", { fatal: true })
 	let size = 0
@@ -7,7 +9,9 @@ export async function readJson(response: Response, limit: number): Promise<unkno
 	try {
 		for (;;) {
 			const part = await reader.read()
-			if (part.done) return JSON.parse(result + decode.decode())
+			if (part.done) {
+				return JSON.parse(result + decode.decode())
+			}
 			size += part.value.byteLength
 			if (size > limit) {
 				await reader.cancel()

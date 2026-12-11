@@ -1,13 +1,13 @@
 import { safePath } from "./api-document.js"
 import type { ServiceDefinition } from "./definition.js"
-import { readFields } from "./form-fields.js"
+import { readFields, requiredValue } from "./form-fields.js"
 import type { FormValues, GuidedField } from "./form-fields.js"
 import { integrationUrl } from "./templates.js"
 import { forms, webhookFromForm } from "./webhook-forms.js"
 import type { WebhookFormKind } from "./webhook-forms.js"
 
 const replyCredential = { id: "token", label: "Reply bearer token", secret: true } as const
-const bodyPath = "^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*$"
+const bodyPath = String.raw`^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$`
 const jsonKey = "^[A-Za-z0-9_-]+$"
 const verifierField: GuidedField = {
 	id: "verifier",
@@ -20,7 +20,7 @@ const verifierField: GuidedField = {
 	],
 }
 
-const fields: readonly GuidedField[] = [
+const fields: ReadonlyArray<GuidedField> = [
 	verifierField,
 	{
 		id: "event_path",
@@ -108,11 +108,12 @@ const fields: readonly GuidedField[] = [
 
 export const channelForm = { fields, verifiers: forms.webhook, replyCredential } as const
 
+const isWebhookFormKind = (value: string): value is WebhookFormKind =>
+	Object.hasOwn(forms.webhook, value)
+
 export function channelFromForm(input: FormValues): ServiceDefinition {
 	const values = readFields(fields, input)
 	const {
-		verifier,
-		message_event,
 		message_id,
 		account,
 		space,
@@ -120,33 +121,43 @@ export function channelFromForm(input: FormValues): ServiceDefinition {
 		text,
 		thread,
 		kind,
-		reply_url,
-		reply_space,
-		reply_text,
 		reply_thread,
 		reply_response_id,
 		reply_idempotency_key,
 	} = values
-	const webhook = webhookFromForm(verifier as WebhookFormKind, input)
+	const verifier = requiredValue(values, "verifier")
+	const message_event = requiredValue(values, "message_event")
+	const reply_url = requiredValue(values, "reply_url")
+	const reply_space = requiredValue(values, "reply_space")
+	const reply_text = requiredValue(values, "reply_text")
+	if (!isWebhookFormKind(verifier)) {
+		throw new Error("kind: unknown webhook form")
+	}
+	const webhook = webhookFromForm(verifier, input)
 	if (account !== undefined && verifier === "shared_token") {
 		throw new Error("account: account routing requires a signed delivery")
 	}
 
 	let endpoint: URL
-	const path = /^https:\/\/[^/]+(\/.*)?$/u.exec(reply_url!)?.[1] ?? "/"
+	const path = /^https:\/\/[^/]+(\/.*)?$/u.exec(reply_url)?.[1] ?? "/"
 	try {
-		endpoint = integrationUrl(reply_url!)
-		if (!safePath(path)) throw new Error("Unsafe reply path.")
+		endpoint = integrationUrl(reply_url)
+		if (!safePath(path)) {
+			throw new Error("Unsafe reply path.")
+		}
 	} catch {
 		throw new Error(
 			"reply_url: enter a fixed HTTPS endpoint with a safe path and no credentials, query, or fragment",
 		)
 	}
 
-	if (reply_space === reply_text) throw new Error("reply_text: use a separate field for reply text")
+	if (reply_space === reply_text) {
+		throw new Error("reply_text: use a separate field for reply text")
+	}
 	if (reply_thread !== undefined) {
-		if (thread === undefined)
+		if (thread === undefined) {
 			throw new Error("reply_thread: enter a thread field for incoming messages")
+		}
 		if (reply_thread === reply_text || reply_thread === reply_space) {
 			throw new Error("reply_thread: use a separate field for the reply thread")
 		}
@@ -178,7 +189,7 @@ export function channelFromForm(input: FormValues): ServiceDefinition {
 					...(account === undefined ? {} : { route: `{body.${account}}` }),
 					messages: [
 						{
-							event: message_event!,
+							event: message_event,
 							id: `{body.${message_id}}`,
 							kind: kind === "direct" ? "direct" : "shared",
 							space: `{body.${space}}`,
@@ -193,8 +204,8 @@ export function channelFromForm(input: FormValues): ServiceDefinition {
 						...(reply_idempotency_key === "required" ? { idempotency_key: true } : {}),
 						...(reply_response_id === undefined ? {} : { id: `{body.${reply_response_id}}` }),
 						body: {
-							[reply_space!]: "{address.space}",
-							[reply_text!]: "{text}",
+							[reply_space]: "{address.space}",
+							[reply_text]: "{text}",
 							...(reply_thread === undefined ? {} : { [reply_thread]: "{address.thread}" }),
 						},
 					},

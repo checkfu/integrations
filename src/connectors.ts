@@ -1,3 +1,4 @@
+import { isOwnKey } from "./own-key.js"
 import { connectors } from "./generated/connectors.js"
 import { headersForCredential, integrationUrl } from "./templates.js"
 import type {
@@ -17,7 +18,7 @@ export interface ConnectorDefinition {
 	readonly name: string
 	readonly mcp: McpSurface
 	readonly credentials: Readonly<Record<string, CredentialDefinition>>
-	readonly settings?: readonly SettingField[]
+	readonly settings?: ReadonlyArray<SettingField>
 }
 
 export type ConnectorId = keyof typeof connectors
@@ -25,13 +26,18 @@ export type ConnectorInput = string | ServiceDefinition | ConnectorDefinition
 
 function getConnector(source: ConnectorInput): ConnectorDefinition {
 	if (typeof source === "string") {
-		if (!Object.hasOwn(connectors, source)) throw new Error(`Unknown connector: ${source}`)
-		return connectors[source as ConnectorId]
+		if (!isOwnKey(connectors, source)) {
+			throw new Error(`Unknown connector: ${source}`)
+		}
+		return connectors[source]
 	}
-	if ("mcp" in source) return source
+	if ("mcp" in source) {
+		return source
+	}
 	const { credentials, settings, surfaces } = source.reference
-	if (surfaces.mcp === undefined)
+	if (surfaces.mcp === undefined) {
 		throw new Error(`Service does not describe an MCP address: ${source.id}`)
+	}
 	return {
 		name: source.name,
 		mcp: surfaces.mcp,

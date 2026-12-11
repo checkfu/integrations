@@ -13,13 +13,17 @@ export async function verifyToken(
 	secret: string,
 	maxLength: number,
 ): Promise<SignatureResult> {
-	const valid = (value: unknown): value is string =>
+	const valid = <T>(value: T): value is T & string =>
 		typeof value === "string" &&
 		value.length > 0 &&
 		value.length <= maxLength &&
 		/^[!-~]+$/u.test(value)
-	if (!valid(secret)) return "secret"
-	if (!valid(token)) return "signature"
+	if (!valid(secret)) {
+		return "secret"
+	}
+	if (!valid(token)) {
+		return "signature"
+	}
 	// A blinded MAC lets Web Crypto compare the two values without an early-exit string comparison.
 	const key = await crypto.subtle.importKey(
 		"raw",

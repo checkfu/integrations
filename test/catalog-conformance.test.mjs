@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { evaluateCatalogConformance } from "../scripts/catalog-conformance.mjs"
 import { emulatorRuntimeEvidence } from "../scripts/evidence.mjs"
 
-test("full-catalog YAML conformance checks curated and custom parity and preserves roadmap floors", () => {
+void test("full-catalog YAML conformance checks curated and custom parity and preserves roadmap floors", () => {
 	const { summary, rows } = evaluateCatalogConformance()
 	assert.equal(summary.failedRows, 0)
 	assert.equal(summary.curatedPassed, summary.rowsTotal)
@@ -39,7 +39,7 @@ test("full-catalog YAML conformance checks curated and custom parity and preserv
 	assert.ok(summary.evidenceTiers.scriptedRuntime.emulateDev >= 2)
 })
 
-test("every service credited with emulate.dev runtime evidence is exercised in vendor-delivery tests", () => {
+void test("every service credited with emulate.dev runtime evidence is exercised in vendor-delivery tests", () => {
 	const deliveryTests = readFileSync(new URL("./vendor-delivery.test.mjs", import.meta.url), "utf8")
 	for (const id of Object.keys(emulatorRuntimeEvidence)) {
 		assert.ok(

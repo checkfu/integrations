@@ -49,7 +49,7 @@ function profileService(overrides = {}) {
 						challenge: "signed_body",
 						subscription_header: "x-mcp-subscription-id",
 						replay: "unsupported",
-						lease: { renewable: true, default_ttl_seconds: 86400, max_ttl_seconds: 604800 },
+						lease: { renewable: true, default_ttl_seconds: 86_400, max_ttl_seconds: 604_800 },
 						reconciliation: {
 							matching_tuple_resubscribe: true,
 							source: "https://docs.events.example.com/mcp-events#idempotency",
@@ -77,7 +77,7 @@ function profileService(overrides = {}) {
 	})
 }
 
-test("validated MCP Events YAML profiles compile identically and reject unsafe declarations", () => {
+void test("validated MCP Events YAML profiles compile identically and reject unsafe declarations", () => {
 	const valid = defineService(profileService())
 	const compiled = mcpEventProfile(valid)
 	assert.deepEqual(compiled, {
@@ -87,7 +87,7 @@ test("validated MCP Events YAML profiles compile identically and reject unsafe d
 		challenge: "signed_body",
 		subscriptionHeader: "x-mcp-subscription-id",
 		replay: "unsupported",
-		lease: { renewable: true, defaultTtlSeconds: 86400, maxTtlSeconds: 604800 },
+		lease: { renewable: true, defaultTtlSeconds: 86_400, maxTtlSeconds: 604_800 },
 		reconciliation: {
 			matchingTupleResubscribe: true,
 			source: "https://docs.events.example.com/mcp-events#idempotency",
@@ -161,7 +161,7 @@ test("validated MCP Events YAML profiles compile identically and reject unsafe d
 				source: "http://insecure.example.com/docs",
 			},
 		},
-		{ arguments: { max_bytes: 65536 } },
+		{ arguments: { max_bytes: 65_536 } },
 		{ arguments: { max_depth: 32 } },
 		{ arguments: { max_nodes: 2048 } },
 		{
@@ -180,7 +180,7 @@ test("validated MCP Events YAML profiles compile identically and reject unsafe d
 	}
 })
 
-test("stateful MCP Events fixture exercises discovery, 2-page list, signed challenge, lost-reply recovery, replay dedup, and cleanup", async () => {
+void test("stateful MCP Events fixture exercises discovery, 2-page list, signed challenge, lost-reply recovery, replay dedup, and cleanup", async () => {
 	const nowMs = Date.parse("2026-10-11T00:00:00Z")
 	const secret = "whsec_" + Buffer.alloc(32, 9).toString("base64")
 	const callbackUrl = "https://callbacks.example.com/inbound/mcp_1"
@@ -215,10 +215,14 @@ test("stateful MCP Events fixture exercises discovery, 2-page list, signed chall
 		const res = await server.rpc(mcpEventListRequest(reqId, cursor), { authorization: auth })
 		const parsed = readMcpEventList(res.body, reqId)
 		assert.equal(parsed.ok, true)
-		if (!parsed.ok) break
+		if (!parsed.ok) {
+			break
+		}
 		discovered.push(...parsed.webhookEvents)
 		cursor = parsed.nextCursor
-		if (cursor === undefined) break
+		if (cursor === undefined) {
+			break
+		}
 	}
 	assert.deepEqual(discovered, ["message.received", "message.sent"])
 
@@ -250,7 +254,9 @@ test("stateful MCP Events fixture exercises discovery, 2-page list, signed chall
 	const subRes = await server.rpc(subRetry, { authorization: auth, onChallenge })
 	const lease = readMcpEventLease(subRes.body, "sub_req_2", { nowMs })
 	assert.equal(lease.ok, true)
-	if (!lease.ok) throw new Error("Expected confirmed lease")
+	if (!lease.ok) {
+		throw new Error("Expected confirmed lease")
+	}
 	assert.equal(lease.id, "sub_1")
 	assert.deepEqual(server.snapshot(), { revoked: false, leaseCount: 1, leaseIds: ["sub_1"] })
 
@@ -264,7 +270,9 @@ test("stateful MCP Events fixture exercises discovery, 2-page list, signed chall
 			expectedSubscriptionId: lease.id,
 		})
 		assert.equal(checked.ok, true)
-		if (checked.ok && checked.kind === "event") seenEvents.add(checked.id)
+		if (checked.ok && checked.kind === "event") {
+			seenEvents.add(checked.id)
+		}
 	}
 	assert.deepEqual([...seenEvents], ["evt_001"])
 
@@ -299,7 +307,9 @@ test("stateful MCP Events fixture exercises discovery, 2-page list, signed chall
 		expectedId: lease.id,
 	})
 	assert.equal(renewed.ok, true)
-	if (renewed.ok) assert.ok(Date.parse(renewed.refreshBefore) > Date.parse(lease.refreshBefore))
+	if (renewed.ok) {
+		assert.ok(Date.parse(renewed.refreshBefore) > Date.parse(lease.refreshBefore))
+	}
 
 	// 6. Idempotent cleanup removes the lease once; revoked credentials are denied
 	const unsub1 = await server.rpc(mcpEventUnsubscribeRequest("unsub_1", target), {
@@ -318,11 +328,11 @@ test("stateful MCP Events fixture exercises discovery, 2-page list, signed chall
 	assert.deepEqual(readMcpEventCapabilities(denied.body, "disc_revoked"), {
 		ok: false,
 		reason: "remote_error",
-		code: -32001,
+		code: -32_001,
 	})
 })
 
-test("profile without matching_tuple_resubscribe keeps ambiguous subscribe uncertain instead of creating duplicate leases", async () => {
+void test("profile without matching_tuple_resubscribe keeps ambiguous subscribe uncertain instead of creating duplicate leases", async () => {
 	const nowMs = Date.parse("2026-10-11T00:00:00Z")
 	const secret = "whsec_" + Buffer.alloc(32, 3).toString("base64")
 	const callbackUrl = "https://callbacks.example.com/inbound/mcp_2"

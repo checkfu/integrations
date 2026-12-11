@@ -1,3 +1,4 @@
+import { isList } from "./json.js"
 import type {
 	CredentialAcceptance,
 	CredentialDefinition,
@@ -13,7 +14,7 @@ interface McpSetupAuthenticationDescription {
 
 export type McpSetupAuthentication = McpSetupAuthenticationDescription &
 	(
-		| { readonly kind: "oauth"; readonly clientSetup?: readonly string[] }
+		| { readonly kind: "oauth"; readonly clientSetup?: ReadonlyArray<string> }
 		| { readonly kind: "basic" | "manual" }
 		| { readonly kind: "header"; readonly header: string; readonly format: "raw" | "bearer" }
 	)
@@ -21,8 +22,8 @@ export type McpSetupAuthentication = McpSetupAuthenticationDescription &
 export interface McpSetup {
 	readonly name: string
 	readonly url: string
-	readonly settings: readonly SettingField[]
-	readonly authentication: readonly McpSetupAuthentication[]
+	readonly settings: ReadonlyArray<SettingField>
+	readonly authentication: ReadonlyArray<McpSetupAuthentication>
 }
 
 function authentication(
@@ -33,7 +34,7 @@ function authentication(
 	const description = { label, ...(typeof permissions === "string" ? { permissions } : {}) }
 	if (credential.type === "oauth" || credential.type === "oauth_discovered") {
 		const setup = credential.client?.setup
-		const clientSetup = Array.isArray(setup) ? [...setup] : []
+		const clientSetup = isList(setup) ? [...setup] : []
 		return {
 			kind: "oauth",
 			...description,
@@ -42,8 +43,12 @@ function authentication(
 				: {}),
 		}
 	}
-	if (send === undefined || "path" in send) return { kind: "manual", ...description }
-	if ("basic" in send) return { kind: "basic", ...description }
+	if (send === undefined || "path" in send) {
+		return { kind: "manual", ...description }
+	}
+	if ("basic" in send) {
+		return { kind: "basic", ...description }
+	}
 	const template = /^(Bearer )?\{([A-Za-z][A-Za-z0-9_-]*)\}$/u.exec(send.value)
 	if (
 		credential.type !== "secret" ||
@@ -65,7 +70,9 @@ function authentication(
 
 export function configuredMcpSetup({ name, reference }: ServiceDefinition): McpSetup | undefined {
 	const mcp = reference.surfaces.mcp
-	if (mcp === undefined) return undefined
+	if (mcp === undefined) {
+		return undefined
+	}
 	const names = settingNames(mcp.url)
 	return {
 		name,

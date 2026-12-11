@@ -58,7 +58,7 @@ function verifyRaw(raw, source) {
 	return verifyWebhook(source, { headers, body: Buffer.from(raw) }, secret, { nowMs })
 }
 
-test("signed header and body coordinates must match before routing an event", async () => {
+void test("signed header and body coordinates must match before routing an event", async () => {
 	const valid = await verify(payload)
 	assert.equal(valid.ok, true)
 	assert.equal(valid.id, delivery)
@@ -72,7 +72,7 @@ test("signed header and body coordinates must match before routing an event", as
 	}
 })
 
-test("an unsigned header and a partial verifier cannot authorize an equality condition", async () => {
+void test("an unsigned header and a partial verifier cannot authorize an equality condition", async () => {
 	for (const events of /** @type {EventsOverrides[]} */ ([
 		{ require_equal: [["{header.x-project}", "{body.projectId}"]] },
 		{ require_equal: [["{body.projectId}", "project_one"]] },
@@ -85,7 +85,7 @@ test("an unsigned header and a partial verifier cannot authorize an equality con
 	}
 })
 
-test("explicit signed integer metadata accepts only safe, positive JSON numbers", async () => {
+void test("explicit signed integer metadata accepts only safe, positive JSON numbers", async () => {
 	const fields = { event_account: "{body.workspace}", event_id: "{body.sequence}" }
 	const numeric = definition({
 		...fields,
@@ -109,7 +109,7 @@ test("explicit signed integer metadata accepts only safe, positive JSON numbers"
 	assert.equal(unformatted.account, null)
 })
 
-test("integer metadata must be one fully signed JSON field", async () => {
+void test("integer metadata must be one fully signed JSON field", async () => {
 	for (const fields of /** @type {EventsOverrides[]} */ ([
 		{ event_account: "{header.x-project}" },
 		{ event_account: "workspace-{body.workspace}" },
@@ -145,7 +145,7 @@ test("integer metadata must be one fully signed JSON field", async () => {
 	}
 })
 
-test("signed 64-bit identifiers preserve adjacent values above the safe integer limit", async () => {
+void test("signed 64-bit identifiers preserve adjacent values above the safe integer limit", async () => {
 	const numeric = definition({
 		event_account: "{body.data.ownerId}",
 		event_id: "{body.sequence}",
@@ -168,7 +168,7 @@ test("signed 64-bit identifiers preserve adjacent values above the safe integer 
 	}
 })
 
-test("signed mixed-width identifiers accept exact positive numbers and canonical decimal strings", async () => {
+void test("signed mixed-width identifiers accept exact positive numbers and canonical decimal strings", async () => {
 	const source = definition({
 		event_account: "{body.data.ownerId}",
 		field_formats: { account: "positive_int64_or_string" },
@@ -203,7 +203,7 @@ test("signed mixed-width identifiers accept exact positive numbers and canonical
 	}
 })
 
-test("signed batch items each normalize their own numeric account", async () => {
+void test("signed batch items each normalize their own numeric account", async () => {
 	const numericBatch = definition({
 		batch: "body.events",
 		event_type: "{event.kind}",
@@ -228,7 +228,7 @@ test("signed batch items each normalize their own numeric account", async () => 
 	)
 })
 
-test("signed batch items read each wide integer under its own event", async () => {
+void test("signed batch items read each wide integer under its own event", async () => {
 	const numeric = definition({
 		batch: "body.events",
 		event_type: "{event.type}",
@@ -251,7 +251,7 @@ test("signed batch items read each wide integer under its own event", async () =
 	assert.deepEqual(await verifyRaw(raw, numeric), { ok: false, reason: "unknown_source" })
 })
 
-test("a signed event falls back only to another signed field", async () => {
+void test("a signed event falls back only to another signed field", async () => {
 	const withFallback = definition({ event_type_fallback: "{body.action}" })
 	const alternative = { ...payload, type: undefined, action: "membership_created" }
 	const selected = await verify(alternative, withFallback)

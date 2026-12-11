@@ -11,10 +11,10 @@ const secret = "test_telegram_receiver_token"
 // https://core.telegram.org/bots/api#setwebhook
 // https://core.telegram.org/bots/webhooks#testing-your-bot-with-updates
 const payload = {
-	update_id: 10000,
+	update_id: 10_000,
 	message: {
-		date: 1441645532,
-		chat: { id: 1111111, type: "private" },
+		date: 1_441_645_532,
+		chat: { id: 1_111_111, type: "private" },
 		message_id: 1365,
 		text: "/start",
 	},
@@ -25,7 +25,7 @@ const delivered = (body, token = secret) => ({
 	body: Buffer.from(JSON.stringify(body)),
 })
 
-test("Telegram shared-token proof keeps delivery fields as claims", async () => {
+void test("Telegram shared-token proof keeps delivery fields as claims", async () => {
 	assert.ok(webhookHeaders("telegram").includes(telegramTokenHeader))
 	const expected = {
 		ok: true,
@@ -40,7 +40,7 @@ test("Telegram shared-token proof keeps delivery fields as claims", async () => 
 		await verifyWebhook("telegram", delivered(payload), ["old_receiver_token", secret]),
 		expected,
 	)
-	const changed = { update_id: 10001, edited_message: payload.message }
+	const changed = { update_id: 10_001, edited_message: payload.message }
 	assert.deepEqual(await verifyWebhook("telegram", delivered(changed), secret), {
 		...expected,
 		payload: changed,
@@ -52,7 +52,7 @@ test("Telegram shared-token proof keeps delivery fields as claims", async () => 
 	assert.equal(result.claimed?.event, null)
 })
 
-test("Telegram refuses absent, changed, duplicated or oversized token proofs", async () => {
+void test("Telegram refuses absent, changed, duplicated or oversized token proofs", async () => {
 	for (const value of [null, "changed_receiver_token", `${secret}, ${secret}`, "x".repeat(257)]) {
 		assert.deepEqual(await verifyWebhook("telegram", delivered(payload, value), secret), {
 			ok: false,
@@ -69,7 +69,7 @@ test("Telegram refuses absent, changed, duplicated or oversized token proofs", a
 	await assert.rejects(signedRequest("telegram", JSON.stringify(payload), secret), /shared token/u)
 })
 
-test("a token in the JSON body cannot appear in a generated claim", async () => {
+void test("a token in the JSON body cannot appear in a generated claim", async () => {
 	const source = (event_type) =>
 		/** @type {any} */ ({
 			name: "Example",
@@ -99,7 +99,7 @@ test("a token in the JSON body cannot appear in a generated claim", async () => 
 // https://huggingface.co/docs/hub/en/webhooks#webhook-secret
 // https://huggingface.co/docs/hub/en/webhooks#event
 // https://huggingface.co/docs/hub/en/webhooks#delivery-and-retries
-test("Hugging Face proves receiver token possession and marks event metadata as untrusted", async () => {
+void test("Hugging Face proves receiver token possession and marks event metadata as untrusted", async () => {
 	const hubSecret = "test_hub_receiver_secret"
 	const event = { event: { action: "update", scope: "repo.content" }, webhook: { version: 3 } }
 	const request = (payload, token, deliveryId = "delivery-fixture") => ({
@@ -140,7 +140,7 @@ test("Hugging Face proves receiver token possession and marks event metadata as 
 	}
 })
 
-test("a shared token is visible ASCII within its length limit, on both sides", async () => {
+void test("a shared token is visible ASCII within its length limit, on both sides", async () => {
 	const proof = { header: "x-token", maxLength: 8 }
 	const check = (value, token = value) =>
 		verifySharedToken(proof, new Headers({ "x-token": token }), {}, value)
@@ -161,7 +161,7 @@ test("a shared token is visible ASCII within its length limit, on both sides", a
 	)
 })
 
-test("a missing token never matches, whatever the secret spells", async () => {
+void test("a missing token never matches, whatever the secret spells", async () => {
 	assert.equal(
 		await verifySharedToken({ header: "x-token", maxLength: 8 }, new Headers(), {}, "null"),
 		"signature",

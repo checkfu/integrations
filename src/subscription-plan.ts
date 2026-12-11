@@ -9,11 +9,15 @@ const headerName = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/u
 
 function apiHeaderTemplates(
 	api: ApiSurface,
-	selected: readonly string[] | undefined,
-	settings: readonly SettingField[] = [],
+	selected: ReadonlyArray<string> | undefined,
+	settings: ReadonlyArray<SettingField> = [],
 ): Readonly<Record<string, string>> | undefined {
-	if (selected === undefined) return undefined
-	if (!Array.isArray(selected)) throw new Error("Invalid subscription API headers.")
+	if (selected === undefined) {
+		return undefined
+	}
+	if (!Array.isArray(selected)) {
+		throw new Error("Invalid subscription API headers.")
+	}
 	const reserved = new Set([
 		"authorization",
 		"proxy-authorization",
@@ -31,16 +35,22 @@ function apiHeaderTemplates(
 		"upgrade",
 	])
 	for (const { send } of api.accepts ?? []) {
-		if (send === undefined || !("header" in send)) continue
+		if (send === undefined || !("header" in send)) {
+			continue
+		}
 		reserved.add(send.header.toLowerCase())
-		for (const extra of Object.keys(send.headers ?? {})) reserved.add(extra.toLowerCase())
+		for (const extra of Object.keys(send.headers ?? {})) {
+			reserved.add(extra.toLowerCase())
+		}
 	}
 	const settingsNames = new Set(
-		settings.filter((field) => field.secret !== true).map((field) => field.id),
+		settings.flatMap((field) => (field.secret === true ? [] : [field.id])),
 	)
 	const templates = new Map<string, string>()
 	for (const name of selected) {
-		if (typeof name !== "string") throw new Error("Invalid subscription API header.")
+		if (typeof name !== "string") {
+			throw new Error("Invalid subscription API header.")
+		}
 		const normalized = name.toLowerCase()
 		const available = Object.entries(api.headers ?? {}).filter(
 			([header]) => header.toLowerCase() === normalized,
@@ -67,7 +77,9 @@ export function configuredSubscription(source: ServiceDefinition): SubscriptionD
 		surfaces: { api, events },
 		settings,
 	} = reference
-	if (events === undefined) return null
+	if (events === undefined) {
+		return null
+	}
 	const registration = events.subscribe
 	const needsAccountPlans =
 		registration?.account_input !== undefined ||
@@ -78,8 +90,15 @@ export function configuredSubscription(source: ServiceDefinition): SubscriptionD
 		events.handshake !== undefined || needsAccountPlans
 			? webhookPlan(id, source)?.handshake
 			: undefined
-	if (api?.base_url === undefined || registration === undefined) return null
-	const { api_headers, response_example, event_types, ...subscribe } = registration
+	if (api?.base_url === undefined || registration === undefined) {
+		return null
+	}
+	const {
+		api_headers,
+		response_example: _responseExample,
+		event_types: _eventTypes,
+		...subscribe
+	} = registration
 	const provisioningAcknowledgement =
 		handshake?.kind === "response" && handshake.field === undefined
 	if (

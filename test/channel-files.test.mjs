@@ -13,7 +13,7 @@ const file = {
 	name: "ghostrap.png",
 	mimetype: "image/png",
 	filetype: "png",
-	size: 196920,
+	size: 196_920,
 	mode: "hosted",
 	is_external: false,
 	url_private: "https://files.slack.com/files-pri/T061EG9R6-F0RDC39U1/ghostrap.png",
@@ -37,7 +37,7 @@ const message = {
 	},
 }
 const secret = "local-slack-file-signing-fixture"
-const seconds = 1780000000
+const seconds = 1_780_000_000
 const options = { nowMs: seconds * 1000 }
 
 function signed(payload) {
@@ -59,7 +59,7 @@ const receive = (payload, source = "slack") =>
 	receiveChannel(source, signed(payload), secret, options)
 const withFiles = (files, text = "") => ({ ...message, event: { ...message.event, text, files } })
 
-test("Slack's signed hosted file DM yields a download without sending or adding credentials", async () => {
+void test("Slack's signed hosted file DM yields a download without sending or adding credentials", async () => {
 	const delivery = await receive(message)
 	assert.equal(delivery.account, message.team_id)
 	assert.equal(delivery.proof, "signature")
@@ -82,7 +82,7 @@ test("Slack's signed hosted file DM yields a download without sending or adding 
 		id: "F0RDC39U1",
 		name: "ghostrap.png",
 		mediaType: "image/png",
-		size: 196920,
+		size: 196_920,
 		credential: "bot_token",
 		scopes: ["files:read"],
 	})
@@ -106,7 +106,7 @@ test("Slack's signed hosted file DM yields a download without sending or adding 
 	)
 })
 
-test("Slack file metadata stays behind the original signature and ordinary local DM routing", async () => {
+void test("Slack file metadata stays behind the original signature and ordinary local DM routing", async () => {
 	const legitimate = signed(message)
 	const modified = withFiles([{ ...file, name: "changed.png" }])
 	assert.equal(
@@ -124,11 +124,12 @@ test("Slack file metadata stays behind the original signature and ordinary local
 		{ ...message.event, subtype: "file_share" },
 		{ ...message.event, subtype: "message_changed" },
 		{ ...message.event, bot_id: "B123" },
-	])
+	]) {
 		assert.deepEqual((await receive({ ...message, event })).messages, [])
+	}
 })
 
-test("Slack declines unsafe destinations and remote or incomplete descriptors without losing valid text", async () => {
+void test("Slack declines unsafe destinations and remote or incomplete descriptors without losing valid text", async () => {
 	const unsafe = [
 		"http://files.slack.com/files-pri/F/test.png",
 		"https://files.slack.com.evil.test/files-pri/F/test.png",
@@ -174,15 +175,16 @@ test("Slack declines unsafe destinations and remote or incomplete descriptors wi
 		{ id: file.id, mode: "file_access", file_access: "check_file_info" },
 		{ ...file, id: "bad\nfile" },
 		null,
-	])
+	]) {
 		assert.deepEqual((await receive(withFiles([descriptor]))).messages, [])
+	}
 
 	const encodedName = "https://files.slack.com/files-pri/F/download/file%20name.png"
 	const good = await receive(withFiles([{ ...file, url_private_download: encodedName }]))
 	assert.equal(good.messages[0].files[0].request.url, encodedName)
 })
 
-test("File projection limits untrusted collection and metadata sizes", async () => {
+void test("File projection limits untrusted collection and metadata sizes", async () => {
 	const tooMany = Array.from({ length: 21 }, (_, index) => ({ ...file, id: "F" + index }))
 	assert.deepEqual((await receive(withFiles(tooMany))).messages, [])
 	const repeated = await receive(
@@ -212,7 +214,7 @@ test("File projection limits untrusted collection and metadata sizes", async () 
 	)
 })
 
-test("The file response reader leaves a direct response streaming and cancels rejected bodies", async () => {
+void test("The file response reader leaves a direct response streaming and cancels rejected bodies", async () => {
 	const response = new Response(new Uint8Array([0, 130, 255]))
 	const bytes = await readChannelFile(response)
 	assert.equal(bytes, response.body)
@@ -233,7 +235,7 @@ test("The file response reader leaves a direct response streaming and cancels re
 	}
 })
 
-test("A custom signed channel uses the same file rules with its own paths, host and credential", async () => {
+void test("A custom signed channel uses the same file rules with its own paths, host and credential", async () => {
 	const custom = /** @type {any} */ (structuredClone(slack))
 	custom.id = "private-files"
 	const items = custom.reference.surfaces.channel.messages[0].files

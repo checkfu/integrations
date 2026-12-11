@@ -34,7 +34,9 @@ reference:
 		await writeFile(path, draft, { encoding: "utf8", flag: "wx" })
 		console.log(`Created ${path}. Fill in vendor facts and sources before generating the catalog.`)
 	} catch (error) {
-		if (error.code !== "EEXIST") throw error
+		if (error.code !== "EEXIST") {
+			throw error
+		}
 		console.error(`${path} already exists.`)
 		process.exitCode = 1
 	}

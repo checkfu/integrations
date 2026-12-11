@@ -79,7 +79,7 @@ const source = {
 	surfaces: { webhook: { setup: "import" } },
 }
 
-test("private SHA-512 webhook definitions verify the documented Onfleet calculation and preserve claim trust", async () => {
+void test("private SHA-512 webhook definitions verify the documented Onfleet calculation and preserve claim trust", async () => {
 	const definition = defineService(source)
 	assert.deepEqual([...webhookHeaders(definition)].sort(), [
 		"x-onfleet-signature",
@@ -107,7 +107,7 @@ test("private SHA-512 webhook definitions verify the documented Onfleet calculat
 	})
 })
 
-test("SHA-512 rejects altered bytes, alternative signature encodings, and invalid hex keys", async () => {
+void test("SHA-512 rejects altered bytes, alternative signature encodings, and invalid hex keys", async () => {
 	const definition = defineService(source)
 	for (const altered of [
 		Buffer.concat([body, Buffer.from("\n")]),
@@ -149,7 +149,7 @@ test("SHA-512 rejects altered bytes, alternative signature encodings, and invali
 	})
 })
 
-test("configured prefixes also validate the hex key at endpoint setup", async () => {
+void test("configured prefixes also validate the hex key at endpoint setup", async () => {
 	const definition = /** @type {any} */ (structuredClone(source))
 	definition.surfaces.webhook.secretPrefixes = ["hook_"]
 	definition.reference.surfaces.events.verify.secret.strip_prefix = "hook_"

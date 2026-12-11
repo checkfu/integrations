@@ -17,14 +17,16 @@ const scopes = readdirSync(directory)
 		return rule ? [{ id: definition.id, rule }] : []
 	})
 
-test("catalog resource notification definitions have documented examples", () => {
+void test("catalog resource notification definitions have documented examples", () => {
 	assert.ok(scopes.length > 0)
-	for (const { id, rule } of scopes) assert.ok(rule.examples?.length > 0, id)
+	for (const { id, rule } of scopes) {
+		assert.ok(rule.examples?.length > 0, id)
+	}
 })
 
 for (const { id, rule } of scopes) {
 	for (const [index, example] of (rule.examples ?? []).entries()) {
-		test(`${id} resource example ${index + 1} projects only the scoped API response`, async () => {
+		void test(`${id} resource example ${index + 1} projects only the scoped API response`, async () => {
 			const { expected, inputs, notification, response, secret, subscription, tenant } = example
 			const body = new TextEncoder().encode(JSON.stringify(notification))
 			const scope = { inputs, secret, subscription, tenant }
@@ -51,7 +53,7 @@ for (const { id, rule } of scopes) {
 			const occurredAt = Date.parse(expected.occurred_at)
 			assert.deepEqual(
 				await readChannelResourceMessage(id, Response.json(response), read, inputs, {
-					nowMs: occurredAt + 1_000,
+					nowMs: occurredAt + 1000,
 					maxAgeMs: 60_000,
 				}),
 				{

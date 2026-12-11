@@ -49,7 +49,7 @@ function customDefinition() {
 	return source
 }
 
-test("Twilio's published form signature verifies through both catalog and private definitions", async () => {
+void test("Twilio's published form signature verifies through both catalog and private definitions", async () => {
 	for (const source of ["twilio", defineService(customDefinition())]) {
 		assert.deepEqual(webhookHeaders(source), ["x-twilio-signature"])
 		assert.deepEqual(await verifyWebhook(source, request(), secret, { receiverUrl: url }), receipt)
@@ -63,7 +63,7 @@ test("Twilio's published form signature verifies through both catalog and privat
 	assert.equal(Object.hasOwn(channels, "twilio"), false)
 })
 
-test("the form verifier uses the exact callback and requires its signature", async () => {
+void test("the form verifier uses the exact callback and requires its signature", async () => {
 	for (const receiverUrl of [
 		undefined,
 		"",
@@ -101,7 +101,7 @@ test("the form verifier uses the exact callback and requires its signature", asy
 	await assert.rejects(signedRequest("twilio", form, secret), /Missing signed webhook inputs/u)
 })
 
-test("URL serialization and form decoding preserve Twilio's canonical inputs", async () => {
+void test("URL serialization and form decoding preserve Twilio's canonical inputs", async () => {
 	const receiverUrl = "https://example.com:443/form?q=%2b+O'hara"
 	const proof = signatureForContent(receiverUrl + "Body café\r\n+ x Flaglowerx")
 	for (const body of [
@@ -130,7 +130,7 @@ test("URL serialization and form decoding preserve Twilio's canonical inputs", a
 	}
 })
 
-test("malformed form inputs and unsupported URL variants fail even with an equivalent signature", async () => {
+void test("malformed form inputs and unsupported URL variants fail even with an equivalent signature", async () => {
 	const single = signatureForContent(url + "A1")
 	for (const body of [
 		"A=1&A=1",
@@ -184,7 +184,7 @@ test("malformed form inputs and unsupported URL variants fail even with an equiv
 	}
 })
 
-test("canonical aliases prove the same string and expose no routing fields", async () => {
+void test("canonical aliases prove the same string and expose no routing fields", async () => {
 	const proof = signatureForContent(url + "A1MessageSidSMexample")
 	for (const body of ["A=1&MessageSid=SMexample", "A=1MessageSidSMexample"]) {
 		const delivery = request(body, proof)
@@ -205,7 +205,7 @@ test("canonical aliases prove the same string and expose no routing fields", asy
 	}
 })
 
-test("the private form layout refuses mixed proofs and unsigned timestamps", () => {
+void test("the private form layout refuses mixed proofs and unsigned timestamps", () => {
 	const mixed = customDefinition()
 	const mixedEvents = mixed.reference.surfaces.events
 	mixedEvents.more_verify = [{ ...mixedEvents.verify, signed_content: "{body}" }]
@@ -227,7 +227,7 @@ test("the private form layout refuses mixed proofs and unsigned timestamps", () 
 	assert.throws(() => defineService(expires), /sorted form.*timestamp/iu)
 })
 
-test("a private form verifier can name its own unsupported query variant", async () => {
+void test("a private form verifier can name its own unsupported query variant", async () => {
 	const custom = customDefinition()
 	const verifier = custom.reference.surfaces.events.verify
 	verifier.reject_url_query_parameter = "jsonDigest"

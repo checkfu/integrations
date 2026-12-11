@@ -35,7 +35,7 @@ async function readFolder(folder) {
 			const path = `catalog/${folder}/${file}`
 			try {
 				const document = readDefinition(file, await readFile(new URL(file, directory), "utf8"))
-				const { format, id, ...definition } = document
+				const { format: _format, id, ...definition } = document
 				validateReference(definition.reference, folder)
 				return [id, definition]
 			} catch (error) {
@@ -48,10 +48,14 @@ async function readFolder(folder) {
 async function emit(exportName, contents) {
 	const target = new URL(`${exportName}.ts`, output)
 	if (check) {
-		const current = await readFile(target, "utf8").catch((error) => {
-			if (error.code === "ENOENT") return null
-			throw error
-		})
+		let current = null
+		try {
+			current = await readFile(target, "utf8")
+		} catch (error) {
+			if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) {
+				throw error
+			}
+		}
 		if (current !== contents) {
 			throw new Error(`src/generated/${exportName}.ts is out of date. Run bun run generate.`)
 		}
@@ -81,12 +85,17 @@ function render(entries, folder, exportName, typeName, project) {
 
 async function prepareModules(folder, entries) {
 	const directory = new URL(`${folder}/`, output)
-	if (!check) await mkdir(directory, { recursive: true })
+	if (!check) {
+		await mkdir(directory, { recursive: true })
+	}
 	const expected = new Set(entries.map(([id]) => `${id}.ts`))
 	for (const file of await readdir(directory)) {
-		if (!file.endsWith(".ts") || expected.has(file)) continue
-		if (check)
+		if (!file.endsWith(".ts") || expected.has(file)) {
+			continue
+		}
+		if (check) {
 			throw new Error(`Generated module ${folder}/${file} is obsolete. Run bun run generate.`)
+		}
 		await rm(new URL(file, directory))
 	}
 }
@@ -109,10 +118,14 @@ async function renderDefinitions(folder, entries, type) {
 	)
 }
 
+const alias = (id) => "connector_" + id.replaceAll("-", "_")
+
 async function renderConnectors(services) {
 	const entries = services.flatMap(([id, { name, reference }]) => {
 		const mcp = reference.surfaces.mcp
-		if (mcp === undefined) return []
+		if (mcp === undefined) {
+			return []
+		}
 		const credentials = Object.fromEntries(
 			(mcp.accepts ?? []).map(({ credential }) => [credential, reference.credentials[credential]]),
 		)
@@ -154,7 +167,6 @@ async function renderConnectors(services) {
 			),
 		),
 	)
-	const alias = (id) => "connector_" + id.replaceAll("-", "_")
 	return emit(
 		"connectors",
 		[
@@ -175,8 +187,9 @@ function runtimeProvider({ name, reference }) {
 		throw new Error(`${name} must declare credential conventions with vendor evidence.`)
 	}
 	const routes = Object.fromEntries(speaks.map(({ format, ...route }) => [format, route]))
-	if (Object.keys(routes).length !== speaks.length)
+	if (Object.keys(routes).length !== speaks.length) {
 		throw new Error(`${name} lists a provider format twice.`)
+	}
 	return { name, routes, settings, environment, key_prefix }
 }
 
@@ -191,15 +204,22 @@ function serviceCapabilities(id, definition) {
 	const { surfaces, reference } = definition
 	const upstream = reference?.surfaces
 	const capabilities = []
-	if (upstream?.api)
+	if (upstream?.api) {
 		capabilities.push({
 			kind: "connector",
 			surface: "api",
 			supported: upstream.api.base_url !== undefined,
 		})
-	if (upstream?.mcp) capabilities.push({ kind: "connector", surface: "mcp", supported: true })
-	if (upstream?.cli) capabilities.push({ kind: "connector", surface: "cli", supported: false })
-	if (upstream?.poll) capabilities.push({ kind: "trigger", surface: "poll", supported: true })
+	}
+	if (upstream?.mcp) {
+		capabilities.push({ kind: "connector", surface: "mcp", supported: true })
+	}
+	if (upstream?.cli) {
+		capabilities.push({ kind: "connector", surface: "cli", supported: false })
+	}
+	if (upstream?.poll) {
+		capabilities.push({ kind: "trigger", surface: "poll", supported: true })
+	}
 	if (surfaces?.webhook || upstream?.events) {
 		const setup = webhookSetup(id, definition)
 		capabilities.push({
@@ -239,7 +259,9 @@ function serviceCapabilities(id, definition) {
 }
 
 function directoryEntry(id, { name, reference }, capabilities, tools = {}) {
-	if (capabilities.length === 0) throw new Error(`No catalog capabilities for ${id}`)
+	if (capabilities.length === 0) {
+		throw new Error(`No catalog capabilities for ${id}`)
+	}
 	return {
 		id,
 		name,
@@ -260,15 +282,21 @@ function canProjectApiDocument(apiActionDocument, id, api, fields, values, actio
 
 function hasApiTools(apiActionDocument, id, reference) {
 	const api = reference?.surfaces?.api
-	if (api?.base_url === undefined) return false
-	if (api.type === "openapi" && api.description !== undefined) return true
+	if (api?.base_url === undefined) {
+		return false
+	}
+	if (api.type === "openapi" && api.description !== undefined) {
+		return true
+	}
 	return canProjectApiDocument(apiActionDocument, id, api, reference.settings, {})
 }
 
 function configuredActionDocuments(apiActionDocument, settingNames, id, reference) {
 	const api = reference?.surfaces?.api
 	const fields = reference?.settings ?? []
-	if (api?.base_url === undefined || fields.length === 0) return []
+	if (api?.base_url === undefined || fields.length === 0) {
+		return []
+	}
 	const baseSettings = settingNames(api.base_url)
 	return (api.actions ?? []).flatMap((action) => {
 		const [, target] = action.request.split(" ")
@@ -278,8 +306,9 @@ function configuredActionDocuments(apiActionDocument, settingNames, id, referenc
 			needed.length === 0 ||
 			needed.some(({ secret }) => secret === true) ||
 			canProjectApiDocument(apiActionDocument, id, api, fields, {}, action.name)
-		)
+		) {
 			return []
+		}
 		const examples = [
 			...(action.examples ?? []),
 			...(api.check?.examples ?? []).filter((example) => example.action === action.name),
@@ -364,16 +393,20 @@ function reportStaleSources(folders, maxAgeDays) {
 	const citations = folders.flatMap(([folder, entries]) =>
 		entries.flatMap(([id, definition]) => definitionSources(`${folder}/${id}.yaml`, definition)),
 	)
-	for (const source of staleSourceLines(citations, cutoff)) console.log(source)
+	for (const source of staleSourceLines(citations, cutoff)) {
+		console.log(source)
+	}
 }
 
 async function renderIndex(services) {
-	const contents = await readFile(new URL("index/official.jsonl", source), "utf8").catch(
-		(error) => {
-			if (error.code === "ENOENT") return ""
+	let contents = ""
+	try {
+		contents = await readFile(new URL("index/official.jsonl", source), "utf8")
+	} catch (error) {
+		if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) {
 			throw error
-		},
-	)
+		}
+	}
 	const curated = services.flatMap(([, { reference }]) =>
 		reference.surfaces.mcp === undefined ? [] : [reference.surfaces.mcp.url],
 	)
@@ -421,7 +454,9 @@ if (stale) {
 	const { configuredMcpSetup } = await import("../src/mcp-setup-plan.ts")
 	const { configuredSubscription } = await import("../src/subscription-plan.ts")
 	const { settingNames } = await import("../src/templates.ts")
-	if (!check) await mkdir(output, { recursive: true })
+	if (!check) {
+		await mkdir(output, { recursive: true })
+	}
 	await Promise.all([
 		renderDefinitions("services", services, "ServiceDefinition"),
 		renderDefinitions("providers", providers, "ProviderDefinition"),
@@ -445,7 +480,9 @@ if (stale) {
 		),
 		render(services, "services", "polling", "PollService", ({ reference }) => {
 			const { api, poll: polls } = reference.surfaces
-			if (polls === undefined) return null
+			if (polls === undefined) {
+				return null
+			}
 			const names = settingNames(api?.base_url ?? "")
 			return {
 				polls: polls.map(({ examples, ...poll }) => ({
@@ -463,7 +500,9 @@ if (stale) {
 		}),
 		render(services, "services", "api", "ApiDefinition", ({ reference }) => {
 			const api = reference.surfaces.api
-			if (api === undefined) return null
+			if (api === undefined) {
+				return null
+			}
 			const { examples: _, ...check } = api.check ?? {}
 			const actions = api.actions?.map(({ examples: _, ...action }) => action)
 			return {
@@ -488,7 +527,9 @@ if (stale) {
 			"ChannelResourceNotification",
 			({ reference }) => {
 				const rule = reference.surfaces.channel?.resource_notification
-				if (!rule) return null
+				if (!rule) {
+					return null
+				}
 				const { examples: _, ...runtime } = rule
 				return runtime
 			},

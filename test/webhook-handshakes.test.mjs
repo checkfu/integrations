@@ -12,7 +12,7 @@ import {
 const body = (value) => new TextEncoder().encode(JSON.stringify(value))
 const incoming = (value, method = "POST") => ({ body: body(value), headers: new Headers(), method })
 
-test("a one-time capture matches a strict body and never treats a delivery as setup", async () => {
+void test("a one-time capture matches a strict body and never treats a delivery as setup", async () => {
 	const secret = "notion_fixture_only_12345"
 	const value = { verification_token: secret }
 	assert.deepEqual(await webhookHandshake("notion", incoming(value)), { secret })
@@ -30,7 +30,7 @@ test("a one-time capture matches a strict body and never treats a delivery as se
 	assert.equal(await webhookHandshake("toString", incoming(value)), null)
 })
 
-test("challenge responses require a vendor signature and use the exact signed challenge", async () => {
+void test("challenge responses require a vendor signature and use the exact signed challenge", async () => {
 	const nowMs = 1_600_000_000_000
 	const key = "slack fixture challenge secret"
 	const challenge = { type: "url_verification", challenge: "challenge from fixture" }
@@ -55,7 +55,7 @@ test("challenge responses require a vendor signature and use the exact signed ch
 	assert.equal(await webhookHandshake("slack", incoming(challenge), key, { nowMs }), null)
 })
 
-test("an empty provisioning acknowledgement requires exact signed body conditions", async () => {
+void test("an empty provisioning acknowledgement requires exact signed body conditions", async () => {
 	const { defineService } = await import("@checkfu/integrations/validate")
 	const source = defineService({
 		format: 1,
@@ -129,7 +129,7 @@ test("an empty provisioning acknowledgement requires exact signed body condition
 	assert.throws(() => defineService(changed), /signature over the raw JSON body/u)
 })
 
-test("read headers and setup instructions are derived from the definitions", () => {
+void test("read headers and setup instructions are derived from the definitions", () => {
 	assert.deepEqual(webhookHeaders("slack"), ["x-slack-signature", "x-slack-request-timestamp"])
 	assert.ok(webhookHeaders("github").includes("x-github-event"))
 	assert.deepEqual(webhookHeaders("constructor"), [])
@@ -141,7 +141,7 @@ test("read headers and setup instructions are derived from the definitions", () 
 	assert.deepEqual(setupSteps("__proto__", { url }), [])
 })
 
-test("query challenges require a separate token and echo only the declared challenge", async () => {
+void test("query challenges require a separate token and echo only the declared challenge", async () => {
 	const { defineService } = await import("@checkfu/integrations/validate")
 	const source = defineService({
 		format: 1,
@@ -226,7 +226,7 @@ test("query challenges require a separate token and echo only the declared chall
 	assert.throws(() => defineService(exposingToken), /query challenge/u)
 })
 
-test("a HEAD reachability probe only returns an empty acknowledgement", async () => {
+void test("a HEAD reachability probe only returns an empty acknowledgement", async () => {
 	const { defineService } = await import("@checkfu/integrations/validate")
 	const { manualWebhookSetup } = await import("@checkfu/integrations/webhook-setup")
 	const { verifyWebhook } = await import("@checkfu/integrations/webhooks")

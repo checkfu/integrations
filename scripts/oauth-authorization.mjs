@@ -52,10 +52,13 @@ export function readAuthorizationOptions(content, services) {
 			) {
 				throw new Error(`Expected a known discovery connector: ${service}`)
 			}
-			if (/[{}]/u.test(mcp.url)) throw new Error(`Expected a fixed MCP server address: ${service}`)
+			if (/[{}]/u.test(mcp.url)) {
+				throw new Error(`Expected a fixed MCP server address: ${service}`)
+			}
 			const server = httpsAddress(mcp.url, "MCP server")
-			if (seen.has(server))
+			if (seen.has(server)) {
 				throw new Error(`Found a duplicate MCP server in OAuth authorization options: ${service}`)
+			}
 			seen.add(server)
 			return server
 		})

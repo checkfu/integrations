@@ -24,7 +24,7 @@ const receipt = {
 	date_created: "Wed, 09 Dec 2026 11:58:00 +0000",
 }
 
-test("a verified form callback locates a message and only the fresh governed API response supplies its content", async () => {
+void test("a verified form callback locates a message and only the fresh governed API response supplies its content", async () => {
 	// The message locator, API path and response fields are documented in the messaging API.
 	// https://www.twilio.com/docs/messaging/api/message-resource#fetch-a-message-resource
 	const form = new URLSearchParams({
@@ -122,7 +122,7 @@ test("a verified form callback locates a message and only the fresh governed API
 	}
 })
 
-test("aliases of a signed form never establish a resource ID or a routable message", async () => {
+void test("aliases of a signed form never establish a resource ID or a routable message", async () => {
 	const options = { account, recipient, receiverUrl: url }
 	const plain = await signedRequest(sample.id, `A=1&MessageSid=${id}`, key, options)
 	const alias = { ...plain, body: new TextEncoder().encode(`A=1MessageSid${id}`) }
@@ -155,7 +155,7 @@ test("aliases of a signed form never establish a resource ID or a routable messa
 	}
 })
 
-test("the owned recipient and reply transport use one account and the configured addresses", async () => {
+void test("the owned recipient and reply transport use one account and the configured addresses", async () => {
 	const address = { account, recipient }
 	const install = channel.formMessageInstallationRequest(sample.id, address)
 	assert.equal(
@@ -177,11 +177,12 @@ test("the owned recipient and reply transport use one account and the configured
 		{ next_page_uri: "/another", incoming_phone_numbers: [entry] },
 		{ next_page_uri: null, incoming_phone_numbers: [entry, entry] },
 		{ next_page_uri: null, incoming_phone_numbers: [{ ...entry, capabilities: { sms: false } }] },
-	])
+	]) {
 		assert.equal(
 			await channel.readFormMessageInstallation(sample.id, Response.json(body), address),
 			false,
 		)
+	}
 	const reply = channel.formMessageReplyRequest(sample.id, address, sender, "Reply")
 	assert.equal(reply?.method, "POST")
 	assert.equal(reply?.url, `https://api.twilio.com/2010-04-01/Accounts/${account}/Messages.json`)

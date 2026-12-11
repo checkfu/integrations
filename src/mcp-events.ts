@@ -1,8 +1,11 @@
+import { isOwnKey } from "./own-key.js"
+import { hasControlCharacter } from "./control-characters.js"
 import type {
 	JsonObject,
 	JsonValue,
 	McpEventEditorHint,
 	McpEventProfileDefinition,
+	McpSurface,
 	ServiceDefinition,
 } from "./definition.js"
 import { connectors } from "./generated/connectors.js"
@@ -21,20 +24,21 @@ type RpcFailure =
 	| typeof invalidReceipt
 	| { readonly ok: false; readonly reason: "remote_error"; readonly code: number }
 
-const nonemptyId = (value: unknown): value is string =>
+const nonemptyId = <T>(value: T): value is T & string =>
 	typeof value === "string" &&
 	value.length > 0 &&
 	value.length <= 256 &&
-	!/[\u0000-\u0020\u007f]/u.test(value)
+	!hasControlCharacter(value) &&
+	!value.includes(" ")
 
-const requestId = (value: unknown): value is RequestId =>
+const requestId = <T>(value: T): value is T & RequestId =>
 	nonemptyId(value) || (typeof value === "number" && Number.isSafeInteger(value))
 
-const pageCursor = (value: unknown): value is string =>
+const pageCursor = <T>(value: T): value is T & string =>
 	typeof value === "string" &&
 	value.length > 0 &&
 	value.length <= 2048 &&
-	!/[\u0000-\u001f\u007f]/u.test(value)
+	!hasControlCharacter(value)
 
 /** Receives one decoded JSON-RPC reply. The caller owns transport, bounds and credential custody. */
 function readReply(
@@ -51,11 +55,14 @@ function readReply(
 		!isRecord(message) ||
 		message.jsonrpc !== "2.0" ||
 		message.id !== expectedRequestId
-	)
+	) {
 		return invalidReceipt
+	}
 	const hasResult = Object.hasOwn(message, "result")
 	const hasError = Object.hasOwn(message, "error")
-	if (hasResult === hasError) return invalidReceipt
+	if (hasResult === hasError) {
+		return invalidReceipt
+	}
 	if (hasError) {
 		const error = message.error
 		return isRecord(error) &&
@@ -70,8 +77,9 @@ function readReply(
 		!isRecord(result) ||
 		(Object.hasOwn(result, "resultType") && result.resultType !== "complete") ||
 		(Object.hasOwn(result, "_meta") && !isRecord(result._meta))
-	)
+	) {
 		return invalidReceipt
+	}
 	return { ok: true, result }
 }
 
@@ -80,10 +88,16 @@ export function readMcpEventCapabilities(
 	expectedRequestId: RequestId,
 ): RpcFailure | { readonly ok: true; readonly advertised: boolean } {
 	const reply = readReply(message, expectedRequestId)
-	if (!reply.ok) return reply
+	if (!reply.ok) {
+		return reply
+	}
 	const capabilities = reply.result.capabilities
-	if (!isRecord(capabilities)) return invalidReceipt
-	if (!Object.hasOwn(capabilities, "events")) return { ok: true, advertised: false }
+	if (!isRecord(capabilities)) {
+		return invalidReceipt
+	}
+	if (!Object.hasOwn(capabilities, "events")) {
+		return { ok: true, advertised: false }
+	}
 	return isRecord(capabilities.events) ? { ok: true, advertised: true } : invalidReceipt
 }
 
@@ -93,14 +107,24 @@ export function readMcpEventList(
 	expectedRequestId: RequestId,
 ):
 	| RpcFailure
-	| { readonly ok: true; readonly webhookEvents: readonly string[]; readonly nextCursor?: string } {
+	| {
+			readonly ok: true
+			readonly webhookEvents: ReadonlyArray<string>
+			readonly nextCursor?: string
+	  } {
 	const reply = readReply(message, expectedRequestId)
-	if (!reply.ok) return reply
+	if (!reply.ok) {
+		return reply
+	}
 	const { events, nextCursor } = reply.result
-	if (!Array.isArray(events) || events.length > 256) return invalidReceipt
-	if (nextCursor !== undefined && !pageCursor(nextCursor)) return invalidReceipt
+	if (!Array.isArray(events) || events.length > 256) {
+		return invalidReceipt
+	}
+	if (nextCursor !== undefined && !pageCursor(nextCursor)) {
+		return invalidReceipt
+	}
 	const seen = new Set<string>()
-	const webhookEvents: string[] = []
+	const webhookEvents: Array<string> = []
 	for (const entry of events) {
 		if (
 			!isRecord(entry) ||
@@ -110,10 +134,13 @@ export function readMcpEventList(
 			entry.delivery.length === 0 ||
 			entry.delivery.length > 8 ||
 			!entry.delivery.every(nonemptyId)
-		)
+		) {
 			return invalidReceipt
+		}
 		seen.add(entry.name)
-		if (entry.delivery.includes("webhook")) webhookEvents.push(entry.name)
+		if (entry.delivery.includes("webhook")) {
+			webhookEvents.push(entry.name)
+		}
 	}
 	return { ok: true, webhookEvents, ...(nextCursor === undefined ? {} : { nextCursor }) }
 }
@@ -124,15 +151,17 @@ function instantTime(value: unknown): number {
 		!/^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,9})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/u.test(
 			value,
 		)
-	)
-		return NaN
+	) {
+		return Number.NaN
+	}
 	const calendarDate = value.slice(0, 10)
 	const calendarTime = Date.parse(calendarDate)
 	if (
 		!Number.isFinite(calendarTime) ||
 		new Date(calendarTime).toISOString().slice(0, 10) !== calendarDate
-	)
-		return NaN
+	) {
+		return Number.NaN
+	}
 	return Date.parse(value)
 }
 
@@ -152,7 +181,9 @@ export function readMcpEventLease(
 			readonly replay: "unsupported"
 	  } {
 	const reply = readReply(message, expectedRequestId)
-	if (!reply.ok) return reply
+	if (!reply.ok) {
+		return reply
+	}
 	const { id, refreshBefore, cursor, truncated } = reply.result
 	const until = instantTime(refreshBefore)
 	if (
@@ -162,10 +193,15 @@ export function readMcpEventLease(
 		until <= nowMs ||
 		(cursor !== null && typeof cursor !== "string") ||
 		typeof truncated !== "boolean"
-	)
+	) {
 		return invalidReceipt
-	if (expectedId !== undefined && expectedId !== id) return subscriptionMismatch
-	if (cursor !== null || truncated) return unsupportedReplay
+	}
+	if (expectedId !== undefined && expectedId !== id) {
+		return subscriptionMismatch
+	}
+	if (cursor !== null || truncated) {
+		return unsupportedReplay
+	}
 	return { ok: true, id, refreshBefore: new Date(until).toISOString(), replay: "unsupported" }
 }
 
@@ -174,7 +210,9 @@ export function readMcpEventRemoval(
 	expectedRequestId: RequestId,
 ): RpcFailure | { readonly ok: true } {
 	const reply = readReply(message, expectedRequestId)
-	if (!reply.ok) return reply
+	if (!reply.ok) {
+		return reply
+	}
 	return Object.keys(reply.result).every((key) => key === "resultType" || key === "_meta")
 		? { ok: true }
 		: invalidReceipt
@@ -217,12 +255,21 @@ export async function verifyMcpEventCallback(
 		readonly expectedSubscriptionId?: string
 	},
 ): Promise<McpEventCallback> {
-	if (request.method !== "POST" || request.body.byteLength > 256 * 1024 || !Number.isFinite(nowMs))
+	if (
+		request.method !== "POST" ||
+		request.body.byteLength > 256 * 1024 ||
+		!Number.isFinite(nowMs)
+	) {
 		return invalidCallback
+	}
 	const checked = await verifyStandardWebhook(request, secrets, { nowMs })
-	if (!checked.ok) return invalidSignature
+	if (!checked.ok) {
+		return invalidSignature
+	}
 	const { id, payload } = checked
-	if (!nonemptyId(id) || !isRecord(payload)) return invalidCallback
+	if (!nonemptyId(id) || !isRecord(payload)) {
+		return invalidCallback
+	}
 
 	// The header is a consistency check. The signature binds the body to the stored key.
 	if (
@@ -230,8 +277,9 @@ export async function verifyMcpEventCallback(
 		(!nonemptyId(expectedSubscriptionId) ||
 			expectedSubscriptionId.includes(",") ||
 			request.headers.get("x-mcp-subscription-id") !== expectedSubscriptionId)
-	)
+	) {
 		return subscriptionMismatch
+	}
 
 	if (Object.hasOwn(payload, "type")) {
 		const { challenge } = payload
@@ -240,12 +288,14 @@ export async function verifyMcpEventCallback(
 			typeof challenge === "string" &&
 			challenge.length > 0 &&
 			challenge.length <= 512 &&
-			!/[\u0000-\u001f\u007f]/u.test(challenge)
+			!hasControlCharacter(challenge)
 			? { ok: true, kind: "challenge", id, challenge }
 			: invalidCallback
 	}
 
-	if (expectedSubscriptionId === undefined) return subscriptionMismatch
+	if (expectedSubscriptionId === undefined) {
+		return subscriptionMismatch
+	}
 	const { eventId, name, timestamp, data, cursor } = payload
 	if (
 		eventId !== id ||
@@ -254,9 +304,12 @@ export async function verifyMcpEventCallback(
 		typeof timestamp !== "string" ||
 		!Number.isFinite(instantTime(timestamp)) ||
 		!isRecord(data)
-	)
+	) {
 		return invalidCallback
-	if (cursor !== null) return typeof cursor === "string" ? unsupportedReplay : invalidCallback
+	}
+	if (cursor !== null) {
+		return typeof cursor === "string" ? unsupportedReplay : invalidCallback
+	}
 	return { ok: true, kind: "event", id, name, timestamp, data }
 }
 
@@ -271,15 +324,18 @@ function requestOf<Method extends string, Params extends JsonObject>(
 	method: Method,
 	params: Params,
 ) {
-	if (!requestId(id)) throw new Error("Invalid MCP Events request ID.")
+	if (!requestId(id)) {
+		throw new Error("Invalid MCP Events request ID.")
+	}
 	return { jsonrpc: "2.0", id, method, params } as const
 }
 
 export const mcpEventDiscoveryRequest = (id: RequestId) => requestOf(id, "server/discover", {})
 
 export function mcpEventListRequest(id: RequestId, cursor?: string) {
-	if (cursor !== undefined && !pageCursor(cursor))
+	if (cursor !== undefined && !pageCursor(cursor)) {
 		throw new Error("Invalid MCP Events page cursor.")
+	}
 	return requestOf(id, "events/list", cursor === undefined ? {} : { cursor })
 }
 
@@ -308,7 +364,7 @@ export interface McpEventProfile {
 		readonly maxBytes: number
 		readonly maxDepth: number
 		readonly maxNodes: number
-		readonly editorHints: readonly McpEventEditorHint[]
+		readonly editorHints: ReadonlyArray<McpEventEditorHint>
 	}
 }
 
@@ -347,11 +403,10 @@ function compileMcpEventProfile(raw: McpEventProfileDefinition): McpEventProfile
 /** Compiles the validated MCP Events webhook profile from a catalog ID or custom ServiceDefinition. */
 export function mcpEventProfile(source: McpEventProfileSource): McpEventProfile | null {
 	if (typeof source === "string") {
-		const connector = Object.hasOwn(connectors, source)
-			? connectors[source as keyof typeof connectors]
+		const mcp: McpSurface | undefined = isOwnKey(connectors, source)
+			? connectors[source].mcp
 			: undefined
-		const raw = (connector?.mcp as { readonly events?: McpEventProfileDefinition } | undefined)
-			?.events
+		const raw = mcp?.events
 		return raw === undefined ? null : compileMcpEventProfile(raw)
 	}
 	validateDefinition(source)
@@ -363,7 +418,9 @@ export function mcpEventProfile(source: McpEventProfileSource): McpEventProfile 
 export function canReconcileMcpEventSubscribe(
 	source: McpEventProfileSource | McpEventProfile | null,
 ): boolean {
-	if (source === null) return false
+	if (source === null) {
+		return false
+	}
 	const profile =
 		typeof source === "object" && "capabilityAdvertisement" in source
 			? source
@@ -375,6 +432,8 @@ export function canReconcileMcpEventSubscribe(
 	)
 }
 
+const invalidArguments = () => new Error("Expected bounded JSON subscription arguments.")
+
 function subscriptionArguments(
 	args: JsonObject,
 	bounds: {
@@ -383,7 +442,6 @@ function subscriptionArguments(
 		readonly maxNodes?: number
 	} = {},
 ): JsonObject {
-	const invalid = () => new Error("Expected bounded JSON subscription arguments.")
 	const byteLimit = Math.min(bounds.maxBytes ?? maxArgumentBytes, maxArgumentBytes)
 	const depthLimit = Math.min(bounds.maxDepth ?? maxArgumentDepth, maxArgumentDepth)
 	let remainingNodes = Math.min(bounds.maxNodes ?? maxArgumentNodes, maxArgumentNodes)
@@ -391,31 +449,50 @@ function subscriptionArguments(
 
 	function spendText(value: string) {
 		remainingText -= value.length
-		if (remainingText < 0) throw invalid()
+		if (remainingText < 0) {
+			throw invalidArguments()
+		}
 		return value
 	}
 
 	function copy(value: unknown, depth: number): JsonValue {
-		if (--remainingNodes < 0 || depth > depthLimit) throw invalid()
-		if (value === null || typeof value === "boolean") return value
-		if (typeof value === "number" && Number.isFinite(value)) return value
-		if (typeof value === "string") return spendText(value)
+		if (--remainingNodes < 0 || depth > depthLimit) {
+			throw invalidArguments()
+		}
+		if (value === null || typeof value === "boolean") {
+			return value
+		}
+		if (typeof value === "number" && Number.isFinite(value)) {
+			return value
+		}
+		if (typeof value === "string") {
+			return spendText(value)
+		}
 		if (Array.isArray(value)) {
-			if (value.length > remainingNodes) throw invalid()
+			if (value.length > remainingNodes) {
+				throw invalidArguments()
+			}
 			return Array.from(value, (element) => copy(element, depth + 1))
 		}
-		if (!isRecord(value)) throw invalid()
-		const prototype = Object.getPrototypeOf(value)
-		if (prototype !== null && prototype !== Object.prototype) throw invalid()
+		if (!isRecord(value)) {
+			throw invalidArguments()
+		}
+		const prototype: unknown = Object.getPrototypeOf(value)
+		if (prototype !== null && prototype !== Object.prototype) {
+			throw invalidArguments()
+		}
 		return Object.fromEntries(
 			Object.entries(value).map(([key, inner]) => [spendText(key), copy(inner, depth + 1)]),
 		)
 	}
 
-	if (!isRecord(args)) throw invalid()
+	if (!isRecord(args)) {
+		throw invalidArguments()
+	}
 	const copied = copy(args, 0)
-	if (!isRecord(copied) || encoder.encode(JSON.stringify(copied)).byteLength > byteLimit)
-		throw invalid()
+	if (!isRecord(copied) || encoder.encode(JSON.stringify(copied)).byteLength > byteLimit) {
+		throw invalidArguments()
+	}
 	return copied
 }
 
@@ -425,20 +502,25 @@ export function validateMcpEventArguments(
 	eventName: string,
 	args: JsonObject,
 ): JsonObject {
-	if (!nonemptyId(eventName)) throw new Error("Invalid MCP Events subscription name.")
+	if (!nonemptyId(eventName)) {
+		throw new Error("Invalid MCP Events subscription name.")
+	}
 	const profile =
 		typeof source === "object" && "capabilityAdvertisement" in source
 			? source
 			: mcpEventProfile(source)
-	if (profile === null)
+	if (profile === null) {
 		throw new Error("This service does not declare a validated MCP Events profile.")
+	}
 	const copied = subscriptionArguments(args, profile.arguments)
 	const hint = profile.arguments.editorHints.find((entry) => entry.name === eventName)
 	if (hint?.arguments !== undefined) {
 		for (const [key, field] of Object.entries(hint.arguments)) {
 			const present = Object.hasOwn(copied, key)
 			if (!present) {
-				if (field.required === true) throw new Error(`Missing required MCP Events argument: ${key}`)
+				if (field.required === true) {
+					throw new Error(`Missing required MCP Events argument: ${key}`)
+				}
 				continue
 			}
 			const value = copied[key]
@@ -450,8 +532,10 @@ export function validateMcpEventArguments(
 						: field.type === "integer"
 							? typeof value === "number" && Number.isSafeInteger(value)
 							: typeof value === "number" && Number.isFinite(value)
-			if (!matchesType) throw new Error(`Invalid MCP Events argument type: ${key}`)
-			if (field.enum !== undefined && !field.enum.includes(value as string | number | boolean)) {
+			if (!matchesType) {
+				throw new Error(`Invalid MCP Events argument type: ${key}`)
+			}
+			if (field.enum !== undefined && !field.enum.some((option) => option === value)) {
 				throw new Error(`Invalid MCP Events argument value: ${key}`)
 			}
 		}
@@ -483,7 +567,9 @@ function callbackAddress(value: string): string {
 }
 
 function targetOf({ name, args, callbackUrl }: McpEventSubscriptionTarget) {
-	if (!nonemptyId(name)) throw new Error("Invalid MCP Events subscription name.")
+	if (!nonemptyId(name)) {
+		throw new Error("Invalid MCP Events subscription name.")
+	}
 	return {
 		name,
 		arguments: subscriptionArguments(args),
@@ -502,10 +588,12 @@ export function mcpEventSubscribeRequest(
 		secret.length > 96 ||
 		!secret.startsWith("whsec_") ||
 		decodeStandardSigningSecret(secret) === null
-	)
+	) {
 		throw new Error("Invalid MCP Events signing secret.")
-	if (ttlMs !== undefined && (!Number.isSafeInteger(ttlMs) || ttlMs <= 0))
+	}
+	if (ttlMs !== undefined && (!Number.isSafeInteger(ttlMs) || ttlMs <= 0)) {
 		throw new Error("Invalid MCP Events lifetime.")
+	}
 	const target = targetOf(input)
 	return requestOf(id, "events/subscribe", {
 		...target,

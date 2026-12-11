@@ -17,10 +17,11 @@ export const valueNames = (template: string) =>
 	)
 
 function fillCredential(template: string, values: Values): string {
-	return template.replace(valuePlaceholder, (_, name: string) => {
+	return template.replaceAll(valuePlaceholder, (_, name: string) => {
 		const value = Object.hasOwn(values, name) ? values[name] : undefined
-		if (typeof value !== "string" || value === "")
+		if (typeof value !== "string" || value === "") {
 			throw new Error(`Missing credential field: ${name}`)
+		}
 		return value
 	})
 }
@@ -31,7 +32,9 @@ export function checkedSetting(
 	maxLength = Infinity,
 ): string {
 	const { id } = field
-	if (typeof value !== "string" || value === "") throw new Error(`Missing setting: ${id}`)
+	if (typeof value !== "string" || value === "") {
+		throw new Error(`Missing setting: ${id}`)
+	}
 	if (
 		value.length > maxLength ||
 		(field.pattern !== undefined && !new RegExp(field.pattern, "u").test(value))
@@ -46,7 +49,7 @@ export function checkedSetting(
 
 export function headersForSettings(
 	templates: Readonly<Record<string, string>> | undefined,
-	fields: readonly SettingField[] = [],
+	fields: ReadonlyArray<SettingField> = [],
 	settings: Values = {},
 	headers = new Headers(),
 ): Headers {
@@ -81,15 +84,18 @@ function fillSetting(
 				selected !== undefined && Object.hasOwn(selected.hosts, member)
 					? selected.hosts[member]
 					: undefined
-			if (host === undefined || !dnsName.test(host))
+			if (host === undefined || !dnsName.test(host)) {
 				throw new Error(`Missing host mapping for setting: ${id}`)
+			}
 			return host
 		}
 	} else if (member !== undefined) {
 		throw new Error(`Missing host mapping for setting: ${id}`)
 	}
 	if (hostname) {
-		if (!dnsName.test(value)) throw new Error(`Invalid hostname for setting: ${id}`)
+		if (!dnsName.test(value)) {
+			throw new Error(`Invalid hostname for setting: ${id}`)
+		}
 		const host = value.toLowerCase()
 		const allowed = field.host?.suffixes
 		if (
@@ -101,23 +107,28 @@ function fillSetting(
 		}
 		return host
 	}
-	if (value === "." || value === "..") throw new Error(`Invalid path setting: ${id}`)
+	if (value === "." || value === "..") {
+		throw new Error(`Invalid path setting: ${id}`)
+	}
 	return encodeURIComponent(value)
 }
 
 /** Expand a declared HTTPS address template. The host decides where to send requests. */
 export function integrationUrl(
 	template: string,
-	fields: readonly SettingField[] = [],
+	fields: ReadonlyArray<SettingField> = [],
 	values: Values = {},
 ): URL {
 	const parts = /^https:\/\/([^/?#]+)(\/[^?#]*)?$/u.exec(template)
-	if (parts === null || /[\s\\]/u.test(template))
+	if (parts === null || /[\s\\]/u.test(template)) {
 		throw new Error("Expected an HTTPS integration address.")
+	}
 	const fill = (segment: string, hostname: boolean) =>
-		segment.replace(settingPlaceholder, (_, id: string, member?: string) => {
+		segment.replaceAll(settingPlaceholder, (_, id: string, member?: string) => {
 			const field = fields.find((field) => field.id === id)
-			if (field === undefined) throw new Error(`Unknown setting in integration address: ${id}`)
+			if (field === undefined) {
+				throw new Error(`Unknown setting in integration address: ${id}`)
+			}
 			return fillSetting(
 				field,
 				Object.hasOwn(values, id) ? values[id] : field.default,
@@ -126,7 +137,9 @@ export function integrationUrl(
 			)
 		})
 	const address = `https://${fill(parts[1] ?? "", true)}${fill(parts[2] ?? "", false)}`
-	if (/[{}]/u.test(address)) throw new Error("Invalid integration address template.")
+	if (/[{}]/u.test(address)) {
+		throw new Error("Invalid integration address template.")
+	}
 	const url = new URL(address)
 	if (url.username !== "" || url.password !== "" || url.search !== "" || url.hash !== "") {
 		throw new Error("An integration address cannot include credentials, a query, or a fragment.")
@@ -145,11 +158,14 @@ export function headersForCredential(send: CredentialSend | undefined, values: V
 			throw new Error(`Invalid connector header: ${name}`)
 		}
 	}
-	if (send === undefined || "path" in send) return headers
+	if (send === undefined || "path" in send) {
+		return headers
+	}
 	if ("basic" in send) {
 		const username = fillCredential(send.basic.username, values)
-		if (username.includes(":"))
+		if (username.includes(":")) {
 			throw new Error("Basic authentication usernames cannot contain a colon.")
+		}
 		const password = fillCredential(send.basic.password, values)
 		set("authorization", "Basic " + encodeBase64(utf8.encode(username + ":" + password)))
 	} else {

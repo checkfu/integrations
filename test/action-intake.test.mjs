@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { evaluateActionIntake, intakeActions } from "../scripts/action-intake.mjs"
 
-test("all 86 intake actions are audited with exact projection parity and protocol-level gap reasons", () => {
+void test("all 86 intake actions are audited with exact projection parity and protocol-level gap reasons", () => {
 	assert.equal(intakeActions.length, 86)
 	const { summary, rows } = evaluateActionIntake()
 	assert.equal(summary.total, 86)

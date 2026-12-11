@@ -1,9 +1,13 @@
 const utf8 = new TextEncoder()
 
 export function decodeHex(value: string, byteLength: number): Uint8Array<ArrayBuffer> | null {
-	if (value.length !== byteLength * 2 || !/^[\da-f]+$/iu.test(value)) return null
+	if (value.length !== byteLength * 2 || !/^[\da-f]+$/iu.test(value)) {
+		return null
+	}
 	const bytes = new Uint8Array(byteLength)
-	for (let i = 0; i < byteLength; i++) bytes[i] = Number.parseInt(value.slice(i * 2, i * 2 + 2), 16)
+	for (let i = 0; i < byteLength; i++) {
+		bytes[i] = Number.parseInt(value.slice(i * 2, i * 2 + 2), 16)
+	}
 	return bytes
 }
 
@@ -20,7 +24,9 @@ export function signedBytes(prefix: string, body: Uint8Array): Uint8Array<ArrayB
 }
 
 export function isFreshTimestamp(value: string, toleranceSeconds: number, nowMs: number): boolean {
-	if (!/^\d{1,16}$/u.test(value)) return false
+	if (!/^\d{1,16}$/u.test(value)) {
+		return false
+	}
 	const seconds = Number(value)
 	return (
 		Number.isSafeInteger(seconds) &&
@@ -40,7 +46,9 @@ export const standardSignatureLimit = 1024
 
 export function encodeBase64(bytes: Uint8Array): string {
 	let binary = ""
-	for (const byte of bytes) binary += String.fromCharCode(byte)
+	for (const byte of bytes) {
+		binary += String.fromCharCode(byte)
+	}
 	return btoa(binary)
 }
 
@@ -88,8 +96,9 @@ export async function verifyStandardDelivery(
 	) {
 		return "signature"
 	}
-	if (timestamp === null || !isFreshTimestamp(timestamp, toleranceSeconds, nowMs))
+	if (timestamp === null || !isFreshTimestamp(timestamp, toleranceSeconds, nowMs)) {
 		return "timestamp"
+	}
 	const key = await crypto.subtle.importKey(
 		"raw",
 		secret,
@@ -100,8 +109,9 @@ export async function verifyStandardDelivery(
 	const message = signedBytes(`${id}.${timestamp}.`, body)
 	for (const signature of signatures.split(/\s+/u)) {
 		const value = signature.startsWith("v1,") ? decodeBase64(signature.slice(3)) : null
-		if (value?.length === 32 && (await crypto.subtle.verify("HMAC", key, value, message)))
+		if (value?.length === 32 && (await crypto.subtle.verify("HMAC", key, value, message))) {
 			return null
+		}
 	}
 	return "signature"
 }

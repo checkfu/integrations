@@ -119,15 +119,17 @@
 		"test:built": "bun test ./test/*.test.mjs",
 		"test:node": "node --test test/*.test.mjs",
 		"test": "bun run generate:check && bun run build && bun run test:built",
-		"verify": "bun run format:check && bun run generate:check && bun run build && bun run typecheck && bun run typecheck:test && bun run knip && bun run stats --check && bun run test:built && bun run test:node",
+		"verify": "bun run format:check && bun run generate:check && bun run build && bun run lint && bun run typecheck && bun run typecheck:test && bun run knip && bun run stats --check && bun run test:built && bun run test:node",
 		"verify:installed": "node scripts/verify-installed.mjs",
 		"mutation": "bun run build && stryker run",
 		"knip": "knip --no-progress --tsConfig tsconfig.build.json",
 		"format": "oxfmt .",
-		"format:check": "oxfmt --check ."
+		"format:check": "oxfmt --check .",
+		"lint": "oxlint --disable-nested-config --deny-warnings --report-unused-disable-directives ."
 	},
 	"devDependencies": {
 		"@arethetypeswrong/cli": "0.18.5",
+		"@cloudflare/oxlint-config": "0.1.0",
 		"@emulators/core": "0.15.0",
 		"@emulators/github": "0.15.0",
 		"@emulators/linear": "0.15.0",
@@ -144,6 +146,7 @@
 		"fast-check": "4.9.0",
 		"knip": "6.49.0",
 		"oxfmt": "0.79.0",
+		"oxlint": "1.94.0",
 		"publint": "0.3.25",
 		"standardwebhooks": "1.4.2",
 		"stripe": "23.2.0",

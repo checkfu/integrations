@@ -10,7 +10,6 @@ import { makeSourceRequest } from "./mcp-probe.mjs"
 const catalogDirectory = new URL("../catalog/", import.meta.url)
 const outputFile = new URL("openapi-conformance.json", catalogDirectory)
 const send = makeSourceRequest({ timeoutMs: 60_000, maximumBytes: 64 * 1024 * 1024 })
-const methods = ["get", "put", "post", "delete", "options", "head", "patch", "trace"]
 const formMediaType = "application/x-www-form-urlencoded"
 
 async function fetchDocument(url) {
@@ -18,9 +17,17 @@ async function fetchDocument(url) {
 	for (let redirects = 0; redirects <= 4; redirects++) {
 		current.hash = ""
 		const response = await send(current.href, { method: "GET", headers: { accept: "*/*" } })
-		if (response?.status === 200) return response.body
+		if (response?.status === 200) {
+			return response.body
+		}
 		const location = response?.headers.get("location")
-		if (response === null || response.status < 300 || response.status >= 400 || location == null) {
+		if (
+			response === null ||
+			response.status < 300 ||
+			response.status >= 400 ||
+			location === null ||
+			location === undefined
+		) {
 			throw new Error(response === null ? "destination refused" : String(response.status))
 		}
 		current = new URL(location, current)
@@ -40,8 +47,12 @@ function parseDocument(body) {
 }
 
 function resolve(document, value, seen = new Set()) {
-	if (value === null || typeof value !== "object" || typeof value.$ref !== "string") return value
-	if (!value.$ref.startsWith("#/") || seen.has(value.$ref)) return undefined
+	if (value === null || typeof value !== "object" || typeof value.$ref !== "string") {
+		return value
+	}
+	if (!value.$ref.startsWith("#/") || seen.has(value.$ref)) {
+		return undefined
+	}
 	let target = document
 	for (const part of value.$ref.slice(2).split("/")) {
 		target = target?.[part.replaceAll("~1", "/").replaceAll("~0", "~")]
@@ -51,15 +62,21 @@ function resolve(document, value, seen = new Set()) {
 
 const segments = (path) => path.split("/").filter((segment) => segment !== "")
 // The path of a URL whose host may hold a {setting}.
-const urlPath = (url) => segments(URL.parse(url.replace(/\{[^}]*\}/gu, "x"))?.pathname ?? "")
-const shape = (segment) => segment.replace(/\{[^}]*\}/gu, "{}")
+const urlPath = (url) => segments(URL.parse(url.replaceAll(/\{[^}]*\}/gu, "x"))?.pathname ?? "")
+const shape = (segment) => segment.replaceAll(/\{[^}]*\}/gu, "{}")
 
 function serverPrefix(document, documentBase) {
-	if (documentBase !== undefined) return urlPath(documentBase)
-	if (typeof document.basePath === "string") return segments(document.basePath)
+	if (documentBase !== undefined) {
+		return urlPath(documentBase)
+	}
+	if (typeof document.basePath === "string") {
+		return segments(document.basePath)
+	}
 	const server = document.servers?.[0]
-	if (typeof server?.url !== "string") return []
-	const url = server.url.replace(/\{([^}]+)\}/gu, (_, name) =>
+	if (typeof server?.url !== "string") {
+		return []
+	}
+	const url = server.url.replaceAll(/\{([^}]+)\}/gu, (_, name) =>
 		String(server.variables?.[name]?.default ?? name),
 	)
 	return segments(URL.parse(url, "https://placeholder.invalid/")?.pathname ?? "")
@@ -73,13 +90,16 @@ function findOperation(documents, documentBase, method, requestSegments) {
 			for (const [path, rawItem] of Object.entries(document.paths)) {
 				const item = resolve(document, rawItem)
 				const operation = item?.[method]
-				if (operation === undefined) continue
+				if (operation === undefined) {
+					continue
+				}
 				const full = [...prefix, ...segments(path)].map(shape)
 				const same = (segment, index) =>
 					segment === requestSegments[index] ||
 					(fills && segment === "{}" && !requestSegments[index].includes("{"))
-				if (full.length === requestSegments.length && full.every(same))
+				if (full.length === requestSegments.length && full.every(same)) {
 					return { document, item, operation }
+				}
 			}
 		}
 	}
@@ -90,8 +110,9 @@ function parameters({ document, item, operation }) {
 	const byKey = new Map()
 	for (const raw of [...(item.parameters ?? []), ...(operation.parameters ?? [])]) {
 		const parameter = resolve(document, raw)
-		if (typeof parameter?.name === "string")
+		if (typeof parameter?.name === "string") {
 			byKey.set(`${parameter.in}:${parameter.name}`, parameter)
+		}
 	}
 	return [...byKey.values()]
 }
@@ -109,7 +130,9 @@ function requestMediaTypes({ document, operation }) {
 
 // JSON with sorted keys, so the hash ignores key order and spacing.
 function canonical(value) {
-	if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`
+	if (Array.isArray(value)) {
+		return `[${value.map(canonical).join(",")}]`
+	}
 	if (value !== null && typeof value === "object") {
 		return `{${Object.keys(value)
 			.sort()
@@ -126,8 +149,12 @@ function successSchema({ document, operation }, status) {
 		document,
 		operation.responses?.[String(status)] ?? operation.responses?.["2XX"],
 	)
-	if (response === undefined) return undefined
-	if (document.swagger !== undefined) return resolve(document, response.schema)
+	if (response === undefined) {
+		return undefined
+	}
+	if (document.swagger !== undefined) {
+		return resolve(document, response.schema)
+	}
 	const content = response.content ?? {}
 	const json =
 		Object.keys(content).find((type) =>
@@ -144,19 +171,26 @@ function properties(document, schema, seen = new Set()) {
 		resolved === null ||
 		typeof resolved !== "object" ||
 		seen.has(resolved)
-	)
+	) {
 		return null
+	}
 	const next = new Set([...seen, resolved])
 	const parts = [...(resolved.allOf ?? []), ...(resolved.oneOf ?? []), ...(resolved.anyOf ?? [])]
 	const own = resolved.properties ?? {}
-	if (parts.length === 0 && Object.keys(own).length === 0) return null
+	if (parts.length === 0 && Object.keys(own).length === 0) {
+		return null
+	}
 	const merged = new Map(
 		Object.entries(own).map(([name, value]) => [name, resolve(document, value)]),
 	)
 	for (const part of parts) {
 		const inner = properties(document, part, next)
-		if (inner === null) return null
-		for (const [name, value] of inner) merged.set(name, value)
+		if (inner === null) {
+			return null
+		}
+		for (const [name, value] of inner) {
+			merged.set(name, value)
+		}
 	}
 	return merged
 }
@@ -165,13 +199,21 @@ function hasField(document, schema, path) {
 	let current = resolve(document, schema)
 	for (const name of path.split(".")) {
 		if (current?.type === "array" && current.items !== undefined) {
-			if (name === "length") return true
+			if (name === "length") {
+				return true
+			}
 			current = resolve(document, current.items)
-			if (/^\d+$/u.test(name)) continue
+			if (/^\d+$/u.test(name)) {
+				continue
+			}
 		}
 		const known = properties(document, current)
-		if (known === null) return true
-		if (!known.has(name)) return false
+		if (known === null) {
+			return true
+		}
+		if (!known.has(name)) {
+			return false
+		}
 		current = known.get(name)
 	}
 	return true
@@ -184,7 +226,9 @@ function templateFields(value) {
 }
 
 function expectFields(value, prefix = "") {
-	if (value === null || typeof value !== "object" || Array.isArray(value)) return []
+	if (value === null || typeof value !== "object" || Array.isArray(value)) {
+		return []
+	}
 	return Object.entries(value).flatMap(([key, inner]) => {
 		const path = prefix === "" ? key : `${prefix}.${key}`
 		return inner !== null && typeof inner === "object" && !Array.isArray(inner)
@@ -199,10 +243,14 @@ function securityFindings(documents, accepts) {
 			(scheme) => resolve(document, scheme),
 		),
 	)
-	if (schemes.length === 0) return []
+	if (schemes.length === 0) {
+		return []
+	}
 	const findings = []
 	for (const { credential, send: rule } of accepts ?? []) {
-		if (rule === undefined || "path" in rule) continue
+		if (rule === undefined || "path" in rule) {
+			continue
+		}
 		if ("basic" in rule) {
 			if (
 				!schemes.some(
@@ -228,10 +276,11 @@ function securityFindings(documents, accepts) {
 					scheme.name?.toLowerCase() === header) ||
 				(header === "authorization" && scheme.type === "http"),
 		)
-		if (!matches)
+		if (!matches) {
 			findings.push(
 				`G: ${credential} sends ${bearer ? "a bearer token" : `header ${rule.header}`}, which no security scheme documents`,
 			)
+		}
 	}
 	return findings
 }
@@ -244,7 +293,9 @@ function checkRequest(documents, definition, request, { action, check }) {
 	const [path, query = ""] = target.split("?")
 	const requestSegments = [...urlPath(api.base_url ?? "https://x/"), ...segments(path)].map(shape)
 	const found = findOperation(documents, api.document_base_url, method, requestSegments)
-	if (found === null) return { findings: [`A: ${verb} ${path} is not in the document`], read: null }
+	if (found === null) {
+		return { findings: [`A: ${verb} ${path} is not in the document`], read: null }
+	}
 	const findings = []
 	const documented = parameters(found)
 	const inputs = Object.entries(action?.input ?? {})
@@ -261,7 +312,9 @@ function checkRequest(documents, definition, request, { action, check }) {
 	)
 	const fixedQuery = new Set(new URLSearchParams(query).keys())
 	for (const parameter of documented) {
-		if (parameter.required !== true || parameter.in !== "query") continue
+		if (parameter.required !== true || parameter.in !== "query") {
+			continue
+		}
 		if (!fixedQuery.has(parameter.name) && !queryInputs.has(parameter.name)) {
 			findings.push(`B: missing required query '${parameter.name}'`)
 		}
@@ -270,8 +323,9 @@ function checkRequest(documents, definition, request, { action, check }) {
 		documented.filter((parameter) => parameter.in === "query").map((parameter) => parameter.name),
 	)
 	for (const [name, field] of inputs) {
-		if (field.in === "query" && !documentedQuery.has(name))
+		if (field.in === "query" && !documentedQuery.has(name)) {
 			findings.push(`C: input '${name}' is not a documented query parameter`)
+		}
 		if (field.in === "path" && !documented.some((parameter) => parameter.in === "path")) {
 			findings.push(`C: input '${name}' is not a documented path parameter`)
 		}
@@ -313,8 +367,9 @@ function checkRequest(documents, definition, request, { action, check }) {
 				...(check.response_fields ?? []),
 			]
 			for (const field of new Set(named)) {
-				if (!hasField(found.document, schema, field))
+				if (!hasField(found.document, schema, field)) {
 					findings.push(`F: '${field}' is not in the documented success response`)
+				}
 			}
 		}
 	}
@@ -325,7 +380,9 @@ async function conformance(id, definition) {
 	const api = definition.reference.surfaces.api
 	const urls = [api.description, ...(api.more_descriptions ?? [])]
 	const requests = new Map()
-	if (api.check?.request !== undefined) requests.set(api.check.request, { check: api.check })
+	if (api.check?.request !== undefined) {
+		requests.set(api.check.request, { check: api.check })
+	}
 	for (const action of api.actions ?? []) {
 		requests.set(action.request, { ...requests.get(action.request), action })
 	}
@@ -344,7 +401,7 @@ async function conformance(id, definition) {
 	const security = api.check === undefined ? [] : securityFindings(documents, api.accepts)
 	const operations = {}
 	const read = {}
-	for (const request of [...requests.keys()].sort()) {
+	for (const request of [...requests.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))) {
 		const roles = requests.get(request)
 		const checked = checkRequest(documents, definition, request, roles)
 		const findings = [...checked.findings, ...(roles.check === undefined ? [] : security)]
@@ -376,8 +433,12 @@ for (const file of files) {
 		await readFile(new URL(`services/${file}`, catalogDirectory), "utf8"),
 	)
 	const api = definition.reference?.surfaces?.api
-	if (api?.type !== "openapi" || api.description === undefined) continue
-	if (only.size > 0 && !only.has(definition.id)) continue
+	if (api?.type !== "openapi" || api.description === undefined) {
+		continue
+	}
+	if (only.size > 0 && !only.has(definition.id)) {
+		continue
+	}
 	result[definition.id] = await conformance(definition.id, definition)
 	const entry = result[definition.id]
 	const findings = Object.values(entry.operations).filter((value) => value !== "ok").length

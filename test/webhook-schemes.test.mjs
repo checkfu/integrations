@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { sign } from "@octokit/webhooks-methods"
 import { webhooks, verifyWebhook } from "@checkfu/integrations/webhooks"
 
-test("compiled HMAC plans come from each source's verification definition", async () => {
+void test("compiled HMAC plans come from each source's verification definition", async () => {
 	assert.equal(webhooks.github.verify[0].header, "X-Hub-Signature-256")
 	assert.equal(webhooks.linear.verify[0].timestamp.value, "{body.webhookTimestamp}")
 	assert.equal(webhooks.polar.verify.length, 2)
@@ -24,7 +24,7 @@ test("compiled HMAC plans come from each source's verification definition", asyn
 	})
 })
 
-test("compiled metadata classifies unsigned headers as claims", () => {
+void test("compiled metadata classifies unsigned headers as claims", () => {
 	assert.equal(webhooks.github.fields.claimedEvent, "{header.X-GitHub-Event}.{body.action}")
 	assert.equal(webhooks.github.fields.claimedEventFallback, "{header.X-GitHub-Event}")
 	// @ts-expect-error -- GitHub's event header is unsigned, so the plan must not declare a signed event field
@@ -35,7 +35,7 @@ test("compiled metadata classifies unsigned headers as claims", () => {
 	assert.equal(webhooks.notion.fields.account, "{body.workspace_id}")
 })
 
-test("the compiler rejects unsigned timestamps and unconstrained signed headers", async () => {
+void test("the compiler rejects unsigned timestamps and unconstrained signed headers", async () => {
 	const { webhookPlan } = await import("../dist/webhook-plan.js")
 	const sample = (options) =>
 		/** @type {any} */ ({
@@ -94,7 +94,7 @@ test("the compiler rejects unsigned timestamps and unconstrained signed headers"
 	})
 })
 
-test("a webhook whose sender leaves freshness to the receiver requires the host policy", async () => {
+void test("a webhook whose sender leaves freshness to the receiver requires the host policy", async () => {
 	const { defineService } = await import("@checkfu/integrations/validate")
 	const { createHmac } = await import("node:crypto")
 	const source = defineService({
@@ -162,7 +162,7 @@ test("a webhook whose sender leaves freshness to the receiver requires the host 
 	)
 })
 
-test("a separate opaque signing ID requires a delimited header prefix and raw body", async () => {
+void test("a separate opaque signing ID requires a delimited header prefix and raw body", async () => {
 	const { webhookPlan } = await import("../dist/webhook-plan.js")
 	const id = "{header.x-signing-id}"
 	const time = "{header.x-timestamp}"
@@ -194,7 +194,7 @@ test("a separate opaque signing ID requires a delimited header prefix and raw bo
 	}
 })
 
-test("a timestamp suffixed to the exact JSON body is signed and cannot be redelimited", async () => {
+void test("a timestamp suffixed to the exact JSON body is signed and cannot be redelimited", async () => {
 	const { defineService } = await import("@checkfu/integrations/validate")
 	const { createHmac } = await import("node:crypto")
 	const source = defineService({
@@ -223,7 +223,7 @@ test("a timestamp suffixed to the exact JSON body is signed and cannot be redeli
 		},
 	})
 	const secret = "fixture-secret"
-	const nowMs = 1796601600321
+	const nowMs = 1_796_601_600_321
 	const body = Buffer.from('{"event":"published","title":"Café"}')
 	const signature = (body, timestamp) =>
 		"sha256=" + createHmac("sha256", secret).update(body).update(String(timestamp)).digest("hex")
@@ -257,9 +257,9 @@ test("a timestamp suffixed to the exact JSON body is signed and cannot be redeli
 	)
 })
 
-test("test delivery signing preserves millisecond timestamps from the suffix layout", async () => {
+void test("test delivery signing preserves millisecond timestamps from the suffix layout", async () => {
 	const { signedRequest } = await import("@checkfu/integrations/testing")
-	const nowMs = 1796601600321
+	const nowMs = 1_796_601_600_321
 	const secret = "fixture-secret"
 	const request = await signedRequest("ghost", '{"event":"post.published"}', secret, { nowMs })
 	assert.match(request.headers.get("x-ghost-signature"), /,t=1796601600321$/u)
@@ -271,7 +271,7 @@ test("test delivery signing preserves millisecond timestamps from the suffix lay
 	assert.equal(published.event, "post.published")
 })
 
-test("an ISO timestamp is checked and signed verbatim before or after the body", async () => {
+void test("an ISO timestamp is checked and signed verbatim before or after the body", async () => {
 	const { defineService } = await import("@checkfu/integrations/validate")
 	const { signHmacRequest } = await import("../dist/webhook-hmac.js")
 	const { webhookPlan } = await import("../dist/webhook-plan.js")
@@ -352,7 +352,7 @@ test("an ISO timestamp is checked and signed verbatim before or after the body",
 	}
 })
 
-test("derived delivery IDs omit only the timestamp authenticated by the body proof", async () => {
+void test("derived delivery IDs omit only the timestamp authenticated by the body proof", async () => {
 	const { webhookPlan } = await import("../dist/webhook-plan.js")
 	const definition = /** @type {any} */ ({
 		format: 1,
@@ -386,7 +386,7 @@ test("derived delivery IDs omit only the timestamp authenticated by the body pro
 	}
 	const now = 1_800_000_000_000
 	const expected = createHash("sha256").update('{"entity":{"value":"open"}}').digest("hex")
-	for (const sentAt of [now, now + 1_000]) {
+	for (const sentAt of [now, now + 1000]) {
 		const result = await verifyWebhook(definition, requestAt(sentAt), "sample-key", {
 			nowMs: sentAt,
 		})
@@ -411,7 +411,7 @@ test("derived delivery IDs omit only the timestamp authenticated by the body pro
 	assert.throws(compile, /requires the same top-level body timestamp/u)
 })
 
-test("a verified MAC can identify a delivery while an event fallback stays a claim", async () => {
+void test("a verified MAC can identify a delivery while an event fallback stays a claim", async () => {
 	const definition = /** @type {any} */ ({
 		format: 1,
 		id: "mac-example",
@@ -443,7 +443,9 @@ test("a verified MAC can identify a delivery while an event fallback stays a cla
 			"X-Signature": "sha256=" + mac.toUpperCase(),
 			"X-Delivery": "claimed-id",
 		})
-		if (type !== null) headers.set("X-Event", type)
+		if (type !== null) {
+			headers.set("X-Event", type)
+		}
 		return { body, headers, mac }
 	}
 	for (const [body, header, claim] of [

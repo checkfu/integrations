@@ -33,7 +33,7 @@ const hasProjection = (...args) => {
 	}
 }
 
-test("the catalog advertises tools from linked documents and shared YAML action rules", () => {
+void test("the catalog advertises tools from linked documents and shared YAML action rules", () => {
 	let projected = 0
 	let linked = 0
 	for (const entry of catalog) {
@@ -48,16 +48,20 @@ test("the catalog advertises tools from linked documents and shared YAML action 
 		if (definition !== undefined) {
 			assert.equal(hasProjection(definition, settings), availableAction, entry.id)
 		}
-		const linkedDocument = setup != null && setup.documentUrl !== null
-		if (linkedDocument) linked++
-		if (availableAction) projected++
+		const linkedDocument = setup !== null && setup !== undefined && setup.documentUrl !== null
+		if (linkedDocument) {
+			linked++
+		}
+		if (availableAction) {
+			projected++
+		}
 		assert.equal(entry.apiTools === true, linkedDocument || availableAction, entry.id)
 	}
 	assert.ok(linked > 0)
 	assert.ok(projected > 0)
 })
 
-test("the catalog includes every action that its YAML examples configure using public settings", () => {
+void test("the catalog includes every action that its YAML examples configure using public settings", () => {
 	let configured = 0
 	for (const { id, apiTools, namedApiActions, configuredApiActions = [] } of catalog) {
 		const indexed = new Map(configuredApiActions.map(({ name, settings }) => [name, settings]))
@@ -81,7 +85,9 @@ test("the catalog includes every action that its YAML examples configure using p
 					)
 			const fields = indexed.get(name)
 			assert.equal(fields !== undefined, example !== undefined, `${id}.${name}`)
-			if (fields === undefined) continue
+			if (fields === undefined) {
+				continue
+			}
 
 			configured++
 			indexed.delete(name)
@@ -95,7 +101,9 @@ test("the catalog includes every action that its YAML examples configure using p
 			}
 			assert.ok(
 				examples.some(({ settings }) => {
-					if (settings === undefined) return false
+					if (settings === undefined) {
+						return false
+					}
 					const publicValues = Object.fromEntries(
 						fields
 							.filter((field) => Object.hasOwn(settings, field))
@@ -112,7 +120,7 @@ test("the catalog includes every action that its YAML examples configure using p
 	assert.ok(configured > 0)
 })
 
-test("the directory covers every YAML entry and indexes each capability", () => {
+void test("the directory covers every YAML entry and indexes each capability", () => {
 	assert.deepEqual(
 		catalog.map((entry) => entry.id).sort(),
 		[...idsIn("providers"), ...serviceDefinitions.keys(), "webhook"].sort(),
@@ -133,7 +141,7 @@ test("the directory covers every YAML entry and indexes each capability", () => 
 	}
 })
 
-test("multiple surfaces of one kind add only one directory entry", () => {
+void test("multiple surfaces of one kind add only one directory entry", () => {
 	let hasMultipleSurfaces = false
 	for (const entry of catalog) {
 		const kinds = new Set(entry.capabilities.map(({ kind }) => kind))
@@ -157,7 +165,7 @@ test("multiple surfaces of one kind add only one directory entry", () => {
 	])
 })
 
-test("discoverable entries do not implicitly become runtime adapters", () => {
+void test("discoverable entries do not implicitly become runtime adapters", () => {
 	assert.deepEqual(Object.keys(providers).sort(), catalogByKind.provider.map(({ id }) => id).sort())
 	assert.ok(
 		catalogByKind.connector.some(
@@ -165,20 +173,19 @@ test("discoverable entries do not implicitly become runtime adapters", () => {
 		),
 	)
 	const definitions = [...serviceDefinitions]
-	const declaredWebhooks = definitions
-		.filter(([, definition]) => definition.surfaces?.webhook !== undefined)
-		.map(([id]) => id)
+	const declaredWebhooks = definitions.flatMap(([id, definition]) =>
+		definition.surfaces?.webhook === undefined ? [] : [id],
+	)
 	assert.deepEqual(Object.keys(webhooks).sort(), declaredWebhooks)
-	const declaredChannels = definitions
-		.filter(([, definition]) => definition.surfaces?.channel !== undefined)
-		.map(([id]) => id)
+	const declaredChannels = definitions.flatMap(([id, definition]) =>
+		definition.surfaces?.channel === undefined ? [] : [id],
+	)
 	assert.deepEqual(Object.keys(channels), declaredChannels)
-	const formChannels = definitions
-		.filter(
-			([, definition]) =>
-				definition.reference.surfaces.channel?.form_message_lookup?.transport?.setup !== undefined,
-		)
-		.map(([id]) => id)
+	const formChannels = definitions.flatMap(([id, definition]) =>
+		definition.reference.surfaces.channel?.form_message_lookup?.transport?.setup === undefined
+			? []
+			: [id],
+	)
 	assert.deepEqual(
 		catalogByKind.channel
 			.filter((entry) =>
@@ -205,7 +212,7 @@ test("discoverable entries do not implicitly become runtime adapters", () => {
 	assert.ok(catalogByKind.channel.some((entry) => entry.id === "slack"))
 })
 
-test("every native webhook identifies its vendor verification evidence", () => {
+void test("every native webhook identifies its vendor verification evidence", () => {
 	const supported = catalog
 		.filter(
 			(entry) =>
@@ -219,7 +226,9 @@ test("every native webhook identifies its vendor verification evidence", () => {
 		const definition = serviceDefinitions.get(id)
 		assert.ok(definition, id)
 		const evidence = webhookEvidence(id, definition)
-		if (evidence === "sdk" || evidence === "example") return true
+		if (evidence === "sdk" || evidence === "example") {
+			return true
+		}
 		assert.ok(vendorGaps[id]?.documentation, id)
 		return false
 	})

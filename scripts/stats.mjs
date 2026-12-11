@@ -10,7 +10,9 @@ const catalogDirectory = new URL("../catalog/", import.meta.url)
 const targetsFile = await readFile(new URL("targets.csv", catalogDirectory), "utf8")
 const [targetHeader, ...targets] = targetsFile.trimEnd().split(/\r?\n/u)
 const expectedHeader = "rank,service,group,directories_listing_it,catalog_id_today"
-if (targetHeader !== expectedHeader) throw new Error("Unexpected targets.csv columns.")
+if (targetHeader !== expectedHeader) {
+	throw new Error("Unexpected targets.csv columns.")
+}
 
 async function definitions(folder) {
 	const directory = new URL(`${folder}/`, catalogDirectory)
@@ -53,7 +55,7 @@ const ranked = targets
 	.filter((row) => /^\d+,/u.test(row))
 	.map((row) => {
 		const [rank, ...columns] = row.split(",")
-		const name = columns.slice(0, -3).join(",").replace(/^"|"$/gu, "").replaceAll('""', '"')
+		const name = columns.slice(0, -3).join(",").replaceAll(/^"|"$/gu, "").replaceAll('""', '"')
 		return { rank, name, id: columns.at(-1) }
 	})
 const assigned = ranked.map((row) => row.id).filter(Boolean)
@@ -172,7 +174,7 @@ const rows = [
 
 const sortedEvidence = services
 	.map((definition) => [definition.id, webhookEvidence(definition.id, definition)])
-	.sort()
+	.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
 const checked = sortedEvidence
 	.filter(([, evidence]) => evidence === "sdk")
 	.map(([id]) => id)
@@ -211,11 +213,14 @@ if (command === undefined) {
 	const readme = await readFile(readmePath, "utf8")
 	const startIndex = readme.indexOf(start)
 	const endIndex = readme.indexOf(end)
-	if (startIndex === -1 || endIndex < startIndex)
+	if (startIndex === -1 || endIndex < startIndex) {
 		throw new Error("README catalog coverage markers are missing.")
+	}
 	const updated =
 		readme.slice(0, startIndex + start.length) + "\n" + table + "\n" + readme.slice(endIndex)
-	if (command === "--write") await writeFile(readmePath, updated)
-	else if (readme !== updated)
+	if (command === "--write") {
+		await writeFile(readmePath, updated)
+	} else if (readme !== updated) {
 		throw new Error("README catalog coverage is stale. Run bun run stats --write.")
+	}
 }

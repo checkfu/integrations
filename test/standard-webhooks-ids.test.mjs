@@ -24,7 +24,7 @@ function signedHeaders(id) {
 	})
 }
 
-test("Standard Webhooks returns the exact authenticated opaque identifier", async (t) => {
+void test("Standard Webhooks returns the exact authenticated opaque identifier", async (t) => {
 	for (const [label, id] of [
 		["underscore and hyphen", "delivery_2-1"],
 		["colon", "account:receipt:1"],
@@ -40,7 +40,7 @@ test("Standard Webhooks returns the exact authenticated opaque identifier", asyn
 	}
 })
 
-test("Standard Webhooks declines missing, empty, delimited, and unauthenticated identifiers", async () => {
+void test("Standard Webhooks declines missing, empty, delimited, and unauthenticated identifiers", async () => {
 	const missing = signedHeaders("receipt")
 	missing.delete("webhook-id")
 	assert.equal(await verifiedStandardId(body, missing, secret, now), null)

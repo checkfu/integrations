@@ -7,7 +7,7 @@ const calendar = "https://calendarmcp.googleapis.com/mcp/v1"
 const issuer = "https://accounts.google.com"
 const authorization = issuer + "/o/oauth2/v2/auth"
 
-test("catalog authorization options apply only to the bound server, issuer and authorization endpoint", () => {
+void test("catalog authorization options apply only to the bound server, issuer and authorization endpoint", () => {
 	const match = (server = calendar, actualIssuer = issuer, endpoint = authorization) =>
 		mcpAuthorizationOptions(server, actualIssuer, endpoint)
 	const options = match()
@@ -24,7 +24,7 @@ test("catalog authorization options apply only to the bound server, issuer and a
 	assert.equal(match(calendar, issuer, issuer + "/other"), undefined)
 })
 
-test("authorization option definitions refuse reserved parameters and unknown connectors", () => {
+void test("authorization option definitions refuse reserved parameters and unknown connectors", () => {
 	const service = {
 		reference: {
 			credentials: { login: { type: "oauth_discovered" } },

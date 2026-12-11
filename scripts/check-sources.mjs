@@ -18,13 +18,15 @@ const sources = new Map()
 function text(value) {
 	const entities = { amp: "&", apos: "'", gt: ">", lt: "<", nbsp: " ", quot: '"' }
 	return value
-		.replace(/&(amp|apos|gt|lt|nbsp|quot|#\d{1,7}|#x[\da-f]{1,6});/giu, (_, entity) => {
-			if (entity[0] !== "#") return entities[entity.toLowerCase()]
+		.replaceAll(/&(amp|apos|gt|lt|nbsp|quot|#\d{1,7}|#x[\da-f]{1,6});/giu, (_, entity) => {
+			if (entity[0] !== "#") {
+				return entities[entity.toLowerCase()]
+			}
 			const hexadecimal = entity[1].toLowerCase() === "x"
 			const point = Number.parseInt(entity.slice(hexadecimal ? 2 : 1), hexadecimal ? 16 : 10)
-			return point <= 0x10ffff ? String.fromCodePoint(point) : " "
+			return point <= 0x10_ff_ff ? String.fromCodePoint(point) : " "
 		})
-		.replace(/[\s`]+/gu, " ")
+		.replaceAll(/[\s`]+/gu, " ")
 		.trim()
 }
 
@@ -33,9 +35,17 @@ async function fetchDocument(url, request) {
 	for (let redirects = 0; redirects <= 4; redirects++) {
 		current.hash = ""
 		const response = await request(current.href, { method: "GET", headers: { accept: "*/*" } })
-		if (response?.status === 200) return response
+		if (response?.status === 200) {
+			return response
+		}
 		const location = response?.headers.get("location")
-		if (response === null || response.status < 300 || response.status >= 400 || location == null) {
+		if (
+			response === null ||
+			response.status < 300 ||
+			response.status >= 400 ||
+			location === null ||
+			location === undefined
+		) {
 			throw new Error(response === null ? "destination refused" : `HTTP ${response.status}`)
 		}
 		current = new URL(location, current)
@@ -63,14 +73,16 @@ for (const path of paths) {
 		for (const url of evidence.from) {
 			try {
 				const { body, headers } = await source(url, url === selectedDocument)
-				if (body.trim() === "") throw new Error("empty document")
+				if (body.trim() === "") {
+					throw new Error("empty document")
+				}
 				if (!quoteFound) {
 					const contentType = headers.get("content-type") ?? ""
 					const page = /(?:java|ecma)script/iu.test(contentType)
 						? body
 						: body
-								.replace(/<\/?(?:a|code|em|strong|span|b|i)\b[^>]*>/giu, "")
-								.replace(/<[^>]*>/gu, " ")
+								.replaceAll(/<\/?(?:a|code|em|strong|span|b|i)\b[^>]*>/giu, "")
+								.replaceAll(/<[^>]*>/gu, " ")
 					quoteFound = text(page).includes(text(evidence.quote))
 				}
 				console.log(`OK ${definition.id}/${area} ${url}`)
@@ -88,7 +100,11 @@ for (const path of paths) {
 		try {
 			const { body } = await source(document, document === selectedDocument)
 			const spec = parse(body)
-			if (typeof (spec?.openapi ?? spec?.swagger) !== "string" || spec.paths == null) {
+			if (
+				typeof (spec?.openapi ?? spec?.swagger) !== "string" ||
+				spec.paths === null ||
+				spec.paths === undefined
+			) {
 				throw new Error("expected OpenAPI version and paths")
 			}
 			console.log(`OK ${definition.id}/OpenAPI ${document}`)

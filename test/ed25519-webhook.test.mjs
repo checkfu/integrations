@@ -34,7 +34,7 @@ const definition = {
 	surfaces: { webhook: { setup: "import" } },
 }
 
-test("Ed25519 uses the same raw bytes as the Discord SDK and leaves unsigned delivery metadata claimed", async () => {
+void test("Ed25519 uses the same raw bytes as the Discord SDK and leaves unsigned delivery metadata claimed", async () => {
 	const service = defineService(definition)
 	const { publicKey, privateKey } = generateKeyPairSync("ed25519")
 	const key = publicKey.export({ type: "spki", format: "der" }).subarray(-32).toString("hex")
@@ -79,7 +79,7 @@ test("Ed25519 uses the same raw bytes as the Discord SDK and leaves unsigned del
 	})
 })
 
-test("Ed25519 requires the separate timestamp and original body in the signed input", () => {
+void test("Ed25519 requires the separate timestamp and original body in the signed input", () => {
 	const wrong = /** @type {any} */ (structuredClone(definition))
 	for (const content of ["{body}", "{header.X-Signature-Timestamp}{header.X-Unsigned-Id}{body}"]) {
 		wrong.reference.surfaces.events.verify.signed_content = content

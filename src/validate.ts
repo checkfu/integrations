@@ -35,7 +35,7 @@ export type {
 	VendorSource,
 } from "./definition.js"
 
-function assertDefinition(definition: unknown): asserts definition is Definition {
+function assertShape<T>(definition: T): asserts definition is T & Definition {
 	if (
 		!isMapping(definition) ||
 		definition.format !== 1 ||
@@ -47,12 +47,21 @@ function assertDefinition(definition: unknown): asserts definition is Definition
 		throw new Error("A definition needs format 1, an id, and a name.")
 	}
 	const { reference } = definition
-	if (!isMapping(reference)) throw new Error("reference: expected vendor facts and sources")
+	if (!isMapping(reference)) {
+		throw new Error("reference: expected vendor facts and sources")
+	}
 	const provider = Object.hasOwn(reference, "kind")
 	validateReference(reference, provider ? "providers" : "services", { requireSources: false })
-	if (!provider) {
+}
+
+const isService = (definition: Definition): definition is ServiceDefinition =>
+	!Object.hasOwn(definition.reference, "kind")
+
+function assertDefinition<T>(definition: T): asserts definition is T & Definition {
+	assertShape(definition)
+	if (isService(definition)) {
 		try {
-			webhookPlan(definition.id, definition as unknown as ServiceDefinition)
+			webhookPlan(definition.id, definition)
 		} catch (error) {
 			const cause = error instanceof Error ? error.cause : undefined
 			const message =
@@ -69,7 +78,7 @@ export interface DefinitionIssue {
 
 export type DefinitionValidation =
 	| { readonly ok: true; readonly definition: Definition }
-	| { readonly ok: false; readonly issues: readonly DefinitionIssue[] }
+	| { readonly ok: false; readonly issues: ReadonlyArray<DefinitionIssue> }
 
 /** Check the shape and references. Pass issues: true to receive a field-level report. */
 export function validateDefinition(definition: unknown): void
@@ -81,7 +90,9 @@ export function validateDefinition(
 	definition: unknown,
 	options?: { readonly issues: true },
 ): DefinitionValidation | void {
-	if (options === undefined) return assertDefinition(definition)
+	if (options === undefined) {
+		return assertDefinition(definition)
+	}
 	try {
 		assertDefinition(definition)
 		return { ok: true, definition }
@@ -94,14 +105,17 @@ export function validateDefinition(
 
 export function defineService<const T extends ServiceDefinition>(definition: T): T {
 	assertDefinition(definition)
-	if (Object.hasOwn(definition.reference, "kind")) throw new Error("Expected a service definition.")
+	if (Object.hasOwn(definition.reference, "kind")) {
+		throw new Error("Expected a service definition.")
+	}
 	return definition
 }
 
 export function defineProvider<const T extends ProviderDefinition>(definition: T): T {
 	assertDefinition(definition)
-	if (!Object.hasOwn(definition.reference, "kind"))
+	if (!Object.hasOwn(definition.reference, "kind")) {
 		throw new Error("Expected a provider definition.")
+	}
 	return definition
 }
 

@@ -6,7 +6,7 @@ import typeform from "@checkfu/integrations/services/typeform"
 import airtable from "@checkfu/integrations/services/airtable"
 import { manualWebhookSetup, webhookSetup } from "@checkfu/integrations/webhook-setup"
 
-test("manual webhook setup offers events with authenticated routing fields", () => {
+void test("manual webhook setup offers events with authenticated routing fields", () => {
 	const setup = manualWebhookSetup("typeform")
 	assert.deepEqual(setup, {
 		name: "Typeform",
@@ -20,7 +20,7 @@ test("manual webhook setup offers events with authenticated routing fields", () 
 	}
 })
 
-test("a custom setup excludes unsigned events and verifiers that need extra host policy", () => {
+void test("a custom setup excludes unsigned events and verifiers that need extra host policy", () => {
 	for (const verify of [
 		{ signed_content: "{body}", event_type: "{header.x-untrusted}" },
 		{ signed_content: "{url}{body}", event_type: "{body.event_type}" },
@@ -33,7 +33,7 @@ test("a custom setup excludes unsigned events and verifiers that need extra host
 	}
 })
 
-test("a timestamp-signed setup requires an explicit receiver policy", () => {
+void test("a timestamp-signed setup requires an explicit receiver policy", () => {
 	const setup = {
 		name: "GoTo Webinar",
 		events: ["registrant.joined"],
@@ -49,7 +49,7 @@ test("a timestamp-signed setup requires an explicit receiver policy", () => {
 	}
 })
 
-test("an alternate proof cannot bypass required receiver freshness", () => {
+void test("an alternate proof cannot bypass required receiver freshness", () => {
 	const verify = goToWebinar.reference.surfaces.events.verify
 	for (const fallback of [
 		{
@@ -72,7 +72,7 @@ test("an alternate proof cannot bypass required receiver freshness", () => {
 	}
 })
 
-test("the catalog advertises a manual setup only when the public projection offers it", () => {
+void test("the catalog advertises a manual setup only when the public projection offers it", () => {
 	const advertised = catalogByKind.trigger.filter(({ capabilities }) =>
 		capabilities.some((capability) => capability.surface === "webhook" && capability.manualSetup),
 	)
@@ -98,7 +98,7 @@ test("the catalog advertises a manual setup only when the public projection offe
 	}
 })
 
-test("the setup projection offers a signed change feed through its managed registration", () => {
+void test("the setup projection offers a signed change feed through its managed registration", () => {
 	const fromCatalog = webhookSetup("airtable")
 	assert.deepEqual(fromCatalog, {
 		name: "Airtable",
