@@ -112,9 +112,10 @@
     "test:built": "bun test ./test/*.test.mjs",
     "test:node": "node --test test/*.test.mjs",
     "test": "bun run generate:check && bun run build && bun run test:built",
-    "verify": "bun run generate:check && bun run build && bun run typecheck && bun run typecheck:test && bun run stats --check && bun run test:built && bun run test:node",
+    "verify": "bun run generate:check && bun run build && bun run typecheck && bun run typecheck:test && bun run knip && bun run stats --check && bun run test:built && bun run test:node",
     "verify:installed": "node scripts/verify-installed.mjs",
-    "mutation": "bun run build && stryker run"
+    "mutation": "bun run build && stryker run",
+    "knip": "knip --no-progress --tsConfig tsconfig.build.json"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
@@ -131,6 +132,7 @@
     "@types/node": "26.6.11",
     "discord-interactions": "4.4.0",
     "fast-check": "4.9.0",
+    "knip": "6.49.0",
     "publint": "0.3.25",
     "standardwebhooks": "1.4.2",
     "stripe": "23.2.0",
