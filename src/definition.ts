@@ -182,10 +182,48 @@ export interface ApiSurface {
   readonly writes?: readonly string[]
 }
 
+export interface McpEventArgumentHint {
+  readonly type: "string" | "boolean" | "integer" | "number"
+  readonly description?: string
+  readonly required?: boolean
+  readonly enum?: readonly (string | number | boolean)[]
+}
+
+export interface McpEventEditorHint {
+  readonly name: string
+  readonly summary?: string
+  readonly arguments?: Readonly<Record<string, McpEventArgumentHint>>
+}
+
+export interface McpEventProfileDefinition {
+  readonly delivery: "webhook"
+  readonly capability_advertisement: true
+  readonly signing: "standard_webhooks"
+  readonly challenge: "signed_body"
+  readonly subscription_header?: "x-mcp-subscription-id"
+  readonly replay: "unsupported"
+  readonly lease: {
+    readonly renewable: boolean
+    readonly default_ttl_seconds?: number
+    readonly max_ttl_seconds?: number
+  }
+  readonly reconciliation: {
+    readonly matching_tuple_resubscribe: boolean
+    readonly source?: string
+  }
+  readonly arguments?: {
+    readonly max_bytes?: number
+    readonly max_depth?: number
+    readonly max_nodes?: number
+    readonly editor_hints?: readonly McpEventEditorHint[]
+  }
+}
+
 export interface McpSurface {
   readonly url: string
   readonly accepts?: readonly CredentialAcceptance[]
   readonly registration?: "client_id_document" | "dynamic" | "preregistered"
+  readonly events?: McpEventProfileDefinition
 }
 
 export interface TimestampRule {

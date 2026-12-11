@@ -6,12 +6,18 @@ import { catalogByKind } from "@checkfu/integrations/catalog"
 import { discordReplyRequest } from "@checkfu/integrations/channels"
 import { indexedConnectors } from "@checkfu/integrations/index"
 import { connectors } from "@checkfu/integrations/connectors"
+import {
+  canReconcileMcpEventSubscribe, mcpEventProfile, readMcpEventRemoval,
+} from "@checkfu/integrations/mcp-events"
 import { providers } from "@checkfu/integrations/providers"
 import { signedRequest } from "@checkfu/integrations/testing"
 import { manualWebhookSetup, webhookSetup } from "@checkfu/integrations/webhook-setup"
 import { verifyWebhook } from "@checkfu/integrations/webhooks"
 
 assert.ok(Object.values(providers).some(provider => Object.keys(provider.routes).length > 0))
+assert.deepEqual(readMcpEventRemoval({ jsonrpc: "2.0", id: "remove", result: {} }, "remove"), { ok: true })
+assert.equal(mcpEventProfile("agentmail"), null)
+assert.equal(canReconcileMcpEventSubscribe("agentmail"), false)
 assert.equal(connectors.linear.mcp.registration, "client_id_document")
 assert.equal(linear, connectors.linear)
 assert.equal(providerNames.openai, providers.openai.name)

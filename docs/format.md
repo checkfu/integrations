@@ -151,7 +151,15 @@ are available as typed JavaScript objects through the per-definition exports.
   `path`, response `status` and `media_type`. The same test reads every
   example and checks the packaged definition and the supplied definition.
   These examples stay out of the compact API request catalog.
-- The `mcp` surface describes the server `url`, accepted credentials, and observed OAuth `registration` method.
+- The `mcp` surface describes the server `url`, accepted credentials, observed OAuth `registration` method, and optional validated `events` webhook profile.
+  An MCP `events` profile declares `delivery` (`webhook`), `capability_advertisement` (`true`),
+  `signing` (`standard_webhooks`), `challenge` (`signed_body`), optional `subscription_header`
+  (`x-mcp-subscription-id`, used only as an unsigned consistency check against the selected
+  binding), `replay` (`unsupported`), `lease` (`renewable`, optional `default_ttl_seconds` and
+  `max_ttl_seconds`), `reconciliation` (`matching_tuple_resubscribe` with an explicit HTTPS
+  protocol evidence `source` whenever `true`), and optional bounded `arguments` (`max_bytes`,
+  `max_depth`, `max_nodes`, and `editor_hints` naming scalar `type`, `description`, `required`,
+  and `enum` fields without remote schema references).
 - The `cli` surface lists named command entries with `command`, `credential`,
   `env`, `hosts`, and `install` instructions containing `manager`,
   `package`, and `version`.

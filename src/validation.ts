@@ -1169,6 +1169,120 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
       validateJsonConditions(rule.when, `${at}.${name}.when`)
     }
   }
+function validateMcpEvents(events: unknown, path: string) {
+  if (!isMapping(events) || !hasOnlyKeys(events, [
+    "delivery", "capability_advertisement", "signing", "challenge", "subscription_header", "replay",
+    "lease", "reconciliation", "arguments",
+  ])) {
+    throw new Error(`${path}: expected a validated MCP Events webhook profile`)
+  }
+  if (events.delivery !== "webhook") throw new Error(`${path}.delivery: expected webhook`)
+  if (events.capability_advertisement !== true) throw new Error(`${path}.capability_advertisement: expected true`)
+  if (events.signing !== "standard_webhooks") throw new Error(`${path}.signing: expected standard_webhooks`)
+  if (events.challenge !== "signed_body") throw new Error(`${path}.challenge: expected signed_body`)
+  if (events.subscription_header !== undefined && events.subscription_header !== "x-mcp-subscription-id") {
+    throw new Error(`${path}.subscription_header: expected x-mcp-subscription-id`)
+  }
+  if (events.replay !== "unsupported") throw new Error(`${path}.replay: expected unsupported`)
+
+  const lease = events.lease
+  if (!isMapping(lease) || !hasOnlyKeys(lease, ["renewable", "default_ttl_seconds", "max_ttl_seconds"]) ||
+      typeof lease.renewable !== "boolean") {
+    throw new Error(`${path}.lease: expected renewable lease metadata`)
+  }
+  const ttlBound = (value: unknown, field: string) => {
+    if (value === undefined) return undefined
+    if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 60 || value > 2_592_000) {
+      throw new Error(`${path}.lease.${field}: expected an integer between 60 and 2592000`)
+    }
+    return value
+  }
+  const defaultTtl = ttlBound(lease.default_ttl_seconds, "default_ttl_seconds")
+  const maxTtl = ttlBound(lease.max_ttl_seconds, "max_ttl_seconds")
+  if (defaultTtl !== undefined && maxTtl !== undefined && defaultTtl > maxTtl) {
+    throw new Error(`${path}.lease.default_ttl_seconds: cannot exceed max_ttl_seconds`)
+  }
+
+  const reconciliation = events.reconciliation
+  if (!isMapping(reconciliation) || !hasOnlyKeys(reconciliation, ["matching_tuple_resubscribe", "source"]) ||
+      typeof reconciliation.matching_tuple_resubscribe !== "boolean") {
+    throw new Error(`${path}.reconciliation: expected matching_tuple_resubscribe reconciliation metadata`)
+  }
+  if (reconciliation.source !== undefined) {
+    if (typeof reconciliation.source !== "string" || /[{}]/u.test(reconciliation.source)) {
+      throw new Error(`${path}.reconciliation.source: expected a resolved HTTPS evidence URL`)
+    }
+    requireHttps(reconciliation.source, `${path}.reconciliation.source`)
+  }
+  if (reconciliation.matching_tuple_resubscribe && reconciliation.source === undefined) {
+    throw new Error(`${path}.reconciliation.source: matching_tuple_resubscribe requires an HTTPS protocol evidence URL`)
+  }
+
+  const args = events.arguments
+  if (args === undefined) return
+  if (!isMapping(args) || !hasOnlyKeys(args, ["max_bytes", "max_depth", "max_nodes", "editor_hints"])) {
+    throw new Error(`${path}.arguments: expected bounded MCP Events argument metadata`)
+  }
+  const bound = (value: unknown, field: string, max: number) => {
+    if (value !== undefined && (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1 || value > max)) {
+      throw new Error(`${path}.arguments.${field}: expected an integer from 1 to ${max}`)
+    }
+  }
+  bound(args.max_bytes, "max_bytes", 32 * 1024)
+  bound(args.max_depth, "max_depth", 16)
+  bound(args.max_nodes, "max_nodes", 1024)
+
+  const hints = args.editor_hints
+  if (hints === undefined) return
+  if (!Array.isArray(hints) || hints.length > 64) {
+    throw new Error(`${path}.arguments.editor_hints: expected at most 64 bounded event editor hints`)
+  }
+  const seenNames = new Set<string>()
+  for (const [index, hint] of hints.entries()) {
+    const at = `${path}.arguments.editor_hints.${index}`
+    if (!isMapping(hint) || !hasOnlyKeys(hint, ["name", "summary", "arguments"]) ||
+        typeof hint.name !== "string" || hint.name.length === 0 || hint.name.length > 256 ||
+        /[\u0000-\u0020\u007f]/u.test(hint.name) || seenNames.has(hint.name)) {
+      throw new Error(`${at}: expected a distinct event name`)
+    }
+    seenNames.add(hint.name)
+    if (hint.summary !== undefined && (typeof hint.summary !== "string" || hint.summary.trim() === "" || hint.summary.length > 240)) {
+      throw new Error(`${at}.summary: expected bounded text up to 240 characters`)
+    }
+    if (hint.arguments === undefined) continue
+    if (!isMapping(hint.arguments)) throw new Error(`${at}.arguments: expected a mapping of argument hints`)
+    const entries = Object.entries(hint.arguments)
+    if (entries.length > 32) throw new Error(`${at}.arguments: expected at most 32 argument hints`)
+    for (const [fieldName, field] of entries) {
+      const fieldPath = `${at}.arguments.${fieldName}`
+      if (!/^[A-Za-z_][A-Za-z0-9_.-]{0,127}$/u.test(fieldName) || !isMapping(field) ||
+          !hasOnlyKeys(field, ["type", "description", "required", "enum"]) ||
+          (field.type !== "string" && field.type !== "boolean" && field.type !== "integer" && field.type !== "number")) {
+        throw new Error(`${fieldPath}: expected a bounded scalar argument hint without remote schema references`)
+      }
+      if (field.description !== undefined && (typeof field.description !== "string" || field.description.trim() === "" || field.description.length > 240)) {
+        throw new Error(`${fieldPath}.description: expected bounded text up to 240 characters`)
+      }
+      if (field.required !== undefined && typeof field.required !== "boolean") {
+        throw new Error(`${fieldPath}.required: expected a boolean`)
+      }
+      if (field.enum !== undefined) {
+        const primitiveMatch = (item: unknown) =>
+          field.type === "string" ? typeof item === "string" && item.length <= 256
+            : field.type === "boolean" ? typeof item === "boolean"
+            : field.type === "integer" ? typeof item === "number" && Number.isSafeInteger(item)
+            : typeof item === "number" && Number.isFinite(item)
+        if (!Array.isArray(field.enum) || field.enum.length === 0 || field.enum.length > 64 || !field.enum.every(primitiveMatch)) {
+          throw new Error(`${fieldPath}.enum: expected up to 64 typed primitive values`)
+        }
+      }
+    }
+  }
+}
+
+  if (name === "mcp" && surface.events !== undefined) {
+    validateMcpEvents(surface.events, `${path}.events`)
+  }
   if (name === "events") {
     validateVerifier(surface.verify, `${path}.verify`)
     if (surface.event_id_from !== undefined && surface.event_id_from !== "signed_body_without_timestamp" &&
