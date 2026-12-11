@@ -12063,11 +12063,11 @@ export const api = {
           "input": {
             "comment": {
               "type": "string",
-              "description": "A comment to include. Give comment or message, not both."
+              "description": "A comment to include. Give comment or the message body, not both."
             },
             "message": {
               "type": "object",
-              "description": "A message holding the body of the reply. Give comment or message, not both."
+              "description": "A message with the reply's recipients or body. Give comment or the message body, not both."
             }
           }
         },

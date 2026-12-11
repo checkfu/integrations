@@ -1239,6 +1239,13 @@ export default {
           "https://shopify.dev/docs/storefronts/themes/tools/cli/ci-cd"
         ]
       }
-    }
+    },
+    "gaps": [
+      {
+        "surface": "api",
+        "needs": "api.documented_check_example",
+        "detail": "The shop query reference has no example that sends the check's exact query { shop { myshopifyDomain } }, so its example stays unsourced."
+      }
+    ]
   }
 } as const satisfies ServiceDefinition

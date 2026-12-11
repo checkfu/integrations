@@ -103,7 +103,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Channels | 11 | 10 | Vendor SDK and message examples |
 | Guided custom surfaces | 4 | 4 | Package forms for MCP, polls, channels, and webhooks |
 | Model provider evidence | 12 | — | sdk 0, example 0, openapi 0, probe 0, none 12 |
-| API evidence | 475 | — | sdk 4, example 1, openapi 61, probe 155, none 254 |
+| API evidence | 475 | — | sdk 4, example 3, openapi 61, probe 153, none 254 |
 | MCP evidence | 160 | — | sdk 0, example 0, openapi 0, probe 122, none 38 |
 | CLI evidence | 10 | — | sdk 0, example 0, openapi 0, probe 0, none 10 |
 | Webhook evidence | 123 | — | sdk 13, example 56, openapi 0, probe 0, none 54 |

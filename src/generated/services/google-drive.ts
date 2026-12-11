@@ -177,6 +177,13 @@ export default {
           "https://developers.google.com/workspace/drive/api/guides/push"
         ]
       }
-    }
+    },
+    "gaps": [
+      {
+        "surface": "api",
+        "needs": "api.documented_check_example",
+        "detail": "The about.get reference shows no example; the Drive user-info guide's example asks for fields=kind,user,storageQuota, not the check's fields=user."
+      }
+    ]
   }
 } as const satisfies ServiceDefinition

@@ -173,6 +173,13 @@ export default {
           "https://accounts.google.com/.well-known/openid-configuration"
         ]
       }
-    }
+    },
+    "gaps": [
+      {
+        "surface": "api",
+        "needs": "api.documented_check_example",
+        "detail": "The users.getProfile reference page documents the response schema but shows no example request and response to copy."
+      }
+    ]
   }
 } as const satisfies ServiceDefinition

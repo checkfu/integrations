@@ -161,6 +161,13 @@ export default {
           "https://developers.google.com/workspace/calendar/api/guides/push"
         ]
       }
-    }
+    },
+    "gaps": [
+      {
+        "surface": "api",
+        "needs": "api.documented_check_example",
+        "detail": "The calendars.get reference page documents the Calendar resource schema but shows no example response to copy."
+      }
+    ]
   }
 } as const satisfies ServiceDefinition
