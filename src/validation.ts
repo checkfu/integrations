@@ -912,6 +912,15 @@ function validateSurface(name: string, surface: Record<string, unknown>, path: s
     for (const key of ["base_url", "document_base_url", "url", "description"]) {
       if (surface[key] !== undefined) requireHttps(surface[key], `${path}.${key}`)
     }
+    // The request builders refuse these, so a definition that has them cannot be used.
+    for (const key of ["base_url", "document_base_url"]) {
+      const value = surface[key]
+      const address = typeof value === "string" ? URL.parse(value.replace(placeholder, "example.invalid")) : undefined
+      if (address === null || (address !== undefined && (address.username !== "" || address.password !== "" ||
+          address.search !== "" || address.hash !== ""))) {
+        throw new Error(`${path}.${key}: expected an address without credentials, a query, or a fragment`)
+      }
+    }
     const operations = surface.document_operations
     if (operations !== undefined) {
       const address = typeof surface.description === "string" && !/[?#{}]/u.test(surface.description)
