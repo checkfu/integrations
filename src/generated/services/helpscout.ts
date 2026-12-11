@@ -86,6 +86,23 @@ export default {
           {
             "name": "delete_webhook",
             "request": "DELETE /v2/webhooks/{webhookId}",
+            "success_status": 204,
+            "examples": [
+              {
+                "source": "https://developer.helpscout.com/mailbox-api/endpoints/webhooks/delete/",
+                "input": {
+                  "webhookId": "10"
+                },
+                "request": {
+                  "method": "DELETE",
+                  "url": "https://api.helpscout.net/v2/webhooks/10"
+                },
+                "operation": {
+                  "path": "/v2/webhooks/{webhookId}",
+                  "status": 204
+                }
+              }
+            ],
             "summary": "Delete a webhook.",
             "input": {}
           }

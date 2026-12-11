@@ -141,6 +141,16 @@ reference:
               description: The secret used to sign outgoing requests.
         - name: delete_webhook
           request: DELETE /v2025-02-19/hooks/projects/{project_id}/{id}
+          success_status: 200
+          response_media_type: application/json
+          examples:
+            - source: https://www.sanity.io/docs/http-reference/webhooks
+              settings: { project_id: abc123xy }
+              input: { id: hook-example-123 }
+              request:
+                method: DELETE
+                url: https://abc123xy.api.sanity.io/v2025-02-19/hooks/projects/abc123xy/hook-example-123
+              operation: { path: "/v2025-02-19/hooks/projects/abc123xy/{id}", status: 200, media_type: application/json }
           summary: Delete a webhook by its ID.
           input: {}
         - name: list_webhook_attempts

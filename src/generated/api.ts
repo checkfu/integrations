@@ -7571,6 +7571,7 @@ export const api = {
         {
           "name": "delete_webhook",
           "request": "DELETE /v2/webhooks/{webhookId}",
+          "success_status": 204,
           "summary": "Delete a webhook.",
           "input": {}
         }
@@ -11251,6 +11252,7 @@ export const api = {
         {
           "name": "delete_webhook",
           "request": "DELETE /system/v1/webhooks/{WEBHOOK_ID}",
+          "success_status": 204,
           "summary": "Delete a webhook.",
           "input": {}
         }
@@ -11774,6 +11776,7 @@ export const api = {
         {
           "name": "delete_item",
           "request": "DELETE /v1.0/me/drive/items/{item-id}",
+          "success_status": 204,
           "summary": "Delete an item. It goes to the recycle bin; the answer is 204 with no body.",
           "input": {}
         },
@@ -14508,6 +14511,8 @@ export const api = {
         {
           "name": "delete_webhook",
           "request": "DELETE /v2025-02-19/hooks/projects/{project_id}/{id}",
+          "success_status": 200,
+          "response_media_type": "application/json",
           "summary": "Delete a webhook by its ID.",
           "input": {}
         },
@@ -17085,6 +17090,7 @@ export const api = {
         {
           "name": "delete_eventsub_subscription",
           "request": "DELETE /helix/eventsub/subscriptions",
+          "success_status": 204,
           "summary": "Delete an EventSub subscription; the required query parameter id names it.",
           "input": {
             "id": {

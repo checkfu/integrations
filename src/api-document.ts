@@ -93,7 +93,9 @@ export function apiActionDocument(
     const pathTemplate = queryIndex < 0 ? target : target?.slice(0, queryIndex)
     const query = queryIndex < 0 ? undefined : target?.slice(queryIndex + 1)
     const post = selected !== undefined && method === "POST" && action.request_media_type === "application/json"
-    if ((method !== "GET" && !post) || pathTemplate === undefined || !safePath(pathTemplate.replaceAll(fields, "example"))) continue
+    const remove = selected !== undefined && method === "DELETE" && action.request_media_type === undefined &&
+      ((action.success_status === 204 && responseType === undefined) || (action.success_status === 200 && mediaType !== undefined))
+    if ((method !== "GET" && !post && !remove) || pathTemplate === undefined || !safePath(pathTemplate.replaceAll(fields, "example"))) continue
     if (query !== undefined && (selected === undefined || method !== "GET")) continue
     if (selected !== undefined && (extra !== undefined ||
       api.refused?.some(rule => rule.method === method && typeof rule.path === "string"))) continue
@@ -116,7 +118,8 @@ export function apiActionDocument(
     if (input.some(([, field]) => !["string", "boolean", "integer", "number"].includes(field.type))) continue
     if (selected !== undefined && input.some(([name, field]) => pathInputs.has(name)
       ? !["string", "integer", "number"].includes(field.type) || (field.in !== undefined && field.in !== "path")
-      : field.in !== undefined && field.in !== "query" && !(post && field.in === "body"))) continue
+      : remove ? field.in !== "query"
+        : field.in !== undefined && field.in !== "query" && !(post && field.in === "body"))) continue
     const body = post ? input.filter(([name, field]) => !pathInputs.has(name) && field.in !== "query") : []
     if (post && (body.length === 0 || mediaType === undefined ||
       (action.success_status !== undefined && action.success_status !== 200 && action.success_status !== 201))) continue
@@ -142,10 +145,10 @@ export function apiActionDocument(
         required,
       } } },
     } : undefined
-    paths[path] = { [post ? "post" : "get"]: {
+    paths[path] = { [post ? "post" : remove ? "delete" : "get"]: {
       operationId: action.name, summary: action.summary, parameters: [...parameters, ...fixed],
       ...(requestBody === undefined ? {} : { requestBody }),
-      responses: { [post ? (action.success_status ?? 200) : 200]: {
+      responses: { [post || remove ? (action.success_status ?? 200) : 200]: {
         description: "Successful response",
         ...(mediaType === undefined ? {} : { content: { [mediaType]: {} } }),
       } },
