@@ -99,7 +99,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -1266,7 +1266,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -1519,7 +1519,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -2137,7 +2137,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -2612,7 +2612,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -2675,7 +2675,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -2830,7 +2830,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -2888,7 +2888,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -3077,7 +3077,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -3420,7 +3420,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -3503,7 +3503,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -3520,7 +3520,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "openapi"
+        "evidence": "example"
       },
       {
         "kind": "connector",
@@ -3854,7 +3854,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       },
       {
         "kind": "connector",
@@ -4350,7 +4350,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -4875,7 +4875,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -5111,7 +5111,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "openapi"
       },
       {
         "kind": "connector",
@@ -5170,7 +5170,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -5304,7 +5304,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -5456,7 +5456,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -5508,7 +5508,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -5583,7 +5583,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -5633,7 +5633,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -5726,7 +5726,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -5743,7 +5743,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -5767,7 +5767,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -5888,7 +5888,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -5906,7 +5906,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -6007,7 +6007,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -6120,7 +6120,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -6154,7 +6154,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       },
       {
         "kind": "trigger",
@@ -6230,7 +6230,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -6315,7 +6315,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -6417,7 +6417,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -6492,7 +6492,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -6574,7 +6574,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -6591,7 +6591,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -6671,7 +6671,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -6731,7 +6731,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -6764,7 +6764,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -6943,7 +6943,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -6960,7 +6960,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -6994,7 +6994,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7019,7 +7019,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7036,7 +7036,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7053,7 +7053,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7099,7 +7099,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7175,7 +7175,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7220,7 +7220,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7254,7 +7254,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7278,7 +7278,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7396,7 +7396,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7430,7 +7430,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7565,7 +7565,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7674,7 +7674,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7809,7 +7809,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7833,7 +7833,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7851,7 +7851,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7896,7 +7896,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7936,7 +7936,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7953,7 +7953,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -7986,7 +7986,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -8010,7 +8010,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -8354,7 +8354,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -8371,7 +8371,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       },
       {
         "kind": "trigger",
@@ -8394,7 +8394,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -8412,7 +8412,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       },
       {
         "kind": "connector",
@@ -8452,7 +8452,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "openapi"
+        "evidence": "example"
       },
       {
         "kind": "connector",
@@ -8590,7 +8590,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -8643,7 +8643,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       },
       {
         "kind": "connector",
@@ -8730,7 +8730,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       },
       {
         "kind": "connector",
@@ -8760,7 +8760,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -8784,7 +8784,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -8801,7 +8801,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -8818,7 +8818,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       },
       {
         "kind": "connector",
@@ -8841,7 +8841,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -8893,7 +8893,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -8951,7 +8951,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       },
       {
         "kind": "connector",
@@ -8974,7 +8974,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -8991,7 +8991,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9079,7 +9079,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9104,7 +9104,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       },
       {
         "kind": "connector",
@@ -9157,7 +9157,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       },
       {
         "kind": "connector",
@@ -9186,7 +9186,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9204,7 +9204,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9229,7 +9229,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9247,7 +9247,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9353,7 +9353,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       },
       {
         "kind": "connector",
@@ -9384,7 +9384,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9493,7 +9493,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9511,7 +9511,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9576,7 +9576,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9600,7 +9600,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9690,7 +9690,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9707,7 +9707,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9724,7 +9724,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9749,7 +9749,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9766,7 +9766,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9808,7 +9808,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9960,7 +9960,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9977,7 +9977,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -9994,7 +9994,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -10257,7 +10257,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -10274,7 +10274,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -10291,7 +10291,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -10354,7 +10354,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -10404,7 +10404,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -10421,7 +10421,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -10476,7 +10476,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -10493,7 +10493,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -10510,7 +10510,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -10527,7 +10527,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -10597,7 +10597,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   },
@@ -10614,7 +10614,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "example"
+        "evidence": "none"
       }
     ]
   }

@@ -795,9 +795,10 @@ function validateApiActionExamples(examples: unknown, path: string) {
   for (const [index, example] of examples.entries()) {
     const at = `${path}.${index}`
     if (!isMapping(example) || !isMapping(example.input)) throw new Error(`${at}.input: expected a JSON object`)
-    if (!hasOnlyKeys(example, ["input", "settings", "request", "rejected_inputs", "operation"])) {
+    if (!hasOnlyKeys(example, ["source", "input", "settings", "request", "rejected_inputs", "operation"])) {
       throw new Error(`${at}: unexpected action example field`)
     }
+    if (example.source !== undefined) requireHttps(example.source, `${at}.source`)
     const { request, settings, rejected_inputs, operation } = example
     if (settings !== undefined && !stringMap(settings)) throw new Error(`${at}.settings: expected string settings`)
     if (!isMapping(request) || !hasOnlyKeys(request, ["url", "method", "headers", "body"]) ||
@@ -834,6 +835,7 @@ function validateApiCheckExamples(surface: Record<string, unknown>, examples: un
     if (!isMapping(example) || typeof example.credential !== "string" || !accepts.has(example.credential)) {
       throw new Error(`${at}.credential: expected a credential accepted by the API`)
     }
+    if (example.source !== undefined) requireHttps(example.source, `${at}.source`)
     const { request, response, settings, credential_values, auth_headers, denied_status, refused_responses,
       setup_credentials, action, rejected_settings } = example
     if (!isMapping(request) || (request.method !== "GET" && request.method !== "POST") ||

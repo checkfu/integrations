@@ -46,3 +46,18 @@ test("no supported webhook lacks evidence", () => {
     .map(() => entry.id))
   assert.deepEqual(unsupported, [])
 })
+
+test("every API example names a vendor page the definition already cites", () => {
+  const services = readdirSync(new URL("../catalog/services/", import.meta.url)).filter(file => file.endsWith(".yaml"))
+  for (const file of services) {
+    const { id, reference } = definition(file.slice(0, -5))
+    const api = reference.surfaces.api ?? {}
+    const examples = [...(api.check?.examples ?? []), ...(api.actions ?? []).flatMap(action => action.examples ?? [])]
+    const cited = new Set(Object.values(reference.sources).flatMap(source => source.from).map(url => new URL(url).hostname))
+    for (const { source } of examples) {
+      if (source === undefined) continue
+      const host = new URL(source).hostname
+      assert.ok(cited.has(host) || host === reference.domain || host.endsWith(`.${reference.domain}`), `${id}: ${source}`)
+    }
+  }
+})
