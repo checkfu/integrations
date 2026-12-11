@@ -8,66 +8,108 @@ import { webhookPlan } from "./webhook-plan.js"
 const headerName = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/u
 
 function apiHeaderTemplates(
-  api: ApiSurface,
-  selected: readonly string[] | undefined,
-  settings: readonly SettingField[] = [],
+	api: ApiSurface,
+	selected: readonly string[] | undefined,
+	settings: readonly SettingField[] = [],
 ): Readonly<Record<string, string>> | undefined {
-  if (selected === undefined) return undefined
-  if (!Array.isArray(selected)) throw new Error("Invalid subscription API headers.")
-  const reserved = new Set([
-    "authorization", "proxy-authorization", "cookie", "set-cookie", "api-key", "x-api-key",
-    "host", "content-length", "transfer-encoding", "connection", "keep-alive", "te", "trailer", "upgrade",
-  ])
-  for (const { send } of api.accepts ?? []) {
-    if (send === undefined || !("header" in send)) continue
-    reserved.add(send.header.toLowerCase())
-    for (const extra of Object.keys(send.headers ?? {})) reserved.add(extra.toLowerCase())
-  }
-  const settingsNames = new Set(settings.filter(field => field.secret !== true).map(field => field.id))
-  const templates = new Map<string, string>()
-  for (const name of selected) {
-    if (typeof name !== "string") throw new Error("Invalid subscription API header.")
-    const normalized = name.toLowerCase()
-    const available = Object.entries(api.headers ?? {}).filter(([header]) => header.toLowerCase() === normalized)
-    const template = available.length === 1 ? available[0]?.[1] : undefined
-    if (!headerName.test(name) || reserved.has(normalized) || templates.has(normalized) || typeof template !== "string" ||
-        (normalized === "content-type" && !subscriptionJsonMediaType.test(template.trim())) ||
-        [...valueNames(template)].some(field => !settingsNames.has(field))) {
-      throw new Error(`Invalid subscription API header: ${name}`)
-    }
-    templates.set(normalized, template)
-  }
-  return Object.fromEntries(templates)
+	if (selected === undefined) return undefined
+	if (!Array.isArray(selected)) throw new Error("Invalid subscription API headers.")
+	const reserved = new Set([
+		"authorization",
+		"proxy-authorization",
+		"cookie",
+		"set-cookie",
+		"api-key",
+		"x-api-key",
+		"host",
+		"content-length",
+		"transfer-encoding",
+		"connection",
+		"keep-alive",
+		"te",
+		"trailer",
+		"upgrade",
+	])
+	for (const { send } of api.accepts ?? []) {
+		if (send === undefined || !("header" in send)) continue
+		reserved.add(send.header.toLowerCase())
+		for (const extra of Object.keys(send.headers ?? {})) reserved.add(extra.toLowerCase())
+	}
+	const settingsNames = new Set(
+		settings.filter((field) => field.secret !== true).map((field) => field.id),
+	)
+	const templates = new Map<string, string>()
+	for (const name of selected) {
+		if (typeof name !== "string") throw new Error("Invalid subscription API header.")
+		const normalized = name.toLowerCase()
+		const available = Object.entries(api.headers ?? {}).filter(
+			([header]) => header.toLowerCase() === normalized,
+		)
+		const template = available.length === 1 ? available[0]?.[1] : undefined
+		if (
+			!headerName.test(name) ||
+			reserved.has(normalized) ||
+			templates.has(normalized) ||
+			typeof template !== "string" ||
+			(normalized === "content-type" && !subscriptionJsonMediaType.test(template.trim())) ||
+			[...valueNames(template)].some((field) => !settingsNames.has(field))
+		) {
+			throw new Error(`Invalid subscription API header: ${name}`)
+		}
+		templates.set(normalized, template)
+	}
+	return Object.fromEntries(templates)
 }
 
 export function configuredSubscription(source: ServiceDefinition): SubscriptionDefinition | null {
-  const { id, reference } = source
-  const { surfaces: { api, events }, settings } = reference
-  if (events === undefined) return null
-  const registration = events.subscribe
-  const needsAccountPlans = registration?.account_input !== undefined || registration?.endpoint_input !== undefined ||
-    registration?.account_check !== undefined || registration?.response_account !== undefined
-  const handshake = events.handshake !== undefined || needsAccountPlans ? webhookPlan(id, source)?.handshake : undefined
-  if (api?.base_url === undefined || registration === undefined) return null
-  const { api_headers, response_example, event_types, ...subscribe } = registration
-  const provisioningAcknowledgement = handshake?.kind === "response" && handshake.field === undefined
-  if (provisioningAcknowledgement && (subscribe.secret.held === true || subscribe.secret.from_response !== undefined ||
-    subscribe.secret.retrieve !== undefined || !subscribe.secret.generate)) {
-    throw new Error("A signed provisioning acknowledgement requires a signing key supplied at creation")
-  }
-  const selection = subscriptionEventSelection(events, "reference.surfaces.events")
-  const declaredTypes = events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })) ??
-    events.type_from_key?.keys.map(type => ({ type }))
-  const types = selection === undefined ? declaredTypes : declaredTypes?.filter(({ type }) => selection.has(type))
-  const send = api.accepts?.find(option => option.credential === subscribe.credential)?.send
-  const headers = apiHeaderTemplates(api, api_headers, settings)
-  return {
-    base: api.base_url,
-    ...(settings === undefined ? {} : { settings }),
-    ...(types === undefined ? {} : { types }),
-    subscribe,
-    ...(provisioningAcknowledgement ? { provisioningAcknowledgement: true } : {}),
-    ...(send === undefined ? {} : { send }),
-    ...(headers === undefined ? {} : { headers }),
-  }
+	const { id, reference } = source
+	const {
+		surfaces: { api, events },
+		settings,
+	} = reference
+	if (events === undefined) return null
+	const registration = events.subscribe
+	const needsAccountPlans =
+		registration?.account_input !== undefined ||
+		registration?.endpoint_input !== undefined ||
+		registration?.account_check !== undefined ||
+		registration?.response_account !== undefined
+	const handshake =
+		events.handshake !== undefined || needsAccountPlans
+			? webhookPlan(id, source)?.handshake
+			: undefined
+	if (api?.base_url === undefined || registration === undefined) return null
+	const { api_headers, response_example, event_types, ...subscribe } = registration
+	const provisioningAcknowledgement =
+		handshake?.kind === "response" && handshake.field === undefined
+	if (
+		provisioningAcknowledgement &&
+		(subscribe.secret.held === true ||
+			subscribe.secret.from_response !== undefined ||
+			subscribe.secret.retrieve !== undefined ||
+			!subscribe.secret.generate)
+	) {
+		throw new Error(
+			"A signed provisioning acknowledgement requires a signing key supplied at creation",
+		)
+	}
+	const selection = subscriptionEventSelection(events, "reference.surfaces.events")
+	const declaredTypes =
+		events.types?.map(({ type, subscribe_as }) => ({ type, subscribe_as })) ??
+		events.type_from_key?.keys.map((type) => ({ type }))
+	const types =
+		selection === undefined
+			? declaredTypes
+			: declaredTypes?.filter(({ type }) => selection.has(type))
+	const send = api.accepts?.find((option) => option.credential === subscribe.credential)?.send
+	const headers = apiHeaderTemplates(api, api_headers, settings)
+	return {
+		base: api.base_url,
+		...(settings === undefined ? {} : { settings }),
+		...(types === undefined ? {} : { types }),
+		subscribe,
+		...(provisioningAcknowledgement ? { provisioningAcknowledgement: true } : {}),
+		...(send === undefined ? {} : { send }),
+		...(headers === undefined ? {} : { headers }),
+	}
 }

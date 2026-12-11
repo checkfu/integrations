@@ -1,0 +1,16 @@
+{
+	"$schema": "./node_modules/oxfmt/configuration_schema.json",
+	"useTabs": true,
+	"semi": false,
+	"ignorePatterns": [
+		"node_modules",
+		"bun.lock",
+		"**/*.md",
+		"**/*.yaml",
+		"**/*.yml",
+		"**/*.jsonl",
+		"dist",
+		"src/generated",
+		"catalog"
+	]
+}

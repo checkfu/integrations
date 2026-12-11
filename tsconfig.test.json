@@ -5,21 +5,14 @@
 		"checkJs": true,
 		"noImplicitAny": false,
 		"rewriteRelativeImportExtensions": false,
-		"types": [
-			"node"
-		],
+		"types": ["node"],
 		"skipLibCheck": true,
 		"strictNullChecks": false,
 		"exactOptionalPropertyTypes": false,
 		"noUncheckedIndexedAccess": false,
 		"target": "ES2024",
-		"lib": [
-			"ES2024",
-			"ESNext.Collection"
-		],
+		"lib": ["ES2024", "ESNext.Collection"],
 		"allowImportingTsExtensions": true
 	},
-	"include": [
-		"test/*.mjs"
-	]
+	"include": ["test/*.mjs"]
 }
