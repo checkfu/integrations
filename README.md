@@ -102,6 +102,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Linked OpenAPI documents | 69 | 69 | Import metadata |
 | Channels | 11 | 10 | Vendor SDK and message examples |
 | Guided custom surfaces | 4 | 4 | Package forms for MCP, polls, channels, and webhooks |
+| Executable catalog conformance | 803 | 803 | probe 315, contract 160, runtime 2, live 0 |
 | Model provider evidence | 12 | — | sdk 0, example 0, openapi 0, probe 0, none 12 |
 | API evidence | 475 | — | sdk 4, example 3, openapi 61, probe 153, none 254 |
 | MCP evidence | 160 | — | sdk 0, example 0, openapi 0, probe 122, none 38 |
