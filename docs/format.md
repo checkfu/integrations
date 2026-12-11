@@ -123,6 +123,10 @@ are available as typed JavaScript objects through the per-definition exports.
   It can represent a POST with explicit JSON request and response media types,
   declared scalar inputs, and a `success_status` of 200 (the default) or 201.
   Path placeholders, fields with `in: query`, and body fields remain separate.
+  Explicitly selected bodyless DELETE actions need a documented `success_status`
+  of 204 without a response media type, or 200 with a JSON response media type.
+  Declare non-path inputs with `in: query`. An example for a 204 response omits
+  `operation.media_type`.
   A selected action can bind a public path setting supplied by the host or its
   catalog default. The resulting document exposes the remaining path inputs.
   Catalog entries list `configuredApiActions` when the selected action needs

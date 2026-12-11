@@ -89,6 +89,23 @@ export default {
           {
             "name": "delete_item",
             "request": "DELETE /v1.0/me/drive/items/{item-id}",
+            "success_status": 204,
+            "examples": [
+              {
+                "source": "https://learn.microsoft.com/en-us/graph/api/driveitem-delete?view=graph-rest-1.0",
+                "input": {
+                  "item-id": "fixture-item"
+                },
+                "request": {
+                  "method": "DELETE",
+                  "url": "https://graph.microsoft.com/v1.0/me/drive/items/fixture-item"
+                },
+                "operation": {
+                  "path": "/v1.0/me/drive/items/{item-id}",
+                  "status": 204
+                }
+              }
+            ],
             "summary": "Delete an item. It goes to the recycle bin; the answer is 204 with no body.",
             "input": {}
           },

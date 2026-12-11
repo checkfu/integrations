@@ -69,6 +69,23 @@ export default {
           {
             "name": "delete_eventsub_subscription",
             "request": "DELETE /helix/eventsub/subscriptions",
+            "success_status": 204,
+            "examples": [
+              {
+                "source": "https://dev.twitch.tv/docs/api/reference/eventsub",
+                "input": {
+                  "id": "26b1c993-bfcf-44d9-b876-379dacafe75a"
+                },
+                "request": {
+                  "method": "DELETE",
+                  "url": "https://api.twitch.tv/helix/eventsub/subscriptions?id=26b1c993-bfcf-44d9-b876-379dacafe75a"
+                },
+                "operation": {
+                  "path": "/helix/eventsub/subscriptions",
+                  "status": 204
+                }
+              }
+            ],
             "summary": "Delete an EventSub subscription; the required query parameter id names it.",
             "input": {
               "id": {

@@ -80,6 +80,23 @@ export default {
           {
             "name": "delete_webhook",
             "request": "DELETE /system/v1/webhooks/{WEBHOOK_ID}",
+            "success_status": 204,
+            "examples": [
+              {
+                "source": "https://www.mux.com/docs/core/manage-webhooks",
+                "input": {
+                  "WEBHOOK_ID": "abc12d"
+                },
+                "request": {
+                  "method": "DELETE",
+                  "url": "https://api.mux.com/system/v1/webhooks/abc12d"
+                },
+                "operation": {
+                  "path": "/system/v1/webhooks/{WEBHOOK_ID}",
+                  "status": 204
+                }
+              }
+            ],
             "summary": "Delete a webhook.",
             "input": {}
           }

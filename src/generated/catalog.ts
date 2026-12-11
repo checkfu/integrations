@@ -4501,7 +4501,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "probe"
+        "evidence": "example"
       },
       {
         "kind": "connector",
@@ -6398,7 +6398,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "probe"
+        "evidence": "example"
       },
       {
         "kind": "trigger",
@@ -6674,7 +6674,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "probe"
+        "evidence": "example"
       },
       {
         "kind": "trigger",
@@ -8148,6 +8148,12 @@ export const catalog: readonly CatalogEntry[] = [
         ]
       },
       {
+        "name": "delete_webhook",
+        "settings": [
+          "project_id"
+        ]
+      },
+      {
         "name": "list_webhook_attempts",
         "settings": [
           "project_id"
@@ -8165,7 +8171,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "example"
       },
       {
         "kind": "connector",
@@ -9565,7 +9571,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "probe"
+        "evidence": "example"
       },
       {
         "kind": "trigger",

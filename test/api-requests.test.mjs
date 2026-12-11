@@ -1453,6 +1453,49 @@ test("API credential checks follow their YAML examples", async () => {
   }
 })
 
+test("bodyless DELETE actions require explicit selection, documented responses and path or query inputs", () => {
+  /** @type {ServiceDefinition} */
+  const source = {
+    format: 1, id: "fixture", name: "Fixture",
+    reference: {
+      domain: "example.test", categories: [], sources: {}, credentials: {},
+      surfaces: { api: {
+        type: "actions", base_url: "https://api.example.test",
+        actions: [{
+          name: "erase", request: "DELETE /entries/{id}", success_status: 204, summary: "Remove an entry.",
+          input: { confirmation: { type: "string", in: "query", required: true } },
+        }],
+      } },
+    },
+  }
+  const selection = { action: "erase" }
+  assert.equal(api.actionDocument(source), null)
+  const selected = api.actionDocument(source, {}, selection)
+  assert.deepEqual(selected?.paths["/entries/{id}"]?.delete?.responses, { 204: { description: "Successful response" } })
+  assert.equal(selected?.paths["/entries/{id}"]?.delete?.requestBody, undefined)
+  const request = api.actionRequest(source, "erase", { id: "fixture", confirmation: "yes" })
+  assert.equal(request.url, "https://api.example.test/entries/fixture?confirmation=yes")
+  assert.equal(request.body, null)
+
+  const surface = source.reference.surfaces.api
+  assert.ok(surface?.actions?.[0])
+  const [action] = surface.actions
+  /** @type {NonNullable<typeof surface.actions>} */
+  const variants = [
+    { ...action, success_status: undefined },
+    { ...action, response_media_type: "application/json" },
+    { ...action, request_media_type: "application/json" },
+    { ...action, input: { confirmation: { type: "string" } } },
+    { ...action, input: { confirmation: { type: "string", in: "body" } } },
+  ]
+  for (const changed of variants) {
+    assert.equal(api.actionDocument({
+      ...source,
+      reference: { ...source.reference, surfaces: { api: { ...surface, actions: [changed] } } },
+    }, {}, selection), null)
+  }
+})
+
 test("named API actions follow their YAML examples", async () => {
   const examples = services.flatMap(definition =>
     (definition.reference.surfaces.api?.actions ?? []).flatMap(action =>
@@ -1482,7 +1525,11 @@ test("named API actions follow their YAML examples", async () => {
         assert.deepEqual(Object.keys(selected.paths), [operation.path], label)
         const projected = selected.paths[operation.path][request.method.toLowerCase()]
         assert.equal(projected.operationId, name, label)
-        assert.deepEqual(projected.responses[operation.status].content, { [operation.media_type]: {} }, label)
+        assert.deepEqual(projected.responses[operation.status].content,
+          operation.status === 204 ? undefined : { [operation.media_type]: {} }, label)
+        if (request.method === "DELETE" && request.body === undefined) {
+          assert.equal(projected.requestBody, undefined, label)
+        }
       }
     }
   }
