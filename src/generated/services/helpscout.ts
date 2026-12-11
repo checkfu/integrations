@@ -44,6 +44,38 @@ export default {
           {
             "name": "create_webhook",
             "request": "POST /v2/webhooks",
+            "request_media_type": "application/json",
+            "success_status": 204,
+            "examples": [
+              {
+                "source": "https://developer.helpscout.com/mailbox-api/endpoints/webhooks/create/",
+                "input": {
+                  "url": "https://example.test/webhooks/helpscout",
+                  "events": [
+                    "convo.created"
+                  ],
+                  "secret": "sample-secret"
+                },
+                "request": {
+                  "method": "POST",
+                  "url": "https://api.helpscout.net/v2/webhooks",
+                  "headers": {
+                    "Content-Type": "application/json"
+                  },
+                  "body": {
+                    "url": "https://example.test/webhooks/helpscout",
+                    "events": [
+                      "convo.created"
+                    ],
+                    "secret": "sample-secret"
+                  }
+                },
+                "operation": {
+                  "path": "/v2/webhooks",
+                  "status": 204
+                }
+              }
+            ],
             "summary": "Create a webhook. Body: url, events and secret (at most 40 characters) are required; notification, label, payloadVersion (V2 or V3) and mailboxIds are optional.",
             "input": {
               "url": {

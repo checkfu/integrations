@@ -97,6 +97,19 @@ reference:
           summary: Get a post and the rest of the posts in the same thread.
         - name: CreatePost
           request: POST /api/v4/posts
+          request_media_type: application/json
+          response_media_type: application/json
+          success_status: 201
+          examples:
+            - source: https://docs.mattermost.com/api
+              settings: { host: chat.example.com }
+              input: { channel_id: "ch-123", message: "Hello from Mattermost" }
+              request:
+                method: POST
+                url: https://chat.example.com/api/v4/posts
+                headers: { Content-Type: application/json }
+                body: { channel_id: "ch-123", message: "Hello from Mattermost" }
+              operation: { path: "/api/v4/posts", status: 201, media_type: application/json }
           summary: Create a new post in a channel. To create the post as a comment on another post, provide
             root_id.
           input:

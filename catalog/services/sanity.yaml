@@ -37,6 +37,19 @@ reference:
           summary: List all webhooks of the project.
         - name: create_webhook
           request: POST /v2025-02-19/hooks/projects/{project_id}
+          request_media_type: application/json
+          response_media_type: application/json
+          success_status: 200
+          examples:
+            - source: https://www.sanity.io/docs/http-reference/webhooks
+              settings: { project_id: abc123xy }
+              input: { name: Docs hook, url: https://example.test/webhooks/sanity, dataset: production }
+              request:
+                method: POST
+                url: https://abc123xy.api.sanity.io/v2025-02-19/hooks/projects/abc123xy
+                headers: { Content-Type: application/json }
+                body: { name: Docs hook, url: https://example.test/webhooks/sanity, dataset: production }
+              operation: { path: "/v2025-02-19/hooks/projects/abc123xy", status: 200, media_type: application/json }
           summary: Create a webhook. A document webhook takes type, name, url, dataset, apiVersion, rule.on
             (create, update, delete), and optionally description, rule.filter, rule.projection,
             httpMethod, includeDrafts, includeAllVersions, headers, secret.
@@ -100,6 +113,19 @@ reference:
           summary: Get one webhook by its ID.
         - name: update_webhook
           request: PATCH /v2025-02-19/hooks/projects/{project_id}/{id}
+          request_media_type: application/json
+          response_media_type: application/json
+          success_status: 200
+          examples:
+            - source: https://www.sanity.io/docs/http-reference/webhooks
+              settings: { project_id: abc123xy }
+              input: { id: hook-example-123, isDisabledByUser: true }
+              request:
+                method: PATCH
+                url: https://abc123xy.api.sanity.io/v2025-02-19/hooks/projects/abc123xy/hook-example-123
+                headers: { Content-Type: application/json }
+                body: { isDisabledByUser: true }
+              operation: { path: "/v2025-02-19/hooks/projects/abc123xy/{id}", status: 200, media_type: application/json }
           summary: Update a webhook.
           input:
             name:

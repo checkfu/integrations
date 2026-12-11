@@ -1031,12 +1031,17 @@ export const api = {
         {
           "name": "api_key_info",
           "request": "POST /apiKey.info",
+          "response_media_type": "application/json",
+          "success_status": 200,
           "summary": "Return details about the API key that made the request (title, creation time, scopes).",
           "input": {}
         },
         {
           "name": "create_webhook",
           "request": "POST /webhook.create",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 200,
           "summary": "Create a webhook setting from webhookType, requestUrl and secretToken (all required). Needs the apiKeysWrite permission.",
           "input": {
             "webhookType": {
@@ -1090,6 +1095,9 @@ export const api = {
         {
           "name": "delete_webhook",
           "request": "POST /webhook.delete",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 200,
           "summary": "Delete a webhook setting by its webhookId. Needs the apiKeysWrite permission.",
           "input": {
             "webhookId": {
@@ -1564,6 +1572,9 @@ export const api = {
         {
           "name": "create_webhook",
           "request": "POST /api/v1/webhooks",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 201,
           "summary": "Create a webhook. Body: name, url (https) and format (json or form-encoded) are required; monitorFields (field names, required unless events is given without employee.updated), postFields, includeCompanyDomain and events (employee.created, employee.updated, employee.deleted, employee_with_fields.created, employee_with_fields.updated, employee_with_fields.deleted, company.updated, company.deleted, company-integrations.updated; the employee_with_fields and employee kinds cannot be mixed). The answer holds the privateKey, shown only once.",
           "input": {
             "name": {
@@ -1598,6 +1609,8 @@ export const api = {
         {
           "name": "delete_webhook",
           "request": "DELETE /api/v1/webhooks/{id}",
+          "response_media_type": "application/json",
+          "success_status": 200,
           "summary": "Delete a webhook by its id. Only the credentials that created it can delete it.",
           "input": {}
         }
@@ -4965,6 +4978,9 @@ export const api = {
         {
           "name": "send_message",
           "request": "POST /v27.0/me/messages",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 200,
           "summary": "Sends a message from the Page to a person, by the Page-scoped ID they wrote from.",
           "input": {
             "recipient": {
@@ -7529,6 +7545,8 @@ export const api = {
         {
           "name": "create_webhook",
           "request": "POST /v2/webhooks",
+          "request_media_type": "application/json",
+          "success_status": 204,
           "summary": "Create a webhook. Body: url, events and secret (at most 40 characters) are required; notification, label, payloadVersion (V2 or V3) and mailboxIds are optional.",
           "input": {
             "url": {
@@ -9220,6 +9238,9 @@ export const api = {
         {
           "name": "create_webhook",
           "request": "POST /v1/webhooks",
+          "request_media_type": "application/vnd.api+json",
+          "response_media_type": "application/vnd.api+json",
+          "success_status": 201,
           "summary": "Create a webhook from a JSON:API body of type webhooks with attributes url, events and secret (all required) and optional test_mode, and a store relationship.",
           "input": {
             "data": {
@@ -9300,6 +9321,9 @@ export const api = {
         {
           "name": "push_message",
           "request": "POST /v2/bot/message/push",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 200,
           "summary": "Sends messages to a user, group chat or multi-person chat, by its ID, at any time.",
           "input": {
             "to": {
@@ -10288,6 +10312,9 @@ export const api = {
         {
           "name": "CreatePost",
           "request": "POST /api/v4/posts",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 201,
           "summary": "Create a new post in a channel. To create the post as a comment on another post, provide root_id.",
           "input": {
             "channel_id": {
@@ -10831,6 +10858,9 @@ export const api = {
         {
           "name": "send_to_conversation",
           "request": "POST /teams/v3/conversations/{conversationId}/activities",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 201,
           "summary": "Sends an activity (message) to the specified conversation; it is appended to the end of the conversation. The body is an Activity, such as {\"type\": \"message\", \"text\": \"...\"}.",
           "input": {
             "type": {
@@ -11220,6 +11250,9 @@ export const api = {
         {
           "name": "create_webhook",
           "request": "POST /system/v1/webhooks",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 201,
           "summary": "Create a webhook with an address. Needs System write permission; the signing_secret is returned only in this answer.",
           "input": {
             "address": {
@@ -11237,6 +11270,9 @@ export const api = {
         {
           "name": "update_webhook",
           "request": "PATCH /system/v1/webhooks/{WEBHOOK_ID}",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 200,
           "summary": "Update a webhook.",
           "input": {
             "address": {
@@ -11734,6 +11770,9 @@ export const api = {
         {
           "name": "create_folder_in_root",
           "request": "POST /v1.0/me/drive/root/children",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 201,
           "summary": "Create a folder in the root of the drive. The body is a driveItem such as name, an empty folder object and @microsoft.graph.conflictBehavior.",
           "input": {
             "name": {
@@ -11755,6 +11794,9 @@ export const api = {
         {
           "name": "create_folder",
           "request": "POST /v1.0/me/drive/items/{parent-item-id}/children",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 201,
           "summary": "Create a folder under a parent item. The body is a driveItem such as name, an empty folder object and @microsoft.graph.conflictBehavior.",
           "input": {
             "name": {
@@ -11783,6 +11825,9 @@ export const api = {
         {
           "name": "create_sharing_link",
           "request": "POST /v1.0/me/drive/items/{item-id}/createLink",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 201,
           "summary": "Create a sharing link. The body holds type (view, edit or embed) and optionally scope (anonymous, organization or users).",
           "input": {
             "type": {
@@ -12047,6 +12092,8 @@ export const api = {
         {
           "name": "send_mail",
           "request": "POST /v1.0/me/sendMail",
+          "request_media_type": "application/json",
+          "success_status": 202,
           "summary": "Send a message as the signed-in user. The body holds message (required) and optionally saveToSentItems; answers 202 with no body.",
           "input": {
             "message": {
@@ -12063,6 +12110,8 @@ export const api = {
         {
           "name": "reply_to_message",
           "request": "POST /v1.0/me/messages/{id}/reply",
+          "request_media_type": "application/json",
+          "success_status": 202,
           "summary": "Reply to the sender of a message. The body holds comment, or a message with the body, but not both; answers 202 with no body and saves the reply in Sent Items.",
           "input": {
             "comment": {
@@ -12089,6 +12138,9 @@ export const api = {
         {
           "name": "create_event",
           "request": "POST /v1.0/me/events",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 201,
           "summary": "Create an event in the default calendar. The body holds subject, body, start and end (each a dateTime and timeZone), location and attendees; answers 201 with the event.",
           "input": {
             "subject": {
@@ -12120,6 +12172,9 @@ export const api = {
         {
           "name": "update_event",
           "request": "PATCH /v1.0/me/events/{id}",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 200,
           "summary": "Change an event. The body holds only the properties to change, such as subject, start, end, attendees, location, body or showAs; answers 200 with the event.",
           "input": {
             "subject": {
@@ -13235,6 +13290,9 @@ export const api = {
         {
           "name": "create_webhook",
           "request": "POST /webhooks",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 200,
           "summary": "Create a webhook with a Url, optional MessageStream, HttpAuth, HttpHeaders and Triggers.",
           "input": {
             "Url": {
@@ -13267,6 +13325,9 @@ export const api = {
         {
           "name": "edit_webhook",
           "request": "PUT /webhooks/{Id}",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 200,
           "summary": "Edit a webhook.",
           "input": {
             "Url": {
@@ -13294,6 +13355,8 @@ export const api = {
         {
           "name": "delete_webhook",
           "request": "DELETE /webhooks/{Id}",
+          "response_media_type": "application/json",
+          "success_status": 200,
           "summary": "Delete a webhook.",
           "input": {}
         }
@@ -14389,6 +14452,9 @@ export const api = {
         {
           "name": "create_webhook",
           "request": "POST /v2025-02-19/hooks/projects/{project_id}",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 200,
           "summary": "Create a webhook. A document webhook takes type, name, url, dataset, apiVersion, rule.on (create, update, delete), and optionally description, rule.filter, rule.projection, httpMethod, includeDrafts, includeAllVersions, headers, secret.",
           "input": {
             "type": {
@@ -14456,6 +14522,9 @@ export const api = {
         {
           "name": "update_webhook",
           "request": "PATCH /v2025-02-19/hooks/projects/{project_id}/{id}",
+          "request_media_type": "application/json",
+          "response_media_type": "application/json",
+          "success_status": 200,
           "summary": "Update a webhook.",
           "input": {
             "name": {
@@ -17059,6 +17128,8 @@ export const api = {
         {
           "name": "create_eventsub_subscription",
           "request": "POST /helix/eventsub/subscriptions",
+          "request_media_type": "application/json",
+          "success_status": 202,
           "summary": "Create one EventSub subscription. The JSON body needs type, version, condition and transport (method webhook with callback and a secret of 10 to 100 ASCII characters); an app access token is required for the webhook transport.",
           "input": {
             "type": {

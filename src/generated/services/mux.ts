@@ -48,6 +48,32 @@ export default {
           {
             "name": "create_webhook",
             "request": "POST /system/v1/webhooks",
+            "request_media_type": "application/json",
+            "response_media_type": "application/json",
+            "success_status": 201,
+            "examples": [
+              {
+                "source": "https://www.mux.com/docs/api-reference/system/webhooks/create-webhook",
+                "input": {
+                  "address": "https://example.test/webhooks/mux"
+                },
+                "request": {
+                  "method": "POST",
+                  "url": "https://api.mux.com/system/v1/webhooks",
+                  "headers": {
+                    "Content-Type": "application/json"
+                  },
+                  "body": {
+                    "address": "https://example.test/webhooks/mux"
+                  }
+                },
+                "operation": {
+                  "path": "/system/v1/webhooks",
+                  "status": 201,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Create a webhook with an address. Needs System write permission; the signing_secret is returned only in this answer.",
             "input": {
               "address": {
@@ -65,6 +91,33 @@ export default {
           {
             "name": "update_webhook",
             "request": "PATCH /system/v1/webhooks/{WEBHOOK_ID}",
+            "request_media_type": "application/json",
+            "response_media_type": "application/json",
+            "success_status": 200,
+            "examples": [
+              {
+                "source": "https://www.mux.com/docs/api-reference/system.txt",
+                "input": {
+                  "WEBHOOK_ID": "abc12d",
+                  "enabled": true
+                },
+                "request": {
+                  "method": "PATCH",
+                  "url": "https://api.mux.com/system/v1/webhooks/abc12d",
+                  "headers": {
+                    "Content-Type": "application/json"
+                  },
+                  "body": {
+                    "enabled": true
+                  }
+                },
+                "operation": {
+                  "path": "/system/v1/webhooks/{WEBHOOK_ID}",
+                  "status": 200,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Update a webhook.",
             "input": {
               "address": {

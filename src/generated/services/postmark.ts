@@ -105,6 +105,43 @@ export default {
           {
             "name": "create_webhook",
             "request": "POST /webhooks",
+            "request_media_type": "application/json",
+            "response_media_type": "application/json",
+            "success_status": 200,
+            "examples": [
+              {
+                "source": "https://postmarkapp.com/developer/api/webhooks-api",
+                "input": {
+                  "Url": "https://example.test/webhooks/postmark",
+                  "Triggers": {
+                    "Delivery": {
+                      "Enabled": true
+                    }
+                  }
+                },
+                "request": {
+                  "method": "POST",
+                  "url": "https://api.postmarkapp.com/webhooks",
+                  "headers": {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json"
+                  },
+                  "body": {
+                    "Url": "https://example.test/webhooks/postmark",
+                    "Triggers": {
+                      "Delivery": {
+                        "Enabled": true
+                      }
+                    }
+                  }
+                },
+                "operation": {
+                  "path": "/webhooks",
+                  "status": 200,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Create a webhook with a Url, optional MessageStream, HttpAuth, HttpHeaders and Triggers.",
             "input": {
               "Url": {
@@ -137,6 +174,34 @@ export default {
           {
             "name": "edit_webhook",
             "request": "PUT /webhooks/{Id}",
+            "request_media_type": "application/json",
+            "response_media_type": "application/json",
+            "success_status": 200,
+            "examples": [
+              {
+                "source": "https://postmarkapp.com/developer/api/webhooks-api",
+                "input": {
+                  "Id": "123",
+                  "Url": "https://example.test/webhooks/postmark-updated"
+                },
+                "request": {
+                  "method": "PUT",
+                  "url": "https://api.postmarkapp.com/webhooks/123",
+                  "headers": {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json"
+                  },
+                  "body": {
+                    "Url": "https://example.test/webhooks/postmark-updated"
+                  }
+                },
+                "operation": {
+                  "path": "/webhooks/{Id}",
+                  "status": 200,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Edit a webhook.",
             "input": {
               "Url": {
@@ -164,6 +229,28 @@ export default {
           {
             "name": "delete_webhook",
             "request": "DELETE /webhooks/{Id}",
+            "response_media_type": "application/json",
+            "success_status": 200,
+            "examples": [
+              {
+                "source": "https://postmarkapp.com/developer/api/webhooks-api",
+                "input": {
+                  "Id": "123"
+                },
+                "request": {
+                  "method": "DELETE",
+                  "url": "https://api.postmarkapp.com/webhooks/123",
+                  "headers": {
+                    "Accept": "application/json"
+                  }
+                },
+                "operation": {
+                  "path": "/webhooks/{Id}",
+                  "status": 200,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Delete a webhook.",
             "input": {}
           }
