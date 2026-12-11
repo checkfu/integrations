@@ -98,12 +98,13 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Services with an API base | 426 | 426 |  |
 | Credential checks | 422 | 422 | Request and response fixtures |
 | API actions | 384 | 384 | Request builders |
+| Credential-free catalog probes | 423 | 374 | 6 suspect, 0 opted out |
 | Linked OpenAPI documents | 69 | 69 | Import metadata |
 | Channels | 11 | 10 | Vendor SDK and message examples |
 | Guided custom surfaces | 4 | 4 | Package forms for MCP, polls, channels, and webhooks |
 | Model provider evidence | 12 | — | sdk 0, example 0, openapi 0, probe 0, none 12 |
-| API evidence | 475 | — | sdk 4, example 1, openapi 61, probe 0, none 409 |
-| MCP evidence | 160 | — | sdk 0, example 0, openapi 0, probe 0, none 160 |
+| API evidence | 475 | — | sdk 4, example 1, openapi 61, probe 155, none 254 |
+| MCP evidence | 160 | — | sdk 0, example 0, openapi 0, probe 122, none 38 |
 | CLI evidence | 10 | — | sdk 0, example 0, openapi 0, probe 0, none 10 |
 | Webhook evidence | 123 | — | sdk 13, example 56, openapi 0, probe 0, none 54 |
 | Polling evidence | 12 | — | sdk 0, example 12, openapi 0, probe 0, none 0 |

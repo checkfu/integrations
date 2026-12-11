@@ -19,6 +19,8 @@ async function definitions(folder) {
 
 const [services, providers] = await Promise.all([definitions("services"), definitions("providers")])
 const serviceSurfaces = services.map(service => service.reference?.surfaces ?? {})
+const probes = Object.values(JSON.parse(await readFile(new URL("probes.json", catalogDirectory), "utf8")))
+const probeResults = probes.flatMap(entry => Object.values(entry)).filter(result => result.skipped === undefined)
 const capabilities = catalog.flatMap(entry => entry.capabilities)
 const supported = surface => capabilities.filter(item => item.surface === surface && item.supported).length
 const nativeWebhooks = catalog.filter(entry => entry.id !== "webhook" &&
@@ -65,6 +67,8 @@ const rows = [
   ["Services with an API base", withFields("api", "base_url"), supported("api"), ""],
   ["Credential checks", withFields("api", "check"), withFields("api", "check"), "Request and response fixtures"],
   ["API actions", explicitlyListedActions, explicitlyListedActions, "Request builders"],
+  ["Credential-free catalog probes", probeResults.length, probeResults.filter(result => result.ok === true).length,
+    `${probeResults.filter(result => result.ok === false).length} suspect, ${services.filter(service => service.reference?.probe === false).length} opted out`],
   ["Linked OpenAPI documents", serviceSurfaces.filter(({ api }) => api?.type === "openapi").length, serviceSurfaces.filter(({ api }) => api?.type === "openapi" && api.description !== undefined).length, "Import metadata"],
   ["Channels", listed("channel"), supported("channel"), "Vendor SDK and message examples"],
   ["Guided custom surfaces", Object.keys(forms).length, Object.keys(forms).length, "Package forms for MCP, polls, channels, and webhooks"],

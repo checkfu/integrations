@@ -16,7 +16,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
@@ -76,7 +76,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -99,7 +99,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -149,13 +149,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -220,7 +220,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -243,7 +243,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -261,13 +261,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -284,7 +284,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
@@ -319,7 +319,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -572,7 +572,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
@@ -637,7 +637,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
@@ -666,7 +666,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -690,7 +690,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -708,13 +708,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -737,7 +737,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -964,13 +964,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -987,7 +987,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -1010,7 +1010,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -1034,7 +1034,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -1083,7 +1083,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -1129,7 +1129,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -1152,7 +1152,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -1181,13 +1181,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -1220,7 +1220,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -1243,7 +1243,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -1283,13 +1283,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -1353,7 +1353,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -1392,7 +1392,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -1414,7 +1414,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -1455,7 +1455,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -1489,13 +1489,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -1542,7 +1542,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -1571,7 +1571,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -1610,7 +1610,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -1633,13 +1633,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -1729,7 +1729,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -1753,7 +1753,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
@@ -1776,7 +1776,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -1799,7 +1799,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -1824,7 +1824,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -1864,7 +1864,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -1913,7 +1913,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -1936,7 +1936,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -1965,7 +1965,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -1982,7 +1982,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -1999,7 +1999,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2022,7 +2022,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -2087,7 +2087,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2137,7 +2137,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2160,7 +2160,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2177,7 +2177,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2194,7 +2194,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
@@ -2273,13 +2273,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2313,7 +2313,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2400,7 +2400,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2435,7 +2435,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2452,7 +2452,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2476,7 +2476,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2506,7 +2506,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2692,7 +2692,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2715,7 +2715,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -2739,13 +2739,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2779,7 +2779,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2813,7 +2813,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2865,7 +2865,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -2888,7 +2888,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2906,7 +2906,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -2939,13 +2939,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -3048,13 +3048,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -3077,7 +3077,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -3163,13 +3163,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -3210,7 +3210,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -3262,7 +3262,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -3279,7 +3279,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -3396,7 +3396,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
@@ -3439,7 +3439,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -3457,13 +3457,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -3503,7 +3503,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -3526,7 +3526,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
@@ -3602,13 +3602,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -3659,7 +3659,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -3677,7 +3677,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -3710,7 +3710,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -3743,7 +3743,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -3759,7 +3759,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -3775,13 +3775,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -3803,13 +3803,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -3838,7 +3838,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -3860,7 +3860,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -3876,13 +3876,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -3898,7 +3898,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -3920,13 +3920,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -4029,7 +4029,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -4045,7 +4045,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -4074,7 +4074,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -4090,13 +4090,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -4144,7 +4144,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -4226,7 +4226,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -4250,7 +4250,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -4296,7 +4296,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -4350,7 +4350,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -4457,7 +4457,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -4474,13 +4474,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -4504,7 +4504,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -4528,7 +4528,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -4580,7 +4580,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -4640,7 +4640,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -4681,7 +4681,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -4711,7 +4711,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -4741,7 +4741,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -4764,7 +4764,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -4794,7 +4794,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -4812,7 +4812,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -4932,7 +4932,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -4955,7 +4955,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -5047,7 +5047,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -5065,13 +5065,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -5117,7 +5117,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -5227,7 +5227,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -5257,7 +5257,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -5274,7 +5274,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -5321,7 +5321,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -5357,7 +5357,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -5386,7 +5386,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -5403,7 +5403,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
@@ -5426,7 +5426,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -5542,7 +5542,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -5566,7 +5566,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -5583,7 +5583,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -5617,7 +5617,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -5651,13 +5651,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -5726,7 +5726,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -5973,7 +5973,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6007,7 +6007,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6103,7 +6103,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6177,13 +6177,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -6212,7 +6212,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6230,7 +6230,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6297,7 +6297,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6315,7 +6315,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6332,7 +6332,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -6361,7 +6361,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -6440,7 +6440,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6463,7 +6463,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
@@ -6492,7 +6492,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6574,7 +6574,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6591,7 +6591,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6608,7 +6608,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -6688,7 +6688,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6731,7 +6731,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6764,7 +6764,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6781,7 +6781,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -6803,7 +6803,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6926,7 +6926,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6960,7 +6960,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -6994,7 +6994,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7036,7 +7036,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7053,7 +7053,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7076,7 +7076,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -7099,7 +7099,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7117,13 +7117,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7175,7 +7175,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7198,7 +7198,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -7237,7 +7237,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7254,7 +7254,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7296,7 +7296,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7319,7 +7319,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -7349,7 +7349,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7366,7 +7366,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -7412,7 +7412,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7430,7 +7430,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7447,7 +7447,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7548,7 +7548,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7582,7 +7582,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7617,7 +7617,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -7640,7 +7640,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7674,7 +7674,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7713,7 +7713,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -7737,7 +7737,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7784,7 +7784,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7851,7 +7851,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7867,13 +7867,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -7896,7 +7896,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7953,7 +7953,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7969,7 +7969,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -7986,7 +7986,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -8043,13 +8043,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -8072,7 +8072,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -8225,7 +8225,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
@@ -8259,7 +8259,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -8314,7 +8314,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -8354,7 +8354,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -8394,7 +8394,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -8418,7 +8418,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -8435,7 +8435,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -8489,13 +8489,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -8525,7 +8525,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -8555,7 +8555,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -8572,7 +8572,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -8706,7 +8706,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -8736,7 +8736,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -8760,7 +8760,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -8824,7 +8824,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -8841,7 +8841,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -8864,7 +8864,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
@@ -8916,7 +8916,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -8951,13 +8951,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -8991,7 +8991,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -9014,7 +9014,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -9055,13 +9055,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -9079,7 +9079,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -9110,7 +9110,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -9163,7 +9163,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -9247,7 +9247,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -9270,7 +9270,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -9307,7 +9307,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -9353,7 +9353,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
@@ -9431,7 +9431,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -9454,13 +9454,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -9511,7 +9511,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -9535,7 +9535,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -9552,13 +9552,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -9623,7 +9623,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
@@ -9667,13 +9667,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -9707,7 +9707,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -9826,13 +9826,13 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -9855,7 +9855,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -9977,7 +9977,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -9994,7 +9994,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -10049,7 +10049,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "connector",
@@ -10094,7 +10094,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -10129,7 +10129,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -10158,7 +10158,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -10198,7 +10198,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -10234,7 +10234,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       },
       {
         "kind": "trigger",
@@ -10307,7 +10307,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -10354,7 +10354,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -10371,7 +10371,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -10404,7 +10404,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -10421,7 +10421,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -10476,7 +10476,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -10527,7 +10527,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },
@@ -10572,7 +10572,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "mcp",
         "supported": true,
-        "evidence": "none"
+        "evidence": "probe"
       }
     ]
   },

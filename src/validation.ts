@@ -1336,6 +1336,13 @@ function validateSettings(reference: Record<string, unknown>) {
       typeof gap.needs !== "string" || !gapCapability.test(gap.needs) ||
       typeof gap.detail !== "string" || gap.detail.trim() === "")
   )) throw new Error("reference.gaps: expected capability caveats")
+  if (reference.probe !== undefined && (reference.probe !== false ||
+      typeof reference.probe_reason !== "string" || reference.probe_reason.trim() === "")) {
+    throw new Error("reference.probe: expected false with a probe_reason")
+  }
+  if (reference.probe === undefined && reference.probe_reason !== undefined) {
+    throw new Error("reference.probe_reason: expected only with probe: false")
+  }
   for (const key of ["credentials", "surfaces", "speaks", "models"]) {
     validateSettingReferences(reference[key], declared, `reference.${key}`)
   }

@@ -88,6 +88,9 @@ interface VendorReference {
     readonly needs: string
     readonly detail: string
   }[]
+  /** `false` keeps the service out of the weekly credential-free probes. */
+  readonly probe?: false
+  readonly probe_reason?: string
 }
 
 export interface ApiActionExample {

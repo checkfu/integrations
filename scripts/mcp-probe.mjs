@@ -122,6 +122,14 @@ export function makeProbeRequest({ waitMs = 200 } = {}) {
   })
 }
 
+// For the curated catalog's credential checks, whose query comes from the YAML and never holds a credential.
+export function makeCatalogProbeRequest({ waitMs = 200 } = {}) {
+  return publicRequest({
+    waitMs, allowQuery: true, timeoutMs: 3500, maximumBytes: 96 * 1024,
+    userAgent: "checkfu-integrations-catalog-probe/1 " + repository,
+  })
+}
+
 export function makeSourceRequest({ timeoutMs = 12_000, maximumBytes = 12 * 1024 * 1024 } = {}) {
   return publicRequest({
     waitMs: 200, allowQuery: true, timeoutMs, maximumBytes,
