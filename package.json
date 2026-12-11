@@ -123,6 +123,7 @@
     "@emulators/github": "0.15.0",
     "@emulators/linear": "0.15.0",
     "@linear/sdk": "104.1.0",
+    "@octokit/core": "7.0.8",
     "@octokit/webhooks-examples": "7.6.1",
     "@octokit/webhooks-methods": "6.0.0",
     "@paddle/paddle-node-sdk": "3.13.0",
