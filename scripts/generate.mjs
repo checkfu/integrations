@@ -1,6 +1,6 @@
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { definitionSources, readDefinition, staleSourceLines, validateReference } from "./catalog-yaml.mjs"
-import { webhookEvidence } from "./webhook-evidence.mjs"
+import { capabilityEvidence, webhookEvidence } from "./evidence.mjs"
 import { webhookPlan } from "../src/webhook-plan.ts"
 import { configuredWebhookSetup } from "../src/webhook-setup-plan.ts"
 import { verifiedIndex } from "./index-records.mjs"
@@ -165,7 +165,8 @@ function serviceCapabilities(id, definition) {
       ...(resourceSubscriptionSetup ? { resourceSubscriptionSetup: true } : {}),
     })
   }
-  return capabilities
+  return capabilities.map(({ kind, surface, supported, ...setup }) =>
+    ({ kind, surface, supported, evidence: capabilityEvidence(id, definition, surface), ...setup }))
 }
 
 function directoryEntry(id, { name, reference }, capabilities, apiTools = false, configuredApiActions = [], standaloneApiCheck = false) {
@@ -221,7 +222,10 @@ function configuredActionDocuments(apiActionDocument, settingNames, id, referenc
 function renderCatalog(providers, services, apiActionDocument, settingNames, apiCredentialOptions, singleSecretLabel) {
   const entries = [
     ...providers.map(([id, definition]) =>
-      directoryEntry(id, definition, [{ kind: "provider", surface: "inference", supported: (definition.reference?.speaks?.length ?? 0) > 0 }]),
+      directoryEntry(id, definition, [{
+        kind: "provider", surface: "inference", supported: (definition.reference?.speaks?.length ?? 0) > 0,
+        evidence: capabilityEvidence(id, definition, "inference"),
+      }]),
     ),
     ...services.map(([id, definition]) => {
       const { reference } = definition
@@ -233,7 +237,8 @@ function renderCatalog(providers, services, apiActionDocument, settingNames, api
           .some(({ id }) => api.check?.body_credential?.credential !== id)
       return directoryEntry(id, definition, serviceCapabilities(id, definition), apiTools, configured, standaloneCheck)
     }),
-    { id: "webhook", name: "Signed webhook", capabilities: [{ kind: "trigger", surface: "webhook", supported: true }] },
+    // Checked against the Standard Webhooks reference library in the protocol tests.
+    { id: "webhook", name: "Signed webhook", capabilities: [{ kind: "trigger", surface: "webhook", supported: true, evidence: "sdk" }] },
   ].sort((left, right) => left.id.localeCompare(right.id, "en"))
   if (new Set(entries.map(entry => entry.id)).size !== entries.length) {
     throw new Error("Catalog IDs must be unique across services, providers, and the signed webhook")

@@ -402,7 +402,7 @@ test("the directory leaves unsigned SNS transport reference-only", () => {
   const entry = catalog.find(({ id }) => id === "amazon-sns")
   assert.ok(entry)
   assert.equal(entry.apiTools, undefined)
-  assert.deepEqual(entry.capabilities, [{ kind: "connector", surface: "api", supported: false }])
+  assert.deepEqual(entry.capabilities, [{ kind: "connector", surface: "api", supported: false, evidence: "none" }])
   assert.equal(api.apiSetup("amazon-sns"), null)
 })
 
@@ -445,7 +445,7 @@ test("DynamoDB is listed without offering an unsigned transport", () => {
   const entry = catalog.find(({ id }) => id === "amazon-dynamodb")
   assert.ok(entry)
   assert.equal(entry.apiTools, undefined)
-  assert.deepEqual(entry.capabilities, [{ kind: "connector", surface: "api", supported: false }])
+  assert.deepEqual(entry.capabilities, [{ kind: "connector", surface: "api", supported: false, evidence: "none" }])
   assert.equal(api.apiSetup("amazon-dynamodb"), null)
 })
 

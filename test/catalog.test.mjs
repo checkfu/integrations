@@ -8,7 +8,7 @@ import { connectors } from "@checkfu/integrations/connectors"
 import { providers } from "@checkfu/integrations/providers"
 import { webhooks } from "@checkfu/integrations/webhooks"
 import { parse } from "yaml"
-import { webhookEvidence } from "../scripts/webhook-evidence.mjs"
+import { webhookEvidence } from "../scripts/evidence.mjs"
 import { vendorGaps } from "./vendor-gaps.mjs"
 
 const idsIn = folder => readdirSync(new URL(`../catalog/${folder}/`, import.meta.url))
@@ -121,7 +121,7 @@ test("multiple surfaces of one kind add only one directory entry", () => {
   }
   assert.ok(hasMultipleSurfaces)
   assert.deepEqual(catalog.find(entry => entry.id === "webhook")?.capabilities, [
-    { kind: "trigger", surface: "webhook", supported: true },
+    { kind: "trigger", surface: "webhook", supported: true, evidence: "sdk" },
   ])
 })
 

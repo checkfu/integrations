@@ -15,12 +15,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "cli",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -37,7 +39,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -55,7 +58,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -71,12 +75,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -92,7 +98,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -107,7 +114,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -123,7 +131,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -139,12 +148,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -160,7 +171,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -176,17 +188,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "sdk",
         "manualSetup": true
       }
     ]
@@ -204,7 +219,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -220,12 +236,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -242,12 +260,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -263,22 +283,26 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "poll",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "managedSetup": true
       }
     ]
@@ -294,7 +318,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -310,7 +335,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -326,7 +352,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -341,7 +368,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -357,7 +385,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -372,7 +401,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -388,7 +418,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -404,7 +435,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -419,7 +451,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -434,7 +467,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -450,7 +484,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -466,7 +501,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -482,7 +518,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -498,12 +535,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -515,7 +554,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -531,12 +571,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -553,7 +595,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -570,7 +613,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -586,22 +630,26 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "cli",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -617,12 +665,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetupWithProvisioning": true
       }
     ]
@@ -639,7 +689,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -656,12 +707,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -677,17 +730,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -703,7 +759,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -718,7 +775,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -734,7 +792,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -749,7 +808,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -765,7 +825,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -780,7 +841,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -796,7 +858,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -812,7 +875,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -829,12 +893,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "poll",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -850,7 +916,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -866,17 +933,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -893,12 +963,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -914,7 +986,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -930,12 +1003,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -952,17 +1027,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "sdk",
         "manualSetup": true
       }
     ]
@@ -981,7 +1059,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -997,17 +1076,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "sdk",
         "manualSetup": true
       }
     ]
@@ -1023,7 +1105,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -1039,12 +1122,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1060,22 +1145,26 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "poll",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -1091,12 +1180,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1111,7 +1202,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -1127,7 +1219,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1143,17 +1236,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -1169,7 +1265,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -1185,17 +1282,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "sdk",
         "manualSetup": true
       }
     ]
@@ -1212,7 +1312,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1228,7 +1329,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1244,17 +1346,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -1269,7 +1374,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -1285,7 +1391,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1300,12 +1407,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1322,7 +1431,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1338,12 +1448,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1359,7 +1471,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1375,12 +1488,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1403,7 +1518,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -1419,17 +1535,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -1445,17 +1564,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -1471,7 +1593,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1486,12 +1609,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -1507,12 +1632,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1528,12 +1655,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "poll",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -1549,7 +1678,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1565,7 +1695,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1581,7 +1712,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1596,12 +1728,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -1618,12 +1752,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1639,7 +1775,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1655,17 +1792,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -1683,7 +1823,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1699,7 +1840,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -1715,17 +1857,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "sdk",
         "manualSetup": true
       }
     ]
@@ -1743,12 +1888,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -1765,7 +1912,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1781,17 +1929,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -1807,12 +1958,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1828,7 +1981,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1844,7 +1998,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1860,17 +2015,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -1882,7 +2040,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1894,7 +2053,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1910,7 +2070,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1925,7 +2086,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1941,7 +2103,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -1956,7 +2119,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -1972,7 +2136,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -1988,12 +2153,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2009,7 +2176,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2025,12 +2193,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2046,12 +2216,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -2066,7 +2238,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2081,7 +2254,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2098,12 +2272,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2119,7 +2295,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2135,7 +2312,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2152,17 +2330,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -2179,7 +2360,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2194,12 +2376,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -2215,7 +2399,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2232,7 +2417,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2248,7 +2434,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2264,7 +2451,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2281,12 +2469,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2298,7 +2488,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2314,7 +2505,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2330,12 +2522,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2351,17 +2545,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       },
       {
         "kind": "channel",
         "surface": "channel",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2377,17 +2574,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -2411,7 +2611,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -2427,17 +2628,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -2453,7 +2657,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2469,7 +2674,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -2485,7 +2691,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2501,17 +2708,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -2528,12 +2738,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2548,7 +2760,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -2565,7 +2778,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2581,7 +2795,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2597,7 +2812,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2613,7 +2829,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -2630,7 +2847,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2646,12 +2864,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -2667,7 +2887,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -2684,7 +2905,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2699,7 +2921,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -2715,17 +2938,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -2741,7 +2967,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -2756,7 +2983,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -2772,17 +3000,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "channel",
         "surface": "channel",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2798,7 +3029,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2815,17 +3047,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -2841,7 +3076,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -2857,22 +3093,26 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "cli",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -2888,7 +3128,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2904,7 +3145,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2920,17 +3162,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -2947,7 +3192,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -2963,7 +3209,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2979,7 +3226,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -2996,7 +3244,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3012,7 +3261,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3028,7 +3278,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3044,17 +3295,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "poll",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -3071,7 +3325,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3088,12 +3343,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3109,17 +3366,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -3135,12 +3395,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3157,7 +3419,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -3175,7 +3438,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3192,12 +3456,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3213,12 +3479,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -3234,7 +3502,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -3250,32 +3519,38 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "cli",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "poll",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "sdk"
       },
       {
         "kind": "channel",
         "surface": "channel",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3291,22 +3566,26 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "poll",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -3322,17 +3601,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -3348,12 +3630,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -3368,12 +3652,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3390,7 +3676,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3406,7 +3693,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3421,7 +3709,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3437,7 +3726,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3452,7 +3742,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3467,7 +3758,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3482,17 +3774,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -3507,17 +3802,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -3533,12 +3831,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3553,12 +3853,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3573,12 +3875,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3593,12 +3897,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -3613,17 +3919,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -3638,7 +3947,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -3650,7 +3960,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3666,7 +3977,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3682,7 +3994,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3698,7 +4011,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3714,7 +4028,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3729,12 +4044,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -3750,12 +4067,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3770,12 +4089,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3790,7 +4111,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3805,7 +4127,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3820,7 +4143,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3836,7 +4160,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3853,7 +4178,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3869,12 +4195,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetupWithHostTimestamp": true
       }
     ]
@@ -3891,17 +4219,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -3918,12 +4249,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -3939,12 +4272,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3960,12 +4295,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -3982,7 +4319,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -3994,7 +4332,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4010,7 +4349,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -4026,7 +4366,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4042,7 +4383,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4058,7 +4400,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4074,7 +4417,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4090,7 +4434,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4105,12 +4450,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4126,17 +4473,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -4153,12 +4503,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -4175,12 +4527,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -4195,12 +4549,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -4217,12 +4573,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4239,7 +4597,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4256,12 +4615,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4278,7 +4639,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4295,7 +4657,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4311,17 +4674,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -4338,17 +4704,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -4365,12 +4734,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4386,17 +4757,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -4413,12 +4787,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4435,7 +4811,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4451,17 +4828,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -4477,7 +4857,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4493,7 +4874,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -4509,7 +4891,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4524,7 +4907,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4541,12 +4925,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4562,17 +4948,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -4588,7 +4977,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4603,7 +4993,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4620,7 +5011,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4637,7 +5029,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4653,7 +5046,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4670,17 +5064,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -4696,7 +5093,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4712,22 +5110,26 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "poll",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -4743,7 +5145,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4766,7 +5169,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -4782,7 +5186,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4798,7 +5203,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4814,17 +5220,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -4841,12 +5250,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4862,12 +5273,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -4890,7 +5303,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -4906,18 +5320,21 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       },
       {
         "kind": "channel",
         "surface": "channel",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4933,22 +5350,26 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "sdk"
       },
       {
         "kind": "channel",
         "surface": "channel",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4964,7 +5385,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -4980,12 +5402,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5001,18 +5425,21 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       },
       {
         "kind": "channel",
         "surface": "channel",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5028,7 +5455,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -5045,7 +5473,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5061,7 +5490,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5077,7 +5507,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -5092,7 +5523,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -5109,12 +5541,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -5131,7 +5565,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5147,7 +5582,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -5163,7 +5599,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5179,7 +5616,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5194,7 +5632,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -5211,17 +5650,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -5237,12 +5679,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -5257,12 +5701,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5279,7 +5725,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -5295,7 +5742,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -5318,7 +5766,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -5333,7 +5782,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -5349,7 +5799,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5365,12 +5816,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5386,12 +5839,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -5407,7 +5862,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -5431,7 +5887,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -5448,7 +5905,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -5464,7 +5922,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5480,7 +5939,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -5496,7 +5956,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5511,7 +5972,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5526,7 +5988,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5543,7 +6006,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -5559,7 +6023,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5574,7 +6039,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5590,7 +6056,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5605,17 +6072,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       },
       {
         "kind": "channel",
         "surface": "channel",
         "supported": false,
+        "evidence": "none",
         "resourceSubscriptionSetup": true
       }
     ]
@@ -5632,7 +6102,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5648,7 +6119,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -5663,7 +6135,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -5680,12 +6153,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -5701,17 +6176,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -5727,12 +6205,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5749,7 +6229,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -5761,7 +6242,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5776,7 +6258,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5791,7 +6274,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5806,12 +6290,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5828,7 +6314,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -5844,12 +6331,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -5865,17 +6354,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -5891,7 +6383,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5906,7 +6399,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -5922,7 +6416,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -5938,12 +6433,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -5959,22 +6456,26 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "cli",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -5990,7 +6491,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6006,7 +6508,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "cli",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -6023,7 +6526,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6039,17 +6543,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "poll",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "managedSetup": true
       }
     ]
@@ -6066,7 +6573,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6082,7 +6590,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6098,12 +6607,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -6119,7 +6630,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6134,12 +6646,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "cli",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -6156,7 +6670,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6172,7 +6687,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6184,7 +6700,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6196,7 +6713,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6212,7 +6730,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6227,7 +6746,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -6243,7 +6763,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6259,12 +6780,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -6279,7 +6802,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6295,17 +6819,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "sdk",
         "manualSetup": true
       }
     ]
@@ -6322,22 +6849,26 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "poll",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -6355,12 +6886,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6376,7 +6909,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6391,7 +6925,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6407,7 +6942,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6423,7 +6959,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6439,7 +6976,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6455,7 +6993,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6479,7 +7018,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6495,7 +7035,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6511,7 +7052,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6527,17 +7069,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -6553,7 +7098,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6570,12 +7116,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6591,6 +7139,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -6608,7 +7157,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6624,7 +7174,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6640,17 +7191,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "poll",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6665,7 +7219,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6681,7 +7236,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6697,7 +7253,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6720,7 +7277,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6737,7 +7295,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6753,17 +7312,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "sdk",
         "manualSetup": true
       }
     ]
@@ -6780,12 +7342,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6801,12 +7365,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -6829,7 +7395,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6844,7 +7411,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6861,7 +7429,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6877,7 +7446,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6893,7 +7463,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -6908,7 +7479,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -6924,7 +7496,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6940,7 +7513,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6956,6 +7530,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -6972,7 +7547,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -6988,7 +7564,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -7004,7 +7581,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7021,7 +7599,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7037,12 +7616,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -7058,7 +7639,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7074,7 +7656,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7090,7 +7673,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -7105,7 +7689,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -7121,17 +7706,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -7148,7 +7736,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7164,17 +7753,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "sdk",
         "manualSetup": true
       }
     ]
@@ -7191,7 +7783,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7215,7 +7808,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -7238,7 +7832,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -7255,7 +7850,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -7270,17 +7866,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -7296,7 +7895,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -7312,12 +7912,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -7333,7 +7935,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -7349,7 +7952,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -7364,7 +7968,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7380,7 +7985,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -7403,7 +8009,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -7418,7 +8025,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7434,12 +8042,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7455,17 +8065,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -7480,7 +8093,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -7495,7 +8109,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -7511,7 +8126,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -7527,12 +8143,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -7549,7 +8167,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7565,7 +8184,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7581,7 +8201,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -7597,22 +8218,26 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "cli",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -7627,12 +8252,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7647,7 +8274,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -7662,7 +8290,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7678,12 +8307,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7699,12 +8330,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7720,7 +8353,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -7736,12 +8370,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "sdk"
       }
     ]
   },
@@ -7757,7 +8393,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -7774,12 +8411,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7795,7 +8434,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7811,22 +8451,26 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "channel",
         "surface": "channel",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7844,17 +8488,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -7871,17 +8518,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -7898,12 +8548,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7919,7 +8571,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7936,7 +8589,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -7953,7 +8607,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7969,7 +8624,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -7986,12 +8642,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8008,7 +8666,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8023,7 +8682,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8039,17 +8699,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8066,17 +8729,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -8093,7 +8759,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8116,7 +8783,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8132,7 +8800,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8148,12 +8817,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8169,7 +8840,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8185,22 +8857,26 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "cli",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "sdk",
         "manualSetup": true
       }
     ]
@@ -8216,7 +8892,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8232,12 +8909,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8254,7 +8933,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8270,12 +8950,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8291,7 +8973,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8307,7 +8990,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8323,17 +9007,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -8350,7 +9037,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8366,12 +9054,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8388,7 +9078,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8412,12 +9103,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8433,17 +9126,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "channel",
         "surface": "channel",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8460,17 +9156,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8486,7 +9185,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8503,7 +9203,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8527,7 +9228,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8544,7 +9246,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8560,17 +9263,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -8582,7 +9288,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8599,12 +9306,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8620,12 +9329,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -8641,12 +9352,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8670,7 +9383,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8686,17 +9400,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "channel",
         "surface": "channel",
         "supported": true,
+        "evidence": "none",
         "formMessageSetup": true
       }
     ]
@@ -8713,12 +9430,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -8734,17 +9453,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -8770,7 +9492,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8787,7 +9510,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8804,12 +9528,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8825,12 +9551,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8847,7 +9575,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8870,7 +9599,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8886,22 +9616,26 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "cli",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -8914,7 +9648,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8931,12 +9666,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -8952,7 +9689,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8968,7 +9706,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -8984,7 +9723,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9008,7 +9748,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9024,7 +9765,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9039,7 +9781,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -9064,7 +9807,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9081,12 +9825,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -9102,17 +9848,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetup": true
       }
     ]
@@ -9124,7 +9873,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "sdk"
       }
     ]
   },
@@ -9140,7 +9890,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -9156,17 +9907,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       },
       {
         "kind": "channel",
         "surface": "channel",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -9181,7 +9935,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -9204,7 +9959,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9220,7 +9976,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9236,7 +9993,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9252,7 +10010,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -9267,12 +10026,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -9287,12 +10048,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -9307,7 +10070,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -9323,12 +10087,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -9345,7 +10111,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -9361,12 +10128,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "poll",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9382,12 +10151,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -9403,7 +10174,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -9419,17 +10191,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -9441,7 +10216,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "provider",
         "surface": "inference",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -9457,12 +10233,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -9478,7 +10256,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9494,7 +10273,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9510,7 +10290,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9525,7 +10306,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -9541,17 +10323,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
         "supported": true,
+        "evidence": "example",
         "manualSetupWithHostTimestamp": true
       }
     ]
@@ -9568,7 +10353,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9584,7 +10370,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -9599,7 +10386,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -9615,7 +10403,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9631,7 +10420,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9646,12 +10436,14 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -9666,7 +10458,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -9682,7 +10475,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9698,7 +10492,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9714,7 +10509,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9730,7 +10526,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9746,17 +10543,20 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       },
       {
         "kind": "trigger",
         "surface": "webhook",
-        "supported": false
+        "supported": false,
+        "evidence": "none"
       }
     ]
   },
@@ -9771,7 +10571,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "mcp",
-        "supported": true
+        "supported": true,
+        "evidence": "none"
       }
     ]
   },
@@ -9795,7 +10596,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   },
@@ -9811,7 +10613,8 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "connector",
         "surface": "api",
-        "supported": true
+        "supported": true,
+        "evidence": "example"
       }
     ]
   }

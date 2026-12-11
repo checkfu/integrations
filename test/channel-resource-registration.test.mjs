@@ -158,7 +158,7 @@ test("finds a pending registration through the same fixed collection and bounded
 
 test("describes managed resource setup and the exact credential path requirements from YAML", () => {
   const capability = catalogByKind.channel.find(entry => entry.id === source)?.capabilities.find(capability => capability.kind === "channel")
-  assert.deepEqual(capability, { kind: "channel", surface: "channel", supported: false, resourceSubscriptionSetup: true })
+  assert.deepEqual(capability, { kind: "channel", surface: "channel", supported: false, evidence: "none", resourceSubscriptionSetup: true })
   for (const definition of [source, defineService({ ...teams, id: "custom-resource-setup" })]) {
     const setup = channels.channelResourceSubscriptionSetup(definition)
     assert.equal(setup?.tenantLabel, "Tenant ID")

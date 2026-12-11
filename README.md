@@ -101,6 +101,13 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Linked OpenAPI documents | 69 | 69 | Import metadata |
 | Channels | 11 | 10 | Vendor SDK and message examples |
 | Guided custom surfaces | 4 | 4 | Package forms for MCP, polls, channels, and webhooks |
+| Model provider evidence | 12 | — | sdk 0, example 0, openapi 0, probe 0, none 12 |
+| API evidence | 475 | — | sdk 0, example 111, openapi 0, probe 0, none 364 |
+| MCP evidence | 160 | — | sdk 0, example 0, openapi 0, probe 0, none 160 |
+| CLI evidence | 10 | — | sdk 0, example 0, openapi 0, probe 0, none 10 |
+| Webhook evidence | 123 | — | sdk 13, example 56, openapi 0, probe 0, none 54 |
+| Polling evidence | 12 | — | sdk 0, example 12, openapi 0, probe 0, none 0 |
+| Channel evidence | 11 | — | sdk 0, example 0, openapi 0, probe 0, none 11 |
 
 SDK checks cover agentmail, beehiiv, bigcommerce, brandfetch, clerk, github, linear, paddle, polar, resend, shopify, stripe.
 Documentation-based checks cover airtable, ashby, bitbucket, box, calendly, canny, checkr, circleci, clickfunnels, customer-io, discourse, docusign, elevenlabs, exa, facebook-messenger, fathom, firecrawl, ghost, gitlab, gocardless, goto-webinar, grafana, granola, heroku, heygen, hibob, hugging-face, incidentio, intercom, lemonsqueezy, line, linq, loops, mindee, mux, okta, pagerduty, photon, pusher, quickbooks, razorpay, render, slack, smartlead, square, squarespace, tally, telegram, telnyx, toggl-track, twilio, typeform, vercel, webflow, whatsapp, zendesk.
