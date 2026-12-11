@@ -42,18 +42,64 @@ export default {
         ],
         "check": {
           "request": "GET /v0/meta/whoami",
-          "account": "{id}"
+          "account": "{id}",
+          "examples": [
+            {
+              "source": "https://airtable.com/developers/web/api/get-user-id-scopes",
+              "credential": "token",
+              "credential_values": {
+                "token": "sample_token"
+              },
+              "request": {
+                "method": "GET",
+                "url": "https://api.airtable.com/v0/meta/whoami",
+                "headers": {}
+              },
+              "auth_headers": {
+                "Authorization": "Bearer sample_token"
+              },
+              "action": "get_user_info",
+              "response": {
+                "body": {
+                  "id": "usrL2PNC5o3H4lBEi"
+                },
+                "account": "usrL2PNC5o3H4lBEi"
+              }
+            }
+          ]
         },
         "actions": [
           {
             "name": "get_user_info",
             "request": "GET /v0/meta/whoami",
-            "summary": "Get the id of the token's owner, and its scopes when signed in with OAuth."
+            "summary": "Get the id of the token's owner, and its scopes when signed in with OAuth.",
+            "examples": [
+              {
+                "source": "https://airtable.com/developers/web/api/get-user-id-scopes",
+                "input": {},
+                "request": {
+                  "method": "GET",
+                  "url": "https://api.airtable.com/v0/meta/whoami",
+                  "headers": {}
+                }
+              }
+            ]
           },
           {
             "name": "list_bases",
             "request": "GET /v0/meta/bases",
-            "summary": "List the bases the token can reach, with their names and permission levels."
+            "summary": "List the bases the token can reach, with their names and permission levels.",
+            "examples": [
+              {
+                "source": "https://airtable.com/developers/web/api/list-bases",
+                "input": {},
+                "request": {
+                  "method": "GET",
+                  "url": "https://api.airtable.com/v0/meta/bases",
+                  "headers": {}
+                }
+              }
+            ]
           },
           {
             "name": "list_webhook_payloads",

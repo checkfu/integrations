@@ -276,6 +276,13 @@ export default {
           "https://www.typeform.com/developers/webhooks/secure-your-webhooks/"
         ]
       }
-    }
+    },
+    "gaps": [
+      {
+        "surface": "api",
+        "needs": "api.documented_check_example",
+        "detail": "The retrieve-forms reference page lists the response schema but shows no example response to copy."
+      }
+    ]
   }
 } as const satisfies ServiceDefinition

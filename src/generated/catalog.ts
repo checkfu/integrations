@@ -284,7 +284,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "probe"
+        "evidence": "example"
       },
       {
         "kind": "connector",
@@ -6781,7 +6781,7 @@ export const catalog: readonly CatalogEntry[] = [
         "kind": "connector",
         "surface": "api",
         "supported": true,
-        "evidence": "probe"
+        "evidence": "example"
       },
       {
         "kind": "trigger",

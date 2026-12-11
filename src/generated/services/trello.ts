@@ -120,6 +120,13 @@ export default {
           "https://developer.atlassian.com/cloud/trello/guides/rest-api/action-types/"
         ]
       }
-    }
+    },
+    "gaps": [
+      {
+        "surface": "api",
+        "needs": "api.documented_check_example",
+        "detail": "The members reference example reads /1/members/{id} with a Bearer token, not the check's /1/members/me with the OAuth key-and-token header."
+      }
+    ]
   }
 } as const satisfies ServiceDefinition

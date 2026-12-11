@@ -141,3 +141,7 @@ reference:
         - https://developers.google.com/workspace/gmail/api/guides/push
         - https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions
         - https://accounts.google.com/.well-known/openid-configuration
+  gaps:
+    - surface: api
+      needs: api.documented_check_example
+      detail: The users.getProfile reference page documents the response schema but shows no example request and response to copy.

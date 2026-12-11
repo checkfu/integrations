@@ -21,7 +21,40 @@ export default {
         ],
         "check": {
           "request": "GET /v1.0/me",
-          "account": "{userPrincipalName}"
+          "account": "{userPrincipalName}",
+          "examples": [
+            {
+              "source": "https://learn.microsoft.com/en-us/graph/api/user-get?view=graph-rest-1.0",
+              "credential": "sign_in",
+              "credential_values": {
+                "access_token": "sample_token"
+              },
+              "setup_credentials": [],
+              "request": {
+                "method": "GET",
+                "url": "https://graph.microsoft.com/v1.0/me"
+              },
+              "auth_headers": {},
+              "response": {
+                "body": {
+                  "businessPhones": [
+                    "+1 425 555 0109"
+                  ],
+                  "displayName": "Adele Vance",
+                  "givenName": "Adele",
+                  "jobTitle": "Retail Manager",
+                  "mail": "AdeleV@contoso.com",
+                  "mobilePhone": "+1 425 555 0109",
+                  "officeLocation": "18/2111",
+                  "preferredLanguage": "en-US",
+                  "surname": "Vance",
+                  "userPrincipalName": "AdeleV@contoso.com",
+                  "id": "87d349ed-44d7-43e1-9a83-5f2406dee5bd"
+                },
+                "account": "AdeleV@contoso.com"
+              }
+            }
+          ]
         },
         "actions": [
           {
@@ -32,7 +65,20 @@ export default {
           {
             "name": "get_message",
             "request": "GET /v1.0/me/messages/{id}",
-            "summary": "Get one message by its id. $select limits the properties returned."
+            "summary": "Get one message by its id. $select limits the properties returned.",
+            "examples": [
+              {
+                "source": "https://learn.microsoft.com/en-us/graph/api/message-get?view=graph-rest-1.0",
+                "input": {
+                  "id": "AAMkAGVmMDEzMTM4LTZmYWUtNDdkNC1hMDZiLTU1OGY5OTZhYmY4OABGAAAAAAAiQ8W967B7TKBjgx9rVEURBwAiIsqMbYjsT5e-T7KzowPTAAAAAAEMAAAiIsqMbYjsT5e-T7KzowPTAASoXUT3AAA="
+                },
+                "request": {
+                  "method": "GET",
+                  "url": "https://graph.microsoft.com/v1.0/me/messages/AAMkAGVmMDEzMTM4LTZmYWUtNDdkNC1hMDZiLTU1OGY5OTZhYmY4OABGAAAAAAAiQ8W967B7TKBjgx9rVEURBwAiIsqMbYjsT5e-T7KzowPTAAAAAAEMAAAiIsqMbYjsT5e-T7KzowPTAASoXUT3AAA%3D",
+                  "headers": {}
+                }
+              }
+            ]
           },
           {
             "name": "send_mail",
@@ -48,7 +94,71 @@ export default {
                 "type": "boolean",
                 "description": "Whether to save the message in Sent Items."
               }
-            }
+            },
+            "examples": [
+              {
+                "source": "https://learn.microsoft.com/en-us/graph/api/user-sendmail?view=graph-rest-1.0",
+                "input": {
+                  "message": {
+                    "subject": "9/9/2018: concert",
+                    "body": {
+                      "contentType": "HTML",
+                      "content": "The group represents Nevada."
+                    },
+                    "toRecipients": [
+                      {
+                        "emailAddress": {
+                          "address": "AlexW@contoso.com"
+                        }
+                      }
+                    ],
+                    "internetMessageHeaders": [
+                      {
+                        "name": "x-custom-header-group-name",
+                        "value": "Nevada"
+                      },
+                      {
+                        "name": "x-custom-header-group-id",
+                        "value": "NV001"
+                      }
+                    ]
+                  }
+                },
+                "request": {
+                  "method": "POST",
+                  "url": "https://graph.microsoft.com/v1.0/me/sendMail",
+                  "headers": {
+                    "Content-Type": "application/json"
+                  },
+                  "body": {
+                    "message": {
+                      "subject": "9/9/2018: concert",
+                      "body": {
+                        "contentType": "HTML",
+                        "content": "The group represents Nevada."
+                      },
+                      "toRecipients": [
+                        {
+                          "emailAddress": {
+                            "address": "AlexW@contoso.com"
+                          }
+                        }
+                      ],
+                      "internetMessageHeaders": [
+                        {
+                          "name": "x-custom-header-group-name",
+                          "value": "Nevada"
+                        },
+                        {
+                          "name": "x-custom-header-group-id",
+                          "value": "NV001"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
           },
           {
             "name": "reply_to_message",
@@ -57,13 +167,64 @@ export default {
             "input": {
               "comment": {
                 "type": "string",
-                "description": "A comment to include. Give comment or message, not both."
+                "description": "A comment to include. Give comment or the message body, not both."
               },
               "message": {
                 "type": "object",
-                "description": "A message holding the body of the reply. Give comment or message, not both."
+                "description": "A message with the reply's recipients or body. Give comment or the message body, not both."
               }
-            }
+            },
+            "examples": [
+              {
+                "source": "https://learn.microsoft.com/en-us/graph/api/message-reply?view=graph-rest-1.0",
+                "input": {
+                  "id": "AAMkADA1MTAAAAqldOAAA=",
+                  "message": {
+                    "toRecipients": [
+                      {
+                        "emailAddress": {
+                          "address": "samanthab@contoso.com",
+                          "name": "Samantha Booth"
+                        }
+                      },
+                      {
+                        "emailAddress": {
+                          "address": "randiw@contoso.com",
+                          "name": "Randi Welch"
+                        }
+                      }
+                    ]
+                  },
+                  "comment": "Samantha, Randi, would you name the group please?"
+                },
+                "request": {
+                  "method": "POST",
+                  "url": "https://graph.microsoft.com/v1.0/me/messages/AAMkADA1MTAAAAqldOAAA%3D/reply",
+                  "headers": {
+                    "Content-Type": "application/json"
+                  },
+                  "body": {
+                    "message": {
+                      "toRecipients": [
+                        {
+                          "emailAddress": {
+                            "address": "samanthab@contoso.com",
+                            "name": "Samantha Booth"
+                          }
+                        },
+                        {
+                          "emailAddress": {
+                            "address": "randiw@contoso.com",
+                            "name": "Randi Welch"
+                          }
+                        }
+                      ]
+                    },
+                    "comment": "Samantha, Randi, would you name the group please?"
+                  }
+                }
+              }
+            ]
           },
           {
             "name": "list_events",
@@ -73,7 +234,21 @@ export default {
           {
             "name": "list_calendar_view",
             "request": "GET /v1.0/me/calendar/calendarView?startDateTime={startDateTime}&endDateTime={endDateTime}",
-            "summary": "List the events, including occurrences of recurring ones, between two ISO 8601 times. A time with no offset is read as UTC."
+            "summary": "List the events, including occurrences of recurring ones, between two ISO 8601 times. A time with no offset is read as UTC.",
+            "examples": [
+              {
+                "source": "https://learn.microsoft.com/en-us/graph/api/calendar-list-calendarview?view=graph-rest-1.0",
+                "input": {
+                  "startDateTime": "2017-01-01T19:00:00-08:00",
+                  "endDateTime": "2017-01-07T19:00:00-08:00"
+                },
+                "request": {
+                  "method": "GET",
+                  "url": "https://graph.microsoft.com/v1.0/me/calendar/calendarView?startDateTime=2017-01-01T19%3A00%3A00-08%3A00&endDateTime=2017-01-07T19%3A00%3A00-08%3A00",
+                  "headers": {}
+                }
+              }
+            ]
           },
           {
             "name": "create_event",
