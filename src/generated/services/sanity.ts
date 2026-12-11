@@ -46,6 +46,18 @@ export default {
           {
             "name": "list_webhooks",
             "request": "GET /v2025-02-19/hooks/projects/{project_id}",
+            "examples": [
+              {
+                "settings": {
+                  "project_id": "abc123xy"
+                },
+                "input": {},
+                "request": {
+                  "method": "GET",
+                  "url": "https://abc123xy.api.sanity.io/v2025-02-19/hooks/projects/abc123xy"
+                }
+              }
+            ],
             "summary": "List all webhooks of the project."
           },
           {
@@ -113,6 +125,20 @@ export default {
           {
             "name": "get_webhook",
             "request": "GET /v2025-02-19/hooks/projects/{project_id}/{id}",
+            "examples": [
+              {
+                "settings": {
+                  "project_id": "abc123xy"
+                },
+                "input": {
+                  "id": "hook-example-123"
+                },
+                "request": {
+                  "method": "GET",
+                  "url": "https://abc123xy.api.sanity.io/v2025-02-19/hooks/projects/abc123xy/hook-example-123"
+                }
+              }
+            ],
             "summary": "Get one webhook by its ID."
           },
           {
@@ -179,11 +205,39 @@ export default {
           {
             "name": "list_webhook_attempts",
             "request": "GET /v2025-02-19/hooks/projects/{project_id}/{id}/attempts",
+            "examples": [
+              {
+                "settings": {
+                  "project_id": "abc123xy"
+                },
+                "input": {
+                  "id": "hook-example-123"
+                },
+                "request": {
+                  "method": "GET",
+                  "url": "https://abc123xy.api.sanity.io/v2025-02-19/hooks/projects/abc123xy/hook-example-123/attempts"
+                }
+              }
+            ],
             "summary": "List the delivery attempts of a webhook."
           },
           {
             "name": "list_webhook_messages",
             "request": "GET /v2025-02-19/hooks/projects/{project_id}/{id}/messages",
+            "examples": [
+              {
+                "settings": {
+                  "project_id": "abc123xy"
+                },
+                "input": {
+                  "id": "hook-example-123"
+                },
+                "request": {
+                  "method": "GET",
+                  "url": "https://abc123xy.api.sanity.io/v2025-02-19/hooks/projects/abc123xy/hook-example-123/messages"
+                }
+              }
+            ],
             "summary": "List the messages queued or delivered by a webhook."
           }
         ]

@@ -34,16 +34,72 @@ export default {
           {
             "name": "get_server",
             "request": "GET /server",
+            "response_media_type": "application/json",
+            "examples": [
+              {
+                "input": {},
+                "request": {
+                  "method": "GET",
+                  "url": "https://api.postmarkapp.com/server",
+                  "headers": {
+                    "Accept": "application/json"
+                  }
+                },
+                "operation": {
+                  "path": "/server",
+                  "status": 200,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Get the server the token belongs to, including its name."
           },
           {
             "name": "list_webhooks",
             "request": "GET /webhooks",
+            "response_media_type": "application/json",
+            "examples": [
+              {
+                "input": {},
+                "request": {
+                  "method": "GET",
+                  "url": "https://api.postmarkapp.com/webhooks",
+                  "headers": {
+                    "Accept": "application/json"
+                  }
+                },
+                "operation": {
+                  "path": "/webhooks",
+                  "status": 200,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "List the webhooks on the server."
           },
           {
             "name": "get_webhook",
             "request": "GET /webhooks/{Id}",
+            "response_media_type": "application/json",
+            "examples": [
+              {
+                "input": {
+                  "Id": "123"
+                },
+                "request": {
+                  "method": "GET",
+                  "url": "https://api.postmarkapp.com/webhooks/123",
+                  "headers": {
+                    "Accept": "application/json"
+                  }
+                },
+                "operation": {
+                  "path": "/webhooks/{Id}",
+                  "status": 200,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Get one webhook by its ID."
           },
           {

@@ -36,6 +36,18 @@ export default {
           {
             "name": "get_phone_number",
             "request": "GET /v27.0/{phone_number_id}",
+            "examples": [
+              {
+                "settings": {
+                  "phone_number_id": "106540352242922"
+                },
+                "input": {},
+                "request": {
+                  "method": "GET",
+                  "url": "https://graph.facebook.com/v27.0/106540352242922"
+                }
+              }
+            ],
             "summary": "Gets the business phone number's display number, verified name and quality rating."
           }
         ],

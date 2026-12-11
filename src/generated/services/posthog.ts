@@ -44,6 +44,18 @@ export default {
           {
             "name": "get_current_user",
             "request": "GET /api/users/@me/",
+            "examples": [
+              {
+                "settings": {
+                  "region": "us"
+                },
+                "input": {},
+                "request": {
+                  "method": "GET",
+                  "url": "https://us.posthog.com/api/users/@me/"
+                }
+              }
+            ],
             "summary": "Get the authenticated user (Retrieve users with @me as the uuid); needs the user:read scope."
           }
         ]

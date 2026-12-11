@@ -1558,6 +1558,7 @@ export const api = {
         {
           "name": "get_employees_directory",
           "request": "GET /api/v1/employees/directory",
+          "response_media_type": "application/json",
           "summary": "Get the company directory: a fields list (id, type, name) and the employees, each keyed by field id. Optional query onlyCurrent (default true); false includes future-dated hires."
         },
         {
@@ -12079,6 +12080,7 @@ export const api = {
         {
           "name": "list_calendar_view",
           "request": "GET /v1.0/me/calendar/calendarView?startDateTime={startDateTime}&endDateTime={endDateTime}",
+          "response_media_type": "application/json",
           "summary": "List the events, including occurrences of recurring ones, between two ISO 8601 times. A time with no offset is read as UTC."
         },
         {
@@ -13212,16 +13214,19 @@ export const api = {
         {
           "name": "get_server",
           "request": "GET /server",
+          "response_media_type": "application/json",
           "summary": "Get the server the token belongs to, including its name."
         },
         {
           "name": "list_webhooks",
           "request": "GET /webhooks",
+          "response_media_type": "application/json",
           "summary": "List the webhooks on the server."
         },
         {
           "name": "get_webhook",
           "request": "GET /webhooks/{Id}",
+          "response_media_type": "application/json",
           "summary": "Get one webhook by its ID."
         },
         {
@@ -14833,6 +14838,7 @@ export const api = {
         {
           "name": "list_users",
           "request": "GET /api/now/table/sys_user",
+          "response_media_type": "application/json",
           "summary": "Retrieve multiple records from the sys_user table, the same table the connection check reads.",
           "input": {
             "sysparm_query": {
@@ -14852,6 +14858,7 @@ export const api = {
         {
           "name": "list_records",
           "request": "GET /api/now/table/{tableName}",
+          "response_media_type": "application/json",
           "summary": "Retrieve multiple records from the named table.",
           "input": {
             "sysparm_query": {
@@ -14884,6 +14891,7 @@ export const api = {
         {
           "name": "get_record",
           "request": "GET /api/now/table/{tableName}/{sys_id}",
+          "response_media_type": "application/json",
           "summary": "Retrieve the record identified by the sys_id from the named table.",
           "input": {
             "sysparm_fields": {
@@ -18644,6 +18652,7 @@ export const api = {
         {
           "name": "get_current_user",
           "request": "GET /crm/v8/users?type=CurrentUser",
+          "response_media_type": "application/json",
           "summary": "Retrieves the currently logged-in CRM user, including full_name and contact details such as email."
         }
       ]

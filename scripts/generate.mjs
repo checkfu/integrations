@@ -173,16 +173,14 @@ function serviceCapabilities(id, definition) {
     ({ kind, surface, supported, evidence: capabilityEvidence(id, definition, surface, { conformance, probes }), ...setup }))
 }
 
-function directoryEntry(id, { name, reference }, capabilities, apiTools = false, configuredApiActions = [], standaloneApiCheck = false) {
+function directoryEntry(id, { name, reference }, capabilities, tools = {}) {
   if (capabilities.length === 0) throw new Error(`No catalog capabilities for ${id}`)
   return {
     id,
     name,
     domain: reference?.domain,
     categories: reference?.categories,
-    ...(apiTools ? { apiTools: true } : {}),
-    ...(standaloneApiCheck ? { standaloneApiCheck: true } : {}),
-    ...(configuredApiActions.length > 0 ? { configuredApiActions } : {}),
+    ...tools,
     capabilities,
   }
 }
@@ -208,8 +206,8 @@ function configuredActionDocuments(apiActionDocument, settingNames, id, referenc
   if (api?.base_url === undefined || fields.length === 0) return []
   const baseSettings = settingNames(api.base_url)
   return (api.actions ?? []).flatMap(action => {
-    const [_, path] = action.request.split(" ")
-    const pathSettings = settingNames(path ?? "")
+    const [, target] = action.request.split(" ")
+    const pathSettings = settingNames(target?.split("?")[0] ?? "")
     const needed = fields.filter(({ id }) => baseSettings.has(id) || pathSettings.has(id))
     if (needed.length === 0 || needed.some(({ secret }) => secret === true) ||
       canProjectApiDocument(apiActionDocument, id, api, fields, {}, action.name)) return []
@@ -236,10 +234,18 @@ function renderCatalog(providers, services, apiActionDocument, settingNames, api
       const apiTools = hasApiTools(apiActionDocument, id, reference)
       const configured = configuredActionDocuments(apiActionDocument, settingNames, id, reference)
       const api = reference.surfaces.api
-      const standaloneCheck = !apiTools && configured.length === 0 && api?.base_url !== undefined &&
+      const namedApiActions = !apiTools && api?.actions?.some(({ name }) =>
+        canProjectApiDocument(apiActionDocument, id, api, reference.settings, {}, name),
+      )
+      const standaloneCheck = !apiTools && !namedApiActions && configured.length === 0 && api?.base_url !== undefined &&
         apiCredentialOptions(api, credential => singleSecretLabel(reference.credentials[credential]))
           .some(({ id }) => api.check?.body_credential?.credential !== id)
-      return directoryEntry(id, definition, serviceCapabilities(id, definition), apiTools, configured, standaloneCheck)
+      return directoryEntry(id, definition, serviceCapabilities(id, definition), {
+        ...(apiTools ? { apiTools: true } : {}),
+        ...(namedApiActions ? { namedApiActions: true } : {}),
+        ...(standaloneCheck ? { standaloneApiCheck: true } : {}),
+        ...(configured.length > 0 ? { configuredApiActions: configured } : {}),
+      })
     }),
     // Checked against the Standard Webhooks reference library in the protocol tests.
     { id: "webhook", name: "Signed webhook", capabilities: [{ kind: "trigger", surface: "webhook", supported: true, evidence: "sdk" }] },

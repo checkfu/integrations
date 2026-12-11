@@ -525,3 +525,13 @@ agent read and offers the vendor-issued Base64 credential for hosts that store
 one secret. The raw username and password are available as a separate form.
 [LiveChat Get Agent](https://platform.text.com/docs/management/configuration-api/v3.5#get-agent).
 [Text personal access tokens](https://platform.text.com/docs/authorization/personal-access-tokens).
+
+### Declared query values in selected API reads
+
+A named read can project a documented literal query parameter as a required
+OpenAPI string constant. A query parameter whose value is exactly its own
+input template becomes a required input. The compiler rejects ambiguous
+bindings, duplicates, and collisions with other inputs. The generated catalog
+distinguishes individually projectable actions from aggregate or linked
+documents. Checkfu supplies literal values in the workflow editor and must
+reject changes before transport.

@@ -39,6 +39,27 @@ export default {
           {
             "name": "list_users",
             "request": "GET /api/now/table/sys_user",
+            "response_media_type": "application/json",
+            "examples": [
+              {
+                "settings": {
+                  "host": "myinstance.service-now.com"
+                },
+                "input": {},
+                "request": {
+                  "method": "GET",
+                  "url": "https://myinstance.service-now.com/api/now/table/sys_user",
+                  "headers": {
+                    "Accept": "application/json"
+                  }
+                },
+                "operation": {
+                  "path": "/api/now/table/sys_user",
+                  "status": 200,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Retrieve multiple records from the sys_user table, the same table the connection check reads.",
             "input": {
               "sysparm_query": {
@@ -58,6 +79,29 @@ export default {
           {
             "name": "list_records",
             "request": "GET /api/now/table/{tableName}",
+            "response_media_type": "application/json",
+            "examples": [
+              {
+                "settings": {
+                  "host": "myinstance.service-now.com"
+                },
+                "input": {
+                  "tableName": "incident"
+                },
+                "request": {
+                  "method": "GET",
+                  "url": "https://myinstance.service-now.com/api/now/table/incident",
+                  "headers": {
+                    "Accept": "application/json"
+                  }
+                },
+                "operation": {
+                  "path": "/api/now/table/{tableName}",
+                  "status": 200,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Retrieve multiple records from the named table.",
             "input": {
               "sysparm_query": {
@@ -90,6 +134,30 @@ export default {
           {
             "name": "get_record",
             "request": "GET /api/now/table/{tableName}/{sys_id}",
+            "response_media_type": "application/json",
+            "examples": [
+              {
+                "settings": {
+                  "host": "myinstance.service-now.com"
+                },
+                "input": {
+                  "tableName": "incident",
+                  "sys_id": "1234567890abcdef1234567890abcdef"
+                },
+                "request": {
+                  "method": "GET",
+                  "url": "https://myinstance.service-now.com/api/now/table/incident/1234567890abcdef1234567890abcdef",
+                  "headers": {
+                    "Accept": "application/json"
+                  }
+                },
+                "operation": {
+                  "path": "/api/now/table/{tableName}/{sys_id}",
+                  "status": 200,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Retrieve the record identified by the sys_id from the named table.",
             "input": {
               "sysparm_fields": {

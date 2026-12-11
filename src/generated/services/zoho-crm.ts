@@ -30,6 +30,24 @@ export default {
           {
             "name": "get_current_user",
             "request": "GET /crm/v8/users?type=CurrentUser",
+            "response_media_type": "application/json",
+            "examples": [
+              {
+                "settings": {
+                  "api_host": "www.zohoapis.com"
+                },
+                "input": {},
+                "request": {
+                  "method": "GET",
+                  "url": "https://www.zohoapis.com/crm/v8/users?type=CurrentUser"
+                },
+                "operation": {
+                  "path": "/crm/v8/users",
+                  "status": 200,
+                  "media_type": "application/json"
+                }
+              }
+            ],
             "summary": "Retrieves the currently logged-in CRM user, including full_name and contact details such as email."
           }
         ]
