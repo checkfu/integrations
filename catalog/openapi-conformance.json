@@ -440,9 +440,9 @@
   },
   "resend": {
     "document": "https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml",
-    "sha256": "28e8a3dc5ec7b07de45e82f04ea0312c9be265d1801ddffce1e9a362d4bcf25d",
+    "sha256": "c50e1aed9a643b130661cd092f4514cc3cf5a1257e645e68b4691941ca4ee87d",
     "operations": {
-      "GET /domains": "ok"
+      "GET /domains?limit=1": "ok"
     }
   },
   "sendgrid": {
