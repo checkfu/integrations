@@ -753,9 +753,21 @@ and show the scoped identity, subscription, and message destinations.
   `environment` names the customary API-key variable. `key_prefix` gives a
   documented example prefix or is null when the vendor gives none.
   `speaks` lists each inference `format`, `base_url`, and credential `send`.
-- `models` can describe a list `request`, `send`, `headers`, `items`,
-  and templates for model `id`, `name`, `context_window`, and
-  `max_output`. `only` filters the returned models.
+- `models` describes the provider's documented model list. `modelsRequest`
+  builds it and `readModels` reads the response. `request` is `GET` and an
+  HTTPS address, which can use settings. `send` places the key in a header;
+  leave it out for a public list. `headers` are fixed request headers.
+  `items` is the dotted path to the list in the response and defaults to
+  `data`. A response that is itself a list needs no `items`.
+- `id`, `name`, `context_window`, and `max_output` are templates with one
+  `{dotted.path}` placeholder read from each listed model. `id` defaults to
+  `{id}`. The two sizes take the placeholder alone and are kept when the
+  value is a positive whole number. `only` maps a dotted path to the value a
+  model must have to be listed, such as `capabilities.completion_chat: true`.
+  A model without a usable `id` is left out, repeated ids keep the first,
+  and a list stops at 5,000 models.
+- A provider's `format` is `anthropic-messages`, `gemini-generate-content`,
+  `openai-responses`, or `openai-completions`.
 - The top-level runtime `surfaces` drive the existing adapter exports. Channels give `protocol`, `apiBaseUrl`, and
   `toleranceSeconds`. The runtime `webhook` block gives `protocol` and
   `setup` and, where documented, the accepted endpoint `secretPrefixes`.
@@ -778,6 +790,16 @@ The signature covers the original body bytes. The HMAC form's optional
 `key_encoding` uses `text` by default or `hex` for a hexadecimal signing key.
 The `encoding` field selects how to read the signature header. Keep the
 credential in host storage and provide it only for verification.
+
+## Guided private providers
+
+`forms.provider` exposes the fields for a customer's own model provider:
+an HTTPS base address, one inference format, and where the key goes, either
+`Authorization: Bearer` or a bare key in a named header. The model list
+choice is none or the OpenAI-compatible `GET <base address>/models`.
+`fromForm("provider", values)` returns the definition a developer could
+write by hand, and `providerRequest`, `modelsRequest`, `readModels`, and
+`allowedHosts` accept it unchanged. The key stays in host storage.
 
 Private definitions may leave the `sources` map empty. Catalog generation
 and the source checker still require dated provenance for official entries.

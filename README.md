@@ -101,7 +101,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Credential-free catalog probes | 423 | 374 | 6 suspect, 0 opted out |
 | Linked OpenAPI documents | 69 | 69 | Import metadata |
 | Channels | 11 | 10 | Vendor SDK and message examples |
-| Guided custom surfaces | 4 | 4 | Package forms for MCP, polls, channels, and webhooks |
+| Guided custom surfaces | 5 | 5 | Package forms for MCP, polls, channels, providers, and webhooks |
 | Executable catalog conformance | 803 | 803 | probe 315, contract 173, runtime 4, live 0 |
 | Model provider evidence | 12 | — | sdk 0, example 0, openapi 0, probe 0, none 12 |
 | API evidence | 475 | — | sdk 4, example 16, openapi 61, probe 145, none 249 |
@@ -175,6 +175,17 @@ const { environment } = providers.openrouter
 ```
 
 A provider can declare a different authentication rule for each inference format. Supply the API key and any required account or gateway settings. The package returns the address and headers. Your application makes the request.
+
+```ts
+import { modelsRequest, readModels } from "@checkfu/integrations/providers"
+
+const request = modelsRequest("openrouter", apiKey)
+const models = request === null ? [] : await readModels("openrouter", await fetch(request))
+```
+
+`modelsRequest` builds the provider's documented model list request, or returns `null` when the provider declares none. `readModels` returns each model's `id` and, where the vendor reports them, `name`, `contextWindow`, and `maxOutput`. It reads at most 8 MiB and 5,000 models.
+
+Use `forms.provider` and `fromForm("provider", values)` from `@checkfu/integrations/validate` to accept a customer's own provider: an HTTPS base address, an inference format, a bearer or named-header key, and an optional OpenAI-compatible model list. The same three functions accept the generated definition.
 
 
 ## Connectors

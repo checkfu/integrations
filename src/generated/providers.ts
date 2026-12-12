@@ -14,7 +14,21 @@ export const providers = {
       }
     },
     "environment": "ANTHROPIC_API_KEY",
-    "key_prefix": "sk-ant-"
+    "key_prefix": "sk-ant-",
+    "models": {
+      "request": "GET https://api.anthropic.com/v1/models",
+      "send": {
+        "header": "x-api-key",
+        "value": "{key}"
+      },
+      "headers": {
+        "anthropic-version": "2026-10-21"
+      },
+      "id": "{id}",
+      "name": "{display_name}",
+      "context_window": "{max_input_tokens}",
+      "max_output": "{max_tokens}"
+    }
   },
   "cloudflare-ai-gateway": {
     "name": "Cloudflare AI Gateway",
@@ -88,7 +102,18 @@ export const providers = {
       }
     },
     "environment": "DEEPSEEK_API_KEY",
-    "key_prefix": null
+    "key_prefix": null,
+    "models": {
+      "request": "GET https://api.deepseek.com/models",
+      "send": {
+        "header": "Authorization",
+        "value": "Bearer {key}"
+      },
+      "id": "{id}",
+      "name": "{name}",
+      "context_window": "{context_window}",
+      "max_output": "{max_output_tokens}"
+    }
   },
   "google-gemini": {
     "name": "Google Gemini API",
@@ -109,7 +134,15 @@ export const providers = {
       }
     },
     "environment": "GEMINI_API_KEY",
-    "key_prefix": null
+    "key_prefix": null,
+    "models": {
+      "request": "GET https://generativelanguage.googleapis.com/v1beta/openai/models",
+      "send": {
+        "header": "Authorization",
+        "value": "Bearer {key}"
+      },
+      "id": "{id}"
+    }
   },
   "groq": {
     "name": "Groq",
@@ -123,7 +156,16 @@ export const providers = {
       }
     },
     "environment": "GROQ_API_KEY",
-    "key_prefix": "gsk_"
+    "key_prefix": "gsk_",
+    "models": {
+      "request": "GET https://api.groq.com/openai/v1/models",
+      "send": {
+        "header": "Authorization",
+        "value": "Bearer {key}"
+      },
+      "id": "{id}",
+      "context_window": "{context_window}"
+    }
   },
   "mistral": {
     "name": "Mistral AI",
@@ -144,7 +186,20 @@ export const providers = {
       }
     },
     "environment": "MISTRAL_API_KEY",
-    "key_prefix": null
+    "key_prefix": null,
+    "models": {
+      "request": "GET https://api.mistral.ai/v1/models",
+      "send": {
+        "header": "Authorization",
+        "value": "Bearer {key}"
+      },
+      "id": "{id}",
+      "name": "{name}",
+      "context_window": "{max_context_length}",
+      "only": {
+        "capabilities.completion_chat": true
+      }
+    }
   },
   "openai": {
     "name": "OpenAI",
@@ -165,7 +220,15 @@ export const providers = {
       }
     },
     "environment": "OPENAI_API_KEY",
-    "key_prefix": null
+    "key_prefix": null,
+    "models": {
+      "request": "GET https://api.openai.com/v1/models",
+      "send": {
+        "header": "Authorization",
+        "value": "Bearer {key}"
+      },
+      "id": "{id}"
+    }
   },
   "openrouter": {
     "name": "OpenRouter",
@@ -193,7 +256,14 @@ export const providers = {
       }
     },
     "environment": "OPENROUTER_API_KEY",
-    "key_prefix": "sk-or-v1-"
+    "key_prefix": "sk-or-v1-",
+    "models": {
+      "request": "GET https://openrouter.ai/api/v1/models",
+      "id": "{id}",
+      "name": "{name}",
+      "context_window": "{context_length}",
+      "max_output": "{top_provider.max_completion_tokens}"
+    }
   },
   "together": {
     "name": "Together AI",
@@ -228,7 +298,17 @@ export const providers = {
       }
     },
     "environment": "AI_GATEWAY_API_KEY",
-    "key_prefix": null
+    "key_prefix": null,
+    "models": {
+      "request": "GET https://ai-gateway.vercel.sh/v1/models",
+      "id": "{id}",
+      "name": "{name}",
+      "context_window": "{context_window}",
+      "max_output": "{max_tokens}",
+      "only": {
+        "type": "language"
+      }
+    }
   },
   "xai": {
     "name": "xAI",
@@ -242,6 +322,15 @@ export const providers = {
       }
     },
     "environment": "XAI_API_KEY",
-    "key_prefix": null
+    "key_prefix": null,
+    "models": {
+      "request": "GET https://api.x.ai/v1/language-models",
+      "send": {
+        "header": "Authorization",
+        "value": "Bearer {key}"
+      },
+      "items": "models",
+      "id": "{id}"
+    }
   }
 } as const satisfies Readonly<Record<string, ProviderDefinition>>

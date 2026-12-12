@@ -75,7 +75,7 @@ reference:
   kind: direct
   credentials: {}
   speaks:
-    - format: openai_chat
+    - format: openai-completions
       base_url: https://vendor.com/provider
       send: { header: Authorization, value: "Bearer example" }
   sources:
