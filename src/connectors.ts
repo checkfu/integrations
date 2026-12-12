@@ -11,6 +11,8 @@ import type {
 import type { Values } from "./templates.js"
 
 export { connectors }
+export { toolEffect } from "./effects.js"
+export type { Effect, ToolEffectOptions } from "./effects.js"
 export { fromRegistryEntry } from "./registry-connector.js"
 export type { RegistryAuth, RegistryConnector, RegistryTransport } from "./registry-connector.js"
 

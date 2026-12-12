@@ -676,3 +676,48 @@ One test walks every catalog channel and every credential check. A definition
 that cannot round-trip must be listed there with its reason. Discord is the
 only entry: its interactions are not a `catalog` channel.
 
+## 2026-12-12 · Effect labels for operations and tools
+
+A host needs to know which calls an agent may make without asking. The label
+is one of `read`, `write` and `destructive`, and it comes from data the caller
+already holds. No rule names a vendor.
+
+`operationEffect(method, operation?)` starts from the HTTP method. GET, HEAD,
+OPTIONS and TRACE are the safe methods of
+[RFC 9110 section 9.2.1](https://www.rfc-editor.org/rfc/rfc9110#section-9.2.1)
+and read. DELETE is destructive. Every other method writes, including one the
+function does not know.
+
+One extension can change that label: `x-openai-isConsequential`, described at
+<https://developers.openai.com/api/docs/actions/production>. That page says
+`false` lets a user allow the operation always, `true` asks every time, and an
+absent field treats GET as `false` and every other method as `true`. So a
+boolean `false` makes a write a read, and a boolean `true` makes a read a
+write. DELETE stays destructive, because the extension speaks about
+confirmation and not about removal. No other extension is recognised; we found
+none with a published meaning.
+
+The path, summary, description and operation ID are never read. A search or
+GraphQL request sent with POST is a write unless the document declares
+otherwise. A wrong `write` costs a confirmation. A wrong `read` lets an agent
+change something unasked.
+
+The extension is a claim by the document's author. A host that does not trust
+a document passes the method alone.
+
+`toolEffect(tool, { trusted })` reads the annotations of the
+[2025-11-25 schema](https://modelcontextprotocol.io/specification/2025-11-25/schema#toolannotations).
+`readOnlyHint: true` is a read. Otherwise `destructiveHint: false` is a write.
+Anything else is destructive, including a tool with no annotations: the schema
+gives `readOnlyHint` the default false and `destructiveHint` the default true.
+`idempotentHint` and `openWorldHint` do not change the label.
+
+The same schema says clients "should never make tool use decisions based on
+ToolAnnotations received from untrusted servers", and the
+[tools page](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
+says clients must consider annotations untrusted unless they come from trusted
+servers. So `trusted` is false unless the host passes true, and without trust
+every tool is `destructive` whatever it claims. We considered letting an
+untrusted server raise its own label. There is nothing above `destructive` to
+raise to, so the rule is one line: no trust, no reading of annotations.
+

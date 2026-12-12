@@ -67,6 +67,13 @@ fields, and functions under **Breaking**, along with migration instructions.
   credential with 401, and records accepted calls. None of them opens a
   connection.
 
+- Effect labels say which calls read and which change something, so a host can
+  decide from data which calls need confirmation. `operationEffect` in `/api`
+  labels an OpenAPI operation `read`, `write` or `destructive` from its HTTP
+  method and one documented extension. `toolEffect` in `/connectors` labels an
+  MCP tool from its annotations, and only for a server the host trusts. Each
+  tool that `actions` returns now carries its `effect`.
+
 ### Breaking
 
 - `Outcome` has `quota_exhausted`, `context_overflow` and `too_large`

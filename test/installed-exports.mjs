@@ -139,3 +139,8 @@ assert.equal(delivery.ok && delivery.message.text, "Hello")
 assert.equal((await channelHandshakeRequest("whatsapp"))?.method, "GET")
 assert.equal(await channelHandshakeRequest("telegram"), null)
 assert.deepEqual(fakeService(linearService, { credentials: {} }).calls, [])
+
+const { operationEffect } = await import("@checkfu/integrations/api")
+const { toolEffect } = await import("@checkfu/integrations/connectors")
+assert.equal(operationEffect("GET"), "read")
+assert.equal(toolEffect({ annotations: { readOnlyHint: true } }, { trusted: true }), "read")
