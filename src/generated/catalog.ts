@@ -6197,7 +6197,7 @@ export const catalog: readonly CatalogEntry[] = [
       {
         "kind": "channel",
         "surface": "channel",
-        "supported": false,
+        "supported": true,
         "evidence": "none",
         "resourceSubscriptionSetup": true
       }

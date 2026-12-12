@@ -1355,6 +1355,35 @@ export const webhooks = {
       "Send a test from Webhooks settings to check delivery. The signed testing.testEvent payload is for receiver setup."
     ]
   },
+  "microsoft-teams": {
+    "name": "Microsoft Teams",
+    "setup": "import",
+    "verify": [],
+    "fields": {
+      "claimedEvent": "{body.type}",
+      "claimedId": "{body.id}"
+    },
+    "instructions": [
+      "Copy the bot's Microsoft App ID into the box below and connect.",
+      "In Azure, enter this address as the web address where your bot is hosted: {events_url}",
+      "On the Azure Bot resource blade, open Channels and select Microsoft Teams: agree to the terms of service, select the cloud environment on the Messaging tab, and select Apply.",
+      "Add the bot to Teams as part of a Teams app whose manifest lists its App ID as botId, with the scopes personal, team and groupChat."
+    ],
+    "jwt": {
+      "header": "Authorization",
+      "url": "https://login.botframework.com/v1/.well-known/keys",
+      "issuers": [
+        "https://api.botframework.com"
+      ],
+      "maxAgeSeconds": 86400,
+      "skewSeconds": 300,
+      "claims": {},
+      "addressClaims": {
+        "serviceurl": "{body.serviceUrl}"
+      },
+      "endorsement": "{body.channelId}"
+    }
+  },
   "mindee": {
     "name": "Mindee",
     "setup": "import",

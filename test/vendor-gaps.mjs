@@ -1,4 +1,10 @@
 export const vendorGaps = {
+	"microsoft-teams": {
+		documentation:
+			"https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-authentication",
+		reason:
+			"Microsoft documents how to check the Bot Connector's token and shows its claims. It publishes no signed sample token, so the checks run against a generated key pair.",
+	},
 	notion: {
 		documentation:
 			"https://developers.notion.com/reference/webhooks#step-3-validating-payloads-recommended",

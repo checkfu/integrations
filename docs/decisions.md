@@ -766,3 +766,111 @@ client. It is a fake vendor: it checks an authorization request's parameters,
 issues a code, and answers the token address by the definition's
 `client_auth`. It opens no connection, like the rest of `/testing`.
 
+## 2026-12-12 · A chat channel can be proven by a vendor-signed token
+
+Principle 4 says an event name, delivery id or account is fact only when the
+proof covers the bytes it came from, and that a source proven by a shared
+token says so. An earlier entry, "Read chat messages from the resource named
+by a notification", kept Microsoft Teams out of the channel list for that
+reason: the Bot Connector's token proves who sent the request and for which
+bot, but it does not sign the body.
+
+This entry makes one narrow exception. A `catalog` channel may be proven by a
+vendor-signed JSON Web Token. The owner delegated this call; it was made on
+that delegation. The principle's text is unchanged.
+
+The exception is a property of the data, and the validator enforces it. A
+token-proven channel must state:
+
+- an HTTPS key address, the exact issuer, and `algorithm: RS256`. The
+  verifier accepts no other algorithm, so an unsigned token and an HMAC made
+  with the public key are both refused;
+- `audience`, the credential that holds the host's own app or bot id. The
+  host supplies the value when it verifies. It is never read from the request;
+- `skew_seconds` and `keys_max_age_seconds`. We use the verifier's existing
+  clock tolerance on `exp` and `nbf` and did not add a separate maximum age;
+- how a one-to-one conversation is recognised, on every `direct` rule;
+- how a mention of the bot is recognised, on every `shared` rule;
+- when replies go to an address the delivery names: the hosts that address
+  may use, and the claim that binds it.
+
+Why this is safe enough. The body is treated as a shared-token body is: the
+result has `proof: "jwt"`, no `account`, no files and no admission, and the
+message fields are the vendor's statement over TLS, authenticated as coming
+from the vendor for this bot. The one body value that decides where a
+credential is sent, the service address, must equal a signed claim and sit on
+a listed host. By default only one-to-one messages are admitted. A group or
+channel message needs a mention of the bot's own account as the delivery
+names it. There is no switch that skips verification: without a token, a
+fresh key set and the audience, the receiver returns nothing.
+
+The library still sends nothing and holds no keys. The host fetches the key
+set with `webhookKeysUrl` and passes it in. We added no cache.
+
+**Microsoft Teams.** Issuer `https://api.botframework.com`, keys at
+`https://login.botframework.com/v1/.well-known/keys` (the `jwks_uri` of
+`https://login.botframework.com/v1/.well-known/openidconfiguration`), RS256,
+audience the bot's Microsoft App ID, five minutes of tolerance, keys at most
+a day old, and the key's endorsements must include the activity's
+`channelId`
+(<https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-authentication>).
+The token must carry `serviceurl`, equal to the activity's `serviceUrl` after
+lower-casing and removing trailing slashes. Microsoft's page asks for a
+match; the normalising is ours, since Microsoft writes the same address with
+and without the slash.
+
+Replies go to `{serviceUrl}/v3/conversations/{id}/activities`
+(<https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-api-reference>)
+with a bearer the host mints by client credentials for the scope
+`https://api.botframework.com/.default`. The address is confined to four
+hosts Microsoft lists
+(<https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/send-proactive-messages>):
+`smba.trafficmanager.net`, `smba.infra.gcc.teams.microsoft.com`,
+`smba.infra.gov.teams.microsoft.us` and `smba.infra.dod.teams.microsoft.us`.
+We left out the address for Microsoft's China cloud because we found no
+Microsoft page that states it.
+
+`conversationType: personal` is a direct message. `groupChat` and `channel`
+are admitted when an entity of type `mention` names `recipient.id`
+(<https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/channel-and-group-conversations>).
+Messages whose sender has the role `bot`, or is the recipient itself, are
+dropped. The message's `route` is the tenant id and its `space` the
+conversation id, both claims of the delivery. A personal chat is one
+conversation. We did not confirm from today's pages that a channel
+conversation id always carries its root message, so `thread` stays empty.
+The reply limit is 40,000 UTF-16 units, from Microsoft's advice to keep a
+message within 80 KB counted as UTF-16
+(<https://learn.microsoft.com/en-us/microsoftteams/platform/bots/build-conversational-capability>).
+
+**Google Chat is left out.** Its verification page
+(<https://developers.google.com/workspace/chat/verify-requests-from-chat>)
+does not support a safe definition in this library today:
+
+- In the project-number mode the token is issued by
+  `chat@system.gserviceaccount.com` and its keys are published only as X.509
+  certificates, at
+  `https://www.googleapis.com/service_accounts/v1/metadata/x509/chat@system.gserviceaccount.com`.
+  The verifier reads JSON Web Keys. Reading certificates is a new family of
+  code, and the page states no signing algorithm for us to pin.
+- The endpoint-address mode is a Google ID token, which the verifier can
+  check today with `email` and `email_verified`. It was not enough on its own
+  because of the next two points.
+- No claim in either token binds the request body, and the interaction event
+  does not name the app's own account. A mention annotation says that some
+  app was mentioned, so a mention of this bot cannot be recognised from the
+  delivery.
+- A reply is `POST https://chat.googleapis.com/v1/{parent=spaces/*}/messages`
+  with a service-account token
+  (<https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/create>).
+  The catalog has no credential for it, and a channel definition requires a
+  reply.
+
+**For hosts.** Send a reply with redirects refused (`redirect: "error"`), so
+the bearer never follows a redirect to another host. Store a conversation's
+address for later messages only from a delivery this library verified, never
+from caller input. `channelReplyRequest` rechecks the address, but it cannot
+know where a stored value came from.
+
+`signedChannelDelivery` signs a token with a key pair from
+`channelSigningKeys`, so the catalog-wide round trip covers Teams. Discord
+stays on the allow-list.

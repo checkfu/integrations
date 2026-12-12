@@ -178,3 +178,86 @@ void test("JWT diagnostics report the proof without including bearer tokens, bod
 	invalidClaim.reference.surfaces.events.event_id = "{header.Authorization}"
 	assert.throws(() => defineService(invalidClaim), /must exclude the token/u)
 })
+
+void test("an address claim must name the body's address, whatever its letter case or trailing slash", async () => {
+	const source = defineService({
+		...definition,
+		id: "private-address-source",
+		reference: {
+			...definition.reference,
+			surfaces: {
+				events: {
+					...definition.reference.surfaces.events,
+					verify: {
+						...definition.reference.surfaces.events.verify,
+						claims: {},
+						address_claims: { serviceurl: "{body.serviceUrl}" },
+					},
+				},
+			},
+		},
+	})
+	const missing = "missing"
+	const verify = (claims, bodyAddress = serviceUrl) =>
+		verifyWebhook(
+			source,
+			delivery({
+				claims,
+				payload: Buffer.from(
+					JSON.stringify({
+						...JSON.parse(body.toString()),
+						serviceUrl: bodyAddress === missing ? undefined : bodyAddress,
+					}),
+				),
+			}),
+			[],
+			options,
+		)
+	assert.equal((await verify({})).ok, true)
+	assert.equal((await verify({ serviceurl: serviceUrl.toUpperCase() + "//" })).ok, true)
+	assert.equal((await verify({}, "HTTPS://Tickets.Example.Test/connector/")).ok, true)
+	for (const [claims, bodyAddress] of /** @type {Array<[any, any?]>} */ ([
+		[{ serviceurl: "https://different.example.test" }],
+		[{ serviceurl: serviceUrl + "/x" }],
+		[{ serviceurl: "/" + serviceUrl }],
+		[{ serviceurl: "" }, ""],
+		[{ serviceurl: "/" }, "/"],
+		[{ serviceurl: undefined }],
+		[{ serviceurl: undefined }, missing],
+		[{ serviceurl: 7 }, 7],
+		[{ serviceurl: null }, null],
+		[{}, missing],
+		[{}, "https://tickets.example.test/connector/x"],
+	])) {
+		assert.deepEqual(
+			await verify(claims, bodyAddress),
+			{ ok: false, reason: "claims" },
+			JSON.stringify([claims, bodyAddress]),
+		)
+	}
+})
+
+void test("an address claim is a body field, named once, and the audience is a credential", () => {
+	const withVerify = (change) => ({
+		...definition,
+		reference: {
+			...definition.reference,
+			surfaces: {
+				events: {
+					...definition.reference.surfaces.events,
+					verify: { ...definition.reference.surfaces.events.verify, ...change },
+				},
+			},
+		},
+	})
+	assert.doesNotThrow(() => defineService(withVerify({ audience: "{credential.app_id}" })))
+	for (const change of [
+		{ address_claims: { serviceurl: "{body.serviceUrl}" } },
+		{ claims: {}, address_claims: { serviceurl: "https://tickets.example.test" } },
+		{ claims: {}, address_claims: { serviceurl: "{credential.app_id}" } },
+		{ audience: "fixture-application" },
+		{ audience: "{body.serviceUrl}" },
+	]) {
+		assert.throws(() => defineService(withVerify(change)), JSON.stringify(change))
+	}
+})

@@ -3,12 +3,12 @@ import type { ChannelSurface, ServiceDefinition } from "./definition.js"
 import { channels } from "./generated/channels.js"
 import { webhooks } from "./generated/webhooks.js"
 import { isOwnKey } from "./own-key.js"
-import { decodeStandardSigningSecret } from "./signatures.js"
+import { decodeStandardSigningSecret, encodeBase64 } from "./signatures.js"
 import { signHmacRequest } from "./webhook-hmac.js"
 import { webhookPlan } from "./webhook-plan.js"
 import { isRecord } from "./webhook-values.js"
 import { signStandardWebhook } from "./webhooks.js"
-import type { WebhookDefinition, WebhookRequest } from "./webhooks.js"
+import type { WebhookDefinition, WebhookJwtOptions, WebhookRequest } from "./webhooks.js"
 
 const encoder = new TextEncoder()
 const defaultReceiver = "https://receiver.example/webhooks"
@@ -18,13 +18,73 @@ export interface SigningOptions {
 	readonly id?: string
 	/** The registered address, for a scheme that signs it and as the address of a built Request. */
 	readonly receiverUrl?: string
+	/**
+	 * For a channel whose deliveries carry a vendor-signed token: the key pair that stands in
+	 * for the vendor's, and the audience the host configured (its own app or bot id).
+	 */
+	readonly jwt?: { readonly keys: ChannelSigningKeys; readonly audience: string }
+}
+
+/** A generated key pair that stands in for a vendor's token signing key. */
+export interface ChannelSigningKeys {
+	readonly privateKey: CryptoKey
+	/** The key set a host would have fetched. Pass it to the receiver as `jwt.keySet`. */
+	readonly keySet: WebhookJwtOptions["keySet"]
+}
+
+/**
+ * Generate a key pair for a channel whose deliveries carry a vendor-signed token, with the
+ * public half as the key set the definition's key address would serve. Null for any other
+ * channel.
+ */
+export async function channelSigningKeys(
+	channel: string | ServiceDefinition,
+	{ nowMs = Date.now() }: { readonly nowMs?: number } = {},
+): Promise<ChannelSigningKeys | null> {
+	const plan = lookup(channel)?.webhook.jwt
+	if (plan === undefined) {
+		return null
+	}
+	const pair = await crypto.subtle.generateKey(
+		{
+			name: "RSASSA-PKCS1-v1_5",
+			modulusLength: 2048,
+			publicExponent: new Uint8Array([1, 0, 1]),
+			hash: "SHA-256",
+		},
+		true,
+		["sign", "verify"],
+	)
+	const { kty, n, e } = await crypto.subtle.exportKey("jwk", pair.publicKey)
+	return {
+		privateKey: pair.privateKey,
+		keySet: {
+			url: plan.url,
+			fetchedAtMs: nowMs,
+			keys: [
+				{
+					...(kty === undefined ? {} : { kty }),
+					...(n === undefined ? {} : { n }),
+					...(e === undefined ? {} : { e }),
+					kid: "fixture-key-1",
+					...(plan.endorsement === undefined ? {} : { endorsements: [fixtureEndorsement] }),
+				},
+			],
+		},
+	}
+}
+
+const fixtureEndorsement = "endorsed_fixture_1"
+
+function base64Url(bytes: Uint8Array): string {
+	return encodeBase64(bytes).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/u, "")
 }
 
 /** Why a delivery or handshake cannot be built from the definition alone. */
 export type UnsupportedReason =
 	/** The source is not a `catalog` channel with webhook and channel rules. */
 	| "not_a_catalog_channel"
-	/** Ed25519 and JWT deliveries need a private key the definition does not hold. */
+	/** An Ed25519 delivery, or a token delivery built without `jwt` keys, needs a private key. */
 	| "asymmetric_signature"
 	/** The shared token travels somewhere other than a header. */
 	| "token_placement"
@@ -47,6 +107,8 @@ export interface ChannelDeliveryInput {
 	/** The account the delivery is for, where the definition signs one. */
 	readonly route?: string
 	readonly deliveryId?: string
+	/** The service address the delivery names, where replies go to a delivered address. */
+	readonly base?: string
 }
 
 export type SignedChannelDelivery =
@@ -81,6 +143,13 @@ function unsupportedReason(error: unknown): UnsupportedReason | undefined {
 	return isRecord(error) && error.name === "Unsupported"
 		? reasons.find((reason) => reason === error.message)
 		: undefined
+}
+
+/** One field at a dotted path, as a nested record. */
+function nested(path: string, value: unknown) {
+	const record = {}
+	writePath(record, path, value)
+	return record
 }
 
 /** A JSON number written with exact digits, beyond the safe integer range if needed. */
@@ -288,9 +357,13 @@ export async function signedChannelDelivery(
 	}
 	const { rules, webhook } = found
 	const token = webhook.sharedToken
+	const { jwt } = webhook
+	const signer = options.jwt
+	const [signingKey] = signer?.keys.keySet.keys ?? []
 	if (
-		webhook.jwt !== undefined ||
-		(token === undefined &&
+		(jwt !== undefined && signingKey === undefined) ||
+		(jwt === undefined &&
+			token === undefined &&
 			(webhook.verify.length === 0 || webhook.verify.some((spec) => spec.type === "ed25519")))
 	) {
 		return { ok: false, reason: "asymmetric_signature" }
@@ -406,6 +479,22 @@ export async function signedChannelDelivery(
 		if (rules.route !== undefined && route !== null) {
 			exact(rules.route, route)
 		}
+		// A reply address the delivery names, and a mention of the bot where the rule needs one.
+		const delivered =
+			rules.base === undefined ? undefined : /^\{(body\.[^{}]+)\}$/u.exec(rules.base)
+		const base =
+			delivered === undefined || delivered === null
+				? null
+				: (input.base ?? `https://${rules.base_hosts?.[0] ?? "service.example"}/fixture/`)
+		if (delivered !== undefined && delivered !== null && base !== null) {
+			put(messageScope, delivered[1] ?? "", base)
+		}
+		if (rule.mention !== undefined) {
+			fill(rule.mention.equals, "bot_fixture_1")
+			put(messageScope, rule.mention.items, [
+				{ ...rule.mention.when, ...nested(rule.mention.id, render(rule.mention.equals)) },
+			])
+		}
 		const { fields } = webhook
 		const delivery = (template: string | undefined, value: unknown) => {
 			if (template === undefined) {
@@ -500,9 +589,45 @@ export async function signedChannelDelivery(
 			)
 		}
 
+		const tokenClaims: Record<string, unknown> = {}
+		if (jwt !== undefined) {
+			if (jwt.endorsement !== undefined) {
+				delivery(jwt.endorsement, signingKey?.endorsements?.[0] ?? fixtureEndorsement)
+			}
+			for (const [name, claim] of Object.entries({ ...jwt.claims, ...jwt.addressClaims })) {
+				if (typeof claim !== "string" || !claim.includes("{")) {
+					tokenClaims[name] = claim
+					continue
+				}
+				const scope = claim.startsWith("{body.") ? deliveryScope(claim.slice(1, -1)) : null
+				if (scope === null) {
+					throw new Unsupported("template")
+				}
+				if (!has(scope[0], scope[1])) {
+					writePath(scope[0], scope[1], "claim_fixture_1")
+				}
+				tokenClaims[name] = textAt(scope[0], scope[1])
+			}
+		}
 		const body = encoder.encode(serialize(envelope))
 		const receiverUrl = options.receiverUrl ?? defaultReceiver
-		if (token?.header === undefined) {
+		if (jwt !== undefined && signer !== undefined) {
+			const seconds = Math.floor(nowMs / 1000)
+			const part = (value: unknown) => base64Url(encoder.encode(JSON.stringify(value)))
+			const signed = `${part({ alg: "RS256", typ: "JWT", kid: signingKey?.kid })}.${part({
+				...tokenClaims,
+				iss: jwt.issuers[0],
+				aud: signer.audience,
+				nbf: seconds,
+				exp: seconds + 3600,
+			})}`
+			const signature = await crypto.subtle.sign(
+				"RSASSA-PKCS1-v1_5",
+				signer.keys.privateKey,
+				encoder.encode(signed),
+			)
+			headers.set(jwt.header, `Bearer ${signed}.${base64Url(new Uint8Array(signature))}`)
+		} else if (token?.header === undefined) {
 			const signed = await signDelivery(webhook, body, secret, {
 				nowMs,
 				id: text(deliveryId),
@@ -518,7 +643,7 @@ export async function signedChannelDelivery(
 			rule.thread
 				?.map((template) => (unset(messageScope, template).length === 0 ? render(template) : null))
 				.find((value) => value !== null && value !== "") ?? null
-		const signedProof = token === undefined
+		const signedProof = token === undefined && jwt === undefined
 		const account = !signedProof
 			? null
 			: (route ??
@@ -542,6 +667,8 @@ export async function signedChannelDelivery(
 				id: fromDelivery ? text(deliveryId) : render(rule.id),
 				sender: render(rule.sender),
 				text: input.text,
+				...(jwt !== undefined && route !== null ? { route } : {}),
+				...(base === null ? {} : { base: base.replace(/\/+$/u, "") }),
 			},
 			account,
 		}

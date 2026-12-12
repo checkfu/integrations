@@ -330,7 +330,18 @@ export function fakeService(
 
 		if (reply !== undefined) {
 			const [method, path = ""] = reply.request.split(" ")
-			const template = (new URL(base).pathname.replace(/\/$/u, "") + path).split("/")
+			// A reply to a delivered service address may go to any host the definition lists.
+			const channel = definition.reference.surfaces.channel
+			const target = new URL(request.url)
+			const delivered =
+				channel?.base?.startsWith("{body.") === true &&
+				target.protocol === "https:" &&
+				channel.base_hosts?.includes(target.hostname) === true
+			const pathSegments = path.split("/").length - 1
+			const replyBase = delivered
+				? target.origin + target.pathname.split("/").slice(0, -pathSegments).join("/")
+				: base
+			const template = (new URL(replyBase).pathname.replace(/\/$/u, "") + path).split("/")
 			const { url, authorized } = present(
 				reply.credential,
 				request,
@@ -341,7 +352,7 @@ export function fakeService(
 			const segments = url.pathname.split("/")
 			if (
 				request.method === method &&
-				url.origin === new URL(base).origin &&
+				url.origin === new URL(replyBase).origin &&
 				segments.length === template.length &&
 				template.every((segment, index) =>
 					/^\{[^{}]+\}$/u.test(segment) ? segments[index] !== "" : segments[index] === segment,

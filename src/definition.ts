@@ -269,7 +269,9 @@ export interface EventVerifier {
 		| "standard_webhooks"
 		| "jwt"
 		| "jws"
+	readonly address_claims?: Readonly<Record<string, string>>
 	readonly algorithm?: string
+	readonly audience?: string
 	readonly body_field?: string
 	readonly claims?: JsonObject
 	readonly credential?: string
@@ -557,6 +559,17 @@ export interface ChannelPrivateConversationCheck {
 	)
 }
 
+/** How a delivery shows that the bot itself was addressed in a shared conversation. */
+export interface ChannelMentionRule {
+	/** The list of mentions in the delivery, such as `body.entities`. */
+	readonly items: string
+	readonly when: JsonObject
+	/** The field of one mention that holds the mentioned account. */
+	readonly id: string
+	/** The bot's own account as the delivery names it, such as `{body.recipient.id}`. */
+	readonly equals: string
+}
+
 export interface ChannelAdmissionRule {
 	readonly application: string
 	readonly message: string
@@ -714,6 +727,7 @@ export interface ChannelSurface {
 	readonly resource_notification?: ChannelResourceNotification
 	readonly form_message_lookup?: FormMessageLookup
 	readonly base?: string
+	readonly base_hosts?: ReadonlyArray<string>
 	readonly credential_check?: ChannelInstallationFields & {
 		readonly required: ReadonlyArray<string>
 	}
@@ -748,9 +762,11 @@ export interface ChannelSurface {
 		readonly files?: ChannelFileRule
 		readonly id: string
 		readonly kind: "direct" | "shared"
+		readonly mention?: ChannelMentionRule
 		readonly respond?: JsonObject
 		readonly sender: string
 		readonly skip_if?: ReadonlyArray<string>
+		readonly skip_when?: ReadonlyArray<JsonObject>
 		readonly space: string
 		readonly text:
 			| string

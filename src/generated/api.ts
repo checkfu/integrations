@@ -12225,7 +12225,11 @@ export const api = {
       "base_url": "https://smba.trafficmanager.net",
       "accepts": [
         {
-          "credential": "bot"
+          "credential": "bot",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {access_token}"
+          }
         }
       ],
       "actions": [

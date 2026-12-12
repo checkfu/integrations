@@ -94,6 +94,9 @@ export function allowedHosts(
 			const field = /^\{body\.([A-Za-z][A-Za-z0-9_.-]*)\}$/u.exec(channel.base)?.[1]
 			if (field === undefined) {
 				addresses.push(channel.base)
+			} else if (channel.base_hosts !== undefined) {
+				// The definition lists every host a delivered address may use.
+				addresses.push(...channel.base_hosts.map((host) => `https://${host}`))
 			} else {
 				deliveryFields.add(field)
 			}

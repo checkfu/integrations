@@ -26,7 +26,19 @@ export interface JwtVerifier {
 	readonly maxAgeSeconds: number
 	readonly skewSeconds: number
 	readonly claims: Readonly<Record<string, Claim>>
+	/** Claims that must name the same address as a body field, compared without case or a trailing slash. */
+	readonly addressClaims: Readonly<Record<string, string>>
 	readonly endorsement?: string
+}
+
+function normalAddress(value: unknown): string {
+	return typeof value === "string" ? value.toLowerCase().replace(/\/+$/u, "") : ""
+}
+
+/** Two spellings of one service address: letter case and a trailing slash do not distinguish them. */
+function sameAddress(left: unknown, right: unknown): boolean {
+	const address = normalAddress(left)
+	return address !== "" && address === normalAddress(right)
 }
 
 const bodyField = /^\{body\.([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)\}$/u
@@ -53,6 +65,8 @@ export function jwtPlan(spec: EventVerifier): JwtVerifier {
 		issuer,
 		claims,
 		endorsement,
+		audience,
+		address_claims = {},
 		more_issuers = [],
 		skew_seconds = 300,
 		keys_max_age_seconds = 86_400,
@@ -76,6 +90,11 @@ export function jwtPlan(spec: EventVerifier): JwtVerifier {
 		!isList(more_issuers) ||
 		more_issuers.some((value) => typeof value !== "string" || value.length === 0) ||
 		(endorsement !== undefined && !bodyField.test(endorsement)) ||
+		(audience !== undefined && !credentialField.test(audience)) ||
+		Object.values(address_claims).some((value) => !bodyField.test(value)) ||
+		Object.keys(address_claims).some(
+			(name) => claims !== undefined && Object.hasOwn(claims, name),
+		) ||
 		!isClaimMap(claims)
 	) {
 		throw new Error("JWT needs an RS256 key source, issuer, and supported claim rules")
@@ -87,6 +106,7 @@ export function jwtPlan(spec: EventVerifier): JwtVerifier {
 		maxAgeSeconds: keys_max_age_seconds,
 		skewSeconds: skew_seconds,
 		claims,
+		addressClaims: address_claims,
 		...(endorsement === undefined ? {} : { endorsement }),
 	}
 }
@@ -252,6 +272,12 @@ export async function verifyJwt(
 			!Object.hasOwn(claims, name) ||
 			claims[name] !== expected
 		) {
+			return "claims"
+		}
+	}
+	for (const [name, rule] of Object.entries(spec.addressClaims)) {
+		// A missing claim is no address, so it never matches.
+		if (!sameAddress(claims[name], expectedClaim(rule, body, auth?.credentials))) {
 			return "claims"
 		}
 	}

@@ -32,8 +32,13 @@ export async function signedRequest(
 	})
 }
 
-export { channelHandshakeRequest, signedChannelDelivery } from "./testing-channels.js"
+export {
+	channelHandshakeRequest,
+	channelSigningKeys,
+	signedChannelDelivery,
+} from "./testing-channels.js"
 export type {
+	ChannelSigningKeys,
 	ChannelDeliveryInput,
 	ChannelHandshakeInput,
 	SignedChannelDelivery,

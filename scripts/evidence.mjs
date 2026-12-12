@@ -9,6 +9,7 @@ export const nativeWebhookEvidence = Object.freeze({
 	github: "sdk",
 	"hugging-face": "example",
 	linear: "sdk",
+	"microsoft-teams": "unverified",
 	notion: "unverified",
 	paddle: "sdk",
 	polar: "sdk",
