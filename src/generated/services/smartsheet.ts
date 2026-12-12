@@ -239,6 +239,7 @@ export default {
         "permissions": "Act as the Smartsheet user who signs in, within the scopes requested: read and change sheet data (READ_SHEETS, WRITE_SHEETS), retrieve org users (READ_USERS) and create, update, delete and list webhooks (ADMIN_WEBHOOKS). Scopes do not override the person's sharing permissions.",
         "authorization_url": "https://app.smartsheet.com/b/authorize",
         "token_url": "https://api.smartsheet.com/2.0/token",
+        "client_auth": "client_secret_post",
         "scopes": [
           "READ_SHEETS",
           "WRITE_SHEETS",
@@ -286,6 +287,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://developers.smartsheet.com/api/smartsheet/guides/advanced-topics/oauth"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

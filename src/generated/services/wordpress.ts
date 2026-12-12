@@ -47,6 +47,7 @@ export default {
         "permissions": "What the person approves for the owner's application: posts, media and the sites they allow. Access tokens expire after two weeks and WordPress.com documents no renewal key, so the person signs in again. This sign-in works on the API only.",
         "authorization_url": "https://public-api.wordpress.com/oauth2/authorize",
         "token_url": "https://public-api.wordpress.com/oauth2/token",
+        "client_auth": "client_secret_post",
         "client": {
           "setup": [
             "Register an application in the WordPress.com Applications Manager (developer.wordpress.com/apps).",
@@ -57,6 +58,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://developer.wordpress.com/docs/api/oauth2/"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

@@ -245,6 +245,7 @@ export default {
         "permissions": "The scopes listed here, which you approve on Sentry's consent page, and only in the one organization you select there: read organization, project and team data, create and change projects and teams, and read and update issues. The pass lasts 30 days and is renewed for you.",
         "authorization_url": "https://sentry.io/oauth/authorize/",
         "token_url": "https://sentry.io/oauth/token/",
+        "client_auth": "client_secret_post",
         "scopes": [
           "org:read",
           "project:read",
@@ -276,6 +277,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://docs.sentry.io/api/auth/"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

@@ -33,6 +33,7 @@ export default {
         "permissions": "As the person who signs in: read their YouTube account (youtube.readonly: \"View your YouTube account\", in Google's words), including their channel, playlists and liked videos, and read public videos, channels and playlists. The Discovery document lists no write method (uploads, ratings, comments, playlist changes) under this scope, so those tools need a wider scope that this entry does not ask for.",
         "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
         "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
         "scopes": [
           "https://www.googleapis.com/auth/youtube.readonly"
         ],
@@ -51,6 +52,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://developers.google.com/identity/protocols/oauth2/web-server"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

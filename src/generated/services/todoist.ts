@@ -201,6 +201,7 @@ export default {
         "permissions": "What the scopes granted to the app allow, for the signed-in person: reading and changing tasks, projects, labels and filters, and deleting tasks, labels, filters and projects. The pass lasts one hour and is renewed for you. It works on the API only.",
         "authorization_url": "https://app.todoist.com/oauth/authorize",
         "token_url": "https://api.todoist.com/oauth/access_token",
+        "client_auth": "client_secret_post",
         "scopes": [
           "data:read_write",
           "data:delete",
@@ -235,6 +236,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://developer.todoist.com/api/v1/authorization.md"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

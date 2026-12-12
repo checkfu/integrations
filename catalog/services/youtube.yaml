@@ -26,6 +26,7 @@ reference:
         scope that this entry does not ask for."
       authorization_url: https://accounts.google.com/o/oauth2/v2/auth
       token_url: https://oauth2.googleapis.com/token
+      client_auth: client_secret_post
       scopes:
         - https://www.googleapis.com/auth/youtube.readonly
       authorization_params:
@@ -41,6 +42,10 @@ reference:
           - "Add this authorized redirect URI: {redirect_url}"
           - Create the client, then copy its client ID and client secret into the boxes below.
   sources:
+    client_auth:
+      read: 2026-12-12
+      from:
+        - https://developers.google.com/identity/protocols/oauth2/web-server
     brand:
       read: 2026-11-29
       from:

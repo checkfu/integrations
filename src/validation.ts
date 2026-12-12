@@ -470,6 +470,15 @@ function validateCredential(credential: unknown, path: string) {
 	}
 	if (credential.type === "oauth") {
 		requireHttps(credential.authorization_url, `${path}.authorization_url`)
+		if (
+			credential.client_auth !== undefined &&
+			!oauthClientAuth.includes(String(credential.client_auth))
+		) {
+			throw new Error(`${path}.client_auth: expected ${oauthClientAuth.join(", ")}`)
+		}
+		if (isMapping(credential.refresh) && credential.refresh.url !== undefined) {
+			requireHttps(credential.refresh.url, `${path}.refresh.url`)
+		}
 	}
 	if (credential.type === "oauth_discovered") {
 		requireHttps(credential.discover, `${path}.discover`)
@@ -2624,6 +2633,32 @@ function validateSettings(reference: Record<string, unknown>) {
 	}
 }
 
+const oauthClientAuth = ["client_secret_post", "client_secret_basic", "none"]
+
+/** An OAuth credential the API accepts carries its token in one header with one placeholder. */
+function validateApiOAuth(api: unknown, credentials: Record<string, unknown>) {
+	if (!isMapping(api) || !Array.isArray(api.accepts)) {
+		return
+	}
+	for (const [index, acceptance] of api.accepts.entries()) {
+		const credential = isMapping(acceptance) ? credentials[String(acceptance.credential)] : null
+		const send = isMapping(acceptance) ? acceptance.send : undefined
+		if (!isMapping(credential) || credential.type !== "oauth" || send === undefined) {
+			continue
+		}
+		if (
+			!isMapping(send) ||
+			typeof send.header !== "string" ||
+			typeof send.value !== "string" ||
+			[...send.value.matchAll(/\{[A-Za-z][A-Za-z0-9_-]*\}/gu)].length !== 1
+		) {
+			throw new Error(
+				`reference.surfaces.api.accepts.${index}.send: expected one header with one placeholder for an OAuth access token`,
+			)
+		}
+	}
+}
+
 function validateCredentialReferences(
 	value: unknown,
 	credentials: Record<string, unknown>,
@@ -3326,4 +3361,5 @@ export function validateReference(
 		}
 	}
 	validateCredentialReferences(reference.surfaces, reference.credentials, "reference.surfaces")
+	validateApiOAuth(reference.surfaces.api, reference.credentials)
 }

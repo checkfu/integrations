@@ -572,6 +572,7 @@ export default {
         "permissions": "Acts as the person who signs in: it can read and write their mail messages (Mail.ReadWrite), send mail (Mail.Send), read and write their calendars and events (Calendars.ReadWrite), read their profile (User.Read), and renew itself without asking again (offline_access). It cannot reach other people's mailboxes through these delegated permissions.",
         "authorization_url": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
         "token_url": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+        "client_auth": "client_secret_post",
         "scopes": [
           "User.Read",
           "Mail.ReadWrite",
@@ -606,6 +607,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

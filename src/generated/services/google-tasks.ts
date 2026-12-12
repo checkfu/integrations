@@ -57,6 +57,7 @@ export default {
         "permissions": "Acts as the Google account that signs in, within the Tasks scopes granted: view tasks (tasks.readonly) and create, edit, organize and delete all tasks (tasks).",
         "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
         "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
         "authorization_params": {
           "access_type": "offline"
         },
@@ -75,6 +76,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://developers.google.com/identity/protocols/oauth2/web-server"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

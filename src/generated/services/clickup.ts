@@ -267,6 +267,7 @@ export default {
         "permissions": "The same access through the API that the signed-in person has, in the Workspaces they authorize. ClickUp documents no scopes. The access token currently does not expire. This sign-in works on the API only.",
         "authorization_url": "https://app.clickup.com/api",
         "token_url": "https://api.clickup.com/api/v2/oauth/token",
+        "client_auth": "client_secret_post",
         "scopes": [],
         "client": {
           "setup": [
@@ -292,6 +293,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://developer.clickup.com/reference/getaccesstoken"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

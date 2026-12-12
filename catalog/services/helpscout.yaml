@@ -162,6 +162,7 @@ reference:
         as that user."
       authorization_url: https://secure.helpscout.net/authentication/authorizeClientApplication
       token_url: https://api.helpscout.net/v2/oauth2/token
+      client_auth: client_secret_post
       scopes: []
       client:
         setup:
@@ -198,6 +199,10 @@ reference:
           secret: true
           help: The secret key set on the webhook in Help Scout; the same value signs every delivery.
   sources:
+    client_auth:
+      read: 2026-12-12
+      from:
+        - https://developer.helpscout.com/mailbox-api/overview/authentication/
     brand:
       read: 2026-11-29
       from:

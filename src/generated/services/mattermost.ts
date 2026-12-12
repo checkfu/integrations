@@ -264,6 +264,7 @@ export default {
         "permissions": "Any action the person who signs in has permission for, through the REST API. Mattermost OAuth 2.0 has no scopes. This sign-in is used on the API only.",
         "authorization_url": "https://{host}/oauth/authorize",
         "token_url": "https://{host}/oauth/access_token",
+        "client_auth": "client_secret_post",
         "scopes": [],
         "client": {
           "setup": [
@@ -277,6 +278,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://docs.mattermost.com/developers/integrate/apps/authentication/oauth2"
+        ]
+      },
       "brand": {
         "read": "2026-11-30",
         "from": [

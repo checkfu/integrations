@@ -542,6 +542,13 @@ if (stale) {
 						return label === undefined ? [] : [[credential, label]]
 					}),
 				),
+				oauthCredentials: Object.fromEntries(
+					(api.accepts ?? []).flatMap(({ credential }) =>
+						reference.credentials[credential]?.type === "oauth"
+							? [[credential, reference.credentials[credential]]]
+							: [],
+					),
+				),
 			}
 		}),
 		render(

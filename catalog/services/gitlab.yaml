@@ -376,6 +376,7 @@ reference:
         package registry. This sign-in is used on the API only."
       authorization_url: https://{host}/oauth/authorize
       token_url: https://{host}/oauth/token
+      client_auth: client_secret_post
       scopes:
         - api
       client:
@@ -403,6 +404,10 @@ reference:
           help: Generated on the webhook's own form in GitLab with Generate signing token. GitLab displays it
             only once and never returns it through the API, so copy it before you leave the page.
   sources:
+    client_auth:
+      read: 2026-12-12
+      from:
+        - https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/oauth2.md
     brand:
       read: 2026-11-29
       from:

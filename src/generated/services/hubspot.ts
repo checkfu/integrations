@@ -351,6 +351,7 @@ export default {
         "permissions": "View, create, change and delete contacts, companies, deals and tickets. The access reaches every such record in the account, not only the ones the person signing in may see. This sign-in works on the API only.",
         "authorization_url": "https://app.hubspot.com/oauth/authorize",
         "token_url": "https://api.hubapi.com/oauth/2026-09/token",
+        "client_auth": "client_secret_post",
         "scopes": [
           "oauth",
           "crm.objects.contacts.read",
@@ -393,6 +394,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://developers.hubspot.com/docs/api-reference/legacy/authentication/manage-oauth-tokens.md"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

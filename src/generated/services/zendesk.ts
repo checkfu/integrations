@@ -884,6 +884,7 @@ export default {
         "permissions": "This profile requests the broad read and write scopes as the signed-in Zendesk user in one account. Newer clients use a 30-minute access token and a 30-day refresh token by default. A customer-owned local OAuth client is for that customer's internal integrations. A third-party provider serving Zendesk customers uses its own Zendesk-approved global OAuth client.",
         "authorization_url": "https://{subdomain}.zendesk.com/oauth/authorizations/new",
         "token_url": "https://{subdomain}.zendesk.com/oauth/tokens",
+        "client_auth": "client_secret_post",
         "scopes": [
           "read",
           "write"
@@ -972,6 +973,12 @@ export default {
       }
     ],
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://developer.zendesk.com/documentation/authentication/using-oauth-to-authenticate-zendesk-api-requests-in-a-web-app/"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [
