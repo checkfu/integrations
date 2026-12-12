@@ -1,4 +1,6 @@
 import { isJsonArray, isObject } from "./json.js"
+import { operationEffect } from "./effects.js"
+import type { Effect } from "./effects.js"
 import { isOwnKey } from "./own-key.js"
 import { actionInputs, apiActionDocument, fields, pathWith, safePath } from "./api-document.js"
 import { apiCredentialOptions, singleSecretLabel } from "./api-credential-options.js"
@@ -23,6 +25,8 @@ import {
 import type { Values } from "./templates.js"
 import { formValue, requestBody } from "./request-body.js"
 
+export { operationEffect } from "./effects.js"
+export type { Effect } from "./effects.js"
 export { fromOpenApi } from "./openapi-service.js"
 export type { OpenApiImport, OpenApiImportOptions } from "./openapi-service.js"
 
@@ -407,6 +411,8 @@ export interface ApiActionTool {
 	readonly name: string
 	readonly description: string
 	readonly inputSchema: JsonValue
+	/** What the action's request does, from its HTTP method. */
+	readonly effect: Effect
 }
 
 export function actions(source: ApiInput): ReadonlyArray<ApiActionTool> {
@@ -417,6 +423,7 @@ export function actions(source: ApiInput): ReadonlyArray<ApiActionTool> {
 		return {
 			name,
 			description: summary,
+			effect: operationEffect(action.request.split(" ")[0] ?? ""),
 			inputSchema: {
 				type: "object",
 				properties: Object.fromEntries(
