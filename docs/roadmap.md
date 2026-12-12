@@ -621,7 +621,7 @@ This is a target to steer by, not a contract. Names and groupings are yours to i
 | `/services/<id>`, `/providers/<id>` | one full definition each, typed | none |
 | `/outcomes` | the refresh failure codes that end a grant; the error types and codes of the three inference formats | `readOutcome` |
 | `/validate` | the form fields for each kind of custom definition | `defineService`, `defineProvider`, `validateDefinition`, `fromForm`, `allowedHosts`, `explain` |
-| `/testing` | none | `signedRequest` |
+| `/testing` | none | `signedRequest`, `signedChannelDelivery`, `channelHandshakeRequest`, `fakeService` |
 
 `/triggers` is gone. One question, one answer:
 

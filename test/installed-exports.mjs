@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { createHash, createHmac, randomBytes } from "node:crypto"
 import linear from "@checkfu/integrations/connectors/linear"
+import linearService from "@checkfu/integrations/services/linear"
 import { providerNames } from "@checkfu/integrations/provider-names"
 import { catalogByKind } from "@checkfu/integrations/catalog"
 import { discordReplyRequest } from "@checkfu/integrations/channels"
@@ -13,7 +14,12 @@ import {
 } from "@checkfu/integrations/mcp-events"
 import { readOutcome } from "@checkfu/integrations/outcomes"
 import { indexedProvider, providerRequest, providers } from "@checkfu/integrations/providers"
-import { signedRequest } from "@checkfu/integrations/testing"
+import {
+	channelHandshakeRequest,
+	fakeService,
+	signedChannelDelivery,
+	signedRequest,
+} from "@checkfu/integrations/testing"
 import { manualWebhookSetup, webhookSetup } from "@checkfu/integrations/webhook-setup"
 import { verifyWebhook } from "@checkfu/integrations/webhooks"
 
@@ -127,3 +133,9 @@ assert.deepEqual(
 	}),
 	{ class: "too_large" },
 )
+
+const delivery = await signedChannelDelivery("telegram", { text: "Hello" }, "receiver-token")
+assert.equal(delivery.ok && delivery.message.text, "Hello")
+assert.equal((await channelHandshakeRequest("whatsapp"))?.method, "GET")
+assert.equal(await channelHandshakeRequest("telegram"), null)
+assert.deepEqual(fakeService(linearService, { credentials: {} }).calls, [])
