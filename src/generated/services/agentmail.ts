@@ -11,6 +11,10 @@ export default {
       "secretPrefixes": [
         "whsec_"
       ]
+    },
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 16384
     }
   },
   "reference": {
@@ -273,9 +277,44 @@ export default {
             "summary": "AgentMail verified a domain."
           }
         ]
+      },
+      "channel": {
+        "route": "{body.message.inbox_id}",
+        "messages": [
+          {
+            "event": "message.received",
+            "kind": "direct",
+            "space": "{body.message.thread_id}",
+            "thread": [
+              "{body.message.message_id}"
+            ],
+            "id": "{body.message.message_id}",
+            "sender": "{body.message.from}",
+            "text": "{body.message.text}"
+          }
+        ],
+        "reply": {
+          "credential": "api_key",
+          "encoded_path": true,
+          "request": "POST /inboxes/{address.route}/messages/{address.thread}/reply",
+          "body": {
+            "text": "{text}"
+          },
+          "id": "{body.message_id}"
+        }
       }
     },
     "sources": {
+      "channel": {
+        "read": "2026-12-12",
+        "from": [
+          "https://docs.agentmail.to/api-reference/webhooks/events/message-received.md",
+          "https://docs.agentmail.to/webhooks-overview",
+          "https://docs.agentmail.to/api-reference/inboxes/messages/reply.md",
+          "https://docs.agentmail.to/openapi.json"
+        ],
+        "quote": "Deduplicate on `event_id`"
+      },
       "api": {
         "read": "2026-12-07",
         "from": [
@@ -326,6 +365,11 @@ export default {
       }
     },
     "gaps": [
+      {
+        "surface": "channel",
+        "needs": "channel.agentmail_live_delivery_and_reply",
+        "detail": "The package maps the signed message.received body and prepares a reply to that message, which AgentMail threads itself. The conversation is the signed thread and the reply target is the signed message. The event reference and the OpenAPI document name the sender field from. The overview example shows from_, and a payload without from yields no message. The sender is the email's From address as AgentMail parsed it. A body above 64 KiB arrives without text and is dropped. A live delivery and reply receipt are pending."
+      },
       {
         "surface": "api",
         "needs": "api.agentmail_owner_key_and_openapi",

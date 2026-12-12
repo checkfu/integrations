@@ -2,6 +2,38 @@
 import type { ChannelDefinition } from "../channels.js"
 
 export const channels = {
+  "agentmail": {
+    "name": "AgentMail",
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 16384
+    },
+    "surface": {
+      "route": "{body.message.inbox_id}",
+      "messages": [
+        {
+          "event": "message.received",
+          "kind": "direct",
+          "space": "{body.message.thread_id}",
+          "thread": [
+            "{body.message.message_id}"
+          ],
+          "id": "{body.message.message_id}",
+          "sender": "{body.message.from}",
+          "text": "{body.message.text}"
+        }
+      ],
+      "reply": {
+        "credential": "api_key",
+        "encoded_path": true,
+        "request": "POST /inboxes/{address.route}/messages/{address.thread}/reply",
+        "body": {
+          "text": "{text}"
+        },
+        "id": "{body.message_id}"
+      }
+    }
+  },
   "discord": {
     "name": "Discord",
     "channel": {
@@ -590,6 +622,44 @@ export const channels = {
           "ok": true,
           "result": true
         }
+      }
+    }
+  },
+  "viber": {
+    "name": "Viber",
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 7000
+    },
+    "surface": {
+      "messages": [
+        {
+          "event": "message",
+          "when": {
+            "{body.message.type}": "text"
+          },
+          "kind": "direct",
+          "space": "{body.sender.id}",
+          "id": "{delivery.id}",
+          "sender": "{body.sender.id}",
+          "text": "{body.message.text}"
+        }
+      ],
+      "reply": {
+        "credential": "bot_token",
+        "request": "POST /send_message",
+        "body": {
+          "receiver": "{address.space}",
+          "sender": {
+            "name": "{settings.sender_name}"
+          },
+          "type": "text",
+          "text": "{text}"
+        },
+        "expect": {
+          "status": 0
+        },
+        "error": "{body.status_message}"
       }
     }
   },

@@ -1135,6 +1135,17 @@ export const webhook_setup = {
     ],
     "requires": "A team on a Pro or Enterprise plan, which is where Vercel offers account webhooks, and permission to configure that team's webhooks. A team can have up to 20 custom webhooks."
   },
+  "viber": {
+    "name": "Viber",
+    "requiresAccount": false,
+    "events": [
+      "message",
+      "delivered",
+      "seen",
+      "webhook"
+    ],
+    "requires": "A Viber bot account and its authentication token. Viber accepts only an HTTPS address with a valid certificate from a trusted authority."
+  },
   "webflow": {
     "name": "Webflow",
     "requiresAccount": true,

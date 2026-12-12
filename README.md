@@ -90,7 +90,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Indexed model providers | 273 | 273 | Unreviewed; credential-free probes |
 | Curated MCP servers | 160 | 160 |  |
 | Indexed MCP servers | 1494 | 1474 | Credential-free probes |
-| Vendor webhook sources | 123 | 69 | Vendor SDK and documentation-based checks |
+| Vendor webhook sources | 124 | 70 | Vendor SDK and documentation-based checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
 | Webhook subscriptions | 44 | 44 | Documented create receipts |
 | Subscription request fixtures | 44 | 44 | Exact HTTP method, destination, and body |
@@ -101,19 +101,19 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | API actions | 384 | 384 | Request builders |
 | Credential-free catalog probes | 424 | 374 | 6 suspect, 0 opted out |
 | Linked OpenAPI documents | 69 | 69 | Import metadata |
-| Channels | 12 | 11 | Vendor SDK and message examples |
+| Channels | 14 | 13 | Vendor SDK and message examples |
 | Guided custom surfaces | 5 | 5 | Package forms for MCP, polls, channels, providers, and webhooks |
-| Executable catalog conformance | 806 | 806 | probe 315, contract 175, runtime 4, live 0 |
+| Executable catalog conformance | 809 | 809 | probe 315, contract 178, runtime 4, live 0 |
 | Model provider evidence | 12 | — | sdk 0, example 0, openapi 0, probe 0, none 12 |
 | API evidence | 476 | — | sdk 4, example 16, openapi 61, probe 145, none 250 |
 | MCP evidence | 160 | — | sdk 0, example 0, openapi 0, probe 122, none 38 |
 | CLI evidence | 10 | — | sdk 0, example 0, openapi 0, probe 0, none 10 |
-| Webhook evidence | 124 | — | sdk 13, example 57, openapi 0, probe 0, none 54 |
+| Webhook evidence | 125 | — | sdk 13, example 58, openapi 0, probe 0, none 54 |
 | Polling evidence | 12 | — | sdk 0, example 12, openapi 0, probe 0, none 0 |
-| Channel evidence | 12 | — | sdk 0, example 0, openapi 0, probe 0, none 12 |
+| Channel evidence | 14 | — | sdk 0, example 0, openapi 0, probe 0, none 14 |
 
 SDK checks cover agentmail, beehiiv, bigcommerce, brandfetch, clerk, github, linear, paddle, polar, resend, shopify, stripe.
-Documentation-based checks cover airtable, ashby, bitbucket, box, calendly, canny, checkr, circleci, clickfunnels, customer-io, discourse, docusign, elevenlabs, exa, facebook-messenger, fathom, firecrawl, ghost, gitlab, gocardless, goto-webinar, grafana, granola, heroku, heygen, hibob, hugging-face, incidentio, instagram, intercom, lemonsqueezy, line, linq, loops, mindee, mux, okta, pagerduty, photon, pusher, quickbooks, razorpay, render, slack, smartlead, square, squarespace, tally, telegram, telnyx, toggl-track, twilio, typeform, vercel, webflow, whatsapp, zendesk.
+Documentation-based checks cover airtable, ashby, bitbucket, box, calendly, canny, checkr, circleci, clickfunnels, customer-io, discourse, docusign, elevenlabs, exa, facebook-messenger, fathom, firecrawl, ghost, gitlab, gocardless, goto-webinar, grafana, granola, heroku, heygen, hibob, hugging-face, incidentio, instagram, intercom, lemonsqueezy, line, linq, loops, mindee, mux, okta, pagerduty, photon, pusher, quickbooks, razorpay, render, slack, smartlead, square, squarespace, tally, telegram, telnyx, toggl-track, twilio, typeform, vercel, viber, webflow, whatsapp, zendesk.
 Sources awaiting vendor evidence include notion.
 <!-- catalog-coverage:end -->
 

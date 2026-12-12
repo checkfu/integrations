@@ -616,3 +616,37 @@ this includes a 401 for an address outside the IP allowlist.
 
 Neither vendor documents a `retry-after-ms` header, so only `Retry-After` is
 read, with the existing 24 hour bound.
+
+## 2026-12-12 · Encoded path segments, delivery IDs and settings in channel replies
+
+Email and Viber needed three additions to the channel template language. None
+is specific to a vendor.
+
+A reply or typing path can use `{address.thread}` as a whole segment. The
+strict segment rule (letters, digits, dots, underscores and hyphens) stays the
+default. A definition opts in to percent-encoding with `encoded_path: true`.
+The rule was not replaced, because encoding is only as safe as the vendor's
+router: a server that decodes `%2F` before routing would read an encoded
+separator as a real one. The strict rule also keeps mistyped coordinates away
+from definitions whose identifiers never need encoding. With the option, a
+value becomes exactly one segment and cannot add a `/`, `?`, `#` or
+dot-segment. Empty values, `.`, `..`, control characters, unpaired surrogates
+and values over 256 characters are refused.
+
+A message `id` can be `{delivery.id}`. The verified delivery ID already keeps
+a 64-bit number as exact digits, and the parsed JSON body cannot. Only the
+message ID may use it, and only alone.
+
+A reply body can read a declared non-secret setting. Viber requires a sender
+name on every message, which is the owner's choice and not a vendor fact.
+
+AgentMail is the email channel. Its signature covers a body that carries the
+text, the thread and the message. The conversation is the thread. The reply
+target is the message, in the address's thread field, because AgentMail's
+reply endpoint sets the reply headers itself. A host that keeps one session
+per conversation keys it on the space. Resend stays out: its documentation
+does not show the `email.received` payload, and the body needs a separate
+read.
+[AgentMail event](https://docs.agentmail.to/api-reference/webhooks/events/message-received.md) ·
+[AgentMail reply](https://docs.agentmail.to/api-reference/inboxes/messages/reply.md) ·
+[Viber callbacks](https://developers.viber.com/docs/api/rest-bot-api/#callbacks)

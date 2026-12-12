@@ -2130,6 +2130,31 @@ export const webhooks = {
       "Click Create Webhook. The Webhook Created dialog shows a secret key that is not shown again. Copy it into the box below, then click Done."
     ]
   },
+  "viber": {
+    "name": "Viber",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "hex",
+        "header": "X-Viber-Content-Signature",
+        "header_format": "{signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {
+      "event": "{body.event}",
+      "id": "{body.message_token}"
+    },
+    "fieldFormats": {
+      "id": "positive_int64"
+    },
+    "instructions": [
+      "Paste the bot's authentication token into the box below and connect.",
+      "Send a set_webhook request for the bot with url set to this address: {events_url}",
+      "Viber answers the request by sending a callback whose event is webhook, and expects HTTP 200."
+    ]
+  },
   "webflow": {
     "name": "Webflow",
     "setup": "import",
