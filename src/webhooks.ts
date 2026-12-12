@@ -17,6 +17,8 @@ import type { HmacVerificationOptions, HmacVerifier, SignatureResult } from "./w
 import { verifySharedToken, verifyToken } from "./webhook-token.js"
 import type { SharedToken } from "./webhook-token.js"
 import { verifyJwt } from "./webhook-jwt.js"
+import { documentKeys } from "./webhook-x509.js"
+import { readJson } from "./json-response.js"
 import type { JwtVerifier, WebhookJwtOptions } from "./webhook-jwt.js"
 export type { WebhookJwtOptions, WebhookPublicKey } from "./webhook-jwt.js"
 import {
@@ -330,12 +332,42 @@ export function webhookHeaders(source: WebhookSource): ReadonlyArray<string> {
 	]
 }
 
-/** Describe where the host can fetch the verifier's signing keys and how long to keep them. */
-export function webhookKeysUrl(
-	source: WebhookSource,
-): { readonly url: string; readonly maxAgeSeconds: number } | null {
+/**
+ * Describe where the host can fetch the verifier's signing keys, how long to keep them, and what
+ * the address serves. Pass the response to `readWebhookKeys`.
+ */
+export function webhookKeysUrl(source: WebhookSource): {
+	readonly url: string
+	readonly maxAgeSeconds: number
+	readonly format: "jwks" | "x509"
+} | null {
 	const plan = getWebhook(source)?.jwt
-	return plan === undefined ? null : { url: plan.url, maxAgeSeconds: plan.maxAgeSeconds }
+	return plan === undefined
+		? null
+		: { url: plan.url, maxAgeSeconds: plan.maxAgeSeconds, format: plan.keysFormat }
+}
+
+/**
+ * Read the host's direct response from the key address into the key set the verifier takes as
+ * `jwt.keySet`. Certificates become RSA keys; a document with any other entry is refused.
+ */
+export async function readWebhookKeys(
+	source: WebhookSource,
+	response: Response,
+	{ nowMs = Date.now() }: { readonly nowMs?: number } = {},
+): Promise<WebhookJwtOptions["keySet"] | null> {
+	const plan = getWebhook(source)?.jwt
+	if (
+		plan === undefined ||
+		response.status !== 200 ||
+		response.redirected ||
+		(response.url !== "" && response.url !== plan.url)
+	) {
+		await response.body?.cancel().catch(() => undefined)
+		return null
+	}
+	const keys = await documentKeys(plan.keysFormat, await readJson(response, 256 * 1024))
+	return keys === null ? null : { url: plan.url, fetchedAtMs: nowMs, keys }
 }
 
 export const allWebhookHeaders: ReadonlyArray<string> = Object.freeze([

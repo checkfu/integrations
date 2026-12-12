@@ -22,6 +22,8 @@ type Claim = string | number | boolean
 export interface JwtVerifier {
 	readonly header: string
 	readonly url: string
+	/** What the key address serves: a JSON Web Key Set, or key ids mapped to PEM certificates. */
+	readonly keysFormat: "jwks" | "x509"
 	readonly issuers: ReadonlyArray<string>
 	readonly maxAgeSeconds: number
 	readonly skewSeconds: number
@@ -68,6 +70,7 @@ export function jwtPlan(spec: EventVerifier): JwtVerifier {
 		audience,
 		address_claims = {},
 		more_issuers = [],
+		keys_format = "jwks",
 		skew_seconds = 300,
 		keys_max_age_seconds = 86_400,
 	} = spec
@@ -82,6 +85,7 @@ export function jwtPlan(spec: EventVerifier): JwtVerifier {
 		address.username !== "" ||
 		address.password !== "" ||
 		address.hash !== "" ||
+		(keys_format !== "jwks" && keys_format !== "x509") ||
 		!Number.isSafeInteger(skew_seconds) ||
 		skew_seconds < 0 ||
 		skew_seconds > 300 ||
@@ -102,6 +106,7 @@ export function jwtPlan(spec: EventVerifier): JwtVerifier {
 	return {
 		header,
 		url: address.href,
+		keysFormat: keys_format,
 		issuers: [issuer, ...more_issuers],
 		maxAgeSeconds: keys_max_age_seconds,
 		skewSeconds: skew_seconds,

@@ -45,6 +45,7 @@ function credentialAddresses(credential: CredentialDefinition): ReadonlyArray<st
 		case "secret":
 			return []
 		case "client_credentials":
+		case "jwt_bearer":
 			return [credential.token_url]
 		case "oauth":
 			return [credential.authorization_url, credential.token_url, credential.refresh?.url]

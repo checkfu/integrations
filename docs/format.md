@@ -33,6 +33,12 @@ are available as typed JavaScript objects through the per-definition exports.
   `Authorization` header unless its `accepts` row gives a `send` rule, which
   must be one header with one placeholder. `apiOAuth` reports these facts with
   the addresses resolved from settings.
+- A `jwt_bearer` credential is a private key the host holds, such as a
+  service account key file. It gives `token_url` and `scopes`: the host signs
+  an assertion with the key and exchanges it at `token_url` for an access
+  token (RFC 7523), then sends that token as the `accepts` row says. The
+  library mints nothing. Send the assertion only to `token_url`, never to an
+  address named inside the key file.
 - An `oauth_discovered` credential starts discovery at the protected resource in
   `discover`, such as an MCP server. An `openid_connect` credential names the
   provider's published metadata document in `metadata_url`. The host reads the
@@ -309,7 +315,15 @@ are available as typed JavaScript objects through the per-definition exports.
   An HMAC verifier can use `host` as its tolerance. The receiver must then
   provide `timestampToleranceSeconds` at verification time.
   Token verifiers can give `algorithm`, `issuer`, `more_issuers`,
-  `claims`, `keys`, `keys_max_age_seconds`, `skew_seconds`, and `endorsement`.
+  `claims`, `keys`, `keys_format`, `keys_max_age_seconds`, `skew_seconds`, and
+  `endorsement`. `keys_format` says what the `keys` address serves: `jwks`, a
+  JSON Web Key Set (the default), or `x509`, a JSON object of key id to PEM
+  certificate. `readWebhookKeys(source, response)` reads the host's response
+  into the key set the verifier takes. A certificate entry must be one PEM
+  certificate of at most 8 KiB whose key is RSA; a document with more than 16
+  entries or any entry that fails is refused whole. The certificate's own
+  signature, names and dates are not read: trust comes from the HTTPS key
+  address, as with a key set.
   `audience` names the events credential that holds the host's own app or bot
   id. The host passes that value when it verifies, and a token addressed to
   anyone else is refused. `address_claims` maps a claim to a body field that
@@ -697,6 +711,13 @@ are available as typed JavaScript objects through the per-definition exports.
   in braces is another body field, so a rule can drop the bot's own messages.
   The token does not sign the body, so the result has `proof: "jwt"` and no
   `account`, files or admission, as with a shared token.
+- A message rule's `space_prefix` is fixed text the rendered space must begin
+  with. It is removed, and the rest is the space, so a vendor resource name
+  such as `spaces/AAAA` becomes one path segment. A space without the prefix,
+  or with nothing after it, yields no message.
+- A reply, typing or check request can give fixed `query` parameters. Names
+  and values use letters, digits, `_`, `.`, `~` and `-`; no value is
+  templated.
 - When `base` is a body field, a reply goes to the service address the
   delivery named. `base_hosts` lists the host names that address may use, and
   the verifier's `address_claims` must bind the same field. The address must

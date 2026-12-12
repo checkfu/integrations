@@ -105,6 +105,7 @@ const credentialTypes = new Set([
 	"openid_connect",
 	"secret",
 	"client_credentials",
+	"jwt_bearer",
 ])
 const settingId = /^[a-z][a-z0-9_]*$/u
 const gapCapability = /^[a-z]+(?:\.[a-z0-9_]+)+$/u
@@ -489,8 +490,9 @@ function validateCredential(credential: unknown, path: string) {
 		requireHttps(credential.token_url, `${path}.token_url`)
 	}
 	if (
-		credential.scopes !== undefined &&
+		(credential.scopes !== undefined || credential.type === "jwt_bearer") &&
 		(!Array.isArray(credential.scopes) ||
+			(credential.type === "jwt_bearer" && credential.scopes.length === 0) ||
 			credential.scopes.some((scope) => typeof scope !== "string"))
 	) {
 		throw new Error(`${path}.scopes: expected an array of strings`)
@@ -612,6 +614,12 @@ function validateVerifier(verifier: unknown, path: string) {
 			}
 			if (verifier.type === "jwt") {
 				requireText(verifier.keys, `${path}.keys`)
+			}
+			if (
+				verifier.keys_format !== undefined &&
+				(verifier.type !== "jwt" || !["jwks", "x509"].includes(String(verifier.keys_format)))
+			) {
+				throw new Error(`${path}.keys_format: expected jwks or x509`)
 			}
 			if (!isMapping(verifier.claims)) {
 				throw new Error(`${path}.claims: expected a mapping`)
@@ -2045,6 +2053,13 @@ function validateSurface(
 				requireJsonField(text.value, `${at}.text.value`)
 				validateJsonConditions(text.when, `${at}.text.when`)
 			}
+			if (
+				rule.space_prefix !== undefined &&
+				(typeof rule.space_prefix !== "string" ||
+					!/^[A-Za-z0-9_.~/-]{1,64}$/u.test(rule.space_prefix))
+			) {
+				throw new Error(`${at}.space_prefix: expected fixed text`)
+			}
 			if (rule.files !== undefined) {
 				validateChannelFiles(rule.files, `${at}.files`)
 			}
@@ -2109,6 +2124,19 @@ function validateSurface(
 				})
 				if (request.encoded_path !== undefined && request.encoded_path !== true) {
 					throw new Error(`${path}.${field}.encoded_path: expected true`)
+				}
+				if (
+					request.query !== undefined &&
+					(!isMapping(request.query) ||
+						Object.keys(request.query).length === 0 ||
+						Object.entries(request.query).some(
+							([name, value]) =>
+								!/^[A-Za-z0-9_.~-]{1,64}$/u.test(name) ||
+								typeof value !== "string" ||
+								!/^[A-Za-z0-9_.~-]{1,256}$/u.test(value),
+						))
+				) {
+					throw new Error(`${path}.${field}.query: expected fixed query parameters`)
 				}
 				if (
 					typeof request.request === "string" &&

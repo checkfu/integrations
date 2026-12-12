@@ -2,7 +2,12 @@ import assert from "node:assert/strict"
 import { generateKeyPairSync, sign } from "node:crypto"
 import { test } from "node:test"
 import { defineService } from "@checkfu/integrations/validate"
-import { explain, verifyWebhook, webhookKeysUrl } from "@checkfu/integrations/webhooks"
+import {
+	explain,
+	readWebhookKeys,
+	verifyWebhook,
+	webhookKeysUrl,
+} from "@checkfu/integrations/webhooks"
 
 const issuer = "https://issuer.example.test"
 const audience = "fixture-application"
@@ -77,7 +82,7 @@ const delivery = ({ claims = {}, protectedHeader = {}, payload = body } = {}) =>
 
 void test("a private JWT webhook checks the sender and leaves unsigned delivery metadata claimed", async () => {
 	const source = defineService(definition)
-	assert.deepEqual(webhookKeysUrl(source), { url, maxAgeSeconds: 600 })
+	assert.deepEqual(webhookKeysUrl(source), { url, maxAgeSeconds: 600, format: "jwks" })
 	assert.deepEqual(await verifyWebhook(source, delivery(), [], options), {
 		ok: true,
 		proof: "jwt",
@@ -87,6 +92,59 @@ void test("a private JWT webhook checks the sender and leaves unsigned delivery 
 		claimed: { event: "created", id: "delivery-1" },
 		payload: JSON.parse(body.toString()),
 	})
+})
+
+void test("the key set reader returns the keys of a JSON Web Key Set from the key address", async () => {
+	const source = defineService(definition)
+	const document = JSON.stringify({ keys: [key, "not a key"] })
+	assert.deepEqual(await readWebhookKeys(source, new Response(document), { nowMs }), {
+		url,
+		fetchedAtMs: nowMs,
+		keys: [key],
+	})
+	assert.deepEqual(
+		await verifyWebhook(source, delivery(), [], {
+			nowMs,
+			jwt: { audience, keySet: await readWebhookKeys(source, new Response(document), { nowMs }) },
+		}).then((result) => result.ok),
+		true,
+	)
+	const redirected = new Response(document)
+	Object.defineProperty(redirected, "redirected", { value: true })
+	const elsewhere = new Response(document)
+	Object.defineProperty(elsewhere, "url", { value: "https://other.example.test/keys" })
+	for (const response of [
+		new Response(document, { status: 404 }),
+		redirected,
+		elsewhere,
+		new Response(JSON.stringify({ keys: "none" })),
+		new Response(JSON.stringify({ keys: Array.from({ length: 513 }, () => key) })),
+		new Response("x".repeat(256 * 1024 + 1)),
+	]) {
+		assert.equal(await readWebhookKeys(source, response, { nowMs }), null)
+	}
+	assert.equal(await readWebhookKeys("stripe", new Response(document)), null, "no token verifier")
+})
+
+void test("a key format other than a key set or certificates is refused", () => {
+	const verify = { ...definition.reference.surfaces.events.verify }
+	const surfaces = (keys_format) => ({
+		...definition.reference.surfaces,
+		events: { ...definition.reference.surfaces.events, verify: { ...verify, keys_format } },
+	})
+	for (const format of ["jwks", "x509"]) {
+		const source = defineService({
+			...definition,
+			reference: { ...definition.reference, surfaces: surfaces(format) },
+		})
+		assert.equal(webhookKeysUrl(source)?.format, format)
+	}
+	assert.throws(() =>
+		defineService({
+			...definition,
+			reference: { ...definition.reference, surfaces: surfaces("pem") },
+		}),
+	)
 })
 
 void test("key selection accepts a large rotating public key set with one matching key", async () => {

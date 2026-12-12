@@ -6,6 +6,7 @@ import { isOwnKey } from "./own-key.js"
 import { decodeStandardSigningSecret, encodeBase64 } from "./signatures.js"
 import { signHmacRequest } from "./webhook-hmac.js"
 import { webhookPlan } from "./webhook-plan.js"
+import { documentKeys } from "./webhook-x509.js"
 import { isRecord } from "./webhook-values.js"
 import { signStandardWebhook } from "./webhooks.js"
 import type { WebhookDefinition, WebhookJwtOptions, WebhookRequest } from "./webhooks.js"
@@ -30,6 +31,11 @@ export interface ChannelSigningKeys {
 	readonly privateKey: CryptoKey
 	/** The key set a host would have fetched. Pass it to the receiver as `jwt.keySet`. */
 	readonly keySet: WebhookJwtOptions["keySet"]
+	/**
+	 * The document the key address would serve, in the definition's `keys_format`: a JSON Web Key
+	 * Set, or key ids mapped to PEM certificates. `readWebhookKeys` reads it into `keySet`.
+	 */
+	readonly keyDocument: string
 }
 
 /**
@@ -55,23 +61,93 @@ export async function channelSigningKeys(
 		true,
 		["sign", "verify"],
 	)
+	const kid = "fixture-key-1"
+	if (plan.keysFormat === "x509") {
+		const certificate = await fixtureCertificate(pair)
+		const keyDocument = JSON.stringify({ [kid]: certificate })
+		const keys = await documentKeys("x509", JSON.parse(keyDocument))
+		if (keys === null) {
+			throw new Error("The fixture certificate was not read back.")
+		}
+		return {
+			privateKey: pair.privateKey,
+			keySet: { url: plan.url, fetchedAtMs: nowMs, keys },
+			keyDocument,
+		}
+	}
 	const { kty, n, e } = await crypto.subtle.exportKey("jwk", pair.publicKey)
+	const keys = [
+		{
+			...(kty === undefined ? {} : { kty }),
+			...(n === undefined ? {} : { n }),
+			...(e === undefined ? {} : { e }),
+			kid,
+			...(plan.endorsement === undefined ? {} : { endorsements: [fixtureEndorsement] }),
+		},
+	]
 	return {
 		privateKey: pair.privateKey,
-		keySet: {
-			url: plan.url,
-			fetchedAtMs: nowMs,
-			keys: [
-				{
-					...(kty === undefined ? {} : { kty }),
-					...(n === undefined ? {} : { n }),
-					...(e === undefined ? {} : { e }),
-					kid: "fixture-key-1",
-					...(plan.endorsement === undefined ? {} : { endorsements: [fixtureEndorsement] }),
-				},
-			],
-		},
+		keySet: { url: plan.url, fetchedAtMs: nowMs, keys },
+		keyDocument: JSON.stringify({ keys }),
 	}
+}
+
+/** One DER element: a tag and contents, with a minimal definite length. */
+function der(tag: number, ...contents: ReadonlyArray<Uint8Array>): Uint8Array<ArrayBuffer> {
+	const length = contents.reduce((total, part) => total + part.length, 0)
+	const size =
+		length < 0x80 ? [length] : length < 0x1_00 ? [0x81, length] : [0x82, length >> 8, length & 0xff]
+	const bytes = new Uint8Array(1 + size.length + length)
+	bytes.set([tag, ...size])
+	let offset = 1 + size.length
+	for (const part of contents) {
+		bytes.set(part, offset)
+		offset += part.length
+	}
+	return bytes
+}
+
+/**
+ * A self-signed X.509 certificate for a generated RSA key pair, as PEM. It has the outline of
+ * RFC 5280 and a real sha256WithRSAEncryption signature.
+ */
+async function fixtureCertificate(pair: CryptoKeyPair): Promise<string> {
+	const sha256WithRsa = der(
+		0x30,
+		der(0x06, new Uint8Array([0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0b])),
+		der(0x05),
+	)
+	const name = der(
+		0x30,
+		der(
+			0x31,
+			der(
+				0x30,
+				der(0x06, new Uint8Array([0x55, 0x04, 0x03])),
+				der(0x0c, encoder.encode("fixture")),
+			),
+		),
+	)
+	const tbs = der(
+		0x30,
+		der(0xa0, der(0x02, new Uint8Array([2]))),
+		der(0x02, new Uint8Array([1])),
+		sha256WithRsa,
+		name,
+		der(
+			0x30,
+			der(0x17, encoder.encode("260101000000Z")),
+			der(0x17, encoder.encode("360101000000Z")),
+		),
+		name,
+		new Uint8Array(await crypto.subtle.exportKey("spki", pair.publicKey)),
+	)
+	const signature = new Uint8Array(
+		await crypto.subtle.sign("RSASSA-PKCS1-v1_5", pair.privateKey, tbs),
+	)
+	const certificate = der(0x30, tbs, sha256WithRsa, der(0x03, new Uint8Array([0]), signature))
+	const lines = encodeBase64(certificate).match(/.{1,64}/gu) ?? []
+	return `-----BEGIN CERTIFICATE-----\n${lines.join("\n")}\n-----END CERTIFICATE-----\n`
 }
 
 const fixtureEndorsement = "endorsed_fixture_1"
@@ -440,7 +516,7 @@ export async function signedChannelDelivery(
 			}
 			put(messageScope, fields[0] ?? "", value)
 		}
-		exact(rule.space, input.space ?? "space_fixture_1")
+		exact(rule.space, (rule.space_prefix ?? "") + (input.space ?? "space_fixture_1"))
 		if (input.sender === undefined) {
 			fill(rule.sender, "sender_fixture_1")
 		} else {
@@ -662,7 +738,7 @@ export async function signedChannelDelivery(
 			request: new Request(receiverUrl, { method: "POST", headers, body }),
 			message: {
 				kind: rule.kind,
-				space: render(rule.space),
+				space: render(rule.space).slice(rule.space_prefix?.length ?? 0),
 				thread,
 				id: fromDelivery ? text(deliveryId) : render(rule.id),
 				sender: render(rule.sender),

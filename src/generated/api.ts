@@ -7205,6 +7205,13 @@ export const api = {
       "accepts": [
         {
           "credential": "api_sign_in"
+        },
+        {
+          "credential": "service_account",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {access_token}"
+          }
         }
       ],
       "check": {
