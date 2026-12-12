@@ -619,7 +619,7 @@ This is a target to steer by, not a contract. Names and groupings are yours to i
 | `/api` | base address, credential placement, written-out actions, OpenAPI document address | `apiRequest`, `checkRequest` / `readCheck`, `credentialHeaders`, `credentialQuery`, `actions`, `actionRequest`, `fromOpenApi` (a definition from a vendor's OpenAPI document) |
 | `/channels` | every supported channel and what it can do | `readMessage`, `replyRequest`, `editRequest`, `typingRequest`, `splitText` |
 | `/services/<id>`, `/providers/<id>` | one full definition each, typed | none |
-| `/outcomes` | the refresh failure codes that end a grant | `readOutcome` |
+| `/outcomes` | the refresh failure codes that end a grant; the error types and codes of the three inference formats | `readOutcome` |
 | `/validate` | the form fields for each kind of custom definition | `defineService`, `defineProvider`, `validateDefinition`, `fromForm`, `allowedHosts`, `explain` |
 | `/testing` | none | `signedRequest` |
 
