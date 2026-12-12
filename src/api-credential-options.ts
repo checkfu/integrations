@@ -15,6 +15,9 @@ function singleSecret(send: CredentialSend | undefined): boolean {
 	if (send === undefined || "path" in send) {
 		return false
 	}
+	if ("query" in send) {
+		return true
+	}
 	const templates =
 		"basic" in send
 			? [send.basic.username, send.basic.password]

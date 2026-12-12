@@ -67,6 +67,11 @@ export type CredentialDefinition =
 			readonly token_url?: string
 	  })
 	| (OAuthDescription & {
+			/** OpenID Connect: the endpoints are read from the provider's published metadata. */
+			readonly type: "openid_connect"
+			readonly metadata_url: string
+	  })
+	| (OAuthDescription & {
 			readonly type: "client_credentials"
 			readonly client_auth?: string
 			readonly scopes?: ReadonlyArray<string>
@@ -81,6 +86,8 @@ export type CredentialSend =
 	  }
 	| { readonly basic: { readonly username: string; readonly password: string } }
 	| { readonly path: string }
+	/** The name of the query parameter that carries the credential's single secret. */
+	| { readonly query: string }
 
 export interface CredentialAcceptance {
 	readonly credential: string
@@ -912,7 +919,7 @@ export type ProviderFormat =
 
 export interface ProviderRoute {
 	readonly base_url: string
-	readonly send: Exclude<CredentialSend, { readonly path: string }>
+	readonly send: Exclude<CredentialSend, { readonly path: string } | { readonly query: string }>
 }
 
 export interface ProviderModels {

@@ -32,7 +32,11 @@ function authentication(
 ): McpSetupAuthentication {
 	const { label, permissions } = credential
 	const description = { label, ...(typeof permissions === "string" ? { permissions } : {}) }
-	if (credential.type === "oauth" || credential.type === "oauth_discovered") {
+	if (
+		credential.type === "oauth" ||
+		credential.type === "oauth_discovered" ||
+		credential.type === "openid_connect"
+	) {
 		const setup = credential.client?.setup
 		const clientSetup = isList(setup) ? [...setup] : []
 		return {
@@ -43,7 +47,7 @@ function authentication(
 				: {}),
 		}
 	}
-	if (send === undefined || "path" in send) {
+	if (send === undefined || "path" in send || "query" in send) {
 		return { kind: "manual", ...description }
 	}
 	if ("basic" in send) {

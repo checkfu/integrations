@@ -27,6 +27,10 @@ are available as typed JavaScript objects through the per-definition exports.
 - `two_secrets` describes a credential with two independently issued values.
 - OAuth facts use `authorization_url`, `token_url`, `authorization_params`,
   `client_auth`, `scope_separator`, and `scopes`. A `client` block describes app setup through its `setup` list. `discover` and `registration` describe discovery and registration.
+- An `oauth_discovered` credential starts discovery at the protected resource in
+  `discover`, such as an MCP server. An `openid_connect` credential names the
+  provider's published metadata document in `metadata_url`. The host reads the
+  authorization and token addresses from that document.
 - A `refresh` block can give its `url`, `default_lifetime_seconds`,
   `include_redirect_uri`, and whether the token `rotates`.
 - `settings` contains non-secret fields. A `default`, `host` rule, or named
@@ -43,7 +47,17 @@ are available as typed JavaScript objects through the per-definition exports.
   redirect URI, state, scope, resource, and PKCE stay with the OAuth client.
 - A surface's `accepts` list refers to a declared `credential`. Its `send`
   instructions place a value in a `header`, additional `headers`, a `path`
-  segment, or `basic` authentication with a `username` and `password`.
+  segment, a `query` parameter, or `basic` authentication with a `username`
+  and `password`.
+- `send: { query: api_key }` names the one query parameter that carries the
+  credential's single secret. The name uses letters, digits, `_`, `.`, `~`
+  and `-`, up to 64 characters, and stands alone in `send`.
+  `credentialQuery(source, credential, values)` returns the name and value for
+  the host to append to the address, and `credentialHeaders` returns no header.
+  `checkRequest` adds the parameter when the host passes the secret as its
+  fourth argument. Provider inference routes, model lists, and
+  `require_anonymous_denial` checks do not accept this placement. A secret in
+  an address can reach logs, so prefer a header where the vendor offers one.
 
 ## Service surfaces
 
@@ -746,6 +760,47 @@ and reconciles an attempt only after checking the full result.
 The optional `setup` supplies `tenant_label` and `input_labels`. Setup
 hosts use the same coordinate patterns and request plans to render the form
 and show the scoped identity, subscription, and message destinations.
+
+## Importing an OpenAPI document
+
+`fromOpenApi(document, { url, id, name })` in `@checkfu/integrations/api` reads
+a parsed OpenAPI 3 or Swagger 2 document and returns
+`{ definition, unsupported }`, or null. The definition is private: its
+`sources` are empty and the host decides its tier. The function reads the
+version, `info.title`, `servers` and their `variables`, the security schemes,
+and the top-level `security` list. For Swagger 2 it reads `host`, `basePath`,
+`schemes`, and `securityDefinitions`. It never reads `paths`. Converting
+operations to tools stays with the host.
+
+- The base address is the first server with a public HTTPS address: no port,
+  user information, query, fragment, IP address, or non-public name. A relative
+  server resolves against `url`, the address the document was fetched from,
+  and must stay on that origin. `url` is recorded as the surface's
+  `description`. Without `url`, relative servers are skipped and the surface
+  has no `description`. A document with no `servers` gives null.
+- A server variable with an `enum` becomes a setting with `choices`, and every
+  choice must give a public address. A variable in the path without an `enum`
+  becomes a free-text setting, encoded as one path segment. A variable without
+  an `enum` in the hostname must be the leading label, as in
+  `https://{tenant}.vendor.com`. Its setting holds a whole hostname restricted
+  by `host.suffixes` to the fixed remainder, which needs two labels or more.
+  The first 16 variables are read.
+- Security schemes become credentials, named after the scheme in lower snake
+  case. HTTP `bearer` and `basic`, and an `apiKey` in a header or a query
+  parameter, become `secret` credentials with the matching `send`. An OAuth
+  `authorizationCode` flow (`accessCode` in Swagger 2) becomes `oauth`,
+  `clientCredentials` (`application`) becomes `client_credentials`, and
+  `openIdConnect` becomes `openid_connect`. OAuth addresses must be public
+  HTTPS addresses. Up to 200 scopes of at most 256 characters are kept. The
+  first 32 schemes are read, and a local `$ref` to another scheme is followed
+  once.
+- `accepts` follows the top-level `security` list in order. A requirement
+  naming one supported scheme is accepted, and an empty requirement is
+  ignored. Without a `security` list every supported scheme is accepted.
+- `unsupported` lists what the format cannot express, each with a reason: an
+  `apiKey` in a cookie or in a header a client cannot set safely, implicit
+  and password OAuth flows, other HTTP schemes, mutual TLS, and a requirement
+  that combines schemes.
 
 ## Providers and runtime records
 

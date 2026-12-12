@@ -22,8 +22,23 @@ fields, and functions under **Breaking**, along with migration instructions.
   session, denied, rate limited, not found, gone, unavailable, rejected, or
   malformed. The body stays readable.
 
+- `fromOpenApi` in `/api` reads a parsed OpenAPI 3 or Swagger 2 document as a
+  private service definition: the base address and settings from `servers`,
+  and credentials from the security schemes. It lists the schemes it cannot
+  express and reads no operations.
+- A credential can be sent in a query parameter with `send: { query: name }`.
+  `credentialQuery` returns the parameter, and `checkRequest` adds it when
+  given the secret.
+- The `openid_connect` credential type names an OpenID Connect provider's
+  metadata document in `metadata_url`. `allowedHosts` reports it as a host and
+  as a discovery address.
+
 ### Breaking
 
+- `CredentialSend` has a `query` member and `CredentialDefinition` has an
+  `openid_connect` member. Code that switches over either must handle the new
+  member. `credentialHeaders` returns no header for a query placement, so a
+  host that sends such a credential must also call `credentialQuery`.
 - A provider `format` must be one of the four inference formats, and a
   `models` block accepts only its documented keys. Correct or remove other
   values in a private provider definition.
