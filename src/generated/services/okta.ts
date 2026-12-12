@@ -336,6 +336,7 @@ export default {
         "permissions": "Access to the Okta Management API as the person who signs in, limited to the Okta API scopes requested here and granted to the app (users, groups, apps, System Log, event hooks and org settings, all read only). Okta says only the org authorization server issues tokens that carry Okta API scopes.",
         "authorization_url": "https://{host}/oauth2/v1/authorize",
         "token_url": "https://{host}/oauth2/v1/token",
+        "client_auth": "client_secret_basic",
         "scopes": [
           "okta.users.read",
           "okta.groups.read",
@@ -369,6 +370,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://developer.okta.com/docs/api/openapi/okta-oauth/guides/client-auth/"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

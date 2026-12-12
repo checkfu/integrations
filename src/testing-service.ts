@@ -8,6 +8,8 @@ import {
 } from "./api.js"
 import type { CredentialSend, ServiceDefinition } from "./definition.js"
 import { isList } from "./json.js"
+import { fakeOAuth } from "./testing-oauth.js"
+import type { FakeAuthorization, FakeOAuthClient } from "./testing-oauth.js"
 
 type Values = Readonly<Record<string, string>>
 
@@ -17,6 +19,11 @@ export interface FakeServiceOptions {
 	readonly settings?: Values
 	/** The value the credential check reports where the definition reads an account or name. */
 	readonly account?: string
+	/**
+	 * The OAuth client registered for each OAuth credential id. With one, the fake answers the
+	 * credential's token address and accepts the access tokens it issues.
+	 */
+	readonly oauth?: Readonly<Record<string, FakeOAuthClient>>
 }
 
 export interface FakeServiceCall {
@@ -31,7 +38,20 @@ export interface FakeServiceCall {
 export type FakeService = ((
 	input: Request | URL | string,
 	init?: RequestInit,
-) => Promise<Response>) & { readonly calls: ReadonlyArray<FakeServiceCall> }
+) => Promise<Response>) & {
+	readonly calls: ReadonlyArray<FakeServiceCall>
+	/**
+	 * Stand in for the person approving a sign-in: check the parameters of the host's
+	 * authorization request and return the code the token address accepts once. It throws when
+	 * the request names another client or is not a code request.
+	 */
+	readonly authorize: (
+		credential: string,
+		params: URLSearchParams | Readonly<Record<string, string>>,
+	) => FakeAuthorization
+	/** End a refresh or access token the fake issued. */
+	readonly revoke: (token: string) => void
+}
 
 type Tree = Record<string, unknown>
 
@@ -161,6 +181,7 @@ export function fakeService(
 	const accepted = api?.accepts ?? []
 	const reply = definition.reference.surfaces.channel?.reply
 	let replies = 0
+	const oauth = fakeOAuth(definition, options.oauth ?? {}, settings)
 
 	/** The request address without the credential, and whether the credential was presented. */
 	const present = (
@@ -171,6 +192,10 @@ export function fakeService(
 		extraSegment: boolean,
 	) => {
 		const url = new URL(request.url)
+		const signedIn = oauth.presented(credential, request)
+		if (signedIn !== null) {
+			return { url, authorized: signedIn }
+		}
 		const values = Object.hasOwn(options.credentials, credential)
 			? options.credentials[credential]
 			: undefined
@@ -248,6 +273,10 @@ export function fakeService(
 	const handle = async (input: Request | URL | string, init?: RequestInit): Promise<Response> => {
 		const request = new Request(input, init)
 		const body = await readBody(request)
+		const token = oauth.enabled ? await oauth.token(request, body) : null
+		if (token !== null) {
+			return token
+		}
 		let base: string
 		try {
 			base = apiRequest(definition, { method: "GET", path: "/" }, settings).url.replace(/\/$/u, "")
@@ -333,5 +362,12 @@ export function fakeService(
 		}
 		return notFound()
 	}
-	return Object.assign(handle, { calls })
+	return Object.assign(handle, {
+		calls,
+		authorize: (credential: string, params: URLSearchParams | Readonly<Record<string, string>>) =>
+			oauth.authorize(credential, params),
+		revoke: (token: string) => {
+			oauth.revoke(token)
+		},
+	})
 }

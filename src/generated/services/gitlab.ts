@@ -662,6 +662,7 @@ export default {
         "permissions": "The api scope, as the person who signs in: complete read and write access to the API, including all groups and projects, the container registry, the dependency proxy and the package registry. This sign-in is used on the API only.",
         "authorization_url": "https://{host}/oauth/authorize",
         "token_url": "https://{host}/oauth/token",
+        "client_auth": "client_secret_post",
         "scopes": [
           "api"
         ],
@@ -695,6 +696,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/oauth2.md"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

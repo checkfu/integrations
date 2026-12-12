@@ -27,7 +27,8 @@ export const api = {
     },
     "credentialLabels": {
       "control_token": "Ably Control API access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "action-network": {
     "api": {
@@ -65,7 +66,8 @@ export const api = {
     },
     "credentialLabels": {
       "group_api_key": "Action Network group API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "activecampaign": {
     "api": {
@@ -109,7 +111,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "ActiveCampaign API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "acuity-scheduling": {
     "api": {
@@ -165,7 +168,27 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "oauth_app": {
+        "type": "oauth",
+        "label": "Sign in with your Acuity OAuth app",
+        "permissions": "The api-v1 scope allows API access as the Acuity user who grants the application access. The guide documents one API scope.",
+        "authorization_url": "https://acuityscheduling.com/oauth2/authorize",
+        "token_url": "https://acuityscheduling.com/oauth2/token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "api-v1"
+        ],
+        "client": {
+          "setup": [
+            "Register your application through the Acuity OAuth2 client registration form at https://acuityscheduling.com/oauth2/register.",
+            "Use this exact redirect URI for the registered client: {redirect_url}",
+            "Enter the assigned client ID and client secret for the registered application."
+          ]
+        }
+      }
+    }
   },
   "adobe-acrobat-sign": {
     "api": {
@@ -201,14 +224,16 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Adobe Acrobat Sign OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "adp-workforce-now": {
     "api": {
       "type": "discovery",
       "url": "https://developers.adp.com/guides/api-guides"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "adyen": {
     "api": {
@@ -252,7 +277,8 @@ export const api = {
     ],
     "credentialLabels": {
       "test_account_reader": "Adyen test Management API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "affinity": {
     "api": {
@@ -298,7 +324,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Affinity API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "aftership": {
     "api": {
@@ -346,7 +373,8 @@ export const api = {
     ],
     "credentialLabels": {
       "tracking_key": "AfterShip Tracking API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "agentmail": {
     "api": {
@@ -417,7 +445,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "AgentMail API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "ahrefs": {
     "api": {
@@ -453,7 +482,8 @@ export const api = {
     },
     "credentialLabels": {
       "workspace_key": "Ahrefs workspace API v3 key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "airbyte": {
     "api": {
@@ -491,7 +521,8 @@ export const api = {
         "help": "Use the UUID of the existing workspace you want to check."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "aircall": {
     "api": {
@@ -524,7 +555,8 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "airtable": {
     "api": {
@@ -566,6 +598,37 @@ export const api = {
     },
     "credentialLabels": {
       "token": "Personal access token"
+    },
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in with your Airtable OAuth integration",
+        "permissions": "The scopes the owner's integration asks for, approved by the person signing in. Access lasts 60 minutes and is renewed with a refresh token that stays valid for 60 days of non-use. This sign-in works on the API only.",
+        "authorization_url": "https://airtable.com/oauth2/v1/authorize",
+        "token_url": "https://airtable.com/oauth2/v1/token",
+        "scopes": [
+          "data.records:read",
+          "data.records:write",
+          "data.recordComments:read",
+          "data.recordComments:write",
+          "schema.bases:read",
+          "schema.bases:write",
+          "webhook:manage"
+        ],
+        "client_auth": "client_secret_basic",
+        "refresh": {
+          "rotates": true,
+          "default_lifetime_seconds": 3600
+        },
+        "client": {
+          "setup": [
+            "Register an OAuth integration at airtable.com/create/oauth.",
+            "Add this redirect URL: {redirect_url}",
+            "Enable every scope this entry asks for, and create a client secret.",
+            "Copy the client ID and secret. To use the integration outside development, Airtable also requires a Terms of Service URL, a support email and a Privacy Policy URL."
+          ]
+        }
+      }
     }
   },
   "algolia": {
@@ -609,7 +672,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Algolia API key with List indices access"
-    }
+    },
+    "oauthCredentials": {}
   },
   "amazon-bedrock": {
     "api": {
@@ -692,77 +756,88 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Amazon Bedrock API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "amazon-cloudwatch": {
     "api": {
       "type": "actions",
       "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_GetDashboard.html"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "amazon-dynamodb": {
     "api": {
       "type": "actions",
       "url": "https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/Welcome.html"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "amazon-ec2": {
     "api": {
       "type": "actions",
       "url": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeInstanceTypes.html"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "amazon-redshift": {
     "api": {
       "type": "actions",
       "url": "https://docs.aws.amazon.com/redshift/latest/APIReference/API_DescribeLoggingStatus.html"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "amazon-s3": {
     "api": {
       "type": "actions",
       "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "amazon-selling-partner": {
     "api": {
       "type": "actions",
       "url": "https://developer-docs.amazon.com/sp-api/reference/getmarketplaceparticipations"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "amazon-ses": {
     "api": {
       "type": "actions",
       "url": "https://docs.aws.amazon.com/ses/latest/APIReference-V2/Welcome.html"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "amazon-sns": {
     "api": {
       "type": "actions",
       "url": "https://docs.aws.amazon.com/sns/latest/api/"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "amazon-sqs": {
     "api": {
       "type": "actions",
       "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/Welcome.html"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "amazon-textract": {
     "api": {
       "type": "actions",
       "url": "https://docs.aws.amazon.com/textract/latest/APIReference/welcome.html"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "amplitude": {
     "api": {
@@ -827,7 +902,8 @@ export const api = {
     ],
     "credentialLabels": {
       "developer_token": "Amplitude Developer API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "apify": {
     "api": {
@@ -859,7 +935,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_token": "Apify personal API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "apitemplate-io": {
     "api": {
@@ -941,7 +1018,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "APITemplate.io API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "apollo": {
     "api": {
@@ -974,7 +1052,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Apollo scoped API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "asana": {
     "api": {
@@ -1003,6 +1082,31 @@ export const api = {
     },
     "credentialLabels": {
       "token": "Personal access token"
+    },
+    "oauthCredentials": {
+      "api_app": {
+        "type": "oauth",
+        "label": "Sign in with your Asana API app",
+        "permissions": "Everything the signed-in person can see and do in Asana, through every endpoint of the API: the app is registered with Full permissions and asks for Asana's \"default\" scope. Requests are made on that person's behalf. The pass lasts one hour and is renewed for you. It works on the API only, not on the MCP server.",
+        "authorization_url": "https://app.asana.com/-/oauth_authorize",
+        "token_url": "https://app.asana.com/-/oauth_token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "default"
+        ],
+        "client": {
+          "setup": [
+            "Open Asana's developer console at app.asana.com/0/my-apps, choose Create new app and enter an app name. Where it asks for the app type, do not select \"MCP app\". A token from an MCP app works on the MCP server only.",
+            "In the sidebar, open OAuth and add this redirect URL: {redirect_url}",
+            "On the same OAuth page, under Permission scopes, turn on Full permissions. Asana refuses the sign-in (\"forbidden_scopes\") when the app is not registered for what is asked.",
+            "In the sidebar, open Manage distribution. Choose Specific workspaces and add each workspace whose members will sign in, or choose Any workspace. Save changes.",
+            "Copy the client ID and client secret from the OAuth page into the boxes below."
+          ]
+        },
+        "refresh": {
+          "default_lifetime_seconds": 3600
+        }
+      }
     }
   },
   "ashby": {
@@ -1111,7 +1215,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Ashby API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "attentive": {
     "api": {
@@ -1141,7 +1246,8 @@ export const api = {
     },
     "credentialLabels": {
       "app_key": "Attentive private app API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "attio": {
     "api": {
@@ -1185,6 +1291,37 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Attio API key"
+    },
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in with your Attio app",
+        "permissions": "What the scopes chosen for your app allow, in the workspace that approves it. This sign-in works on the API only.",
+        "authorization_url": "https://app.attio.com/authorize",
+        "token_url": "https://app.attio.com/oauth/token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "user_management:read",
+          "record_permission:read-write",
+          "object_configuration:read",
+          "list_entry:read-write",
+          "list_configuration:read",
+          "comment:read-write",
+          "task:read-write",
+          "note:read-write",
+          "webhook:read-write"
+        ],
+        "client": {
+          "setup": [
+            "Open the developer console at https://build.attio.com and choose New app in the sidebar.",
+            "Enter a name and a slug for the app, then create it.",
+            "On the OAuth tab, turn on OAuth 2.0.",
+            "Add this address as a redirect URI on the OAuth tab: {redirect_url}",
+            "On the Scopes tab, choose the scopes listed for this sign-in.",
+            "Copy the client ID and client secret from the OAuth tab into the boxes below."
+          ]
+        }
+      }
     }
   },
   "auth0": {
@@ -1226,7 +1363,8 @@ export const api = {
     ],
     "credentialLabels": {
       "management_token": "Management API access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "autotask": {
     "api": {
@@ -1269,7 +1407,8 @@ export const api = {
         "help": "Copy the numbered webservices host for your account from Autotask's zone table. Enter only the host."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "aws-cognito": {
     "api": {
@@ -1308,28 +1447,32 @@ export const api = {
     ],
     "credentialLabels": {
       "user_access_token": "Cognito user access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "aws-iam": {
     "api": {
       "type": "actions",
       "url": "https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountSummary.html"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "aws-lambda": {
     "api": {
       "type": "actions",
       "url": "https://docs.aws.amazon.com/lambda/latest/api/Welcome.html"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "aws-secrets-manager": {
     "api": {
       "type": "actions",
       "url": "https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_DescribeSecret.html"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "azure-ai-foundry": {
     "api": {
@@ -1384,7 +1527,8 @@ export const api = {
     ],
     "credentialLabels": {
       "arm_access_token": "Azure Resource Manager access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "azure-blob-storage": {
     "api": {
@@ -1439,7 +1583,8 @@ export const api = {
     ],
     "credentialLabels": {
       "arm_access_token": "Azure Resource Manager access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "azure-devops": {
     "api": {
@@ -1482,7 +1627,8 @@ export const api = {
     ],
     "credentialLabels": {
       "personal_access_token": "Organization-scoped Azure DevOps personal access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "azure-openai": {
     "api": {
@@ -1539,7 +1685,8 @@ export const api = {
     ],
     "credentialLabels": {
       "resource_api_key": "Azure OpenAI resource API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "bamboohr": {
     "api": {
@@ -1627,7 +1774,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "BambooHR API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "bannerbear": {
     "api": {
@@ -1660,7 +1808,8 @@ export const api = {
     },
     "credentialLabels": {
       "v5_api_key": "Bannerbear V5 API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "basecamp": {
     "api": {
@@ -1680,7 +1829,27 @@ export const api = {
         "account": "{accounts.0.name}"
       }
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "sign_in": {
+        "type": "oauth",
+        "label": "Sign in with Basecamp, using your own Launchpad app",
+        "permissions": "Act in Basecamp as the person who signs in: the documentation lists no scopes for this sign-in, so the pass carries that person's access to the Basecamp accounts they can use. Access tokens last 2 weeks and a refresh token renews them.",
+        "authorization_url": "https://launchpad.37signals.com/authorization/new",
+        "token_url": "https://launchpad.37signals.com/authorization/token",
+        "scopes": [],
+        "refresh": {
+          "default_lifetime_seconds": 1209600
+        },
+        "client": {
+          "setup": [
+            "At launchpad.37signals.com/integrations, register an app. You are given a client ID and a client secret.",
+            "Enter this as the redirect URI: {redirect_url}",
+            "Copy the client ID and client secret into the boxes below."
+          ]
+        }
+      }
+    }
   },
   "baserow": {
     "api": {
@@ -1724,7 +1893,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Baserow database token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "beehiiv": {
     "api": {
@@ -1767,7 +1937,8 @@ export const api = {
     ],
     "credentialLabels": {
       "publication_key": "Beehiiv publication-scoped API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "better-stack": {
     "api": {
@@ -1811,7 +1982,8 @@ export const api = {
     ],
     "credentialLabels": {
       "incidents_team_key": "Better Stack Incidents team API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "bigcommerce": {
     "api": {
@@ -1856,14 +2028,16 @@ export const api = {
     ],
     "credentialLabels": {
       "store_token": "BigCommerce store-level API access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "bill": {
     "api": {
       "type": "discovery",
       "url": "https://developer.bill.com/reference/api-reference-overview"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "bird": {
     "api": {
@@ -1902,7 +2076,8 @@ export const api = {
     ],
     "credentialLabels": {
       "workspace_key": "Bird Engagement workspace access key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "bitbucket": {
     "api": {
@@ -1930,7 +2105,27 @@ export const api = {
         "account": "{display_name}"
       }
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "consumer": {
+        "type": "oauth",
+        "label": "Sign in with your OAuth consumer",
+        "permissions": "Set on the OAuth consumer itself: Bitbucket ignores the scope requested at sign-in and uses the permissions chosen on the consumer.",
+        "authorization_url": "https://bitbucket.org/site/oauth2/authorize",
+        "token_url": "https://bitbucket.org/site/oauth2/access_token",
+        "scopes": [],
+        "client_auth": "client_secret_basic",
+        "client": {
+          "setup": [
+            "In Bitbucket, open your profile avatar, choose the workspace, then Settings, then Workspace settings.",
+            "Under Apps and features, select OAuth consumers, then Add consumer.",
+            "Enter a name. Set the callback URL to {redirect_url}",
+            "Choose the permissions the agent should have, including Webhooks if it will create webhooks, and save.",
+            "Expand the consumer, then copy its key and secret into the boxes below."
+          ]
+        }
+      }
+    }
   },
   "bitly": {
     "api": {
@@ -1967,14 +2162,16 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Bitly access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "bitwarden": {
     "api": {
       "type": "discovery",
       "url": "https://bitwarden.com/help/api/"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "bluesky": {
     "api": {
@@ -2015,7 +2212,8 @@ export const api = {
     },
     "credentialLabels": {
       "session_token": "Bluesky hosted session access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "box": {
     "api": {
@@ -2045,6 +2243,28 @@ export const api = {
     },
     "credentialLabels": {
       "dev_token": "Developer token"
+    },
+    "oauthCredentials": {
+      "oauth_app": {
+        "type": "oauth",
+        "label": "Sign in with your own Box OAuth 2.0 app",
+        "permissions": "Access to Box through the API as the person who signs in, within the application scopes enabled for the app in the Developer Console. Creating webhooks needs the manage_webhook scope (Box describes it as creating webhooks programmatically through the API).",
+        "authorization_url": "https://account.box.com/api/oauth2/authorize",
+        "token_url": "https://api.box.com/oauth2/token",
+        "client_auth": "client_secret_post",
+        "scopes": [],
+        "client": {
+          "setup": [
+            "In the Box Developer Console, create a Custom App that uses User Authentication (OAuth 2.0).",
+            "Copy the Client ID and Client Secret into the boxes below.",
+            "Add this as a redirect URI in the app's configuration: {redirect_url}",
+            "Enable the application scopes you need, including manage_webhook if webhooks are to be created through the API."
+          ]
+        },
+        "refresh": {
+          "rotates": true
+        }
+      }
     }
   },
   "braintree": {
@@ -2135,7 +2355,8 @@ export const api = {
         ]
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "brandfetch": {
     "api": {
@@ -2180,7 +2401,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Brandfetch API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "brave-search": {
     "api": {
@@ -2222,7 +2444,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Brave Search API subscription key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "braze": {
     "api": {
@@ -2266,7 +2489,8 @@ export const api = {
     ],
     "credentialLabels": {
       "rest_key": "Braze segment-list REST API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "brevo": {
     "api": {
@@ -2303,7 +2527,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Brevo API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "bright-data": {
     "api": {
@@ -2332,14 +2557,16 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Bright Data API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "browserless": {
     "api": {
       "type": "actions",
       "url": "https://docs.browserless.io/open-api/overview"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "bubble": {
     "api": {
@@ -2398,7 +2625,8 @@ export const api = {
     "credentialLabels": {
       "user_token": "Bubble app user token",
       "api_token": "Bubble administrator API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "buffer": {
     "api": {
@@ -2426,6 +2654,27 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Buffer personal API key"
+    },
+    "oauthCredentials": {
+      "api_app": {
+        "type": "oauth",
+        "label": "Buffer API app sign-in",
+        "permissions": "Requests account and post read scopes for the Buffer user who authorizes the registered confidential client.",
+        "authorization_url": "https://auth.buffer.com/auth",
+        "token_url": "https://auth.buffer.com/token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "account:read",
+          "posts:read"
+        ],
+        "client": {
+          "setup": [
+            "As an organization owner, register a confidential app under Buffer Settings, then API.",
+            "Register this callback URL: {redirect_url}",
+            "Enter the issued client ID and client secret. Buffer requires PKCE with S256 for the authorization code flow."
+          ]
+        }
+      }
     }
   },
   "bugsnag": {
@@ -2483,7 +2732,8 @@ export const api = {
     ],
     "credentialLabels": {
       "personal_token": "BugSnag personal auth token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "buildkite": {
     "api": {
@@ -2528,7 +2778,8 @@ export const api = {
     },
     "credentialLabels": {
       "rest_read_token": "Buildkite scoped API access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "buttondown": {
     "api": {
@@ -2570,7 +2821,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Buttondown API credentials"
-    }
+    },
+    "oauthCredentials": {}
   },
   "calcom": {
     "api": {
@@ -2596,7 +2848,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "calendly": {
     "api": {
@@ -2625,6 +2878,27 @@ export const api = {
     },
     "credentialLabels": {
       "token": "Personal access token"
+    },
+    "oauthCredentials": {
+      "oauth_app": {
+        "type": "oauth",
+        "label": "Sign in with your own Calendly OAuth app",
+        "permissions": "Access to Calendly through the API as the person who signs in, within the scopes chosen when the app was created. Calendly requires PKCE with S256 for every OAuth app.",
+        "authorization_url": "https://auth.calendly.com/oauth/authorize",
+        "token_url": "https://auth.calendly.com/oauth/token",
+        "scopes": [],
+        "client_auth": "client_secret_basic",
+        "client": {
+          "setup": [
+            "In Calendly, open the Profile menu and choose Developer (or go to the developer site and sign in).",
+            "On the OAuth apps tab, choose Create OAuth app.",
+            "Enter a name (letters, numbers, hyphens and spaces only), an environment type and one redirect URI.",
+            "Use this as the redirect URI: {redirect_url}",
+            "Choose at least one scope (webhooks:write and users:read are needed for webhooks and to connect), then create the app.",
+            "Copy the client ID and client secret into the boxes below. Calendly shows the secret and the webhook signing key once, so save the signing key as well."
+          ]
+        }
+      }
     }
   },
   "campaign-monitor": {
@@ -2663,7 +2937,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Campaign Monitor account API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "canva": {
     "api": {
@@ -2691,7 +2966,26 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "connect_app": {
+        "type": "oauth",
+        "label": "Canva Connect app",
+        "permissions": "Authorize the app with profile:read to read the selected user's Canva identity and profile. The user approves the scopes assigned to the app.",
+        "authorization_url": "https://www.canva.com/api/oauth/authorize",
+        "token_url": "https://api.canva.com/rest/v1/oauth/token",
+        "client_auth": "client_secret_basic",
+        "scopes": [
+          "profile:read"
+        ],
+        "client": {
+          "setup": [
+            "In the Canva Developer Portal, create an app with REST APIs enabled and grant Profile read.",
+            "In the app's Outside Canva settings, add {redirect_url} to Redirect URLs and copy the app credentials."
+          ]
+        }
+      }
+    }
   },
   "chargebee": {
     "api": {
@@ -2743,7 +3037,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Chargebee Billing read-only API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "chatwoot": {
     "api": {
@@ -2791,7 +3086,8 @@ export const api = {
     ],
     "credentialLabels": {
       "user_token": "Chatwoot account user's personal access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "checkly": {
     "api": {
@@ -2836,7 +3132,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Checkly API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "checkout-com": {
     "api": {
@@ -2886,7 +3183,8 @@ export const api = {
     ],
     "credentialLabels": {
       "secret_api_key": "Checkout.com secret API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "chroma": {
     "api": {
@@ -2930,7 +3228,8 @@ export const api = {
     ],
     "credentialLabels": {
       "database_key": "Chroma Cloud database API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "circle": {
     "api": {
@@ -2961,7 +3260,8 @@ export const api = {
     },
     "credentialLabels": {
       "admin_v2_token": "Circle Admin API v2 token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "circleci": {
     "api": {
@@ -2986,7 +3286,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_token": "Personal API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "clay": {
     "api": {
@@ -3018,14 +3319,16 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Clay Public API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "clearbit": {
     "api": {
       "type": "discovery",
       "url": "https://clearbit.com/changelog"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "clerk": {
     "api": {
@@ -3052,7 +3355,8 @@ export const api = {
     },
     "credentialLabels": {
       "secret_key": "Secret key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "clickfunnels": {
     "api": {
@@ -3101,7 +3405,8 @@ export const api = {
     ],
     "credentialLabels": {
       "token": "ClickFunnels API access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "clickhouse": {
     "api": {
@@ -3133,7 +3438,8 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "clickup": {
     "api": {
@@ -3162,6 +3468,25 @@ export const api = {
     },
     "credentialLabels": {
       "token": "Personal API token"
+    },
+    "oauthCredentials": {
+      "api_app": {
+        "type": "oauth",
+        "label": "Sign in with your ClickUp app",
+        "permissions": "The same access through the API that the signed-in person has, in the Workspaces they authorize. ClickUp documents no scopes. The access token currently does not expire. This sign-in works on the API only.",
+        "authorization_url": "https://app.clickup.com/api",
+        "token_url": "https://api.clickup.com/api/v2/oauth/token",
+        "client_auth": "client_secret_post",
+        "scopes": [],
+        "client": {
+          "setup": [
+            "Only a Workspace owner or admin can create an app. Click your avatar, choose Settings, then Apps in the sidebar.",
+            "Choose Create new app and enter an app name.",
+            "Add this redirect URL: {redirect_url}",
+            "Copy the app's client ID and client secret into the boxes below."
+          ]
+        }
+      }
     }
   },
   "clockify": {
@@ -3247,7 +3572,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Clockify API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "close": {
     "api": {
@@ -3282,7 +3608,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "cloudconvert": {
     "api": {
@@ -3315,7 +3642,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "CloudConvert API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "cloudflare": {
     "api": {
@@ -3343,7 +3671,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_token": "API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "cloudinary": {
     "api": {
@@ -3414,7 +3743,8 @@ export const api = {
         ]
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "cohere": {
     "api": {
@@ -3457,14 +3787,16 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Cohere Platform API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "coinbase": {
     "api": {
       "type": "discovery",
       "url": "https://docs.cdp.coinbase.com/coinbase-app/advanced-trade-apis/overview"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "coingecko": {
     "api": {
@@ -3489,7 +3821,8 @@ export const api = {
     },
     "credentialLabels": {
       "pro_api_key": "CoinGecko Pro API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "confluence": {
     "api": {
@@ -3528,7 +3861,8 @@ export const api = {
         "pattern": "^[A-Za-z0-9-]+$"
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "constant-contact": {
     "api": {
@@ -3559,7 +3893,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "V3 OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "contentful": {
     "api": {
@@ -3581,7 +3916,8 @@ export const api = {
     },
     "credentialLabels": {
       "token": "Contentful personal access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "copper": {
     "api": {
@@ -3628,7 +3964,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Copper Developer API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "crisp": {
     "api": {
@@ -3673,7 +4010,8 @@ export const api = {
         "help": "Enter the website identifier for an installation of your Crisp plugin."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "crowdstrike": {
     "api": {
@@ -3716,7 +4054,8 @@ export const api = {
         "help": "Enter api.crowdstrike.com, api.us-2.crowdstrike.com, or api.eu-1.crowdstrike.com for the tenant's commercial cloud."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "crunchbase": {
     "api": {
@@ -3757,7 +4096,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Crunchbase REST API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "culture-amp": {
     "api": {
@@ -3804,7 +4144,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Short-lived Culture Amp access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "cursor": {
     "api": {
@@ -3837,7 +4178,8 @@ export const api = {
     },
     "credentialLabels": {
       "cloud_agents_api_key": "Cursor Cloud Agents API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "customer-io": {
     "api": {
@@ -3901,7 +4243,8 @@ export const api = {
     ],
     "credentialLabels": {
       "app_key": "Customer.io private workspace key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "databricks": {
     "api": {
@@ -3945,7 +4288,8 @@ export const api = {
     ],
     "credentialLabels": {
       "workspace_token": "Databricks workspace user access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "datocms": {
     "api": {
@@ -3975,7 +4319,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "DatoCMS Content Management API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "dbt-cloud": {
     "api": {
@@ -4032,7 +4377,8 @@ export const api = {
     ],
     "credentialLabels": {
       "token": "dbt API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "deel": {
     "api": {
@@ -4070,7 +4416,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Deel organization API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "deepgram": {
     "api": {
@@ -4102,7 +4449,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Deepgram API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "deepl": {
     "api": {
@@ -4173,7 +4521,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "DeepL API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "dialpad": {
     "api": {
@@ -4205,7 +4554,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Dialpad company API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "digitalocean": {
     "api": {
@@ -4238,6 +4588,26 @@ export const api = {
     },
     "credentialLabels": {
       "token": "Personal access token"
+    },
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in with your own DigitalOcean OAuth app",
+        "permissions": "What the signed-in person approves on the consent screen, as their own DigitalOcean account or team. Tokens it makes start with doo_v1_ and are renewed with a refresh token that works once.",
+        "authorization_url": "https://cloud.digitalocean.com/v1/oauth/authorize",
+        "token_url": "https://cloud.digitalocean.com/v1/oauth/token",
+        "scopes": [],
+        "refresh": {
+          "rotates": true
+        },
+        "client": {
+          "setup": [
+            "Open https://cloud.digitalocean.com/account/api/applications/new and register a new application.",
+            "Give it the callback URL {redirect_url}.",
+            "Copy the client ID and the client secret."
+          ]
+        }
+      }
     }
   },
   "discord": {
@@ -4268,7 +4638,8 @@ export const api = {
     },
     "credentialLabels": {
       "bot_token": "Bot token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "discourse": {
     "api": {
@@ -4318,7 +4689,8 @@ export const api = {
         }
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "docker-hub": {
     "api": {
@@ -4369,7 +4741,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Short-lived Docker Hub bearer token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "docusign": {
     "api": {
@@ -4416,7 +4789,29 @@ export const api = {
         ]
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "oauth_app": {
+        "type": "oauth",
+        "label": "Sign in with your own Docusign integration key",
+        "permissions": "Access to Docusign eSignature as the person who signs in, through the MCP tools and the API, within the scopes requested. Docusign says the integration key is the client ID and the secret key proves the app. The signature scope covers eSignature.",
+        "authorization_url": "https://{environment.account}/oauth/auth",
+        "token_url": "https://{environment.account}/oauth/token",
+        "scopes": [
+          "signature"
+        ],
+        "client_auth": "client_secret_basic",
+        "client": {
+          "setup": [
+            "In the Docusign developer account, open Apps and Keys and add an app. Its integration key is the client ID.",
+            "Under Authentication, add a secret key and copy it when it is shown. Docusign shows its full value only once.",
+            "Add this as a redirect URI on the app: {redirect_url}",
+            "Copy the integration key and the secret key into the boxes below.",
+            "For the MCP server, Docusign says a production account must request that the integration key be allowed before it can connect."
+          ]
+        }
+      }
+    }
   },
   "drata": {
     "api": {
@@ -4479,7 +4874,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Drata API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "drift": {
     "api": {
@@ -4505,7 +4901,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Installed Drift app access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "drip": {
     "api": {
@@ -4539,7 +4936,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Drip API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "dropbox": {
     "api": {
@@ -4561,7 +4959,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Dropbox access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "dropcontact": {
     "api": {
@@ -4593,14 +4992,16 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Dropcontact API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "drupal": {
     "api": {
       "type": "discovery",
       "url": "https://www.drupal.org/docs/core-modules-and-themes/core-modules/jsonapi-module"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "dub": {
     "api": {
@@ -4635,7 +5036,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Dub workspace API key with Domains read access"
-    }
+    },
+    "oauthCredentials": {}
   },
   "dynatrace": {
     "api": {
@@ -4681,7 +5083,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Dynatrace Classic access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "easypost": {
     "api": {
@@ -4721,7 +5124,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "EasyPost API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "ebay": {
     "api": {
@@ -4747,7 +5151,8 @@ export const api = {
     },
     "credentialLabels": {
       "user_token": "eBay Identity API user access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "elasticsearch": {
     "api": {
@@ -4794,7 +5199,8 @@ export const api = {
     ],
     "credentialLabels": {
       "elasticsearch_api_key": "Elasticsearch API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "elevenlabs": {
     "api": {
@@ -4839,7 +5245,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "ElevenLabs API key with Voices read access"
-    }
+    },
+    "oauthCredentials": {}
   },
   "etsy": {
     "api": {
@@ -4864,7 +5271,8 @@ export const api = {
     },
     "credentialLabels": {
       "application_key": "Etsy application key (keystring:shared_secret)"
-    }
+    },
+    "oauthCredentials": {}
   },
   "eventbrite": {
     "api": {
@@ -4900,14 +5308,16 @@ export const api = {
     },
     "credentialLabels": {
       "private_token": "Eventbrite private token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "evernote": {
     "api": {
       "type": "discovery",
       "url": "https://dev.evernote.com/legacy"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "exa": {
     "api": {
@@ -4945,21 +5355,24 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Exa API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "expensify": {
     "api": {
       "type": "discovery",
       "url": "https://integrations.expensify.com/Integration-Server/doc/index.html"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "facebook-lead-ads": {
     "api": {
       "type": "actions",
       "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/lead-ads/retrieving"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "facebook-messenger": {
     "api": {
@@ -5008,7 +5421,8 @@ export const api = {
     },
     "credentialLabels": {
       "page_access_token": "Page access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "facebook-pages": {
     "api": {
@@ -5048,7 +5462,8 @@ export const api = {
     ],
     "credentialLabels": {
       "page_token": "Facebook Page access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "fathom-analytics": {
     "api": {
@@ -5087,7 +5502,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Fathom Analytics API credentials"
-    }
+    },
+    "oauthCredentials": {}
   },
   "fathom": {
     "api": {
@@ -5128,7 +5544,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Fathom API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "figma": {
     "api": {
@@ -5181,6 +5598,46 @@ export const api = {
     ],
     "credentialLabels": {
       "token": "Personal access token"
+    },
+    "oauthCredentials": {
+      "oauth_app": {
+        "type": "oauth",
+        "label": "Sign in with your own Figma OAuth app",
+        "permissions": "Access to Figma through the API as the person who signs in: reading files, their metadata, versions, comments, dev resources, published components and styles, folders and webhooks, and writing comments, reactions, dev resources and webhooks. Scopes never add to what that person can open in Figma. A draft app signs in only its creator and the plan's admins, and a private app only people in the team or organization it belongs to. This sign-in works on the API only.",
+        "authorization_url": "https://www.figma.com/oauth",
+        "token_url": "https://{version.api}/v1/oauth/token",
+        "refresh": {
+          "url": "https://{version.api}/v1/oauth/refresh"
+        },
+        "client_auth": "client_secret_basic",
+        "scopes": [
+          "current_user:read",
+          "file_comments:read",
+          "file_comments:write",
+          "file_content:read",
+          "file_dev_resources:read",
+          "file_dev_resources:write",
+          "file_metadata:read",
+          "file_versions:read",
+          "folder_metadata:read",
+          "folders:read",
+          "library_assets:read",
+          "library_content:read",
+          "team_library_content:read",
+          "webhooks:read",
+          "webhooks:write"
+        ],
+        "client": {
+          "setup": [
+            "Go to figma.com/developers/apps and click Create a new app. Enter a name, select the team or organization the app belongs to, and click Create.",
+            "Copy the Client ID and Client Secret into the boxes below. Figma shows the secret only this once.",
+            "In the app's configuration, on the OAuth credentials page, click Add a redirect URL and add: {redirect_url}",
+            "On the OAuth scopes page, select: current_user:read, file_comments:read, file_comments:write, file_content:read, file_dev_resources:read, file_dev_resources:write, file_metadata:read, file_versions:read, folder_metadata:read, folders:read, library_assets:read, library_content:read, team_library_content:read, webhooks:read and webhooks:write.",
+            "On the Publish page keep the app private, which is the default. Figma says the operations that need folders:read cannot be used with public apps, and it reviews a public app before it can sign anyone in.",
+            "Add the logo and description Figma asks for, review the scopes, and click Publish. Until then the app is a draft, and only you and your plan's admins can sign in with it."
+          ]
+        }
+      }
     }
   },
   "fillout": {
@@ -5249,7 +5706,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Fillout organization API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "firebase": {
     "api": {
@@ -5285,7 +5743,30 @@ export const api = {
         "help": "Enter the project ID shown in Project settings in the Firebase console."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "management_oauth": {
+        "type": "oauth",
+        "label": "Sign in with your Google OAuth client",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/firebase.readonly"
+        ],
+        "permissions": "Read Firebase data and settings within the signed-in user's IAM permissions. The check reads project metadata and the action lists registered web apps.",
+        "client": {
+          "setup": [
+            "Enable the Firebase Management API for your Google Cloud project and create a Web application OAuth client.",
+            "Register this authorized redirect URI: {redirect_url}",
+            "Use a Google Account with firebase.projects.get and firebase.clients.list on the selected project."
+          ]
+        }
+      }
+    }
   },
   "firecrawl": {
     "api": {
@@ -5327,6 +5808,29 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Firecrawl team API key"
+    },
+    "oauthCredentials": {
+      "api_app": {
+        "type": "oauth",
+        "label": "Firecrawl REST app sign-in",
+        "permissions": "The firecrawl:global scope grants full REST API access on the team the user selects and uses that team's credits.",
+        "authorization_url": "https://www.firecrawl.dev/api/oauth/authorize",
+        "token_url": "https://www.firecrawl.dev/api/oauth/token",
+        "client_auth": "none",
+        "authorization_params": {
+          "resource": "https://api.firecrawl.dev/"
+        },
+        "scopes": [
+          "firecrawl:global"
+        ],
+        "client": {
+          "setup": [
+            "Use a public client registered through Firecrawl Dynamic Client Registration, or host a client ID metadata document over HTTPS.",
+            "Use this exact callback URL: {redirect_url}",
+            "Use S256 PKCE and the REST API resource https://api.firecrawl.dev/ in the authorization code flow."
+          ]
+        }
+      }
     }
   },
   "fireflies": {
@@ -5348,7 +5852,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Fireflies.ai API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "fivetran": {
     "api": {
@@ -5389,7 +5894,8 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "fly-io": {
     "api": {
@@ -5437,7 +5943,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Machines API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "form-io": {
     "api": {
@@ -5486,7 +5993,8 @@ export const api = {
     ],
     "credentialLabels": {
       "user_session": "Form.io user session JWT"
-    }
+    },
+    "oauthCredentials": {}
   },
   "formstack": {
     "api": {
@@ -5529,7 +6037,8 @@ export const api = {
     },
     "credentialLabels": {
       "personal_token": "Formstack Forms V2025 personal access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "freshbooks": {
     "api": {
@@ -5564,7 +6073,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "FreshBooks OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "freshdesk": {
     "api": {
@@ -5596,7 +6106,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Freshdesk API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "freshsales": {
     "api": {
@@ -5653,7 +6164,8 @@ export const api = {
     ],
     "credentialLabels": {
       "user_key": "Freshsales user API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "freshservice": {
     "api": {
@@ -5706,7 +6218,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Freshservice API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "front": {
     "api": {
@@ -5735,6 +6248,29 @@ export const api = {
     },
     "credentialLabels": {
       "api_token": "Front API token"
+    },
+    "oauthCredentials": {
+      "api_oauth": {
+        "type": "oauth",
+        "label": "Sign in with Front, using your own Front app",
+        "permissions": "What the app's OAuth feature was set up to allow on Front's Core API (its features, namespaces and permissions), for the Front company of the admin who authorizes it. Access tokens last 60 minutes; refresh tokens six months.",
+        "authorization_url": "https://app.frontapp.com/oauth/authorize",
+        "token_url": "https://app.frontapp.com/oauth/token",
+        "client_auth": "client_secret_basic",
+        "scopes": [],
+        "refresh": {
+          "default_lifetime_seconds": 3600
+        },
+        "client": {
+          "setup": [
+            "In Front, open Settings, then Company, then Developers, and choose Create app (company admins only).",
+            "On the app's Features tab choose Add feature, then OAuth, then Enable OAuth.",
+            "Under Add Redirect URL, add this address: {redirect_url}",
+            "Choose the features, namespaces and permissions the token needs, then save.",
+            "Copy the client ID and client secret into the boxes below."
+          ]
+        }
+      }
     }
   },
   "fullstory": {
@@ -5796,7 +6332,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Fullstory API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "gainsight": {
     "api": {
@@ -5846,7 +6383,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_key": "Gainsight CS REST Access Key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "gamma": {
     "api": {
@@ -5880,7 +6418,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Gamma API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "getresponse": {
     "api": {
@@ -5909,14 +6448,16 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "GetResponse API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "ghost": {
     "api": {
       "type": "actions",
       "url": "https://docs.ghost.org/content-api"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "gitea": {
     "api": {
@@ -5950,7 +6491,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Gitea API credentials"
-    }
+    },
+    "oauthCredentials": {}
   },
   "github": {
     "api": {
@@ -6011,6 +6553,28 @@ export const api = {
     },
     "credentialLabels": {
       "token": "Personal access token"
+    },
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in with your GitHub App",
+        "permissions": "Set on the GitHub App itself, not requested at sign-in. The person signing in can only grant what both they and the app are allowed to do.",
+        "authorization_url": "https://github.com/login/oauth/authorize",
+        "token_url": "https://github.com/login/oauth/access_token",
+        "client_auth": "client_secret_post",
+        "scopes": [],
+        "client": {
+          "setup": [
+            "Register a GitHub App at github.com/settings/apps/new.",
+            "Set its callback URL to: {redirect_url}",
+            "Choose the repository and account permissions the agent should have.",
+            "Generate a client secret, then copy the client ID and secret into the boxes below."
+          ]
+        },
+        "refresh": {
+          "rotates": true
+        }
+      }
     }
   },
   "gitlab": {
@@ -6066,6 +6630,32 @@ export const api = {
     "credentialLabels": {
       "fine_grained_token": "Fine-grained personal access token",
       "legacy_token": "Legacy personal, project or group access token"
+    },
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in with your GitLab application",
+        "permissions": "The api scope, as the person who signs in: complete read and write access to the API, including all groups and projects, the container registry, the dependency proxy and the package registry. This sign-in is used on the API only.",
+        "authorization_url": "https://{host}/oauth/authorize",
+        "token_url": "https://{host}/oauth/token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "api"
+        ],
+        "client": {
+          "setup": [
+            "On the GitLab you entered above (gitlab.com, or your self-managed or Dedicated instance; register the application on that same one), select your avatar, then Edit profile, then Access > Applications, and choose Add new application.",
+            "Enter a name, and as the Redirect URI enter: {redirect_url}",
+            "Select the api scope, then Save application.",
+            "Copy the Application ID (the client ID) and the Secret into the boxes below."
+          ]
+        },
+        "refresh": {
+          "rotates": true,
+          "default_lifetime_seconds": 7200,
+          "include_redirect_uri": true
+        }
+      }
     }
   },
   "gmail": {
@@ -6083,7 +6673,33 @@ export const api = {
         "account": "{emailAddress}"
       }
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "api_sign_in": {
+        "type": "oauth",
+        "label": "Sign in with your Google Cloud OAuth app",
+        "permissions": "Acts as the Google account that signs in, within the Gmail scopes granted: read mail (gmail.readonly), create drafts and send (gmail.compose) and read, write and send mail without permanent deletion (gmail.modify). Gmail classes all three as restricted scopes.",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/gmail.readonly",
+          "https://www.googleapis.com/auth/gmail.compose",
+          "https://www.googleapis.com/auth/gmail.modify"
+        ],
+        "client": {
+          "setup": [
+            "Open the Google Auth Platform Clients page (https://console.developers.google.com/auth/clients) and choose Create Client.",
+            "Select the Web application application type.",
+            "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
+            "Copy the client ID and client secret into the boxes below."
+          ]
+        }
+      }
+    }
   },
   "gocardless": {
     "api": {
@@ -6153,7 +6769,8 @@ export const api = {
     ],
     "credentialLabels": {
       "token": "GoCardless API access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "gong": {
     "api": {
@@ -6204,7 +6821,8 @@ export const api = {
         }
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "google-ads": {
     "api": {
@@ -6233,7 +6851,30 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "google_oauth": {
+        "type": "oauth",
+        "label": "Sign in to Google Ads",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/adwords"
+        ],
+        "permissions": "Acts within the signed-in person's Google Ads account roles. The scope allows reads and writes where those roles permit.",
+        "client": {
+          "setup": [
+            "Enable the Google Ads API and create a Web application OAuth client in the Google Cloud project.",
+            "Check that the project has access to the intended test or production accounts.",
+            "Register this authorized redirect URI: {redirect_url}"
+          ]
+        }
+      }
+    }
   },
   "google-agent-search": {
     "api": {
@@ -6283,7 +6924,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Google Cloud access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "google-analytics": {
     "api": {
@@ -6303,7 +6945,33 @@ export const api = {
         "account": "{accountSummaries.0.displayName}"
       }
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "api_sign_in": {
+        "type": "oauth",
+        "label": "Sign in with your Google Cloud OAuth app",
+        "permissions": "Acts as the Google account that signs in, within the scopes granted: see and download Google Analytics data (analytics.readonly) and edit Google Analytics management entities (analytics.edit).",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/analytics.readonly",
+          "https://www.googleapis.com/auth/analytics.edit"
+        ],
+        "client": {
+          "setup": [
+            "Open the Google Auth Platform Clients page (https://console.developers.google.com/auth/clients) and choose Create Client.",
+            "Select the Web application application type.",
+            "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
+            "Enable the Google Analytics Admin API in the same Google Cloud project.",
+            "Copy the client ID and client secret into the boxes below."
+          ]
+        }
+      }
+    }
   },
   "google-bigquery": {
     "api": {
@@ -6347,7 +7015,29 @@ export const api = {
         "label": "BigQuery dataset ID"
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "google_oauth": {
+        "type": "oauth",
+        "label": "Sign in with your Google OAuth client",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/bigquery.readonly"
+        ],
+        "permissions": "The check requires permission to read metadata for the configured dataset. The credential follows the caller's BigQuery role.",
+        "client": {
+          "setup": [
+            "Enable BigQuery API and create a web OAuth client.",
+            "Register this callback in the client's redirect URIs: {redirect_url}"
+          ]
+        }
+      }
+    }
   },
   "google-books": {
     "api": {
@@ -6385,7 +7075,29 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "google_oauth": {
+        "type": "oauth",
+        "label": "Sign in with your Google OAuth client",
+        "permissions": "Google publishes a single Books OAuth scope that can manage the user's books. The credential check reads one shelf's metadata. The named action requests public bibliographic fields for one volume.",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/books"
+        ],
+        "client": {
+          "setup": [
+            "Enable the Books API and create a web OAuth client in Google Cloud.",
+            "Register this callback in the OAuth client redirect URIs: {redirect_url}"
+          ]
+        }
+      }
+    }
   },
   "google-business-profile": {
     "api": {
@@ -6416,7 +7128,30 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "google_oauth": {
+        "type": "oauth",
+        "label": "Sign in with your Google OAuth client",
+        "permissions": "Use a Google account with access to the intended Business Profile and an approved Google Cloud project. The business.manage scope can also edit managed profiles. The catalog only reads account metadata.",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/business.manage"
+        ],
+        "client": {
+          "setup": [
+            "Request Business Profile API access for your Google Cloud project. Google requires applicants to manage a verified profile active for at least 60 days and have a website for that business.",
+            "Enable My Business Account Management API in the approved project and create a web OAuth client.",
+            "Register this callback in the OAuth client redirect URIs: {redirect_url}"
+          ]
+        }
+      }
+    }
   },
   "google-calendar": {
     "api": {
@@ -6433,7 +7168,34 @@ export const api = {
         "account": "{id}"
       }
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "api_sign_in": {
+        "type": "oauth",
+        "label": "Sign in with your Google Cloud OAuth app",
+        "permissions": "Acts as the Google account that signs in: list its calendars (calendar.calendarlist.readonly), read free/busy (calendar.events.freebusy), read events (calendar.events.readonly) and create and change events (calendar.events).",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+          "https://www.googleapis.com/auth/calendar.events.freebusy",
+          "https://www.googleapis.com/auth/calendar.events.readonly",
+          "https://www.googleapis.com/auth/calendar.events"
+        ],
+        "client": {
+          "setup": [
+            "Open the Google Auth Platform Clients page (https://console.developers.google.com/auth/clients) and choose Create Client.",
+            "Select the Web application application type.",
+            "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
+            "Copy the client ID and client secret into the boxes below."
+          ]
+        }
+      }
+    }
   },
   "google-chat": {
     "api": {
@@ -6449,7 +7211,34 @@ export const api = {
         "request": "GET /v1/spaces"
       }
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "api_sign_in": {
+        "type": "oauth",
+        "label": "Sign in with your Google Cloud OAuth app",
+        "permissions": "Acts as the Google account that signs in, within the Chat scopes granted: view its conversations and spaces (chat.spaces.readonly), view their members (chat.memberships.readonly), see messages (chat.messages.readonly) and compose and send messages (chat.messages.create). Messages it sends show that person as the sender.",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/chat.spaces.readonly",
+          "https://www.googleapis.com/auth/chat.memberships.readonly",
+          "https://www.googleapis.com/auth/chat.messages.readonly",
+          "https://www.googleapis.com/auth/chat.messages.create"
+        ],
+        "client": {
+          "setup": [
+            "Open the Google Auth Platform Clients page (https://console.developers.google.com/auth/clients) and choose Create Client.",
+            "Select the Web application application type.",
+            "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
+            "Copy the client ID and client secret into the boxes below."
+          ]
+        }
+      }
+    }
   },
   "google-cloud-pubsub": {
     "api": {
@@ -6498,7 +7287,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_token": "Google Cloud OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "google-cloud-storage": {
     "api": {
@@ -6542,7 +7332,29 @@ export const api = {
         "help": "Enter the bucket name shown in the Cloud Storage console, without gs:// or an object path."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "google_oauth": {
+        "type": "oauth",
+        "label": "Sign in with your Google OAuth client",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/devstorage.read_only"
+        ],
+        "permissions": "Use an identity with storage.buckets.get on the selected bucket, such as the bucket-level Storage Bucket Viewer role (roles/storage.bucketViewer, Beta). The OAuth scope limits the access token to reads, and Cloud IAM grants the underlying bucket access.",
+        "client": {
+          "setup": [
+            "Enable Cloud Storage API and create a web OAuth client in Google Cloud.",
+            "Register this callback in the OAuth client redirect URIs: {redirect_url}"
+          ]
+        }
+      }
+    }
   },
   "google-contacts": {
     "api": {
@@ -6569,7 +7381,29 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "contacts_oauth": {
+        "type": "oauth",
+        "label": "Sign in to Google Contacts",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/contacts.readonly"
+        ],
+        "permissions": "Read the signed-in person's Contacts.",
+        "client": {
+          "setup": [
+            "Enable People API for the Google Cloud project, then create a Web application OAuth client.",
+            "Register this authorized redirect URI: {redirect_url}"
+          ]
+        }
+      }
+    }
   },
   "google-drive": {
     "api": {
@@ -6586,7 +7420,32 @@ export const api = {
         "account": "{user.emailAddress}"
       }
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "api_sign_in": {
+        "type": "oauth",
+        "label": "Sign in with your Google Cloud OAuth app",
+        "permissions": "Acts as the Google account that signs in: read all its files (drive.readonly) and see and change files the app creates or opens (drive.file).",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        "client": {
+          "setup": [
+            "Open the Google Auth Platform Clients page (https://console.developers.google.com/auth/clients) and choose Create Client.",
+            "Select the Web application application type.",
+            "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
+            "Copy the client ID and client secret into the boxes below."
+          ]
+        }
+      }
+    }
   },
   "google-groups": {
     "api": {
@@ -6626,7 +7485,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_token": "Google Workspace OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "google-maps": {
     "api": {
@@ -6669,7 +7529,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Google Maps Platform API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "google-meet": {
     "api": {
@@ -6709,7 +7570,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_token": "Google Meet OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "google-search-console": {
     "api": {
@@ -6737,7 +7599,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_token": "Google Search Console OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "google-slides": {
     "api": {
@@ -6773,7 +7636,29 @@ export const api = {
         "label": "Google Slides presentation ID"
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "google_oauth": {
+        "type": "oauth",
+        "label": "Sign in to Google Slides",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/presentations.readonly"
+        ],
+        "permissions": "Read presentations the signed-in person can access.",
+        "client": {
+          "setup": [
+            "Enable Google Slides API and create a web OAuth client in the project.",
+            "Register this authorized redirect URI: {redirect_url}"
+          ]
+        }
+      }
+    }
   },
   "google-tasks": {
     "api": {
@@ -6789,7 +7674,32 @@ export const api = {
         "request": "GET /tasks/v1/users/@me/lists"
       }
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "api_sign_in": {
+        "type": "oauth",
+        "label": "Sign in with your Google Cloud OAuth app",
+        "permissions": "Acts as the Google account that signs in, within the Tasks scopes granted: view tasks (tasks.readonly) and create, edit, organize and delete all tasks (tasks).",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/tasks",
+          "https://www.googleapis.com/auth/tasks.readonly"
+        ],
+        "client": {
+          "setup": [
+            "Open the Google Auth Platform Clients page (https://console.developers.google.com/auth/clients) and choose Create Client.",
+            "Select the Web application application type.",
+            "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
+            "Copy the client ID and client secret into the boxes below."
+          ]
+        }
+      }
+    }
   },
   "google-translate": {
     "api": {
@@ -6827,7 +7737,29 @@ export const api = {
         "label": "Google Cloud project ID"
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "google_oauth": {
+        "type": "oauth",
+        "label": "Sign in to Google Cloud Translation",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/cloud-translation"
+        ],
+        "permissions": "The language-list request needs cloudtranslate.generalModels.get. For user OAuth, the quota project also requires serviceusage.services.use, included in the Service Usage Consumer role.",
+        "client": {
+          "setup": [
+            "Enable Cloud Translation API in the Cloud project and create a web OAuth client.",
+            "Register this authorized redirect URI: {redirect_url}"
+          ]
+        }
+      }
+    }
   },
   "google-vertex-ai": {
     "api": {
@@ -6871,7 +7803,30 @@ export const api = {
         "help": "Enter the region of those endpoints, such as us-central1."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "google_oauth": {
+        "type": "oauth",
+        "label": "Sign in with your Google OAuth client",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/aiplatform"
+        ],
+        "permissions": "The aiplatform OAuth scope allows other operations within the signed-in principal's IAM grants. Use a dedicated principal with a custom role granting aiplatform.endpoints.list in the selected project.",
+        "client": {
+          "setup": [
+            "Enable the Agent Platform API (aiplatform.googleapis.com) and create a Web application OAuth client in Google Cloud.",
+            "Register this exact authorized redirect URI: {redirect_url}",
+            "Select a project and region where the caller can list at least one endpoint to verify credential access."
+          ]
+        }
+      }
+    }
   },
   "google-workspace-admin": {
     "api": {
@@ -6904,7 +7859,30 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "google_oauth": {
+        "type": "oauth",
+        "label": "Sign in with your Google OAuth client",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scopes": [
+          "https://www.googleapis.com/auth/admin.directory.user.readonly"
+        ],
+        "permissions": "Reads Directory users and aliases within the Workspace administrator's privileges. Use a delegated admin with Users Read access for the organizational units you intend to read.",
+        "client": {
+          "setup": [
+            "Enable the Admin SDK API in your Google Cloud project. Configure Google Auth Platform consent and add the Directory users read-only scope.",
+            "Select Internal for use inside your organization when available. For External testing, add the administrators who will sign in as test users. Google may require verification for public apps, and Workspace app access policy can restrict the client.",
+            "Create a Web application OAuth client and register this exact authorized redirect URI: {redirect_url}"
+          ]
+        }
+      }
+    }
   },
   "gorgias": {
     "api": {
@@ -6946,7 +7924,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Gorgias OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "gotify": {
     "api": {
@@ -6989,7 +7968,8 @@ export const api = {
     ],
     "credentialLabels": {
       "client": "Gotify client token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "goto-webinar": {
     "api": {
@@ -7035,7 +8015,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_token": "GoTo OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "grafana": {
     "api": {
@@ -7091,7 +8072,8 @@ export const api = {
     ],
     "credentialLabels": {
       "service_account_token": "Grafana instance service account token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "granola": {
     "api": {
@@ -7129,7 +8111,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Granola API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "gravity-forms": {
     "api": {
@@ -7179,7 +8162,8 @@ export const api = {
         "pattern": "^[0-9]+$"
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "greenhouse": {
     "api": {
@@ -7211,7 +8195,8 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "grist": {
     "api": {
@@ -7272,7 +8257,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Grist API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "gumroad": {
     "api": {
@@ -7310,7 +8296,8 @@ export const api = {
     },
     "credentialLabels": {
       "profile_access_token": "Gumroad profile OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "gusto": {
     "api": {
@@ -7373,7 +8360,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Gusto Embedded OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "hacker-news": {
     "api": {
@@ -7396,7 +8384,8 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "harvest": {
     "api": {
@@ -7441,7 +8430,23 @@ export const api = {
         "help": "Enter an application name and a support email or website for the required User-Agent header."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "harvest_oauth": {
+        "type": "oauth",
+        "label": "Sign in with Harvest",
+        "authorization_url": "https://id.getharvest.com/oauth2/authorize",
+        "token_url": "https://id.getharvest.com/api/v2/oauth2/token",
+        "client_auth": "client_secret_post",
+        "permissions": "Access one account under the role held by the signed-in person.",
+        "client": {
+          "setup": [
+            "Register a Harvest-only OAuth app with Multi Account disabled.",
+            "Register this redirect URI: {redirect_url}"
+          ]
+        }
+      }
+    }
   },
   "hashicorp-vault": {
     "api": {
@@ -7476,7 +8481,8 @@ export const api = {
     ],
     "credentialLabels": {
       "service_token": "Vault service token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "hcp-terraform": {
     "api": {
@@ -7511,14 +8517,16 @@ export const api = {
     },
     "credentialLabels": {
       "api_token": "HCP Terraform API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "heap": {
     "api": {
       "type": "discovery",
       "url": "https://developers.heap.io/reference/server-side-apis-overview"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "helpscout": {
     "api": {
@@ -7595,7 +8603,25 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "oauth_app": {
+        "type": "oauth",
+        "label": "Sign in with Help Scout, using your own Help Scout app",
+        "permissions": "What the Help Scout user who approves the app can do in the Mailbox API: the app acts as that user.",
+        "authorization_url": "https://secure.helpscout.net/authentication/authorizeClientApplication",
+        "token_url": "https://api.helpscout.net/v2/oauth2/token",
+        "client_auth": "client_secret_post",
+        "scopes": [],
+        "client": {
+          "setup": [
+            "In Help Scout, open Your Profile, then My apps, and choose Create My App.",
+            "Set the Redirection URL to this address: {redirect_url}",
+            "Copy the app ID (client ID) and app secret into the boxes below."
+          ]
+        }
+      }
+    }
   },
   "heroku": {
     "api": {
@@ -7628,7 +8654,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_token": "Heroku API bearer token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "heygen": {
     "api": {
@@ -7662,7 +8689,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "HeyGen API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "hibob": {
     "api": {
@@ -7699,7 +8727,8 @@ export const api = {
         "help": "Use the internal list name from the employee field metadata."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "highlevel": {
     "api": {
@@ -7743,7 +8772,8 @@ export const api = {
     ],
     "credentialLabels": {
       "private_token": "Private Integration token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "hightouch": {
     "api": {
@@ -7784,7 +8814,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Hightouch workspace API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "honeycomb": {
     "api": {
@@ -7842,7 +8873,8 @@ export const api = {
     ],
     "credentialLabels": {
       "configuration_key": "Honeycomb configuration API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "hootsuite": {
     "api": {
@@ -7873,7 +8905,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Hootsuite access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "hotjar": {
     "api": {
@@ -7920,7 +8953,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Short-lived Hotjar Responses API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "hubspot": {
     "api": {
@@ -7999,6 +9033,42 @@ export const api = {
     },
     "credentialLabels": {
       "token": "Service key or app access token"
+    },
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in with your HubSpot app",
+        "permissions": "View, create, change and delete contacts, companies, deals and tickets. The access reaches every such record in the account, not only the ones the person signing in may see. This sign-in works on the API only.",
+        "authorization_url": "https://app.hubspot.com/oauth/authorize",
+        "token_url": "https://api.hubapi.com/oauth/2026-09/token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "oauth",
+          "crm.objects.contacts.read",
+          "crm.objects.contacts.write",
+          "crm.objects.companies.read",
+          "crm.objects.companies.write",
+          "crm.objects.deals.read",
+          "crm.objects.deals.write",
+          "crm.objects.tickets.read",
+          "crm.objects.tickets.write"
+        ],
+        "client": {
+          "setup": [
+            "Install the HubSpot CLI, connect it to your account with \"hs account auth\", then run \"hs project create\" and choose App.",
+            "When asked, restrict installation to specific accounts (private distribution) and choose OAuth as the authentication type.",
+            "In the project's app-hsmeta.json file, set auth.redirectUrls to this one address: {redirect_url}",
+            "In the same file, set auth.requiredScopes to exactly: crm.objects.contacts.read, crm.objects.contacts.write, crm.objects.companies.read, crm.objects.companies.write, crm.objects.deals.read, crm.objects.deals.write, crm.objects.tickets.read, crm.objects.tickets.write. Leave optionalScopes and conditionallyRequiredScopes empty.",
+            "Run \"hs project upload\".",
+            "In HubSpot, open Development, then Projects, your project, and the app under Project Components. On the Distribution tab choose Add approved account(s) and add the account you want to connect.",
+            "On the app's Auth tab, copy the Client ID and Client secret into the boxes below.",
+            "Sign in as a super admin, or as a user with the HubSpot Marketplace access permission. HubSpot lets only those users install an app."
+          ]
+        },
+        "refresh": {
+          "default_lifetime_seconds": 1800
+        }
+      }
     }
   },
   "hugging-face": {
@@ -8035,7 +9105,8 @@ export const api = {
     },
     "credentialLabels": {
       "hub_token": "Hugging Face Hub read token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "hunter": {
     "api": {
@@ -8068,7 +9139,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Hunter personal API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "incidentio": {
     "api": {
@@ -8094,7 +9166,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "insightly": {
     "api": {
@@ -8136,7 +9209,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Insightly API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "instagram": {
     "api": {
@@ -8157,7 +9231,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Instagram User access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "instantly": {
     "api": {
@@ -8192,7 +9267,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Instantly API v2 key with Workspace read access"
-    }
+    },
+    "oauthCredentials": {}
   },
   "intercom": {
     "api": {
@@ -8266,6 +9342,26 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Access token"
+    },
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in with your Intercom app",
+        "permissions": "The permissions selected on your app's Authentication page in the Developer Hub. They are set on the app, not requested at sign-in. The token reaches only the conversations that the teammate who signs in can access.",
+        "authorization_url": "https://{region.app}/oauth",
+        "token_url": "https://api.intercom.io/auth/eagle/token",
+        "client_auth": "client_secret_post",
+        "scopes": [],
+        "client": {
+          "setup": [
+            "Open your app in the Developer Hub (app.intercom.com/a/apps/_/developer-hub) and go to its Authentication page.",
+            "Tick Use OAuth.",
+            "Under Redirect URLs, add: {redirect_url}",
+            "Select the permissions the agent should have. Include Read one admin or Read admins, which the connection check needs.",
+            "On the app's Basic Information page, copy the client ID and client secret into the boxes below."
+          ]
+        }
+      }
     }
   },
   "invoice-ninja": {
@@ -8313,7 +9409,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_token": "Invoice Ninja company API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "iterable": {
     "api": {
@@ -8373,7 +9470,8 @@ export const api = {
     ],
     "credentialLabels": {
       "read_key": "Iterable read-only project key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "jamf": {
     "api": {
@@ -8427,7 +9525,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Short-lived Jamf Pro API access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "jenkins": {
     "api": {
@@ -8471,7 +9570,8 @@ export const api = {
         "help": "Enter the hostname of a Jenkins installation served at the root of its own HTTPS address."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "jina-ai": {
     "api": {
@@ -8503,7 +9603,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Jina AI API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "jira-service-management": {
     "api": {
@@ -8555,7 +9656,31 @@ export const api = {
         "help": "Enter the numeric ID of the one service desk. Atlassian's project key and prefixed identifier aliases are outside this read."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "cloud_sign_in": {
+        "type": "oauth",
+        "label": "Atlassian OAuth 2.0 for service desk metadata",
+        "permissions": "Request read:servicedesk:jira-service-management. The consenting user needs access to the selected service desk. Atlassian applies that user's permissions and app access rules.",
+        "authorization_url": "https://auth.atlassian.com/authorize",
+        "token_url": "https://auth.atlassian.com/oauth/token",
+        "authorization_params": {
+          "audience": "api.atlassian.com",
+          "prompt": "consent"
+        },
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "read:servicedesk:jira-service-management"
+        ],
+        "client": {
+          "setup": [
+            "Use the integration's registered Atlassian OAuth 2.0 application with a resource-level grant and Jira Service Management API permission.",
+            "Configure the application's exact callback URL: {redirect_url}",
+            "Consent to the intended Jira Service Management Cloud site as a user with access to the service desk."
+          ]
+        }
+      }
+    }
   },
   "jira": {
     "api": {
@@ -8590,7 +9715,8 @@ export const api = {
         "pattern": "^[A-Za-z0-9-]+$"
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "jumpcloud": {
     "api": {
@@ -8667,7 +9793,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "JumpCloud API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "kajabi": {
     "api": {
@@ -8713,7 +9840,8 @@ export const api = {
     ],
     "credentialLabels": {
       "client": "Kajabi access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "keap": {
     "api": {
@@ -8744,7 +9872,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Keap bearer token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "kit": {
     "api": {
@@ -8773,7 +9902,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Kit V4 API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "klarna": {
     "api": {
@@ -8881,7 +10011,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Klarna merchant API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "klaviyo": {
     "api": {
@@ -8914,6 +10045,29 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Private API key"
+    },
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in with your Klaviyo app",
+        "permissions": "The scopes the app asks for, as approved by the person signing in. Only an owner, admin or manager can create the app.",
+        "authorization_url": "https://www.klaviyo.com/oauth/authorize",
+        "token_url": "https://a.klaviyo.com/oauth/token",
+        "scopes": [
+          "accounts:read",
+          "webhooks:write",
+          "events:read"
+        ],
+        "client_auth": "client_secret_basic",
+        "client": {
+          "setup": [
+            "In Klaviyo, create a public OAuth app (an owner, admin or manager can do this).",
+            "Add this redirect URL to the app's allowlist: {redirect_url}",
+            "Add the scopes the agent needs to the app.",
+            "Copy the app's client ID and client secret into the boxes below."
+          ]
+        }
+      }
     }
   },
   "knock": {
@@ -8970,7 +10124,8 @@ export const api = {
     ],
     "credentialLabels": {
       "service_token": "Knock management service token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "kustomer": {
     "api": {
@@ -9014,7 +10169,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Kustomer API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "langsmith": {
     "api": {
@@ -9093,7 +10249,8 @@ export const api = {
     ],
     "credentialLabels": {
       "workspace_key": "LangSmith workspace API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "lattice": {
     "api": {
@@ -9133,7 +10290,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Lattice API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "launchdarkly": {
     "api": {
@@ -9173,7 +10331,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_token": "API access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "lemlist": {
     "api": {
@@ -9207,7 +10366,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Lemlist API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "lemonsqueezy": {
     "api": {
@@ -9281,7 +10441,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Lemon Squeezy API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "lever": {
     "api": {
@@ -9323,7 +10484,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Lever API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "line": {
     "api": {
@@ -9366,7 +10528,8 @@ export const api = {
     },
     "credentialLabels": {
       "channel_access_token": "Channel access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "linear": {
     "api": {
@@ -9392,7 +10555,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Personal API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "linkedin": {
     "api": {
@@ -9419,7 +10583,27 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "member_oidc": {
+        "type": "oauth",
+        "label": "Sign in with LinkedIn",
+        "authorization_url": "https://www.linkedin.com/oauth/v2/authorization",
+        "token_url": "https://www.linkedin.com/oauth/v2/accessToken",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "openid",
+          "profile"
+        ],
+        "permissions": "Read the signed-in member's basic profile.",
+        "client": {
+          "setup": [
+            "In the Developer Portal, request the Sign In with LinkedIn using OpenID Connect product.",
+            "Register this HTTPS callback URL: {redirect_url}"
+          ]
+        }
+      }
+    }
   },
   "linkup": {
     "api": {
@@ -9452,7 +10636,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Linkup API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "linq": {
     "api": {
@@ -9484,7 +10669,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Linq Partner API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "livechat": {
     "api": {
@@ -9545,7 +10731,8 @@ export const api = {
     ],
     "credentialLabels": {
       "encoded_agent_pat": "Base64-encoded LiveChat personal access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "logrocket": {
     "api": {
@@ -9597,7 +10784,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "LogRocket project API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "lokalise": {
     "api": {
@@ -9637,7 +10825,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_token": "Lokalise personal API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "looker": {
     "api": {
@@ -9683,14 +10872,16 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Short-lived Looker API access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "loom": {
     "api": {
       "type": "discovery",
       "url": "https://support.atlassian.com/loom/docs/does-loom-have-an-open-api/"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "loops": {
     "api": {
@@ -9727,7 +10918,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Loops API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "lucid": {
     "api": {
@@ -9761,7 +10953,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Lucid API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "lusha": {
     "api": {
@@ -9796,7 +10989,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Lusha API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "magento": {
     "api": {
@@ -9840,7 +11034,8 @@ export const api = {
     ],
     "credentialLabels": {
       "customer_token": "Magento customer access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "mailchimp-transactional": {
     "api": {
@@ -9865,7 +11060,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Mailchimp Transactional API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "mailchimp": {
     "api": {
@@ -9911,6 +11107,24 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Mailchimp API key"
+    },
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in with your Mailchimp app",
+        "permissions": "The signed-in Mailchimp user's account, through the Marketing API. Mailchimp documents OAuth 2 for integrations that a third party installs, and the access token is sent the same way as an API key.",
+        "authorization_url": "https://login.mailchimp.com/oauth2/authorize",
+        "token_url": "https://login.mailchimp.com/oauth2/token",
+        "client_auth": "client_secret_post",
+        "client": {
+          "setup": [
+            "Open the Registered Apps page in your Mailchimp account (us1.admin.mailchimp.com/account/oauth2/) and choose Register An App.",
+            "Fill out the form with this redirect URL: {redirect_url}",
+            "Choose Create. The client ID and client secret appear at the bottom of the page; the secret is shown only once.",
+            "Copy the client ID and client secret into the boxes below."
+          ]
+        }
+      }
     }
   },
   "mailerlite": {
@@ -9949,7 +11163,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "MailerLite API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "mailgun": {
     "api": {
@@ -10006,7 +11221,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Mailgun API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "mailjet": {
     "api": {
@@ -10076,7 +11292,8 @@ export const api = {
         ]
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "manychat": {
     "api": {
@@ -10112,7 +11329,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Manychat account API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "marketo": {
     "api": {
@@ -10157,7 +11375,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Short-lived Marketo REST access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "mastodon": {
     "api": {
@@ -10203,14 +11422,16 @@ export const api = {
     ],
     "credentialLabels": {
       "user_token": "Mastodon user access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "matomo": {
     "api": {
       "type": "discovery",
       "url": "https://developer.matomo.org/guides/reporting-api"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "matrix": {
     "api": {
@@ -10254,7 +11475,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Matrix access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "mattermost": {
     "api": {
@@ -10373,6 +11595,26 @@ export const api = {
     ],
     "credentialLabels": {
       "personal_access_token": "Personal access token"
+    },
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in with your Mattermost OAuth 2.0 application",
+        "permissions": "Any action the person who signs in has permission for, through the REST API. Mattermost OAuth 2.0 has no scopes. This sign-in is used on the API only.",
+        "authorization_url": "https://{host}/oauth/authorize",
+        "token_url": "https://{host}/oauth/access_token",
+        "client_auth": "client_secret_post",
+        "scopes": [],
+        "client": {
+          "setup": [
+            "A System Admin first sets Enable OAuth 2.0 Service Provider to True in System Console > Integrations > Integration Management.",
+            "On your Mattermost server, go to Product menu > Integrations, select OAuth 2.0 Applications, then choose Add OAuth 2.0 Application.",
+            "Leave Is Public Client set to No. Enter a Display Name, a Description and a Homepage.",
+            "Under Callback URLs, enter: {redirect_url}",
+            "Select Save, then copy the Client ID and Client Secret into the boxes below."
+          ]
+        }
+      }
     }
   },
   "mautic": {
@@ -10423,14 +11665,16 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Mautic OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "medium": {
     "api": {
       "type": "discovery",
       "url": "https://help.medium.com/hc/en-us/articles/213480228-API-Importing"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "meilisearch": {
     "api": {
@@ -10484,7 +11728,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Meilisearch index stats key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "meta-ads": {
     "api": {
@@ -10527,7 +11772,8 @@ export const api = {
     ],
     "credentialLabels": {
       "ads_token": "Meta Marketing API access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "metabase": {
     "api": {
@@ -10575,14 +11821,16 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Metabase API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "microsoft-advertising": {
     "api": {
       "type": "discovery",
       "url": "https://learn.microsoft.com/en-us/advertising/customer-management-service/getuser?view=bingads-13"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "microsoft-dataverse": {
     "api": {
@@ -10647,7 +11895,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Dataverse access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "microsoft-entra-id": {
     "api": {
@@ -10674,7 +11923,28 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "graph_sign_in": {
+        "type": "oauth",
+        "label": "Sign in with your Microsoft work or school account",
+        "authorization_url": "https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize",
+        "token_url": "https://login.microsoftonline.com/organizations/oauth2/v2.0/token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "https://graph.microsoft.com/User.Read",
+          "offline_access"
+        ],
+        "permissions": "Read the signed-in user's profile and their directory relationships.",
+        "client": {
+          "setup": [
+            "Register a web application in Microsoft Entra. Set Supported account types to Accounts in any Microsoft Entra directory.",
+            "Add the Microsoft Graph delegated User.Read permission.",
+            "Register this Web redirect URI: {redirect_url}"
+          ]
+        }
+      }
+    }
   },
   "microsoft-excel": {
     "api": {
@@ -10710,7 +11980,28 @@ export const api = {
         "help": "Use an .xlsx workbook in your OneDrive for Business."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "entra_app": {
+        "type": "oauth",
+        "label": "Sign in with your Microsoft Entra app",
+        "permissions": "Microsoft Graph grants read, create, update, and delete access to the signed-in person's files. The catalog action reads worksheet metadata.",
+        "authorization_url": "https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize",
+        "token_url": "https://login.microsoftonline.com/organizations/oauth2/v2.0/token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "Files.ReadWrite",
+          "offline_access"
+        ],
+        "client": {
+          "setup": [
+            "Register an organizational web app in Microsoft Entra.",
+            "Register this web redirect URI: {redirect_url}",
+            "Create a client secret and add the delegated Microsoft Graph Files.ReadWrite permission."
+          ]
+        }
+      }
+    }
   },
   "microsoft-onenote": {
     "api": {
@@ -10742,7 +12033,8 @@ export const api = {
     },
     "credentialLabels": {
       "user_token": "Microsoft Graph delegated OneNote token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "microsoft-planner": {
     "api": {
@@ -10785,7 +12077,27 @@ export const api = {
         "help": "Copy the 28-character, case-sensitive ID returned by Microsoft Graph for the plan. Enter the ID alone."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "entra_app": {
+        "type": "oauth",
+        "label": "Sign in with your Microsoft Entra app",
+        "authorization_url": "https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize",
+        "token_url": "https://login.microsoftonline.com/organizations/oauth2/v2.0/token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "https://graph.microsoft.com/Tasks.Read"
+        ],
+        "permissions": "Delegated Tasks.Read for a work or school account with access to the selected Planner plan. The scope can read tasks and task lists available to that user, including shared tasks. Personal Microsoft accounts are unsupported for this route.",
+        "client": {
+          "setup": [
+            "Register a web app for organizational accounts in Microsoft Entra and add the delegated Microsoft Graph Tasks.Read permission. Obtain consent in the organization that has the plan.",
+            "Register the exact Web redirect URI: {redirect_url}",
+            "Use the plan tenant's authority in the host for single-tenant apps or guest sign-in to that tenant."
+          ]
+        }
+      }
+    }
   },
   "microsoft-power-bi": {
     "api": {
@@ -10828,7 +12140,27 @@ export const api = {
         "help": "Enter the UUID of the existing Power BI workspace. The REST API calls this the group ID."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "entra_app": {
+        "type": "oauth",
+        "label": "Sign in with your Microsoft Entra app",
+        "authorization_url": "https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize",
+        "token_url": "https://login.microsoftonline.com/organizations/oauth2/v2.0/token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "https://analysis.windows.net/powerbi/api/Workspace.Read.All"
+        ],
+        "permissions": "Delegated Power BI Service Workspace.Read.All can read workspaces available to the signed-in user. Use a work or school account that can access the intended workspace. Entra tenant consent policy applies.",
+        "client": {
+          "setup": [
+            "Register a web app for organizational accounts in Microsoft Entra. Add the delegated Workspace.Read.All permission under Power BI Service.",
+            "Register the exact Web redirect URI: {redirect_url}",
+            "Obtain a Power BI Service access token in the tenant that hosts the workspace. Use that tenant's authority in the host for single-tenant apps or guest sign-in."
+          ]
+        }
+      }
+    }
   },
   "microsoft-sharepoint": {
     "api": {
@@ -10864,7 +12196,28 @@ export const api = {
         "help": "Copy the site ID from Microsoft Graph, including the hostname and both GUIDs."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "graph_sign_in": {
+        "type": "oauth",
+        "label": "Sign in with your Microsoft work or school account",
+        "authorization_url": "https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize",
+        "token_url": "https://login.microsoftonline.com/organizations/oauth2/v2.0/token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "https://graph.microsoft.com/Sites.Read.All",
+          "offline_access"
+        ],
+        "permissions": "Read site items that the signed-in person can access.",
+        "client": {
+          "setup": [
+            "Register a web application in Microsoft Entra. Set Supported account types to Accounts in any Microsoft Entra directory.",
+            "Add the delegated Microsoft Graph Sites.Read.All permission to your Microsoft Entra web application.",
+            "Register this Web redirect URI: {redirect_url}"
+          ]
+        }
+      }
+    }
   },
   "microsoft-teams": {
     "api": {
@@ -10911,7 +12264,8 @@ export const api = {
         "help": "The bot's App Tenant ID, which you can copy from the Azure Bot's Configuration blade."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "microsoft-to-do": {
     "api": {
@@ -10945,7 +12299,28 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "entra_app": {
+        "type": "oauth",
+        "label": "Sign in with your Microsoft Entra app",
+        "authorization_url": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+        "token_url": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "Tasks.Read",
+          "offline_access"
+        ],
+        "permissions": "Read the signed-in person's tasks and task lists.",
+        "client": {
+          "setup": [
+            "Register a web app that supports the Microsoft account types you want to connect.",
+            "Register this web redirect URI: {redirect_url}",
+            "Create a client secret and add the delegated Microsoft Graph Tasks.Read permission."
+          ]
+        }
+      }
+    }
   },
   "microsoft-word": {
     "api": {
@@ -10989,14 +12364,16 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "millionverifier": {
     "api": {
       "type": "actions",
       "url": "https://developer.millionverifier.com/#operation/api-credits"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "mindbody": {
     "api": {
@@ -11047,7 +12424,8 @@ export const api = {
     ],
     "credentialLabels": {
       "developer_key": "Mindbody developer API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "mindee": {
     "api": {
@@ -11090,7 +12468,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Mindee V2 API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "miro": {
     "api": {
@@ -11116,7 +12495,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "missive": {
     "api": {
@@ -11148,7 +12528,8 @@ export const api = {
     },
     "credentialLabels": {
       "user_token": "Missive personal API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "mollie": {
     "api": {
@@ -11186,7 +12567,27 @@ export const api = {
         "help": "Enter a live profile ID beginning with pfl_ followed by letters and digits. The profile must belong to the connected merchant account."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "sign_in": {
+        "type": "oauth",
+        "label": "Sign in with Mollie using your own Mollie app",
+        "permissions": "Read website profiles in the consenting merchant account with profiles.read.",
+        "authorization_url": "https://my.mollie.com/oauth2/authorize",
+        "token_url": "https://api.mollie.com/oauth2/tokens",
+        "client_auth": "client_secret_basic",
+        "scopes": [
+          "profiles.read"
+        ],
+        "client": {
+          "setup": [
+            "In the Mollie Web App, go to Developers, Your apps, and create an application.",
+            "Set the redirect URI to {redirect_url}.",
+            "Copy the client ID and secret from the app details."
+          ]
+        }
+      }
+    }
   },
   "monday": {
     "api": {
@@ -11207,7 +12608,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_token": "Personal API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "mural": {
     "api": {
@@ -11236,7 +12638,8 @@ export const api = {
     },
     "credentialLabels": {
       "user_token": "Mural OAuth user access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "mux": {
     "api": {
@@ -11315,7 +12718,8 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "netlify": {
     "api": {
@@ -11341,7 +12745,8 @@ export const api = {
     },
     "credentialLabels": {
       "token": "Personal access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "netsuite": {
     "api": {
@@ -11385,14 +12790,35 @@ export const api = {
         "help": "Copy the part before .suitetalk.api.netsuite.com from the SuiteTalk URL in Company Information, then Company URLs. Use the discovery value for the intended production or sandbox account."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "rest_app": {
+        "type": "oauth",
+        "label": "Sign in with your NetSuite integration record",
+        "authorization_url": "https://{account}.app.netsuite.com/app/login/oauth2/authorize.nl",
+        "token_url": "https://{account}.suitetalk.api.netsuite.com/services/rest/auth/oauth2/v1/token",
+        "client_auth": "client_secret_basic",
+        "scopes": [
+          "rest_webservices"
+        ],
+        "permissions": "The REST Web Services permission and assigned role govern accessible schemas and operations. The request reads only customer record schema metadata. It can expose the names and types of the account's custom fields.",
+        "client": {
+          "setup": [
+            "Enable OAuth 2.0 and REST Web Services in the target account and create an OAuth 2.0 integration record for the authorization code grant.",
+            "Register the exact redirect URI on the integration record: {redirect_url}",
+            "Assign a role with REST Web Services and Log in Using OAuth 2.0 Access Tokens permissions. Authorize only the REST Web Services scope for this connection."
+          ]
+        }
+      }
+    }
   },
   "neverbounce": {
     "api": {
       "type": "actions",
       "url": "https://developers.neverbounce.com/reference/account-info"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "new-relic": {
     "api": {
@@ -11460,7 +12886,8 @@ export const api = {
     ],
     "credentialLabels": {
       "user_key": "New Relic user API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "nocodb": {
     "api": {
@@ -11511,7 +12938,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "NocoDB API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "notion": {
     "api": {
@@ -11541,7 +12969,8 @@ export const api = {
     },
     "credentialLabels": {
       "integration_secret": "Internal integration secret"
-    }
+    },
+    "oauthCredentials": {}
   },
   "npm": {
     "api": {
@@ -11573,7 +13002,8 @@ export const api = {
     },
     "credentialLabels": {
       "token": "npm granular access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "odoo": {
     "api": {
@@ -11640,7 +13070,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Odoo External JSON-2 API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "okta": {
     "api": {
@@ -11684,6 +13115,33 @@ export const api = {
     ],
     "credentialLabels": {
       "api_token": "Okta API token"
+    },
+    "oauthCredentials": {
+      "oauth_app": {
+        "type": "oauth",
+        "label": "Sign in with your own Okta OAuth 2.0 app",
+        "permissions": "Access to the Okta Management API as the person who signs in, limited to the Okta API scopes requested here and granted to the app (users, groups, apps, System Log, event hooks and org settings, all read only). Okta says only the org authorization server issues tokens that carry Okta API scopes.",
+        "authorization_url": "https://{host}/oauth2/v1/authorize",
+        "token_url": "https://{host}/oauth2/v1/token",
+        "client_auth": "client_secret_basic",
+        "scopes": [
+          "okta.users.read",
+          "okta.groups.read",
+          "okta.apps.read",
+          "okta.logs.read",
+          "okta.orgs.read",
+          "okta.eventHooks.read"
+        ],
+        "client": {
+          "setup": [
+            "In the Okta Admin Console, go to Applications, Applications and choose Create App Integration.",
+            "Choose OIDC - OpenID Connect as the sign-in method and Web Application as the application type, with the Authorization Code grant.",
+            "Set this as the sign-in redirect URI: {redirect_url}",
+            "Save the app, then copy its client ID and client secret into the boxes below.",
+            "On the app's Okta API Scopes tab, grant the scopes this connection asks for."
+          ]
+        }
+      }
     }
   },
   "ollama": {
@@ -11717,7 +13175,8 @@ export const api = {
     },
     "credentialLabels": {
       "cloud_key": "Ollama Cloud API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "omnisend": {
     "api": {
@@ -11752,7 +13211,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Omnisend segments API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "onedrive": {
     "api": {
@@ -11874,7 +13334,32 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "entra_app": {
+        "type": "oauth",
+        "label": "Sign in with your own Microsoft Entra app",
+        "permissions": "As the person who signs in, through Microsoft Graph: list, read and search the files and folders in their OneDrive, create folders, delete items (Microsoft says deleted items go to the recycle bin), and create sharing links. It asks for Files.ReadWrite, User.Read and offline_access (to keep the connection without signing in again). It does not reach SharePoint sites the person has no OneDrive access to through these scopes.",
+        "authorization_url": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+        "token_url": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "Files.ReadWrite",
+          "User.Read",
+          "offline_access"
+        ],
+        "client": {
+          "setup": [
+            "In the Microsoft Entra admin center, open Entra ID, then App registrations, and choose New registration.",
+            "Enter a name, choose the supported account types (for personal OneDrive accounts, include personal Microsoft accounts), and select Register.",
+            "Copy the Application (client) ID from the Overview page into the box below.",
+            "Under Authentication, add a Web redirect URI: {redirect_url}",
+            "Under Certificates and secrets, create a client secret and copy its value into the box below.",
+            "Under API permissions, add the delegated Microsoft Graph permissions Files.ReadWrite and User.Read. Work or school accounts that use admin-restricted permissions need an administrator's consent."
+          ]
+        }
+      }
+    }
   },
   "onelogin": {
     "api": {
@@ -11927,14 +13412,16 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "OneLogin API bearer token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "onepassword": {
     "api": {
       "type": "actions",
       "url": "https://www.1password.dev/connect/api-reference"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "onesignal": {
     "api": {
@@ -11981,7 +13468,8 @@ export const api = {
     ],
     "credentialLabels": {
       "app_key": "OneSignal App API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "onfleet": {
     "api": {
@@ -12013,7 +13501,8 @@ export const api = {
     },
     "credentialLabels": {
       "organization_key": "Onfleet organization API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "opsgenie": {
     "api": {
@@ -12045,14 +13534,16 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "oracle-fusion-cloud": {
     "api": {
       "type": "actions",
       "url": "https://docs.oracle.com/en/cloud/saas/applications-common/26d/farca/Access_Metadata.html"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "otter": {
     "api": {
@@ -12084,7 +13575,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "outlook": {
     "api": {
@@ -12230,7 +13722,35 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "sign_in": {
+        "type": "oauth",
+        "label": "Sign in with your Microsoft Entra app",
+        "permissions": "Acts as the person who signs in: it can read and write their mail messages (Mail.ReadWrite), send mail (Mail.Send), read and write their calendars and events (Calendars.ReadWrite), read their profile (User.Read), and renew itself without asking again (offline_access). It cannot reach other people's mailboxes through these delegated permissions.",
+        "authorization_url": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+        "token_url": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "User.Read",
+          "Mail.ReadWrite",
+          "Mail.Send",
+          "Calendars.ReadWrite",
+          "offline_access"
+        ],
+        "client": {
+          "setup": [
+            "Sign in to the Microsoft Entra admin center, go to Entra ID > App registrations and choose New registration.",
+            "Name the app. Under Supported account types, choose \"Any Entra ID Tenant + Personal Microsoft accounts\" to allow both work or school and personal sign-ins, or a narrower option if you only need some. The common address this entry uses serves any account type the app allows.",
+            "On the app's Overview page, copy the Application (client) ID.",
+            "Under Manage choose Authentication, then Add Redirect URI, select the Web tile and enter the address below, then choose Configure.",
+            "Redirect address: {redirect_url}",
+            "Under Certificates & secrets choose New client secret, add it, and copy the secret Value at once; it is shown only once.",
+            "Paste the client ID and the secret value into the boxes below."
+          ]
+        }
+      }
+    }
   },
   "paddle": {
     "api": {
@@ -12261,7 +13781,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Paddle API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "pagerduty": {
     "api": {
@@ -12312,7 +13833,8 @@ export const api = {
     "credentialLabels": {
       "api_key": "REST API key",
       "incident_read_key": "PagerDuty read-only account REST API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "pandadoc": {
     "api": {
@@ -12383,7 +13905,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "PandaDoc API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "paperform": {
     "api": {
@@ -12465,7 +13988,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Paperform API access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "parallel": {
     "api": {
@@ -12506,7 +14030,34 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "account_oauth": {
+        "type": "oauth",
+        "label": "Parallel Account API balance access",
+        "authorization_url": "https://platform.parallel.ai/getServiceKeys/authorize",
+        "token_url": "https://platform.parallel.ai/getServiceKeys/token",
+        "client_auth": "none",
+        "authorization_params": {
+          "resource": "https://api.parallel.ai/account/service"
+        },
+        "scopes": [
+          "balance:read"
+        ],
+        "refresh": {
+          "url": "https://platform.parallel.ai/getServiceKeys/token",
+          "rotates": true
+        },
+        "permissions": "Read the consenting organization's balance with an OAuth token for the Account API resource. The balance scope does not add credit or authorize Product API calls.",
+        "client": {
+          "setup": [
+            "Register a public OAuth client for authorization code with S256 PKCE and reuse its client ID.",
+            "Register this exact callback URL: {redirect_url}",
+            "During consent, select the intended organization and request only balance:read for the Account API resource."
+          ]
+        }
+      }
+    }
   },
   "pardot": {
     "api": {
@@ -12557,7 +14108,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Salesforce OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "patreon": {
     "api": {
@@ -12589,7 +14141,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "paypal": {
     "api": {
@@ -12619,7 +14172,8 @@ export const api = {
         "request": "GET /v1/notifications/webhooks"
       }
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "pdfco": {
     "api": {
@@ -12650,7 +14204,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "pendo": {
     "api": {
@@ -12748,7 +14303,8 @@ export const api = {
     ],
     "credentialLabels": {
       "integration_key": "Pendo read-only integration key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "people-data-labs": {
     "api": {
@@ -12777,7 +14333,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "perplexity": {
     "api": {
@@ -12846,7 +14403,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Perplexity API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "persona": {
     "api": {
@@ -12876,7 +14434,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Persona API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "personio": {
     "api": {
@@ -12907,7 +14466,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "phantombuster": {
     "api": {
@@ -12940,7 +14500,8 @@ export const api = {
     },
     "credentialLabels": {
       "workspace_key": "PhantomBuster workspace API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "pinecone": {
     "api": {
@@ -12986,7 +14547,8 @@ export const api = {
     ],
     "credentialLabels": {
       "control_plane_key": "Pinecone ControlPlaneViewer key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "pinterest": {
     "api": {
@@ -13018,7 +14580,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "pipedrive": {
     "api": {
@@ -13056,6 +14619,33 @@ export const api = {
     ],
     "credentialLabels": {
       "api_token": "Pipedrive API token"
+    },
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in with your Pipedrive app",
+        "permissions": "The scopes listed, as the Pipedrive user who signs in; users accept or deny all of an app's scopes together. Access tokens last 60 minutes and are renewed for you; the renewal key expires if unused for 60 days, after which the user signs in again.",
+        "authorization_url": "https://oauth.pipedrive.com/oauth/authorize",
+        "token_url": "https://oauth.pipedrive.com/oauth/token",
+        "client_auth": "client_secret_basic",
+        "scopes": [
+          "base",
+          "deals:full",
+          "contacts:full",
+          "activities:full",
+          "leads:full",
+          "products:full",
+          "users:read",
+          "search:read",
+          "webhooks:full"
+        ],
+        "client": {
+          "setup": [
+            "In Pipedrive, open Settings from your profile name, choose your company name and then Developer Hub, click Create an app, then Create public app. Enter an app name and, as the callback URL, {redirect_url}.",
+            "On the OAuth & access scopes tab, select the scopes the app needs, then copy the client ID and client secret."
+          ]
+        }
+      }
     }
   },
   "plaid": {
@@ -13090,7 +14680,8 @@ export const api = {
         ]
       }
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "plausible": {
     "api": {
@@ -13123,7 +14714,8 @@ export const api = {
     },
     "credentialLabels": {
       "sites_key": "Plausible Sites API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "plivo": {
     "api": {
@@ -13164,7 +14756,8 @@ export const api = {
         "help": "Use the Auth ID used as the credential username."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "podio": {
     "api": {
@@ -13200,7 +14793,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Podio user access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "polar": {
     "api": {
@@ -13229,7 +14823,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Organization access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "posthog": {
     "api": {
@@ -13267,7 +14862,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Personal API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "postmark": {
     "api": {
@@ -13385,7 +14981,8 @@ export const api = {
     },
     "credentialLabels": {
       "server_token": "Postmark server API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "printful": {
     "api": {
@@ -13431,7 +15028,8 @@ export const api = {
     ],
     "credentialLabels": {
       "private_token": "Printful private token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "productboard": {
     "api": {
@@ -13470,7 +15068,8 @@ export const api = {
     },
     "credentialLabels": {
       "workspace_token": "Productboard workspace API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "pushbullet": {
     "api": {
@@ -13502,7 +15101,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Pushbullet access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "pushover": {
     "api": {
@@ -13510,7 +15110,8 @@ export const api = {
       "body": "form",
       "url": "https://pushover.net/api"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "qdrant": {
     "api": {
@@ -13563,7 +15164,8 @@ export const api = {
     ],
     "credentialLabels": {
       "database_key": "Qdrant Cloud database read-only key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "quickbase": {
     "api": {
@@ -13644,7 +15246,8 @@ export const api = {
     ],
     "credentialLabels": {
       "user_token": "Quickbase user token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "quo": {
     "api": {
@@ -13689,7 +15292,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Quo workspace API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "railway": {
     "api": {
@@ -13717,7 +15321,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "raindrop": {
     "api": {
@@ -13749,7 +15354,8 @@ export const api = {
     },
     "credentialLabels": {
       "test_token": "Raindrop.io test token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "ramp": {
     "api": {
@@ -13801,7 +15407,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Ramp business bearer token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "razorpay": {
     "api": {
@@ -13839,7 +15446,8 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "recall-ai": {
     "api": {
@@ -13919,7 +15527,8 @@ export const api = {
     ],
     "credentialLabels": {
       "workspace_api_key": "Recall.ai workspace API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "recurly": {
     "api": {
@@ -13951,14 +15560,16 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Recurly private API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "reddit": {
     "api": {
       "type": "actions",
       "url": "https://www.reddit.com/dev/api/oauth"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "render": {
     "api": {
@@ -13984,7 +15595,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Render API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "reply-io": {
     "api": {
@@ -14022,7 +15634,8 @@ export const api = {
     },
     "credentialLabels": {
       "personal_key": "Reply.io personal API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "resend": {
     "api": {
@@ -14052,7 +15665,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Resend API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "retell-ai": {
     "api": {
@@ -14096,7 +15710,8 @@ export const api = {
     ],
     "credentialLabels": {
       "private_key": "Retell private API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "retool": {
     "api": {
@@ -14136,7 +15751,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Retool API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "revenuecat": {
     "api": {
@@ -14172,7 +15788,8 @@ export const api = {
     },
     "credentialLabels": {
       "developer_key": "RevenueCat v2 developer API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "ringcentral": {
     "api": {
@@ -14199,7 +15816,28 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "ringex_oauth": {
+        "type": "oauth",
+        "label": "Sign in to RingEX with your app",
+        "authorization_url": "https://platform.ringcentral.com/restapi/oauth/authorize",
+        "token_url": "https://platform.ringcentral.com/restapi/oauth/token",
+        "client_auth": "client_secret_basic",
+        "refresh": {
+          "rotates": true
+        },
+        "permissions": "Read account and extension information the signed-in user can access.",
+        "client": {
+          "setup": [
+            "In RingCentral Developer Console create a confidential authorization-code app.",
+            "Select only ReadAccounts in the registered app. RingCentral uses the registered permissions for consent.",
+            "The signed-in user needs ReadExtensions for the identity check and ReadUserPhoneNumbers to read a phone number.",
+            "Register this authorized redirect URI: {redirect_url}"
+          ]
+        }
+      }
+    }
   },
   "rippling": {
     "api": {
@@ -14232,7 +15870,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_token": "Rippling API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "rocket-chat": {
     "api": {
@@ -14274,7 +15913,8 @@ export const api = {
         }
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "rollbar": {
     "api": {
@@ -14312,7 +15952,8 @@ export const api = {
     ],
     "credentialLabels": {
       "account_read": "Rollbar Account Access Token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "rootly": {
     "api": {
@@ -14342,7 +15983,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Rootly API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "sage-accounting": {
     "api": {
@@ -14374,7 +16016,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "sage-intacct": {
     "api": {
@@ -14418,7 +16061,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "salesloft": {
     "api": {
@@ -14446,7 +16090,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Salesloft customer API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "sanity": {
     "api": {
@@ -14629,28 +16274,32 @@ export const api = {
     ],
     "credentialLabels": {
       "token": "Sanity API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "sap-concur": {
     "api": {
       "type": "actions",
       "url": "https://developer.concur.com/api-reference/common/locations/v5.localities.html"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "sap-s4hana": {
     "api": {
       "type": "actions",
       "url": "https://help.sap.com/docs/SAP_S4HANA_CLOUD/6b39bd1d0e5e4099a5b65d835c29c696/b52aac521dc0441aba00d65c859ad9c6.html"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "sap-successfactors": {
     "api": {
       "type": "discovery",
       "url": "https://help.sap.com/docs/successfactors-platform/sap-successfactors-api-reference-guide-odata-v2"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "segment": {
     "api": {
@@ -14714,7 +16363,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_token": "Public API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "semrush": {
     "api": {
@@ -14765,7 +16415,8 @@ export const api = {
     ],
     "credentialLabels": {
       "v4_key": "Semrush v4 read-only API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "sendgrid": {
     "api": {
@@ -14834,14 +16485,16 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "SendGrid API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "sendy": {
     "api": {
       "type": "actions",
       "url": "https://sendy.co/api"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "sentry": {
     "api": {
@@ -14871,6 +16524,31 @@ export const api = {
     },
     "credentialLabels": {
       "auth_token": "Auth token"
+    },
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in with your Sentry OAuth application",
+        "permissions": "The scopes listed here, which you approve on Sentry's consent page, and only in the one organization you select there: read organization, project and team data, create and change projects and teams, and read and update issues. The pass lasts 30 days and is renewed for you.",
+        "authorization_url": "https://sentry.io/oauth/authorize/",
+        "token_url": "https://sentry.io/oauth/token/",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "org:read",
+          "project:read",
+          "project:write",
+          "team:read",
+          "team:write",
+          "event:write"
+        ],
+        "client": {
+          "setup": [
+            "In Sentry, open Settings, then API, then Applications (sentry.io/settings/account/api/applications/) and create an application.",
+            "Add this under Authorized Redirect URIs: {redirect_url}",
+            "Note the Client ID and generate a Client secret, then copy both into the boxes below."
+          ]
+        }
+      }
     }
   },
   "serpapi": {
@@ -14895,14 +16573,16 @@ export const api = {
         "help": "Enter a city or location name to look up in SerpApi's location catalog."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "serper": {
     "api": {
       "type": "discovery",
       "url": "https://serper.dev/playground"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "servicenow": {
     "api": {
@@ -15020,7 +16700,25 @@ export const api = {
         }
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "oauth_app": {
+        "type": "oauth",
+        "label": "Sign in with your ServiceNow OAuth app",
+        "permissions": "Whatever the person who approves the sign-in can do through the instance's REST APIs, as that person. The app is one you register on your own instance, and the instance lets the person allow or deny access and revoke the tokens it issued.",
+        "authorization_url": "https://{host}/oauth_auth.do",
+        "token_url": "https://{host}/oauth_token.do",
+        "scopes": [],
+        "client": {
+          "setup": [
+            "On the instance you entered above (register the application on that same instance), activate the OAuth 2.0 plugin and set the system property com.snc.platform.security.oauth.is.active to true.",
+            "Open System OAuth, then Application Registry, click New, and click Create an OAuth API endpoint for external clients.",
+            "Set Redirect URL to {redirect_url} and make sure Active is selected.",
+            "Leave Client Secret blank to have the instance generate one, submit the form, then copy the Client ID and Client Secret it shows (the lock icon displays the secret)."
+          ]
+        }
+      }
+    }
   },
   "seven": {
     "api": {
@@ -15057,7 +16755,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "seven balance API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "shippo": {
     "api": {
@@ -15097,7 +16796,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_token": "Shippo API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "shipstation": {
     "api": {
@@ -15133,7 +16833,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "ShipStation V2 API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "shopify": {
     "api": {
@@ -15175,7 +16876,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Admin API access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "short-io": {
     "api": {
@@ -15212,7 +16914,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Short.io API credentials"
-    }
+    },
+    "oauthCredentials": {}
   },
   "signnow": {
     "api": {
@@ -15241,7 +16944,8 @@ export const api = {
     },
     "credentialLabels": {
       "user_token": "SignNow OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "slack": {
     "api": {
@@ -15341,6 +17045,61 @@ export const api = {
     "credentialLabels": {
       "token": "Bot or user token",
       "bot_token": "Slack bot token"
+    },
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in with your Slack app",
+        "permissions": "Acts as the person who signs in: it sees the channels, conversations, users and files that person can see, and what it writes appears as written by them. It is limited to the scopes listed in the setup steps: searching messages, files, users and channels; reading channel, group and direct message history; sending messages; listing and creating conversations and listing their members; adding and reading reactions; reading and writing canvases and lists; reading and uploading files; reading user profiles and email addresses; listing custom emoji. The same pass works on the MCP server and on the Web API, where it can call only the methods those scopes cover. A workspace admin can approve and manage the app's use of MCP.",
+        "authorization_url": "https://slack.com/oauth/v2_user/authorize",
+        "token_url": "https://slack.com/api/oauth.v2.user.access",
+        "client_auth": "client_secret_basic",
+        "scopes": [
+          "canvases:read",
+          "canvases:write",
+          "channels:history",
+          "channels:read",
+          "channels:write",
+          "chat:write",
+          "emoji:read",
+          "files:read",
+          "files:write",
+          "groups:history",
+          "groups:read",
+          "groups:write",
+          "im:history",
+          "im:read",
+          "im:write",
+          "lists:read",
+          "lists:write",
+          "mpim:history",
+          "mpim:read",
+          "mpim:write",
+          "reactions:read",
+          "reactions:write",
+          "search:read.files",
+          "search:read.im",
+          "search:read.mpim",
+          "search:read.private",
+          "search:read.public",
+          "search:read.users",
+          "users:read",
+          "users:read.email"
+        ],
+        "scope_separator": ",",
+        "client": {
+          "setup": [
+            "Create a Slack app at api.slack.com/apps, or open one you already have. Slack lets only internal apps and apps published in the Slack Marketplace use its MCP server.",
+            "In the app's settings, open Agents in the sidebar and switch on Slack Model Context Protocol (MCP) Server.",
+            "Open OAuth & Permissions and, under Redirect URLs, add this address and save: {redirect_url}",
+            "On the same page, under Scopes, add these as user scopes: canvases:read, canvases:write, channels:history, channels:read, channels:write, chat:write, emoji:read, files:read, files:write, groups:history, groups:read, groups:write, im:history, im:read, im:write, lists:read, lists:write, mpim:history, mpim:read, mpim:write, reactions:read, reactions:write, search:read.files, search:read.im, search:read.mpim, search:read.private, search:read.public, search:read.users, users:read, users:read.email.",
+            "Open Basic Information and, under App Credentials, copy the Client ID and Client Secret into the boxes below."
+          ]
+        },
+        "refresh": {
+          "rotates": true
+        }
+      }
     }
   },
   "smartlead": {
@@ -15384,7 +17143,8 @@ export const api = {
     },
     "credentialLabels": {
       "admin_api_key": "Smartlead admin API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "smartsheet": {
     "api": {
@@ -15412,6 +17172,34 @@ export const api = {
     },
     "credentialLabels": {
       "api_token": "Smartsheet API access token"
+    },
+    "oauthCredentials": {
+      "sign_in": {
+        "type": "oauth",
+        "label": "Sign in with Smartsheet, using your own Smartsheet app",
+        "permissions": "Act as the Smartsheet user who signs in, within the scopes requested: read and change sheet data (READ_SHEETS, WRITE_SHEETS), retrieve org users (READ_USERS) and create, update, delete and list webhooks (ADMIN_WEBHOOKS). Scopes do not override the person's sharing permissions.",
+        "authorization_url": "https://app.smartsheet.com/b/authorize",
+        "token_url": "https://api.smartsheet.com/2.0/token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "READ_SHEETS",
+          "WRITE_SHEETS",
+          "READ_USERS",
+          "ADMIN_WEBHOOKS"
+        ],
+        "refresh": {
+          "default_lifetime_seconds": 604799
+        },
+        "client": {
+          "setup": [
+            "Register the Smartsheet account to use at the Developer Tools Registration page and accept the Developer Agreement.",
+            "In Smartsheet, open the Account icon, choose Developer Tools and create a developer profile.",
+            "Choose Create New App and enter the app's details.",
+            "Set the App redirect URL (also called the callback URL) to: {redirect_url}",
+            "Save, then copy the App client ID and App secret into the boxes below."
+          ]
+        }
+      }
     }
   },
   "smartsuite": {
@@ -15464,7 +17252,8 @@ export const api = {
     ],
     "credentialLabels": {
       "workspace_key": "SmartSuite API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "snapchat-ads": {
     "api": {
@@ -15503,7 +17292,8 @@ export const api = {
     },
     "credentialLabels": {
       "marketing_token": "Snapchat Marketing OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "snowflake": {
     "api": {
@@ -15549,7 +17339,8 @@ export const api = {
     ],
     "credentialLabels": {
       "pat": "Snowflake programmatic access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "snyk": {
     "api": {
@@ -15635,7 +17426,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_token": "Snyk personal API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "sonarqube-cloud": {
     "api": {
@@ -15700,7 +17492,8 @@ export const api = {
     ],
     "credentialLabels": {
       "personal_token": "SonarQube Cloud personal access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "sparkpost": {
     "api": {
@@ -15759,7 +17552,8 @@ export const api = {
     ],
     "credentialLabels": {
       "account_key": "SparkPost API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "splunk": {
     "api": {
@@ -15803,7 +17597,8 @@ export const api = {
     ],
     "credentialLabels": {
       "management_token": "Splunk platform authentication token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "spotify": {
     "api": {
@@ -15836,7 +17631,8 @@ export const api = {
         "help": "The Spotify ID of a public artist to use for the credential check."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "square": {
     "api": {
@@ -15867,6 +17663,39 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Personal access token"
+    },
+    "oauthCredentials": {
+      "api_app": {
+        "type": "oauth",
+        "label": "Sign in with your Square application",
+        "permissions": "The permissions listed for the application, for the seller who signs in, on the API. The access token lasts 30 days and is renewed for you with the refresh token. It cannot be used with Square's Webhook Subscriptions API.",
+        "authorization_url": "https://connect.squareup.com/oauth2/authorize",
+        "token_url": "https://connect.squareup.com/oauth2/token",
+        "scopes": [
+          "MERCHANT_PROFILE_READ",
+          "PAYMENTS_READ",
+          "PAYMENTS_WRITE",
+          "ORDERS_READ",
+          "ORDERS_WRITE",
+          "CUSTOMERS_READ",
+          "CUSTOMERS_WRITE",
+          "ITEMS_READ",
+          "ITEMS_WRITE",
+          "INVENTORY_READ",
+          "INVENTORY_WRITE",
+          "INVOICES_READ",
+          "INVOICES_WRITE",
+          "SUBSCRIPTIONS_READ",
+          "SUBSCRIPTIONS_WRITE"
+        ],
+        "client": {
+          "setup": [
+            "In the Square Developer Console open your application (add one on the Applications page if needed) and choose Production at the top.",
+            "In the left pane choose OAuth. Under the redirect URL setting choose Update, enter this exact address, then choose Confirm. {redirect_url}",
+            "On the same page copy the Application ID, then choose Show in the Application Secret box and copy the secret. Enter both here."
+          ]
+        }
+      }
     }
   },
   "squarespace": {
@@ -15921,7 +17750,8 @@ export const api = {
     "credentialLabels": {
       "api_key": "Squarespace site API key",
       "extension_token": "Squarespace extension OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "stability-ai": {
     "api": {
@@ -15958,7 +17788,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Stability AI API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "statuspage": {
     "api": {
@@ -16004,7 +17835,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Statuspage management API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "storyblok": {
     "api": {
@@ -16081,7 +17913,8 @@ export const api = {
     ],
     "credentialLabels": {
       "personal_token": "Storyblok personal access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "strapi": {
     "api": {
@@ -16118,7 +17951,8 @@ export const api = {
     ],
     "credentialLabels": {
       "user_token": "Strapi end-user JWT"
-    }
+    },
+    "oauthCredentials": {}
   },
   "strava": {
     "api": {
@@ -16152,7 +17986,8 @@ export const api = {
     },
     "credentialLabels": {
       "athlete_token": "Strava athlete OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "stripe": {
     "api": {
@@ -16205,7 +18040,8 @@ export const api = {
     "credentialLabels": {
       "agent_key": "Agent API key",
       "api_key": "Restricted or secret API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "stytch": {
     "api": {
@@ -16261,7 +18097,8 @@ export const api = {
         "help": "Copy a Stytch Consumer user ID from the same project environment."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "supabase": {
     "api": {
@@ -16293,6 +18130,25 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Personal access token"
+    },
+    "oauthCredentials": {
+      "own_app": {
+        "type": "oauth",
+        "label": "Sign in with your own Supabase OAuth app",
+        "permissions": "Access to the Supabase Management API as the person who signs in, within the scopes chosen when the OAuth app was created. Revoking access ends the app's tokens.",
+        "authorization_url": "https://api.supabase.com/v1/oauth/authorize",
+        "token_url": "https://api.supabase.com/v1/oauth/token",
+        "scopes": [],
+        "client_auth": "client_secret_basic",
+        "client": {
+          "setup": [
+            "In the Supabase dashboard, open your organization's settings and its OAuth Apps tab.",
+            "Choose Add application, fill in the details and choose the scopes the app needs.",
+            "Enter this as the redirect URI: {redirect_url}",
+            "Copy the client ID and client secret into the boxes below."
+          ]
+        }
+      }
     }
   },
   "surveymonkey": {
@@ -16341,7 +18197,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "SurveyMonkey access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "synthesia": {
     "api": {
@@ -16377,7 +18234,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Synthesia Video API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "tableau": {
     "api": {
@@ -16434,7 +18292,8 @@ export const api = {
     ],
     "credentialLabels": {
       "session_token": "Tableau REST session token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "tailscale": {
     "api": {
@@ -16470,7 +18329,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Tailscale API access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "tally": {
     "api": {
@@ -16496,7 +18356,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "tapfiliate": {
     "api": {
@@ -16536,7 +18397,8 @@ export const api = {
     ],
     "credentialLabels": {
       "advertiser_key": "Tapfiliate advertiser API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "tavily": {
     "api": {
@@ -16568,7 +18430,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Tavily API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "teachable": {
     "api": {
@@ -16605,7 +18468,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "Teachable school API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "teamwork": {
     "api": {
@@ -16652,7 +18516,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Teamwork API OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "telegram": {
     "api": {
@@ -16710,7 +18575,8 @@ export const api = {
     },
     "credentialLabels": {
       "bot_token": "Bot token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "telnyx": {
     "api": {
@@ -16744,7 +18610,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Telnyx API v2 key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "temporal": {
     "api": {
@@ -16788,7 +18655,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Temporal Cloud API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "thinkific": {
     "api": {
@@ -16835,7 +18703,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Thinkific school API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "ticktick": {
     "api": {
@@ -16878,7 +18747,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "TickTick OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "tiktok": {
     "api": {
@@ -16915,7 +18785,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "TikTok user access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "todoist": {
     "api": {
@@ -16944,6 +18815,34 @@ export const api = {
     },
     "credentialLabels": {
       "token": "Personal API token"
+    },
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in with your Todoist app",
+        "permissions": "What the scopes granted to the app allow, for the signed-in person: reading and changing tasks, projects, labels and filters, and deleting tasks, labels, filters and projects. The pass lasts one hour and is renewed for you. It works on the API only.",
+        "authorization_url": "https://app.todoist.com/oauth/authorize",
+        "token_url": "https://api.todoist.com/oauth/access_token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "data:read_write",
+          "data:delete",
+          "project:delete"
+        ],
+        "scope_separator": ",",
+        "client": {
+          "setup": [
+            "Open Todoist's App Management Console at app.todoist.com/app/settings/integrations/app-management and create an app.",
+            "Add this OAuth redirect URL to the app: {redirect_url}",
+            "Leave refresh tokens enabled, which is the default for new apps, so that access tokens last one hour and are renewed.",
+            "Copy the app's client ID and client secret into the boxes below."
+          ]
+        },
+        "refresh": {
+          "rotates": true,
+          "default_lifetime_seconds": 3600
+        }
+      }
     }
   },
   "toggl-track": {
@@ -16975,7 +18874,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_token": "Toggl Track API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "trello": {
     "api": {
@@ -17002,7 +18902,8 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "trigger-dev": {
     "api": {
@@ -17039,7 +18940,8 @@ export const api = {
     },
     "credentialLabels": {
       "environment_key": "Trigger.dev environment key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "trustpilot": {
     "api": {
@@ -17084,7 +18986,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Trustpilot API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "twilio": {
     "api": {
@@ -17119,7 +19022,8 @@ export const api = {
         "help": "Your account's SID, on the Twilio Console dashboard. Replies are sent as messages of this account."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "twitch": {
     "api": {
@@ -17195,7 +19099,8 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "typeform": {
     "api": {
@@ -17224,7 +19129,8 @@ export const api = {
     },
     "credentialLabels": {
       "token": "Typeform personal access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "typesense": {
     "api": {
@@ -17281,7 +19187,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Typesense collection API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "unbounce": {
     "api": {
@@ -17315,7 +19222,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Unbounce OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "upstash": {
     "api": {
@@ -17362,7 +19270,8 @@ export const api = {
     ],
     "credentialLabels": {
       "rest_token": "Upstash Redis REST token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "uptimerobot": {
     "api": {
@@ -17390,7 +19299,8 @@ export const api = {
     },
     "credentialLabels": {
       "read_key": "UptimeRobot read-only API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "vanta": {
     "api": {
@@ -17470,7 +19380,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Vanta OAuth access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "vapi": {
     "api": {
@@ -17516,7 +19427,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Vapi private API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "vercel": {
     "api": {
@@ -17549,7 +19461,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "vero": {
     "api": {
@@ -17594,7 +19507,8 @@ export const api = {
     },
     "credentialLabels": {
       "campaigns_api_key": "Vero Campaigns API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "viber": {
     "api": {
@@ -17631,7 +19545,8 @@ export const api = {
     ],
     "credentialLabels": {
       "bot_token": "Bot token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "vimeo": {
     "api": {
@@ -17664,7 +19579,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Vimeo authenticated access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "vonage": {
     "api": {
@@ -17696,7 +19612,8 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "vtex": {
     "api": {
@@ -17750,7 +19667,8 @@ export const api = {
         "help": "Enter an existing product ID readable by the application key."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "wave": {
     "api": {
@@ -17776,14 +19694,16 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Wave access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "wealthbox": {
     "api": {
       "type": "actions",
       "url": "https://dev.wealthbox.com/"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "weaviate": {
     "api": {
@@ -17840,7 +19760,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Weaviate Cloud API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "webex": {
     "api": {
@@ -17870,7 +19791,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Webex REST bearer token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "webflow": {
     "api": {
@@ -17902,6 +19824,26 @@ export const api = {
     },
     "credentialLabels": {
       "token": "Site token or workspace token"
+    },
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in with your Webflow app",
+        "permissions": "Limited to the scopes the app is configured with and the person signing in grants, on the sites or workspaces they authorize.",
+        "authorization_url": "https://webflow.com/oauth/authorize",
+        "token_url": "https://api.webflow.com/oauth/access_token",
+        "scopes": [
+          "sites:read"
+        ],
+        "client": {
+          "setup": [
+            "Register a Data Client App in your Webflow workspace.",
+            "Set its redirect URI to: {redirect_url}",
+            "Choose the scopes the agent should have.",
+            "Copy the client ID and client secret into the boxes below."
+          ]
+        }
+      }
     }
   },
   "wechat": {
@@ -17909,7 +19851,8 @@ export const api = {
       "type": "discovery",
       "url": "https://pay.wechatpay.cn/doc/v3/partner/4012715700"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "whatsapp": {
     "api": {
@@ -17947,7 +19890,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "System user access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "wikipedia": {
     "api": {
@@ -17990,7 +19934,8 @@ export const api = {
         "help": "Give a public HTTPS page where Wikimedia can contact the client operator."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "wise": {
     "api": {
@@ -18036,7 +19981,8 @@ export const api = {
     ],
     "credentialLabels": {
       "personal_token": "Wise personal API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "wistia": {
     "api": {
@@ -18074,7 +20020,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_token": "Wistia Data API token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "wix": {
     "api": {
@@ -18106,14 +20053,16 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "wiz": {
     "api": {
       "type": "discovery",
       "url": "https://docs.wiz.io/docs/set-up-wiz-mcp-server"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "woocommerce": {
     "api": {
@@ -18152,7 +20101,8 @@ export const api = {
         }
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "wordpress-site": {
     "api": {
@@ -18185,7 +20135,8 @@ export const api = {
         }
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "wordpress": {
     "api": {
@@ -18200,7 +20151,24 @@ export const api = {
         "request": "GET /rest/v1.1/me"
       }
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in with your WordPress.com application",
+        "permissions": "What the person approves for the owner's application: posts, media and the sites they allow. Access tokens expire after two weeks and WordPress.com documents no renewal key, so the person signs in again. This sign-in works on the API only.",
+        "authorization_url": "https://public-api.wordpress.com/oauth2/authorize",
+        "token_url": "https://public-api.wordpress.com/oauth2/token",
+        "client_auth": "client_secret_post",
+        "client": {
+          "setup": [
+            "Register an application in the WordPress.com Applications Manager (developer.wordpress.com/apps).",
+            "Add this as its redirect URL: {redirect_url}",
+            "Copy the client ID and the client secret into the boxes below."
+          ]
+        }
+      }
+    }
   },
   "workable": {
     "api": {
@@ -18247,14 +20215,16 @@ export const api = {
     ],
     "credentialLabels": {
       "spi_token": "Workable SPI access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "workday": {
     "api": {
       "type": "discovery",
       "url": "https://developer.workday.com/rest-api-explorer/"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "workos": {
     "api": {
@@ -18282,7 +20252,8 @@ export const api = {
     },
     "credentialLabels": {
       "environment_key": "WorkOS environment API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "wrike": {
     "api": {
@@ -18336,7 +20307,8 @@ export const api = {
     ],
     "credentialLabels": {
       "permanent_token": "Wrike Permanent Access Token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "wufoo": {
     "api": {
@@ -18385,7 +20357,8 @@ export const api = {
     ],
     "credentialLabels": {
       "api_key": "Wufoo API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "x": {
     "api": {
@@ -18406,7 +20379,51 @@ export const api = {
         "account": "{data.username}"
       }
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "oauth_app": {
+        "type": "oauth",
+        "label": "Sign in with your own X app",
+        "permissions": "Access to X as the person who signs in, limited to the scopes granted. With offline.access the pass can be renewed without asking again. This sign-in works on the API only.",
+        "authorization_url": "https://x.com/i/oauth2/authorize",
+        "token_url": "https://api.x.com/2/oauth2/token",
+        "scopes": [
+          "tweet.read",
+          "tweet.write",
+          "tweet.moderate.write",
+          "users.read",
+          "users.email",
+          "follows.read",
+          "follows.write",
+          "offline.access",
+          "space.read",
+          "mute.read",
+          "mute.write",
+          "like.read",
+          "like.write",
+          "list.read",
+          "list.write",
+          "block.read",
+          "block.write",
+          "bookmark.read",
+          "bookmark.write",
+          "dm.read",
+          "dm.write",
+          "media.write",
+          "broadcast.read",
+          "broadcast.write"
+        ],
+        "client_auth": "client_secret_basic",
+        "client": {
+          "setup": [
+            "In the X Developer Console, create an app (or open an existing one).",
+            "In the app's authentication settings, turn on OAuth 2.0 and choose the app type (a confidential app gets a client secret).",
+            "Add this callback URL: {redirect_url}",
+            "Copy the app's OAuth 2.0 Client ID and Client Secret into the boxes below."
+          ]
+        }
+      }
+    }
   },
   "xero": {
     "api": {
@@ -18429,7 +20446,34 @@ export const api = {
         }
       ]
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "sign_in": {
+        "type": "oauth",
+        "label": "Sign in with Xero, using your own Xero app",
+        "permissions": "Read the contacts, invoices and settings of the Xero organisations the person chooses to connect (accounting.contacts.read, accounting.invoices.read and accounting.settings.read: \"View your contacts\", \"View invoices\" and \"View your organisation settings\", in Xero's words). offline_access gives a refresh token, so the connection outlasts the 30-minute access token.",
+        "authorization_url": "https://login.xero.com/identity/connect/authorize",
+        "token_url": "https://identity.xero.com/connect/token",
+        "client_auth": "client_secret_basic",
+        "scopes": [
+          "offline_access",
+          "accounting.contacts.read",
+          "accounting.invoices.read",
+          "accounting.settings.read"
+        ],
+        "refresh": {
+          "rotates": true,
+          "default_lifetime_seconds": 1800
+        },
+        "client": {
+          "setup": [
+            "At developer.xero.com, open My Apps and create an OAuth 2.0 app with the Auth Code grant type (a web app).",
+            "Add this redirect URI: {redirect_url}",
+            "Copy the client ID, generate a client secret, and copy both into the boxes below."
+          ]
+        }
+      }
+    }
   },
   "yotpo": {
     "api": {
@@ -18470,7 +20514,8 @@ export const api = {
     ],
     "credentialLabels": {
       "store_token": "Yotpo store access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "you-com": {
     "api": {
@@ -18499,7 +20544,8 @@ export const api = {
     },
     "credentialLabels": {
       "api_key": "API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "youtrack": {
     "api": {
@@ -18544,7 +20590,8 @@ export const api = {
     ],
     "credentialLabels": {
       "access_token": "Access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "youtube": {
     "api": {
@@ -18561,7 +20608,32 @@ export const api = {
         "account": "{items.0.snippet.title}"
       }
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "sign_in": {
+        "type": "oauth",
+        "label": "Sign in with Google, using your own OAuth client",
+        "permissions": "As the person who signs in: read their YouTube account (youtube.readonly: \"View your YouTube account\", in Google's words), including their channel, playlists and liked videos, and read public videos, channels and playlists. The Discovery document lists no write method (uploads, ratings, comments, playlist changes) under this scope, so those tools need a wider scope that this entry does not ask for.",
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "https://www.googleapis.com/auth/youtube.readonly"
+        ],
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "client": {
+          "setup": [
+            "In the Google Cloud console, create or choose a project, then open the API Library and enable the YouTube Data API v3.",
+            "In Google Auth Platform, configure the OAuth consent screen and add the scope https://www.googleapis.com/auth/youtube.readonly.",
+            "In Google Auth Platform, Clients, choose Create client and set the application type to Web application.",
+            "Add this authorized redirect URI: {redirect_url}",
+            "Create the client, then copy its client ID and client secret into the boxes below."
+          ]
+        }
+      }
+    }
   },
   "zendesk-sell": {
     "api": {
@@ -18593,7 +20665,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "zendesk": {
     "api": {
@@ -18634,7 +20707,34 @@ export const api = {
         "pattern": "^[A-Za-z0-9-]+$"
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "app": {
+        "type": "oauth",
+        "label": "Sign in to the Zendesk Support API with OAuth",
+        "permissions": "This profile requests the broad read and write scopes as the signed-in Zendesk user in one account. Newer clients use a 30-minute access token and a 30-day refresh token by default. A customer-owned local OAuth client is for that customer's internal integrations. A third-party provider serving Zendesk customers uses its own Zendesk-approved global OAuth client.",
+        "authorization_url": "https://{subdomain}.zendesk.com/oauth/authorizations/new",
+        "token_url": "https://{subdomain}.zendesk.com/oauth/tokens",
+        "client_auth": "client_secret_post",
+        "scopes": [
+          "read",
+          "write"
+        ],
+        "client": {
+          "setup": [
+            "For an internal integration, have your organization's Zendesk admin add a Confidential OAuth client in Admin Center under Apps and integrations, APIs, OAuth clients.",
+            "For a third-party integration, use the provider's approved global OAuth client. The provider develops the client in its Zendesk-sponsored developer account and requests global approval from Zendesk through the Marketplace portal. The developer policy applies whether or not the integration is listed on the Marketplace.",
+            "Register {redirect_url} under Redirect URLs. Configure the production callback before submitting a client for global approval.",
+            "Ensure the client allows the read and write scopes this profile requests. Zendesk may restrict the scopes on a global client and returns invalid_scope for a request outside the allowed set.",
+            "Use the client's Identifier and Secret. When saving a new local client, copy the Secret when Zendesk first displays it. That is the only time it is shown in full.",
+            "Clients created on or after April 30, 2026 use expiring access tokens by default. For an older client, the initial authorization request must include expires_in to receive a refresh token."
+          ]
+        },
+        "refresh": {
+          "rotates": true
+        }
+      }
+    }
   },
   "zep": {
     "api": {
@@ -18667,14 +20767,16 @@ export const api = {
     },
     "credentialLabels": {
       "project_key": "Zep Cloud project API key"
-    }
+    },
+    "oauthCredentials": {}
   },
   "zerobounce": {
     "api": {
       "type": "actions",
       "url": "https://www.zerobounce.net/docs/email-validation-api-quickstart/v2-credit-balance"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "zoho-books": {
     "api": {
@@ -18708,7 +20810,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "US access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "zoho-campaigns": {
     "api": {
@@ -18736,7 +20839,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "US access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "zoho-crm": {
     "api": {
@@ -18796,14 +20900,42 @@ export const api = {
         }
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "sign_in": {
+        "type": "oauth",
+        "label": "Sign in with Zoho, using your own Zoho API Console client",
+        "permissions": "Read the Zoho CRM users the signed-in person can see (ZohoCRM.users.READ). Access tokens last an hour and are renewed for you; the refresh token does not expire until the person revokes it. Choose the accounts host of your own data center.",
+        "authorization_url": "https://{accounts_host}/oauth/v2/auth",
+        "token_url": "https://{accounts_host}/oauth/v2/token",
+        "client_auth": "client_secret_post",
+        "authorization_params": {
+          "access_type": "offline"
+        },
+        "scope_separator": ",",
+        "scopes": [
+          "ZohoCRM.users.READ"
+        ],
+        "refresh": {
+          "default_lifetime_seconds": 3600
+        },
+        "client": {
+          "setup": [
+            "In the Zoho Developer Console (API Console), click Get Started and choose the Server-based Applications client type.",
+            "Enter a client name and a homepage URL, and add this redirect URI: {redirect_url}",
+            "Create the client, then copy the Client ID and Client Secret from its Client Secret tab into the boxes below."
+          ]
+        }
+      }
+    }
   },
   "zoho-desk": {
     "api": {
       "type": "actions",
       "url": "https://desk.zoho.com/DeskAPIDocument"
     },
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "zoho-invoice": {
     "api": {
@@ -18837,7 +20969,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "US access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "zoho-mail": {
     "api": {
@@ -18871,7 +21004,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "US access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "zoho-people": {
     "api": {
@@ -18905,7 +21039,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "zoho-projects": {
     "api": {
@@ -18936,7 +21071,8 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Access token"
-    }
+    },
+    "oauthCredentials": {}
   },
   "zoom": {
     "api": {
@@ -19050,7 +21186,29 @@ export const api = {
         ]
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {
+      "oauth_app": {
+        "type": "oauth",
+        "label": "Sign in with your own Zoom app",
+        "permissions": "Access to Zoom as the person who signs in, limited to the scopes added to the app in the Zoom App Marketplace. Zoom's authorization address carries no scope list, so what the app may do is what its Scopes page grants. This sign-in works on both the MCP server and the API.",
+        "authorization_url": "https://zoom.us/oauth/authorize",
+        "token_url": "https://zoom.us/oauth/token",
+        "scopes": [],
+        "client_auth": "client_secret_basic",
+        "refresh": {
+          "rotates": true
+        },
+        "client": {
+          "setup": [
+            "In the Zoom App Marketplace, choose Develop, then Build app, choose General app and create it.",
+            "Under Basic Information, open OAuth Information and add {redirect_url} as the OAuth redirect URL.",
+            "Under Scopes, add the scopes for the Zoom tools and API operations the agent will use.",
+            "Copy the app's client ID and client secret into the boxes below."
+          ]
+        }
+      }
+    }
   },
   "zulip": {
     "api": {
@@ -19095,7 +21253,8 @@ export const api = {
         "help": "Use the organization label before zulipchat.com."
       }
     ],
-    "credentialLabels": {}
+    "credentialLabels": {},
+    "oauthCredentials": {}
   },
   "zuora": {
     "api": {
@@ -19130,6 +21289,7 @@ export const api = {
     },
     "credentialLabels": {
       "access_token": "Access token"
-    }
+    },
+    "oauthCredentials": {}
   }
 } as const satisfies Readonly<Record<string, ApiDefinition>>

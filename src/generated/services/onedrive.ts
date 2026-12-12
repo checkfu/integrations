@@ -354,6 +354,7 @@ export default {
         "permissions": "As the person who signs in, through Microsoft Graph: list, read and search the files and folders in their OneDrive, create folders, delete items (Microsoft says deleted items go to the recycle bin), and create sharing links. It asks for Files.ReadWrite, User.Read and offline_access (to keep the connection without signing in again). It does not reach SharePoint sites the person has no OneDrive access to through these scopes.",
         "authorization_url": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
         "token_url": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+        "client_auth": "client_secret_post",
         "scopes": [
           "Files.ReadWrite",
           "User.Read",
@@ -385,6 +386,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

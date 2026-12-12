@@ -40,6 +40,7 @@ export default {
       "permissions": "Set on the GitHub App itself, not requested at sign-in. The person signing in can only grant what both they and the app are allowed to do.",
       "authorization_url": "https://github.com/login/oauth/authorize",
       "token_url": "https://github.com/login/oauth/access_token",
+      "client_auth": "client_secret_post",
       "scopes": [],
       "client": {
         "setup": [

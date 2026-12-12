@@ -704,6 +704,7 @@ export default {
         "permissions": "Acts as the person who signs in: it sees the channels, conversations, users and files that person can see, and what it writes appears as written by them. It is limited to the scopes listed in the setup steps: searching messages, files, users and channels; reading channel, group and direct message history; sending messages; listing and creating conversations and listing their members; adding and reading reactions; reading and writing canvases and lists; reading and uploading files; reading user profiles and email addresses; listing custom emoji. The same pass works on the MCP server and on the Web API, where it can call only the methods those scopes cover. A workspace admin can approve and manage the app's use of MCP.",
         "authorization_url": "https://slack.com/oauth/v2_user/authorize",
         "token_url": "https://slack.com/api/oauth.v2.user.access",
+        "client_auth": "client_secret_basic",
         "scopes": [
           "canvases:read",
           "canvases:write",
@@ -795,6 +796,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://docs.slack.dev/reference/methods/oauth.v2.user.access"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

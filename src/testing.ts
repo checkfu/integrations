@@ -41,6 +41,7 @@ export type {
 	UnsupportedReason,
 } from "./testing-channels.js"
 export { fakeService } from "./testing-service.js"
+export type { FakeAuthorization, FakeOAuthClient } from "./testing-oauth.js"
 export type {
 	FakeService,
 	FakeServiceBody,

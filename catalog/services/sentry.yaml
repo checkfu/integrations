@@ -171,6 +171,7 @@ reference:
         for you."
       authorization_url: https://sentry.io/oauth/authorize/
       token_url: https://sentry.io/oauth/token/
+      client_auth: client_secret_post
       scopes:
         - org:read
         - project:read
@@ -197,6 +198,10 @@ reference:
           help: The Client Secret of the integration whose Webhook URL points here. Sentry signs every webhook
             with it.
   sources:
+    client_auth:
+      read: 2026-12-12
+      from:
+        - https://docs.sentry.io/api/auth/
     brand:
       read: 2026-11-29
       from:

@@ -503,6 +503,7 @@ reference:
         provider serving Zendesk customers uses its own Zendesk-approved global OAuth client.
       authorization_url: https://{subdomain}.zendesk.com/oauth/authorizations/new
       token_url: https://{subdomain}.zendesk.com/oauth/tokens
+      client_auth: client_secret_post
       scopes:
         - read
         - write
@@ -602,6 +603,10 @@ reference:
         global OAuth client with the production callback and allowed scopes before launch. The production
         OAuth round trip with an approved client remains unverified.
   sources:
+    client_auth:
+      read: 2026-12-12
+      from:
+        - https://developer.zendesk.com/documentation/authentication/using-oauth-to-authenticate-zendesk-api-requests-in-a-web-app/
     brand:
       read: 2026-11-29
       from:

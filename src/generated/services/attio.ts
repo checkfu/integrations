@@ -316,6 +316,7 @@ export default {
         "permissions": "What the scopes chosen for your app allow, in the workspace that approves it. This sign-in works on the API only.",
         "authorization_url": "https://app.attio.com/authorize",
         "token_url": "https://app.attio.com/oauth/token",
+        "client_auth": "client_secret_post",
         "scopes": [
           "user_management:read",
           "record_permission:read-write",
@@ -353,6 +354,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://docs.attio.com/rest-api/tutorials/connect-an-app-through-oauth.md"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

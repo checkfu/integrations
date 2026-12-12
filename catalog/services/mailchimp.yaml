@@ -51,6 +51,7 @@ reference:
         way as an API key.
       authorization_url: https://login.mailchimp.com/oauth2/authorize
       token_url: https://login.mailchimp.com/oauth2/token
+      client_auth: client_secret_post
       client:
         setup:
           - Open the Registered Apps page in your Mailchimp account
@@ -60,6 +61,10 @@ reference:
             secret is shown only once.
           - Copy the client ID and client secret into the boxes below.
   sources:
+    client_auth:
+      read: 2026-12-12
+      from:
+        - https://mailchimp.com/developer/marketing/guides/access-user-data-oauth-2/
     brand:
       read: 2026-11-29
       from:

@@ -112,6 +112,7 @@ export default {
         "permissions": "Read the Zoho CRM users the signed-in person can see (ZohoCRM.users.READ). Access tokens last an hour and are renewed for you; the refresh token does not expire until the person revokes it. Choose the accounts host of your own data center.",
         "authorization_url": "https://{accounts_host}/oauth/v2/auth",
         "token_url": "https://{accounts_host}/oauth/v2/token",
+        "client_auth": "client_secret_post",
         "authorization_params": {
           "access_type": "offline"
         },
@@ -145,6 +146,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://www.zoho.com/crm/developer/docs/api/v8/access-refresh.html"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

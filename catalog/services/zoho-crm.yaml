@@ -84,6 +84,7 @@ reference:
         person revokes it. Choose the accounts host of your own data center.
       authorization_url: https://{accounts_host}/oauth/v2/auth
       token_url: https://{accounts_host}/oauth/v2/token
+      client_auth: client_secret_post
       authorization_params:
         access_type: offline
       scope_separator: ","
@@ -110,6 +111,10 @@ reference:
           help: The text you put in the token field (at most 50 characters) of the request that enables
             notifications. You choose it.
   sources:
+    client_auth:
+      read: 2026-12-12
+      from:
+        - https://www.zoho.com/crm/developer/docs/api/v8/access-refresh.html
     brand:
       read: 2026-11-29
       from:

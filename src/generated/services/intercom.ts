@@ -639,6 +639,7 @@ export default {
         "permissions": "The permissions selected on your app's Authentication page in the Developer Hub. They are set on the app, not requested at sign-in. The token reaches only the conversations that the teammate who signs in can access.",
         "authorization_url": "https://{region.app}/oauth",
         "token_url": "https://api.intercom.io/auth/eagle/token",
+        "client_auth": "client_secret_post",
         "scopes": [],
         "client": {
           "setup": [
@@ -665,6 +666,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://developers.intercom.com/docs/build-an-integration/learn-more/authentication/setting-up-oauth"
+        ]
+      },
       "settings": {
         "read": "2026-11-30",
         "from": [

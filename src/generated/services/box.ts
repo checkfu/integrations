@@ -408,6 +408,7 @@ export default {
         "permissions": "Access to Box through the API as the person who signs in, within the application scopes enabled for the app in the Developer Console. Creating webhooks needs the manage_webhook scope (Box describes it as creating webhooks programmatically through the API).",
         "authorization_url": "https://account.box.com/api/oauth2/authorize",
         "token_url": "https://api.box.com/oauth2/token",
+        "client_auth": "client_secret_post",
         "scopes": [],
         "client": {
           "setup": [
@@ -436,6 +437,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://developer.box.com/guides/authentication/oauth2/without-sdk.md"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

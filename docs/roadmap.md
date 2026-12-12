@@ -616,7 +616,7 @@ This is a target to steer by, not a contract. Names and groupings are yours to i
 | `/connectors` | all curated MCP servers, their credentials and OAuth facts | `mcpUrl`, `credentialSend`, `credentialHeaders`, `toolEffect`, `fromRegistryEntry` |
 | `/webhooks` | every supported source | `verifyWebhook`, `verifyStandardWebhook`, `signStandardWebhook`, `webhookHandshake`, `webhookHeaders`, `setupSteps`; `subscribeRequest` / `readSubscription`, `renewRequest`, `unsubscribeRequest` |
 | `/polling` | every poll a service offers | `pollRequest` / `readPoll` |
-| `/api` | base address, credential placement, written-out actions, OpenAPI document address | `apiRequest`, `checkRequest` / `readCheck`, `credentialHeaders`, `credentialQuery`, `actions`, `actionRequest`, `operationEffect`, `fromOpenApi` (a definition from a vendor's OpenAPI document) |
+| `/api` | base address, credential placement, written-out actions, OpenAPI document address | `apiRequest`, `checkRequest` / `readCheck`, `credentialHeaders`, `credentialQuery`, `apiOAuth` (OAuth sign-in facts), `actions`, `actionRequest`, `operationEffect`, `fromOpenApi` (a definition from a vendor's OpenAPI document) |
 | `/channels` | every supported channel and what it can do | `readMessage`, `replyRequest`, `editRequest`, `typingRequest`, `splitText` |
 | `/services/<id>`, `/providers/<id>` | one full definition each, typed | none |
 | `/outcomes` | the refresh failure codes that end a grant; the error types and codes of the three inference formats | `readOutcome` |
@@ -1330,7 +1330,7 @@ A fully general form would expose the template language to end users, which nobo
 ## E2. Deliberately left out of the library
 
 - Sending requests, storing anything, holding a credential, running a timer, holding a connection (principle 3).
-- An OAuth client. The catalog's OAuth facts feed whichever client the host uses.
+- An OAuth client. The catalog's OAuth facts feed whichever client the host uses: `apiOAuth` reports them for API credentials and builds no authorization or token request.
 - Search and ranking over the catalog. With a thousand entries a host will want it; it is the host's, and the harness's for tool search.
 - Logos. Each definition records the vendor's brand page.
 - Making `@checkfu/sdk` depend on this package (A7, item 4).

@@ -287,6 +287,7 @@ export default {
         "permissions": "What the Help Scout user who approves the app can do in the Mailbox API: the app acts as that user.",
         "authorization_url": "https://secure.helpscout.net/authentication/authorizeClientApplication",
         "token_url": "https://api.helpscout.net/v2/oauth2/token",
+        "client_auth": "client_secret_post",
         "scopes": [],
         "client": {
           "setup": [
@@ -332,6 +333,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://developer.helpscout.com/mailbox-api/overview/authentication/"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

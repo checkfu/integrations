@@ -74,6 +74,21 @@ fields, and functions under **Breaking**, along with migration instructions.
   MCP tool from its annotations, and only for a server the host trusts. Each
   tool that `actions` returns now carries its `effect`.
 
+- `apiOAuth` in `/api` reports the OAuth sign-in facts of each OAuth credential
+  an API accepts: the authorization and token addresses resolved from
+  settings, scopes, the client authentication method, refresh facts, the
+  vendor's app setup steps and the header that carries the access token. An
+  option whose settings are missing or refused comes back with `ready: false`
+  and the settings it needs. The library still builds no OAuth request.
+- 28 definitions now state `client_auth`, each from the vendor page recorded
+  under its `client_auth` source. The validator refuses an unknown
+  `client_auth`, a `refresh.url` that is not HTTPS, and an OAuth `send` rule
+  that is not one header with one placeholder.
+- `fakeService` in `/testing` takes an `oauth` client per credential. It then
+  answers the definition's token address for the `authorization_code` and
+  `refresh_token` grants, accepts the access tokens it issues, and offers
+  `authorize` and `revoke`.
+
 ### Breaking
 
 - `Outcome` has `quota_exhausted`, `context_overflow` and `too_large`

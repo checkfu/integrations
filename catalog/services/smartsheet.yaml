@@ -159,6 +159,7 @@ reference:
         permissions."
       authorization_url: https://app.smartsheet.com/b/authorize
       token_url: https://api.smartsheet.com/2.0/token
+      client_auth: client_secret_post
       scopes:
         - READ_SHEETS
         - WRITE_SHEETS
@@ -196,6 +197,10 @@ reference:
           secret: true
           help: The sharedSecret returned when the webhook is created.
   sources:
+    client_auth:
+      read: 2026-12-12
+      from:
+        - https://developers.smartsheet.com/api/smartsheet/guides/advanced-topics/oauth
     brand:
       read: 2026-11-29
       from:

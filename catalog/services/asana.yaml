@@ -119,6 +119,7 @@ reference:
         It works on the API only, not on the MCP server."
       authorization_url: https://app.asana.com/-/oauth_authorize
       token_url: https://app.asana.com/-/oauth_token
+      client_auth: client_secret_post
       scopes:
         - default
       client:
@@ -144,6 +145,10 @@ reference:
           secret: true
           help: Asana sends this once, while the webhook is being created. It is captured for you.
   sources:
+    client_auth:
+      read: 2026-12-12
+      from:
+        - https://developers.asana.com/docs/oauth
     brand:
       read: 2026-11-29
       from:

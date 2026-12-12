@@ -27,6 +27,12 @@ are available as typed JavaScript objects through the per-definition exports.
 - `two_secrets` describes a credential with two independently issued values.
 - OAuth facts use `authorization_url`, `token_url`, `authorization_params`,
   `client_auth`, `scope_separator`, and `scopes`. A `client` block describes app setup through its `setup` list. `discover` and `registration` describe discovery and registration.
+- `client_auth` is `client_secret_post`, `client_secret_basic` or `none`. Leave
+  it out when the vendor's pages do not show a standard method. An OAuth
+  credential the API accepts carries its access token as `Bearer` in the
+  `Authorization` header unless its `accepts` row gives a `send` rule, which
+  must be one header with one placeholder. `apiOAuth` reports these facts with
+  the addresses resolved from settings.
 - An `oauth_discovered` credential starts discovery at the protected resource in
   `discover`, such as an MCP server. An `openid_connect` credential names the
   provider's published metadata document in `metadata_url`. The host reads the

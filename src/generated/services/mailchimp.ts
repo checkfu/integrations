@@ -73,6 +73,7 @@ export default {
         "permissions": "The signed-in Mailchimp user's account, through the Marketing API. Mailchimp documents OAuth 2 for integrations that a third party installs, and the access token is sent the same way as an API key.",
         "authorization_url": "https://login.mailchimp.com/oauth2/authorize",
         "token_url": "https://login.mailchimp.com/oauth2/token",
+        "client_auth": "client_secret_post",
         "client": {
           "setup": [
             "Open the Registered Apps page in your Mailchimp account (us1.admin.mailchimp.com/account/oauth2/) and choose Register An App.",
@@ -84,6 +85,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://mailchimp.com/developer/marketing/guides/access-user-data-oauth-2/"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

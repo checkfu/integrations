@@ -922,6 +922,7 @@ export default {
         "permissions": "Set on the GitHub App itself, not requested at sign-in. The person signing in can only grant what both they and the app are allowed to do.",
         "authorization_url": "https://github.com/login/oauth/authorize",
         "token_url": "https://github.com/login/oauth/access_token",
+        "client_auth": "client_secret_post",
         "scopes": [],
         "client": {
           "setup": [
@@ -950,6 +951,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

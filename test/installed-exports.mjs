@@ -144,3 +144,7 @@ const { operationEffect } = await import("@checkfu/integrations/api")
 const { toolEffect } = await import("@checkfu/integrations/connectors")
 assert.equal(operationEffect("GET"), "read")
 assert.equal(toolEffect({ annotations: { readOnlyHint: true } }, { trusted: true }), "read")
+
+const { apiOAuth } = await import("@checkfu/integrations/api")
+const [signIn] = apiOAuth("asana")
+assert.equal(signIn?.ready && signIn.tokenUrl, "https://app.asana.com/-/oauth_token")

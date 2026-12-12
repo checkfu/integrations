@@ -141,6 +141,7 @@ export default {
         "permissions": "Everything the signed-in person can see and do in Asana, through every endpoint of the API: the app is registered with Full permissions and asks for Asana's \"default\" scope. Requests are made on that person's behalf. The pass lasts one hour and is renewed for you. It works on the API only, not on the MCP server.",
         "authorization_url": "https://app.asana.com/-/oauth_authorize",
         "token_url": "https://app.asana.com/-/oauth_token",
+        "client_auth": "client_secret_post",
         "scopes": [
           "default"
         ],
@@ -172,6 +173,12 @@ export default {
       }
     },
     "sources": {
+      "client_auth": {
+        "read": "2026-12-12",
+        "from": [
+          "https://developers.asana.com/docs/oauth"
+        ]
+      },
       "brand": {
         "read": "2026-11-29",
         "from": [

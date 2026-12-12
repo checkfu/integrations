@@ -1,4 +1,6 @@
 import { isJsonArray, isObject } from "./json.js"
+import { apiOAuthOptions } from "./api-oauth.js"
+import type { ApiOAuthOption, ApiOAuthPending, OAuthCredential } from "./api-oauth.js"
 import { operationEffect } from "./effects.js"
 import type { Effect } from "./effects.js"
 import { isOwnKey } from "./own-key.js"
@@ -27,6 +29,7 @@ import { formValue, requestBody } from "./request-body.js"
 
 export { operationEffect } from "./effects.js"
 export type { Effect } from "./effects.js"
+export type { ApiOAuthOption, ApiOAuthPending, OAuthClientAuth } from "./api-oauth.js"
 export { fromOpenApi } from "./openapi-service.js"
 export type { OpenApiImport, OpenApiImportOptions } from "./openapi-service.js"
 
@@ -34,6 +37,7 @@ export interface ApiDefinition {
 	readonly api: ApiSurface
 	readonly settings?: ReadonlyArray<SettingField>
 	readonly credentialLabels?: Readonly<Record<string, string>>
+	readonly oauthCredentials?: Readonly<Record<string, OAuthCredential>>
 }
 
 export type ApiInput = string | ServiceDefinition
@@ -191,6 +195,37 @@ export function apiSetup(source: ApiInput) {
 					),
 		),
 	}
+}
+
+/**
+ * The OAuth sign-in facts of each OAuth credential the API accepts, for the host's own OAuth
+ * client. Addresses are resolved with the given settings under the rule that confines a base
+ * address. An option whose settings are missing or refused is returned with `ready: false` and
+ * the names of the settings it needs. The library builds no authorization or token request.
+ */
+export function apiOAuth(
+	source: ApiInput,
+	settings: Values = {},
+): ReadonlyArray<ApiOAuthOption | ApiOAuthPending> {
+	const definition = lookupApi(source)
+	if (definition === undefined) {
+		return []
+	}
+	return apiOAuthOptions(
+		definition.api.accepts ?? [],
+		(id) => {
+			if (typeof source === "string") {
+				const listed = definition.oauthCredentials
+				return listed !== undefined && Object.hasOwn(listed, id) ? listed[id] : undefined
+			}
+			const credential = Object.hasOwn(source.reference.credentials, id)
+				? source.reference.credentials[id]
+				: undefined
+			return credential?.type === "oauth" ? credential : undefined
+		},
+		definition.settings ?? [],
+		settings,
+	)
 }
 
 function checkParts(

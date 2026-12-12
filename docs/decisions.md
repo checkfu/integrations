@@ -721,3 +721,48 @@ every tool is `destructive` whatever it claims. We considered letting an
 untrusted server raise its own label. There is nothing above `destructive` to
 raise to, so the rule is one line: no trust, no reading of annotations.
 
+## 2026-12-12 · OAuth sign-in facts for API credentials
+
+73 curated services accept an OAuth credential on their API. `apiSetup` lists
+only single-secret credentials, so a host could not offer those sign-ins
+without reading YAML. `apiOAuth(source, settings)` now reports them.
+
+It is a sibling of `apiSetup`, not a new member of its `credentials` list.
+That list is typed as `{ id, label }`, `apiSetup` takes no settings, and it
+returns null for a service without a base address, which one of the 73 lacks.
+
+The library is still not an OAuth client. `apiOAuth` returns addresses, scopes,
+the client authentication method, refresh facts, setup steps and the token
+header. It builds no authorization address, no token request and no PKCE
+value, and it reads no token response.
+
+Addresses go through `integrationUrl`, the function that resolves a base
+address, so a hostname setting is confined by the same choices and suffixes.
+An option whose settings are missing or refused is returned with
+`ready: false` and `needs`, the settings its addresses name. This matches
+secrets, which `apiSetup` lists beside the settings they will need. Eight
+services are in that state until the host gives a setting.
+
+`clientSetup` is the `client.setup` list unchanged. `{redirect_url}` stays in
+the text for the host to replace with its callback, as in `mcpSetup`.
+
+The access token goes in `Authorization: Bearer` unless the `accepts` row has a
+`send` rule. One service states another scheme, Zoho CRM
+(<https://www.zoho.com/crm/developer/docs/api/v8/access-refresh.html>). We
+checked six services whose other credentials use a different header. The
+pages for ClickUp, Klaviyo, GitLab and Intercom show Bearer for OAuth tokens;
+the Pipedrive and Figma pages we read do not show the header.
+
+`client_auth` was absent from 33 of the 73. We added it to 28 from the vendor
+page now recorded in each definition's `client_auth` source. Slack and Okta
+are `client_secret_basic`: Slack recommends it and Okta makes it the default.
+The other 26 show the secret in a form body. Five stay unstated and report
+`clientAuth: null`: Square shows a JSON body, DigitalOcean and Basecamp show
+query parameters, and the ServiceNow and Webflow pages show no request. None
+of those is one of the three standard methods, so we did not pick one.
+
+`fakeService` gained a vendor-side token address so a host can test its own
+client. It is a fake vendor: it checks an authorization request's parameters,
+issues a code, and answers the token address by the definition's
+`client_auth`. It opens no connection, like the rest of `/testing`.
+

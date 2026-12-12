@@ -438,6 +438,7 @@ reference:
         use of MCP."
       authorization_url: https://slack.com/oauth/v2_user/authorize
       token_url: https://slack.com/api/oauth.v2.user.access
+      client_auth: client_secret_basic
       scopes:
         - canvases:read
         - canvases:write
@@ -528,6 +529,10 @@ reference:
           secret: true
           help: Shown on the Basic Information page of your Slack app's settings at api.slack.com/apps.
   sources:
+    client_auth:
+      read: 2026-12-12
+      from:
+        - https://docs.slack.dev/reference/methods/oauth.v2.user.access
     brand:
       read: 2026-11-29
       from:
