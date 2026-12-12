@@ -842,7 +842,7 @@ The reply limit is 40,000 UTF-16 units, from Microsoft's advice to keep a
 message within 80 KB counted as UTF-16
 (<https://learn.microsoft.com/en-us/microsoftteams/platform/bots/build-conversational-capability>).
 
-**Google Chat is left out.** Its verification page
+**Google Chat was left out** (superseded by the last paragraph of this entry). Its verification page
 (<https://developers.google.com/workspace/chat/verify-requests-from-chat>)
 does not support a safe definition in this library today:
 
@@ -874,3 +874,65 @@ know where a stored value came from.
 `signedChannelDelivery` signs a token with a key pair from
 `channelSigningKeys`, so the catalog-wide round trip covers Teams. Discord
 stays on the allow-list.
+
+**Update, 2026-12-12: Google Chat is a channel for direct messages.** Each
+gap above was closed or narrowed as follows.
+
+- Keys as certificates. `verify.keys_format: x509` says the key address
+  serves key ids mapped to PEM certificates, and `readWebhookKeys` reads the
+  host's response into the verifier's key set. It walks the DER certificate
+  only as far as the SubjectPublicKeyInfo, with definite minimal lengths and
+  a size bound, and accepts only the rsaEncryption key type; Web Crypto then
+  imports the key. A document with any entry that fails is refused whole. The
+  certificate's signature, names and dates are not read: trust comes from
+  the HTTPS address, as with a key set. Google's page still states no
+  algorithm, so the token header must say RS256 and anything else is
+  refused. Google's response on 2026-12-12 held two 2048-bit RSA
+  certificates.
+- Only the project-number mode. Issuer exactly
+  `chat@system.gserviceaccount.com`, audience the project number the host
+  holds as the `project_number` credential, keys at most six hours old (the
+  response's `Cache-Control` allowed about 6.5), five minutes of tolerance.
+  The endpoint-address mode is not described, and neither are apps built as
+  Google Workspace add-ons, which Google verifies differently. The events
+  surface changed to match: event types are the interaction event's `type`.
+- No body binding. No claim of the token covers the body, so the body is
+  treated as for any token-proven channel: `proof: "jwt"`, no `account`, no
+  files and no admission.
+- Mentions. A `USER_MENTION` annotation names the mentioned user, and an app
+  user has type `BOT`, but nothing tells the app its own user id. The User
+  reference offers `users/app` only as an alias in requests, and the
+  Membership reference documents `spaces/{space}/members/app` for user
+  authentication only, so a host could not fill the setting from a
+  documented source. Only direct messages are admitted: `space.singleUserBotDm`
+  must be `true`, which the Space reference defines as a direct message
+  between a Chat app and a single human, and which Google's own interaction
+  sample reads. `spaceType: DIRECT_MESSAGE` was not used because it also
+  covers messages between two people, and `type: DM` is deprecated. Messages
+  whose sender has type `BOT` are dropped. The space is the part of
+  `space.name` after `spaces/`, through a new `space_prefix` rule, so the
+  reply path keeps the strict one-segment rule.
+- Replies. `POST https://chat.googleapis.com/v1/spaces/{space}/messages` with
+  `thread.name` set to the message's thread and the query
+  `messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD`, so the reply
+  lands in the same thread or, where that fails, starts one. Google says the
+  thread is ignored in a space without threading. The bearer is minted by the
+  host from the app's service account key for the scope
+  `https://www.googleapis.com/auth/chat.bot`. No existing credential kind
+  said that honestly (`client_credentials` is a different grant), so a
+  `jwt_bearer` kind states the token address and scopes of an RFC 7523
+  assertion; the library still mints nothing. A reply is at most 4,000 code
+  points, within Google's 32,000-byte message limit.
+
+No signed sample exists, so the checks run against a generated certificate,
+and a live delivery and reply are pending.
+[Verify requests](https://developers.google.com/workspace/chat/verify-requests-from-chat) ·
+[Event](https://developers.google.com/workspace/chat/api/reference/rest/v1/Event) ·
+[Space](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces) ·
+[User](https://developers.google.com/workspace/chat/api/reference/rest/v1/User) ·
+[Membership get](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.members/get) ·
+[Message](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages) ·
+[Create message](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/create) ·
+[Send a message](https://developers.google.com/workspace/chat/create-messages) ·
+[App authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app) ·
+[Service account tokens](https://developers.google.com/identity/protocols/oauth2/service-account)

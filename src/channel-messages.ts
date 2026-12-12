@@ -274,7 +274,14 @@ function interpretMessage(
 	if (skipped === true || !mentioned) {
 		return { ...delivery, messages: [] }
 	}
-	const space = render(rule.space)
+	const rendered = render(rule.space)
+	const prefix = rule.space_prefix
+	const space =
+		prefix === undefined || rendered === null
+			? rendered
+			: rendered.startsWith(prefix)
+				? nonempty(rendered.slice(prefix.length))
+				: null
 	const sender = render(rule.sender)
 	const id = rule.id === "{delivery.id}" ? nonempty(deliveryId) : render(rule.id)
 	const textRule = rule.text
@@ -741,6 +748,7 @@ function prepareChannelRequest(
 			method,
 			path: addressedPath,
 			...(encoded ? { encodedSegments: true } : {}),
+			...(rule.query === undefined ? {} : { query: rule.query }),
 			...(method === "GET" ? {} : { body }),
 		},
 		settings,
@@ -756,7 +764,7 @@ function prepareChannelRequest(
 	}
 	return {
 		credential: rule.credential,
-		request: new Request(base + addressedPath, request),
+		request: new Request(base + addressedPath + new URL(request.url).search, request),
 	}
 }
 

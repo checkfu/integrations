@@ -7,6 +7,7 @@ export const nativeWebhookEvidence = Object.freeze({
 	clerk: "sdk",
 	docusign: "example",
 	github: "sdk",
+	"google-chat": "unverified",
 	"hugging-face": "example",
 	linear: "sdk",
 	"microsoft-teams": "unverified",

@@ -153,6 +153,52 @@ export const channels = {
       }
     }
   },
+  "google-chat": {
+    "name": "Google Chat",
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 4000
+    },
+    "surface": {
+      "messages": [
+        {
+          "event": "MESSAGE",
+          "when": {
+            "{body.space.singleUserBotDm}": true
+          },
+          "skip_when": [
+            {
+              "{body.message.sender.type}": "BOT"
+            }
+          ],
+          "kind": "direct",
+          "space": "{body.space.name}",
+          "space_prefix": "spaces/",
+          "id": "{body.message.name}",
+          "sender": "{body.message.sender.name}",
+          "text": "{body.message.text}",
+          "thread": [
+            "{body.message.thread.name}"
+          ]
+        }
+      ],
+      "reply": {
+        "credential": "service_account",
+        "request": "POST /v1/spaces/{address.space}/messages",
+        "query": {
+          "messageReplyOption": "REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD"
+        },
+        "body": {
+          "text": "{text}",
+          "thread": {
+            "name": "{address.thread}"
+          }
+        },
+        "id": "{body.name}",
+        "error": "{body.error.message}"
+      }
+    }
+  },
   "instagram": {
     "name": "Instagram",
     "channel": {

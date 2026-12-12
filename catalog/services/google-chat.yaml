@@ -1,6 +1,14 @@
 format: 1
 id: google-chat
 name: Google Chat
+surfaces:
+  webhook:
+    setup: import
+  channel:
+    protocol: catalog
+    # Google limits a message to 32,000 bytes. 4,000 code points of at most four UTF-8 bytes
+    # each stay within it, with room for the thread and the rest of the request.
+    maxReplyCharacters: 4000
 reference:
   domain: google.com
   categories:
@@ -17,64 +25,89 @@ reference:
       base_url: https://chat.googleapis.com
       accepts:
         - credential: api_sign_in
+        - credential: service_account
+          send: { header: Authorization, value: "Bearer {access_token}" }
       check:
         request: GET /v1/spaces
     events:
+      by_hand: true
       accepts:
-        - credential: audience
+        - credential: project_number
       requires: A Business or Enterprise Google Workspace account with access to Google Chat, and a Google
-        Cloud project with the Google Chat API enabled, whose Chat app is built as a Google
+        Cloud project with the Google Chat API enabled, whose Chat app is not built as a Google
         Workspace add-on.
       setup:
         - In the Google Cloud console, open the Google Chat API Configuration page and fill in the
           app name, avatar URL and description.
-        - Keep "Build this Chat app as a Google Workspace add-on" selected.
-        - Turn on Enable interactive features, and under Functionality select Join spaces and group
-          conversations if the app should work in spaces.
+        - Clear "Build this Chat app as a Google Workspace add-on" and confirm with Disable.
+        - Turn on Enable interactive features. This connection answers direct messages with the app
+          only; messages in spaces and group conversations are not admitted.
         - "Under Connection settings, select HTTP endpoint URL and enter this address: {events_url}"
-        - Save, then copy the Service account email from Connection settings.
-        - Enter the same address and the service account email in the boxes below and connect.
-      by_hand: true
+        - Under Authentication Audience, select Project Number, then save.
+        - Enter the project's number (not its ID), shown on the project's dashboard in the Google
+          Cloud console, in the box below and connect.
+      # Project-number mode: Google Chat signs a token as its own service account. The keys are
+      # published as X.509 certificates. Google's page states no algorithm, so only RS256 is read.
+      # No claim binds the request body.
       verify:
         type: jwt
         header: Authorization
-        keys: https://www.googleapis.com/oauth2/v3/certs
+        keys: https://www.googleapis.com/service_accounts/v1/metadata/x509/chat@system.gserviceaccount.com
+        keys_format: x509
         algorithm: RS256
-        issuer: https://accounts.google.com
-        more_issuers:
-          - accounts.google.com
-        claims:
-          email: "{credential.service_account}"
-          email_verified: true
-      type_from_key:
-        in: body.chat
-        keys:
-          - messagePayload
-          - addedToSpacePayload
-          - removedFromSpacePayload
-          - buttonClickedPayload
-          - widgetUpdatedPayload
-          - appCommandPayload
+        issuer: chat@system.gserviceaccount.com
+        audience: "{credential.project_number}"
+        skew_seconds: 300
+        keys_max_age_seconds: 21600
+        claims: {}
+      event_type: "{body.type}"
       occurred_at:
-        value: "{body.chat.eventTime}"
+        value: "{body.eventTime}"
         unit: iso
       types:
-        - type: messagePayload
-          summary: The payload that Chat apps receive from a Message trigger, when a user sends a message to
-            the Chat app or @mentions it in a space.
-        - type: addedToSpacePayload
-          summary: The payload that Chat apps receive from an Added to space trigger, when a user adds the
-            Chat app to a space or installs it for 1:1 messages.
-        - type: removedFromSpacePayload
-          summary: The payload that Chat apps receive from a Removed from space trigger, when a user
-            uninstalls or removes the Chat app from a space.
-        - type: buttonClickedPayload
-          summary: The payload that Chat apps receive when users click a button from a message or card.
-        - type: widgetUpdatedPayload
-          summary: The payload that Chat apps receive when users type text into the multiselect menu of a
-            selectionInput widget.
-        - type: appCommandPayload
-          summary: The payload that Chat apps receive when a user uses a command from the Chat app.
+        - type: MESSAGE
+          summary: A user messages the Chat app in a direct message, @mentions it in a space, uses one of
+            its slash commands, or posts a link that matches its link preview pattern.
+        - type: ADDED_TO_SPACE
+          summary: A user adds the Chat app to a space, or an administrator installs it in direct message
+            spaces.
+        - type: REMOVED_FROM_SPACE
+          summary: A user removes the Chat app from a space, or an administrator uninstalls it for a user.
+        - type: CARD_CLICKED
+          summary: A user clicks an interactive card or dialog element, such as a button.
+        - type: WIDGET_UPDATED
+          summary: A user updates a widget that has an associated action in a card message or dialog.
+        - type: APP_COMMAND
+          summary: A user runs an app command, including slash commands and quick commands.
+    channel:
+      # Only a direct message between one person and the app is admitted. A mention annotation
+      # names the mentioned app's user, but the app cannot be told its own user id by
+      # configuration, so a mention of this app cannot be recognised.
+      messages:
+        - event: MESSAGE
+          when:
+            "{body.space.singleUserBotDm}": true
+          skip_when:
+            - "{body.message.sender.type}": BOT
+          kind: direct
+          space: "{body.space.name}"
+          space_prefix: spaces/
+          id: "{body.message.name}"
+          sender: "{body.message.sender.name}"
+          text: "{body.message.text}"
+          thread:
+            - "{body.message.thread.name}"
+      reply:
+        credential: service_account
+        request: POST /v1/spaces/{address.space}/messages
+        query:
+          messageReplyOption: REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD
+        body:
+          text: "{text}"
+          thread:
+            name: "{address.thread}"
+        id: "{body.name}"
+        error: "{body.error.message}"
   credentials:
     sign_in:
       type: oauth_discovered
@@ -127,25 +160,41 @@ reference:
           - Select the Web application application type.
           - "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create."
           - Copy the client ID and client secret into the boxes below.
-    audience:
+    project_number:
       type: secret
-      label: Chat app endpoint and service account
+      label: Google Cloud project number
       permissions: "Says which Chat app a request from Google Chat is meant for: a token addressed to
-        another endpoint, or naming another project's service account, is refused. Grants no access
-        to Google Chat."
+        another project is refused. Grants no access to Google Chat."
       fields:
-        - id: audience
-          label: HTTP endpoint URL
-          secret: true
-          placeholder: https://example.com/app/
-          help: The same address you entered as the HTTP endpoint URL under Connection settings, exactly as
-            entered.
-        - id: service_account
-          label: Service account email
-          pattern: ^service-[0-9]+@gcp-sa-gsuiteaddons\.iam\.gserviceaccount\.com$
-          placeholder: service-1234567890@gcp-sa-gsuiteaddons.iam.gserviceaccount.com
-          help: The Service account email shown under Interactive features, Connection settings on the Google
-            Chat API Configuration page.
+        - id: project_number
+          label: Project number
+          pattern: ^[0-9]{1,20}$
+          placeholder: "1234567890"
+          help: The number, not the ID, of the Google Cloud project whose Chat app sends to this address.
+            The project's dashboard in the Google Cloud console shows it.
+    service_account:
+      type: jwt_bearer
+      label: Chat app service account key
+      permissions: "Acts as the Chat app itself, with no person signing in (scope chat.bot): it can read
+        and send messages in the spaces and direct messages the app is a member of. Messages it sends
+        show the app as the sender."
+      token_url: https://oauth2.googleapis.com/token
+      scopes:
+        - https://www.googleapis.com/auth/chat.bot
+      client:
+        setup:
+          - In the Google Cloud console, select the Chat app's project, open IAM & Admin, Service
+            Accounts, and choose Create service account. Enter a name and finish; no role is needed.
+          - Open the service account, go to the Keys tab, choose Add key, Create new key, select JSON,
+            and choose Create. The downloaded file is the only copy of the key.
+          - Enter the contents of the downloaded JSON key file below.
+  gaps:
+    - surface: channel
+      needs: channel.google_chat_live_delivery_and_reply
+      detail: The project-number token is checked offline against a generated certificate, since Google
+        publishes no signed sample. A live delivery and reply are pending. Only direct messages with
+        the app are admitted, because the app cannot be told its own user id to recognise a mention.
+        The endpoint-URL audience mode and apps built as Google Workspace add-ons are not described.
   sources:
     client_auth:
       read: 2026-12-12
@@ -172,22 +221,33 @@ reference:
       from:
         - https://developers.google.com/identity/protocols/oauth2/web-server
         - https://chat.googleapis.com/$discovery/rest?version=v1
-    audience:
-      read: 2026-11-29
+    project_number:
+      read: 2026-12-12
       from:
         - https://developers.google.com/workspace/chat/verify-requests-from-chat
+    service_account:
+      read: 2026-12-12
+      from:
+        - https://developers.google.com/workspace/chat/authenticate-authorize-chat-app
+        - https://developers.google.com/identity/protocols/oauth2/service-account
+        - https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/create
     events:
-      read: 2026-11-29
+      read: 2026-12-12
       from:
         - https://developers.google.com/workspace/chat/verify-requests-from-chat
-        - https://developers.google.com/identity/openid-connect/openid-connect
-        - https://accounts.google.com/.well-known/openid-configuration
+        - https://www.googleapis.com/service_accounts/v1/metadata/x509/chat@system.gserviceaccount.com
         - https://developers.google.com/workspace/chat/configure-chat-api
         - https://developers.google.com/workspace/chat/receive-respond-interactions
-        - https://developers.google.com/workspace/add-ons/concepts/event-objects
+        - https://developers.google.com/workspace/chat/api/reference/rest/v1/Event
+        - https://developers.google.com/workspace/chat/api/reference/rest/v1/EventType
     channel:
-      read: 2026-11-29
+      read: 2026-12-12
       from:
+        - https://developers.google.com/workspace/chat/api/reference/rest/v1/Event
+        - https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces
+        - https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages
+        - https://developers.google.com/workspace/chat/api/reference/rest/v1/User
+        - https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.members/get
         - https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/create
-        - https://developers.google.com/workspace/chat/receive-respond-interactions
-        - https://chat.googleapis.com/$discovery/rest?version=v1
+        - https://developers.google.com/workspace/chat/create-messages
+        - https://github.com/googleworkspace/google-chat-samples/blob/main/apps-script/schedule-meetings/Code.js

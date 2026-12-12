@@ -5,6 +5,35 @@ fields, and functions under **Breaking**, along with migration instructions.
 
 ## Unreleased
 
+- Google Chat is a `catalog` channel for direct messages with the app. A
+  delivery is proven by the token Google Chat signs as
+  `chat@system.gserviceaccount.com` for the app's project number, which does
+  not sign the body: the result has `proof: "jwt"` and no `account`. Spaces
+  and group conversations are not admitted, because the app cannot be told
+  its own user id to recognise a mention. A reply goes to the space's
+  messages in the same thread, with a bearer the host mints from the app's
+  service account key.
+- **Breaking:** Google Chat's events are those of a Chat app that is not a
+  Google Workspace add-on, in project-number mode. The `audience` credential
+  (endpoint address and add-on service account) is replaced by
+  `project_number`, and event types are the interaction event's `type`
+  (`MESSAGE`, `ADDED_TO_SPACE` and so on) instead of add-on payload keys. A
+  host that connected an add-on app reconnects it as a Chat app with the
+  project-number audience.
+- `verify.keys_format: x509` says the key address serves key ids mapped to
+  PEM certificates. `readWebhookKeys(source, response)` reads the host's
+  response from the key address, in either format, into the key set the
+  verifier takes. A certificate document is refused whole if any entry is
+  malformed, oversized, or not RSA. `webhookKeysUrl` reports the `format`.
+- A credential of type `jwt_bearer` is a private key the host holds, such as
+  a service account key file. The host signs an assertion with it and
+  exchanges it at `token_url` for the listed `scopes` (RFC 7523). The library
+  mints nothing.
+- A channel request can carry fixed `query` parameters, and a message rule a
+  `space_prefix` that the space value must begin with and that is removed.
+- `channelSigningKeys` returns `keyDocument`, the document the key address
+  would serve; for a certificate definition it is a generated self-signed
+  certificate.
 - Microsoft Teams is a `catalog` channel. A delivery is proven by the Bot
   Connector's signed token, which does not sign the body: the result has
   `proof: "jwt"` and no `account`. `receiveChannelDeliveries` takes the

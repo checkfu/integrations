@@ -1,4 +1,9 @@
 export const vendorGaps = {
+	"google-chat": {
+		documentation: "https://developers.google.com/workspace/chat/verify-requests-from-chat",
+		reason:
+			"Google documents how to check Google Chat's project-number token and where its certificates are published. It publishes no signed sample token, so the checks run against a generated certificate.",
+	},
 	"microsoft-teams": {
 		documentation:
 			"https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-authentication",

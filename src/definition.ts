@@ -77,6 +77,15 @@ export type CredentialDefinition =
 			readonly scopes?: ReadonlyArray<string>
 			readonly token_url: string
 	  })
+	| (OAuthDescription & {
+			/**
+			 * A private key the host holds, such as a service account key file. The host signs an
+			 * assertion with it and exchanges that at `token_url` for an access token (RFC 7523).
+			 */
+			readonly type: "jwt_bearer"
+			readonly scopes: ReadonlyArray<string>
+			readonly token_url: string
+	  })
 
 export type CredentialSend =
 	| {
@@ -283,6 +292,8 @@ export interface EventVerifier {
 	readonly header_sets?: string
 	readonly issuer?: string
 	readonly keys?: string
+	/** `jwks` (the default) or `x509`, a JSON object of key id to PEM certificate. */
+	readonly keys_format?: "jwks" | "x509"
 	readonly keys_max_age_seconds?: number
 	readonly more_headers?: ReadonlyArray<string>
 	readonly more_issuers?: ReadonlyArray<string>
@@ -588,6 +599,8 @@ export interface ChannelRequest {
 	readonly error?: string
 	readonly expect?: JsonObject
 	readonly id?: string
+	/** Fixed query parameters, sent with every request. */
+	readonly query?: Readonly<Record<string, string>>
 	readonly request: string
 }
 
@@ -768,6 +781,8 @@ export interface ChannelSurface {
 		readonly skip_if?: ReadonlyArray<string>
 		readonly skip_when?: ReadonlyArray<JsonObject>
 		readonly space: string
+		/** Text the space value must begin with. It is removed, and the rest is the space. */
+		readonly space_prefix?: string
 		readonly text:
 			| string
 			| {

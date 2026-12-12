@@ -953,6 +953,34 @@ export const webhooks = {
       "Open the endpoint and copy the endpoint secret."
     ]
   },
+  "google-chat": {
+    "name": "Google Chat",
+    "setup": "import",
+    "verify": [],
+    "fields": {
+      "claimedEvent": "{body.type}"
+    },
+    "instructions": [
+      "In the Google Cloud console, open the Google Chat API Configuration page and fill in the app name, avatar URL and description.",
+      "Clear \"Build this Chat app as a Google Workspace add-on\" and confirm with Disable.",
+      "Turn on Enable interactive features. This connection answers direct messages with the app only; messages in spaces and group conversations are not admitted.",
+      "Under Connection settings, select HTTP endpoint URL and enter this address: {events_url}",
+      "Under Authentication Audience, select Project Number, then save.",
+      "Enter the project's number (not its ID), shown on the project's dashboard in the Google Cloud console, in the box below and connect."
+    ],
+    "jwt": {
+      "header": "Authorization",
+      "url": "https://www.googleapis.com/service_accounts/v1/metadata/x509/chat@system.gserviceaccount.com",
+      "keysFormat": "x509",
+      "issuers": [
+        "chat@system.gserviceaccount.com"
+      ],
+      "maxAgeSeconds": 21600,
+      "skewSeconds": 300,
+      "claims": {},
+      "addressClaims": {}
+    }
+  },
   "goto-webinar": {
     "name": "GoTo Webinar",
     "setup": "import",
@@ -1372,6 +1400,7 @@ export const webhooks = {
     "jwt": {
       "header": "Authorization",
       "url": "https://login.botframework.com/v1/.well-known/keys",
+      "keysFormat": "jwks",
       "issuers": [
         "https://api.botframework.com"
       ],
