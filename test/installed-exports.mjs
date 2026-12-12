@@ -121,3 +121,9 @@ assert.deepEqual(
 	},
 )
 assert.deepEqual(await readOutcome("api", new Response(null, { status: 410 })), { class: "gone" })
+assert.deepEqual(
+	await readOutcome("inference", new Response(null, { status: 413 }), {
+		format: "openai-responses",
+	}),
+	{ class: "too_large" },
+)

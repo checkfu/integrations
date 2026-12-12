@@ -568,3 +568,51 @@ cannot override or imitate a curated one (principle 8). Model metadata changes
 daily, so it is not shipped: a host reads it from a feed entry at run time with
 `providerEntryModels`. Shipping a snapshot of models and prices was the
 alternative; it would be stale between releases and many times the size.
+
+## 2026-12-11 · Inference responses are classed by the vendor's type and code
+
+`readOutcome("inference", response, { format })` reads a model provider's
+error object and returns the same `Outcome` union as the other surfaces, with
+three new members: `quota_exhausted`, `context_overflow` and `too_large`. A
+host needs these apart from `rate_limited` and `rejected` because the next
+step differs: stop and tell the owner, compact the conversation, or send less.
+The alternative was a second function with its own union; one union keeps a
+host's retry code in one switch.
+
+The code decides first, then the type, then the status. A 2xx is `ok` and its
+body is never read or copied, because it may be a stream. An error event
+inside a 2xx stream is therefore not classified. A body that is not a JSON
+object, or is over 64 KiB, is classed by status alone.
+
+Messages format. The type is `error.type` and the code is
+`error.details.error_code`. A 429 `rate_limit_error` with
+`enforced_spend_limit_reached`, `contract_spend_limit_reached` or
+`linked_organization_spend_limit_reached` is `quota_exhausted`, as is
+`billing_error` or a 402; `ramp_limit_exceeded` stays `rate_limited`. The
+vendor documents no type or code for a prompt over the context window, only a
+400 `invalid_request_error` whose message is "prompt is too long". That phrase
+is the one place message text is matched. A 400 for a spend limit the owner
+set is also told apart only by its message, which the vendor says not to match
+in code, so it is `rejected`. `x-should-retry` is not read.
+[Errors](https://platform.claude.com/docs/en/api/errors) ·
+[Error details](https://platform.claude.com/docs/en/api/$shared#error_details) ·
+[Rate limits](https://platform.claude.com/docs/en/api/rate-limits) ·
+[Context window overflow](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-overflow-behavior)
+
+Responses and Chat Completions formats. The type is `error.type` and the code
+is `error.code`. The type `insufficient_quota`, or a code of
+`credit_balance_exhausted`, `organization_spend_limit_exceeded`,
+`project_spend_limit_exceeded`, `api_key_spend_limit_exceeded` or
+`organization_usage_limit_exceeded`, is `quota_exhausted`. `slow_down` and
+`rate_limit_exceeded` are `rate_limited`, `server_is_overloaded` is
+`unavailable`, and `model_not_found` is `not_found`. `context_length_exceeded`
+is `context_overflow`; the vendor lists that code for a failed agent turn and
+not for these two endpoints' HTTP errors. A dead key has no documented code,
+so every 401 is `credential_dead` and carries whatever code the body gave;
+this includes a 401 for an address outside the IP allowlist.
+[Error codes](https://developers.openai.com/api/docs/guides/error-codes) ·
+[Rate limits](https://developers.openai.com/api/docs/guides/rate-limits) ·
+[Turn errors](https://developers.openai.com/api/docs/guides/agents-api/errors#turn-errors)
+
+Neither vendor documents a `retry-after-ms` header, so only `Retry-After` is
+read, with the existing 24 hour bound.

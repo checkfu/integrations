@@ -11,6 +11,9 @@ import { isList, isObject } from "./json.js"
  * - `session_unknown`: start a new MCP session, then retry once.
  * - `denied`: the credential is valid and may not do this.
  * - `rejected`: the request itself was refused; retrying the same request will not help.
+ * - `quota_exhausted`: the account is out of credit or at a spend limit; a retry will not help.
+ * - `context_overflow`: the input is longer than the model's context window; shorten it.
+ * - `too_large`: the request body is over the size limit.
  * - `malformed`: the response does not follow the protocol.
  */
 export type Outcome =
@@ -26,20 +29,28 @@ export type Outcome =
 	| { readonly class: "gone" }
 	| { readonly class: "unavailable"; readonly retryAfterMs: number | null }
 	| { readonly class: "rejected" }
+	| { readonly class: "quota_exhausted" }
+	| { readonly class: "context_overflow" }
+	| { readonly class: "too_large" }
 	| { readonly class: "malformed" }
 
 /**
  * - `token`: an OAuth token endpoint answering a refresh or code exchange.
  * - `api`: a resource that takes a bearer credential.
  * - `mcp`: a Streamable HTTP MCP endpoint.
+ * - `inference`: a model provider answering in the format named by `format`.
  */
-export type OutcomeSurface = "token" | "api" | "mcp"
+export type OutcomeSurface = "token" | "api" | "mcp" | "inference"
+
+export type InferenceFormat = "anthropic-messages" | "openai-responses" | "openai-completions"
 
 export interface OutcomeOptions {
 	/** The current time, for a Retry-After header that carries a date. */
 	readonly nowMs?: number
 	/** The MCP request carried a session id. */
 	readonly session?: boolean
+	/** The wire format of an `inference` response. Required for that surface. */
+	readonly format?: InferenceFormat
 }
 
 const tokenBodyBytes = 64 * 1024
@@ -192,6 +203,102 @@ function resourceOutcome(
 	return common(response, nowMs) ?? (response.ok ? { class: "ok" } : { class: "rejected" })
 }
 
+type InferenceClass =
+	| "credential_dead"
+	| "denied"
+	| "not_found"
+	| "rate_limited"
+	| "quota_exhausted"
+	| "context_overflow"
+	| "too_large"
+	| "unavailable"
+
+const inferenceStatuses: ReadonlyMap<number, InferenceClass> = new Map([
+	[401, "credential_dead"],
+	[403, "denied"],
+	[404, "not_found"],
+	[413, "too_large"],
+])
+
+const messagesTypes: ReadonlyMap<string, InferenceClass> = new Map([
+	["authentication_error", "credential_dead"],
+	["billing_error", "quota_exhausted"],
+	["permission_error", "denied"],
+	["not_found_error", "not_found"],
+	["request_too_large", "too_large"],
+	["rate_limit_error", "rate_limited"],
+	["api_error", "unavailable"],
+	["timeout_error", "unavailable"],
+	["overloaded_error", "unavailable"],
+])
+const messagesCodes: ReadonlyMap<string, InferenceClass> = new Map([
+	["enforced_spend_limit_reached", "quota_exhausted"],
+	["contract_spend_limit_reached", "quota_exhausted"],
+	["linked_organization_spend_limit_reached", "quota_exhausted"],
+	["ramp_limit_exceeded", "rate_limited"],
+])
+
+const openaiTypes: ReadonlyMap<string, InferenceClass> = new Map([
+	["insufficient_quota", "quota_exhausted"],
+	["rate_limit_error", "rate_limited"],
+	["service_unavailable_error", "unavailable"],
+])
+const openaiCodes: ReadonlyMap<string, InferenceClass> = new Map([
+	["insufficient_quota", "quota_exhausted"],
+	["credit_balance_exhausted", "quota_exhausted"],
+	["organization_spend_limit_exceeded", "quota_exhausted"],
+	["project_spend_limit_exceeded", "quota_exhausted"],
+	["api_key_spend_limit_exceeded", "quota_exhausted"],
+	["organization_usage_limit_exceeded", "quota_exhausted"],
+	["context_length_exceeded", "context_overflow"],
+	["model_not_found", "not_found"],
+	["rate_limit_exceeded", "rate_limited"],
+	["slow_down", "rate_limited"],
+	["server_is_overloaded", "unavailable"],
+])
+
+const text = (value: unknown) => (typeof value === "string" ? value : null)
+
+async function inferenceOutcome(
+	format: InferenceFormat,
+	response: Response,
+	nowMs: number | undefined,
+): Promise<Outcome> {
+	// A success may be a stream, so its body is never read.
+	if (response.ok) {
+		return { class: "ok" }
+	}
+	const fields = await peekFields(response)
+	const error = isObject(fields?.error) ? fields.error : null
+	const type = text(error?.type)
+	const messages = format === "anthropic-messages"
+	const code = messages
+		? text(isObject(error?.details) ? error.details.error_code : null)
+		: text(error?.code)
+	const named = messages
+		? (messagesCodes.get(code ?? "") ?? messagesTypes.get(type ?? ""))
+		: (openaiCodes.get(code ?? "") ?? openaiTypes.get(type ?? ""))
+	const found =
+		named ??
+		(messages &&
+		type === "invalid_request_error" &&
+		text(error?.message)?.includes("prompt is too long") === true
+			? "context_overflow"
+			: undefined) ??
+		(messages && response.status === 402 ? "quota_exhausted" : undefined) ??
+		inferenceStatuses.get(response.status)
+	if (found === "credential_dead") {
+		return { class: found, code: messages ? type : code }
+	}
+	if (found === "rate_limited" || found === "unavailable") {
+		return { class: found, retryAfterMs: retryAfter(response, nowMs) }
+	}
+	if (found !== undefined) {
+		return { class: found }
+	}
+	return common(response, nowMs) ?? { class: "rejected" }
+}
+
 /**
  * Classify a response by its protocol. The response body stays readable.
  * A host reacts to the class and never reads a vendor's error text.
@@ -201,6 +308,12 @@ export async function readOutcome(
 	response: Response,
 	options: OutcomeOptions = {},
 ): Promise<Outcome> {
+	if (surface === "inference") {
+		if (options.format === undefined) {
+			throw new TypeError("readOutcome: the inference surface needs options.format")
+		}
+		return inferenceOutcome(options.format, response, options.nowMs)
+	}
 	return surface === "token"
 		? tokenOutcome(response, options.nowMs)
 		: resourceOutcome(surface, response, options)

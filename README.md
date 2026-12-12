@@ -309,6 +309,12 @@ if (outcome.class === "credential_dead") {
 }
 ```
 
+`inference` reads a model provider's answer in the format named by `format`: `anthropic-messages`, `openai-responses` or `openai-completions`. A 2xx is `ok` and its body is never read, so an error event inside a stream is not classified. An error is classed by the vendor's error type and code, then by status: `credential_dead`, `denied`, `not_found`, `rate_limited`, `quota_exhausted` (out of credit or at a spend limit; a retry will not help), `context_overflow` (shorten the conversation), `too_large`, `unavailable` or `rejected`. [Messages errors](https://platform.claude.com/docs/en/api/errors) · [OpenAI error codes](https://developers.openai.com/api/docs/guides/error-codes)
+
+```ts
+const outcome = await readOutcome("inference", response, { format: "openai-responses" })
+```
+
 A refresh ends a grant only on a code listed in `deadGrantErrors`. A refused client (`invalid_client`) is reported as `client_misconfigured`, because a new sign-in does not fix it. On `api` and `mcp`, a 401 is `credential_expired` (refresh, then retry once), an `insufficient_scope` challenge is `scope_missing` with the scopes it names, and a 404 on an MCP request that carried a session id is `session_unknown`.
 
 ## Incoming events and channels

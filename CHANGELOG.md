@@ -21,6 +21,10 @@ fields, and functions under **Breaking**, along with migration instructions.
   outcome: expired, dead, misconfigured client, missing scope, unknown
   session, denied, rate limited, not found, gone, unavailable, rejected, or
   malformed. The body stays readable.
+- `readOutcome("inference", response, { format })` classifies a model
+  provider's response in the `anthropic-messages`, `openai-responses` or
+  `openai-completions` format by the vendor's error type and code, then by
+  status. A 2xx is `ok` and its body is not read.
 
 - `indexedProviders` in `/index` lists model providers imported from
   models.dev, each with its base address, wire format, first-seen date and
@@ -41,6 +45,10 @@ fields, and functions under **Breaking**, along with migration instructions.
 
 ### Breaking
 
+- `Outcome` has `quota_exhausted`, `context_overflow` and `too_large`
+  members, and `OutcomeSurface` has an `inference` member. Code that switches
+  over either must handle the new members. The `token`, `api` and `mcp`
+  surfaces never return the new classes.
 - `CredentialSend` has a `query` member and `CredentialDefinition` has an
   `openid_connect` member. Code that switches over either must handle the new
   member. `credentialHeaders` returns no header for a query placement, so a
