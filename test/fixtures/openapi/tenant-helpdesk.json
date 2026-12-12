@@ -1,0 +1,20 @@
+{
+	"openapi": "3.1.0",
+	"info": { "title": "Helpdesk REST API", "version": "1.0" },
+	"servers": [
+		{
+			"url": "https://{subdomain}.helpdesk-cloud.com/api/v2",
+			"variables": { "subdomain": { "default": "yourcompany" } }
+		}
+	],
+	"security": [{ "basicAuth": [] }, { "appId": [], "appKey": [] }, { "keyInQuery": [] }],
+	"paths": {},
+	"components": {
+		"securitySchemes": {
+			"basicAuth": { "type": "http", "scheme": "basic" },
+			"appId": { "type": "apiKey", "in": "header", "name": "X-App-Id" },
+			"appKey": { "type": "apiKey", "in": "header", "name": "X-App-Key" },
+			"keyInQuery": { "type": "apiKey", "in": "query", "name": "api_key" }
+		}
+	}
+}

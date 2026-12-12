@@ -535,3 +535,23 @@ bindings, duplicates, and collisions with other inputs. The generated catalog
 distinguishes individually projectable actions from aggregate or linked
 documents. Checkfu supplies literal values in the workflow editor and must
 reject changes before transport.
+
+## 2026-12-11 · Sign-in facts from an OpenAPI document
+
+`fromOpenApi` reads the facts a sign-in form needs from a vendor's OpenAPI
+document: the base address and its variables from `servers`, and credentials
+from the security schemes and the top-level `security` list. It returns a
+private definition that has passed `validateDefinition`, or null. Converting
+operations to tools stays in the host, and the function never reads `paths`.
+The address check for a published descriptor is shared with `fromRegistryEntry`.
+
+A query parameter is now a member of the closed set of credential placements,
+beside a header, Basic authentication, and a path segment. OpenAPI documents
+describe API keys sent this way, and the format previously had no way to record
+that. `credentialQuery` returns the parameter, and the host appends it.
+
+An `openIdConnect` scheme becomes the new `openid_connect` credential type.
+The `discover` address of `oauth_discovered` is a protected resource where MCP
+authorization discovery starts. An OpenID Connect address is the provider's
+metadata document, so it has its own field, `metadata_url`.
+[Security Scheme Object](https://spec.openapis.org/oas/v3.1.0#security-scheme-object).

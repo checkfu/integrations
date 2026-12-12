@@ -81,7 +81,7 @@ function credentialHeaderNames(api: ApiSurface): ReadonlySet<string> {
 	const names = new Set<string>()
 	for (const accepted of api.accepts ?? []) {
 		const send = accepted.send
-		if (send === undefined || "path" in send) {
+		if (send === undefined || "path" in send || "query" in send) {
 			continue
 		}
 		if ("basic" in send) {

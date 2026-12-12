@@ -251,6 +251,19 @@ function securityFindings(documents, accepts) {
 		if (rule === undefined || "path" in rule) {
 			continue
 		}
+		if ("query" in rule) {
+			if (
+				!schemes.some(
+					(scheme) =>
+						scheme.type === "apiKey" && scheme.in === "query" && scheme.name === rule.query,
+				)
+			) {
+				findings.push(
+					`G: ${credential} sends query parameter ${rule.query}, which no security scheme documents`,
+				)
+			}
+			continue
+		}
 		if ("basic" in rule) {
 			if (
 				!schemes.some(

@@ -99,7 +99,13 @@ const serviceCategories = new Set([
 	"whiteboards",
 ])
 
-const credentialTypes = new Set(["oauth", "oauth_discovered", "secret", "client_credentials"])
+const credentialTypes = new Set([
+	"oauth",
+	"oauth_discovered",
+	"openid_connect",
+	"secret",
+	"client_credentials",
+])
 const settingId = /^[a-z][a-z0-9_]*$/u
 const gapCapability = /^[a-z]+(?:\.[a-z0-9_]+)+$/u
 const placeholder = /\{[A-Za-z][A-Za-z0-9_.-]*\}/gu
@@ -461,7 +467,9 @@ function validateCredential(credential: unknown, path: string) {
 	if (credential.type === "oauth_discovered") {
 		requireHttps(credential.discover, `${path}.discover`)
 	}
-	if (credential.type !== "oauth_discovered" || credential.token_url !== undefined) {
+	if (credential.type === "openid_connect") {
+		requireHttps(credential.metadata_url, `${path}.metadata_url`)
+	} else if (credential.type !== "oauth_discovered" || credential.token_url !== undefined) {
 		requireHttps(credential.token_url, `${path}.token_url`)
 	}
 	if (
@@ -516,6 +524,15 @@ function validateSend(send: unknown, path: string) {
 			!/^\/[^/?#.]*\{[A-Za-z0-9_]+\}[^/?#.]*$/u.test(send.path)
 		) {
 			throw new Error(`${path}.path: expected a single path segment with a credential placeholder`)
+		}
+		return
+	}
+	if (send.query !== undefined) {
+		if (typeof send.query !== "string" || !/^[A-Za-z0-9_.~-]{1,64}$/u.test(send.query)) {
+			throw new Error(`${path}.query: expected the name of one query parameter`)
+		}
+		if (Object.keys(send).length !== 1) {
+			throw new Error(`${path}.query: expected no other placement beside the query parameter`)
 		}
 		return
 	}
@@ -1888,7 +1905,10 @@ function validateSurface(
 				surface.accepts.length === 0 ||
 				surface.accepts.some(
 					(accepted) =>
-						!isMapping(accepted) || !isMapping(accepted.send) || "path" in accepted.send,
+						!isMapping(accepted) ||
+						!isMapping(accepted.send) ||
+						"path" in accepted.send ||
+						"query" in accepted.send,
 				))
 		) {
 			throw new Error(
@@ -2628,7 +2648,10 @@ function validateModels(models: Record<string, unknown>, path: string) {
 	}
 	if (Object.hasOwn(models, "send")) {
 		validateSend(models.send, `${path}.send`)
-		if (isMapping(models.send) && models.send.path !== undefined) {
+		if (
+			isMapping(models.send) &&
+			(models.send.path !== undefined || models.send.query !== undefined)
+		) {
 			throw new Error(`${path}.send: model lists use header credentials`)
 		}
 	}
@@ -2725,7 +2748,10 @@ export function validateReference(
 			}
 			requireHttps(protocol.base_url, `${at}.base_url`)
 			validateSend(protocol.send, `${at}.send`)
-			if (isMapping(protocol.send) && protocol.send.path !== undefined) {
+			if (
+				isMapping(protocol.send) &&
+				(protocol.send.path !== undefined || protocol.send.query !== undefined)
+			) {
 				throw new Error(`${at}.send: inference routes use header credentials`)
 			}
 		}
@@ -2843,6 +2869,7 @@ export function validateReference(
 			!isMapping(accepted.send) ||
 			"body" in accepted.send ||
 			"path" in accepted.send ||
+			"query" in accepted.send ||
 			!isMapping(verifier) ||
 			verifier.signed_content !== "{url}{form_sorted}" ||
 			!isMapping(channel.reply) ||

@@ -247,6 +247,26 @@ the document address and vendor facts a host needs for importing tools.
 Pass `{ action: name }` as its third argument to project one named action,
 including a documented JSON write.
 
+### Import an OpenAPI document
+
+`fromOpenApi` reads a parsed OpenAPI 3 or Swagger 2 document as a private
+service definition. The base address comes from `servers`, settings from server
+variables, and the sign-in from the security schemes. It reads no operations.
+
+```ts
+import { apiSetup, fromOpenApi } from "@checkfu/integrations/api"
+
+const url = "https://vendor.com/openapi.json"
+const result = fromOpenApi(await (await fetch(url)).json(), { url })
+if (result === null) throw new Error("Not a public HTTPS API.")
+const { definition, unsupported } = result // schemes the format cannot express
+const setup = apiSetup(definition) // settings and the document address
+```
+
+Call `allowedHosts(definition)` before saving it. For a credential sent as
+`send: { query }`, `credentialQuery(definition, credential, values)` returns
+the parameter to append to the request address.
+
 ## Poll for changes
 
 `@checkfu/integrations/polling` builds requests for change feeds and timestamped

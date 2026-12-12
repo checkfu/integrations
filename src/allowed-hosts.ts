@@ -50,6 +50,8 @@ function credentialAddresses(credential: CredentialDefinition): ReadonlyArray<st
 			return [credential.authorization_url, credential.token_url, credential.refresh?.url]
 		case "oauth_discovered":
 			return [credential.discover, credential.token_url]
+		case "openid_connect":
+			return [credential.metadata_url]
 	}
 }
 
@@ -65,9 +67,12 @@ export function allowedHosts(
 	const credentials = Object.values(reference.credentials)
 	const addresses = credentials.flatMap(credentialAddresses)
 	const discoveries = new Set(
-		credentials.flatMap((credential) =>
-			credential.type === "oauth_discovered" ? [credential.discover] : [],
-		),
+		credentials.flatMap((credential) => {
+			if (credential.type === "oauth_discovered") {
+				return [credential.discover]
+			}
+			return credential.type === "openid_connect" ? [credential.metadata_url] : []
+		}),
 	)
 	const deliveryFields = new Set<string>()
 

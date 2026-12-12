@@ -18,9 +18,13 @@ import {
 	headersForCredential,
 	headersForSettings,
 	integrationUrl,
+	queryForCredential,
 } from "./templates.js"
 import type { Values } from "./templates.js"
 import { formValue, requestBody } from "./request-body.js"
+
+export { fromOpenApi } from "./openapi-service.js"
+export type { OpenApiImport, OpenApiImportOptions } from "./openapi-service.js"
 
 export interface ApiDefinition {
 	readonly api: ApiSurface
@@ -142,6 +146,18 @@ export function credentialHeaders(source: ApiInput, credential: string, values: 
 	return headersForCredential(credentialSend(source, credential), values)
 }
 
+/**
+ * The query parameter that carries this credential, or null when it travels in a header or a
+ * path. The host appends it to the request address just before sending.
+ */
+export function credentialQuery(
+	source: ApiInput,
+	credential: string,
+	values: Values,
+): readonly [name: string, value: string] | null {
+	return queryForCredential(credentialSend(source, credential), values)
+}
+
 export function apiSetup(source: ApiInput) {
 	const definition = lookupApi(source)
 	if (definition?.api.base_url === undefined) {
@@ -217,8 +233,17 @@ export function checkRequest(
 	if (check === undefined) {
 		throw new Error("This API does not describe a credential check.")
 	}
-	const request = checkParts(check.request, settings, definition.settings)
 	const field = bodyCredentialCheckField(source, credential)
+	const parts = checkParts(check.request, settings, definition.settings)
+	const placed =
+		field === null && bodyToken !== undefined
+			? queryForCredential(send, { token: bodyToken })
+			: null
+	if (placed !== null && Object.hasOwn(parts.query ?? {}, placed[0])) {
+		throw new Error("A credential query parameter cannot replace a parameter of the check.")
+	}
+	const request =
+		placed === null ? parts : { ...parts, query: { ...parts.query, [placed[0]]: placed[1] } }
 	const body =
 		check.body_settings === undefined
 			? check.body
@@ -266,7 +291,7 @@ export function checkRequest(
 			"application/json",
 		)
 	}
-	if (bodyToken !== undefined) {
+	if (bodyToken !== undefined && placed === null) {
 		throw new Error("This check does not accept a body credential.")
 	}
 	if (body === undefined) {

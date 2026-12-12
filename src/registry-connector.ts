@@ -1,5 +1,5 @@
-import { hasControlCharacter } from "./control-characters.js"
 import type { ConnectorDefinition } from "./connectors.js"
+import { publicHttpsAddress } from "./public-address.js"
 import { isMapping } from "./validation.js"
 
 export type RegistryTransport = "streamable-http" | "sse"
@@ -17,36 +17,7 @@ export interface RegistryConnector extends ConnectorDefinition {
 }
 
 const registryName = /^[a-z\d](?:[a-z\d.-]*[a-z\d])?\/[a-z\d](?:[a-z\d._-]*[a-z\d])?$/iu
-const dnsLabel = /^[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?$/u
-const nonPublicSuffix = /\.(localhost|local|internal|lan|home|test|invalid|example|onion)$/u
 const officialMetadata = "io.modelcontextprotocol.registry/official"
-
-function address(value: unknown): URL | null {
-	if (
-		typeof value !== "string" ||
-		!value.startsWith("https://") ||
-		/[\s\\{}?#]/u.test(value) ||
-		hasControlCharacter(value)
-	) {
-		return null
-	}
-	const url = URL.parse(value)
-	if (url === null || url.username !== "" || url.password !== "" || url.port !== "") {
-		return null
-	}
-
-	const labels = url.hostname.split(".")
-	const suffix = labels.at(-1) ?? ""
-	if (
-		labels.length < 2 ||
-		!/[a-z]/u.test(suffix) ||
-		labels.some((label) => !dnsLabel.test(label)) ||
-		nonPublicSuffix.test(url.hostname)
-	) {
-		return null
-	}
-	return url
-}
 
 /** Convert a public remote from the MCP Registry JSON format. The host supplies any credentials. */
 export function fromRegistryEntry(input: unknown): RegistryConnector | null {
@@ -77,7 +48,7 @@ export function fromRegistryEntry(input: unknown): RegistryConnector | null {
 		if (!isMapping(remote) || (remote.type !== "streamable-http" && remote.type !== "sse")) {
 			continue
 		}
-		const url = address(remote.url)
+		const url = publicHttpsAddress(remote.url)
 		if (url === null) {
 			continue
 		}

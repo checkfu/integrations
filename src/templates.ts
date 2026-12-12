@@ -149,6 +149,23 @@ export function integrationUrl(
 
 const utf8 = new TextEncoder()
 
+/** The query parameter a credential travels in, or null when it is sent another way. */
+export function queryForCredential(
+	send: CredentialSend | undefined,
+	values: Values,
+): readonly [name: string, value: string] | null {
+	if (send === undefined || !("query" in send)) {
+		return null
+	}
+	const fields = Object.keys(values)
+	const field = Object.hasOwn(values, "token") || fields.length !== 1 ? "token" : fields[0]
+	const value = field !== undefined && Object.hasOwn(values, field) ? values[field] : undefined
+	if (typeof value !== "string" || value === "") {
+		throw new Error("Missing credential field: token")
+	}
+	return [send.query, value]
+}
+
 export function headersForCredential(send: CredentialSend | undefined, values: Values): Headers {
 	const headers = new Headers()
 	const set = (name: string, value: string) => {
@@ -158,7 +175,7 @@ export function headersForCredential(send: CredentialSend | undefined, values: V
 			throw new Error(`Invalid connector header: ${name}`)
 		}
 	}
-	if (send === undefined || "path" in send) {
+	if (send === undefined || "path" in send || "query" in send) {
 		return headers
 	}
 	if ("basic" in send) {
