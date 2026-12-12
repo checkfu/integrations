@@ -915,23 +915,25 @@ export interface ProviderRoute {
 	readonly send: Exclude<CredentialSend, { readonly path: string }>
 }
 
+export interface ProviderModels {
+	readonly request?: string
+	readonly send?: ProviderRoute["send"]
+	readonly headers?: Readonly<Record<string, string>>
+	readonly items?: string
+	readonly id?: string
+	readonly name?: string
+	readonly context_window?: string
+	readonly max_output?: string
+	readonly only?: JsonObject
+}
+
 export interface ProviderDefinition extends DefinitionIdentity {
 	readonly reference: VendorReference & {
 		readonly kind: "direct" | "gateway"
 		readonly environment?: string
 		readonly key_prefix?: string | null
 		readonly speaks: ReadonlyArray<ProviderRoute & { readonly format: ProviderFormat }>
-		readonly models?: {
-			readonly request?: string
-			readonly send?: CredentialSend
-			readonly id?: string
-			readonly name?: string
-			readonly headers?: Readonly<Record<string, string>>
-			readonly max_output?: string
-			readonly only?: JsonObject
-			readonly items?: string
-			readonly context_window?: string
-		}
+		readonly models?: ProviderModels
 	}
 }
 

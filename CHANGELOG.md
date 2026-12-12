@@ -11,6 +11,20 @@ fields, and functions under **Breaking**, along with migration instructions.
   The result contains its decimal string.
 - The release archive check runs the README quick start in Node and Bun and
   checks package metadata and TypeScript entry points.
+- `modelsRequest` builds a provider's documented model list request and
+  `readModels` reads the response. Runtime provider records keep the
+  `models` block.
+- `forms.provider` and `fromForm("provider", values)` create a private model
+  provider. `allowedHosts` reports a provider's model list host.
+
+### Breaking
+
+- A provider `format` must be one of the four inference formats, and a
+  `models` block accepts only its documented keys. Correct or remove other
+  values in a private provider definition.
+- `fromForm` returns a provider definition for `"provider"`. Code that
+  passes a `GuidedFormKind` variable receives `Definition`; narrow the kind
+  to keep `ServiceDefinition`.
 
 ## 0.0.7
 

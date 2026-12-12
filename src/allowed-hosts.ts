@@ -75,6 +75,7 @@ export function allowedHosts(
 		for (const protocol of reference.speaks) {
 			addresses.push(protocol.base_url)
 		}
+		addresses.push(reference.models?.request?.replace(/^GET /u, ""))
 	} else {
 		const { api, mcp, events, channel } = reference.surfaces
 		addresses.push(api?.base_url, mcp?.url, keyAddress(events?.verify))

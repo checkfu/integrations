@@ -147,7 +147,7 @@ const rows = [
 		"Guided custom surfaces",
 		Object.keys(forms).length,
 		Object.keys(forms).length,
-		"Package forms for MCP, polls, channels, and webhooks",
+		"Package forms for MCP, polls, channels, providers, and webhooks",
 	],
 	[
 		"Executable catalog conformance",

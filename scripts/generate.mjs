@@ -182,7 +182,7 @@ async function renderConnectors(services) {
 }
 
 function runtimeProvider({ name, reference }) {
-	const { speaks, settings, environment, key_prefix } = reference
+	const { speaks, settings, environment, key_prefix, models } = reference
 	if (typeof environment !== "string" || !(typeof key_prefix === "string" || key_prefix === null)) {
 		throw new Error(`${name} must declare credential conventions with vendor evidence.`)
 	}
@@ -190,7 +190,7 @@ function runtimeProvider({ name, reference }) {
 	if (Object.keys(routes).length !== speaks.length) {
 		throw new Error(`${name} lists a provider format twice.`)
 	}
-	return { name, routes, settings, environment, key_prefix }
+	return { name, routes, settings, environment, key_prefix, models }
 }
 
 const supportedWebhook = (id, definition) =>

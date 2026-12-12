@@ -108,3 +108,34 @@ void test("all curated service and provider destinations can be enumerated befor
 		}
 	}
 })
+
+void test("a provider reports its route hosts and its model list host", () => {
+	/** @type {import("@checkfu/integrations/validate").ProviderDefinition} */
+	const definition = {
+		format: 1,
+		id: "private-models",
+		name: "Private models",
+		reference: {
+			domain: "example.test",
+			kind: "gateway",
+			speaks: [
+				{
+					format: "openai-completions",
+					base_url: "https://llm.example.test/v1",
+					send: { header: "Authorization", value: "Bearer {key}" },
+				},
+			],
+			models: { request: "GET https://directory.example.test/v1/models", id: "{id}" },
+			credentials: {},
+			sources: {},
+		},
+	}
+	assert.deepEqual(allowedHosts(definition), [
+		{ kind: "host", host: "directory.example.test" },
+		{ kind: "host", host: "llm.example.test" },
+	])
+	const { models: _, ...routesOnly } = definition.reference
+	assert.deepEqual(allowedHosts({ ...definition, reference: routesOnly }), [
+		{ kind: "host", host: "llm.example.test" },
+	])
+})

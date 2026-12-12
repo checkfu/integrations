@@ -1,5 +1,6 @@
 import { isList } from "./json.ts"
 import { hasControlCharacter } from "./control-characters.ts"
+import { isModelPath, modelTemplate } from "./model-fields.ts"
 import {
 	hasExactValue,
 	isSubscriptionLookup,
@@ -2594,6 +2595,77 @@ function validateCredentialReferences(
 	}
 }
 
+const providerFormats = [
+	"anthropic-messages",
+	"gemini-generate-content",
+	"openai-responses",
+	"openai-completions",
+]
+const modelKeys = [
+	"request",
+	"send",
+	"headers",
+	"items",
+	"id",
+	"name",
+	"context_window",
+	"max_output",
+	"only",
+]
+
+function validateModels(models: Record<string, unknown>, path: string) {
+	for (const key of Object.keys(models)) {
+		if (!modelKeys.includes(key)) {
+			throw new Error(`${path}.${key}: expected one of ${modelKeys.join(", ")}`)
+		}
+	}
+	const { request, items } = models
+	if (request !== undefined) {
+		if (typeof request !== "string" || !request.startsWith("GET https://")) {
+			throw new Error(`${path}.request: expected GET and an HTTPS address`)
+		}
+		requireHttps(request.slice("GET ".length), `${path}.request`)
+	}
+	if (Object.hasOwn(models, "send")) {
+		validateSend(models.send, `${path}.send`)
+		if (isMapping(models.send) && models.send.path !== undefined) {
+			throw new Error(`${path}.send: model lists use header credentials`)
+		}
+	}
+	if (isMapping(models.headers)) {
+		for (const [name, value] of Object.entries(models.headers)) {
+			requireText(value, `${path}.headers.${name}`)
+		}
+	} else if (models.headers !== undefined) {
+		throw new Error(`${path}.headers: expected header names and values`)
+	}
+	if (items !== undefined && (typeof items !== "string" || !isModelPath(items))) {
+		throw new Error(`${path}.items: expected a dotted path to the list`)
+	}
+	for (const key of ["id", "name", "context_window", "max_output"]) {
+		const template = models[key]
+		if (template === undefined) {
+			continue
+		}
+		const parts = typeof template === "string" ? modelTemplate(template) : null
+		if (parts === null) {
+			throw new Error(`${path}.${key}: expected a template with one {dotted.path} placeholder`)
+		}
+		if ((key === "context_window" || key === "max_output") && parts.before + parts.after !== "") {
+			throw new Error(`${path}.${key}: expected one {dotted.path} placeholder and no other text`)
+		}
+	}
+	if (isMapping(models.only) && Object.keys(models.only).every(isModelPath)) {
+		for (const [field, value] of Object.entries(models.only)) {
+			if (value !== null && !["string", "number", "boolean"].includes(typeof value)) {
+				throw new Error(`${path}.only.${field}: expected text, a number, true, false, or null`)
+			}
+		}
+	} else if (models.only !== undefined) {
+		throw new Error(`${path}.only: expected dotted paths mapped to required values`)
+	}
+}
+
 export function validateReference(
 	reference: unknown,
 	folder: string,
@@ -2637,7 +2709,7 @@ export function validateReference(
 			(reference.kind !== "direct" && reference.kind !== "gateway") ||
 			!Array.isArray(reference.speaks) ||
 			reference.speaks.length === 0 ||
-			(reference.models !== undefined && !isMapping(reference.models))
+			!(reference.models === undefined || isMapping(reference.models))
 		) {
 			throw new Error("Invalid provider protocols")
 		}
@@ -2646,12 +2718,19 @@ export function validateReference(
 			if (!isMapping(protocol)) {
 				throw new Error(`${at}: expected a protocol mapping`)
 			}
-			requireText(protocol.format, `${at}.format`)
+			if (typeof protocol.format !== "string" || !providerFormats.includes(protocol.format)) {
+				throw new Error(
+					`${at}.format: expected ${providerFormats.slice(0, -1).join(", ")}, or ${providerFormats.at(-1)}`,
+				)
+			}
 			requireHttps(protocol.base_url, `${at}.base_url`)
 			validateSend(protocol.send, `${at}.send`)
 			if (isMapping(protocol.send) && protocol.send.path !== undefined) {
 				throw new Error(`${at}.send: inference routes use header credentials`)
 			}
+		}
+		if (isMapping(reference.models)) {
+			validateModels(reference.models, "reference.models")
 		}
 		validateCredentialReferences(
 			{ speaks: reference.speaks, models: reference.models },

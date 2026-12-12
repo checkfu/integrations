@@ -5,10 +5,17 @@ import { forms as webhookForms, webhookFromForm } from "./webhook-forms.js"
 import { channelForm, channelFromForm } from "./channel-form.js"
 import { mcpForm, mcpFromForm } from "./mcp-form.js"
 import { pollForm, pollFromForm } from "./poll-form.js"
+import { providerForm, providerFromForm } from "./provider-form.js"
 import type { FormValues } from "./form-fields.js"
 import type { WebhookFormKind } from "./webhook-forms.js"
 
-export const forms = { ...webhookForms, mcp: mcpForm, poll: pollForm, channel: channelForm }
+export const forms = {
+	...webhookForms,
+	mcp: mcpForm,
+	poll: pollForm,
+	channel: channelForm,
+	provider: providerForm,
+}
 export { allowedHosts } from "./allowed-hosts.js"
 export type { OutboundHost } from "./allowed-hosts.js"
 export type { FormValues, GuidedField } from "./form-fields.js"
@@ -30,6 +37,7 @@ export type {
 	FormField,
 	McpSurface,
 	ProviderDefinition,
+	ProviderModels,
 	ServiceDefinition,
 	SettingField,
 	VendorSource,
@@ -119,11 +127,19 @@ export function defineProvider<const T extends ProviderDefinition>(definition: T
 	return definition
 }
 
-export type GuidedFormKind = WebhookFormKind | "mcp" | "poll" | "channel"
+export type GuidedFormKind = WebhookFormKind | "mcp" | "poll" | "channel" | "provider"
 
-/** Create a private service. The host collects and holds the credential separately. */
-export function fromForm(kind: GuidedFormKind, values: FormValues): ServiceDefinition {
+/** Create a private definition. The host collects and holds the credential separately. */
+export function fromForm(kind: "provider", values: FormValues): ProviderDefinition
+export function fromForm(
+	kind: Exclude<GuidedFormKind, "provider">,
+	values: FormValues,
+): ServiceDefinition
+export function fromForm(kind: GuidedFormKind, values: FormValues): Definition
+export function fromForm(kind: GuidedFormKind, values: FormValues): Definition {
 	switch (kind) {
+		case "provider":
+			return defineProvider(providerFromForm(values))
 		case "mcp":
 			return defineService(mcpFromForm(values))
 		case "poll":
