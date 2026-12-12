@@ -16,6 +16,7 @@ import { readOutcome } from "@checkfu/integrations/outcomes"
 import { indexedProvider, providerRequest, providers } from "@checkfu/integrations/providers"
 import {
 	channelHandshakeRequest,
+	channelSigningKeys,
 	fakeService,
 	signedChannelDelivery,
 	signedRequest,
@@ -138,6 +139,7 @@ const delivery = await signedChannelDelivery("telegram", { text: "Hello" }, "rec
 assert.equal(delivery.ok && delivery.message.text, "Hello")
 assert.equal((await channelHandshakeRequest("whatsapp"))?.method, "GET")
 assert.equal(await channelHandshakeRequest("telegram"), null)
+assert.equal(await channelSigningKeys("telegram"), null)
 assert.deepEqual(fakeService(linearService, { credentials: {} }).calls, [])
 
 const { operationEffect } = await import("@checkfu/integrations/api")

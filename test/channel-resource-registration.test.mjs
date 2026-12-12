@@ -334,7 +334,7 @@ void test("describes managed resource setup and the exact credential path requir
 	assert.deepEqual(capability, {
 		kind: "channel",
 		surface: "channel",
-		supported: false,
+		supported: true,
 		evidence: "none",
 		resourceSubscriptionSetup: true,
 	})

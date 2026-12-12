@@ -25,7 +25,12 @@ import { channels } from "./generated/channels.js"
 import { readJson } from "./json-response.js"
 import { bodyValue, isRecord, nonempty, readValue, renderValue } from "./webhook-values.js"
 import { verifyWebhook } from "./webhooks.js"
-import type { SignedWebhookOptions, WebhookRequest, WebhookSecrets } from "./webhooks.js"
+import type {
+	SignedWebhookOptions,
+	WebhookJwtOptions,
+	WebhookRequest,
+	WebhookSecrets,
+} from "./webhooks.js"
 
 export {
 	formMessageInstallationRequest,
@@ -67,6 +72,11 @@ export interface ChannelAddress {
 	readonly space: string
 	readonly thread: string | null
 	readonly route?: string
+	/**
+	 * The service address a reply goes to, for a channel whose deliveries name it. Take it only
+	 * from a delivery this library verified, never from caller input.
+	 */
+	readonly base?: string
 }
 
 export interface ChannelMessage extends ChannelAddress {
@@ -82,13 +92,58 @@ export interface SharedChannelConversation extends ChannelInstallation {
 }
 
 export interface ChannelDelivery {
-	readonly proof: "signature" | "shared_token"
+	/**
+	 * `jwt`: the vendor's signed token proves who sent the request and for which bot. Like
+	 * `shared_token`, it does not sign the body, so `account` is never set.
+	 */
+	readonly proof: "signature" | "shared_token" | "jwt"
 	readonly account?: string
 	readonly messages: ReadonlyArray<ChannelMessage>
 	readonly admission?: ChannelAdmission
 }
 
 export type CatalogChannelSource = string | ServiceDefinition
+
+export interface ChannelReceiveOptions extends SignedWebhookOptions {
+	/** The audience and fetched key set for a channel whose deliveries carry a vendor-signed token. */
+	readonly jwt?: WebhookJwtOptions
+}
+
+const deliveredBase = /^\{(body\.[A-Za-z][A-Za-z0-9_.-]*)\}$/u
+
+/** A delivered service address, kept only when it is plain HTTPS on a host the definition lists. */
+function confinedBase(value: unknown, hosts: ReadonlyArray<string> | undefined): string | null {
+	const url = typeof value === "string" && !/[\s\\]/u.test(value) ? URL.parse(value) : null
+	if (
+		url?.protocol !== "https:" ||
+		url.username !== "" ||
+		url.password !== "" ||
+		url.port !== "" ||
+		url.search !== "" ||
+		url.hash !== "" ||
+		typeof value !== "string" ||
+		/[?#@]/u.test(value) ||
+		hosts?.includes(url.hostname) !== true
+	) {
+		return null
+	}
+	return url.origin + url.pathname.replace(/\/+$/u, "")
+}
+
+/**
+ * A channel proven by a token must say how a one-to-one conversation is recognised, and how a
+ * mention of the bot is recognised in any shared conversation it admits.
+ */
+function tokenChannelReady(rules: ChannelSurface): boolean {
+	return (
+		rules.messages.every((rule) =>
+			rule.kind === "direct" ? Object.keys(rule.when ?? {}).length > 0 : rule.mention !== undefined,
+		) &&
+		(rules.base === undefined ||
+			!deliveredBase.test(rules.base) ||
+			(rules.base_hosts ?? []).length > 0)
+	)
+}
 
 export const CHANNEL_REPLY_IDEMPOTENCY_HEADER = "idempotency-key"
 
@@ -169,11 +224,21 @@ function interpretMessage(
 				? signedAccount
 				: renderValue(rules.route, (name) => textValue(readBody(name)))
 			: null
-	if (rules.route_format !== undefined && !channelRouteMatches(account, rules.route_format)) {
+	// A token does not sign the body, so its route is the delivery's claim and never an account.
+	const route =
+		proof === "jwt" && rules.route !== undefined
+			? renderValue(rules.route, (name) => textValue(readBody(name)))
+			: account
+	if (rules.route_format !== undefined && !channelRouteMatches(route, rules.route_format)) {
 		return { proof, messages: [] }
 	}
 	const delivery = { proof, ...(account === null ? {} : { account }) }
-	if (rules.route !== undefined && account === null) {
+	if (rules.route !== undefined && route === null) {
+		return { ...delivery, messages: [] }
+	}
+	const delivered = rules.base === undefined ? undefined : deliveredBase.exec(rules.base)?.[1]
+	const base = delivered === undefined ? null : confinedBase(readBody(delivered), rules.base_hosts)
+	if (delivered !== undefined && base === null) {
 		return { ...delivery, messages: [] }
 	}
 	const rule = rules.messages.find(
@@ -184,6 +249,29 @@ function interpretMessage(
 			!rule.skip_if?.some((template) => renderValue(template, readFlag) !== null),
 	)
 	if (rule === undefined) {
+		return { ...delivery, messages: [] }
+	}
+	const skipped = rule.skip_when?.some((conditions) =>
+		Object.entries(conditions).every(([key, value]) => {
+			const actual = render(key)
+			const expected = typeof value === "string" && value.includes("{") ? render(value) : value
+			return actual !== null && expected !== null && actual === String(expected)
+		}),
+	)
+	const mention = rule.mention
+	const mentions = mention === undefined ? undefined : read(mention.items)
+	const self = mention === undefined ? null : render(mention.equals)
+	const mentioned =
+		mention === undefined ||
+		(self !== null &&
+			Array.isArray(mentions) &&
+			mentions.some(
+				(item) =>
+					isRecord(item) &&
+					matchesJsonFields(item, mention.when, false) &&
+					bodyValue(item, mention.id) === self,
+			))
+	if (skipped === true || !mentioned) {
 		return { ...delivery, messages: [] }
 	}
 	const space = render(rule.space)
@@ -221,6 +309,8 @@ function interpretMessage(
 			id,
 			sender,
 			text: text ?? "",
+			...(proof === "jwt" && route !== null ? { route } : {}),
+			...(base === null ? {} : { base }),
 			...(files.length === 0 ? {} : { files }),
 		},
 	]
@@ -246,14 +336,14 @@ export async function receiveChannelDeliveries(
 	source: CatalogChannelSource,
 	request: WebhookRequest,
 	secrets: WebhookSecrets,
-	options: SignedWebhookOptions = {},
+	options: ChannelReceiveOptions = {},
 ): Promise<ReadonlyArray<ChannelDelivery> | null> {
 	const channel = definition(source)
 	if (channel === null) {
 		return null
 	}
 	const verified = await verifyWebhook(source, request, secrets, options)
-	if (!verified.ok || verified.proof === "jwt") {
+	if (!verified.ok || (verified.proof === "jwt" && !tokenChannelReady(channel.rules))) {
 		return null
 	}
 	if (verified.proof === "signature" && verified.events !== undefined) {
@@ -297,7 +387,7 @@ export async function receiveChannel(
 	source: CatalogChannelSource,
 	request: WebhookRequest,
 	secrets: WebhookSecrets,
-	options: SignedWebhookOptions = {},
+	options: ChannelReceiveOptions = {},
 ): Promise<ChannelDelivery | null> {
 	const deliveries = await receiveChannelDeliveries(source, request, secrets, options)
 	return deliveries?.length === 1 ? (deliveries[0] ?? null) : null
@@ -645,18 +735,28 @@ function prepareChannelRequest(
 			return segment === "{address.route}" && route !== null ? route : segment
 		})
 		.join("/")
+	const request = apiRequest(
+		source,
+		{
+			method,
+			path: addressedPath,
+			...(encoded ? { encodedSegments: true } : {}),
+			...(method === "GET" ? {} : { body }),
+		},
+		settings,
+	)
+	const surface = definition(source)?.rules
+	if (surface?.base === undefined || !deliveredBase.test(surface.base)) {
+		return { credential: rule.credential, request }
+	}
+	// The request goes to the address the verified delivery named, on a host the definition lists.
+	const base = confinedBase(address.base, surface.base_hosts)
+	if (base === null) {
+		throw new Error("Invalid channel service address.")
+	}
 	return {
 		credential: rule.credential,
-		request: apiRequest(
-			source,
-			{
-				method,
-				path: addressedPath,
-				...(encoded ? { encodedSegments: true } : {}),
-				...(method === "GET" ? {} : { body }),
-			},
-			settings,
-		),
+		request: new Request(base + addressedPath, request),
 	}
 }
 

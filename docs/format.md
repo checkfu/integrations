@@ -310,6 +310,11 @@ are available as typed JavaScript objects through the per-definition exports.
   provide `timestampToleranceSeconds` at verification time.
   Token verifiers can give `algorithm`, `issuer`, `more_issuers`,
   `claims`, `keys`, `keys_max_age_seconds`, `skew_seconds`, and `endorsement`.
+  `audience` names the events credential that holds the host's own app or bot
+  id. The host passes that value when it verifies, and a token addressed to
+  anyone else is refused. `address_claims` maps a claim to a body field that
+  must name the same address. The two are compared in lower case with trailing
+  slashes removed, and a token without the claim is refused.
 - A `handshake` describes `when` to respond, what to `respond` or
   `capture`, and whether to `verify` the delivery. A POST challenge echo uses a JSON
   `body_field`. An unsigned capture requires
@@ -678,6 +683,26 @@ are available as typed JavaScript objects through the per-definition exports.
   requires identifier fields listed in `required`, and can match typed
   `when` and `when_present` conditions. The host compares the receipt to
   signed admission and authorizes the specific workspace and installation.
+- A channel can be proven by a vendor-signed token (`verify.type: jwt`) only
+  when its definition states the whole proof and its admission. The verifier
+  gives an HTTPS `keys` address, the `issuer`, `algorithm: RS256`, an
+  `audience` credential, `skew_seconds` and `keys_max_age_seconds`. Each
+  `direct` message rule has a `when` condition that recognises a one-to-one
+  conversation. Each `shared` rule has a `mention`: the list of mentions
+  (`items`), the conditions one entry meets (`when`), the entry's field that
+  holds the mentioned account (`id`), and the body field that holds the bot's
+  own account (`equals`). A shared message that does not mention the bot
+  yields no message. `skip_when` lists sets of field conditions, and a
+  delivery that meets every condition of one set yields no message. A value
+  in braces is another body field, so a rule can drop the bot's own messages.
+  The token does not sign the body, so the result has `proof: "jwt"` and no
+  `account`, files or admission, as with a shared token.
+- When `base` is a body field, a reply goes to the service address the
+  delivery named. `base_hosts` lists the host names that address may use, and
+  the verifier's `address_claims` must bind the same field. The address must
+  be HTTPS on a listed host with no credentials, port, query or fragment. The
+  receiver returns it as `base` on the message, and `channelReplyRequest`
+  refuses an address that fails the same test.
 - A `private_conversation_check` prepares two reads using the reply credential.
   The `identity` check uses the declared API credential check. The `conversation`
   check sends the configured address as one query `parameter` on a fixed API

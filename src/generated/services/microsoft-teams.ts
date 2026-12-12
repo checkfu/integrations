@@ -5,6 +5,16 @@ export default {
   "format": 1,
   "id": "microsoft-teams",
   "name": "Microsoft Teams",
+  "surfaces": {
+    "webhook": {
+      "setup": "import"
+    },
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 40000,
+      "replyCharacterUnit": "utf16"
+    }
+  },
   "reference": {
     "domain": "microsoft.com",
     "categories": [
@@ -16,7 +26,11 @@ export default {
         "base_url": "https://smba.trafficmanager.net",
         "accepts": [
           {
-            "credential": "bot"
+            "credential": "bot",
+            "send": {
+              "header": "Authorization",
+              "value": "Bearer {access_token}"
+            }
           }
         ],
         "actions": [
@@ -92,9 +106,11 @@ export default {
           "keys": "https://login.botframework.com/v1/.well-known/keys",
           "algorithm": "RS256",
           "issuer": "https://api.botframework.com",
+          "audience": "{credential.app_id}",
           "skew_seconds": 300,
           "keys_max_age_seconds": 86400,
-          "claims": {
+          "claims": {},
+          "address_claims": {
             "serviceurl": "{body.serviceUrl}"
           },
           "endorsement": "{body.channelId}"
@@ -278,12 +294,26 @@ export default {
         },
         "route": "{body.channelData.tenant.id}",
         "base": "{body.serviceUrl}",
+        "base_hosts": [
+          "smba.trafficmanager.net",
+          "smba.infra.gcc.teams.microsoft.com",
+          "smba.infra.gov.teams.microsoft.us",
+          "smba.infra.dod.teams.microsoft.us"
+        ],
         "messages": [
           {
             "event": "message",
             "when": {
               "{body.conversation.conversationType}": "personal"
             },
+            "skip_when": [
+              {
+                "{body.from.role}": "bot"
+              },
+              {
+                "{body.from.id}": "{body.recipient.id}"
+              }
+            ],
             "kind": "direct",
             "space": "{body.conversation.id}",
             "id": "{body.id}",
@@ -294,6 +324,22 @@ export default {
             "event": "message",
             "when": {
               "{body.conversation.conversationType}": "groupChat"
+            },
+            "skip_when": [
+              {
+                "{body.from.role}": "bot"
+              },
+              {
+                "{body.from.id}": "{body.recipient.id}"
+              }
+            ],
+            "mention": {
+              "items": "body.entities",
+              "when": {
+                "type": "mention"
+              },
+              "id": "mentioned.id",
+              "equals": "{body.recipient.id}"
             },
             "kind": "shared",
             "space": "{body.conversation.id}",
@@ -306,6 +352,22 @@ export default {
             "when": {
               "{body.conversation.conversationType}": "channel"
             },
+            "skip_when": [
+              {
+                "{body.from.role}": "bot"
+              },
+              {
+                "{body.from.id}": "{body.recipient.id}"
+              }
+            ],
+            "mention": {
+              "items": "body.entities",
+              "when": {
+                "type": "mention"
+              },
+              "id": "mentioned.id",
+              "equals": "{body.recipient.id}"
+            },
             "kind": "shared",
             "space": "{body.conversation.id}",
             "id": "{body.id}",
@@ -316,6 +378,7 @@ export default {
         "reply": {
           "credential": "bot",
           "request": "POST /v3/conversations/{address.space}/activities",
+          "encoded_path": true,
           "body": {
             "type": "message",
             "text": "{text}"
@@ -334,6 +397,11 @@ export default {
       }
     ],
     "gaps": [
+      {
+        "surface": "channel",
+        "needs": "channel.teams_live_delivery_and_reply",
+        "detail": "The Bot Connector token is checked offline against a generated key pair, since Microsoft publishes no signed sample. A live tenant delivery and reply are pending. A reply is a new message in the conversation and is not threaded under a channel's root message. The service address of Microsoft's China cloud is not listed because no Microsoft page states it."
+      },
       {
         "surface": "channel",
         "needs": "channel.graph_subscription_host",
@@ -440,8 +508,13 @@ export default {
         ]
       },
       "channel": {
-        "read": "2026-12-09",
+        "read": "2026-12-12",
         "from": [
+          "https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-authentication",
+          "https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-api-reference",
+          "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/channel-and-group-conversations",
+          "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/send-proactive-messages",
+          "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/build-conversational-capability",
           "https://learn.microsoft.com/en-us/graph/teams-changenotifications-chatmessage",
           "https://learn.microsoft.com/en-us/graph/api/resources/subscription",
           "https://learn.microsoft.com/en-us/graph/api/subscription-list",

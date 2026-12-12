@@ -616,6 +616,25 @@ function validateVerifier(verifier: unknown, path: string) {
 			if (!isMapping(verifier.claims)) {
 				throw new Error(`${path}.claims: expected a mapping`)
 			}
+			if (
+				verifier.address_claims !== undefined &&
+				(!isMapping(verifier.address_claims) ||
+					Object.entries(verifier.address_claims).some(
+						([name, value]) =>
+							typeof value !== "string" ||
+							!/^\{body\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\}$/u.test(value) ||
+							(isMapping(verifier.claims) && Object.hasOwn(verifier.claims, name)),
+					))
+			) {
+				throw new Error(`${path}.address_claims: expected claims compared with body fields`)
+			}
+			if (
+				verifier.audience !== undefined &&
+				(typeof verifier.audience !== "string" ||
+					!/^\{credential\.[A-Za-z0-9_-]+\}$/u.test(verifier.audience))
+			) {
+				throw new Error(`${path}.audience: expected a credential reference`)
+			}
 			break
 		default:
 			throw new Error(`${path}.type: expected a recognized verifier`)
@@ -2633,6 +2652,125 @@ function validateSettings(reference: Record<string, unknown>) {
 	}
 }
 
+const deliveredAddress = /^\{body\.[A-Za-z][A-Za-z0-9_.-]*\}$/u
+const hostName = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/u
+
+/**
+ * A channel whose deliveries are proven by a vendor-signed token, which does not sign the body.
+ * The definition must state every fact the proof rests on and how a delivery is admitted.
+ */
+function validateTokenChannel(events: unknown, channel: unknown) {
+	if (!isMapping(channel) || !Array.isArray(channel.messages)) {
+		return
+	}
+	const at = "reference.surfaces.channel"
+	const delivered = typeof channel.base === "string" && deliveredAddress.test(channel.base)
+	if (channel.base_hosts !== undefined || delivered) {
+		const hosts = channel.base_hosts
+		if (
+			!delivered ||
+			!Array.isArray(hosts) ||
+			hosts.length === 0 ||
+			hosts.some((host) => typeof host !== "string" || !hostName.test(host))
+		) {
+			throw new Error(
+				`${at}.base_hosts: expected the host names a delivered service address may use`,
+			)
+		}
+	}
+	for (const [index, rule] of channel.messages.entries()) {
+		if (!isMapping(rule)) {
+			continue
+		}
+		const mention = rule.mention
+		if (
+			mention !== undefined &&
+			(!isMapping(mention) ||
+				typeof mention.items !== "string" ||
+				!/^body\.[A-Za-z][A-Za-z0-9_.-]*$/u.test(mention.items) ||
+				!isMapping(mention.when) ||
+				Object.keys(mention.when).length === 0 ||
+				typeof mention.id !== "string" ||
+				!/^[A-Za-z][A-Za-z0-9_.-]*$/u.test(mention.id) ||
+				typeof mention.equals !== "string" ||
+				!deliveredAddress.test(mention.equals))
+		) {
+			throw new Error(
+				`${at}.messages.${index}.mention: expected items, when, id and the bot's own account field`,
+			)
+		}
+		const skips = rule.skip_when
+		if (
+			skips !== undefined &&
+			(!Array.isArray(skips) ||
+				skips.length === 0 ||
+				skips.some(
+					(conditions) =>
+						!isMapping(conditions) ||
+						Object.keys(conditions).length === 0 ||
+						Object.entries(conditions).some(
+							([key, value]) =>
+								!deliveredAddress.test(key) ||
+								(typeof value !== "string" && typeof value !== "number") ||
+								(typeof value === "string" && /[{}]/u.test(value) && !deliveredAddress.test(value)),
+						),
+				))
+		) {
+			throw new Error(`${at}.messages.${index}.skip_when: expected a list of field conditions`)
+		}
+	}
+	const verify = isMapping(events) ? events.verify : undefined
+	if (!isMapping(verify) || verify.type !== "jwt") {
+		return
+	}
+	const path = "reference.surfaces.events.verify"
+	if (verify.algorithm !== "RS256") {
+		throw new Error(`${path}.algorithm: a token channel accepts RS256 only`)
+	}
+	requireHttps(verify.keys, `${path}.keys`)
+	requireText(verify.issuer, `${path}.issuer`)
+	const audience =
+		typeof verify.audience === "string"
+			? /^\{credential\.([A-Za-z0-9_-]+)\}$/u.exec(verify.audience)?.[1]
+			: undefined
+	const accepts = isMapping(events) && Array.isArray(events.accepts) ? events.accepts : []
+	if (
+		audience === undefined ||
+		!accepts.some((row) => isMapping(row) && row.credential === audience)
+	) {
+		throw new Error(
+			`${path}.audience: a token channel names the events credential that holds the host's own audience`,
+		)
+	}
+	for (const key of ["skew_seconds", "keys_max_age_seconds"]) {
+		const value = verify[key]
+		if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
+			throw new Error(`${path}.${key}: a token channel states its time limits`)
+		}
+	}
+	const bound = isMapping(verify.address_claims) ? Object.values(verify.address_claims) : []
+	if (delivered && !bound.includes(channel.base)) {
+		throw new Error(
+			`${path}.address_claims: a token channel binds the delivered service address to a claim`,
+		)
+	}
+	for (const [index, rule] of channel.messages.entries()) {
+		if (!isMapping(rule)) {
+			continue
+		}
+		if (rule.kind === "direct" && (!isMapping(rule.when) || Object.keys(rule.when).length === 0)) {
+			throw new Error(
+				`${at}.messages.${index}.when: a token channel says how a one-to-one conversation is recognised`,
+			)
+		}
+		if (rule.kind !== "direct" && rule.mention === undefined) {
+			throw new Error(
+				`${at}.messages.${index}.mention: a token channel admits a shared conversation only on a mention of the bot`,
+			)
+		}
+	}
+}
+
 const oauthClientAuth = ["client_secret_post", "client_secret_basic", "none"]
 
 /** An OAuth credential the API accepts carries its token in one header with one placeholder. */
@@ -2968,6 +3106,7 @@ export function validateReference(
 			}
 		}
 	}
+	validateTokenChannel(reference.surfaces.events, channel)
 	const signed = isMapping(channel) ? channel.signed_conversation : undefined
 	if (isMapping(signed) && signed.request === undefined) {
 		const api = reference.surfaces.api

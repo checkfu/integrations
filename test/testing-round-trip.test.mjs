@@ -17,6 +17,7 @@ import {
 import { channels } from "@checkfu/integrations/channels"
 import {
 	channelHandshakeRequest,
+	channelSigningKeys,
 	fakeService,
 	signedChannelDelivery,
 } from "@checkfu/integrations/testing"
@@ -121,9 +122,14 @@ void test("every catalog channel builds a signed delivery that the library reads
 	for (const id of Object.keys(channels)) {
 		const secret = signingSecret(id)
 		const input = { text: `Round trip for ${id}`, thread: undefined }
+		// A channel proven by a vendor-signed token: a generated key pair stands in for the vendor's.
+		const keys = await channelSigningKeys(id, { nowMs })
+		const audience = "fixture-audience"
+		const jwt = keys === null ? {} : { jwt: { audience, keySet: keys.keySet } }
 		const built = await signedChannelDelivery(id, { text: input.text }, secret, {
 			nowMs,
 			receiverUrl,
+			...(keys === null ? {} : { jwt: { keys, audience } }),
 		})
 		if ("reason" in built) {
 			failed.push([id, built.reason])
@@ -133,7 +139,11 @@ void test("every catalog channel builds a signed delivery that the library reads
 			body: new Uint8Array(await built.request.clone().arrayBuffer()),
 			headers: built.request.headers,
 		}
-		const deliveries = await receiveChannelDeliveries(id, request, secret, { nowMs, receiverUrl })
+		const deliveries = await receiveChannelDeliveries(id, request, secret, {
+			nowMs,
+			receiverUrl,
+			...jwt,
+		})
 		const messages = deliveries?.flatMap((delivery) => delivery.messages)
 		if (messages?.length !== 1) {
 			failed.push([id, "the built delivery was not read back as one message"])
@@ -144,10 +154,12 @@ void test("every catalog channel builds a signed delivery that the library reads
 		if (built.account !== null) {
 			assert.equal(deliveries?.[0]?.account, built.account, id)
 		}
+		const otherKeys = keys === null ? null : await channelSigningKeys(id, { nowMs })
 		assert.equal(
 			await receiveChannelDeliveries(id, request, signingSecret(id).replace(/.$/u, "0"), {
 				nowMs,
 				receiverUrl,
+				...(otherKeys === null ? {} : { jwt: { audience, keySet: otherKeys.keySet } }),
 			}),
 			null,
 			id,
@@ -346,6 +358,8 @@ void test("every catalog channel reply is accepted and recorded by the fake", as
 			space: "space_fixture_1",
 			thread: "thread_fixture_1",
 			route: rules.route_format ? "1002003004" : "account_fixture_1",
+			// A reply to a delivered service address goes to a host the definition lists.
+			...(rules.base_hosts === undefined ? {} : { base: `https://${rules.base_hosts[0]}/fixture` }),
 		}
 		const verified = { team: address.route, space: address.space, botUser: "bot_fixture_1" }
 		const prepared = channelReplyRequest(id, address, "A reply", verified, { settings })

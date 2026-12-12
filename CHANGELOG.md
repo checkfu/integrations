@@ -5,6 +5,22 @@ fields, and functions under **Breaking**, along with migration instructions.
 
 ## Unreleased
 
+- Microsoft Teams is a `catalog` channel. A delivery is proven by the Bot
+  Connector's signed token, which does not sign the body: the result has
+  `proof: "jwt"` and no `account`. `receiveChannelDeliveries` takes the
+  host's audience and fetched key set as `jwt`. One-to-one messages are
+  admitted, group chat and channel messages only when they mention the bot,
+  and messages from bots are dropped.
+- A message can carry `base`, the service address its reply goes to. It is
+  set only from a verified delivery whose token names the same address, on a
+  host the definition lists. `channelReplyRequest` sends the reply there.
+- Definitions gain `verify.audience`, `verify.address_claims`,
+  `channel.base_hosts`, and `mention` and `skip_when` on a message rule. The
+  validator refuses a token-proven channel that omits any fact its proof or
+  admission rests on.
+- `/testing` has `channelSigningKeys`, a generated key pair that stands in for
+  a vendor's token signing key, and `signedChannelDelivery` signs a token with
+  it. `fakeService` accepts a reply sent to a listed service host.
 - Hosts can build a bounded OpenAPI document for one named catalog action.
   JSON writes require explicit selection.
 - A webhook can expose a signed positive integer as an account or delivery ID.
