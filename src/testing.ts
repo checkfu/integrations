@@ -1,7 +1,5 @@
 import { webhooks } from "./generated/webhooks.js"
-import { decodeStandardSigningSecret } from "./signatures.js"
-import { signHmacRequest } from "./webhook-hmac.js"
-import { signStandardWebhook } from "./webhooks.js"
+import { signDelivery } from "./testing-channels.js"
 import type { NativeWebhookId, WebhookDefinition, WebhookRequest } from "./webhooks.js"
 
 const encoder = new TextEncoder()
@@ -27,33 +25,25 @@ export async function signedRequest(
 	}
 	const definition: WebhookDefinition | undefined =
 		source === "webhook" ? undefined : webhooks[source]
-	if (definition?.sharedToken !== undefined) {
-		throw new Error("This webhook uses a shared token.")
-	}
-	const spec = definition?.verify.find(
-		(spec) =>
-			spec.type !== "standard_webhooks" ||
-			(secret.startsWith("whsec_") && decodeStandardSigningSecret(secret) !== null),
-	)
-	if (spec?.type === "ed25519") {
-		throw new Error("An Ed25519 fixture needs an independent private signing key.")
-	}
-	if (spec !== undefined && spec.type !== "standard_webhooks") {
-		return signHmacRequest(spec, body, secret, nowMs, id, definition?.fields.id, receiverUrl)
-	}
-	const timestampSeconds = Math.floor(nowMs / 1000)
-	const signature = await signStandardWebhook({
+	return signDelivery(definition, body, secret, {
+		nowMs,
 		id,
-		timestampSeconds,
-		payload: body,
-		secrets: secret,
+		...(receiverUrl === undefined ? {} : { receiverUrl }),
 	})
-	return {
-		body,
-		headers: new Headers({
-			"webhook-id": id,
-			"webhook-timestamp": String(timestampSeconds),
-			"webhook-signature": signature,
-		}),
-	}
 }
+
+export { channelHandshakeRequest, signedChannelDelivery } from "./testing-channels.js"
+export type {
+	ChannelDeliveryInput,
+	ChannelHandshakeInput,
+	SignedChannelDelivery,
+	SigningOptions,
+	UnsupportedReason,
+} from "./testing-channels.js"
+export { fakeService } from "./testing-service.js"
+export type {
+	FakeService,
+	FakeServiceBody,
+	FakeServiceCall,
+	FakeServiceOptions,
+} from "./testing-service.js"

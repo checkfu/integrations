@@ -1,0 +1,631 @@
+import type { ChannelMessage } from "./channel-messages.js"
+import type { ChannelSurface, ServiceDefinition } from "./definition.js"
+import { channels } from "./generated/channels.js"
+import { webhooks } from "./generated/webhooks.js"
+import { isOwnKey } from "./own-key.js"
+import { decodeStandardSigningSecret } from "./signatures.js"
+import { signHmacRequest } from "./webhook-hmac.js"
+import { webhookPlan } from "./webhook-plan.js"
+import { isRecord } from "./webhook-values.js"
+import { signStandardWebhook } from "./webhooks.js"
+import type { WebhookDefinition, WebhookRequest } from "./webhooks.js"
+
+const encoder = new TextEncoder()
+const defaultReceiver = "https://receiver.example/webhooks"
+
+export interface SigningOptions {
+	readonly nowMs?: number
+	readonly id?: string
+	/** The registered address, for a scheme that signs it and as the address of a built Request. */
+	readonly receiverUrl?: string
+}
+
+/** Why a delivery or handshake cannot be built from the definition alone. */
+export type UnsupportedReason =
+	/** The source is not a `catalog` channel with webhook and channel rules. */
+	| "not_a_catalog_channel"
+	/** Ed25519 and JWT deliveries need a private key the definition does not hold. */
+	| "asymmetric_signature"
+	/** The shared token travels somewhere other than a header. */
+	| "token_placement"
+	/** A template or event rule has a shape this builder does not invert. */
+	| "template"
+	/** Two inputs name different values for one field of the payload. */
+	| "conflicting_input"
+	/** No message rule has the requested kind. */
+	| "no_rule"
+
+/** A minimal message. Every field but `text` has a fixture default. */
+export interface ChannelDeliveryInput {
+	readonly text: string
+	readonly kind?: "direct" | "shared"
+	readonly space?: string
+	readonly sender?: string
+	readonly thread?: string
+	/** The vendor's message id, or the part of a composed id the address does not supply. */
+	readonly id?: string
+	/** The account the delivery is for, where the definition signs one. */
+	readonly route?: string
+	readonly deliveryId?: string
+}
+
+export type SignedChannelDelivery =
+	| {
+			readonly ok: true
+			readonly request: Request
+			/** The message `receiveChannelDeliveries` reads back from the request. */
+			readonly message: ChannelMessage
+			readonly account: string | null
+	  }
+	| { readonly ok: false; readonly reason: UnsupportedReason }
+
+type Scope = Record<string, unknown>
+
+const reasons: ReadonlyArray<UnsupportedReason> = [
+	"not_a_catalog_channel",
+	"asymmetric_signature",
+	"token_placement",
+	"template",
+	"conflicting_input",
+	"no_rule",
+]
+
+class Unsupported extends Error {
+	constructor(readonly reason: UnsupportedReason) {
+		super(reason)
+		this.name = "Unsupported"
+	}
+}
+
+function unsupportedReason(error: unknown): UnsupportedReason | undefined {
+	return isRecord(error) && error.name === "Unsupported"
+		? reasons.find((reason) => reason === error.message)
+		: undefined
+}
+
+/** A JSON number written with exact digits, beyond the safe integer range if needed. */
+interface Digits {
+	readonly digits: string
+}
+
+function digitsOf(value: unknown): string | undefined {
+	return isRecord(value) && Object.keys(value).length === 1 && typeof value.digits === "string"
+		? value.digits
+		: undefined
+}
+
+/** The text a template renders for a written value. */
+function text(value: unknown): string {
+	return (
+		digitsOf(value) ??
+		(typeof value === "string" || typeof value === "number" || typeof value === "boolean"
+			? String(value)
+			: "")
+	)
+}
+
+function has(scope: Scope, path: string): boolean {
+	let cursor: unknown = scope
+	for (const field of path.split(".")) {
+		if (!isRecord(cursor) || !Object.hasOwn(cursor, field)) {
+			return false
+		}
+		cursor = cursor[field]
+	}
+	return cursor !== undefined
+}
+
+function textAt(scope: Scope, path: string): string {
+	let cursor: unknown = scope
+	for (const field of path.split(".")) {
+		if (!isRecord(cursor) || !Object.hasOwn(cursor, field)) {
+			return ""
+		}
+		cursor = cursor[field]
+	}
+	return text(cursor)
+}
+
+function writePath(scope: Scope, path: string, value: unknown): void {
+	const fields = path.split(".")
+	let cursor = scope
+	for (const field of fields.slice(0, -1)) {
+		if (field === "__proto__") {
+			throw new Unsupported("template")
+		}
+		const next = Object.hasOwn(cursor, field) ? cursor[field] : undefined
+		if (next === undefined) {
+			const created: Scope = {}
+			cursor[field] = created
+			cursor = created
+		} else if (isRecord(next)) {
+			cursor = next
+		} else {
+			throw new Unsupported("conflicting_input")
+		}
+	}
+	const last = fields.at(-1)
+	if (last === undefined || last === "__proto__") {
+		throw new Unsupported("template")
+	}
+	const existing = Object.hasOwn(cursor, last) ? cursor[last] : undefined
+	if (existing !== undefined && (isRecord(existing) || text(existing) !== text(value))) {
+		throw new Unsupported("conflicting_input")
+	}
+	if (existing === undefined) {
+		cursor[last] = value
+	}
+}
+
+const names = (template: string) => [...template.matchAll(/\{([^{}]+)\}/gu)].map(([, name]) => name)
+
+/** Split a value across the placeholders of a template, such as `{a}.{b}` for `x.y`. */
+function captures(
+	template: string,
+	value: string,
+): ReadonlyArray<readonly [string, string]> | null {
+	const parts = template.split(/\{[^{}]+\}/u)
+	const fields = names(template)
+	const pattern = parts
+		.map((part, index) => {
+			const literal = part.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)
+			return index < fields.length
+				? `${literal}(${index === fields.length - 1 ? ".+" : ".+?"})`
+				: literal
+		})
+		.join("")
+	const match = new RegExp(`^${pattern}$`, "su").exec(value)
+	return match === null
+		? null
+		: fields.map((field, index) => [field ?? "", match[index + 1] ?? ""] as const)
+}
+
+function planOf(source: ServiceDefinition): WebhookDefinition | null {
+	try {
+		return webhookPlan(source.id, source)
+	} catch {
+		return null
+	}
+}
+
+function lookup(source: string | ServiceDefinition) {
+	if (typeof source === "string") {
+		const channel = isOwnKey(channels, source) ? channels[source] : undefined
+		const webhook: WebhookDefinition | undefined = isOwnKey(webhooks, source)
+			? webhooks[source]
+			: undefined
+		const rules: ChannelSurface | undefined =
+			channel !== undefined && "surface" in channel ? channel.surface : undefined
+		return channel?.channel.protocol === "catalog" && rules !== undefined && webhook !== undefined
+			? { rules, webhook }
+			: null
+	}
+	const rules = source.reference.surfaces.channel
+	const webhook = planOf(source)
+	return source.surfaces?.channel?.protocol === "catalog" && rules !== undefined && webhook !== null
+		? { rules, webhook }
+		: null
+}
+
+/** Sign bytes the way the definition's first symmetric scheme does. */
+export async function signDelivery(
+	definition: WebhookDefinition | undefined,
+	body: Uint8Array,
+	secret: string,
+	{ nowMs = Date.now(), id = "delivery_example", receiverUrl }: SigningOptions = {},
+): Promise<WebhookRequest> {
+	if (definition?.sharedToken !== undefined) {
+		throw new Error("This webhook uses a shared token.")
+	}
+	const spec = definition?.verify.find(
+		(spec) =>
+			spec.type !== "standard_webhooks" ||
+			(secret.startsWith("whsec_") && decodeStandardSigningSecret(secret) !== null),
+	)
+	if (spec?.type === "ed25519") {
+		throw new Error("An Ed25519 fixture needs an independent private signing key.")
+	}
+	if (spec !== undefined && spec.type !== "standard_webhooks") {
+		return signHmacRequest(spec, body, secret, nowMs, id, definition?.fields.id, receiverUrl)
+	}
+	const timestampSeconds = Math.floor(nowMs / 1000)
+	const signature = await signStandardWebhook({
+		id,
+		timestampSeconds,
+		payload: body,
+		secrets: secret,
+	})
+	return {
+		body,
+		headers: new Headers({
+			"webhook-id": id,
+			"webhook-timestamp": String(timestampSeconds),
+			"webhook-signature": signature,
+		}),
+	}
+}
+
+function formatted(format: string | undefined, value: string | undefined, fallback: string) {
+	if (format === "uuid") {
+		return value ?? "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
+	}
+	if (format === "positive_integer" || format === "positive_int64") {
+		return { digits: value ?? "1002003004" } satisfies Digits
+	}
+	return value ?? fallback
+}
+
+function serialize(body: Scope): string {
+	const digits: Array<string> = []
+	const written = JSON.stringify(body, (_, value: unknown) => {
+		const exact = digitsOf(value)
+		if (exact === undefined) {
+			return value
+		}
+		digits.push(exact)
+		return `\u0000digits:${digits.length - 1}\u0000`
+	})
+	return written.replaceAll(
+		/"\\u0000digits:(\d+)\\u0000"/gu,
+		(_, index: string) => digits[Number(index)] ?? "0",
+	)
+}
+
+/**
+ * Build a delivery that the library's own `receiveChannelDeliveries` accepts with the same
+ * secret and reads back as `message`. It works from the definition alone, for every `catalog`
+ * channel whose proof is an HMAC, a Standard Webhooks signature or a shared token in a header.
+ */
+export async function signedChannelDelivery(
+	channel: string | ServiceDefinition,
+	input: ChannelDeliveryInput,
+	secret: string,
+	options: SigningOptions = {},
+): Promise<SignedChannelDelivery> {
+	const found = lookup(channel)
+	if (found === null) {
+		return { ok: false, reason: "not_a_catalog_channel" }
+	}
+	const { rules, webhook } = found
+	const token = webhook.sharedToken
+	if (
+		webhook.jwt !== undefined ||
+		(token === undefined &&
+			(webhook.verify.length === 0 || webhook.verify.some((spec) => spec.type === "ed25519")))
+	) {
+		return { ok: false, reason: "asymmetric_signature" }
+	}
+	if (token !== undefined && token.header === undefined) {
+		return { ok: false, reason: "token_placement" }
+	}
+	const rule = rules.messages.find((rule) => input.kind === undefined || rule.kind === input.kind)
+	if (rule === undefined) {
+		return { ok: false, reason: "no_rule" }
+	}
+	const nowMs = options.nowMs ?? Date.now()
+	const batch = webhook.batch
+	const event: Scope = {}
+	const envelope: Scope = batch === undefined ? event : {}
+	const item: Scope = {}
+	const headers = new Headers({ "content-type": "application/json" })
+	try {
+		// A message rule reads the signed event as `body` and a nested record as `item`.
+		const messageScope = (name: string): readonly [Scope, string] => {
+			if (name.startsWith("item.") && rule.each !== undefined) {
+				return [item, name.slice(5)]
+			}
+			if (name.startsWith("body.")) {
+				return [event, name.slice(5)]
+			}
+			throw new Unsupported("template")
+		}
+		// A webhook field reads the whole delivery as `body` and one batch entry as `event`.
+		const deliveryScope = (name: string): readonly [Scope, string] | null => {
+			if (name.startsWith("event.") && batch !== undefined) {
+				return [event, name.slice(6)]
+			}
+			if (name.startsWith("body.")) {
+				return [envelope, name.slice(5)]
+			}
+			return null
+		}
+		const put = (
+			scope: (name: string) => readonly [Scope, string],
+			name: string,
+			value: unknown,
+		) => {
+			const [target, path] = scope(name)
+			writePath(target, path, value)
+		}
+		const unset = (scope: (name: string) => readonly [Scope, string], template: string) =>
+			names(template).filter((name) => {
+				const [target, path] = scope(name ?? "")
+				return !has(target, path)
+			})
+		const render = (template: string) =>
+			template.replaceAll(/\{([^{}]+)\}/gu, (_, name: string) => {
+				const [target, path] = messageScope(name)
+				return textAt(target, path)
+			})
+		const fill = (template: string, value: string) => {
+			for (const name of unset(messageScope, template)) {
+				put(messageScope, name ?? "", value)
+			}
+		}
+		const exact = (template: string, value: string) => {
+			const fields = names(template)
+			if (fields.length !== 1 || template !== `{${fields[0]}}`) {
+				throw new Unsupported("template")
+			}
+			put(messageScope, fields[0] ?? "", value)
+		}
+
+		for (const [key, value] of Object.entries(rule.when ?? {})) {
+			const fields = names(key)
+			if (fields.length !== 1 || key !== `{${fields[0]}}`) {
+				throw new Unsupported("template")
+			}
+			put(messageScope, fields[0] ?? "", value)
+		}
+		exact(rule.space, input.space ?? "space_fixture_1")
+		if (input.sender === undefined) {
+			fill(rule.sender, "sender_fixture_1")
+		} else {
+			exact(rule.sender, input.sender)
+		}
+		const [firstThread] = rule.thread ?? []
+		if (input.thread !== undefined) {
+			if (firstThread === undefined) {
+				throw new Unsupported("template")
+			}
+			exact(firstThread, input.thread)
+		}
+		const fromDelivery = rule.id === "{delivery.id}"
+		const idFormat = webhook.fieldFormats?.id
+		const deliveryId = formatted(
+			idFormat,
+			fromDelivery ? (input.id ?? input.deliveryId) : input.deliveryId,
+			"delivery_fixture_1",
+		)
+		if (!fromDelivery) {
+			fill(rule.id, input.id ?? "message_fixture_1")
+		}
+		if (typeof rule.text === "string") {
+			exact(rule.text, input.text)
+		} else {
+			put(messageScope, rule.text.items, [{ ...rule.text.when, [rule.text.value]: input.text }])
+		}
+		if (rule.each !== undefined) {
+			put(messageScope, rule.each, [item])
+		}
+
+		const route =
+			rules.route === undefined
+				? null
+				: (input.route ?? (rules.route_format ? "1002003004" : "account_fixture_1"))
+		if (rules.route !== undefined && route !== null) {
+			exact(rules.route, route)
+		}
+		const { fields } = webhook
+		const delivery = (template: string | undefined, value: unknown) => {
+			if (template === undefined) {
+				return
+			}
+			for (const name of names(template)) {
+				if (name?.startsWith("header.")) {
+					if (!headers.has(name.slice(7))) {
+						headers.set(name.slice(7), text(value))
+					}
+					continue
+				}
+				const scope = deliveryScope(name ?? "")
+				if (scope === null) {
+					throw new Unsupported("template")
+				}
+				if (!has(scope[0], scope[1])) {
+					writePath(scope[0], scope[1], value)
+				}
+			}
+		}
+		delivery(
+			fields.account,
+			formatted(webhook.fieldFormats?.account, input.route, route ?? "account_fixture_1"),
+		)
+		delivery(fields.id, deliveryId)
+		delivery(fields.claimedId, text(deliveryId))
+
+		// Name the event the way the definition reads it.
+		const named = (template: string): boolean => {
+			const parts = captures(template, rule.event)
+			if (parts === null) {
+				return false
+			}
+			for (const [name, value] of parts) {
+				if (name.startsWith("header.")) {
+					headers.set(name.slice(7), value)
+					continue
+				}
+				const scope = deliveryScope(name)
+				if (scope === null) {
+					throw new Unsupported("template")
+				}
+				writePath(scope[0], scope[1], value)
+			}
+			return true
+		}
+		const shape = webhook.eventShapes?.find(({ value }) => captures(value, rule.event) !== null)
+		const keys = webhook.signedEventKeys ?? webhook.claimedEventKeys
+		if (fields.event !== undefined) {
+			if (!named(fields.event)) {
+				throw new Unsupported("template")
+			}
+		} else if (shape !== undefined) {
+			named(shape.value)
+			for (const object of shape.objects) {
+				if (!has(envelope, object)) {
+					writePath(envelope, object, {})
+				}
+			}
+			if (fields.claimedEvent !== undefined) {
+				named(fields.claimedEvent)
+			}
+		} else if (keys?.includes(rule.event)) {
+			if (!has(event, rule.event)) {
+				writePath(event, rule.event, {})
+			}
+		} else if (fields.claimedEvent === undefined || !named(fields.claimedEvent)) {
+			throw new Unsupported("template")
+		}
+
+		const stamp = webhook.verify.find((spec) => spec.type !== "standard_webhooks")
+		const stamped = stamp !== undefined && "timestamp" in stamp ? stamp.timestamp?.value : undefined
+		const bodyStamp = stamped === undefined ? undefined : /^\{body\.([^{}]+)\}$/u.exec(stamped)?.[1]
+		if (bodyStamp !== undefined && stamp !== undefined && "timestamp" in stamp) {
+			const unit = stamp.timestamp?.unit
+			writePath(
+				envelope,
+				bodyStamp,
+				unit === "iso"
+					? new Date(nowMs).toISOString()
+					: unit === "ms"
+						? nowMs
+						: Math.floor(nowMs / 1000),
+			)
+		}
+		if (batch !== undefined) {
+			writePath(
+				envelope,
+				batch.outer,
+				batch.inner === undefined ? [event] : [{ [batch.inner]: [event] }],
+			)
+		}
+
+		const body = encoder.encode(serialize(envelope))
+		const receiverUrl = options.receiverUrl ?? defaultReceiver
+		if (token?.header === undefined) {
+			const signed = await signDelivery(webhook, body, secret, {
+				nowMs,
+				id: text(deliveryId),
+				receiverUrl,
+			})
+			for (const [name, value] of signed.headers) {
+				headers.set(name, value)
+			}
+		} else {
+			headers.set(token.header, secret)
+		}
+		const thread =
+			rule.thread
+				?.map((template) => (unset(messageScope, template).length === 0 ? render(template) : null))
+				.find((value) => value !== null && value !== "") ?? null
+		const signedProof = token === undefined
+		const account = !signedProof
+			? null
+			: (route ??
+				(fields.account === undefined
+					? null
+					: String(
+							names(fields.account)
+								.map((name) => {
+									const scope = deliveryScope(name ?? "")
+									return scope === null ? "" : textAt(scope[0], scope[1])
+								})
+								.join(""),
+						)))
+		return {
+			ok: true,
+			request: new Request(receiverUrl, { method: "POST", headers, body }),
+			message: {
+				kind: rule.kind,
+				space: render(rule.space),
+				thread,
+				id: fromDelivery ? text(deliveryId) : render(rule.id),
+				sender: render(rule.sender),
+				text: input.text,
+			},
+			account,
+		}
+	} catch (error) {
+		const reason = unsupportedReason(error)
+		if (reason === undefined) {
+			throw error
+		}
+		return { ok: false, reason }
+	}
+}
+
+export interface ChannelHandshakeInput {
+	/** The value the vendor asks the receiver to echo. */
+	readonly challenge?: string
+	/** The host-held verification token of a GET activation. */
+	readonly challengeToken?: string
+	/** The signing secret, for a challenge the vendor signs like a delivery. */
+	readonly secret?: string
+}
+
+/**
+ * Build the vendor's activation request for a source with a handshake: a GET with the challenge
+ * and token in the query, a HEAD probe, or a POST carrying the challenge. Null without one.
+ */
+export async function channelHandshakeRequest(
+	channel: string | ServiceDefinition,
+	{
+		challenge = "challenge_fixture_1234567890",
+		challengeToken = "",
+		secret,
+	}: ChannelHandshakeInput = {},
+	options: SigningOptions = {},
+): Promise<Request | null> {
+	const listed: WebhookDefinition | null =
+		typeof channel === "string" && isOwnKey(webhooks, channel) ? webhooks[channel] : null
+	const webhook = typeof channel === "string" ? listed : planOf(channel)
+	const plan = webhook?.handshake
+	const receiverUrl = options.receiverUrl ?? defaultReceiver
+	if (webhook === null || plan === undefined) {
+		return null
+	}
+	if (plan.kind === "head") {
+		return new Request(receiverUrl, { method: "HEAD" })
+	}
+	if (plan.kind === "query") {
+		const url = new URL(receiverUrl)
+		for (const [name, value] of Object.entries(plan.values)) {
+			url.searchParams.set(name, value)
+		}
+		url.searchParams.set(plan.field, challenge)
+		url.searchParams.set(plan.token, challengeToken)
+		return new Request(url, { method: "GET" })
+	}
+	const payload: Scope = {}
+	const headers = new Headers({ "content-type": "application/json" })
+	if (plan.kind === "capture") {
+		payload[plan.field] = challenge
+		return new Request(receiverUrl, {
+			method: "POST",
+			headers,
+			body: JSON.stringify(payload),
+		})
+	}
+	for (const [key, value] of Object.entries(plan.values)) {
+		const name = /^\{body\.([^{}]+)\}$/u.exec(key)?.[1]
+		if (name === undefined) {
+			return null
+		}
+		writePath(payload, name, value)
+	}
+	if (plan.field !== undefined) {
+		payload[plan.field] = challenge
+	}
+	const body = encoder.encode(JSON.stringify(payload))
+	if (secret === undefined || webhook.sharedToken !== undefined || webhook.jwt !== undefined) {
+		return null
+	}
+	if (webhook.verify.some((spec) => spec.type === "ed25519")) {
+		return null
+	}
+	const signed = await signDelivery(webhook, body, secret, { ...options, receiverUrl })
+	for (const [name, value] of signed.headers) {
+		headers.set(name, value)
+	}
+	return new Request(receiverUrl, { method: "POST", headers, body })
+}

@@ -58,6 +58,15 @@ fields, and functions under **Breaking**, along with migration instructions.
 - Viber is a catalog channel. Its published callback signature verifies, and
   a message keeps its 64-bit `message_token` as its ID.
 
+- `@checkfu/integrations/testing` builds test doubles from definitions.
+  `signedChannelDelivery` returns a signed delivery `Request` for a catalog
+  channel and the message the library reads back from it.
+  `channelHandshakeRequest` builds a source's activation request.
+  `fakeService` is a fetch-shaped handler that answers a definition's
+  credential check and channel reply, refuses a missing or different
+  credential with 401, and records accepted calls. None of them opens a
+  connection.
+
 ### Breaking
 
 - `Outcome` has `quota_exhausted`, `context_overflow` and `too_large`

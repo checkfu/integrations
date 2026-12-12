@@ -650,3 +650,29 @@ read.
 [AgentMail event](https://docs.agentmail.to/api-reference/webhooks/events/message-received.md) ·
 [AgentMail reply](https://docs.agentmail.to/api-reference/inboxes/messages/reply.md) ·
 [Viber callbacks](https://developers.viber.com/docs/api/rest-bot-api/#callbacks)
+
+## 2026-12-12 · Test doubles built from definitions
+
+A host tested each channel and credential against a fake vendor written by
+hand. `/testing` now builds those doubles from the definition, so a new
+definition needs no new test code in the host.
+
+`signedChannelDelivery` inverts a channel's own templates: it writes the
+message, the event name, the account and the delivery ID where the definition
+reads them, then signs the bytes. It returns the message the library will
+read, because a definition can compose an ID from the address. It signs with
+an HMAC, a Standard Webhooks key or a shared token in a header. Ed25519 and
+JWT deliveries return `asymmetric_signature`: the definition holds no private
+key, and signing with a generated one would test the generator.
+
+`fakeService` matches a request against the definition's check and reply. It
+looks for the credential only where the definition places it: headers, Basic
+authentication, a query parameter, a path segment, or the check body. A
+credential the definition gives no placement is accepted when it is
+configured. The handler is a function over `Request`. The host passes it as
+`fetch`, so the library still opens no connection.
+
+One test walks every catalog channel and every credential check. A definition
+that cannot round-trip must be listed there with its reason. Discord is the
+only entry: its interactions are not a `catalog` channel.
+
