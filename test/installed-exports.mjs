@@ -4,7 +4,7 @@ import linear from "@checkfu/integrations/connectors/linear"
 import { providerNames } from "@checkfu/integrations/provider-names"
 import { catalogByKind } from "@checkfu/integrations/catalog"
 import { discordReplyRequest } from "@checkfu/integrations/channels"
-import { indexedConnectors } from "@checkfu/integrations/index"
+import { indexedConnectors, indexedProviders } from "@checkfu/integrations/index"
 import { connectors } from "@checkfu/integrations/connectors"
 import {
 	canReconcileMcpEventSubscribe,
@@ -12,7 +12,7 @@ import {
 	readMcpEventRemoval,
 } from "@checkfu/integrations/mcp-events"
 import { readOutcome } from "@checkfu/integrations/outcomes"
-import { providers } from "@checkfu/integrations/providers"
+import { indexedProvider, providerRequest, providers } from "@checkfu/integrations/providers"
 import { signedRequest } from "@checkfu/integrations/testing"
 import { manualWebhookSetup, webhookSetup } from "@checkfu/integrations/webhook-setup"
 import { verifyWebhook } from "@checkfu/integrations/webhooks"
@@ -27,6 +27,16 @@ assert.equal(connectors.linear.mcp.registration, "client_id_document")
 assert.equal(linear, connectors.linear)
 assert.equal(providerNames.openai, providers.openai.name)
 assert.ok(indexedConnectors.filter((entry) => entry.status === "active").length >= 1000)
+assert.ok(indexedProviders.filter((entry) => entry.status === "active").length >= 200)
+assert.ok(
+	indexedProviders.every(
+		(entry) =>
+			entry.tier === "indexed" &&
+			!Object.hasOwn(providers, entry.id) &&
+			new URL(providerRequest(indexedProvider(entry), entry.format, "sample-key").baseURL)
+				.hostname === entry.domain,
+	),
+)
 assert.ok(
 	indexedConnectors.every(
 		(entry) => entry.registration && entry.checked && entry.tier === "indexed",

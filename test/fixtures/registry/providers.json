@@ -1,0 +1,102 @@
+{
+	"alpha": {
+		"id": "alpha",
+		"name": "Alpha",
+		"env": ["ALPHA_API_KEY"],
+		"npm": "@ai-sdk/openai-compatible",
+		"api": "https://api.alpha-models.com/v1/",
+		"doc": "https://alpha-models.com/docs",
+		"models": {
+			"alpha-large": {
+				"id": "alpha-large",
+				"name": "Alpha Large",
+				"tool_call": true,
+				"reasoning": false,
+				"modalities": { "input": ["text", "image", "hologram"], "output": ["text"] },
+				"limit": { "context": 200000, "output": 8192 },
+				"cost": { "input": 0.15, "output": 0.6 },
+				"status": "deprecated"
+			}
+		}
+	},
+	"alpha-plan": {
+		"id": "alpha-plan",
+		"name": "Alpha Plan",
+		"env": ["ALPHA_API_KEY"],
+		"npm": "@ai-sdk/openai-compatible",
+		"api": "https://API.alpha-models.com/v1",
+		"doc": "https://alpha-models.com/docs",
+		"models": {}
+	},
+	"beta": {
+		"id": "beta",
+		"name": "Beta",
+		"env": ["BETA_TOKEN"],
+		"npm": "@ai-sdk/anthropic",
+		"api": "https://api.beta-models.com/anthropic/v1",
+		"doc": "https://beta-models.com/#/docs",
+		"models": {}
+	},
+	"gamma": {
+		"id": "gamma",
+		"name": "Gamma",
+		"env": ["GAMMA_API_KEY"],
+		"npm": "@ai-sdk/openai",
+		"api": "https://api.gamma-models.com/v1",
+		"doc": "https://gamma-models.com/docs",
+		"models": {}
+	},
+	"deepseek": {
+		"id": "deepseek",
+		"name": "DeepSeek",
+		"env": ["DEEPSEEK_API_KEY"],
+		"npm": "@ai-sdk/openai-compatible",
+		"api": "https://api.deepseek-mirror.com/v1",
+		"doc": "https://deepseek-mirror.com/docs",
+		"models": {}
+	},
+	"lookalike": {
+		"id": "lookalike",
+		"name": "Lookalike",
+		"env": ["LOOKALIKE_API_KEY"],
+		"npm": "@ai-sdk/openai-compatible",
+		"api": "https://eu.api.openai.com/v1",
+		"doc": "https://lookalike-models.com/docs",
+		"models": {}
+	},
+	"tenant": {
+		"id": "tenant",
+		"name": "Tenant",
+		"env": ["TENANT_HOST", "TENANT_TOKEN"],
+		"npm": "@ai-sdk/openai-compatible",
+		"api": "https://${TENANT_HOST}/v1",
+		"doc": "https://tenant-models.com/docs",
+		"models": {}
+	},
+	"desktop": {
+		"id": "desktop",
+		"name": "Desktop",
+		"env": ["DESKTOP_API_KEY"],
+		"npm": "@ai-sdk/openai-compatible",
+		"api": "http://127.0.0.1:1234/v1",
+		"doc": "https://desktop-models.com/docs",
+		"models": {}
+	},
+	"vendor": {
+		"id": "vendor",
+		"name": "Vendor",
+		"env": ["VENDOR_API_KEY"],
+		"npm": "vendor-ai-sdk-provider",
+		"api": "https://api.vendor-models.com/v1",
+		"doc": "https://vendor-models.com/docs",
+		"models": {}
+	},
+	"hosted": {
+		"id": "hosted",
+		"name": "Hosted",
+		"env": ["HOSTED_API_KEY"],
+		"npm": "@ai-sdk/anthropic",
+		"doc": "https://hosted-models.com/docs",
+		"models": {}
+	}
+}

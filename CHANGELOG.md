@@ -22,6 +22,12 @@ fields, and functions under **Breaking**, along with migration instructions.
   session, denied, rate limited, not found, gone, unavailable, rejected, or
   malformed. The body stays readable.
 
+- `indexedProviders` in `/index` lists model providers imported from
+  models.dev, each with its base address, wire format, first-seen date and
+  last probe. `indexedProvider(record)` in `/providers` rebuilds a definition
+  that `providerRequest` and `modelsRequest` accept, `fromProviderEntry` reads
+  one registry entry, and `providerEntryModels` reads its model metadata.
+  Indexed providers are unreviewed and never reuse a curated id or host.
 - `fromOpenApi` in `/api` reads a parsed OpenAPI 3 or Swagger 2 document as a
   private service definition: the base address and settings from `servers`,
   and credentials from the security schemes. It lists the schemes it cannot

@@ -18,6 +18,13 @@ import type { Values } from "./templates.js"
 export { providers }
 export { providerNames } from "./generated/provider-names.js"
 export type { ProviderFormat, ProviderModels }
+export { fromProviderEntry, indexedProvider, providerEntryModels } from "./registry-provider.js"
+export type {
+	IndexedModel,
+	IndexedModelInput,
+	IndexedProvider,
+	IndexedProviderFormat,
+} from "./registry-provider.js"
 
 export interface ProviderDefinition {
 	readonly name: string
