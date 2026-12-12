@@ -8138,6 +8138,27 @@ export const api = {
       "api_key": "Insightly API key"
     }
   },
+  "instagram": {
+    "api": {
+      "type": "actions",
+      "base_url": "https://graph.instagram.com",
+      "accepts": [
+        {
+          "credential": "access_token",
+          "send": {
+            "header": "Authorization",
+            "value": "Bearer {token}"
+          }
+        }
+      ],
+      "check": {
+        "request": "GET /v27.0/me?fields=user_id,username"
+      }
+    },
+    "credentialLabels": {
+      "access_token": "Instagram User access token"
+    }
+  },
   "instantly": {
     "api": {
       "type": "actions",

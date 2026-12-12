@@ -4838,6 +4838,35 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "instagram",
+    "name": "Instagram",
+    "domain": "instagram.com",
+    "categories": [
+      "messaging"
+    ],
+    "standaloneApiCheck": true,
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "api",
+        "supported": true,
+        "evidence": "none"
+      },
+      {
+        "kind": "trigger",
+        "surface": "webhook",
+        "supported": true,
+        "evidence": "example"
+      },
+      {
+        "kind": "channel",
+        "surface": "channel",
+        "supported": true,
+        "evidence": "none"
+      }
+    ]
+  },
+  {
     "id": "instantly",
     "name": "Instantly",
     "domain": "instantly.ai",
