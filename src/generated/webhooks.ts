@@ -1152,6 +1152,50 @@ export const webhooks = {
       "Copy the endpoint's Signing secret into the box below."
     ]
   },
+  "instagram": {
+    "name": "Instagram",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "hmac_sha256",
+        "encoding": "hex",
+        "header": "X-Hub-Signature-256",
+        "header_format": "sha256={signature}",
+        "signed_content": "{body}"
+      }
+    ],
+    "fields": {
+      "id": "{event.message.mid}",
+      "account": "{event.recipient.id}"
+    },
+    "batch": {
+      "outer": "entry",
+      "inner": "messaging"
+    },
+    "handshake": {
+      "kind": "query",
+      "field": "hub.challenge",
+      "token": "hub.verify_token",
+      "values": {
+        "hub.mode": "subscribe"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "text/plain"
+        }
+      }
+    },
+    "instructions": [
+      "Copy the App Secret of your Meta app from App settings, Basic, in the Meta App Dashboard into the box below and connect.",
+      "In the App Dashboard, open the Instagram API setup and enter this address as the Callback URL: {events_url}",
+      "Enter the same verification token configured on the receiver, then verify and save. The verification token is separate from the App Secret.",
+      "Subscribe the Instagram professional account to the messages field."
+    ],
+    "signedEventKeys": [
+      "message"
+    ]
+  },
   "intercom": {
     "name": "Intercom",
     "setup": "import",

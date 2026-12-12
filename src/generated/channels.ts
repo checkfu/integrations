@@ -121,6 +121,45 @@ export const channels = {
       }
     }
   },
+  "instagram": {
+    "name": "Instagram",
+    "channel": {
+      "protocol": "catalog",
+      "maxReplyCharacters": 333,
+      "replyCharacterUnit": "utf16"
+    },
+    "surface": {
+      "route": "{body.recipient.id}",
+      "messages": [
+        {
+          "event": "message",
+          "kind": "direct",
+          "space": "{body.sender.id}",
+          "id": "{body.message.mid}",
+          "sender": "{body.sender.id}",
+          "text": "{body.message.text}",
+          "skip_if": [
+            "{body.message.is_echo}",
+            "{body.message.is_deleted}"
+          ]
+        }
+      ],
+      "reply": {
+        "credential": "access_token",
+        "request": "POST /v27.0/{address.route}/messages",
+        "body": {
+          "recipient": {
+            "id": "{address.space}"
+          },
+          "message": {
+            "text": "{text}"
+          }
+        },
+        "id": "{body.message_id}",
+        "error": "{body.error.message}"
+      }
+    }
+  },
   "line": {
     "name": "LINE",
     "channel": {

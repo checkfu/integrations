@@ -42,6 +42,9 @@ fields, and functions under **Breaking**, along with migration instructions.
 - The `openid_connect` credential type names an OpenID Connect provider's
   metadata document in `metadata_url`. `allowedHosts` reports it as a host and
   as a discovery address.
+- Instagram is a catalog channel for apps that use Instagram Login. It
+  verifies the app-secret signature, maps signed direct text messages, and
+  prepares a text reply through the account that received the message.
 
 ### Breaking
 

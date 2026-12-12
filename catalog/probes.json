@@ -1539,6 +1539,12 @@
       "registration": "dynamic"
     }
   },
+  "instagram": {
+    "api": {
+      "ok": null,
+      "status": 400
+    }
+  },
   "instantly": {
     "api": {
       "ok": true,
