@@ -263,6 +263,23 @@ time cursor and optionally link to the next sequential page. The host keeps the
 bearer token apart from the definition and adds it using `credentialSend`.
 Fixed non-secret query parameters, such as sorting, can go in the address.
 
+## Read what a response means
+
+`readOutcome` from `@checkfu/integrations/outcomes` turns a response into one class the host can act on, so the host never reads a vendor's error text. `token` reads an OAuth token endpoint, `api` a resource that takes a bearer credential, and `mcp` a Streamable HTTP MCP endpoint. [RFC 6749 §5.2](https://www.rfc-editor.org/rfc/rfc6749#section-5.2) · [RFC 6750 §3](https://www.rfc-editor.org/rfc/rfc6750#section-3) · [MCP session management](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#session-management)
+
+```ts
+import { readOutcome } from "@checkfu/integrations/outcomes"
+
+const outcome = await readOutcome("token", response)
+if (outcome.class === "credential_dead") {
+	// Ask the person to sign in again.
+} else if (outcome.class === "unavailable" || outcome.class === "rate_limited") {
+	// Keep the grant and retry later.
+}
+```
+
+A refresh ends a grant only on a code listed in `deadGrantErrors`. A refused client (`invalid_client`) is reported as `client_misconfigured`, because a new sign-in does not fix it. On `api` and `mcp`, a 401 is `credential_expired` (refresh, then retry once), an `insufficient_scope` challenge is `scope_missing` with the scopes it names, and a 404 on an MCP request that carried a session id is `session_unknown`.
+
 ## Incoming events and channels
 
 Use `verifyWebhook` from `@checkfu/integrations/webhooks` to authenticate a delivery. Pass the exact bytes, headers, and the current or previous signing secrets. Successful results contain the signed payload, identity fields, and a separate `claimed` object for unsigned metadata.

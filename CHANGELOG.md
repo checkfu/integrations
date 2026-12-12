@@ -16,6 +16,11 @@ fields, and functions under **Breaking**, along with migration instructions.
   `models` block.
 - `forms.provider` and `fromForm("provider", values)` create a private model
   provider. `allowedHosts` reports a provider's model list host.
+- `readOutcome` from `@checkfu/integrations/outcomes` classifies an OAuth
+  token response, a bearer resource response, or an MCP response into one
+  outcome: expired, dead, misconfigured client, missing scope, unknown
+  session, denied, rate limited, not found, gone, unavailable, rejected, or
+  malformed. The body stays readable.
 
 ### Breaking
 

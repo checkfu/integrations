@@ -11,6 +11,7 @@ import {
 	mcpEventProfile,
 	readMcpEventRemoval,
 } from "@checkfu/integrations/mcp-events"
+import { readOutcome } from "@checkfu/integrations/outcomes"
 import { providers } from "@checkfu/integrations/providers"
 import { signedRequest } from "@checkfu/integrations/testing"
 import { manualWebhookSetup, webhookSetup } from "@checkfu/integrations/webhook-setup"
@@ -109,3 +110,4 @@ assert.deepEqual(
 		payload: { id: "evt_example", type: "created" },
 	},
 )
+assert.deepEqual(await readOutcome("api", new Response(null, { status: 410 })), { class: "gone" })
