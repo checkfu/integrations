@@ -555,3 +555,16 @@ The `discover` address of `oauth_discovered` is a protected resource where MCP
 authorization discovery starts. An OpenID Connect address is the provider's
 metadata document, so it has its own field, `metadata_url`.
 [Security Scheme Object](https://spec.openapis.org/oas/v3.1.0#security-scheme-object).
+
+## 2026-12-11 · Indexed providers come from models.dev
+
+A second provider tier is imported from models.dev, a community-maintained
+registry whose repository is MIT licensed. `fromProviderEntry` accepts an entry
+only with a fixed public HTTPS address and a client package that names one of
+three wire formats; `indexedProviders` lists those that answered a
+credential-free probe. An indexed entry never reuses a curated id, and never
+sits on a curated provider's route host, domain or their subdomains, so it
+cannot override or imitate a curated one (principle 8). Model metadata changes
+daily, so it is not shipped: a host reads it from a feed entry at run time with
+`providerEntryModels`. Shipping a snapshot of models and prices was the
+alternative; it would be stale between releases and many times the size.

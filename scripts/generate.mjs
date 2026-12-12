@@ -9,6 +9,7 @@ import { capabilityEvidence, webhookEvidence } from "./evidence.mjs"
 import { webhookPlan } from "../src/webhook-plan.ts"
 import { configuredWebhookSetup } from "../src/webhook-setup-plan.ts"
 import { verifiedIndex } from "./index-records.mjs"
+import { curatedProviders, verifiedProviderIndex } from "./provider-index-records.mjs"
 import { readAuthorizationOptions } from "./oauth-authorization.mjs"
 
 const [flag, days, ...extra] = process.argv.slice(2)
@@ -423,6 +424,29 @@ async function renderIndex(services) {
 	)
 }
 
+async function renderProviderIndex(providers) {
+	let contents = ""
+	try {
+		contents = await readFile(new URL("index/providers.jsonl", source), "utf8")
+	} catch (error) {
+		if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) {
+			throw error
+		}
+	}
+	const curated = curatedProviders(providers.map(([id, { reference }]) => ({ id, reference })))
+	const entries = verifiedProviderIndex(contents, curated)
+	return emit(
+		"indexed-providers",
+		[
+			"// Generated from catalog/index/providers.jsonl by bun run generate.",
+			'import type { IndexedProviderRecord } from "../index.js"',
+			"",
+			`export const indexedProviders: readonly IndexedProviderRecord[] = ${JSON.stringify(entries)}`,
+			"",
+		].join("\n"),
+	)
+}
+
 async function renderMcpAuthorization(services) {
 	const input = await readFile(new URL("oauth-authorization.yaml", source), "utf8")
 	const options = readAuthorizationOptions(input, services)
@@ -566,5 +590,6 @@ if (stale) {
 			singleSecretLabel,
 		),
 		renderIndex(services),
+		renderProviderIndex(providers),
 	])
 }

@@ -3,7 +3,7 @@ import { readDefinition } from "./catalog-yaml.mjs"
 import { evaluateCatalogConformance } from "./catalog-conformance.mjs"
 import { webhookEvidence } from "./evidence.mjs"
 import { catalog } from "@checkfu/integrations/catalog"
-import { indexedConnectors } from "@checkfu/integrations/index"
+import { indexedConnectors, indexedProviders } from "@checkfu/integrations/index"
 import { forms } from "@checkfu/integrations/validate"
 
 const catalogDirectory = new URL("../catalog/", import.meta.url)
@@ -85,6 +85,12 @@ const rows = [
 	["Ranked definitions", ranked.length, matched, `${ranked.length - matched} remaining`],
 	["Curated services", services.length, "—", "Vendor sources in definitions"],
 	["Model providers", providers.length, supported("inference"), ""],
+	[
+		"Indexed model providers",
+		indexedProviders.length,
+		indexedProviders.filter((entry) => entry.status === "active").length,
+		"Unreviewed; credential-free probes",
+	],
 	["Curated MCP servers", listed("mcp"), supported("mcp"), ""],
 	[
 		"Indexed MCP servers",

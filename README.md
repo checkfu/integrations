@@ -87,6 +87,7 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Ranked definitions | 500 | 500 | 0 remaining |
 | Curated services | 500 | — | Vendor sources in definitions |
 | Model providers | 12 | 12 |  |
+| Indexed model providers | 273 | 273 | Unreviewed; credential-free probes |
 | Curated MCP servers | 160 | 160 |  |
 | Indexed MCP servers | 1494 | 1474 | Credential-free probes |
 | Vendor webhook sources | 122 | 68 | Vendor SDK and documentation-based checks |
@@ -184,6 +185,16 @@ const models = request === null ? [] : await readModels("openrouter", await fetc
 ```
 
 `modelsRequest` builds the provider's documented model list request, or returns `null` when the provider declares none. `readModels` returns each model's `id` and, where the vendor reports them, `name`, `contextWindow`, and `maxOutput`. It reads at most 8 MiB and 5,000 models.
+
+Curated providers are the ones in `providers`, written from each vendor's documentation. A second,
+indexed tier comes from [models.dev](https://models.dev): import `indexedProviders` from
+`@checkfu/integrations/index`, pass a record to `indexedProvider`, and use the result with the same
+three functions. `fromProviderEntry(json)` reads one registry entry directly, and
+`providerEntryModels(json)` reads its model metadata, which the package does not ship. Indexed
+entries are unreviewed: the registry is community-maintained, so label them as unreviewed and send
+a key only to the record's `base_url`. An indexed entry never reuses a curated id or a curated
+provider's host. The [registry source notes](catalog/index/SOURCES.md) describe how the list is
+checked.
 
 Use `forms.provider` and `fromForm("provider", values)` from `@checkfu/integrations/validate` to accept a customer's own provider: an HTTPS base address, an inference format, a bearer or named-header key, and an optional OpenAI-compatible model list. The same three functions accept the generated definition.
 

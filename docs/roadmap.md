@@ -611,8 +611,8 @@ This is a target to steer by, not a contract. Names and groupings are yours to i
 | Entry point | Data | Functions |
 | --- | --- | --- |
 | `/catalog` | every curated entry, each capability marked `supported` or not | none |
-| `/index` | every indexed MCP server and OpenAPI document: address, sign-in method, where it was found, when it last answered | none |
-| `/providers` | all 12 | `providerRequest`, `modelsRequest` / `readModels` |
+| `/index` | every indexed MCP server, model provider and OpenAPI document: address, sign-in method or wire format, where it was found, when it last answered | none |
+| `/providers` | all 12 | `providerRequest`, `modelsRequest` / `readModels`, `fromProviderEntry`, `indexedProvider`, `providerEntryModels` |
 | `/connectors` | all curated MCP servers, their credentials and OAuth facts | `mcpUrl`, `credentialSend`, `credentialHeaders`, `fromRegistryEntry` |
 | `/webhooks` | every supported source | `verifyWebhook`, `verifyStandardWebhook`, `signStandardWebhook`, `webhookHandshake`, `webhookHeaders`, `setupSteps`; `subscribeRequest` / `readSubscription`, `renewRequest`, `unsubscribeRequest` |
 | `/polling` | every poll a service offers | `pollRequest` / `readPoll` |
