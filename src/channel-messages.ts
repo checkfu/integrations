@@ -1,6 +1,8 @@
 import { isList } from "./json.js"
 import { isOwnKey } from "./own-key.js"
-import { apiRequest, checkRequest, credentialSend } from "./api.js"
+import { apiRequest, apiSetup, checkRequest, credentialSend } from "./api.js"
+import { hasControlCharacter } from "./control-characters.js"
+import { checkedSetting } from "./templates.js"
 import {
 	channelAdmission,
 	channelCoordinate,
@@ -186,7 +188,7 @@ function interpretMessage(
 	}
 	const space = render(rule.space)
 	const sender = render(rule.sender)
-	const id = render(rule.id)
+	const id = rule.id === "{delivery.id}" ? nonempty(deliveryId) : render(rule.id)
 	const textRule = rule.text
 	const items = typeof textRule === "string" ? undefined : read(textRule.items)
 	const text =
@@ -551,12 +553,32 @@ function validAddress({ space, thread }: ChannelAddress) {
 	return space !== "" && space.length <= 256 && (thread?.length ?? 0) <= 256
 }
 
+/** Encode one address value as a single path segment that cannot add a separator or a dot-segment. */
+function encodedSegment(value: string | null | undefined): string | null {
+	if (
+		typeof value !== "string" ||
+		value === "" ||
+		value === "." ||
+		value === ".." ||
+		value.length > 256 ||
+		hasControlCharacter(value)
+	) {
+		return null
+	}
+	try {
+		return encodeURIComponent(value)
+	} catch {
+		return null
+	}
+}
+
 function prepareChannelRequest(
 	source: CatalogChannelSource,
 	rule: ChannelRequest,
 	address: ChannelAddress,
 	text: string | null,
 	routeFormat: ChannelSurface["route_format"],
+	settings: Readonly<Record<string, string>> = {},
 ) {
 	const [method, path] = rule.request.split(" ")
 	if (method === undefined || path === undefined) {
@@ -570,38 +592,71 @@ function prepareChannelRequest(
 	if (Object.keys(rule.static_body ?? {}).some((key) => Object.hasOwn(rule.body, key))) {
 		throw new Error("Static and templated channel fields must be distinct.")
 	}
+	const declared = apiSetup(source)?.settings ?? []
 	const body = {
 		...rule.static_body,
-		...renderChannelFields(rule.body, (name) => values.get(name) ?? null),
+		...renderChannelFields(rule.body, (name) => {
+			if (!name.startsWith("settings.")) {
+				return values.get(name) ?? null
+			}
+			const field = declared.find(({ id }) => id === name.slice("settings.".length))
+			if (field === undefined) {
+				throw new Error("Unknown channel setting.")
+			}
+			return checkedSetting(
+				field,
+				Object.hasOwn(settings, field.id) ? settings[field.id] : field.default,
+				256,
+			)
+		}),
 	}
 	if (method === "GET" && Object.keys(body).length !== 0) {
 		throw new Error("A channel read cannot send a body.")
 	}
+	const encoded = rule.encoded_path === true
+	const coordinate = encoded ? encodedSegment : channelCoordinate
 	const segments = path.split("/")
 	const routed = segments.includes("{address.route}")
-	const route = routed ? channelCoordinate(address.route) : null
-	if (routed && (route === null || !channelRouteMatches(route, routeFormat))) {
+	const route = routed ? coordinate(address.route) : null
+	if (
+		routed &&
+		(route === null ||
+			typeof address.route !== "string" ||
+			!channelRouteMatches(address.route, routeFormat))
+	) {
 		throw new Error("Invalid channel route.")
 	}
 	const addressedPath = segments
 		.map((segment) => {
 			if (segment === "{address.space}") {
-				const space = channelCoordinate(address.space)
+				const space = coordinate(address.space)
 				if (space === null) {
 					throw new Error("Invalid channel space.")
 				}
 				return space
+			}
+			if (segment === "{address.thread}") {
+				const thread = coordinate(address.thread)
+				if (thread === null) {
+					throw new Error("Invalid channel thread.")
+				}
+				return thread
 			}
 			return segment === "{address.route}" && route !== null ? route : segment
 		})
 		.join("/")
 	return {
 		credential: rule.credential,
-		request: apiRequest(source, {
-			method,
-			path: addressedPath,
-			...(method === "GET" ? {} : { body }),
-		}),
+		request: apiRequest(
+			source,
+			{
+				method,
+				path: addressedPath,
+				...(encoded ? { encodedSegments: true } : {}),
+				...(method === "GET" ? {} : { body }),
+			},
+			settings,
+		),
 	}
 }
 
@@ -611,7 +666,13 @@ export function channelReplyRequest(
 	address: ChannelAddress,
 	text: string,
 	verified?: SharedChannelConversation,
-	{ idempotencyKey }: { readonly idempotencyKey?: string } = {},
+	{
+		idempotencyKey,
+		settings,
+	}: {
+		readonly idempotencyKey?: string
+		readonly settings?: Readonly<Record<string, string>>
+	} = {},
 ) {
 	const channel = definition(source)
 	if (channel === null) {
@@ -638,7 +699,14 @@ export function channelReplyRequest(
 		throw new Error("Invalid channel reply.")
 	}
 	const reply = channel.rules.reply
-	const prepared = prepareChannelRequest(source, reply, address, text, channel.rules.route_format)
+	const prepared = prepareChannelRequest(
+		source,
+		reply,
+		address,
+		text,
+		channel.rules.route_format,
+		settings,
+	)
 	if (reply.idempotency_key === true) {
 		const header = CHANNEL_REPLY_IDEMPOTENCY_HEADER
 		if (

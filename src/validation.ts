@@ -359,7 +359,11 @@ function validateTemplateValues(
 	value: unknown,
 	names: ReadonlySet<string>,
 	path: string,
-	options: { readonly kind?: "channel" | "subscription"; readonly requestPath?: true } = {},
+	options: {
+		readonly kind?: "channel" | "subscription"
+		readonly requestPath?: true
+		readonly settings?: boolean
+	} = {},
 ) {
 	const kind = options.kind ?? "subscription"
 	if (typeof value === "string") {
@@ -368,14 +372,17 @@ function validateTemplateValues(
 			if (
 				name !== undefined &&
 				!names.has(name) &&
-				!(options.requestPath && name.startsWith("settings."))
+				!((options.requestPath || options.settings) && name.startsWith("settings."))
 			) {
 				throw new Error(`${path}: unavailable ${kind} value {${name}}`)
 			}
 		}
 	} else if (value !== null && typeof value === "object") {
 		for (const [key, field] of Object.entries(value)) {
-			validateTemplateValues(field, names, `${path}.${key}`, { kind })
+			validateTemplateValues(field, names, `${path}.${key}`, {
+				kind,
+				...(options.settings === undefined ? {} : { settings: options.settings }),
+			})
 		}
 	}
 }
@@ -2068,7 +2075,29 @@ function validateSurface(
 			["shared_conversation.check", check, checkValues],
 		] as const) {
 			if (isMapping(request)) {
-				validateTemplateValues(request.body, values, `${path}.${field}.body`, { kind: "channel" })
+				validateTemplateValues(request.body, values, `${path}.${field}.body`, {
+					kind: "channel",
+					settings: field === "reply",
+				})
+				if (request.encoded_path !== undefined && request.encoded_path !== true) {
+					throw new Error(`${path}.${field}.encoded_path: expected true`)
+				}
+				if (
+					typeof request.request === "string" &&
+					request.request
+						.split("/")
+						.some(
+							(segment) =>
+								/[{}]/u.test(segment) &&
+								!["{address.space}", "{address.route}", "{address.thread}", "{account}"].includes(
+									segment,
+								),
+						)
+				) {
+					throw new Error(
+						`${path}.${field}.request: expected an address value as a whole path segment`,
+					)
+				}
 			}
 			if (!isMapping(request) || request.static_body === undefined) {
 				continue
@@ -2878,6 +2907,30 @@ export function validateReference(
 			throw new Error(
 				"reference.surfaces.channel.form_message_lookup requires signed form notification and a fixed API origin accepting the reply credential",
 			)
+		}
+	}
+	if (isMapping(channel)) {
+		const { events } = reference.surfaces
+		for (const [index, rule] of (Array.isArray(channel.messages)
+			? channel.messages
+			: []
+		).entries()) {
+			if (!isMapping(rule)) {
+				continue
+			}
+			const at = `reference.surfaces.channel.messages.${index}`
+			for (const field of ["space", "sender", "text", "thread"]) {
+				if (JSON.stringify(rule[field] ?? null).includes("{delivery.")) {
+					throw new Error(`${at}.${field}: the delivery ID is available to the message id only`)
+				}
+			}
+			if (
+				typeof rule.id === "string" &&
+				rule.id.includes("{delivery.") &&
+				(rule.id !== "{delivery.id}" || !isMapping(events) || !nonempty(events.event_id))
+			) {
+				throw new Error(`${at}.id: expected {delivery.id} alone and a declared events.event_id`)
+			}
 		}
 	}
 	const signed = isMapping(channel) ? channel.signed_conversation : undefined

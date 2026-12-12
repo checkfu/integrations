@@ -38,6 +38,8 @@ type QueryScalar = string | number | boolean
 export interface ApiRequestOptions {
 	readonly method: string
 	readonly path: string
+	/** Accept a percent-encoded `/`, `\\` or `%` inside a segment. Set it only for segments encoded whole. */
+	readonly encodedSegments?: boolean
 	readonly query?: Readonly<Record<string, QueryScalar | ReadonlyArray<QueryScalar>>>
 	readonly body?: JsonValue
 }
@@ -97,7 +99,7 @@ function buildApiRequest(
 	if (!safeMethods.has(method)) {
 		throw new Error("Unsupported API method.")
 	}
-	if (!safePath(options.path)) {
+	if (!safePath(options.path, options.encodedSegments === true)) {
 		throw new Error("Expected a relative API path with safe segments.")
 	}
 	if (

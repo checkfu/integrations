@@ -571,6 +571,7 @@ export interface ChannelRequest {
 	readonly body: JsonObject
 	readonly static_body?: JsonObject
 	readonly credential: string
+	readonly encoded_path?: true
 	readonly error?: string
 	readonly expect?: JsonObject
 	readonly id?: string

@@ -20,7 +20,7 @@ export function pathWith(path: string, read: (name: string) => string | undefine
 	})
 }
 
-export function safePath(path: string): boolean {
+export function safePath(path: string, encodedSegments = false): boolean {
 	if (!path.startsWith("/") || /[\\?#{}\s]/u.test(path) || path.includes("//")) {
 		return false
 	}
@@ -28,7 +28,10 @@ export function safePath(path: string): boolean {
 		return path.split("/").every((segment) => {
 			const value = decodeURIComponent(segment)
 			return (
-				value !== "." && value !== ".." && !/[\\/%]/u.test(value) && !hasControlCharacter(value)
+				value !== "." &&
+				value !== ".." &&
+				(encodedSegments || !/[\\/%]/u.test(value)) &&
+				!hasControlCharacter(value)
 			)
 		})
 	} catch {

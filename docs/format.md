@@ -596,6 +596,24 @@ are available as typed JavaScript objects through the per-definition exports.
   and shared conversation checks use the conversation. Validation reports
   unavailable placeholders at their body paths. Put values with literal braces
   in `static_body`.
+  A request path can also use `{address.thread}` as a whole segment. A
+  placeholder is always a whole segment: `m-{address.thread}` is refused.
+  By default each substituted segment must start with a letter or digit and
+  contain only letters, digits, dots, underscores, and hyphens. Set
+  `encoded_path` to `true` on the request when the vendor's identifiers need more,
+  such as an email address or a Message-ID. Each substituted value is then
+  percent-encoded as one segment with `encodeURIComponent`, so it cannot add a
+  `/`, `?`, `#`, or dot-segment. An empty value, `.`, `..`, a value over 256
+  characters, a control character, or an unpaired surrogate is refused. Use it
+  only for a vendor that documents these identifiers in the path.
+  A reply body can read a declared non-secret setting as `{settings.id}`. Pass
+  `settings` in the fifth argument to `channelReplyRequest`. The same values
+  select the API address. A missing or invalid setting fails the request.
+- A message `id` can be `{delivery.id}` alone. It takes the verified delivery
+  ID from `events.event_id`, so a 64-bit number read with
+  `field_formats: { id: positive_int64 }` keeps its exact digits. The other
+  message fields cannot use it. A delivery without a verified ID yields no
+  message.
 - A catalog with no private recipient lookup can declare
   `signed_conversation` for a raw-body signed batch. An account-scoped
   credential check uses the selected account as its `identity_setting`

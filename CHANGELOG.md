@@ -45,6 +45,18 @@ fields, and functions under **Breaking**, along with migration instructions.
 - Instagram is a catalog channel for apps that use Instagram Login. It
   verifies the app-secret signature, maps signed direct text messages, and
   prepares a text reply through the account that received the message.
+- A channel request path accepts `{address.thread}` as a whole segment. With
+  `encoded_path: true` every substituted segment is percent-encoded, so an
+  identifier such as an email address or a Message-ID can be a path segment.
+  `apiRequest` takes `encodedSegments` for a path built that way.
+- A channel message `id` can be `{delivery.id}`, the verified delivery ID.
+- A reply body can read a declared setting as `{settings.id}`.
+  `channelReplyRequest` takes `settings` in its fifth argument and uses them
+  for the API address as well.
+- AgentMail is a catalog channel for email. The conversation is the signed
+  thread, and a reply goes to the signed message so AgentMail threads it.
+- Viber is a catalog channel. Its published callback signature verifies, and
+  a message keeps its 64-bit `message_token` as its ID.
 
 ### Breaking
 

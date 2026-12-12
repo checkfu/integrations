@@ -17621,6 +17621,14 @@ export const api = {
         }
       }
     },
+    "settings": [
+      {
+        "id": "sender_name",
+        "label": "Sender name",
+        "pattern": "^.{1,28}$",
+        "help": "The name Viber shows as the sender of the bot's messages, up to 28 characters. Viber requires it on every message."
+      }
+    ],
     "credentialLabels": {
       "bot_token": "Bot token"
     }
