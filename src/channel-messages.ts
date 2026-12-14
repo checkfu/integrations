@@ -1,4 +1,4 @@
-import { isList } from "./json.js"
+import { isJsonArray } from "./json.js"
 import { isOwnKey } from "./own-key.js"
 import { apiRequest, apiSetup, checkRequest, credentialSend } from "./api.js"
 import { hasControlCharacter } from "./control-characters.js"
@@ -12,13 +12,23 @@ import {
 } from "./channel-admission.js"
 import type { ChannelAdmission, ChannelInstallation } from "./channel-admission.js"
 import { channelFiles } from "./channel-files.js"
+import {
+	afterLast,
+	channelRouteMatches,
+	conditionsMatch,
+	confinedBase,
+	deliveredBase,
+	interpretAction,
+	receiptField,
+	textValue,
+} from "./channel-rules.js"
 import type { ChannelFile } from "./channel-files.js"
 import type { ChannelDefinition } from "./channels.js"
 import type {
 	ChannelPrivateConversationCheck,
 	ChannelRequest,
 	ChannelSurface,
-	JsonObject,
+	JsonValue,
 	ServiceDefinition,
 } from "./definition.js"
 import { channels } from "./generated/channels.js"
@@ -87,6 +97,43 @@ export interface ChannelMessage extends ChannelAddress {
 	readonly files?: ReadonlyArray<ChannelFile>
 }
 
+/** A button press, read from a delivery verified like a message. */
+export interface ChannelAction extends ChannelAddress {
+	/** The delivery's id, for deduplication. */
+	readonly id: string
+	readonly kind: "direct" | "shared"
+	readonly sender: string
+	/** The action id that was sent with the button, exactly as it was sent. */
+	readonly action: string
+	/** The id of the message whose button was pressed, when the vendor names it. */
+	readonly message: string | null
+	/** The JSON body the host returns to the vendor as its response to this delivery. */
+	readonly acknowledgement?: string
+}
+
+export interface ChannelActionButton {
+	readonly id: string
+	readonly label: string
+	readonly style?: "primary" | "danger"
+}
+
+export interface ChannelActionMessage {
+	readonly text: string
+	readonly actions: ReadonlyArray<ChannelActionButton>
+}
+
+export interface ChannelActionLimits {
+	readonly maxActions: number
+	/** Unicode code points in one button label. */
+	readonly maxLabel: number
+	/** UTF-8 bytes in one action id. */
+	readonly maxId: number
+	/** Characters of text in a message with buttons, counted as the channel counts a reply. */
+	readonly maxText: number
+	/** Whether a sent message's buttons can be replaced with text after a decision. */
+	readonly update: boolean
+}
+
 export interface SharedChannelConversation extends ChannelInstallation {
 	readonly space: string
 }
@@ -99,6 +146,8 @@ export interface ChannelDelivery {
 	readonly proof: "signature" | "shared_token" | "jwt"
 	readonly account?: string
 	readonly messages: ReadonlyArray<ChannelMessage>
+	/** Button presses in the delivery. Absent when there are none. */
+	readonly actions?: ReadonlyArray<ChannelAction>
 	readonly admission?: ChannelAdmission
 }
 
@@ -107,27 +156,6 @@ export type CatalogChannelSource = string | ServiceDefinition
 export interface ChannelReceiveOptions extends SignedWebhookOptions {
 	/** The audience and fetched key set for a channel whose deliveries carry a vendor-signed token. */
 	readonly jwt?: WebhookJwtOptions
-}
-
-const deliveredBase = /^\{(body\.[A-Za-z][A-Za-z0-9_.-]*)\}$/u
-
-/** A delivered service address, kept only when it is plain HTTPS on a host the definition lists. */
-function confinedBase(value: unknown, hosts: ReadonlyArray<string> | undefined): string | null {
-	const url = typeof value === "string" && !/[\s\\]/u.test(value) ? URL.parse(value) : null
-	if (
-		url?.protocol !== "https:" ||
-		url.username !== "" ||
-		url.password !== "" ||
-		url.port !== "" ||
-		url.search !== "" ||
-		url.hash !== "" ||
-		typeof value !== "string" ||
-		/[?#@]/u.test(value) ||
-		hosts?.includes(url.hostname) !== true
-	) {
-		return null
-	}
-	return url.origin + url.pathname.replace(/\/+$/u, "")
 }
 
 /**
@@ -177,27 +205,23 @@ function definition(source: CatalogChannelSource) {
 		: null
 }
 
-function textValue(value: unknown): string | null {
-	return typeof value === "number" && Number.isSafeInteger(value) ? String(value) : nonempty(value)
-}
-
-function conditionsMatch<T>(
-	conditions: JsonObject | undefined,
-	render: (template: string) => string | null,
-	read: (name: string) => T,
-) {
-	return (
-		conditions === undefined ||
-		Object.entries(conditions).every(([key, value]) => {
-			if (typeof value === "boolean") {
-				const field = /^\{([^{}]+)\}$/u.exec(key)?.[1]
-				return field !== undefined && read(field) === value
+/** A channel's rules for buttons, including a channel answered through its own protocol. */
+function actionDefinition(source: CatalogChannelSource) {
+	if (typeof source !== "string") {
+		return definition(source)
+	}
+	const entry: ChannelDefinition | undefined = isOwnKey(channels, source)
+		? channels[source]
+		: undefined
+	const limit = entry?.channel.maxReplyCharacters
+	return entry?.surface === undefined || limit === undefined
+		? null
+		: {
+				rules: entry.surface,
+				maxReplyCharacters: limit,
+				replyCharacterUnit:
+					entry.channel.protocol === "catalog" ? entry.channel.replyCharacterUnit : "utf16",
 			}
-			return (
-				(typeof value === "string" || typeof value === "number") && render(key) === String(value)
-			)
-		})
-	)
 }
 
 function interpretMessage(
@@ -338,6 +362,29 @@ function interpretMessage(
 	return { ...delivery, messages, ...(admission === null ? {} : { admission }) }
 }
 
+function interpretDelivery(
+	rules: ChannelSurface,
+	proof: ChannelDelivery["proof"],
+	event: string | null,
+	payload: unknown,
+	deliveryId: string | null,
+	signedAccount: string | null,
+	nested?: { readonly selector: string; readonly item: Readonly<Record<string, unknown>> },
+): ChannelDelivery {
+	const delivery = interpretMessage(rules, proof, event, payload, deliveryId, signedAccount, nested)
+	const pressed = interpretAction(rules, proof, event, payload, deliveryId, signedAccount, nested)
+	if (pressed === null) {
+		return delivery
+	}
+	return {
+		...delivery,
+		...(delivery.account === undefined && pressed.account !== null
+			? { account: pressed.account }
+			: {}),
+		actions: [pressed.action],
+	}
+}
+
 /** Authenticate once and interpret each delivery with its own message and account metadata. */
 export async function receiveChannelDeliveries(
 	source: CatalogChannelSource,
@@ -355,11 +402,11 @@ export async function receiveChannelDeliveries(
 	}
 	if (verified.proof === "signature" && verified.events !== undefined) {
 		return verified.events.flatMap(({ event, payload, id, account }) => {
-			const selector = channel.rules.messages.find(
+			const selector = [...channel.rules.messages, ...(channel.rules.actions?.receive ?? [])].find(
 				(rule) => rule.event === event && rule.each !== undefined,
 			)?.each
 			if (selector === undefined) {
-				return [interpretMessage(channel.rules, "signature", event, payload, id, account)]
+				return [interpretDelivery(channel.rules, "signature", event, payload, id, account)]
 			}
 			const items = selector.startsWith("body.") ? bodyValue(payload, selector.slice(5)) : undefined
 			if (!Array.isArray(items)) {
@@ -368,17 +415,17 @@ export async function receiveChannelDeliveries(
 			return items
 				.filter(isRecord)
 				.map((item) =>
-					interpretMessage(channel.rules, "signature", event, payload, id, account, {
+					interpretDelivery(channel.rules, "signature", event, payload, id, account, {
 						selector,
 						item,
 					}),
 				)
-				.filter((delivery) => delivery.messages.length !== 0)
+				.filter((delivery) => delivery.messages.length !== 0 || delivery.actions !== undefined)
 		})
 	}
 	const event = verified.proof === "signature" ? verified.event : verified.claimed.event
 	return [
-		interpretMessage(
+		interpretDelivery(
 			channel.rules,
 			verified.proof,
 			event,
@@ -547,13 +594,7 @@ export function channelSharedConversationCheck(source: CatalogChannelSource, spa
 	if (rules === undefined || check === undefined || !sharedCoordinate(space)) {
 		return null
 	}
-	return prepareChannelRequest(
-		source,
-		check.check,
-		{ space, thread: null },
-		null,
-		rules.route_format,
-	)
+	return prepareChannelRequest(source, check.check, { space, thread: null }, {}, rules.route_format)
 }
 
 /** Read the exact checked organization, space and reply author. */
@@ -642,10 +683,6 @@ export function splitText(source: CatalogChannelSource, text: string): ReadonlyA
 	return chunks
 }
 
-function channelRouteMatches(route: string | null, format: ChannelSurface["route_format"]) {
-	return format === undefined || (route !== null && /^[0-9]{1,256}$/u.test(route))
-}
-
 function validAddress({ space, thread }: ChannelAddress) {
 	return space !== "" && space.length <= 256 && (thread?.length ?? 0) <= 256
 }
@@ -669,11 +706,36 @@ function encodedSegment(value: string | null | undefined): string | null {
 	}
 }
 
+interface ChannelRequestValues {
+	readonly text?: string | null
+	readonly message?: string | null
+	/** Rendered buttons, put where the body says `{actions}`. */
+	readonly actions?: ReadonlyArray<JsonValue>
+}
+
+function placeActions(value: JsonValue, actions: ReadonlyArray<JsonValue> | undefined): JsonValue {
+	if (value === "{actions}") {
+		if (actions === undefined) {
+			throw new Error("Unexpected channel actions.")
+		}
+		return [...actions]
+	}
+	if (isJsonArray(value)) {
+		return value.map((item) => placeActions(item, actions))
+	}
+	if (value !== null && typeof value === "object") {
+		return Object.fromEntries(
+			Object.entries(value).map(([key, item]) => [key, placeActions(item, actions)]),
+		)
+	}
+	return value
+}
+
 function prepareChannelRequest(
 	source: CatalogChannelSource,
 	rule: ChannelRequest,
 	address: ChannelAddress,
-	text: string | null,
+	given: ChannelRequestValues,
 	routeFormat: ChannelSurface["route_format"],
 	settings: Readonly<Record<string, string>> = {},
 ) {
@@ -684,15 +746,20 @@ function prepareChannelRequest(
 	const values = new Map([
 		["address.space", address.space],
 		["address.thread", address.thread],
-		["text", text],
+		["text", given.text ?? null],
+		["message", given.message ?? null],
 	])
 	if (Object.keys(rule.static_body ?? {}).some((key) => Object.hasOwn(rule.body, key))) {
 		throw new Error("Static and templated channel fields must be distinct.")
 	}
 	const declared = apiSetup(source)?.settings ?? []
+	const placed = placeActions(rule.body, given.actions)
+	if (!isRecord(placed)) {
+		throw new Error("Invalid channel request definition.")
+	}
 	const body = {
 		...rule.static_body,
-		...renderChannelFields(rule.body, (name) => {
+		...renderChannelFields(placed, (name) => {
 			if (!name.startsWith("settings.")) {
 				return values.get(name) ?? null
 			}
@@ -739,6 +806,13 @@ function prepareChannelRequest(
 				}
 				return thread
 			}
+			if (segment === "{message}") {
+				const message = coordinate(given.message)
+				if (message === null) {
+					throw new Error("Invalid channel message.")
+				}
+				return message
+			}
 			return segment === "{address.route}" && route !== null ? route : segment
 		})
 		.join("/")
@@ -750,6 +824,7 @@ function prepareChannelRequest(
 			...(encoded ? { encodedSegments: true } : {}),
 			...(rule.query === undefined ? {} : { query: rule.query }),
 			...(method === "GET" ? {} : { body }),
+			...(rule.json === true ? { json: true } : {}),
 		},
 		settings,
 	)
@@ -766,6 +841,72 @@ function prepareChannelRequest(
 		credential: rule.credential,
 		request: new Request(base + addressedPath + new URL(request.url).search, request),
 	}
+}
+
+function requireVerifiedConversation(
+	rules: ChannelSurface,
+	address: ChannelAddress,
+	verified: SharedChannelConversation | undefined,
+) {
+	if (
+		rules.shared_conversation !== undefined &&
+		(verified === undefined ||
+			!sharedCoordinate(verified.botUser) ||
+			!sharedCoordinate(address.route) ||
+			!sharedCoordinate(address.space) ||
+			verified.team !== address.route ||
+			verified.space !== address.space)
+	) {
+		throw new Error("A reply requires the verified shared conversation.")
+	}
+}
+
+function textFits(
+	channel: {
+		readonly maxReplyCharacters: number
+		readonly replyCharacterUnit?: "utf16" | undefined
+	},
+	text: string,
+	limit = channel.maxReplyCharacters,
+) {
+	const utf16 = channel.replyCharacterUnit === "utf16"
+	return (
+		text !== "" &&
+		text.length <= limit * (utf16 ? 1 : 2) &&
+		(utf16 || Array.from(text).length <= limit)
+	)
+}
+
+function withIdempotencyKey(
+	source: CatalogChannelSource,
+	rule: ChannelRequest & { readonly idempotency_key?: true },
+	prepared: ReturnType<typeof prepareChannelRequest>,
+	idempotencyKey: string | undefined,
+) {
+	if (rule.idempotency_key !== true) {
+		return prepared
+	}
+	const header = CHANNEL_REPLY_IDEMPOTENCY_HEADER
+	if (
+		typeof idempotencyKey !== "string" ||
+		idempotencyKey.length === 0 ||
+		idempotencyKey.length > 255 ||
+		/[^\u0021-\u007e]/u.test(idempotencyKey)
+	) {
+		throw new Error("A reply requires a valid idempotency key.")
+	}
+	const credential = credentialSend(source, rule.credential)
+	const named = credential !== undefined && "header" in credential
+	if (
+		prepared.request.headers.has(header) ||
+		(named &&
+			(credential.header.toLowerCase() === header ||
+				Object.keys(credential.headers ?? {}).some((name) => name.toLowerCase() === header)))
+	) {
+		throw new Error("A reply idempotency key cannot replace a configured header.")
+	}
+	prepared.request.headers.set(header, idempotencyKey)
+	return prepared
 }
 
 /** Prepare a reply and report the credential that the host must attach when sending it. */
@@ -786,24 +927,8 @@ export function channelReplyRequest(
 	if (channel === null) {
 		throw new Error("Unknown catalog channel.")
 	}
-	if (
-		channel.rules.shared_conversation !== undefined &&
-		(verified === undefined ||
-			!sharedCoordinate(verified.botUser) ||
-			!sharedCoordinate(address.route) ||
-			!sharedCoordinate(address.space) ||
-			verified.team !== address.route ||
-			verified.space !== address.space)
-	) {
-		throw new Error("A reply requires the verified shared conversation.")
-	}
-	const utf16 = channel.replyCharacterUnit === "utf16"
-	if (
-		!validAddress(address) ||
-		text === "" ||
-		text.length > channel.maxReplyCharacters * (utf16 ? 1 : 2) ||
-		(!utf16 && Array.from(text).length > channel.maxReplyCharacters)
-	) {
+	requireVerifiedConversation(channel.rules, address, verified)
+	if (!validAddress(address) || !textFits(channel, text)) {
 		throw new Error("Invalid channel reply.")
 	}
 	const reply = channel.rules.reply
@@ -811,69 +936,227 @@ export function channelReplyRequest(
 		source,
 		reply,
 		address,
-		text,
+		{ text },
 		channel.rules.route_format,
 		settings,
 	)
-	if (reply.idempotency_key === true) {
-		const header = CHANNEL_REPLY_IDEMPOTENCY_HEADER
-		if (
-			typeof idempotencyKey !== "string" ||
-			idempotencyKey.length === 0 ||
-			idempotencyKey.length > 255 ||
-			/[^\u0021-\u007e]/u.test(idempotencyKey)
-		) {
-			throw new Error("A reply requires a valid idempotency key.")
-		}
-		const credential = credentialSend(source, reply.credential)
-		const named = credential !== undefined && "header" in credential
-		if (
-			prepared.request.headers.has(header) ||
-			(named &&
-				(credential.header.toLowerCase() === header ||
-					Object.keys(credential.headers ?? {}).some((name) => name.toLowerCase() === header)))
-		) {
-			throw new Error("A reply idempotency key cannot replace a configured header.")
-		}
-		prepared.request.headers.set(header, idempotencyKey)
-	}
-	return prepared
+	return withIdempotencyKey(source, reply, prepared, idempotencyKey)
 }
 
-/** Prepare a typing indication for the authorized conversation when the channel defines one. */
-export function channelTypingRequest(source: CatalogChannelSource, address: ChannelAddress) {
+/** The channel's limits for a message with buttons, or null when it cannot send one. */
+export function channelActionLimits(source: CatalogChannelSource): ChannelActionLimits | null {
+	const channel = actionDefinition(source)
+	const actions = channel?.rules.actions
+	if (channel === null || actions === undefined) {
+		return null
+	}
+	return {
+		maxActions: actions.max_actions,
+		maxLabel: actions.max_label,
+		maxId: actions.max_id,
+		maxText: Math.min(actions.max_text ?? channel.maxReplyCharacters, channel.maxReplyCharacters),
+		update: actions.update !== undefined,
+	}
+}
+
+const actionEncoder = new TextEncoder()
+
+function checkActions(limits: ChannelActionLimits, actions: ReadonlyArray<ChannelActionButton>) {
+	if (!isJsonArray(actions) || actions.length === 0) {
+		throw new Error("A message with buttons needs at least one action.")
+	}
+	if (actions.length > limits.maxActions) {
+		throw new Error(`This channel allows at most ${limits.maxActions} actions in one message.`)
+	}
+	const seen = new Set<string>()
+	for (const { id, label, style } of actions) {
+		if (typeof id !== "string" || id === "" || hasControlCharacter(id)) {
+			throw new Error("An action id must be text without control characters.")
+		}
+		if (/\p{Cs}/u.test(id) || actionEncoder.encode(id).length > limits.maxId) {
+			throw new Error(`An action id must be at most ${limits.maxId} bytes of UTF-8.`)
+		}
+		if (seen.has(id)) {
+			throw new Error("Action ids in one message must be distinct.")
+		}
+		seen.add(id)
+		if (typeof label !== "string" || label.trim() === "" || hasControlCharacter(label)) {
+			throw new Error("An action label must be text without control characters.")
+		}
+		if (/\p{Cs}/u.test(label) || Array.from(label).length > limits.maxLabel) {
+			throw new Error(`An action label must be at most ${limits.maxLabel} characters.`)
+		}
+		if (style !== undefined && style !== "primary" && style !== "danger") {
+			throw new Error('An action style must be "primary" or "danger".')
+		}
+	}
+}
+
+/**
+ * Prepare a message with buttons and report the credential the host must attach.
+ *
+ * Each action's `id` is sent as the vendor's button value and comes back unchanged as `action` on
+ * the press. An id over the channel's byte limit, a label over its character limit, or more
+ * actions than the channel allows is refused, never shortened. `style` is a hint: a vendor
+ * without button colours ignores it. Some vendors show buttons differently from a plain reply:
+ * LINE sends a buttons template whose text is at most 160 characters and also shows it as the
+ * notification text; WhatsApp and Messenger allow three buttons and twenty-character labels; on
+ * Discord the message is a follow-up to the interaction, so it can be sent only while the
+ * interaction's token is valid (15 minutes).
+ */
+export function channelActionRequest(
+	source: CatalogChannelSource,
+	address: ChannelAddress,
+	{ text, actions }: ChannelActionMessage,
+	verified?: SharedChannelConversation,
+	{
+		idempotencyKey,
+		settings,
+	}: {
+		readonly idempotencyKey?: string
+		/** Values for the API's declared settings, such as the address Discord's User-Agent names. */
+		readonly settings?: Readonly<Record<string, string>>
+	} = {},
+) {
+	const channel = actionDefinition(source)
+	const limits = channelActionLimits(source)
+	const rule = channel?.rules.actions
+	if (channel === null || limits === null || rule === undefined) {
+		throw new Error("This channel cannot send buttons.")
+	}
+	requireVerifiedConversation(channel.rules, address, verified)
+	if (
+		!validAddress(address) ||
+		typeof text !== "string" ||
+		!textFits(channel, text, limits.maxText)
+	) {
+		throw new Error(`A message with buttons needs 1 to ${limits.maxText} characters of text.`)
+	}
+	checkActions(limits, actions)
+	const buttons = actions.map(({ id, label, style }) => {
+		const values = new Map([
+			["action.id", id],
+			["action.label", label],
+		])
+		const button = {
+			...renderChannelFields(rule.post.button, (name) => values.get(name) ?? null),
+			...rule.post.styles?.[style ?? "default"],
+		}
+		return rule.post.layout === "rows" ? [button] : button
+	})
+	const prepared = prepareChannelRequest(
+		source,
+		rule.post,
+		address,
+		{ text, actions: buttons },
+		channel.rules.route_format,
+		settings,
+	)
+	return withIdempotencyKey(source, rule.post, prepared, idempotencyKey)
+}
+
+/** Read the id of the message with buttons from the host's response to `channelActionRequest`. */
+export async function readChannelAction(
+	source: CatalogChannelSource,
+	response: Response,
+): Promise<{ readonly ok: boolean; readonly id: string | null }> {
+	const post = actionDefinition(source)?.rules.actions?.post
+	const receipt = await readChannelReceipt(post, response)
+	const id = afterLast(receipt.id, post?.id_after)
+	return { ok: receipt.ok && (post?.id === undefined || id !== null), id }
+}
+
+/**
+ * Prepare an edit that replaces a message's buttons with `text`, after a decision. Pass the
+ * address of the press and the message id it names, or the id `readChannelAction` returned.
+ * Returns null for a vendor that cannot edit a sent message (LINE, WhatsApp, Messenger,
+ * Instagram). On Discord the edit uses the press's interaction token, so send it within 15
+ * minutes of the press, after returning the press's acknowledgement.
+ */
+export function channelActionUpdateRequest(
+	source: CatalogChannelSource,
+	address: ChannelAddress,
+	messageId: string,
+	text: string,
+	{ settings }: { readonly settings?: Readonly<Record<string, string>> } = {},
+) {
+	const channel = actionDefinition(source)
+	const update = channel?.rules.actions?.update
+	if (channel === null || update === undefined) {
+		return null
+	}
+	if (
+		!validAddress(address) ||
+		typeof messageId !== "string" ||
+		messageId === "" ||
+		messageId.length > 256 ||
+		hasControlCharacter(messageId) ||
+		!textFits(channel, text)
+	) {
+		throw new Error("Invalid channel action update.")
+	}
+	return prepareChannelRequest(
+		source,
+		update,
+		address,
+		{ text, message: messageId },
+		channel.rules.route_format,
+		settings,
+	)
+}
+
+/** Whether the vendor accepted the edit prepared by `channelActionUpdateRequest`. */
+export async function readChannelActionUpdate(
+	source: CatalogChannelSource,
+	response: Response,
+): Promise<boolean> {
+	const update = actionDefinition(source)?.rules.actions?.update
+	return (await readChannelReceipt(update, response)).ok
+}
+
+/**
+ * Prepare a typing indication for the authorized conversation when the channel defines one.
+ * `message` is the id of the message being answered, for a vendor whose indicator is tied to it.
+ * A channel whose indicator needs a thread or a message the caller does not have, or that shows
+ * none in this kind of conversation, returns null.
+ */
+export function channelTypingRequest(
+	source: CatalogChannelSource,
+	address: ChannelAddress,
+	{ message }: { readonly message?: string } = {},
+) {
 	const rules = definition(source)?.rules
-	if (rules?.typing === undefined) {
+	const typing = rules?.typing
+	if (rules === undefined || typing === undefined) {
 		return null
 	}
 	if (!validAddress(address)) {
 		throw new Error("Invalid channel typing address.")
 	}
-	return prepareChannelRequest(source, rules.typing, address, null, rules.route_format)
-}
-
-function receiptField(payload: unknown, path: string) {
-	let value = payload
-	for (const field of path.split(".")) {
-		if (isList(value)) {
-			if (!/^(?:0|[1-9][0-9]*)$/u.test(field) || !Object.hasOwn(value, field)) {
-				return undefined
-			}
-			value = value[Number(field)]
-		} else {
-			if (!isRecord(value) || !Object.hasOwn(value, field)) {
-				return undefined
-			}
-			value = value[field]
-		}
+	if (
+		(typing.requires?.includes("address.thread") === true && address.thread === null) ||
+		(typing.requires?.includes("message") === true && (message === undefined || message === "")) ||
+		(typing.space_starts_with !== undefined && !address.space.startsWith(typing.space_starts_with))
+	) {
+		return null
 	}
-	return value
+	return prepareChannelRequest(
+		source,
+		typing,
+		address,
+		{ message: message ?? null },
+		rules.route_format,
+	)
 }
 
 async function readChannelReceipt(rule: ChannelRequest | undefined, response: Response) {
 	if (rule === undefined || !response.ok || response.redirected) {
 		await response.body?.cancel().catch(() => undefined)
 		return { ok: false, id: null }
+	}
+	if (rule.expect === undefined && rule.id === undefined) {
+		await response.body?.cancel().catch(() => undefined)
+		return { ok: true, id: null }
 	}
 	const payload = await readJson(response, 128 * 1024)
 	if (

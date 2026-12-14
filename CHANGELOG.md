@@ -3,6 +3,58 @@
 Each release increments the patch number by one. List removed or renamed ids,
 fields, and functions under **Breaking**, along with migration instructions.
 
+## 0.0.10
+
+- Typing indicators for Messenger, Instagram, LINE, Microsoft Teams, Slack
+  and WhatsApp, beside Telegram's. `channelTypingRequest` takes a third
+  argument, `{ message }`, the id of the message being answered: WhatsApp's
+  indicator is tied to it (and marks it read), and Slack's status needs a
+  thread, so each returns null without it. LINE's loading animation works only
+  in a one-to-one chat, so a group or room gets null. Discord has no rule: a deferred interaction already
+  shows that the app is thinking. Google Chat, Viber, Linq, AgentMail, GitHub
+  and Linear have no indicator a bot can send. A typing response is accepted
+  on any 2xx when its rule reads nothing from it.
+- Buttons. `channelActionRequest(source, address, { text, actions }, verified?,
+  { idempotencyKey?, settings? })` posts a message with buttons, each
+  `{ id, label, style?: "primary" | "danger" }`; `readChannelAction` reads the
+  posted message id; `channelActionUpdateRequest(source, address, messageId,
+  text, { settings? })` replaces the buttons with text, or is null where the
+  vendor cannot edit; `readChannelActionUpdate` reads its response.
+  `channelActionLimits(source)` reports `maxActions`, `maxLabel` (code
+  points), `maxId` (UTF-8 bytes), `maxText` and whether `update` exists, and
+  `surface.actions` in `channels` holds the same limits. A message past any
+  limit is refused, never shortened. Slack, Telegram, Discord, Microsoft
+  Teams, Google Chat, LINE, WhatsApp, Messenger and Instagram have actions;
+  only Slack, Telegram, Discord, Microsoft Teams and Google Chat can edit.
+- `receiveChannelDeliveries` returns presses as `actions` beside `messages`
+  (`{ id, kind, sender, action, message, space, thread, route?, base?,
+  acknowledgement? }`), verified as messages are; the field is absent when a
+  delivery has none. `acknowledgement` is the JSON body the host returns to
+  the vendor (Telegram answers the callback query in it). A Slack press is
+  direct only in a channel whose id starts with D; Discord's edit goes to the
+  press's original response.
+  `receiveDiscordInteraction` returns `{ kind: "action", action }` for a
+  button press, with `route` set to the application and the acknowledgement
+  `{"type":6}`. Messenger and Instagram admit the `postback` event type.
+- `channelAppManifest(channel, { name, eventsUrl, features? })` in
+  `/channels` returns Slack's app manifest, with the bot scopes and events the
+  channel's rules use, the messages tab, and interactivity for buttons, and a
+  `createUrl` that opens Slack's create-from-manifest page. Other channels
+  return null. Definitions gain `manifest` on a channel and on a message rule,
+  and `scopes` on a channel request.
+- Discord's interactions are a native webhook: `webhooks.discord` has setup
+  instructions, verified against the Discord SDK. Discord, LINE and Viber
+  register their events address with the bot credential through
+  `subscribeRequest` (Viber can also remove it). Slack's instructions add the
+  messages tab and interactivity, Discord's the install settings, and Google
+  Chat's the app's visibility.
+- Channel requests gain `json` (send JSON to an API whose other requests are
+  forms), `requires` and `space_starts_with` on a typing rule,
+  `space_starts_with` on a press rule, `{message}` as a path segment, and fixed
+  query values with a comma. `apiRequest` takes `json`.
+- Discord's definition drops its `handshake`: a generic handshake cannot return
+  the PING body `{"type":1}`, which `discordInteractionResponses.pong` gives.
+
 ## 0.0.9
 
 - Google Chat is a `catalog` channel for direct messages with the app. A

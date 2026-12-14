@@ -246,6 +246,79 @@ export default {
           },
           "id": "{body.messages.0.id}",
           "error": "{body.error.message}"
+        },
+        "actions": {
+          "max_actions": 3,
+          "max_label": 20,
+          "max_id": 256,
+          "max_text": 1024,
+          "post": {
+            "credential": "access_token",
+            "request": "POST /v27.0/{address.route}/messages",
+            "body": {
+              "recipient": "{address.space}",
+              "interactive": {
+                "body": {
+                  "text": "{text}"
+                },
+                "action": {
+                  "buttons": "{actions}"
+                }
+              }
+            },
+            "static_body": {
+              "messaging_product": "whatsapp",
+              "recipient_type": "individual",
+              "type": "interactive"
+            },
+            "button": {
+              "type": "reply",
+              "reply": {
+                "id": "{action.id}",
+                "title": "{action.label}"
+              }
+            },
+            "id": "{body.messages.0.id}",
+            "error": "{body.error.message}"
+          },
+          "receive": [
+            {
+              "event": "messages",
+              "each": "body.value.messages",
+              "when": {
+                "{body.value.messaging_product}": "whatsapp",
+                "{item.type}": "interactive",
+                "{item.interactive.type}": "button_reply"
+              },
+              "kind": "direct",
+              "space": "{item.from_user_id}",
+              "id": "{item.id}",
+              "sender": "{item.from_user_id}",
+              "action": "{item.interactive.button_reply.id}",
+              "message": "{item.context.id}"
+            }
+          ]
+        },
+        "typing": {
+          "credential": "access_token",
+          "request": "POST /v27.0/{address.route}/messages",
+          "requires": [
+            "message"
+          ],
+          "body": {
+            "message_id": "{message}"
+          },
+          "static_body": {
+            "messaging_product": "whatsapp",
+            "status": "read",
+            "typing_indicator": {
+              "type": "text"
+            }
+          },
+          "expect": {
+            "success": true
+          },
+          "error": "{body.error.message}"
         }
       }
     },
@@ -335,7 +408,9 @@ export default {
           "https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids",
           "https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/groups-messaging",
           "https://developers.facebook.com/documentation/business-messaging/whatsapp/reference/whatsapp-business-phone-number/whatsapp-business-account-phone-number-api#get-version-phone-number-id",
-          "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint#batching"
+          "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint#batching",
+          "https://developers.facebook.com/documentation/business-messaging/whatsapp/typing-indicators",
+          "https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/interactive-reply-buttons-messages"
         ]
       }
     },

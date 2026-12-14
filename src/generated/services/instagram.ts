@@ -79,7 +79,8 @@ export default {
         "type_from_key": {
           "in": "event",
           "keys": [
-            "message"
+            "message",
+            "postback"
           ]
         },
         "event_account": "{event.recipient.id}",
@@ -113,6 +114,10 @@ export default {
           {
             "type": "message",
             "summary": "An Instagram user sent the professional account a message, or the account sent one."
+          },
+          {
+            "type": "postback",
+            "summary": "A person pressed a postback button on a message the account sent (messaging_postbacks)."
           }
         ]
       },
@@ -145,6 +150,57 @@ export default {
           },
           "id": "{body.message_id}",
           "error": "{body.error.message}"
+        },
+        "actions": {
+          "max_actions": 3,
+          "max_label": 20,
+          "max_id": 1000,
+          "post": {
+            "credential": "access_token",
+            "request": "POST /v27.0/{address.route}/messages",
+            "body": {
+              "recipient": {
+                "id": "{address.space}"
+              },
+              "message": {
+                "attachment": {
+                  "type": "template",
+                  "payload": {
+                    "template_type": "button",
+                    "text": "{text}",
+                    "buttons": "{actions}"
+                  }
+                }
+              }
+            },
+            "button": {
+              "type": "postback",
+              "title": "{action.label}",
+              "payload": "{action.id}"
+            },
+            "id": "{body.message_id}",
+            "error": "{body.error.message}"
+          },
+          "receive": [
+            {
+              "event": "postback",
+              "kind": "direct",
+              "space": "{body.sender.id}",
+              "id": "{body.sender.id}:{body.timestamp}",
+              "sender": "{body.sender.id}",
+              "action": "{body.postback.payload}"
+            }
+          ]
+        },
+        "typing": {
+          "credential": "access_token",
+          "request": "POST /v27.0/{address.route}/messages",
+          "body": {
+            "recipient": {
+              "id": "{address.space}"
+            },
+            "sender_action": "typing_on"
+          }
         }
       }
     },
@@ -207,7 +263,9 @@ export default {
         "from": [
           "https://developers.facebook.com/documentation/instagram-platform/webhooks/examples",
           "https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/messaging-api",
-          "https://developers.facebook.com/documentation/instagram-platform/webhooks/setup"
+          "https://developers.facebook.com/documentation/instagram-platform/webhooks/setup",
+          "https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/messaging-api/sender-actions",
+          "https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/messaging-api/button-template"
         ]
       }
     },

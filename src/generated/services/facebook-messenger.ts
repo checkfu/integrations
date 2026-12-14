@@ -142,7 +142,8 @@ export default {
           "in": "event",
           "keys": [
             "message",
-            "delivery"
+            "delivery",
+            "postback"
           ]
         },
         "event_account": "{event.recipient.id}",
@@ -180,6 +181,10 @@ export default {
           {
             "type": "message",
             "summary": "A person sent the Page a message."
+          },
+          {
+            "type": "postback",
+            "summary": "A person pressed a postback button on a message the Page sent (messaging_postbacks)."
           }
         ],
         "by_hand": true
@@ -228,6 +233,61 @@ export default {
             }
           },
           "id": "{body.message_id}"
+        },
+        "actions": {
+          "max_actions": 3,
+          "max_label": 20,
+          "max_id": 1000,
+          "max_text": 640,
+          "post": {
+            "credential": "page_access_token",
+            "request": "POST /v27.0/me/messages",
+            "body": {
+              "recipient": {
+                "id": "{address.space}"
+              },
+              "message": {
+                "attachment": {
+                  "type": "template",
+                  "payload": {
+                    "template_type": "button",
+                    "text": "{text}",
+                    "buttons": "{actions}"
+                  }
+                }
+              }
+            },
+            "static_body": {
+              "messaging_type": "RESPONSE"
+            },
+            "button": {
+              "type": "postback",
+              "title": "{action.label}",
+              "payload": "{action.id}"
+            },
+            "id": "{body.message_id}",
+            "error": "{body.error.message}"
+          },
+          "receive": [
+            {
+              "event": "postback",
+              "kind": "direct",
+              "space": "{body.sender.id}",
+              "id": "{body.sender.id}:{body.timestamp}",
+              "sender": "{body.sender.id}",
+              "action": "{body.postback.payload}"
+            }
+          ]
+        },
+        "typing": {
+          "credential": "page_access_token",
+          "request": "POST /v27.0/me/messages",
+          "body": {
+            "recipient": {
+              "id": "{address.space}"
+            },
+            "sender_action": "typing_on"
+          }
         }
       }
     },
@@ -291,7 +351,10 @@ export default {
           "https://ec.europa.eu/competition/mergers/cases1/202242/M_10262_8559915_3054_3.pdf#page=199",
           "https://developers.facebook.com/documentation/business-messaging/messenger-platform/webhooks",
           "https://developers.facebook.com/docs/graph-api/webhooks/reference/page/",
-          "https://developers.facebook.com/documentation/business-messaging/messenger-platform/send-messages"
+          "https://developers.facebook.com/documentation/business-messaging/messenger-platform/send-messages",
+          "https://developers.facebook.com/docs/messenger-platform/send-messages/sender-actions",
+          "https://developers.facebook.com/docs/messenger-platform/send-messages/buttons",
+          "https://developers.facebook.com/docs/messenger-platform/reference/webhook-events/messaging_postbacks"
         ]
       }
     }

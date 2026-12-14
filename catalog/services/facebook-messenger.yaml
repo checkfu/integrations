@@ -92,6 +92,7 @@ reference:
         keys:
           - message
           - delivery
+          - postback
       event_account: "{event.recipient.id}"
       event_id: "{event.message.mid}"
       occurred_at:
@@ -115,6 +116,8 @@ reference:
       types:
         - type: message
           summary: A person sent the Page a message.
+        - type: postback
+          summary: A person pressed a postback button on a message the Page sent (messaging_postbacks).
       by_hand: true
     channel:
       private_conversation_check:
@@ -148,6 +151,49 @@ reference:
           message:
             text: "{text}"
         id: "{body.message_id}"
+      # A button template: at most three postback buttons, a 20-character title, a 1000-character
+      # payload and 640 characters of text. Messenger cannot edit a sent message, and a postback
+      # does not name the message it came from.
+      actions:
+        max_actions: 3
+        max_label: 20
+        max_id: 1000
+        max_text: 640
+        post:
+          credential: page_access_token
+          request: POST /v27.0/me/messages
+          body:
+            recipient:
+              id: "{address.space}"
+            message:
+              attachment:
+                type: template
+                payload:
+                  template_type: button
+                  text: "{text}"
+                  buttons: "{actions}"
+          static_body:
+            messaging_type: RESPONSE
+          button:
+            type: postback
+            title: "{action.label}"
+            payload: "{action.id}"
+          id: "{body.message_id}"
+          error: "{body.error.message}"
+        receive:
+          - event: postback
+            kind: direct
+            space: "{body.sender.id}"
+            id: "{body.sender.id}:{body.timestamp}"
+            sender: "{body.sender.id}"
+            action: "{body.postback.payload}"
+      typing:
+        credential: page_access_token
+        request: POST /v27.0/me/messages
+        body:
+          recipient:
+            id: "{address.space}"
+          sender_action: typing_on
   credentials:
     page_access_token:
       type: secret
@@ -198,3 +244,6 @@ reference:
         - https://developers.facebook.com/documentation/business-messaging/messenger-platform/webhooks
         - https://developers.facebook.com/docs/graph-api/webhooks/reference/page/
         - https://developers.facebook.com/documentation/business-messaging/messenger-platform/send-messages
+        - https://developers.facebook.com/docs/messenger-platform/send-messages/sender-actions
+        - https://developers.facebook.com/docs/messenger-platform/send-messages/buttons
+        - https://developers.facebook.com/docs/messenger-platform/reference/webhook-events/messaging_postbacks

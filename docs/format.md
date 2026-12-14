@@ -692,6 +692,46 @@ are available as typed JavaScript objects through the per-definition exports.
   The optional `typing` request uses the same shape with the destination
   address and no text. The host chooses when to send it and attaches the
   declared credential. A channel without that operation returns null.
+  A typing body can use `{message}`, the id of the message being answered,
+  which the host passes as `message` in the third argument to
+  `channelTypingRequest`. `requires` lists `address.thread` or `message` when
+  the vendor's indicator cannot be shown without it; the request is then null
+  when the value is missing. `space_starts_with` is fixed text the space id
+  must begin with, for a vendor that shows the indicator only in one kind of
+  conversation; for another space the request is null. A response is accepted on any 2xx status when the
+  rule has neither `expect` nor `id`.
+- A channel request can set `json: true` to send its body as JSON when the
+  API's other requests are forms, and list the vendor `scopes` it needs for an
+  app manifest. A fixed `query` value may also contain a comma.
+- A channel can declare `actions`, a message with buttons and the presses
+  that come back. `max_actions`, `max_label` (code points), `max_id` (UTF-8
+  bytes) and the optional `max_text` are the vendor's limits; where the vendor
+  documents none, the definition says the bound is the package's own.
+  `channelActionLimits` reports them, and `channelActionRequest` refuses a
+  message past any of them instead of shortening it. `post` is a write request
+  whose body places the rendered buttons where it says `{actions}`; `button`
+  is one button with `{action.id}` and `{action.label}`, `styles` lists the
+  fields merged into a button for `default`, `primary` and `danger`, and
+  `layout` set to `rows` puts each button in a row of its own. `id_after` keeps what
+  follows the last occurrence of fixed text in the receipt id. The optional
+  `update` request replaces the buttons with text, naming the message as
+  `{message}`, which may also be a whole path segment, or ending its path in
+  `/{address.thread}/messages/@original` where the press's token names the
+  pressed message; without it
+  `channelActionUpdateRequest` returns null. Each `receive` rule reads a press
+  from a delivery verified like a message: `event`, `each`, `when` and
+  `skip_when` select it as for a message, `decode` names a form field that
+  holds the press as JSON, `space_starts_with` is fixed text the space id
+  must begin with for the rule to match, and `kind`, `space`, `space_prefix`, `thread`,
+  `id`, `sender`, the pressed `action`, the pressed `message` (with
+  `message_after`) and an optional `route` are templates. `acknowledge` is the
+  JSON body the host returns as its response to the press.
+- A message rule can give `manifest`: the vendor's subscription name for its
+  event and the scopes reading it needs. A channel's `manifest` lays out the
+  vendor's app manifest: the `body` with `{name}` and `{events_url}`, the JSON
+  paths where the collected `scopes` and `events` go, and the `actions` path
+  and `actions_body` placed when the app takes presses. `create_url` is the
+  vendor page that creates an app from a manifest appended to it.
 - A channel's `credential_check` uses its reply credential and existing API
   check request. It maps `team` and `bot_user` from the HTTP 200 JSON receipt,
   requires identifier fields listed in `required`, and can match typed
@@ -716,8 +756,8 @@ are available as typed JavaScript objects through the per-definition exports.
   such as `spaces/AAAA` becomes one path segment. A space without the prefix,
   or with nothing after it, yields no message.
 - A reply, typing or check request can give fixed `query` parameters. Names
-  and values use letters, digits, `_`, `.`, `~` and `-`; no value is
-  templated.
+  use letters, digits, `_`, `.`, `~` and `-`, and values may also use `,`; no
+  value is templated.
 - When `base` is a body field, a reply goes to the service address the
   delivery named. `base_hosts` lists the host names that address may use, and
   the verifier's `address_claims` must bind the same field. The address must

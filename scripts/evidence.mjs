@@ -5,6 +5,7 @@ export const nativeWebhookEvidence = Object.freeze({
 	bigcommerce: "sdk",
 	brandfetch: "sdk",
 	clerk: "sdk",
+	discord: "sdk",
 	docusign: "example",
 	github: "sdk",
 	"google-chat": "unverified",

@@ -167,7 +167,9 @@ export default {
           "Enter this address as the Request URL: {events_url}",
           "Slack posts a challenge to that address straight away and it is answered for you. Wait for the green check mark; if the first attempt timed out, choose Retry.",
           "Under Subscribe to bot events, or under the workspace events section for events seen by the people who authorized the app, add the event types to receive, and save.",
-          "If an event type needs a scope the app does not have yet, add the scope under OAuth & Permissions and reinstall the app to the workspace."
+          "If an event type needs a scope the app does not have yet, add the scope under OAuth & Permissions and reinstall the app to the workspace.",
+          "For a bot people write to directly, open App Home, switch on Messages Tab, and tick \"Allow users to send Slash commands and messages from the messages tab\". Without it Slack shows \"Sending messages to this app has been turned off\".",
+          "For buttons, open Interactivity & Shortcuts, switch Interactivity on, and enter the same address as the Request URL."
         ],
         "handshake": {
           "when": {
@@ -583,6 +585,12 @@ export default {
               "{body.event.channel_type}": "im"
             },
             "kind": "direct",
+            "manifest": {
+              "event": "message.im",
+              "scopes": [
+                "im:history"
+              ]
+            },
             "space": "{body.event.channel}",
             "thread": [
               "{body.event.thread_ts}"
@@ -658,6 +666,12 @@ export default {
               "{body.type}": "event_callback"
             },
             "kind": "shared",
+            "manifest": {
+              "event": "app_mention",
+              "scopes": [
+                "app_mentions:read"
+              ]
+            },
             "space": "{body.event.channel}",
             "thread": [
               "{body.event.thread_ts}",
@@ -674,6 +688,9 @@ export default {
         "reply": {
           "credential": "bot_token",
           "request": "POST /api/chat.postMessage",
+          "scopes": [
+            "chat:write"
+          ],
           "body": {
             "channel": "{address.space}",
             "thread_ts": "{address.thread}",
@@ -686,6 +703,176 @@ export default {
             "ok": true
           },
           "id": "{body.ts}",
+          "error": "{body.error}"
+        },
+        "actions": {
+          "max_actions": 25,
+          "max_label": 75,
+          "max_id": 255,
+          "max_text": 3000,
+          "post": {
+            "credential": "bot_token",
+            "request": "POST /api/chat.postMessage",
+            "json": true,
+            "scopes": [
+              "chat:write"
+            ],
+            "body": {
+              "channel": "{address.space}",
+              "thread_ts": "{address.thread}",
+              "text": "{text}",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "plain_text",
+                    "text": "{text}"
+                  }
+                },
+                {
+                  "type": "actions",
+                  "elements": "{actions}"
+                }
+              ]
+            },
+            "static_body": {
+              "unfurl_links": false,
+              "unfurl_media": false
+            },
+            "button": {
+              "type": "button",
+              "text": {
+                "type": "plain_text",
+                "text": "{action.label}"
+              },
+              "action_id": "{action.id}",
+              "value": "{action.id}"
+            },
+            "styles": {
+              "primary": {
+                "style": "primary"
+              },
+              "danger": {
+                "style": "danger"
+              }
+            },
+            "expect": {
+              "ok": true
+            },
+            "id": "{body.ts}",
+            "error": "{body.error}"
+          },
+          "update": {
+            "credential": "bot_token",
+            "request": "POST /api/chat.update",
+            "json": true,
+            "body": {
+              "channel": "{address.space}",
+              "ts": "{message}",
+              "text": "{text}"
+            },
+            "static_body": {
+              "blocks": []
+            },
+            "expect": {
+              "ok": true
+            },
+            "error": "{body.error}"
+          },
+          "receive": [
+            {
+              "decode": "payload",
+              "when": {
+                "{body.type}": "block_actions"
+              },
+              "kind": "direct",
+              "route": "{body.team.id}",
+              "space": "{body.channel.id}",
+              "space_starts_with": "D",
+              "thread": [
+                "{body.message.thread_ts}"
+              ],
+              "id": "{body.channel.id}:{body.actions.0.action_ts}",
+              "sender": "{body.user.id}",
+              "action": "{body.actions.0.action_id}",
+              "message": "{body.container.message_ts}"
+            },
+            {
+              "decode": "payload",
+              "when": {
+                "{body.type}": "block_actions"
+              },
+              "kind": "shared",
+              "route": "{body.team.id}",
+              "space": "{body.channel.id}",
+              "thread": [
+                "{body.message.thread_ts}"
+              ],
+              "id": "{body.channel.id}:{body.actions.0.action_ts}",
+              "sender": "{body.user.id}",
+              "action": "{body.actions.0.action_id}",
+              "message": "{body.container.message_ts}"
+            }
+          ]
+        },
+        "manifest": {
+          "format": "json",
+          "create_url": "https://api.slack.com/apps?new_app=1&manifest_json=",
+          "scopes": "oauth_config.scopes.bot",
+          "events": "settings.event_subscriptions.bot_events",
+          "actions": "settings.interactivity",
+          "actions_body": {
+            "is_enabled": true,
+            "request_url": "{events_url}"
+          },
+          "body": {
+            "display_information": {
+              "name": "{name}"
+            },
+            "features": {
+              "app_home": {
+                "home_tab_enabled": false,
+                "messages_tab_enabled": true,
+                "messages_tab_read_only_enabled": false
+              },
+              "bot_user": {
+                "display_name": "{name}",
+                "always_online": true
+              }
+            },
+            "oauth_config": {
+              "scopes": {
+                "bot": []
+              }
+            },
+            "settings": {
+              "event_subscriptions": {
+                "request_url": "{events_url}",
+                "bot_events": []
+              },
+              "org_deploy_enabled": false,
+              "socket_mode_enabled": false,
+              "token_rotation_enabled": false
+            }
+          }
+        },
+        "typing": {
+          "credential": "bot_token",
+          "request": "POST /api/assistant.threads.setStatus",
+          "requires": [
+            "address.thread"
+          ],
+          "scopes": [
+            "chat:write"
+          ],
+          "body": {
+            "channel_id": "{address.space}",
+            "thread_ts": "{address.thread}",
+            "status": "is typing..."
+          },
+          "expect": {
+            "ok": true
+          },
           "error": "{body.error}"
         }
       }
@@ -866,7 +1053,16 @@ export default {
           "https://docs.slack.dev/messaging/working-with-files/#downloading-files",
           "https://docs.slack.dev/reference/scopes/files.read/",
           "https://docs.slack.dev/apis/events-api/#callback-field-overview",
-          "https://docs.slack.dev/reference/methods/auth.test/"
+          "https://docs.slack.dev/reference/methods/auth.test/",
+          "https://docs.slack.dev/reference/methods/assistant.threads.setStatus",
+          "https://docs.slack.dev/changelog/2026/03/05/set-status-scope-update",
+          "https://docs.slack.dev/apis/web-api/using-the-conversations-api",
+          "https://docs.slack.dev/app-manifests/configuring-apps-with-app-manifests",
+          "https://docs.slack.dev/reference/block-kit/block-elements/button-element",
+          "https://docs.slack.dev/reference/interaction-payloads/block_actions-payload",
+          "https://docs.slack.dev/reference/methods/chat.update",
+          "https://docs.slack.dev/reference/app-manifest",
+          "https://docs.slack.dev/app-management/app-manifests"
         ]
       },
       "events": {

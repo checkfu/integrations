@@ -58,6 +58,41 @@ reference:
         - Paste the bot's authentication token into the box below and connect.
         - "Send a set_webhook request for the bot with url set to this address: {events_url}"
         - Viber answers the request by sending a callback whose event is webhook, and expects HTTP 200.
+      subscribe:
+        credential: bot_token
+        request: POST /set_webhook
+        body:
+          url: "{events_url}"
+          send_name: true
+          send_photo: false
+        secret:
+          held: true
+        expect:
+          status: 0
+        unsubscribe: POST /set_webhook
+        unsubscribe_body:
+          url: ""
+        response_example:
+          source: https://developers.viber.com/docs/api/rest-bot-api/#setting-a-webhook
+          request_url: https://example.com/webhooks
+          request_events: []
+          request:
+            method: POST
+            url: https://chatapi.viber.com/pa/set_webhook
+            body:
+              url: https://example.com/webhooks
+              send_name: true
+              send_photo: false
+          body:
+            status: 0
+            status_message: ok
+            event_types:
+              - delivered
+              - seen
+              - failed
+              - subscribed
+              - unsubscribed
+              - conversation_started
       by_hand: true
       verify:
         type: hmac_sha256
@@ -151,6 +186,7 @@ reference:
         - https://developers.viber.com/docs/api/rest-bot-api/#receive-message-from-user
         - https://developers.viber.com/docs/api/rest-bot-api/#send-message
         - https://developers.viber.com/docs/api/rest-bot-api/#text-message
+        - https://developers.viber.com/docs/api/rest-bot-api/#setting-a-webhook
   gaps:
     - surface: channel
       needs: channel.viber_live_delivery_and_reply

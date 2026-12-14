@@ -459,6 +459,41 @@ export const webhooks = {
       "Select the reporting events your receiver should process and copy the signing key."
     ]
   },
+  "discord": {
+    "name": "Discord",
+    "setup": "import",
+    "verify": [
+      {
+        "type": "ed25519",
+        "encoding": "hex",
+        "header": "X-Signature-Ed25519",
+        "header_format": "{signature}",
+        "signed_content": "{header.X-Signature-Timestamp}{body}",
+        "timestamp": {
+          "value": "{header.X-Signature-Timestamp}",
+          "unit": "s",
+          "tolerance_seconds": 300
+        },
+        "secret": {
+          "decode": "hex"
+        },
+        "timestampHeader": "X-Signature-Timestamp",
+        "toleranceSeconds": 300
+      }
+    ],
+    "fields": {
+      "event": "{body.type}",
+      "id": "{body.id}"
+    },
+    "instructions": [
+      "Open your app in the Discord Developer Portal. On General Information, copy the Public Key into the box below and connect.",
+      "Paste this address into the Interactions Endpoint URL field on the same page and save: {events_url}",
+      "Discord checks the address with a PING, and with requests signed wrongly on purpose; both are answered for you, and the address saves.",
+      "Register a command people write to the agent with, such as /ask with one required text option (type 3), by POST /applications/{application.id}/commands with the bot token. Give it contexts [0, 1] so it works in servers and in a direct message with the bot.",
+      "Install the app to a server with an install link whose scope includes applications.commands, from the Installation page; add bot to the scopes, with the Send Messages permission, if the agent should also post buttons in the server's channels.",
+      "To let people use the command in a direct message with the bot, also turn on User Install on the Installation page."
+    ]
+  },
   "discourse": {
     "name": "Discourse",
     "setup": "import",
@@ -699,7 +734,8 @@ export const webhooks = {
     ],
     "signedEventKeys": [
       "message",
-      "delivery"
+      "delivery",
+      "postback"
     ]
   },
   "fathom": {
@@ -966,6 +1002,7 @@ export const webhooks = {
       "Turn on Enable interactive features. This connection answers direct messages with the app only; messages in spaces and group conversations are not admitted.",
       "Under Connection settings, select HTTP endpoint URL and enter this address: {events_url}",
       "Under Authentication Audience, select Project Number, then save.",
+      "Under Visibility, make the app available to the people who will write to it, then save. They find it in Google Chat under New chat, by its name.",
       "Enter the project's number (not its ID), shown on the project's dashboard in the Google Cloud console, in the box below and connect."
     ],
     "jwt": {
@@ -1221,7 +1258,8 @@ export const webhooks = {
       "Subscribe the Instagram professional account to the messages field."
     ],
     "signedEventKeys": [
-      "message"
+      "message",
+      "postback"
     ]
   },
   "intercom": {
@@ -1878,7 +1916,9 @@ export const webhooks = {
       "Enter this address as the Request URL: {events_url}",
       "Slack posts a challenge to that address straight away and it is answered for you. Wait for the green check mark; if the first attempt timed out, choose Retry.",
       "Under Subscribe to bot events, or under the workspace events section for events seen by the people who authorized the app, add the event types to receive, and save.",
-      "If an event type needs a scope the app does not have yet, add the scope under OAuth & Permissions and reinstall the app to the workspace."
+      "If an event type needs a scope the app does not have yet, add the scope under OAuth & Permissions and reinstall the app to the workspace.",
+      "For a bot people write to directly, open App Home, switch on Messages Tab, and tick \"Allow users to send Slash commands and messages from the messages tab\". Without it Slack shows \"Sending messages to this app has been turned off\".",
+      "For buttons, open Interactivity & Shortcuts, switch Interactivity on, and enter the same address as the Request URL."
     ]
   },
   "smartlead": {

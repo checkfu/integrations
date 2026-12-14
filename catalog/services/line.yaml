@@ -59,6 +59,23 @@ reference:
         - "On the channel's Messaging API tab, enter this as the Webhook URL: {events_url}"
         - Turn on Use webhook, and choose Verify. LINE's check is an empty list of events, which is
           answered for you.
+      subscribe:
+        credential: channel_access_token
+        request: PUT /v2/bot/channel/webhook/endpoint
+        body:
+          endpoint: "{events_url}"
+        secret:
+          held: true
+        response_example:
+          source: https://developers.line.biz/en/reference/messaging-api/#set-webhook-endpoint-url
+          request_url: https://example.com/webhooks
+          request_events: []
+          request:
+            method: PUT
+            url: https://api.line.me/v2/bot/channel/webhook/endpoint
+            body:
+              endpoint: https://example.com/webhooks
+          body: {}
       by_hand: true
       verify:
         type: hmac_sha256
@@ -138,6 +155,69 @@ reference:
             - type: text
               text: "{text}"
         error: "{body.message}"
+      # A buttons template: at most four postback actions, a 20-character label and 300 characters
+      # of data, and at most 160 characters of text. LINE cannot edit a sent message.
+      actions:
+        max_actions: 4
+        max_label: 20
+        max_id: 300
+        max_text: 160
+        post:
+          credential: channel_access_token
+          request: POST /v2/bot/message/push
+          body:
+            to: "{address.space}"
+            messages:
+              - type: template
+                altText: "{text}"
+                template:
+                  type: buttons
+                  text: "{text}"
+                  actions: "{actions}"
+          button:
+            type: postback
+            label: "{action.label}"
+            data: "{action.id}"
+          id: "{body.sentMessages.0.id}"
+          error: "{body.message}"
+        receive:
+          - event: postback
+            when:
+              "{body.source.type}": user
+              "{body.mode}": active
+            kind: direct
+            space: "{body.source.userId}"
+            id: "{delivery.id}"
+            sender: "{body.source.userId}"
+            action: "{body.postback.data}"
+          - event: postback
+            when:
+              "{body.source.type}": group
+              "{body.mode}": active
+            kind: shared
+            space: "{body.source.groupId}"
+            id: "{delivery.id}"
+            sender: "{body.source.userId}"
+            action: "{body.postback.data}"
+          - event: postback
+            when:
+              "{body.source.type}": room
+              "{body.mode}": active
+            kind: shared
+            space: "{body.source.roomId}"
+            id: "{delivery.id}"
+            sender: "{body.source.userId}"
+            action: "{body.postback.data}"
+      # LINE shows its loading animation only in a one-to-one chat, whose space is a user id
+      # (U followed by 32 hex digits), so a group or room has none.
+      typing:
+        credential: channel_access_token
+        request: POST /v2/bot/chat/loading/start
+        space_starts_with: U
+        body:
+          chatId: "{address.space}"
+        static_body:
+          loadingSeconds: 20
   credentials:
     channel_access_token:
       type: secret
@@ -190,3 +270,8 @@ reference:
         - https://developers.line.biz/en/docs/messaging-api/text-character-count/
         - https://raw.githubusercontent.com/line/line-openapi/main/webhook.yml
         - https://raw.githubusercontent.com/line/line-openapi/main/messaging-api.yml
+        - https://developers.line.biz/en/reference/messaging-api/#display-a-loading-indicator
+        - https://developers.line.biz/en/docs/messaging-api/getting-user-ids/
+        - https://developers.line.biz/en/reference/messaging-api/#buttons
+        - https://developers.line.biz/en/reference/messaging-api/#postback-event
+        - https://developers.line.biz/en/reference/messaging-api/#set-webhook-endpoint-url

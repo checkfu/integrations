@@ -1160,6 +1160,38 @@ export const subscriptions = {
       "x-pw-useremail": "{user_email}"
     }
   },
+  "discord": {
+    "base": "https://discord.com",
+    "types": [
+      {
+        "type": "2"
+      },
+      {
+        "type": "3"
+      },
+      {
+        "type": "4"
+      },
+      {
+        "type": "5"
+      }
+    ],
+    "subscribe": {
+      "credential": "bot_token",
+      "request": "PATCH /api/v10/applications/@me",
+      "body": {
+        "interactions_endpoint_url": "{events_url}"
+      },
+      "secret": {
+        "held": true
+      },
+      "response_callback_url": "interactions_endpoint_url"
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "Bot {token}"
+    }
+  },
   "figma": {
     "base": "https://{version.api}",
     "settings": [
@@ -1754,6 +1786,28 @@ export const subscriptions = {
     "headers": {
       "accept": "application/vnd.api+json",
       "content-type": "application/vnd.api+json"
+    }
+  },
+  "line": {
+    "base": "https://api.line.me",
+    "types": [
+      {
+        "type": "message"
+      }
+    ],
+    "subscribe": {
+      "credential": "channel_access_token",
+      "request": "PUT /v2/bot/channel/webhook/endpoint",
+      "body": {
+        "endpoint": "{events_url}"
+      },
+      "secret": {
+        "held": true
+      }
+    },
+    "send": {
+      "header": "Authorization",
+      "value": "Bearer {token}"
     }
   },
   "linq": {
@@ -5069,6 +5123,54 @@ export const subscriptions = {
     "send": {
       "header": "Authorization",
       "value": "Bearer {token}"
+    }
+  },
+  "viber": {
+    "base": "https://chatapi.viber.com/pa",
+    "settings": [
+      {
+        "id": "sender_name",
+        "label": "Sender name",
+        "pattern": "^.{1,28}$",
+        "help": "The name Viber shows as the sender of the bot's messages, up to 28 characters. Viber requires it on every message."
+      }
+    ],
+    "types": [
+      {
+        "type": "message"
+      },
+      {
+        "type": "delivered"
+      },
+      {
+        "type": "seen"
+      },
+      {
+        "type": "webhook"
+      }
+    ],
+    "subscribe": {
+      "credential": "bot_token",
+      "request": "POST /set_webhook",
+      "body": {
+        "url": "{events_url}",
+        "send_name": true,
+        "send_photo": false
+      },
+      "secret": {
+        "held": true
+      },
+      "expect": {
+        "status": 0
+      },
+      "unsubscribe": "POST /set_webhook",
+      "unsubscribe_body": {
+        "url": ""
+      }
+    },
+    "send": {
+      "header": "X-Viber-Auth-Token",
+      "value": "{token}"
     }
   },
   "webflow": {

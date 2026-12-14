@@ -50,6 +50,8 @@ export interface ApiRequestOptions {
 	readonly encodedSegments?: boolean
 	readonly query?: Readonly<Record<string, QueryScalar | ReadonlyArray<QueryScalar>>>
 	readonly body?: JsonValue
+	/** Send the body as JSON even when the API's other requests are forms. */
+	readonly json?: boolean
 }
 
 const safeMethods = new Set(["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"])
@@ -90,7 +92,12 @@ export function apiRequest(
 	options: ApiRequestOptions,
 	settings: Values = {},
 ): Request {
-	return buildApiRequest(apiOf(source), options, settings)
+	return buildApiRequest(
+		apiOf(source),
+		options,
+		settings,
+		options.json === true ? "application/json" : undefined,
+	)
 }
 
 function buildApiRequest(

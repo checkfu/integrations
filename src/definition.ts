@@ -602,6 +602,89 @@ export interface ChannelRequest {
 	/** Fixed query parameters, sent with every request. */
 	readonly query?: Readonly<Record<string, string>>
 	readonly request: string
+	/** Send the body as JSON even when the API's other requests are forms. */
+	readonly json?: true
+	/** Values the request cannot be sent without. Without one of them there is no request. */
+	readonly requires?: ReadonlyArray<"address.thread" | "message">
+	/** Fixed text the space id begins with; for another space there is no request. */
+	readonly space_starts_with?: string
+	/** Scopes the vendor's app needs for this request, for an app manifest. */
+	readonly scopes?: ReadonlyArray<string>
+}
+
+/** One message rule's part in a vendor app manifest. */
+export interface ChannelManifestEvent {
+	/** The vendor's subscription name for the event this rule reads. */
+	readonly event: string
+	readonly scopes: ReadonlyArray<string>
+}
+
+/** How a vendor's app manifest is laid out, filled from the rules of the channel. */
+export interface ChannelManifestRule {
+	readonly format: "json"
+	/** The vendor page that creates an app from a manifest; the manifest is appended encoded. */
+	readonly create_url?: string
+	/** The manifest, with `{name}` and `{events_url}`. */
+	readonly body: JsonObject
+	/** Where the collected scopes go, as a JSON path in the body. */
+	readonly scopes: string
+	/** Where the collected event subscriptions go. */
+	readonly events: string
+	/** Where `actions_body` goes when the app takes button presses. */
+	readonly actions?: string
+	readonly actions_body?: JsonObject
+}
+
+/** A button press, read from a verified delivery like a message. */
+export interface ChannelActionReceiveRule {
+	/** The event the press arrives as. Omitted when the delivery has no event type. */
+	readonly event?: string
+	readonly each?: string
+	/** A form field that holds the press as JSON text, read after the signature is checked. */
+	readonly decode?: string
+	readonly when?: JsonObject
+	readonly skip_when?: ReadonlyArray<JsonObject>
+	readonly kind: "direct" | "shared"
+	readonly space: string
+	readonly space_prefix?: string
+	/** Fixed text the space id begins with; a press in a space without it does not match. */
+	readonly space_starts_with?: string
+	readonly thread?: ReadonlyArray<string>
+	readonly id: string
+	readonly sender: string
+	/** The action id that was sent with the button. */
+	readonly action: string
+	/** The id of the message whose button was pressed. */
+	readonly message?: string
+	/** Fixed text the message value ends a prefix with; only what follows its last occurrence is kept. */
+	readonly message_after?: string
+	/** The account the press is for, when it is not where the channel's route reads it. */
+	readonly route?: string
+	/** The JSON body the host returns to the vendor as its response to this press. */
+	readonly acknowledge?: JsonObject
+}
+
+export interface ChannelActionsRule {
+	readonly max_actions: number
+	/** Unicode code points. */
+	readonly max_label: number
+	/** UTF-8 bytes. */
+	readonly max_id: number
+	/** The most text a message with buttons can carry, when lower than the reply limit. */
+	readonly max_text?: number
+	readonly post: ChannelRequest & {
+		/** One button, with `{action.id}` and `{action.label}`. */
+		readonly button: JsonObject
+		/** Fields merged into a button by its style. */
+		readonly styles?: Partial<Record<"default" | "primary" | "danger", JsonObject>>
+		/** `rows` puts each button in a list of its own, for vendors that lay buttons out in rows. */
+		readonly layout?: "rows"
+		/** Fixed text the receipt id ends a prefix with; only what follows its last occurrence is kept. */
+		readonly id_after?: string
+		readonly idempotency_key?: true
+	}
+	readonly update?: ChannelRequest
+	readonly receive: ReadonlyArray<ChannelActionReceiveRule>
 }
 
 export interface FormMessageLookup {
@@ -776,6 +859,7 @@ export interface ChannelSurface {
 		readonly id: string
 		readonly kind: "direct" | "shared"
 		readonly mention?: ChannelMentionRule
+		readonly manifest?: ChannelManifestEvent
 		readonly respond?: JsonObject
 		readonly sender: string
 		readonly skip_if?: ReadonlyArray<string>
@@ -797,6 +881,8 @@ export interface ChannelSurface {
 	readonly route?: string
 	readonly route_format?: "digits"
 	readonly typing?: ChannelRequest
+	readonly actions?: ChannelActionsRule
+	readonly manifest?: ChannelManifestRule
 }
 
 export interface CliSurface {

@@ -2,6 +2,8 @@ format: 1
 id: discord
 name: Discord
 surfaces:
+  webhook:
+    setup: import
   channel:
     protocol: discord-interactions
     apiBaseUrl: https://discord.com/api/v10
@@ -47,26 +49,48 @@ reference:
           option (type 3), by POST /applications/{application.id}/commands with the bot token. Give
           it contexts [0, 1] so it works in servers and in a direct message with the bot.
         - Install the app to a server with an install link whose scope includes
-          applications.commands.
+          applications.commands, from the Installation page; add bot to the scopes, with the Send
+          Messages permission, if the agent should also post buttons in the server's channels.
+        - To let people use the command in a direct message with the bot, also turn on User Install
+          on the Installation page.
       verify:
         type: ed25519
         encoding: hex
         header: X-Signature-Ed25519
         header_format: "{signature}"
         signed_content: "{header.X-Signature-Timestamp}{body}"
+        timestamp:
+          value: "{header.X-Signature-Timestamp}"
+          unit: s
+          tolerance_seconds: 300
         secret:
           decode: hex
-      handshake:
-        when:
-          method: POST
-          values:
-            "{body.type}": "1"
-        verify: true
-        respond:
-          status: 200
-          headers:
-            Content-Type: application/json
-          body: '{"type":1}'
+      # Discord's PING needs the body {"type":1}, which the interactions protocol in /channels
+      # returns (discordInteractionResponses.pong); a generic webhook handshake cannot.
+      subscribe:
+        credential: bot_token
+        request: PATCH /api/v10/applications/@me
+        body:
+          interactions_endpoint_url: "{events_url}"
+        secret:
+          held: true
+        response_callback_url: interactions_endpoint_url
+        response_example:
+          source: https://docs.discord.com/developers/resources/application#edit-current-application
+          request_url: https://example.com/webhooks
+          request_events: []
+          request:
+            method: PATCH
+            url: https://discord.com/api/v10/applications/@me
+            settings:
+              host_url: https://agents.example
+              host_version: "1.0"
+            body:
+              interactions_endpoint_url: https://example.com/webhooks
+          body:
+            id: "1234567890123456789"
+            name: Fixture
+            interactions_endpoint_url: https://example.com/webhooks
       event_type: "{body.type}"
       event_id: "{body.id}"
       ignore_types:
@@ -129,6 +153,93 @@ reference:
           content: "{text}"
         id: "{body.id}"
         error: "{body.message}"
+      # Buttons go on a follow-up to the interaction, five to an action row; the press is a
+      # MESSAGE_COMPONENT interaction, acknowledged with a deferred update (type 6) so the message
+      # stays as it is until the edit, which goes to the press's original response with its token.
+      actions:
+        max_actions: 5
+        max_label: 80
+        max_id: 100
+        post:
+          credential: bot_token
+          request: POST /api/v10/webhooks/{address.route}/{address.thread}
+          query:
+            wait: "true"
+          body:
+            content: "{text}"
+            components:
+              - type: 1
+                components: "{actions}"
+          static_body:
+            allowed_mentions:
+              parse: []
+          button:
+            type: 2
+            label: "{action.label}"
+            custom_id: "{action.id}"
+          styles:
+            default:
+              style: 2
+            primary:
+              style: 1
+            danger:
+              style: 4
+          id: "{body.id}"
+          error: "{body.message}"
+        update:
+          credential: bot_token
+          request: PATCH /api/v10/webhooks/{address.route}/{address.thread}/messages/@original
+          body:
+            content: "{text}"
+          static_body:
+            components: []
+            allowed_mentions:
+              parse: []
+          id: "{body.id}"
+          error: "{body.message}"
+        receive:
+          - event: "3"
+            when:
+              "{body.context}": "0"
+              "{body.data.component_type}": "2"
+            kind: shared
+            space: "{body.channel_id}"
+            thread:
+              - "{body.token}"
+            id: "{body.id}"
+            sender: "{body.member.user.id}"
+            action: "{body.data.custom_id}"
+            message: "{body.message.id}"
+            acknowledge:
+              type: 6
+          - event: "3"
+            when:
+              "{body.context}": "1"
+              "{body.data.component_type}": "2"
+            kind: direct
+            space: "{body.channel_id}"
+            thread:
+              - "{body.token}"
+            id: "{body.id}"
+            sender: "{body.user.id}"
+            action: "{body.data.custom_id}"
+            message: "{body.message.id}"
+            acknowledge:
+              type: 6
+          - event: "3"
+            when:
+              "{body.context}": "2"
+              "{body.data.component_type}": "2"
+            kind: shared
+            space: "{body.channel_id}"
+            thread:
+              - "{body.token}"
+            id: "{body.id}"
+            sender: "{body.user.id}"
+            action: "{body.data.custom_id}"
+            message: "{body.message.id}"
+            acknowledge:
+              type: 6
   credentials:
     bot_token:
       type: secret
@@ -185,3 +296,6 @@ reference:
         - https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/interactions/receiving-and-responding.mdx
         - https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/resources/webhook.mdx
         - https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/resources/message.mdx
+        - https://docs.discord.com/developers/components/reference#button
+        - https://docs.discord.com/developers/interactions/receiving-and-responding#interaction-response-object-interaction-callback-type
+        - https://docs.discord.com/developers/resources/application#edit-current-application

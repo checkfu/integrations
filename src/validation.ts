@@ -694,6 +694,152 @@ function validateJsonConditions(conditions: unknown, path: string) {
 	}
 }
 
+const positiveCount = (value: unknown, most: number) =>
+	typeof value === "number" && Number.isSafeInteger(value) && value >= 1 && value <= most
+
+function containsActions(value: unknown): boolean {
+	if (value === "{actions}") {
+		return true
+	}
+	return value !== null && typeof value === "object" && Object.values(value).some(containsActions)
+}
+
+const fixedSpaceStart = (value: unknown) =>
+	typeof value === "string" && /^[A-Za-z0-9_.~/-]{1,64}$/u.test(value)
+
+function validateChannelActions(actions: unknown, path: string) {
+	if (
+		!isMapping(actions) ||
+		!positiveCount(actions.max_actions, 100) ||
+		!positiveCount(actions.max_label, 1000) ||
+		!positiveCount(actions.max_id, 4096) ||
+		(actions.max_text !== undefined && !positiveCount(actions.max_text, 100_000))
+	) {
+		throw new Error(`${path}: expected limits for actions, labels, ids and text`)
+	}
+	const post = actions.post
+	if (
+		!isMapping(post) ||
+		!nonempty(post.credential) ||
+		!/^(?:POST|PUT|PATCH) \//u.test(String(post.request)) ||
+		!isMapping(post.body) ||
+		!containsActions(post.body) ||
+		!isMapping(post.button) ||
+		(post.layout !== undefined && post.layout !== "rows") ||
+		(post.id_after !== undefined && !nonempty(post.id_after))
+	) {
+		throw new Error(`${path}.post: expected a write whose body places {actions} and a button`)
+	}
+	validateTemplateValues(
+		post.button,
+		new Set(["action.id", "action.label"]),
+		`${path}.post.button`,
+		{
+			kind: "channel",
+		},
+	)
+	if (!JSON.stringify(post.button).includes("{action.id}")) {
+		throw new Error(`${path}.post.button: expected the action id`)
+	}
+	if (
+		post.styles !== undefined &&
+		(!isMapping(post.styles) ||
+			Object.entries(post.styles).some(
+				([style, fields]) =>
+					!["default", "primary", "danger"].includes(style) || !isMapping(fields),
+			))
+	) {
+		throw new Error(`${path}.post.styles: expected fields for default, primary or danger`)
+	}
+	const update = actions.update
+	if (
+		update !== undefined &&
+		(!isMapping(update) ||
+			!nonempty(update.credential) ||
+			!/^(?:POST|PUT|PATCH) \//u.test(String(update.request)) ||
+			!isMapping(update.body) ||
+			!(
+				JSON.stringify(update).includes("{message}") ||
+				String(update.request).endsWith("/{address.thread}/messages/@original")
+			))
+	) {
+		throw new Error(`${path}.update: expected a write that names {message} or the pressed message`)
+	}
+	if (!Array.isArray(actions.receive)) {
+		throw new Error(`${path}.receive: expected press rules`)
+	}
+	for (const [index, rule] of actions.receive.entries()) {
+		const at = `${path}.receive.${index}`
+		if (
+			!isMapping(rule) ||
+			(rule.kind !== "direct" && rule.kind !== "shared") ||
+			(rule.event !== undefined && typeof rule.event !== "string") ||
+			(rule.each !== undefined && !nonempty(rule.each)) ||
+			(rule.decode !== undefined && !jsonField(rule.decode)) ||
+			(rule.message_after !== undefined && !nonempty(rule.message_after)) ||
+			(rule.space_starts_with !== undefined && !fixedSpaceStart(rule.space_starts_with)) ||
+			(rule.acknowledge !== undefined && !isMapping(rule.acknowledge)) ||
+			(rule.thread !== undefined &&
+				(!Array.isArray(rule.thread) || !rule.thread.every((part) => nonempty(part))))
+		) {
+			throw new Error(`${at}: expected a press rule`)
+		}
+		for (const field of ["space", "id", "sender", "action"]) {
+			requireText(rule[field], `${at}.${field}`)
+		}
+		validateJsonConditions(
+			isMapping(rule.when)
+				? Object.fromEntries(
+						Object.entries(rule.when).map(([key, value]) => [
+							key.replaceAll(/^\{|\}$/gu, ""),
+							value,
+						]),
+					)
+				: rule.when,
+			`${at}.when`,
+		)
+	}
+}
+
+function validateChannelManifest(surface: Record<string, unknown>, path: string) {
+	const manifest = surface.manifest
+	if (manifest !== undefined) {
+		if (
+			!isMapping(manifest) ||
+			manifest.format !== "json" ||
+			!isMapping(manifest.body) ||
+			!jsonField(manifest.scopes) ||
+			!jsonField(manifest.events) ||
+			(manifest.actions !== undefined &&
+				(!jsonField(manifest.actions) || !isMapping(manifest.actions_body))) ||
+			(manifest.create_url !== undefined &&
+				URL.parse(String(manifest.create_url))?.protocol !== "https:")
+		) {
+			throw new Error(`${path}.manifest: expected a JSON manifest body and where its lists go`)
+		}
+		validateTemplateValues(
+			manifest.body,
+			new Set(["name", "events_url"]),
+			`${path}.manifest.body`,
+			{
+				kind: "channel",
+			},
+		)
+	}
+	for (const [index, rule] of (Array.isArray(surface.messages) ? surface.messages : []).entries()) {
+		const event = isMapping(rule) ? rule.manifest : undefined
+		if (
+			event !== undefined &&
+			(!isMapping(event) ||
+				!nonempty(event.event) ||
+				!Array.isArray(event.scopes) ||
+				!event.scopes.every((scope: unknown) => nonempty(scope)))
+		) {
+			throw new Error(`${path}.messages.${index}.manifest: expected an event and its scopes`)
+		}
+	}
+}
+
 function validateSubscriptionReceiptConditions(conditions: unknown, path: string) {
 	if (
 		!isMapping(conditions) ||
@@ -2110,12 +2256,17 @@ function validateSurface(
 			"address.space",
 			formReply ? "address.route" : "address.thread",
 		])
-		const typingValues = new Set(["address.space", "address.thread"])
+		const typingValues = new Set(["address.space", "address.thread", "message"])
 		const checkValues = new Set(["address.space"])
+		const actions = isMapping(surface.actions) ? surface.actions : undefined
+		const postValues = new Set(["address.space", "address.thread", "text", "actions"])
+		const updateValues = new Set(["address.space", "address.thread", "text", "message"])
 		for (const [field, request, values] of [
 			["reply", surface.reply, replyValues],
 			["typing", surface.typing, typingValues],
 			["shared_conversation.check", check, checkValues],
+			["actions.post", actions?.post, postValues],
+			["actions.update", actions?.update, updateValues],
 		] as const) {
 			if (isMapping(request)) {
 				validateTemplateValues(request.body, values, `${path}.${field}.body`, {
@@ -2125,6 +2276,36 @@ function validateSurface(
 				if (request.encoded_path !== undefined && request.encoded_path !== true) {
 					throw new Error(`${path}.${field}.encoded_path: expected true`)
 				}
+				if (request.json !== undefined && request.json !== true) {
+					throw new Error(`${path}.${field}.json: expected true`)
+				}
+				if (
+					request.scopes !== undefined &&
+					(!Array.isArray(request.scopes) ||
+						request.scopes.length === 0 ||
+						!request.scopes.every((scope: unknown) => nonempty(scope)))
+				) {
+					throw new Error(`${path}.${field}.scopes: expected scope names`)
+				}
+				if (
+					request.requires !== undefined &&
+					(field !== "typing" ||
+						!Array.isArray(request.requires) ||
+						request.requires.length === 0 ||
+						!request.requires.every(
+							(name: unknown) =>
+								(name === "address.thread" || name === "message") &&
+								JSON.stringify(request).includes(`{${name}}`),
+						))
+				) {
+					throw new Error(`${path}.${field}.requires: expected values the typing request uses`)
+				}
+				if (
+					request.space_starts_with !== undefined &&
+					(field !== "typing" || !fixedSpaceStart(request.space_starts_with))
+				) {
+					throw new Error(`${path}.${field}.space_starts_with: expected fixed text on typing`)
+				}
 				if (
 					request.query !== undefined &&
 					(!isMapping(request.query) ||
@@ -2133,7 +2314,7 @@ function validateSurface(
 							([name, value]) =>
 								!/^[A-Za-z0-9_.~-]{1,64}$/u.test(name) ||
 								typeof value !== "string" ||
-								!/^[A-Za-z0-9_.~-]{1,256}$/u.test(value),
+								!/^[A-Za-z0-9_.~,-]{1,256}$/u.test(value),
 						))
 				) {
 					throw new Error(`${path}.${field}.query: expected fixed query parameters`)
@@ -2145,9 +2326,13 @@ function validateSurface(
 						.some(
 							(segment) =>
 								/[{}]/u.test(segment) &&
-								!["{address.space}", "{address.route}", "{address.thread}", "{account}"].includes(
-									segment,
-								),
+								![
+									"{address.space}",
+									"{address.route}",
+									"{address.thread}",
+									"{account}",
+									...(values.has("message") ? ["{message}"] : []),
+								].includes(segment),
 						)
 				) {
 					throw new Error(
@@ -2193,6 +2378,12 @@ function validateSurface(
 				requireJsonField(shared[field], `${at}.${field}`)
 			}
 		}
+	}
+	if (name === "channel") {
+		validateChannelManifest(surface, path)
+	}
+	if (name === "channel" && surface.actions !== undefined) {
+		validateChannelActions(surface.actions, `${path}.actions`)
 	}
 	if (name === "channel" && surface.typing !== undefined) {
 		const typing = surface.typing
