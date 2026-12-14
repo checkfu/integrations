@@ -3,7 +3,7 @@
 Each release increments the patch number by one. List removed or renamed ids,
 fields, and functions under **Breaking**, along with migration instructions.
 
-## Unreleased
+## 0.0.9
 
 - Google Chat is a `catalog` channel for direct messages with the app. A
   delivery is proven by the token Google Chat signs as
@@ -50,12 +50,6 @@ fields, and functions under **Breaking**, along with migration instructions.
 - `/testing` has `channelSigningKeys`, a generated key pair that stands in for
   a vendor's token signing key, and `signedChannelDelivery` signs a token with
   it. `fakeService` accepts a reply sent to a listed service host.
-- Hosts can build a bounded OpenAPI document for one named catalog action.
-  JSON writes require explicit selection.
-- A webhook can expose a signed positive integer as an account or delivery ID.
-  The result contains its decimal string.
-- The release archive check runs the README quick start in Node and Bun and
-  checks package metadata and TypeScript entry points.
 - `modelsRequest` builds a provider's documented model list request and
   `readModels` reads the response. Runtime provider records keep the
   `models` block.
@@ -150,6 +144,15 @@ fields, and functions under **Breaking**, along with migration instructions.
 - `fromForm` returns a provider definition for `"provider"`. Code that
   passes a `GuidedFormKind` variable receives `Definition`; narrow the kind
   to keep `ServiceDefinition`.
+
+## 0.0.8
+
+- Hosts can build a bounded OpenAPI document for one named catalog action.
+  JSON writes require explicit selection.
+- A webhook can expose a signed positive integer as an account or delivery ID.
+  The result contains its decimal string.
+- The release archive check runs the README quick start in Node and Bun and
+  checks package metadata and TypeScript entry points.
 
 ## 0.0.7
 
