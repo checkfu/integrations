@@ -167,7 +167,9 @@ export default {
           "Enter this address as the Request URL: {events_url}",
           "Slack posts a challenge to that address straight away and it is answered for you. Wait for the green check mark; if the first attempt timed out, choose Retry.",
           "Under Subscribe to bot events, or under the workspace events section for events seen by the people who authorized the app, add the event types to receive, and save.",
-          "If an event type needs a scope the app does not have yet, add the scope under OAuth & Permissions and reinstall the app to the workspace."
+          "If an event type needs a scope the app does not have yet, add the scope under OAuth & Permissions and reinstall the app to the workspace.",
+          "For a bot people write to directly, open App Home, switch on Messages Tab, and tick \"Allow users to send Slash commands and messages from the messages tab\". Without it Slack shows \"Sending messages to this app has been turned off\".",
+          "For buttons, open Interactivity & Shortcuts, switch Interactivity on, and enter the same address as the Request URL."
         ],
         "handshake": {
           "when": {
@@ -583,6 +585,12 @@ export default {
               "{body.event.channel_type}": "im"
             },
             "kind": "direct",
+            "manifest": {
+              "event": "message.im",
+              "scopes": [
+                "im:history"
+              ]
+            },
             "space": "{body.event.channel}",
             "thread": [
               "{body.event.thread_ts}"
@@ -658,6 +666,12 @@ export default {
               "{body.type}": "event_callback"
             },
             "kind": "shared",
+            "manifest": {
+              "event": "app_mention",
+              "scopes": [
+                "app_mentions:read"
+              ]
+            },
             "space": "{body.event.channel}",
             "thread": [
               "{body.event.thread_ts}",
@@ -674,6 +688,9 @@ export default {
         "reply": {
           "credential": "bot_token",
           "request": "POST /api/chat.postMessage",
+          "scopes": [
+            "chat:write"
+          ],
           "body": {
             "channel": "{address.space}",
             "thread_ts": "{address.thread}",
@@ -797,6 +814,47 @@ export default {
               "message": "{body.container.message_ts}"
             }
           ]
+        },
+        "manifest": {
+          "format": "json",
+          "create_url": "https://api.slack.com/apps?new_app=1&manifest_json=",
+          "scopes": "oauth_config.scopes.bot",
+          "events": "settings.event_subscriptions.bot_events",
+          "actions": "settings.interactivity",
+          "actions_body": {
+            "is_enabled": true,
+            "request_url": "{events_url}"
+          },
+          "body": {
+            "display_information": {
+              "name": "{name}"
+            },
+            "features": {
+              "app_home": {
+                "home_tab_enabled": false,
+                "messages_tab_enabled": true,
+                "messages_tab_read_only_enabled": false
+              },
+              "bot_user": {
+                "display_name": "{name}",
+                "always_online": true
+              }
+            },
+            "oauth_config": {
+              "scopes": {
+                "bot": []
+              }
+            },
+            "settings": {
+              "event_subscriptions": {
+                "request_url": "{events_url}",
+                "bot_events": []
+              },
+              "org_deploy_enabled": false,
+              "socket_mode_enabled": false,
+              "token_rotation_enabled": false
+            }
+          }
         },
         "typing": {
           "credential": "bot_token",
@@ -999,7 +1057,9 @@ export default {
           "https://docs.slack.dev/reference/methods/assistant.threads.setStatus",
           "https://docs.slack.dev/reference/block-kit/block-elements/button-element",
           "https://docs.slack.dev/reference/interaction-payloads/block_actions-payload",
-          "https://docs.slack.dev/reference/methods/chat.update"
+          "https://docs.slack.dev/reference/methods/chat.update",
+          "https://docs.slack.dev/reference/app-manifest",
+          "https://docs.slack.dev/app-management/app-manifests"
         ]
       },
       "events": {

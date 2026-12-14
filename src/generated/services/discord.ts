@@ -6,6 +6,9 @@ export default {
   "id": "discord",
   "name": "Discord",
   "surfaces": {
+    "webhook": {
+      "setup": "import"
+    },
     "channel": {
       "protocol": "discord-interactions",
       "apiBaseUrl": "https://discord.com/api/v10",
@@ -57,7 +60,8 @@ export default {
           "Paste this address into the Interactions Endpoint URL field on the same page and save: {events_url}",
           "Discord checks the address with a PING, and with requests signed wrongly on purpose; both are answered for you, and the address saves.",
           "Register a command people write to the agent with, such as /ask with one required text option (type 3), by POST /applications/{application.id}/commands with the bot token. Give it contexts [0, 1] so it works in servers and in a direct message with the bot.",
-          "Install the app to a server with an install link whose scope includes applications.commands."
+          "Install the app to a server with an install link whose scope includes applications.commands, from the Installation page; add bot to the scopes, with the Send Messages permission, if the agent should also post buttons in the server's channels.",
+          "To let people use the command in a direct message with the bot, also turn on User Install on the Installation page."
         ],
         "verify": {
           "type": "ed25519",
@@ -65,24 +69,45 @@ export default {
           "header": "X-Signature-Ed25519",
           "header_format": "{signature}",
           "signed_content": "{header.X-Signature-Timestamp}{body}",
+          "timestamp": {
+            "value": "{header.X-Signature-Timestamp}",
+            "unit": "s",
+            "tolerance_seconds": 300
+          },
           "secret": {
             "decode": "hex"
           }
         },
-        "handshake": {
-          "when": {
-            "method": "POST",
-            "values": {
-              "{body.type}": "1"
-            }
+        "subscribe": {
+          "credential": "bot_token",
+          "request": "PATCH /api/v10/applications/@me",
+          "body": {
+            "interactions_endpoint_url": "{events_url}"
           },
-          "verify": true,
-          "respond": {
-            "status": 200,
-            "headers": {
-              "Content-Type": "application/json"
+          "secret": {
+            "held": true
+          },
+          "response_callback_url": "interactions_endpoint_url",
+          "response_example": {
+            "source": "https://docs.discord.com/developers/resources/application#edit-current-application",
+            "request_url": "https://example.com/webhooks",
+            "request_events": [],
+            "request": {
+              "method": "PATCH",
+              "url": "https://discord.com/api/v10/applications/@me",
+              "settings": {
+                "host_url": "https://agents.example",
+                "host_version": "1.0"
+              },
+              "body": {
+                "interactions_endpoint_url": "https://example.com/webhooks"
+              }
             },
-            "body": "{\"type\":1}"
+            "body": {
+              "id": "1234567890123456789",
+              "name": "Fixture",
+              "interactions_endpoint_url": "https://example.com/webhooks"
+            }
           }
         },
         "event_type": "{body.type}",
@@ -375,7 +400,8 @@ export default {
           "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/resources/webhook.mdx",
           "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/resources/message.mdx",
           "https://docs.discord.com/developers/components/reference#button",
-          "https://docs.discord.com/developers/interactions/receiving-and-responding#interaction-response-object-interaction-callback-type"
+          "https://docs.discord.com/developers/interactions/receiving-and-responding#interaction-response-object-interaction-callback-type",
+          "https://docs.discord.com/developers/resources/application#edit-current-application"
         ]
       }
     }

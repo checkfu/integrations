@@ -86,3 +86,29 @@ void test("Ed25519 requires the separate timestamp and original body in the sign
 		assert.throws(() => defineService(wrong), /Ed25519.*timestamp and raw body/u)
 	}
 })
+
+void test("the catalog Discord interactions verifier agrees with the Discord SDK", async () => {
+	const { publicKey, privateKey } = generateKeyPairSync("ed25519")
+	const key = publicKey.export({ type: "spki", format: "der" }).subarray(-32).toString("hex")
+	const body = Buffer.from('{"type":3,"id":"1144","application_id":"111"}')
+	const timestamp = "1765152000"
+	const nowMs = Number(timestamp) * 1000
+	const proof = sign(null, Buffer.concat([Buffer.from(timestamp), body]), privateKey).toString(
+		"hex",
+	)
+	const headers = new Headers({ "X-Signature-Timestamp": timestamp, "X-Signature-Ed25519": proof })
+	assert.equal(await verifyKey(body, proof, timestamp, key), true)
+	const verified = await verifyWebhook("discord", { body, headers }, key, { nowMs })
+	assert.equal(verified.ok, true)
+	assert.equal(verified.id, "1144")
+	const changed = Buffer.from('{"type":3,"id":"1145","application_id":"111"}')
+	assert.equal(await verifyKey(changed, proof, timestamp, key), false)
+	assert.equal(
+		(await verifyWebhook("discord", { body: changed, headers }, key, { nowMs })).ok,
+		false,
+	)
+	assert.equal(
+		(await verifyWebhook("discord", { body, headers }, key, { nowMs: nowMs + 301_000 })).ok,
+		false,
+	)
+})

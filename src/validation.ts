@@ -783,11 +783,53 @@ function validateChannelActions(actions: unknown, path: string) {
 		validateJsonConditions(
 			isMapping(rule.when)
 				? Object.fromEntries(
-						Object.entries(rule.when).map(([key, value]) => [key.replace(/^\{|\}$/gu, ""), value]),
+						Object.entries(rule.when).map(([key, value]) => [
+							key.replaceAll(/^\{|\}$/gu, ""),
+							value,
+						]),
 					)
 				: rule.when,
 			`${at}.when`,
 		)
+	}
+}
+
+function validateChannelManifest(surface: Record<string, unknown>, path: string) {
+	const manifest = surface.manifest
+	if (manifest !== undefined) {
+		if (
+			!isMapping(manifest) ||
+			manifest.format !== "json" ||
+			!isMapping(manifest.body) ||
+			!jsonField(manifest.scopes) ||
+			!jsonField(manifest.events) ||
+			(manifest.actions !== undefined &&
+				(!jsonField(manifest.actions) || !isMapping(manifest.actions_body))) ||
+			(manifest.create_url !== undefined &&
+				URL.parse(String(manifest.create_url))?.protocol !== "https:")
+		) {
+			throw new Error(`${path}.manifest: expected a JSON manifest body and where its lists go`)
+		}
+		validateTemplateValues(
+			manifest.body,
+			new Set(["name", "events_url"]),
+			`${path}.manifest.body`,
+			{
+				kind: "channel",
+			},
+		)
+	}
+	for (const [index, rule] of (Array.isArray(surface.messages) ? surface.messages : []).entries()) {
+		const event = isMapping(rule) ? rule.manifest : undefined
+		if (
+			event !== undefined &&
+			(!isMapping(event) ||
+				!nonempty(event.event) ||
+				!Array.isArray(event.scopes) ||
+				!event.scopes.every((scope: unknown) => nonempty(scope)))
+		) {
+			throw new Error(`${path}.messages.${index}.manifest: expected an event and its scopes`)
+		}
 	}
 }
 
@@ -2323,6 +2365,9 @@ function validateSurface(
 				requireJsonField(shared[field], `${at}.${field}`)
 			}
 		}
+	}
+	if (name === "channel") {
+		validateChannelManifest(surface, path)
 	}
 	if (name === "channel" && surface.actions !== undefined) {
 		validateChannelActions(surface.actions, `${path}.actions`)

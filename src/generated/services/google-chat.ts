@@ -63,6 +63,7 @@ export default {
           "Turn on Enable interactive features. This connection answers direct messages with the app only; messages in spaces and group conversations are not admitted.",
           "Under Connection settings, select HTTP endpoint URL and enter this address: {events_url}",
           "Under Authentication Audience, select Project Number, then save.",
+          "Under Visibility, make the app available to the people who will write to it, then save. They find it in Google Chat under New chat, by its name.",
           "Enter the project's number (not its ID), shown on the project's dashboard in the Google Cloud console, in the box below and connect."
         ],
         "verify": {

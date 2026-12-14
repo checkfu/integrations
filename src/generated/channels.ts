@@ -1352,6 +1352,12 @@ export const channels = {
             "{body.event.channel_type}": "im"
           },
           "kind": "direct",
+          "manifest": {
+            "event": "message.im",
+            "scopes": [
+              "im:history"
+            ]
+          },
           "space": "{body.event.channel}",
           "thread": [
             "{body.event.thread_ts}"
@@ -1427,6 +1433,12 @@ export const channels = {
             "{body.type}": "event_callback"
           },
           "kind": "shared",
+          "manifest": {
+            "event": "app_mention",
+            "scopes": [
+              "app_mentions:read"
+            ]
+          },
           "space": "{body.event.channel}",
           "thread": [
             "{body.event.thread_ts}",
@@ -1443,6 +1455,9 @@ export const channels = {
       "reply": {
         "credential": "bot_token",
         "request": "POST /api/chat.postMessage",
+        "scopes": [
+          "chat:write"
+        ],
         "body": {
           "channel": "{address.space}",
           "thread_ts": "{address.thread}",
@@ -1566,6 +1581,47 @@ export const channels = {
             "message": "{body.container.message_ts}"
           }
         ]
+      },
+      "manifest": {
+        "format": "json",
+        "create_url": "https://api.slack.com/apps?new_app=1&manifest_json=",
+        "scopes": "oauth_config.scopes.bot",
+        "events": "settings.event_subscriptions.bot_events",
+        "actions": "settings.interactivity",
+        "actions_body": {
+          "is_enabled": true,
+          "request_url": "{events_url}"
+        },
+        "body": {
+          "display_information": {
+            "name": "{name}"
+          },
+          "features": {
+            "app_home": {
+              "home_tab_enabled": false,
+              "messages_tab_enabled": true,
+              "messages_tab_read_only_enabled": false
+            },
+            "bot_user": {
+              "display_name": "{name}",
+              "always_online": true
+            }
+          },
+          "oauth_config": {
+            "scopes": {
+              "bot": []
+            }
+          },
+          "settings": {
+            "event_subscriptions": {
+              "request_url": "{events_url}",
+              "bot_events": []
+            },
+            "org_deploy_enabled": false,
+            "socket_mode_enabled": false,
+            "token_rotation_enabled": false
+          }
+        }
       },
       "typing": {
         "credential": "bot_token",

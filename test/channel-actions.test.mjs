@@ -18,6 +18,7 @@ import {
 const nowMs = Date.parse("2026-12-12T00:00:00Z")
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
+/** @type {import("@checkfu/integrations/channel-messages").ChannelActionMessage} */
 const approval = {
 	text: "Deploy the release?",
 	actions: [
@@ -95,7 +96,7 @@ const posts = [
 				],
 			},
 		},
-		receipt: { ok: true, result: { message_id: 1366, chat: { id: 1111111 } } },
+		receipt: { ok: true, result: { message_id: 1366, chat: { id: 1_111_111 } } },
 		id: "1366",
 		update: {
 			url: "https://api.telegram.org/editMessageText",
@@ -376,7 +377,7 @@ for (const row of posts) {
 
 void test("the catalog says which channels take buttons, with the limits they are checked against", () => {
 	const withActions = Object.entries(channels)
-		.filter(([, entry]) => entry.surface?.actions !== undefined)
+		.filter(([, entry]) => /** @type {any} */ (entry).surface?.actions !== undefined)
 		.map(([id]) => id)
 		.sort()
 	assert.deepEqual(withActions, posts.map(({ source }) => source).sort())
@@ -677,10 +678,14 @@ void test("LINE, WhatsApp, Messenger and Instagram presses are read from their s
 		},
 	])
 
-	for (const [source, object, page] of [
+	for (const [
+		source,
+		object,
+		page,
+	] of /** @type {Array<["facebook-messenger" | "instagram", string, string]>} */ ([
 		["facebook-messenger", "page", "13335557779"],
 		["instagram", "instagram", "17841405309211844"],
-	]) {
+	])) {
 		const envelope = {
 			object,
 			entry: [
@@ -726,7 +731,12 @@ void test("LINE, WhatsApp, Messenger and Instagram presses are read from their s
 })
 
 void test("a Teams card submit and a Google Chat card click are read under the vendor's token", async () => {
-	for (const [id, audience, change, expected] of [
+	for (const [
+		id,
+		audience,
+		change,
+		expected,
+	] of /** @type {Array<[string, string, (body: any) => any, (body: any) => any]>} */ ([
 		[
 			"microsoft-teams",
 			"0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
@@ -768,7 +778,7 @@ void test("a Teams card submit and a Google Chat card click are read under the v
 				acknowledgement: "{}",
 			}),
 		],
-	]) {
+	])) {
 		const keys = await channelSigningKeys(id, { nowMs })
 		assert.ok(keys)
 		const built = await signedChannelDelivery(id, { text: "Hello", kind: "direct" }, "", {

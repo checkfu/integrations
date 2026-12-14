@@ -51,9 +51,12 @@ export function conditionsMatch<T>(
 	)
 }
 
-function decodedPress(rule: ChannelActionReceiveRule, payload: unknown): unknown {
+function decodedPress(
+	rule: ChannelActionReceiveRule,
+	payload: unknown,
+): Readonly<Record<string, unknown>> | undefined {
 	if (rule.decode === undefined) {
-		return payload
+		return isRecord(payload) ? payload : undefined
 	}
 	const text = bodyValue(payload, rule.decode)
 	if (typeof text !== "string" || text.length > 256 * 1024) {

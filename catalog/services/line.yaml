@@ -59,6 +59,23 @@ reference:
         - "On the channel's Messaging API tab, enter this as the Webhook URL: {events_url}"
         - Turn on Use webhook, and choose Verify. LINE's check is an empty list of events, which is
           answered for you.
+      subscribe:
+        credential: channel_access_token
+        request: PUT /v2/bot/channel/webhook/endpoint
+        body:
+          endpoint: "{events_url}"
+        secret:
+          held: true
+        response_example:
+          source: https://developers.line.biz/en/reference/messaging-api/#set-webhook-endpoint-url
+          request_url: https://example.com/webhooks
+          request_events: []
+          request:
+            method: PUT
+            url: https://api.line.me/v2/bot/channel/webhook/endpoint
+            body:
+              endpoint: https://example.com/webhooks
+          body: {}
       by_hand: true
       verify:
         type: hmac_sha256
@@ -254,3 +271,4 @@ reference:
         - https://developers.line.biz/en/reference/messaging-api/#display-a-loading-indicator
         - https://developers.line.biz/en/reference/messaging-api/#buttons
         - https://developers.line.biz/en/reference/messaging-api/#postback-event
+        - https://developers.line.biz/en/reference/messaging-api/#set-webhook-endpoint-url

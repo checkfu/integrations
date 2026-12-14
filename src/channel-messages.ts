@@ -1,4 +1,4 @@
-import { isJsonArray, isList } from "./json.js"
+import { isJsonArray } from "./json.js"
 import { isOwnKey } from "./own-key.js"
 import { apiRequest, apiSetup, checkRequest, credentialSend } from "./api.js"
 import { hasControlCharacter } from "./control-characters.js"
@@ -25,11 +25,9 @@ import {
 import type { ChannelFile } from "./channel-files.js"
 import type { ChannelDefinition } from "./channels.js"
 import type {
-	ChannelActionReceiveRule,
 	ChannelPrivateConversationCheck,
 	ChannelRequest,
 	ChannelSurface,
-	JsonObject,
 	JsonValue,
 	ServiceDefinition,
 } from "./definition.js"
@@ -963,11 +961,8 @@ export function channelActionLimits(source: CatalogChannelSource): ChannelAction
 
 const actionEncoder = new TextEncoder()
 
-function checkedActions(
-	limits: ChannelActionLimits,
-	actions: ReadonlyArray<ChannelActionButton>,
-): ReadonlyArray<ChannelActionButton> {
-	if (!Array.isArray(actions) || actions.length === 0) {
+function checkActions(limits: ChannelActionLimits, actions: ReadonlyArray<ChannelActionButton>) {
+	if (!isJsonArray(actions) || actions.length === 0) {
 		throw new Error("A message with buttons needs at least one action.")
 	}
 	if (actions.length > limits.maxActions) {
@@ -995,7 +990,6 @@ function checkedActions(
 			throw new Error('An action style must be "primary" or "danger".')
 		}
 	}
-	return actions
 }
 
 /**
@@ -1038,7 +1032,8 @@ export function channelActionRequest(
 	) {
 		throw new Error(`A message with buttons needs 1 to ${limits.maxText} characters of text.`)
 	}
-	const buttons = checkedActions(limits, actions).map(({ id, label, style }) => {
+	checkActions(limits, actions)
+	const buttons = actions.map(({ id, label, style }) => {
 		const values = new Map([
 			["action.id", id],
 			["action.label", label],
