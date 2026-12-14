@@ -687,6 +687,135 @@ export default {
           },
           "id": "{body.ts}",
           "error": "{body.error}"
+        },
+        "actions": {
+          "max_actions": 25,
+          "max_label": 75,
+          "max_id": 255,
+          "max_text": 3000,
+          "post": {
+            "credential": "bot_token",
+            "request": "POST /api/chat.postMessage",
+            "json": true,
+            "scopes": [
+              "chat:write"
+            ],
+            "body": {
+              "channel": "{address.space}",
+              "thread_ts": "{address.thread}",
+              "text": "{text}",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "plain_text",
+                    "text": "{text}"
+                  }
+                },
+                {
+                  "type": "actions",
+                  "elements": "{actions}"
+                }
+              ]
+            },
+            "static_body": {
+              "unfurl_links": false,
+              "unfurl_media": false
+            },
+            "button": {
+              "type": "button",
+              "text": {
+                "type": "plain_text",
+                "text": "{action.label}"
+              },
+              "action_id": "{action.id}",
+              "value": "{action.id}"
+            },
+            "styles": {
+              "primary": {
+                "style": "primary"
+              },
+              "danger": {
+                "style": "danger"
+              }
+            },
+            "expect": {
+              "ok": true
+            },
+            "id": "{body.ts}",
+            "error": "{body.error}"
+          },
+          "update": {
+            "credential": "bot_token",
+            "request": "POST /api/chat.update",
+            "json": true,
+            "body": {
+              "channel": "{address.space}",
+              "ts": "{message}",
+              "text": "{text}"
+            },
+            "static_body": {
+              "blocks": []
+            },
+            "expect": {
+              "ok": true
+            },
+            "error": "{body.error}"
+          },
+          "receive": [
+            {
+              "decode": "payload",
+              "when": {
+                "{body.type}": "block_actions",
+                "{body.channel.name}": "directmessage"
+              },
+              "kind": "direct",
+              "route": "{body.team.id}",
+              "space": "{body.channel.id}",
+              "thread": [
+                "{body.message.thread_ts}"
+              ],
+              "id": "{body.channel.id}:{body.actions.0.action_ts}",
+              "sender": "{body.user.id}",
+              "action": "{body.actions.0.action_id}",
+              "message": "{body.container.message_ts}"
+            },
+            {
+              "decode": "payload",
+              "when": {
+                "{body.type}": "block_actions"
+              },
+              "kind": "shared",
+              "route": "{body.team.id}",
+              "space": "{body.channel.id}",
+              "thread": [
+                "{body.message.thread_ts}"
+              ],
+              "id": "{body.channel.id}:{body.actions.0.action_ts}",
+              "sender": "{body.user.id}",
+              "action": "{body.actions.0.action_id}",
+              "message": "{body.container.message_ts}"
+            }
+          ]
+        },
+        "typing": {
+          "credential": "bot_token",
+          "request": "POST /api/assistant.threads.setStatus",
+          "requires": [
+            "address.thread"
+          ],
+          "scopes": [
+            "chat:write"
+          ],
+          "body": {
+            "channel_id": "{address.space}",
+            "thread_ts": "{address.thread}",
+            "status": "is typing..."
+          },
+          "expect": {
+            "ok": true
+          },
+          "error": "{body.error}"
         }
       }
     },
@@ -866,7 +995,11 @@ export default {
           "https://docs.slack.dev/messaging/working-with-files/#downloading-files",
           "https://docs.slack.dev/reference/scopes/files.read/",
           "https://docs.slack.dev/apis/events-api/#callback-field-overview",
-          "https://docs.slack.dev/reference/methods/auth.test/"
+          "https://docs.slack.dev/reference/methods/auth.test/",
+          "https://docs.slack.dev/reference/methods/assistant.threads.setStatus",
+          "https://docs.slack.dev/reference/block-kit/block-elements/button-element",
+          "https://docs.slack.dev/reference/interaction-payloads/block_actions-payload",
+          "https://docs.slack.dev/reference/methods/chat.update"
         ]
       },
       "events": {

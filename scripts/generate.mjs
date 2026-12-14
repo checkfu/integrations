@@ -577,9 +577,9 @@ if (stale) {
 				: {
 						name,
 						channel: surfaces.channel,
-						...(surfaces.channel.protocol === "catalog"
-							? { surface: reference.surfaces.channel }
-							: {}),
+						...(reference.surfaces.channel === undefined
+							? {}
+							: { surface: reference.surfaces.channel }),
 					},
 		),
 		render(services, "services", "webhooks", "WebhookDefinition", (definition, id) =>

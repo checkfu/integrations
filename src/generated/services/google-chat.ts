@@ -146,6 +146,108 @@ export default {
           },
           "id": "{body.name}",
           "error": "{body.error.message}"
+        },
+        "actions": {
+          "max_actions": 6,
+          "max_label": 80,
+          "max_id": 255,
+          "post": {
+            "credential": "service_account",
+            "request": "POST /v1/spaces/{address.space}/messages",
+            "query": {
+              "messageReplyOption": "REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD"
+            },
+            "body": {
+              "text": "{text}",
+              "thread": {
+                "name": "{address.thread}"
+              },
+              "cardsV2": [
+                {
+                  "cardId": "actions",
+                  "card": {
+                    "sections": [
+                      {
+                        "widgets": [
+                          {
+                            "buttonList": {
+                              "buttons": "{actions}"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "button": {
+              "text": "{action.label}",
+              "onClick": {
+                "action": {
+                  "function": "action",
+                  "parameters": [
+                    {
+                      "key": "id",
+                      "value": "{action.id}"
+                    }
+                  ]
+                }
+              }
+            },
+            "styles": {
+              "primary": {
+                "type": "FILLED"
+              },
+              "danger": {
+                "type": "FILLED",
+                "color": {
+                  "red": 0.8,
+                  "green": 0.1,
+                  "blue": 0.1,
+                  "alpha": 1
+                }
+              }
+            },
+            "id": "{body.name}",
+            "id_after": "/messages/",
+            "error": "{body.error.message}"
+          },
+          "update": {
+            "credential": "service_account",
+            "request": "PATCH /v1/spaces/{address.space}/messages/{message}",
+            "query": {
+              "updateMask": "text,cards_v2"
+            },
+            "body": {
+              "text": "{text}"
+            },
+            "static_body": {
+              "cardsV2": []
+            },
+            "error": "{body.error.message}"
+          },
+          "receive": [
+            {
+              "event": "CARD_CLICKED",
+              "when": {
+                "{body.space.singleUserBotDm}": true,
+                "{body.common.invokedFunction}": "action"
+              },
+              "kind": "direct",
+              "space": "{body.space.name}",
+              "space_prefix": "spaces/",
+              "thread": [
+                "{body.message.thread.name}"
+              ],
+              "id": "{body.message.name}:{body.eventTime}",
+              "sender": "{body.user.name}",
+              "action": "{body.common.parameters.id}",
+              "message": "{body.message.name}",
+              "message_after": "/messages/",
+              "acknowledge": {}
+            }
+          ]
         }
       }
     },
@@ -303,7 +405,10 @@ export default {
           "https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.members/get",
           "https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/create",
           "https://developers.google.com/workspace/chat/create-messages",
-          "https://github.com/googleworkspace/google-chat-samples/blob/main/apps-script/schedule-meetings/Code.js"
+          "https://github.com/googleworkspace/google-chat-samples/blob/main/apps-script/schedule-meetings/Code.js",
+          "https://developers.google.com/workspace/chat/api/reference/rest/v1/cards#buttonlist",
+          "https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/patch",
+          "https://developers.google.com/workspace/chat/receive-respond-interactions"
         ]
       }
     }

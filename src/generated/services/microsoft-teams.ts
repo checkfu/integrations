@@ -384,6 +384,127 @@ export default {
             "text": "{text}"
           },
           "error": "{body.error.message}"
+        },
+        "actions": {
+          "max_actions": 6,
+          "max_label": 80,
+          "max_id": 255,
+          "post": {
+            "credential": "bot",
+            "request": "POST /v3/conversations/{address.space}/activities",
+            "encoded_path": true,
+            "body": {
+              "type": "message",
+              "attachments": [
+                {
+                  "contentType": "application/vnd.microsoft.card.adaptive",
+                  "content": {
+                    "type": "AdaptiveCard",
+                    "version": "1.4",
+                    "body": [
+                      {
+                        "type": "TextBlock",
+                        "text": "{text}",
+                        "wrap": true
+                      }
+                    ],
+                    "actions": "{actions}"
+                  }
+                }
+              ]
+            },
+            "button": {
+              "type": "Action.Submit",
+              "title": "{action.label}",
+              "data": {
+                "action": "{action.id}"
+              }
+            },
+            "styles": {
+              "primary": {
+                "style": "positive"
+              },
+              "danger": {
+                "style": "destructive"
+              }
+            },
+            "id": "{body.id}",
+            "error": "{body.error.message}"
+          },
+          "update": {
+            "credential": "bot",
+            "request": "PUT /v3/conversations/{address.space}/activities/{message}",
+            "encoded_path": true,
+            "body": {
+              "text": "{text}"
+            },
+            "static_body": {
+              "type": "message"
+            },
+            "error": "{body.error.message}"
+          },
+          "receive": [
+            {
+              "event": "message",
+              "when": {
+                "{body.conversation.conversationType}": "personal"
+              },
+              "skip_when": [
+                {
+                  "{body.from.role}": "bot"
+                }
+              ],
+              "kind": "direct",
+              "space": "{body.conversation.id}",
+              "id": "{body.id}",
+              "sender": "{body.from.id}",
+              "action": "{body.value.action}",
+              "message": "{body.replyToId}"
+            },
+            {
+              "event": "message",
+              "when": {
+                "{body.conversation.conversationType}": "groupChat"
+              },
+              "skip_when": [
+                {
+                  "{body.from.role}": "bot"
+                }
+              ],
+              "kind": "shared",
+              "space": "{body.conversation.id}",
+              "id": "{body.id}",
+              "sender": "{body.from.id}",
+              "action": "{body.value.action}",
+              "message": "{body.replyToId}"
+            },
+            {
+              "event": "message",
+              "when": {
+                "{body.conversation.conversationType}": "channel"
+              },
+              "skip_when": [
+                {
+                  "{body.from.role}": "bot"
+                }
+              ],
+              "kind": "shared",
+              "space": "{body.conversation.id}",
+              "id": "{body.id}",
+              "sender": "{body.from.id}",
+              "action": "{body.value.action}",
+              "message": "{body.replyToId}"
+            }
+          ]
+        },
+        "typing": {
+          "credential": "bot",
+          "request": "POST /v3/conversations/{address.space}/activities",
+          "encoded_path": true,
+          "body": {},
+          "static_body": {
+            "type": "typing"
+          }
         }
       }
     },
@@ -527,7 +648,9 @@ export default {
           "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/build-conversational-capability",
           "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/channel-and-group-conversations",
           "https://learn.microsoft.com/en-us/previous-versions/microsoftteams/platform/resources/bot-v3/bot-conversations/bots-conv-channel",
-          "https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-send-and-receive-messages"
+          "https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-send-and-receive-messages",
+          "https://learn.microsoft.com/en-us/microsoftteams/platform/task-modules-and-cards/cards/cards-actions",
+          "https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/update-and-delete-bot-messages"
         ]
       }
     }

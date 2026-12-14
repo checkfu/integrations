@@ -240,6 +240,85 @@ export default {
           "id": "{body.result.message_id}",
           "error": "{body.description}"
         },
+        "actions": {
+          "max_actions": 10,
+          "max_label": 64,
+          "max_id": 64,
+          "post": {
+            "credential": "bot_token",
+            "request": "POST /sendMessage",
+            "json": true,
+            "body": {
+              "chat_id": "{address.space}",
+              "message_thread_id": "{address.thread}",
+              "text": "{text}",
+              "reply_markup": {
+                "inline_keyboard": "{actions}"
+              }
+            },
+            "layout": "rows",
+            "button": {
+              "text": "{action.label}",
+              "callback_data": "{action.id}"
+            },
+            "expect": {
+              "ok": true
+            },
+            "id": "{body.result.message_id}",
+            "error": "{body.description}"
+          },
+          "update": {
+            "credential": "bot_token",
+            "request": "POST /editMessageText",
+            "json": true,
+            "body": {
+              "chat_id": "{address.space}",
+              "message_id": "{message}",
+              "text": "{text}"
+            },
+            "expect": {
+              "ok": true
+            },
+            "error": "{body.description}"
+          },
+          "receive": [
+            {
+              "event": "callback_query",
+              "when": {
+                "{body.callback_query.message.chat.type}": "private"
+              },
+              "kind": "direct",
+              "space": "{body.callback_query.message.chat.id}",
+              "thread": [
+                "{body.callback_query.message.message_thread_id}"
+              ],
+              "id": "{body.callback_query.id}",
+              "sender": "{body.callback_query.from.id}",
+              "action": "{body.callback_query.data}",
+              "message": "{body.callback_query.message.message_id}",
+              "acknowledge": {
+                "method": "answerCallbackQuery",
+                "callback_query_id": "{body.callback_query.id}"
+              }
+            },
+            {
+              "event": "callback_query",
+              "kind": "shared",
+              "space": "{body.callback_query.message.chat.id}",
+              "thread": [
+                "{body.callback_query.message.message_thread_id}"
+              ],
+              "id": "{body.callback_query.id}",
+              "sender": "{body.callback_query.from.id}",
+              "action": "{body.callback_query.data}",
+              "message": "{body.callback_query.message.message_id}",
+              "acknowledge": {
+                "method": "answerCallbackQuery",
+                "callback_query_id": "{body.callback_query.id}"
+              }
+            }
+          ]
+        },
         "typing": {
           "credential": "bot_token",
           "request": "POST /sendChatAction",
@@ -328,7 +407,11 @@ export default {
           "https://core.telegram.org/bots/api#sendchataction",
           "https://core.telegram.org/bots/api",
           "https://core.telegram.org/bots/features",
-          "https://core.telegram.org/bots/api/methods/sendmessage.md"
+          "https://core.telegram.org/bots/api/methods/sendmessage.md",
+          "https://core.telegram.org/bots/api#inlinekeyboardmarkup",
+          "https://core.telegram.org/bots/api#callbackquery",
+          "https://core.telegram.org/bots/api#editmessagetext",
+          "https://core.telegram.org/bots/api#making-requests-when-getting-updates"
         ]
       }
     }

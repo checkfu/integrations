@@ -184,6 +184,124 @@ export default {
           },
           "id": "{body.id}",
           "error": "{body.message}"
+        },
+        "actions": {
+          "max_actions": 5,
+          "max_label": 80,
+          "max_id": 100,
+          "post": {
+            "credential": "bot_token",
+            "request": "POST /api/v10/webhooks/{address.route}/{address.thread}",
+            "query": {
+              "wait": "true"
+            },
+            "body": {
+              "content": "{text}",
+              "components": [
+                {
+                  "type": 1,
+                  "components": "{actions}"
+                }
+              ]
+            },
+            "static_body": {
+              "allowed_mentions": {
+                "parse": []
+              }
+            },
+            "button": {
+              "type": 2,
+              "label": "{action.label}",
+              "custom_id": "{action.id}"
+            },
+            "styles": {
+              "default": {
+                "style": 2
+              },
+              "primary": {
+                "style": 1
+              },
+              "danger": {
+                "style": 4
+              }
+            },
+            "id": "{body.id}",
+            "error": "{body.message}"
+          },
+          "update": {
+            "credential": "bot_token",
+            "request": "PATCH /api/v10/webhooks/{address.route}/{address.thread}/messages/{message}",
+            "body": {
+              "content": "{text}"
+            },
+            "static_body": {
+              "components": [],
+              "allowed_mentions": {
+                "parse": []
+              }
+            },
+            "id": "{body.id}",
+            "error": "{body.message}"
+          },
+          "receive": [
+            {
+              "event": "3",
+              "when": {
+                "{body.context}": "0",
+                "{body.data.component_type}": "2"
+              },
+              "kind": "shared",
+              "space": "{body.channel_id}",
+              "thread": [
+                "{body.token}"
+              ],
+              "id": "{body.id}",
+              "sender": "{body.member.user.id}",
+              "action": "{body.data.custom_id}",
+              "message": "{body.message.id}",
+              "acknowledge": {
+                "type": 6
+              }
+            },
+            {
+              "event": "3",
+              "when": {
+                "{body.context}": "1",
+                "{body.data.component_type}": "2"
+              },
+              "kind": "direct",
+              "space": "{body.channel_id}",
+              "thread": [
+                "{body.token}"
+              ],
+              "id": "{body.id}",
+              "sender": "{body.user.id}",
+              "action": "{body.data.custom_id}",
+              "message": "{body.message.id}",
+              "acknowledge": {
+                "type": 6
+              }
+            },
+            {
+              "event": "3",
+              "when": {
+                "{body.context}": "2",
+                "{body.data.component_type}": "2"
+              },
+              "kind": "shared",
+              "space": "{body.channel_id}",
+              "thread": [
+                "{body.token}"
+              ],
+              "id": "{body.id}",
+              "sender": "{body.user.id}",
+              "action": "{body.data.custom_id}",
+              "message": "{body.message.id}",
+              "acknowledge": {
+                "type": 6
+              }
+            }
+          ]
         }
       }
     },
@@ -255,7 +373,9 @@ export default {
           "https://docs.discord.com/developers/resources/message#create-message",
           "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/interactions/receiving-and-responding.mdx",
           "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/resources/webhook.mdx",
-          "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/resources/message.mdx"
+          "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/resources/message.mdx",
+          "https://docs.discord.com/developers/components/reference#button",
+          "https://docs.discord.com/developers/interactions/receiving-and-responding#interaction-response-object-interaction-callback-type"
         ]
       }
     }

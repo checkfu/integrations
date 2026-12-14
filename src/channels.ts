@@ -1,3 +1,5 @@
+import type { ChannelAction } from "./channel-messages.js"
+import { interpretAction } from "./channel-rules.js"
 import { channels } from "./generated/channels.js"
 import { decodeHex } from "./signatures.js"
 import { verifyEd25519 } from "./webhook-ed25519.js"
@@ -75,6 +77,16 @@ export type DiscordInteraction =
 			readonly token: string
 			readonly sentAt: number
 	  }
+	| {
+			/**
+			 * A press of a button sent with `channelActionRequest`. Return `acknowledgement` as the
+			 * JSON response body, then edit the message with `channelActionUpdateRequest` and this
+			 * action as the address: its `route` is the application and its `thread` the press's
+			 * interaction token, valid for 15 minutes.
+			 */
+			readonly kind: "action"
+			readonly action: ChannelAction & { readonly route: string; readonly acknowledgement: string }
+	  }
 
 /** Authenticates the delivery and projects only the fields needed to route a guild slash command. */
 export async function receiveDiscordInteraction(
@@ -94,6 +106,25 @@ export async function receiveDiscordInteraction(
 	}
 	if (payload.type === 1) {
 		return { kind: "ping" }
+	}
+	if (payload.type === 3) {
+		const surface = channels.discord.surface
+		const applicationId = payload.application_id
+		const pressed = isDiscordId(applicationId)
+			? interpretAction(surface, "signature", "3", payload, null, null)
+			: null
+		const action = pressed?.action
+		return action === undefined ||
+			!isDiscordId(applicationId) ||
+			pressed?.account !== applicationId ||
+			action.acknowledgement === undefined ||
+			action.thread === null ||
+			!validToken(action.thread)
+			? { kind: "ignored" }
+			: {
+					kind: "action",
+					action: { ...action, route: applicationId, acknowledgement: action.acknowledgement },
+				}
 	}
 	const {
 		id,

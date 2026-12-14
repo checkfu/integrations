@@ -699,7 +699,8 @@ export const webhooks = {
     ],
     "signedEventKeys": [
       "message",
-      "delivery"
+      "delivery",
+      "postback"
     ]
   },
   "fathom": {
@@ -1221,7 +1222,8 @@ export const webhooks = {
       "Subscribe the Instagram professional account to the messages field."
     ],
     "signedEventKeys": [
-      "message"
+      "message",
+      "postback"
     ]
   },
   "intercom": {

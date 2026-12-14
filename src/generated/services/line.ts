@@ -219,6 +219,85 @@ export default {
             ]
           },
           "error": "{body.message}"
+        },
+        "actions": {
+          "max_actions": 4,
+          "max_label": 20,
+          "max_id": 300,
+          "max_text": 160,
+          "post": {
+            "credential": "channel_access_token",
+            "request": "POST /v2/bot/message/push",
+            "body": {
+              "to": "{address.space}",
+              "messages": [
+                {
+                  "type": "template",
+                  "altText": "{text}",
+                  "template": {
+                    "type": "buttons",
+                    "text": "{text}",
+                    "actions": "{actions}"
+                  }
+                }
+              ]
+            },
+            "button": {
+              "type": "postback",
+              "label": "{action.label}",
+              "data": "{action.id}"
+            },
+            "id": "{body.sentMessages.0.id}",
+            "error": "{body.message}"
+          },
+          "receive": [
+            {
+              "event": "postback",
+              "when": {
+                "{body.source.type}": "user",
+                "{body.mode}": "active"
+              },
+              "kind": "direct",
+              "space": "{body.source.userId}",
+              "id": "{delivery.id}",
+              "sender": "{body.source.userId}",
+              "action": "{body.postback.data}"
+            },
+            {
+              "event": "postback",
+              "when": {
+                "{body.source.type}": "group",
+                "{body.mode}": "active"
+              },
+              "kind": "shared",
+              "space": "{body.source.groupId}",
+              "id": "{delivery.id}",
+              "sender": "{body.source.userId}",
+              "action": "{body.postback.data}"
+            },
+            {
+              "event": "postback",
+              "when": {
+                "{body.source.type}": "room",
+                "{body.mode}": "active"
+              },
+              "kind": "shared",
+              "space": "{body.source.roomId}",
+              "id": "{delivery.id}",
+              "sender": "{body.source.userId}",
+              "action": "{body.postback.data}"
+            }
+          ]
+        },
+        "typing": {
+          "credential": "channel_access_token",
+          "request": "POST /v2/bot/chat/loading/start",
+          "body": {
+            "chatId": "{address.space}"
+          },
+          "static_body": {
+            "loadingSeconds": 20
+          }
         }
       }
     },
@@ -283,7 +362,10 @@ export default {
           "https://developers.line.biz/en/docs/messaging-api/sending-messages/",
           "https://developers.line.biz/en/docs/messaging-api/text-character-count/",
           "https://raw.githubusercontent.com/line/line-openapi/main/webhook.yml",
-          "https://raw.githubusercontent.com/line/line-openapi/main/messaging-api.yml"
+          "https://raw.githubusercontent.com/line/line-openapi/main/messaging-api.yml",
+          "https://developers.line.biz/en/reference/messaging-api/#display-a-loading-indicator",
+          "https://developers.line.biz/en/reference/messaging-api/#buttons",
+          "https://developers.line.biz/en/reference/messaging-api/#postback-event"
         ]
       }
     }
