@@ -208,10 +208,12 @@ reference:
             id: "{delivery.id}"
             sender: "{body.source.userId}"
             action: "{body.postback.data}"
-      # LINE shows its loading animation only in a one-to-one chat; in a group the request fails.
+      # LINE shows its loading animation only in a one-to-one chat, whose space is a user id
+      # (U followed by 32 hex digits), so a group or room has none.
       typing:
         credential: channel_access_token
         request: POST /v2/bot/chat/loading/start
+        space_starts_with: U
         body:
           chatId: "{address.space}"
         static_body:
@@ -269,6 +271,7 @@ reference:
         - https://raw.githubusercontent.com/line/line-openapi/main/webhook.yml
         - https://raw.githubusercontent.com/line/line-openapi/main/messaging-api.yml
         - https://developers.line.biz/en/reference/messaging-api/#display-a-loading-indicator
+        - https://developers.line.biz/en/docs/messaging-api/getting-user-ids/
         - https://developers.line.biz/en/reference/messaging-api/#buttons
         - https://developers.line.biz/en/reference/messaging-api/#postback-event
         - https://developers.line.biz/en/reference/messaging-api/#set-webhook-endpoint-url

@@ -484,13 +484,15 @@ reference:
             ok: true
           error: "{body.error}"
         receive:
+          # A press names no conversation type, so a direct message is told by its D channel id,
+          # which Slack assigns; a channel's name is chosen by people and proves nothing.
           - decode: payload
             when:
               "{body.type}": block_actions
-              "{body.channel.name}": directmessage
             kind: direct
             route: "{body.team.id}"
             space: "{body.channel.id}"
+            space_starts_with: D
             thread:
               - "{body.message.thread_ts}"
             id: "{body.channel.id}:{body.actions.0.action_ts}"
@@ -542,6 +544,7 @@ reference:
             socket_mode_enabled: false
             token_rotation_enabled: false
       # Slack shows a status line only under a thread, so a conversation without one has none.
+      # chat:write is the scope the method documents; assistant:write is being retired for it.
       typing:
         credential: bot_token
         request: POST /api/assistant.threads.setStatus
@@ -731,6 +734,9 @@ reference:
         - https://docs.slack.dev/apis/events-api/#callback-field-overview
         - https://docs.slack.dev/reference/methods/auth.test/
         - https://docs.slack.dev/reference/methods/assistant.threads.setStatus
+        - https://docs.slack.dev/changelog/2026/03/05/set-status-scope-update
+        - https://docs.slack.dev/apis/web-api/using-the-conversations-api
+        - https://docs.slack.dev/app-manifests/configuring-apps-with-app-manifests
         - https://docs.slack.dev/reference/block-kit/block-elements/button-element
         - https://docs.slack.dev/reference/interaction-payloads/block_actions-payload
         - https://docs.slack.dev/reference/methods/chat.update

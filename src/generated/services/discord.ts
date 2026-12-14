@@ -255,7 +255,7 @@ export default {
           },
           "update": {
             "credential": "bot_token",
-            "request": "PATCH /api/v10/webhooks/{address.route}/{address.thread}/messages/{message}",
+            "request": "PATCH /api/v10/webhooks/{address.route}/{address.thread}/messages/@original",
             "body": {
               "content": "{text}"
             },

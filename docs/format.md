@@ -696,7 +696,9 @@ are available as typed JavaScript objects through the per-definition exports.
   which the host passes as `message` in the third argument to
   `channelTypingRequest`. `requires` lists `address.thread` or `message` when
   the vendor's indicator cannot be shown without it; the request is then null
-  when the value is missing. A response is accepted on any 2xx status when the
+  when the value is missing. `space_starts_with` is fixed text the space id
+  must begin with, for a vendor that shows the indicator only in one kind of
+  conversation; for another space the request is null. A response is accepted on any 2xx status when the
   rule has neither `expect` nor `id`.
 - A channel request can set `json: true` to send its body as JSON when the
   API's other requests are forms, and list the vendor `scopes` it needs for an
@@ -713,11 +715,14 @@ are available as typed JavaScript objects through the per-definition exports.
   `layout` set to `rows` puts each button in a row of its own. `id_after` keeps what
   follows the last occurrence of fixed text in the receipt id. The optional
   `update` request replaces the buttons with text, naming the message as
-  `{message}`, which may also be a whole path segment; without it
+  `{message}`, which may also be a whole path segment, or ending its path in
+  `/{address.thread}/messages/@original` where the press's token names the
+  pressed message; without it
   `channelActionUpdateRequest` returns null. Each `receive` rule reads a press
   from a delivery verified like a message: `event`, `each`, `when` and
   `skip_when` select it as for a message, `decode` names a form field that
-  holds the press as JSON, and `kind`, `space`, `space_prefix`, `thread`,
+  holds the press as JSON, `space_starts_with` is fixed text the space id
+  must begin with for the rule to match, and `kind`, `space`, `space_prefix`, `thread`,
   `id`, `sender`, the pressed `action`, the pressed `message` (with
   `message_after`) and an optional `route` are templates. `acknowledge` is the
   JSON body the host returns as its response to the press.

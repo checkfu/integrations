@@ -97,7 +97,12 @@ export function interpretAction(
 		const read = (name: string) =>
 			name.startsWith("item.") ? receiptField(nested?.item, name.slice(5)) : readBody(name)
 		const render = (template: string) => renderValue(template, (name) => textValue(read(name)))
-		if (body === undefined || !conditionsMatch(rule.when, render, read)) {
+		if (
+			body === undefined ||
+			!conditionsMatch(rule.when, render, read) ||
+			(rule.space_starts_with !== undefined &&
+				render(rule.space)?.startsWith(rule.space_starts_with) !== true)
+		) {
 			continue
 		}
 		const skipped = rule.skip_when?.some((conditions) =>

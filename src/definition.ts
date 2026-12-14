@@ -606,6 +606,8 @@ export interface ChannelRequest {
 	readonly json?: true
 	/** Values the request cannot be sent without. Without one of them there is no request. */
 	readonly requires?: ReadonlyArray<"address.thread" | "message">
+	/** Fixed text the space id begins with; for another space there is no request. */
+	readonly space_starts_with?: string
 	/** Scopes the vendor's app needs for this request, for an app manifest. */
 	readonly scopes?: ReadonlyArray<string>
 }
@@ -645,6 +647,8 @@ export interface ChannelActionReceiveRule {
 	readonly kind: "direct" | "shared"
 	readonly space: string
 	readonly space_prefix?: string
+	/** Fixed text the space id begins with; a press in a space without it does not match. */
+	readonly space_starts_with?: string
 	readonly thread?: ReadonlyArray<string>
 	readonly id: string
 	readonly sender: string

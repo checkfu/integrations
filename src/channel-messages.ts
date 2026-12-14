@@ -1117,7 +1117,8 @@ export async function readChannelActionUpdate(
 /**
  * Prepare a typing indication for the authorized conversation when the channel defines one.
  * `message` is the id of the message being answered, for a vendor whose indicator is tied to it.
- * A channel whose indicator needs a thread or a message the caller does not have returns null.
+ * A channel whose indicator needs a thread or a message the caller does not have, or that shows
+ * none in this kind of conversation, returns null.
  */
 export function channelTypingRequest(
 	source: CatalogChannelSource,
@@ -1134,7 +1135,8 @@ export function channelTypingRequest(
 	}
 	if (
 		(typing.requires?.includes("address.thread") === true && address.thread === null) ||
-		(typing.requires?.includes("message") === true && (message === undefined || message === ""))
+		(typing.requires?.includes("message") === true && (message === undefined || message === "")) ||
+		(typing.space_starts_with !== undefined && !address.space.startsWith(typing.space_starts_with))
 	) {
 		return null
 	}

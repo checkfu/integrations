@@ -134,6 +134,15 @@ void test("an indicator tied to a thread or a message has no request without it"
 	)
 })
 
+void test("LINE shows its loading animation only in a one-to-one chat", () => {
+	// https://developers.line.biz/en/reference/messaging-api/#display-a-loading-indicator
+	// https://developers.line.biz/en/docs/messaging-api/getting-user-ids/
+	for (const space of ["Ca56f94637c", "Ra8dbf4c2f1"]) {
+		assert.equal(channelTypingRequest("line", { space, thread: null }), null, space)
+	}
+	assert.ok(channelTypingRequest("line", { space: "U4af4980629", thread: null }))
+})
+
 void test("a channel whose vendor has no indicator has no typing rule", () => {
 	for (const source of ["agentmail", "github", "google-chat", "linear", "linq", "viber"]) {
 		assert.equal(channelTypingRequest(source, { space: "space", thread: null }), null, source)

@@ -163,7 +163,7 @@ export const channels = {
         },
         "update": {
           "credential": "bot_token",
-          "request": "PATCH /api/v10/webhooks/{address.route}/{address.thread}/messages/{message}",
+          "request": "PATCH /api/v10/webhooks/{address.route}/{address.thread}/messages/@original",
           "body": {
             "content": "{text}"
           },
@@ -517,7 +517,7 @@ export const channels = {
           "credential": "service_account",
           "request": "PATCH /v1/spaces/{address.space}/messages/{message}",
           "query": {
-            "updateMask": "text,cards_v2"
+            "updateMask": "text,cardsV2"
           },
           "body": {
             "text": "{text}"
@@ -789,6 +789,7 @@ export const channels = {
       "typing": {
         "credential": "channel_access_token",
         "request": "POST /v2/bot/chat/loading/start",
+        "space_starts_with": "U",
         "body": {
           "chatId": "{address.space}"
         },
@@ -1550,12 +1551,12 @@ export const channels = {
           {
             "decode": "payload",
             "when": {
-              "{body.type}": "block_actions",
-              "{body.channel.name}": "directmessage"
+              "{body.type}": "block_actions"
             },
             "kind": "direct",
             "route": "{body.team.id}",
             "space": "{body.channel.id}",
+            "space_starts_with": "D",
             "thread": [
               "{body.message.thread_ts}"
             ],

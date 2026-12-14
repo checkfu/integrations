@@ -704,6 +704,9 @@ function containsActions(value: unknown): boolean {
 	return value !== null && typeof value === "object" && Object.values(value).some(containsActions)
 }
 
+const fixedSpaceStart = (value: unknown) =>
+	typeof value === "string" && /^[A-Za-z0-9_.~/-]{1,64}$/u.test(value)
+
 function validateChannelActions(actions: unknown, path: string) {
 	if (
 		!isMapping(actions) ||
@@ -755,9 +758,12 @@ function validateChannelActions(actions: unknown, path: string) {
 			!nonempty(update.credential) ||
 			!/^(?:POST|PUT|PATCH) \//u.test(String(update.request)) ||
 			!isMapping(update.body) ||
-			!JSON.stringify(update).includes("{message}"))
+			!(
+				JSON.stringify(update).includes("{message}") ||
+				String(update.request).endsWith("/{address.thread}/messages/@original")
+			))
 	) {
-		throw new Error(`${path}.update: expected a write that names {message}`)
+		throw new Error(`${path}.update: expected a write that names {message} or the pressed message`)
 	}
 	if (!Array.isArray(actions.receive)) {
 		throw new Error(`${path}.receive: expected press rules`)
@@ -771,6 +777,7 @@ function validateChannelActions(actions: unknown, path: string) {
 			(rule.each !== undefined && !nonempty(rule.each)) ||
 			(rule.decode !== undefined && !jsonField(rule.decode)) ||
 			(rule.message_after !== undefined && !nonempty(rule.message_after)) ||
+			(rule.space_starts_with !== undefined && !fixedSpaceStart(rule.space_starts_with)) ||
 			(rule.acknowledge !== undefined && !isMapping(rule.acknowledge)) ||
 			(rule.thread !== undefined &&
 				(!Array.isArray(rule.thread) || !rule.thread.every((part) => nonempty(part))))
@@ -2292,6 +2299,12 @@ function validateSurface(
 						))
 				) {
 					throw new Error(`${path}.${field}.requires: expected values the typing request uses`)
+				}
+				if (
+					request.space_starts_with !== undefined &&
+					(field !== "typing" || !fixedSpaceStart(request.space_starts_with))
+				) {
+					throw new Error(`${path}.${field}.space_starts_with: expected fixed text on typing`)
 				}
 				if (
 					request.query !== undefined &&

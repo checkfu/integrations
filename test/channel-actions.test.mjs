@@ -1,5 +1,8 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { test } from "node:test"
+import { parse } from "yaml"
+import { validateReference } from "../scripts/catalog-yaml.mjs"
 import { channels } from "@checkfu/integrations/channels"
 import {
 	channelActionLimits,
@@ -126,7 +129,7 @@ const posts = [
 		receipt: { id: "333", channel_id: "222" },
 		id: "333",
 		update: {
-			url: "https://discord.com/api/v10/webhooks/111/aW50ZXJhY3Rpb246dG9rZW4/messages/333",
+			url: "https://discord.com/api/v10/webhooks/111/aW50ZXJhY3Rpb246dG9rZW4/messages/@original",
 			method: "PATCH",
 			body: { components: [], allowed_mentions: { parse: [] }, content: "Approved" },
 			ok: { id: "333" },
@@ -230,7 +233,7 @@ const posts = [
 		receipt: { name: "spaces/AAAA/messages/BBBB.BBBB" },
 		id: "BBBB.BBBB",
 		update: {
-			url: "https://chat.googleapis.com/v1/spaces/AAAA/messages/BBBB.BBBB?updateMask=text%2Ccards_v2",
+			url: "https://chat.googleapis.com/v1/spaces/AAAA/messages/BBBB.BBBB?updateMask=text%2CcardsV2",
 			method: "PATCH",
 			body: { cardsV2: [], text: "Approved" },
 			ok: { name: "spaces/AAAA/messages/BBBB.BBBB" },
@@ -530,6 +533,14 @@ void test("a Slack button press is read from the signed interactivity form", asy
 		{ nowMs },
 	)
 	assert.equal(shared?.[0]?.actions?.[0]?.kind, "shared")
+	// A channel anyone can name "directmessage" is still a channel.
+	const named = await receiveChannelDeliveries(
+		"slack",
+		await slackRequest(slackPress({ id: "C0CA6", name: "directmessage" })),
+		slackSecret,
+		{ nowMs },
+	)
+	assert.equal(named?.[0]?.actions?.[0]?.kind, "shared")
 	assert.equal(
 		await receiveChannelDeliveries(
 			"slack",
@@ -869,4 +880,29 @@ void test("a Discord button press is read from the signed interaction with its a
 		JSON.stringify({ ...press, data: { ...press.data, custom_id: "deny" } }),
 	)
 	assert.equal(await receiveDiscordInteraction(forged, publicKey, nowMs), null)
+})
+
+void test("a definition names the pressed message and fixes the space starts it reads", () => {
+	const definition = (id) =>
+		parse(readFileSync(new URL(`../catalog/services/${id}.yaml`, import.meta.url), "utf8"))
+	const refused = (id, change, pattern) => {
+		const { reference } = definition(id)
+		change(reference.surfaces.channel)
+		assert.throws(() => validateReference(reference, "services"), pattern)
+	}
+	for (const id of ["discord", "line", "slack"]) {
+		assert.doesNotThrow(() => validateReference(definition(id).reference, "services"), id)
+	}
+	refused(
+		"discord",
+		(channel) => (channel.actions.update.request = "PATCH /api/v10/channels/{address.space}"),
+		/update/u,
+	)
+	refused(
+		"slack",
+		(channel) => (channel.actions.receive[0].space_starts_with = "{body.x}"),
+		/press rule/u,
+	)
+	refused("line", (channel) => (channel.typing.space_starts_with = ""), /space_starts_with/u)
+	refused("line", (channel) => (channel.reply.space_starts_with = "U"), /reply\.space_starts_with/u)
 })

@@ -154,8 +154,8 @@ reference:
         id: "{body.id}"
         error: "{body.message}"
       # Buttons go on a follow-up to the interaction, five to an action row; the press is a
-      # MESSAGE_COMPONENT interaction, acknowledged with a deferred update so the message stays as
-      # it is until the edit.
+      # MESSAGE_COMPONENT interaction, acknowledged with a deferred update (type 6) so the message
+      # stays as it is until the edit, which goes to the press's original response with its token.
       actions:
         max_actions: 5
         max_label: 80
@@ -188,7 +188,7 @@ reference:
           error: "{body.message}"
         update:
           credential: bot_token
-          request: PATCH /api/v10/webhooks/{address.route}/{address.thread}/messages/{message}
+          request: PATCH /api/v10/webhooks/{address.route}/{address.thread}/messages/@original
           body:
             content: "{text}"
           static_body:

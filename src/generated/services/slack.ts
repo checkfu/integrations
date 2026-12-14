@@ -783,12 +783,12 @@ export default {
             {
               "decode": "payload",
               "when": {
-                "{body.type}": "block_actions",
-                "{body.channel.name}": "directmessage"
+                "{body.type}": "block_actions"
               },
               "kind": "direct",
               "route": "{body.team.id}",
               "space": "{body.channel.id}",
+              "space_starts_with": "D",
               "thread": [
                 "{body.message.thread_ts}"
               ],
@@ -1055,6 +1055,9 @@ export default {
           "https://docs.slack.dev/apis/events-api/#callback-field-overview",
           "https://docs.slack.dev/reference/methods/auth.test/",
           "https://docs.slack.dev/reference/methods/assistant.threads.setStatus",
+          "https://docs.slack.dev/changelog/2026/03/05/set-status-scope-update",
+          "https://docs.slack.dev/apis/web-api/using-the-conversations-api",
+          "https://docs.slack.dev/app-manifests/configuring-apps-with-app-manifests",
           "https://docs.slack.dev/reference/block-kit/block-elements/button-element",
           "https://docs.slack.dev/reference/interaction-payloads/block_actions-payload",
           "https://docs.slack.dev/reference/methods/chat.update",

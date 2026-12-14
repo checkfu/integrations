@@ -315,6 +315,7 @@ export default {
         "typing": {
           "credential": "channel_access_token",
           "request": "POST /v2/bot/chat/loading/start",
+          "space_starts_with": "U",
           "body": {
             "chatId": "{address.space}"
           },
@@ -387,6 +388,7 @@ export default {
           "https://raw.githubusercontent.com/line/line-openapi/main/webhook.yml",
           "https://raw.githubusercontent.com/line/line-openapi/main/messaging-api.yml",
           "https://developers.line.biz/en/reference/messaging-api/#display-a-loading-indicator",
+          "https://developers.line.biz/en/docs/messaging-api/getting-user-ids/",
           "https://developers.line.biz/en/reference/messaging-api/#buttons",
           "https://developers.line.biz/en/reference/messaging-api/#postback-event",
           "https://developers.line.biz/en/reference/messaging-api/#set-webhook-endpoint-url"

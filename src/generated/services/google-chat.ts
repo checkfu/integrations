@@ -218,7 +218,7 @@ export default {
             "credential": "service_account",
             "request": "PATCH /v1/spaces/{address.space}/messages/{message}",
             "query": {
-              "updateMask": "text,cards_v2"
+              "updateMask": "text,cardsV2"
             },
             "body": {
               "text": "{text}"

@@ -10,7 +10,7 @@ fields, and functions under **Breaking**, along with migration instructions.
   argument, `{ message }`, the id of the message being answered: WhatsApp's
   indicator is tied to it (and marks it read), and Slack's status needs a
   thread, so each returns null without it. LINE's loading animation works only
-  in a one-to-one chat. Discord has no rule: a deferred interaction already
+  in a one-to-one chat, so a group or room gets null. Discord has no rule: a deferred interaction already
   shows that the app is thinking. Google Chat, Viber, Linq, AgentMail, GitHub
   and Linear have no indicator a bot can send. A typing response is accepted
   on any 2xx when its rule reads nothing from it.
@@ -30,7 +30,9 @@ fields, and functions under **Breaking**, along with migration instructions.
   (`{ id, kind, sender, action, message, space, thread, route?, base?,
   acknowledgement? }`), verified as messages are; the field is absent when a
   delivery has none. `acknowledgement` is the JSON body the host returns to
-  the vendor (Telegram answers the callback query in it).
+  the vendor (Telegram answers the callback query in it). A Slack press is
+  direct only in a channel whose id starts with D; Discord's edit goes to the
+  press's original response.
   `receiveDiscordInteraction` returns `{ kind: "action", action }` for a
   button press, with `route` set to the application and the acknowledgement
   `{"type":6}`. Messenger and Instagram admit the `postback` event type.
@@ -47,7 +49,8 @@ fields, and functions under **Breaking**, along with migration instructions.
   messages tab and interactivity, Discord's the install settings, and Google
   Chat's the app's visibility.
 - Channel requests gain `json` (send JSON to an API whose other requests are
-  forms), `requires` on a typing rule, `{message}` as a path segment, and fixed
+  forms), `requires` and `space_starts_with` on a typing rule,
+  `space_starts_with` on a press rule, `{message}` as a path segment, and fixed
   query values with a comma. `apiRequest` takes `json`.
 - Discord's definition drops its `handshake`: a generic handshake cannot return
   the PING body `{"type":1}`, which `discordInteractionResponses.pong` gives.
