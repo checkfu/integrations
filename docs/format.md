@@ -710,7 +710,7 @@ are available as typed JavaScript objects through the per-definition exports.
   whose body places the rendered buttons where it says `{actions}`; `button`
   is one button with `{action.id}` and `{action.label}`, `styles` lists the
   fields merged into a button for `default`, `primary` and `danger`, and
-  `layout: rows` puts each button in a row of its own. `id_after` keeps what
+  `layout` set to `rows` puts each button in a row of its own. `id_after` keeps what
   follows the last occurrence of fixed text in the receipt id. The optional
   `update` request replaces the buttons with text, naming the message as
   `{message}`, which may also be a whole path segment; without it
