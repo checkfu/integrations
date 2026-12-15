@@ -44,7 +44,7 @@ export default {
           "In Mailgun, open the webhook settings of your sending domain, or of the account, and add the following URL for each event type you want to receive.",
           "Enter this as the webhook URL: {events_url}",
           "The URL must use a trusted, CA-signed SSL certificate, not a self-signed one. US and EU regions are isolated, so create the webhook in the region your domain is in.",
-          "Copy the HTTP webhook signing key (Control Panel, Settings, API Security) into the box below."
+          "Copy the HTTP webhook signing key (Control Panel, Settings, API Security)."
         ],
         "by_hand": true,
         "verify": {

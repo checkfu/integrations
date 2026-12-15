@@ -327,3 +327,56 @@ void test("preserves the upstream Basic and path credential send forms", () => {
 		)
 	}
 })
+
+// A host returns these steps from its API, prints them in a terminal and shows them in a UI, so
+// a step says what to do at the vendor, never where something goes in one host's screens.
+const hostPhrasing =
+	/\bbox(?:es)?\s+below\b|\bbelow(?:[.,]|$)|\band\s+connect\b|\bhere\b|\bthis\s+(?:page|form|screen)\b/iu
+
+void test("no setup step or credential help points at one host's screens", () => {
+	for (const { folder, file, reference } of catalog) {
+		const texts = [
+			...(reference?.surfaces?.events?.setup ?? []).map((step) =>
+				typeof step === "string" ? step : step.text,
+			),
+			...Object.values(reference?.credentials ?? {}).flatMap((credential) => [
+				...(credential?.client?.setup ?? []),
+				...(credential?.fields ?? []).flatMap((field) => field.help ?? []),
+			]),
+		]
+		for (const text of texts) {
+			assert.doesNotMatch(text, hostPhrasing, `${folder}/${file}`)
+		}
+	}
+})
+
+void test("a setup step marked always needs a registration and cannot name the events address", () => {
+	const reference = referenceFixture()
+	const events = /** @type {any} */ (reference.surfaces.events)
+	const registers = {
+		credential: "oauth",
+		request: "POST /hooks",
+		body: { url: "{events_url}" },
+		secret: { held: true },
+	}
+	events.setup = ["Copy the signing secret.", { text: "Install the app.", when: "always" }]
+	assert.throws(
+		() => validateReference(reference, "services"),
+		/reference\.surfaces\.events\.setup\.1\.when: always needs a subscribe request/u,
+	)
+	events.subscribe = registers
+	assert.doesNotThrow(() => validateReference(reference, "services"))
+	for (const [step, message] of /** @type {Array<[unknown, RegExp]>} */ ([
+		[{ text: "Install the app.", when: "manual" }, /setup\.1\.when: expected always/u],
+		[{ text: "Install the app." }, /setup\.1\.when: expected always/u],
+		[{ text: " ", when: "always" }, /setup\.1: expected a step's text/u],
+		[{ text: "Install the app.", when: "always", note: "x" }, /setup\.1: expected a step's text/u],
+		[{ text: "Enter {events_url}.", when: "always" }, /setup\.1: a step naming \{events_url\}/u],
+		["", /setup\.1: expected a step's text/u],
+	])) {
+		events.setup = ["Copy the signing secret.", step]
+		assert.throws(() => validateReference(reference, "services"), message)
+	}
+	events.setup = []
+	assert.throws(() => validateReference(reference, "services"), /setup: expected a list of steps/u)
+})

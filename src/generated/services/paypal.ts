@@ -49,7 +49,7 @@ export default {
         "client_auth": "client_secret_basic",
         "client": {
           "setup": [
-            "Create a PayPal REST API app for the live environment, and copy its client ID and secret into the boxes below."
+            "Create a PayPal REST API app for the live environment, and copy its client ID and secret."
           ]
         }
       }

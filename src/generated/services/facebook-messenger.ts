@@ -108,7 +108,7 @@ export default {
         ],
         "requires": "A Meta app with the Messenger product, subscribed to the Page's messages field (a POST to the Page's subscribed_apps edge with the Page access token), and set to Live to receive notifications for people other than the app's own roles.",
         "setup": [
-          "Copy the App Secret of your Meta app from the Meta App Dashboard into the box below and connect.",
+          "Copy the App Secret of your Meta app from the Meta App Dashboard.",
           "In the App Dashboard, go to Products, Messenger, Settings, and enter this address in the Callback URL field: {events_url}",
           "Enter the same verification token configured on the receiver, then choose Verify and save. The verification token is separate from the App Secret.",
           "Subscribe the Page to the messages field."

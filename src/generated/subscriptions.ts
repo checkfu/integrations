@@ -940,13 +940,6 @@ export const subscriptions = {
         "help": "Enter the subdomain of the team or workspace you use to access the API.",
         "placeholder": "myteam",
         "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
-      },
-      {
-        "id": "workspace_id",
-        "label": "Workspace ID",
-        "help": "Enter the numeric ID for the workspace the token can read.",
-        "placeholder": "12345",
-        "pattern": "^[1-9][0-9]{0,15}$"
       }
     ],
     "types": [
@@ -1185,7 +1178,11 @@ export const subscriptions = {
       "secret": {
         "held": true
       },
-      "response_callback_url": "interactions_endpoint_url"
+      "response_callback_url": "interactions_endpoint_url",
+      "unsubscribe": "PATCH /api/v10/applications/@me",
+      "unsubscribe_body": {
+        "interactions_endpoint_url": null
+      }
     },
     "send": {
       "header": "Authorization",
@@ -5127,14 +5124,6 @@ export const subscriptions = {
   },
   "viber": {
     "base": "https://chatapi.viber.com/pa",
-    "settings": [
-      {
-        "id": "sender_name",
-        "label": "Sender name",
-        "pattern": "^.{1,28}$",
-        "help": "The name Viber shows as the sender of the bot's messages, up to 28 characters. Viber requires it on every message."
-      }
-    ],
     "types": [
       {
         "type": "message"
@@ -5166,6 +5155,9 @@ export const subscriptions = {
       "unsubscribe": "POST /set_webhook",
       "unsubscribe_body": {
         "url": ""
+      },
+      "unsubscribe_expect": {
+        "status": 0
       }
     },
     "send": {

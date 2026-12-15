@@ -274,7 +274,7 @@ export default {
             "Only a Workspace owner or admin can create an app. Click your avatar, choose Settings, then Apps in the sidebar.",
             "Choose Create new app and enter an app name.",
             "Add this redirect URL: {redirect_url}",
-            "Copy the app's client ID and client secret into the boxes below."
+            "Copy the app's client ID and client secret."
           ]
         }
       },

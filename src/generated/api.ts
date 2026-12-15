@@ -1100,7 +1100,7 @@ export const api = {
             "In the sidebar, open OAuth and add this redirect URL: {redirect_url}",
             "On the same OAuth page, under Permission scopes, turn on Full permissions. Asana refuses the sign-in (\"forbidden_scopes\") when the app is not registered for what is asked.",
             "In the sidebar, open Manage distribution. Choose Specific workspaces and add each workspace whose members will sign in, or choose Any workspace. Save changes.",
-            "Copy the client ID and client secret from the OAuth page into the boxes below."
+            "Copy the client ID and client secret from the OAuth page."
           ]
         },
         "refresh": {
@@ -1318,7 +1318,7 @@ export const api = {
             "On the OAuth tab, turn on OAuth 2.0.",
             "Add this address as a redirect URI on the OAuth tab: {redirect_url}",
             "On the Scopes tab, choose the scopes listed for this sign-in.",
-            "Copy the client ID and client secret from the OAuth tab into the boxes below."
+            "Copy the client ID and client secret from the OAuth tab."
           ]
         }
       }
@@ -1845,7 +1845,7 @@ export const api = {
           "setup": [
             "At launchpad.37signals.com/integrations, register an app. You are given a client ID and a client secret.",
             "Enter this as the redirect URI: {redirect_url}",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       }
@@ -2121,7 +2121,7 @@ export const api = {
             "Under Apps and features, select OAuth consumers, then Add consumer.",
             "Enter a name. Set the callback URL to {redirect_url}",
             "Choose the permissions the agent should have, including Webhooks if it will create webhooks, and save.",
-            "Expand the consumer, then copy its key and secret into the boxes below."
+            "Expand the consumer, then copy its key and secret."
           ]
         }
       }
@@ -2256,7 +2256,7 @@ export const api = {
         "client": {
           "setup": [
             "In the Box Developer Console, create a Custom App that uses User Authentication (OAuth 2.0).",
-            "Copy the Client ID and Client Secret into the boxes below.",
+            "Copy the Client ID and Client Secret.",
             "Add this as a redirect URI in the app's configuration: {redirect_url}",
             "Enable the application scopes you need, including manage_webhook if webhooks are to be created through the API."
           ]
@@ -2895,7 +2895,7 @@ export const api = {
             "Enter a name (letters, numbers, hyphens and spaces only), an environment type and one redirect URI.",
             "Use this as the redirect URI: {redirect_url}",
             "Choose at least one scope (webhooks:write and users:read are needed for webhooks and to connect), then create the app.",
-            "Copy the client ID and client secret into the boxes below. Calendly shows the secret and the webhook signing key once, so save the signing key as well."
+            "Copy the client ID and client secret. Calendly shows the secret and the webhook signing key once, so save the signing key as well."
           ]
         }
       }
@@ -3483,7 +3483,7 @@ export const api = {
             "Only a Workspace owner or admin can create an app. Click your avatar, choose Settings, then Apps in the sidebar.",
             "Choose Create new app and enter an app name.",
             "Add this redirect URL: {redirect_url}",
-            "Copy the app's client ID and client secret into the boxes below."
+            "Copy the app's client ID and client secret."
           ]
         }
       }
@@ -4806,7 +4806,7 @@ export const api = {
             "In the Docusign developer account, open Apps and Keys and add an app. Its integration key is the client ID.",
             "Under Authentication, add a secret key and copy it when it is shown. Docusign shows its full value only once.",
             "Add this as a redirect URI on the app: {redirect_url}",
-            "Copy the integration key and the secret key into the boxes below.",
+            "Copy the integration key and the secret key.",
             "For the MCP server, Docusign says a production account must request that the integration key be allowed before it can connect."
           ]
         }
@@ -5630,7 +5630,7 @@ export const api = {
         "client": {
           "setup": [
             "Go to figma.com/developers/apps and click Create a new app. Enter a name, select the team or organization the app belongs to, and click Create.",
-            "Copy the Client ID and Client Secret into the boxes below. Figma shows the secret only this once.",
+            "Copy the Client ID and Client Secret. Figma shows the secret only this once.",
             "In the app's configuration, on the OAuth credentials page, click Add a redirect URL and add: {redirect_url}",
             "On the OAuth scopes page, select: current_user:read, file_comments:read, file_comments:write, file_content:read, file_dev_resources:read, file_dev_resources:write, file_metadata:read, file_versions:read, folder_metadata:read, folders:read, library_assets:read, library_content:read, team_library_content:read, webhooks:read and webhooks:write.",
             "On the Publish page keep the app private, which is the default. Figma says the operations that need folders:read cannot be used with public apps, and it reviews a public app before it can sign anyone in.",
@@ -6267,7 +6267,7 @@ export const api = {
             "On the app's Features tab choose Add feature, then OAuth, then Enable OAuth.",
             "Under Add Redirect URL, add this address: {redirect_url}",
             "Choose the features, namespaces and permissions the token needs, then save.",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       }
@@ -6568,7 +6568,7 @@ export const api = {
             "Register a GitHub App at github.com/settings/apps/new.",
             "Set its callback URL to: {redirect_url}",
             "Choose the repository and account permissions the agent should have.",
-            "Generate a client secret, then copy the client ID and secret into the boxes below."
+            "Generate a client secret, then copy the client ID and secret."
           ]
         },
         "refresh": {
@@ -6647,7 +6647,7 @@ export const api = {
             "On the GitLab you entered above (gitlab.com, or your self-managed or Dedicated instance; register the application on that same one), select your avatar, then Edit profile, then Access > Applications, and choose Add new application.",
             "Enter a name, and as the Redirect URI enter: {redirect_url}",
             "Select the api scope, then Save application.",
-            "Copy the Application ID (the client ID) and the Secret into the boxes below."
+            "Copy the Application ID (the client ID) and the Secret."
           ]
         },
         "refresh": {
@@ -6695,7 +6695,7 @@ export const api = {
             "Open the Google Auth Platform Clients page (https://console.developers.google.com/auth/clients) and choose Create Client.",
             "Select the Web application application type.",
             "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       }
@@ -6967,7 +6967,7 @@ export const api = {
             "Select the Web application application type.",
             "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
             "Enable the Google Analytics Admin API in the same Google Cloud project.",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       }
@@ -7191,7 +7191,7 @@ export const api = {
             "Open the Google Auth Platform Clients page (https://console.developers.google.com/auth/clients) and choose Create Client.",
             "Select the Web application application type.",
             "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       }
@@ -7241,7 +7241,7 @@ export const api = {
             "Open the Google Auth Platform Clients page (https://console.developers.google.com/auth/clients) and choose Create Client.",
             "Select the Web application application type.",
             "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       }
@@ -7448,7 +7448,7 @@ export const api = {
             "Open the Google Auth Platform Clients page (https://console.developers.google.com/auth/clients) and choose Create Client.",
             "Select the Web application application type.",
             "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       }
@@ -7702,7 +7702,7 @@ export const api = {
             "Open the Google Auth Platform Clients page (https://console.developers.google.com/auth/clients) and choose Create Client.",
             "Select the Web application application type.",
             "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       }
@@ -8624,7 +8624,7 @@ export const api = {
           "setup": [
             "In Help Scout, open Your Profile, then My apps, and choose Create My App.",
             "Set the Redirection URL to this address: {redirect_url}",
-            "Copy the app ID (client ID) and app secret into the boxes below."
+            "Copy the app ID (client ID) and app secret."
           ]
         }
       }
@@ -9068,7 +9068,7 @@ export const api = {
             "In the same file, set auth.requiredScopes to exactly: crm.objects.contacts.read, crm.objects.contacts.write, crm.objects.companies.read, crm.objects.companies.write, crm.objects.deals.read, crm.objects.deals.write, crm.objects.tickets.read, crm.objects.tickets.write. Leave optionalScopes and conditionallyRequiredScopes empty.",
             "Run \"hs project upload\".",
             "In HubSpot, open Development, then Projects, your project, and the app under Project Components. On the Distribution tab choose Add approved account(s) and add the account you want to connect.",
-            "On the app's Auth tab, copy the Client ID and Client secret into the boxes below.",
+            "On the app's Auth tab, copy the Client ID and Client secret.",
             "Sign in as a super admin, or as a user with the HubSpot Marketplace access permission. HubSpot lets only those users install an app."
           ]
         },
@@ -9365,7 +9365,7 @@ export const api = {
             "Tick Use OAuth.",
             "Under Redirect URLs, add: {redirect_url}",
             "Select the permissions the agent should have. Include Read one admin or Read admins, which the connection check needs.",
-            "On the app's Basic Information page, copy the client ID and client secret into the boxes below."
+            "On the app's Basic Information page, copy the client ID and client secret."
           ]
         }
       }
@@ -10071,7 +10071,7 @@ export const api = {
             "In Klaviyo, create a public OAuth app (an owner, admin or manager can do this).",
             "Add this redirect URL to the app's allowlist: {redirect_url}",
             "Add the scopes the agent needs to the app.",
-            "Copy the app's client ID and client secret into the boxes below."
+            "Copy the app's client ID and client secret."
           ]
         }
       }
@@ -11128,7 +11128,7 @@ export const api = {
             "Open the Registered Apps page in your Mailchimp account (us1.admin.mailchimp.com/account/oauth2/) and choose Register An App.",
             "Fill out the form with this redirect URL: {redirect_url}",
             "Choose Create. The client ID and client secret appear at the bottom of the page; the secret is shown only once.",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       }
@@ -11618,7 +11618,7 @@ export const api = {
             "On your Mattermost server, go to Product menu > Integrations, select OAuth 2.0 Applications, then choose Add OAuth 2.0 Application.",
             "Leave Is Public Client set to No. Enter a Display Name, a Description and a Homepage.",
             "Under Callback URLs, enter: {redirect_url}",
-            "Select Save, then copy the Client ID and Client Secret into the boxes below."
+            "Select Save, then copy the Client ID and Client Secret."
           ]
         }
       }
@@ -13148,7 +13148,7 @@ export const api = {
             "In the Okta Admin Console, go to Applications, Applications and choose Create App Integration.",
             "Choose OIDC - OpenID Connect as the sign-in method and Web Application as the application type, with the Authorization Code grant.",
             "Set this as the sign-in redirect URI: {redirect_url}",
-            "Save the app, then copy its client ID and client secret into the boxes below.",
+            "Save the app, then copy its client ID and client secret.",
             "On the app's Okta API Scopes tab, grant the scopes this connection asks for."
           ]
         }
@@ -13363,9 +13363,9 @@ export const api = {
           "setup": [
             "In the Microsoft Entra admin center, open Entra ID, then App registrations, and choose New registration.",
             "Enter a name, choose the supported account types (for personal OneDrive accounts, include personal Microsoft accounts), and select Register.",
-            "Copy the Application (client) ID from the Overview page into the box below.",
+            "Copy the Application (client) ID from the Overview page.",
             "Under Authentication, add a Web redirect URI: {redirect_url}",
-            "Under Certificates and secrets, create a client secret and copy its value into the box below.",
+            "Under Certificates and secrets, create a client secret and copy its value.",
             "Under API permissions, add the delegated Microsoft Graph permissions Files.ReadWrite and User.Read. Work or school accounts that use admin-restricted permissions need an administrator's consent."
           ]
         }
@@ -13754,10 +13754,10 @@ export const api = {
             "Sign in to the Microsoft Entra admin center, go to Entra ID > App registrations and choose New registration.",
             "Name the app. Under Supported account types, choose \"Any Entra ID Tenant + Personal Microsoft accounts\" to allow both work or school and personal sign-ins, or a narrower option if you only need some. The common address this entry uses serves any account type the app allows.",
             "On the app's Overview page, copy the Application (client) ID.",
-            "Under Manage choose Authentication, then Add Redirect URI, select the Web tile and enter the address below, then choose Configure.",
+            "Under Manage choose Authentication, then Add Redirect URI, select the Web tile and enter the redirect address, then choose Configure.",
             "Redirect address: {redirect_url}",
             "Under Certificates & secrets choose New client secret, add it, and copy the secret Value at once; it is shown only once.",
-            "Paste the client ID and the secret value into the boxes below."
+            "Keep the client ID and the secret value."
           ]
         }
       }
@@ -16556,7 +16556,7 @@ export const api = {
           "setup": [
             "In Sentry, open Settings, then API, then Applications (sentry.io/settings/account/api/applications/) and create an application.",
             "Add this under Authorized Redirect URIs: {redirect_url}",
-            "Note the Client ID and generate a Client secret, then copy both into the boxes below."
+            "Note the Client ID and generate a Client secret, then copy both."
           ]
         }
       }
@@ -17104,7 +17104,7 @@ export const api = {
             "In the app's settings, open Agents in the sidebar and switch on Slack Model Context Protocol (MCP) Server.",
             "Open OAuth & Permissions and, under Redirect URLs, add this address and save: {redirect_url}",
             "On the same page, under Scopes, add these as user scopes: canvases:read, canvases:write, channels:history, channels:read, channels:write, chat:write, emoji:read, files:read, files:write, groups:history, groups:read, groups:write, im:history, im:read, im:write, lists:read, lists:write, mpim:history, mpim:read, mpim:write, reactions:read, reactions:write, search:read.files, search:read.im, search:read.mpim, search:read.private, search:read.public, search:read.users, users:read, users:read.email.",
-            "Open Basic Information and, under App Credentials, copy the Client ID and Client Secret into the boxes below."
+            "Open Basic Information and, under App Credentials, copy the Client ID and Client Secret."
           ]
         },
         "refresh": {
@@ -17207,7 +17207,7 @@ export const api = {
             "In Smartsheet, open the Account icon, choose Developer Tools and create a developer profile.",
             "Choose Create New App and enter the app's details.",
             "Set the App redirect URL (also called the callback URL) to: {redirect_url}",
-            "Save, then copy the App client ID and App secret into the boxes below."
+            "Save, then copy the App client ID and App secret."
           ]
         }
       }
@@ -17703,7 +17703,7 @@ export const api = {
           "setup": [
             "In the Square Developer Console open your application (add one on the Applications page if needed) and choose Production at the top.",
             "In the left pane choose OAuth. Under the redirect URL setting choose Update, enter this exact address, then choose Confirm. {redirect_url}",
-            "On the same page copy the Application ID, then choose Show in the Application Secret box and copy the secret. Enter both here."
+            "On the same page copy the Application ID, then choose Show in the Application Secret box and copy the secret."
           ]
         }
       }
@@ -18156,7 +18156,7 @@ export const api = {
             "In the Supabase dashboard, open your organization's settings and its OAuth Apps tab.",
             "Choose Add application, fill in the details and choose the scopes the app needs.",
             "Enter this as the redirect URI: {redirect_url}",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       }
@@ -18846,7 +18846,7 @@ export const api = {
             "Open Todoist's App Management Console at app.todoist.com/app/settings/integrations/app-management and create an app.",
             "Add this OAuth redirect URL to the app: {redirect_url}",
             "Leave refresh tokens enabled, which is the default for new apps, so that access tokens last one hour and are renewed.",
-            "Copy the app's client ID and client secret into the boxes below."
+            "Copy the app's client ID and client secret."
           ]
         },
         "refresh": {
@@ -19851,7 +19851,7 @@ export const api = {
             "Register a Data Client App in your Webflow workspace.",
             "Set its redirect URI to: {redirect_url}",
             "Choose the scopes the agent should have.",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       }
@@ -20175,7 +20175,7 @@ export const api = {
           "setup": [
             "Register an application in the WordPress.com Applications Manager (developer.wordpress.com/apps).",
             "Add this as its redirect URL: {redirect_url}",
-            "Copy the client ID and the client secret into the boxes below."
+            "Copy the client ID and the client secret."
           ]
         }
       }
@@ -20430,7 +20430,7 @@ export const api = {
             "In the X Developer Console, create an app (or open an existing one).",
             "In the app's authentication settings, turn on OAuth 2.0 and choose the app type (a confidential app gets a client secret).",
             "Add this callback URL: {redirect_url}",
-            "Copy the app's OAuth 2.0 Client ID and Client Secret into the boxes below."
+            "Copy the app's OAuth 2.0 Client ID and Client Secret."
           ]
         }
       }
@@ -20480,7 +20480,7 @@ export const api = {
           "setup": [
             "At developer.xero.com, open My Apps and create an OAuth 2.0 app with the Auth Code grant type (a web app).",
             "Add this redirect URI: {redirect_url}",
-            "Copy the client ID, generate a client secret, and copy both into the boxes below."
+            "Copy the client ID, generate a client secret, and copy both."
           ]
         }
       }
@@ -20640,7 +20640,7 @@ export const api = {
             "In Google Auth Platform, configure the OAuth consent screen and add the scope https://www.googleapis.com/auth/youtube.readonly.",
             "In Google Auth Platform, Clients, choose Create client and set the application type to Web application.",
             "Add this authorized redirect URI: {redirect_url}",
-            "Create the client, then copy its client ID and client secret into the boxes below."
+            "Create the client, then copy its client ID and client secret."
           ]
         }
       }
@@ -20934,7 +20934,7 @@ export const api = {
           "setup": [
             "In the Zoho Developer Console (API Console), click Get Started and choose the Server-based Applications client type.",
             "Enter a client name and a homepage URL, and add this redirect URI: {redirect_url}",
-            "Create the client, then copy the Client ID and Client Secret from its Client Secret tab into the boxes below."
+            "Create the client, then copy the Client ID and Client Secret from its Client Secret tab."
           ]
         }
       }
@@ -21215,7 +21215,7 @@ export const api = {
             "In the Zoom App Marketplace, choose Develop, then Build app, choose General app and create it.",
             "Under Basic Information, open OAuth Information and add {redirect_url} as the OAuth redirect URL.",
             "Under Scopes, add the scopes for the Zoom tools and API operations the agent will use.",
-            "Copy the app's client ID and client secret into the boxes below."
+            "Copy the app's client ID and client secret."
           ]
         }
       }

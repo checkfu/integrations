@@ -59,7 +59,7 @@ export default {
           "Under General Features, turn on Event Subscriptions and add a new subscription.",
           "Choose the events to send.",
           "Event notification endpoint URL: {events_url}",
-          "Copy the secret token shown on the Features page into the box below.",
+          "Copy the secret token shown on the Features page.",
           "Zoom sends an endpoint.url_validation request that must be answered before it validates the address. This catalog cannot answer it yet, so see the gap on events."
         ],
         "verify": {
@@ -184,7 +184,7 @@ export default {
             "In the Zoom App Marketplace, choose Develop, then Build app, choose General app and create it.",
             "Under Basic Information, open OAuth Information and add {redirect_url} as the OAuth redirect URL.",
             "Under Scopes, add the scopes for the Zoom tools and API operations the agent will use.",
-            "Copy the app's client ID and client secret into the boxes below."
+            "Copy the app's client ID and client secret."
           ]
         }
       },

@@ -51,7 +51,7 @@ export default {
           "In LaunchDarkly, click the gear icon in the left sidebar, open Integrations and find the Webhooks integration.",
           "Click Add integration to open the Create a webhook panel.",
           "Enter this as the URL: {events_url}",
-          "Check Sign this webhook, and copy the secret (auto-generated, or one you enter yourself) into the box below.",
+          "Check Sign this webhook, and copy the secret (auto-generated, or one you enter yourself).",
           "Optionally add a policy to select and filter the events. By default a webhook receives all flag change events in the production environment.",
           "Accept the Integration Terms and Conditions and click Save settings."
         ],

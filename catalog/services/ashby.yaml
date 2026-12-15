@@ -123,7 +123,7 @@ reference:
       setup:
         - In Ashby, go to Admin, Integrations, Webhooks and click New.
         - Set the request URL to {events_url} and choose the webhook event type from the dropdown.
-        - Enter a secret token and paste the same value into the box below. Create one webhook for
+        - Enter a secret token and keep a copy of the same value. Create one webhook for
           each event type you want.
         - Ashby sends a ping when a webhook is created or edited. If the address does not answer, or
           answers with an error code above 400, the webhook is created but disabled; fix the

@@ -24,7 +24,7 @@ export default {
           "Enter an app name, select \"MCP app\" as the app type, and choose Create app.",
           "In the sidebar, open OAuth and add this redirect URL: {redirect_url}",
           "In the sidebar, open Manage distribution. Choose Specific workspaces and add each workspace that will use the app, or choose Any workspace. Save changes.",
-          "Copy the app's client ID and client secret into the boxes below.",
+          "Copy the app's client ID and client secret.",
           "If your organization blocks the app in Asana's app management, Asana asks you at sign-in to send your admin a request to unblock it."
         ]
       }

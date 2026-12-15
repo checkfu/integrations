@@ -138,7 +138,7 @@ export default {
           "In the developer settings page of your Attio workspace, open an integration and create a webhook.",
           "Target URL: {events_url}",
           "Choose the event types to send.",
-          "Copy the webhook's secret into the box below. Attio shows it in the developer settings page and in the response when the webhook is created."
+          "Copy the webhook's secret. Attio shows it in the developer settings page and in the response when the webhook is created."
         ],
         "verify": {
           "type": "hmac_sha256",
@@ -335,7 +335,7 @@ export default {
             "On the OAuth tab, turn on OAuth 2.0.",
             "Add this address as a redirect URI on the OAuth tab: {redirect_url}",
             "On the Scopes tab, choose the scopes listed for this sign-in.",
-            "Copy the client ID and client secret from the OAuth tab into the boxes below."
+            "Copy the client ID and client secret from the OAuth tab."
           ]
         }
       },

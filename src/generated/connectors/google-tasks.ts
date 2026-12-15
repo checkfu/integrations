@@ -25,7 +25,7 @@ export default {
           "Select Web application as the application type and enter a name.",
           "Under Authorized redirect URIs choose Add URI and add this address: {redirect_url}",
           "Check that \"Use this client for an AI-powered agent\" is selected.",
-          "Choose Create and copy the client ID and client secret into the boxes below."
+          "Choose Create and copy the client ID and client secret."
         ]
       }
     }

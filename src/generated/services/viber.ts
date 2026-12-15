@@ -85,7 +85,7 @@ export default {
         ],
         "requires": "A Viber bot account and its authentication token. Viber accepts only an HTTPS address with a valid certificate from a trusted authority.",
         "setup": [
-          "Paste the bot's authentication token into the box below and connect.",
+          "Copy the bot's authentication token.",
           "Send a set_webhook request for the bot with url set to this address: {events_url}",
           "Viber answers the request by sending a callback whose event is webhook, and expects HTTP 200."
         ],
@@ -107,6 +107,9 @@ export default {
           "unsubscribe_body": {
             "url": ""
           },
+          "unsubscribe_expect": {
+            "status": 0
+          },
           "response_example": {
             "source": "https://developers.viber.com/docs/api/rest-bot-api/#setting-a-webhook",
             "request_url": "https://example.com/webhooks",
@@ -118,6 +121,13 @@ export default {
                 "url": "https://example.com/webhooks",
                 "send_name": true,
                 "send_photo": false
+              }
+            },
+            "cleanup_request": {
+              "method": "POST",
+              "url": "https://chatapi.viber.com/pa/set_webhook",
+              "body": {
+                "url": ""
               }
             },
             "body": {
@@ -266,7 +276,8 @@ export default {
           "https://developers.viber.com/docs/api/rest-bot-api/#receive-message-from-user",
           "https://developers.viber.com/docs/api/rest-bot-api/#send-message",
           "https://developers.viber.com/docs/api/rest-bot-api/#text-message",
-          "https://developers.viber.com/docs/api/rest-bot-api/#setting-a-webhook"
+          "https://developers.viber.com/docs/api/rest-bot-api/#setting-a-webhook",
+          "https://developers.viber.com/docs/api/rest-bot-api/#removing-your-webhook"
         ]
       }
     },

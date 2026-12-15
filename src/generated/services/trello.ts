@@ -44,7 +44,7 @@ export default {
         "setup": [
           "Create a webhook with POST /1/tokens/{token}/webhooks (your key and token), or POST /1/webhooks with an OAuth 2.0 bearer token, sending this address as callbackURL, the id of the model to watch as idModel and an optional description. Trello first sends a HEAD request to the address and creates the webhook only if it answers 200 over a valid SSL certificate.",
           "Callback address: {events_url}",
-          "Paste your application's secret into the box below.",
+          "Copy your application's secret.",
           "Trello deletes the webhook if the address answers 410 Gone."
         ],
         "verify": {

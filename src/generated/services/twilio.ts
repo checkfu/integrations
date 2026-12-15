@@ -154,7 +154,7 @@ export default {
             "id": "sid",
             "label": "Account SID or API key SID",
             "placeholder": "AC... or SK...",
-            "help": "Find the Account SID and Auth Token on the Twilio Console dashboard, or create an API key in the Console and use its SID here and its secret below."
+            "help": "Find the Account SID and Auth Token on the Twilio Console dashboard, or create an API key in the Console and use its SID and its secret."
           },
           {
             "id": "secret",

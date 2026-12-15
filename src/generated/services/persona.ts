@@ -50,7 +50,7 @@ export default {
         "setup": [
           "In the Persona Dashboard, open Integration, Webhooks (withpersona.com/dashboard/webhooks), and create a webhook.",
           "Enter this as the URL: {events_url}, choose the events to send, and enable the webhook.",
-          "Copy the webhook's secret into the box below."
+          "Copy the webhook's secret."
         ],
         "verify": {
           "type": "hmac_sha256",

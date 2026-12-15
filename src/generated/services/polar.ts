@@ -72,8 +72,7 @@ export default {
           "Enter this as the URL: {events_url}",
           "Leave the delivery format on Raw, which sends JSON.",
           "Select the events you want to receive and click Create webhook.",
-          "Open the endpoint and click Copy Secret. Polar generates the secret when it creates the endpoint; you cannot set your own. Secrets generated on or after 8 September 2026, 00:00 UTC follow Standard Webhooks; the endpoint page in the dashboard shows which scheme applies.",
-          "Paste the secret into the box below."
+          "Open the endpoint and click Copy Secret. Polar generates the secret when it creates the endpoint; you cannot set your own. Secrets generated on or after 8 September 2026, 00:00 UTC follow Standard Webhooks; the endpoint page in the dashboard shows which scheme applies."
         ],
         "verify": {
           "name": "standard",

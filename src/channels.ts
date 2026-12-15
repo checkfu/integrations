@@ -8,6 +8,7 @@ import { decodeHex } from "./signatures.js"
 import { verifyEd25519 } from "./webhook-ed25519.js"
 import type { ChannelSurface } from "./definition.js"
 import { isRecord, parsePayload } from "./webhook-values.js"
+import { setupSteps } from "./webhooks.js"
 import type { WebhookRequest } from "./webhooks.js"
 
 export { channels }
@@ -181,6 +182,18 @@ export function discordReplyRequest(applicationId: string, token: string, reply:
 			redirect: "manual",
 		},
 	)
+}
+
+/**
+ * The vendor steps a channel still needs. With `registered`, the host has registered the events
+ * address itself, so only the steps needed either way remain. Steps keep `{events_url}` unless
+ * `url` is given.
+ */
+export function channelSetupSteps(
+	channel: string,
+	{ registered, url = "{events_url}" }: { readonly registered: boolean; readonly url?: string },
+): ReadonlyArray<string> {
+	return isOwnKey(channels, channel) ? setupSteps(channel, { url, registered }) : []
 }
 
 export interface ChannelAppManifest {

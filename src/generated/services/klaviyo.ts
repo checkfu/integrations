@@ -158,7 +158,7 @@ export default {
           "In Klaviyo, create a webhook (in the Webhooks section of your account, or with the Create Webhook API).",
           "Endpoint URL: {events_url}",
           "Choose the topics to send and enter a secret key.",
-          "Enter the same secret key in the box below."
+          "Keep a copy of the same secret key."
         ],
         "verify": {
           "type": "hmac_sha256",
@@ -211,7 +211,7 @@ export default {
             "In Klaviyo, create a public OAuth app (an owner, admin or manager can do this).",
             "Add this redirect URL to the app's allowlist: {redirect_url}",
             "Add the scopes the agent needs to the app.",
-            "Copy the app's client ID and client secret into the boxes below."
+            "Copy the app's client ID and client secret."
           ]
         }
       },

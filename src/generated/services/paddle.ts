@@ -72,7 +72,7 @@ export default {
           "Enter this as the URL: {events_url}",
           "Choose the events you want to receive; only the events you check are sent.",
           "Click Save destination.",
-          "Paddle's page documents the destination's secret key only in the API response that creates it (endpoint_secret_key, beginning pdl_ntfset_). Copy it into the box below."
+          "Paddle's page documents the destination's secret key only in the API response that creates it (endpoint_secret_key, beginning pdl_ntfset_). Copy it."
         ],
         "verify": {
           "type": "hmac_sha256",

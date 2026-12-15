@@ -213,7 +213,7 @@ export default {
             "Open Todoist's App Management Console at app.todoist.com/app/settings/integrations/app-management and create an app.",
             "Add this OAuth redirect URL to the app: {redirect_url}",
             "Leave refresh tokens enabled, which is the default for new apps, so that access tokens last one hour and are renewed.",
-            "Copy the app's client ID and client secret into the boxes below."
+            "Copy the app's client ID and client secret."
           ]
         },
         "refresh": {

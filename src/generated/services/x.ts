@@ -56,7 +56,7 @@ export default {
           "Register the webhook with POST /2/webhooks, sending a JSON body with the url set to {events_url}, using the app's Bearer token.",
           "X sends a GET with a crc_token query value, and expects JSON holding response_token, the base64 HMAC-SHA256 of the crc_token under the client secret, prefixed with sha256=. This catalog cannot answer it yet, so see the gap on events.",
           "Subscribe the user to the webhook with POST /2/account_activity/webhooks/:webhook_id/subscriptions/all, which needs the user's OAuth 1.0a tokens.",
-          "Copy the app's OAuth 2.0 client secret into the box below."
+          "Copy the app's OAuth 2.0 client secret."
         ],
         "verify": {
           "type": "hmac_sha256",
@@ -163,7 +163,7 @@ export default {
             "In the X Developer Console, create an app (or open an existing one).",
             "In the app's authentication settings, turn on OAuth 2.0.",
             "Add this callback URL: {redirect_url}",
-            "Copy the app's OAuth 2.0 Client ID (and, for a confidential app, its Client Secret) into the boxes below."
+            "Copy the app's OAuth 2.0 Client ID (and, for a confidential app, its Client Secret)."
           ]
         }
       },
@@ -205,7 +205,7 @@ export default {
             "In the X Developer Console, create an app (or open an existing one).",
             "In the app's authentication settings, turn on OAuth 2.0 and choose the app type (a confidential app gets a client secret).",
             "Add this callback URL: {redirect_url}",
-            "Copy the app's OAuth 2.0 Client ID and Client Secret into the boxes below."
+            "Copy the app's OAuth 2.0 Client ID and Client Secret."
           ]
         }
       },

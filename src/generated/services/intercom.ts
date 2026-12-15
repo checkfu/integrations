@@ -73,7 +73,7 @@ export default {
           "Enter this as the endpoint URL: {events_url}",
           "Choose the topics to receive from the Webhook topics dropdown. If a topic shows a permissions error, select the permission it names on the app's Authentication page.",
           "Click Save. Notifications then arrive from every workspace where the app is installed.",
-          "On the app's Basic Information page, copy the client secret into the box below."
+          "On the app's Basic Information page, copy the client secret."
         ],
         "handshake": {
           "when": {
@@ -647,7 +647,7 @@ export default {
             "Tick Use OAuth.",
             "Under Redirect URLs, add: {redirect_url}",
             "Select the permissions the agent should have. Include Read one admin or Read admins, which the connection check needs.",
-            "On the app's Basic Information page, copy the client ID and client secret into the boxes below."
+            "On the app's Basic Information page, copy the client ID and client secret."
           ]
         }
       },
@@ -660,7 +660,7 @@ export default {
             "id": "secret",
             "label": "Client secret",
             "secret": true,
-            "help": "The client secret on the Basic Information page of the Intercom app whose Webhooks page points here. Intercom signs every notification with it."
+            "help": "The client secret on the Basic Information page of the Intercom app whose Webhooks page points to the events address. Intercom signs every notification with it."
           }
         ]
       }

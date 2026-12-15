@@ -151,7 +151,7 @@ export default {
           "Get an app access token for your Twitch application with the client credentials flow.",
           "Create each subscription with POST https://api.twitch.tv/helix/eventsub/subscriptions, sending your client ID in the Client-Id header and the app access token as a bearer token. The body names the type, its version and its condition, and sets the transport to the webhook method with {events_url} as the callback and a secret of your choice (10 to 100 ASCII characters). Each subscription takes one type.",
           "Twitch then sends your callback a verification request containing a challenge, and the engine answers it with the challenge as plain text.",
-          "Copy the secret you chose into the box below."
+          "Copy the secret you chose."
         ],
         "handshake": {
           "when": {
@@ -506,7 +506,7 @@ export default {
         "client": {
           "setup": [
             "Register an application on the Twitch developer console (the register-app page linked from the client credentials page). Register it as a Confidential type, since it keeps a client secret.",
-            "Enter the application's client ID and its client secret below."
+            "Copy the application's client ID and its client secret."
           ]
         }
       },

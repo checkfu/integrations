@@ -38,7 +38,7 @@ reference:
         - In the Clerk Dashboard, open the Webhooks page and choose Add Endpoint.
         - "Enter this as the endpoint URL: {events_url}"
         - Under the subscribed events, select the event types to send, then choose Create.
-        - Copy the Signing Secret from the endpoint's settings page into the box below.
+        - Copy the Signing Secret from the endpoint's settings page.
       by_hand: true
       verify:
         type: hmac_sha256

@@ -49,7 +49,7 @@ export default {
             "Enable the Pub/Sub API in the project. Ask its administrator for MCP Tool User and only the Pub/Sub IAM permissions needed for the intended operations.",
             "Create a Web application OAuth client in Google Auth Platform and configure consent for the Google account and Pub/Sub scope.",
             "Register this authorized redirect URI: {redirect_url}",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       }

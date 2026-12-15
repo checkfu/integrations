@@ -24,7 +24,7 @@ export default {
           "In the Dropbox App Console (dropbox.com/developers/apps), create an app with Scoped access and Full Dropbox access.",
           "Enable the file, sharing, account and file request permissions.",
           "Add this as a redirect URI in the app's OAuth 2 settings: {redirect_url}",
-          "Copy the app key and app secret into the boxes below. If you add a scope later, reconnect to the server."
+          "Copy the app key and app secret. If you add a scope later, reconnect to the server."
         ]
       }
     }

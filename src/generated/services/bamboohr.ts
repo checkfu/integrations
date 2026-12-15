@@ -188,7 +188,7 @@ export default {
           "In BambooHR, open Account Settings and then Webhooks, and add a webhook.",
           "Choose Event-Based, which BambooHR recommends over Field-Based, and choose JSON.",
           "Enter this as the address to send to: {events_url}",
-          "Copy the private key BambooHR generates into the box below.",
+          "Copy the private key BambooHR generates.",
           "For employee.updated, choose the fields to monitor in the webhook configuration."
         ],
         "subscribe": {

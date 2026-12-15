@@ -100,6 +100,15 @@ type HandshakePlan =
 			readonly response: HandshakeResponse
 	  }
 
+/**
+ * One step of a source's setup. A `manual` step is needed only when the host does not register
+ * the events address itself; an `always` step is needed either way.
+ */
+export interface SetupStep {
+	readonly text: string
+	readonly when: "always" | "manual"
+}
+
 export interface WebhookDefinition extends WebhookAdapter {
 	readonly name: string
 	readonly verify: ReadonlyArray<
@@ -130,7 +139,7 @@ export interface WebhookDefinition extends WebhookAdapter {
 	readonly bodyFormats?: ReadonlyArray<"json" | "form">
 	readonly fieldFormats?: Readonly<Partial<Record<"account" | "id", WebhookFieldFormat>>>
 	readonly handshake?: HandshakePlan
-	readonly instructions?: ReadonlyArray<string>
+	readonly instructions?: ReadonlyArray<SetupStep>
 	readonly sharedToken?: SharedToken
 	readonly jwt?: JwtVerifier
 	readonly claimedEventKeys?: ReadonlyArray<string>
@@ -374,13 +383,16 @@ export const allWebhookHeaders: ReadonlyArray<string> = Object.freeze([
 	...new Set(["webhook", ...Object.keys(webhooks)].flatMap(webhookHeaders)),
 ])
 
+/**
+ * The setup steps for a source, with its events address in place of `{events_url}`. With
+ * `registered`, only the steps still needed after the host registered the address itself.
+ */
 export function setupSteps(
 	source: WebhookSource,
-	{ url }: { readonly url: string },
+	{ url, registered = false }: { readonly url: string; readonly registered?: boolean },
 ): ReadonlyArray<string> {
-	return (
-		getWebhook(source)?.instructions?.map((step) => step.replaceAll("{events_url}", () => url)) ??
-		[]
+	return (getWebhook(source)?.instructions ?? []).flatMap(({ text, when }) =>
+		registered && when === "manual" ? [] : [text.replaceAll("{events_url}", () => url)],
 	)
 }
 

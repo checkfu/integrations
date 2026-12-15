@@ -39,8 +39,7 @@ reference:
         - Create the webhook with a POST to /webhook_subscriptions holding url ({events_url}),
           events, organization, scope (organization, user or group) and, for a personal access
           token, a signing_key you choose.
-        - Copy the signing key (the one you sent, or the one shown when the OAuth app was created)
-          into the box below.
+        - Copy the signing key (the one you sent, or the one shown when the OAuth app was created).
       by_hand: true
       verify:
         type: hmac_sha256
@@ -136,7 +135,7 @@ reference:
           - "Use this as the redirect URI: {redirect_url}"
           - Choose at least one scope (webhooks:write and users:read are needed for webhooks and to
             connect), then create the app.
-          - Copy the client ID and client secret into the boxes below. Calendly shows the secret and
+          - Copy the client ID and client secret. Calendly shows the secret and
             the webhook signing key once, so save the signing key as well.
     signing_secret:
       type: secret

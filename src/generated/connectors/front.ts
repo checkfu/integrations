@@ -29,7 +29,7 @@ export default {
           "Add the Front MCP feature to the app and note its client ID and client secret.",
           "Add this redirect URL: {redirect_url}",
           "Request only the resource permissions the use needs.",
-          "Copy the client ID and client secret into the boxes below."
+          "Copy the client ID and client secret."
         ]
       }
     }

@@ -38,8 +38,7 @@ reference:
         - In the Cloudflare dashboard, go to Alerts, then Destinations.
         - Select Create in the Webhooks card.
         - "Enter a name, and this URL: {events_url}"
-        - Enter a secret (Cloudflare recommends always using one for generic webhooks), and enter
-          the same text in the box below.
+        - Enter a secret (Cloudflare recommends always using one for generic webhooks), and keep a copy of the same text.
         - Select Save and Test.
         - Attach the destination to a notification policy so that it is used.
       by_hand: true

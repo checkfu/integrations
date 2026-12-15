@@ -157,7 +157,7 @@ export const mcp_setup = {
           "Enter an app name, select \"MCP app\" as the app type, and choose Create app.",
           "In the sidebar, open OAuth and add this redirect URL: {redirect_url}",
           "In the sidebar, open Manage distribution. Choose Specific workspaces and add each workspace that will use the app, or choose Any workspace. Save changes.",
-          "Copy the app's client ID and client secret into the boxes below.",
+          "Copy the app's client ID and client secret.",
           "If your organization blocks the app in Asana's app management, Asana asks you at sign-in to send your admin a request to unblock it."
         ]
       }
@@ -321,7 +321,7 @@ export const mcp_setup = {
           "A Box administrator turns on MCP in the Admin Console.",
           "In the Admin Console, open Integrations, search for Box MCP server and click Configure.",
           "Under Additional Configuration, click Add Integration Credentials and save the integration.",
-          "Copy the generated Client ID and Client Secret into the boxes below.",
+          "Copy the generated Client ID and Client Secret.",
           "Enter this as the Redirect URI: {redirect_url}",
           "Select the access scopes root_readwrite, ai.readwrite and docgen.readwrite (docgen needs an Enterprise Advanced license). Box says the scopes define the maximum set of actions."
         ]
@@ -774,7 +774,7 @@ export const mcp_setup = {
           "In the Docusign developer account, open Apps and Keys and add an app. Its integration key is the client ID.",
           "Under Authentication, add a secret key and copy it when it is shown. Docusign shows its full value only once.",
           "Add this as a redirect URI on the app: {redirect_url}",
-          "Copy the integration key and the secret key into the boxes below.",
+          "Copy the integration key and the secret key.",
           "For the MCP server, Docusign says a production account must request that the integration key be allowed before it can connect."
         ]
       }
@@ -793,7 +793,7 @@ export const mcp_setup = {
           "In the Dropbox App Console (dropbox.com/developers/apps), create an app with Scoped access and Full Dropbox access.",
           "Enable the file, sharing, account and file request permissions.",
           "Add this as a redirect URI in the app's OAuth 2 settings: {redirect_url}",
-          "Copy the app key and app secret into the boxes below. If you add a scope later, reconnect to the server."
+          "Copy the app key and app secret. If you add a scope later, reconnect to the server."
         ]
       }
     ]
@@ -952,7 +952,7 @@ export const mcp_setup = {
           "Add the Front MCP feature to the app and note its client ID and client secret.",
           "Add this redirect URL: {redirect_url}",
           "Request only the resource permissions the use needs.",
-          "Copy the client ID and client secret into the boxes below."
+          "Copy the client ID and client secret."
         ]
       }
     ]
@@ -1032,7 +1032,7 @@ export const mcp_setup = {
           "Register a GitHub App at github.com/settings/apps/new.",
           "Set its callback URL to: {redirect_url}",
           "Choose the repository and account permissions the agent should have.",
-          "Generate a client secret, then copy the client ID and secret into the boxes below."
+          "Generate a client secret, then copy the client ID and secret."
         ]
       }
     ]
@@ -1086,7 +1086,7 @@ export const mcp_setup = {
           "Under Data Access, add the scopes gmail.readonly, gmail.compose and gmail.modify, and gmail.settings.basic if the agent should create filters.",
           "Under Clients choose Create Client, select the Web application type, and select \"Use this client for an AI-powered agent\".",
           "Add this authorized redirect URI: {redirect_url}",
-          "Copy the client ID and secret into the boxes below."
+          "Copy the client ID and secret."
         ]
       }
     ]
@@ -1116,7 +1116,7 @@ export const mcp_setup = {
           "In Google Cloud, create or choose a project, and enable the Google Calendar API and the Calendar MCP API.",
           "In Google Auth Platform, configure the OAuth consent screen, set the audience to Internal, or to External with test users added, and under Data Access add the scopes calendar.calendarlist.readonly, calendar.events.freebusy, calendar.events.readonly and calendar.events (each under https://www.googleapis.com/auth/).",
           "In Google Auth Platform, Clients, choose Create client, set the application type to Web application, and add this redirect URI: {redirect_url}",
-          "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret into the boxes below."
+          "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret."
         ]
       }
     ]
@@ -1138,7 +1138,7 @@ export const mcp_setup = {
           "Under Data Access, add the scopes chat.spaces.readonly, chat.memberships.readonly, chat.messages.readonly, chat.messages.create, chat.users.readstate and chat.users.spacesettings (each under https://www.googleapis.com/auth/).",
           "Under Clients choose Create Client, select the Web application type, and select \"Use this client for an AI-powered agent\".",
           "Add this authorized redirect URI: {redirect_url}",
-          "Copy the client ID and secret into the boxes below."
+          "Copy the client ID and secret."
         ]
       }
     ]
@@ -1156,7 +1156,7 @@ export const mcp_setup = {
           "Enable the Pub/Sub API in the project. Ask its administrator for MCP Tool User and only the Pub/Sub IAM permissions needed for the intended operations.",
           "Create a Web application OAuth client in Google Auth Platform and configure consent for the Google account and Pub/Sub scope.",
           "Register this authorized redirect URI: {redirect_url}",
-          "Copy the client ID and client secret into the boxes below."
+          "Copy the client ID and client secret."
         ]
       }
     ]
@@ -1208,7 +1208,7 @@ export const mcp_setup = {
           "In Google Cloud, create or choose a project, and enable the Google Docs API (docs.googleapis.com) and the Docs MCP API (docsmcp.googleapis.com).",
           "In Google Auth Platform, create the OAuth consent screen (Google's example app name is Docs MCP Server), set the audience to Internal, or to External with test users added, and under Data Access add the scopes drive.readonly, drive.file, documents.readonly and documents (each under https://www.googleapis.com/auth/).",
           "In Google Auth Platform, Clients, choose Create client, set the application type to Web application, and add this redirect URI: {redirect_url}",
-          "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret into the boxes below."
+          "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret."
         ]
       }
     ]
@@ -1226,7 +1226,7 @@ export const mcp_setup = {
           "In Google Cloud, create or choose a project, and enable the Google Drive API (drive.googleapis.com) and the Drive MCP API (drivemcp.googleapis.com).",
           "In Google Auth Platform, configure the OAuth consent screen (Branding, Audience, Data Access). Name the app \"Drive MCP Server\", set the audience to Internal, or to External with test users added, and under Data Access add the scopes drive.readonly and drive.file (each under https://www.googleapis.com/auth/).",
           "In Google Auth Platform, Clients, choose Create client, set the application type to Web application, and add this redirect URI: {redirect_url}",
-          "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret into the boxes below."
+          "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret."
         ]
       }
     ]
@@ -1244,7 +1244,7 @@ export const mcp_setup = {
           "In Google Cloud, create or choose a project, and enable the Google Sheets API (sheets.googleapis.com) and the Sheets MCP API (sheetsmcp.googleapis.com).",
           "In Google Auth Platform, create the OAuth consent screen (Google's example app name is Sheets MCP Server), set the audience to Internal, or to External with test users added, and under Data Access add the scopes drive.readonly, drive.file, spreadsheets.readonly and spreadsheets (each under https://www.googleapis.com/auth/).",
           "In Google Auth Platform, Clients, choose Create client, set the application type to Web application, and add this redirect URI: {redirect_url}",
-          "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret into the boxes below."
+          "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret."
         ]
       }
     ]
@@ -1280,7 +1280,7 @@ export const mcp_setup = {
           "Select Web application as the application type and enter a name.",
           "Under Authorized redirect URIs choose Add URI and add this address: {redirect_url}",
           "Check that \"Use this client for an AI-powered agent\" is selected.",
-          "Choose Create and copy the client ID and client secret into the boxes below."
+          "Choose Create and copy the client ID and client secret."
         ]
       }
     ]
@@ -1407,7 +1407,7 @@ export const mcp_setup = {
           "In your HubSpot account, open Development, then MCP Connectors in the left sidebar, and choose Create MCP connector.",
           "Enter a name for the connector and, as its Redirect URL, this address: {redirect_url}",
           "Choose Create. HubSpot then shows the connector's details page.",
-          "Copy the Client ID and Client secret from that page into the boxes below.",
+          "Copy the Client ID and Client secret from that page.",
           "While signing in, select the HubSpot account to connect and the permissions to grant."
         ]
       }
@@ -1883,7 +1883,7 @@ export const mcp_setup = {
           "Register an OAuth app in PagerDuty, following PagerDuty's OAuth Functionality page.",
           "Add this redirect URL to the app: {redirect_url}",
           "Choose the scopes the agent needs. To use the ai-agents tool group, include pd_advance.write (Scoped OAuth), or enable write access (Classic User OAuth).",
-          "Copy the app's client ID and client secret into the boxes below."
+          "Copy the app's client ID and client secret."
         ]
       }
     ]
@@ -2134,7 +2134,7 @@ export const mcp_setup = {
           "Add the OAuth scopes Access MCP servers (mcp_api) and Perform requests at any time (refresh_token).",
           "In the Security section, select Issue JSON Web Token (JWT)-based access tokens for named users, and deselect the other options that do not need Salesforce support to change.",
           "Choose Create. The app can take up to 30 minutes to start working.",
-          "Under Settings, then OAuth Settings, choose Consumer Key and Secret. Copy the consumer key into the Client ID box below. If you turned on Require Secret for Web Server Flow, copy the consumer secret too.",
+          "Under Settings, then OAuth Settings, choose Consumer Key and Secret. Copy the consumer key; it is the client ID. If you turned on Require Secret for Web Server Flow, copy the consumer secret too.",
           "In Setup, search for MCP Servers and enable the SObject server you want. Standard servers are disabled until an administrator enables them."
         ]
       }
@@ -2257,7 +2257,7 @@ export const mcp_setup = {
           "In the app's settings, open Agents in the sidebar and switch on Slack Model Context Protocol (MCP) Server.",
           "Open OAuth & Permissions and, under Redirect URLs, add this address and save: {redirect_url}",
           "On the same page, under Scopes, add these as user scopes: canvases:read, canvases:write, channels:history, channels:read, channels:write, chat:write, emoji:read, files:read, files:write, groups:history, groups:read, groups:write, im:history, im:read, im:write, lists:read, lists:write, mpim:history, mpim:read, mpim:write, reactions:read, reactions:write, search:read.files, search:read.im, search:read.mpim, search:read.private, search:read.public, search:read.users, users:read, users:read.email.",
-          "Open Basic Information and, under App Credentials, copy the Client ID and Client Secret into the boxes below."
+          "Open Basic Information and, under App Credentials, copy the Client ID and Client Secret."
         ]
       }
     ]
@@ -2620,7 +2620,7 @@ export const mcp_setup = {
           "Register a Data Client App in your Webflow workspace.",
           "Set its redirect URI to: {redirect_url}",
           "Choose the scopes the agent should have.",
-          "Copy the client ID and client secret into the boxes below."
+          "Copy the client ID and client secret."
         ]
       }
     ]
@@ -2676,7 +2676,7 @@ export const mcp_setup = {
           "In the X Developer Console, create an app (or open an existing one).",
           "In the app's authentication settings, turn on OAuth 2.0.",
           "Add this callback URL: {redirect_url}",
-          "Copy the app's OAuth 2.0 Client ID (and, for a confidential app, its Client Secret) into the boxes below."
+          "Copy the app's OAuth 2.0 Client ID (and, for a confidential app, its Client Secret)."
         ]
       },
       {
@@ -2714,7 +2714,7 @@ export const mcp_setup = {
           "On the Connection details page, select the OAuth client you created under Authentication, enter a Provider, a Connection name and a Description, and choose who has access. Click Next.",
           "On the Tools and Zendesk AI agents page, click Add tools and select the tools the agent may use. Click Next, review, and click Save.",
           "Open the connection's Setup tab and check that the MCP server URL under Tools is https://(your subdomain).zendesk.com/mcp, the address this connection uses.",
-          "Copy the OAuth client's Identifier (the client ID) and Secret into the boxes below."
+          "Copy the OAuth client's Identifier (the client ID) and Secret."
         ]
       }
     ]
@@ -2814,7 +2814,7 @@ export const mcp_setup = {
           "In the Zoom App Marketplace, choose Develop, then Build app, choose General app and create it.",
           "Under Basic Information, open OAuth Information and add {redirect_url} as the OAuth redirect URL.",
           "Under Scopes, add the scopes for the Zoom tools and API operations the agent will use.",
-          "Copy the app's client ID and client secret into the boxes below."
+          "Copy the app's client ID and client secret."
         ]
       }
     ]

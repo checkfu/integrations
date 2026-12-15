@@ -671,7 +671,7 @@ export default {
             "On the GitLab you entered above (gitlab.com, or your self-managed or Dedicated instance; register the application on that same one), select your avatar, then Edit profile, then Access > Applications, and choose Add new application.",
             "Enter a name, and as the Redirect URI enter: {redirect_url}",
             "Select the api scope, then Save application.",
-            "Copy the Application ID (the client ID) and the Secret into the boxes below."
+            "Copy the Application ID (the client ID) and the Secret."
           ]
         },
         "refresh": {

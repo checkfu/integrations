@@ -30,7 +30,7 @@ reference:
         - At developer.xero.com, open My Apps, select the app and open Webhooks.
         - Choose the event categories to receive.
         - "Enter this as the delivery URL: {events_url}"
-        - Save, and copy the Webhook key into the box below.
+        - Save, and copy the Webhook key.
         - Start the Intent to receive validation. Xero sends signed and wrongly signed requests and
           expects 2xx for the first and 401 for the second; until it passes, nothing is delivered.
       verify:
@@ -98,7 +98,7 @@ reference:
           - At developer.xero.com, open My Apps and create an OAuth 2.0 app with the Auth Code grant
             type (a web app).
           - "Add this redirect URI: {redirect_url}"
-          - Copy the client ID, generate a client secret, and copy both into the boxes below.
+          - Copy the client ID, generate a client secret, and copy both.
     webhook_key:
       type: secret
       label: Webhook key

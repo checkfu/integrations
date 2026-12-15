@@ -42,7 +42,7 @@ reference:
           when you save, and if the ping fails the webhook is created disabled and must be enabled
           by hand.
         - Enter a secret key, which Greenhouse uses to generate the signature, and paste the same
-          value into the box below.
+          value.
         - Choose the events you want sent, then save.
       verify:
         type: hmac_sha256
@@ -127,7 +127,7 @@ reference:
             gives a Client ID and a Client Secret.
           - In Greenhouse, set the scopes the credentials may use, such as the list scopes for
             users, jobs and candidates.
-          - Enter the Client ID and Client Secret below.
+          - Copy the Client ID and Client Secret.
     webhook_secret:
       type: secret
       label: Greenhouse webhook secret key

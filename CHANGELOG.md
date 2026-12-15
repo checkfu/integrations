@@ -3,6 +3,35 @@
 Each release increments the patch number by one. List removed or renamed ids,
 fields, and functions under **Breaking**, along with migration instructions.
 
+## 0.0.11
+
+- Setup steps read the same in an API response, a terminal and any UI: every
+  step says what to do at the vendor and which value to copy, never "the box
+  below" or "connect". Duplicate copy steps for Docusign and Polar are gone.
+- A setup step can be written as `{ text, when: always }` when it is still
+  needed after the host registers the events address through `subscribe`; a
+  step written as text is needed only for manual setup. `channelSetupSteps(channel,
+  { registered, url? })` in `/channels` and `setupSteps(source, { url,
+  registered? })` return the steps for either case, keeping `{events_url}` when
+  no `url` is given. Once registered, Discord still needs its command, its
+  install and User Install, LINE needs Use webhook switched on, and Telegram
+  needs the bot added to a group (with privacy mode off to read every message).
+- Discord's registration can be removed: `unsubscribeRequest` clears the
+  application's `interactions_endpoint_url` with `null`. Viber's removal is
+  confirmed only when its answer carries `status` 0. LINE takes only an HTTPS
+  endpoint and has no request that clears it or turns Use webhook off, so its
+  registration still cannot be removed with the channel's credentials.
+- `subscriptionSetup` lists only the settings the registration requests read.
+  Viber's `sender_name`, which only replies use, no longer holds up
+  registration; ClickFunnels drops `workspace_id`, which registration takes as
+  an input.
+
+**Breaking**
+
+- `WebhookDefinition.instructions` holds `{ text, when: "always" | "manual" }`
+  steps instead of strings. Read steps through `setupSteps` or
+  `channelSetupSteps`.
+
 ## 0.0.10
 
 - Typing indicators for Messenger, Instagram, LINE, Microsoft Teams, Slack

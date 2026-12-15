@@ -27,7 +27,7 @@ export default {
           "In the Docusign developer account, open Apps and Keys and add an app. Its integration key is the client ID.",
           "Under Authentication, add a secret key and copy it when it is shown. Docusign shows its full value only once.",
           "Add this as a redirect URI on the app: {redirect_url}",
-          "Copy the integration key and the secret key into the boxes below.",
+          "Copy the integration key and the secret key.",
           "For the MCP server, Docusign says a production account must request that the integration key be allowed before it can connect."
         ]
       }

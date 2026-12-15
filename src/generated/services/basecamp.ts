@@ -44,7 +44,7 @@ export default {
           "setup": [
             "At launchpad.37signals.com/integrations, register an app. You are given a client ID and a client secret.",
             "Enter this as the redirect URI: {redirect_url}",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       }

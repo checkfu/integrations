@@ -27,7 +27,7 @@ export default {
           "On the Connection details page, select the OAuth client you created under Authentication, enter a Provider, a Connection name and a Description, and choose who has access. Click Next.",
           "On the Tools and Zendesk AI agents page, click Add tools and select the tools the agent may use. Click Next, review, and click Save.",
           "Open the connection's Setup tab and check that the MCP server URL under Tools is https://(your subdomain).zendesk.com/mcp, the address this connection uses.",
-          "Copy the OAuth client's Identifier (the client ID) and Secret into the boxes below."
+          "Copy the OAuth client's Identifier (the client ID) and Secret."
         ]
       }
     }

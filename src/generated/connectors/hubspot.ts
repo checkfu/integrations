@@ -23,7 +23,7 @@ export default {
           "In your HubSpot account, open Development, then MCP Connectors in the left sidebar, and choose Create MCP connector.",
           "Enter a name for the connector and, as its Redirect URL, this address: {redirect_url}",
           "Choose Create. HubSpot then shows the connector's details page.",
-          "Copy the Client ID and Client secret from that page into the boxes below.",
+          "Copy the Client ID and Client secret from that page.",
           "While signing in, select the HubSpot account to connect and the permissions to grant."
         ]
       }

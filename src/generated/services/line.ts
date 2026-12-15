@@ -102,9 +102,13 @@ export default {
         ],
         "requires": "A Messaging API channel in the LINE Developers Console, with Use webhook turned on.",
         "setup": [
-          "Copy the channel secret from the channel's Basic settings tab into the box below and connect.",
+          "Copy the channel secret from the channel's Basic settings tab.",
           "On the channel's Messaging API tab, enter this as the Webhook URL: {events_url}",
-          "Turn on Use webhook, and choose Verify. LINE's check is an empty list of events, which is answered for you."
+          {
+            "text": "On the channel's Messaging API tab, turn on Use webhook. LINE sends no events while it is off, and its API cannot turn it on.",
+            "when": "always"
+          },
+          "Choose Verify. LINE's check is an empty list of events, which is answered for you."
         ],
         "subscribe": {
           "credential": "channel_access_token",
@@ -335,7 +339,7 @@ export default {
             "id": "token",
             "label": "Channel access token (long-lived)",
             "secret": true,
-            "help": "In the LINE Developers Console, open your Messaging API channel, then the Messaging API tab, and issue a long-lived channel access token. Long-lived tokens do not expire; the other kinds (v2.1, short-lived and stateless) do, and are not handled here."
+            "help": "In the LINE Developers Console, open your Messaging API channel, then the Messaging API tab, and issue a long-lived channel access token. Long-lived tokens do not expire; the other kinds (v2.1, short-lived and stateless) do, and are not supported."
           }
         ]
       },

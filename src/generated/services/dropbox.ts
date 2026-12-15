@@ -49,7 +49,7 @@ export default {
           "In the Dropbox Developer Console, open your app and its Settings tab.",
           "In the Webhooks section, enter this as the full URI and click Add webhook: {events_url}",
           "Dropbox sends a GET request with a challenge to the address; it must answer for the webhook to be added.",
-          "Copy the app secret from the same Settings tab into the box below."
+          "Copy the app secret from the same Settings tab."
         ],
         "handshake": {
           "when": {
@@ -94,7 +94,7 @@ export default {
             "In the Dropbox App Console (dropbox.com/developers/apps), create an app with Scoped access and Full Dropbox access.",
             "Enable the file, sharing, account and file request permissions.",
             "Add this as a redirect URI in the app's OAuth 2 settings: {redirect_url}",
-            "Copy the app key and app secret into the boxes below. If you add a scope later, reconnect to the server."
+            "Copy the app key and app secret. If you add a scope later, reconnect to the server."
           ]
         }
       },

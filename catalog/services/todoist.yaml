@@ -143,7 +143,7 @@ reference:
           - "Add this OAuth redirect URL to the app: {redirect_url}"
           - Leave refresh tokens enabled, which is the default for new apps, so that access tokens
             last one hour and are renewed.
-          - Copy the app's client ID and client secret into the boxes below.
+          - Copy the app's client ID and client secret.
       refresh:
         rotates: true
         default_lifetime_seconds: 3600

@@ -28,7 +28,7 @@ export default {
         ],
         "requires": "A Google account that can read the document, and an OAuth access token allowed to call the Drive API's files.watch method.",
         "setup": [
-          "Pick a channel token: any text up to 256 characters, and enter it in the box below.",
+          "Pick a channel token: any text up to 256 characters, and keep a copy of it.",
           "Send POST https://www.googleapis.com/drive/v3/files/DOCUMENT_ID/watch with an OAuth bearer token and a JSON body holding a unique id (up to 64 characters), type set to web_hook, address set to {events_url}, and token set to the channel token.",
           "Google sends a sync message first, then a notification each time the watched file changes. A notification has no body: call the Drive or Docs API to read what changed.",
           "A files channel lasts at most one day. Google does not renew a channel; call watch again with a new unique id before it expires."
@@ -79,7 +79,7 @@ export default {
             "In Google Cloud, create or choose a project, and enable the Google Docs API (docs.googleapis.com) and the Docs MCP API (docsmcp.googleapis.com).",
             "In Google Auth Platform, create the OAuth consent screen (Google's example app name is Docs MCP Server), set the audience to Internal, or to External with test users added, and under Data Access add the scopes drive.readonly, drive.file, documents.readonly and documents (each under https://www.googleapis.com/auth/).",
             "In Google Auth Platform, Clients, choose Create client, set the application type to Web application, and add this redirect URI: {redirect_url}",
-            "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret into the boxes below."
+            "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret."
           ]
         }
       },

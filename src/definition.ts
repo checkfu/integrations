@@ -524,7 +524,7 @@ export interface EventsSurface {
 	)
 	readonly occurred_at?: { readonly unit: "s" | "ms" | "iso"; readonly value: string }
 	readonly requires?: string
-	readonly setup?: ReadonlyArray<string>
+	readonly setup?: ReadonlyArray<string | { readonly text: string; readonly when: "always" }>
 	readonly subscribe?: WebhookSubscription
 	readonly type_from_key?: { readonly in: string; readonly keys: ReadonlyArray<string> }
 	readonly types?: ReadonlyArray<{

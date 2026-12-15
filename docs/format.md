@@ -213,6 +213,16 @@ are available as typed JavaScript objects through the per-definition exports.
   The source can record `requires`, `setup`, `by_hand`, `body`, `batch`,
   `deliveries_repeat`, `event_id`, `event_type`, `event_account`, and `type_from_key` with
   `in` and `keys`. `occurred_at` records a `value` and `unit`.
+  Each `setup` step says what to do at the vendor and which value to copy,
+  never where a value goes in a host's screens, since hosts show the steps in
+  an API response, a terminal or a UI. `{events_url}` stands for the events
+  address. A step written as text is needed only when the host does not
+  register the address itself. Write a step that is still needed after a
+  `subscribe` registration, such as installing the app, as `text` with
+  `when: always`. Such a step cannot name `{events_url}`, and a source without
+  a `subscribe` request has none. `setupSteps(source, { url, registered })`
+  and `channelSetupSteps(channel, { registered, url? })` return the steps for
+  either case.
   Set `delivery_types` when only some documented events have qualified
   identity and routing fields. The direct setup form offers that subset.
   With `event_id_from` set to `signed_body_without_timestamp`, the verifier derives a delivery ID from the
@@ -439,7 +449,9 @@ are available as typed JavaScript objects through the per-definition exports.
   that the receipt identifies the created registration and that unsubscribe uses
   that locator. The pure request builders accept a supplied input value.
   For a cleanup endpoint that takes the receipt ID in JSON, use
-  `unsubscribe_body` with `{subscription_id}`. Declare `unsubscribe_expect`
+  `unsubscribe_body` with `{subscription_id}`. A vendor that removes a
+  registration by clearing a field takes `unsubscribe_body` without the ID, as
+  Viber's empty `url` and Discord's `null` endpoint do. Declare `unsubscribe_expect`
   when a successful HTTP status still needs confirmation in the response.
   `readUnsubscribe` checks those JSON field paths before confirming removal.
   Declare `unsubscribe_response_id` when the response identifies the deleted
@@ -459,6 +471,8 @@ are available as typed JavaScript objects through the per-definition exports.
   Use `{settings.name}` in create, renewal, and removal paths to reuse a
   declared non-secret setting, for example a tenant already used in the API
   hostname. Path substitution validates and encodes the setting once per request.
+  `subscriptionSetup` lists only the settings the registration's address,
+  headers and paths read; a setting only a reply uses does not hold it up.
   `api_headers` selects named API request headers for creation, renewal, and
   removal. Header names are case-insensitive and templates can reference only
   declared non-secret settings. The transport owns connection and framing

@@ -95,8 +95,8 @@ export default {
           "Open the Dev Dashboard (dev.shopify.com/dashboard), choose Apps, and select the app that is installed on your store. To make one, choose Create app, then Start from Dev Dashboard, name it, create a version whose Scopes cover the topics you want, choose Release, and then Install app on your store.",
           "Subscribe the app to the webhook topics you want, such as orders/create, with this address as the destination: {events_url}",
           "Shopify documents two ways to subscribe. With Shopify CLI, add a [[webhooks.subscriptions]] block to the app's shopify.app.toml, with topics set to the list of topics and uri set to the address above, then run shopify app deploy. Or call the GraphQL Admin API mutation webhookSubscriptionCreate with the topic (written like ORDERS_CREATE) and a webhookSubscription whose uri is the address above.",
-          "Use a webhook subscription, not an [[events.subscription]] block. Shopify's newer Events deliveries carry differently named headers and are not accepted here.",
-          "In the Dev Dashboard, open the app's Settings and copy the Client secret under Credentials into the box below."
+          "Use a webhook subscription, not an [[events.subscription]] block. Shopify's newer Events deliveries carry differently named headers and are not accepted.",
+          "In the Dev Dashboard, open the app's Settings and copy the Client secret under Credentials."
         ],
         "verify": {
           "type": "hmac_sha256",
@@ -1150,7 +1150,7 @@ export default {
             "label": "Admin API access token",
             "secret": true,
             "placeholder": "shpat_...",
-            "help": "For a custom app that was created in the Shopify admin (Shopify lists these as legacy custom apps): go to Settings, Apps and sales channels, Develop apps, open the app, and on the Admin API access token card choose Reveal token once. Shopify shows it only once, and no longer lets you create such apps. For an app made in the Dev Dashboard, Shopify shows no token in the Shopify admin: the app requests one programmatically, and that token expires (after 24 hours with the client credentials grant), so one pasted here stops working when it expires."
+            "help": "For a custom app that was created in the Shopify admin (Shopify lists these as legacy custom apps): go to Settings, Apps and sales channels, Develop apps, open the app, and on the Admin API access token card choose Reveal token once. Shopify shows it only once, and no longer lets you create such apps. For an app made in the Dev Dashboard, Shopify shows no token in the Shopify admin: the app requests one programmatically, and that token expires (after 24 hours with the client credentials grant), so a copied one stops working when it expires."
           }
         ]
       },
@@ -1163,7 +1163,7 @@ export default {
             "id": "secret",
             "label": "Client secret",
             "secret": true,
-            "help": "The client secret of the app whose webhook subscription points here: in the Dev Dashboard, open Apps, select the app, choose Settings, and copy it under Credentials. If you rotate the secret, keep the old one here until you revoke it: Shopify signs webhooks with the app's oldest unrevoked client secret."
+            "help": "The client secret of the app whose webhook subscription points to the events address: in the Dev Dashboard, open Apps, select the app, choose Settings, and copy it under Credentials. If you rotate the secret, keep the old one too until you revoke it: Shopify signs webhooks with the app's oldest unrevoked client secret."
           }
         ]
       },
@@ -1177,7 +1177,7 @@ export default {
           "setup": [
             "In the Dev Dashboard (dev.shopify.com/dashboard), choose Apps and create or open an app that belongs to the same Shopify organization as your store. Select its access scopes in a version, release it, and install the app on your store.",
             "Open the app's Settings and copy the Client ID and the Client secret under Credentials.",
-            "Enter them as the client ID and client secret below, with the store subdomain."
+            "Use them as the client ID and client secret, with the store subdomain."
           ]
         }
       }

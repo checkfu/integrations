@@ -162,7 +162,7 @@ export default {
         ],
         "requires": "A Slack app that receives events at an HTTP Request URL, not through Socket Mode, and that is installed with the scope each subscribed event type needs. Slack sends only the events that the people who authorized the app, or its bot user, can see.",
         "setup": [
-          "Open your Slack app's settings at api.slack.com/apps. On Basic Information, copy the Signing Secret into the box below and connect.",
+          "Open your Slack app's settings at api.slack.com/apps. On Basic Information, copy the Signing Secret.",
           "Open Event Subscriptions and switch Enable Events on.",
           "Enter this address as the Request URL: {events_url}",
           "Slack posts a challenge to that address straight away and it is answered for you. Wait for the green check mark; if the first attempt timed out, choose Retry.",
@@ -931,7 +931,7 @@ export default {
             "In the app's settings, open Agents in the sidebar and switch on Slack Model Context Protocol (MCP) Server.",
             "Open OAuth & Permissions and, under Redirect URLs, add this address and save: {redirect_url}",
             "On the same page, under Scopes, add these as user scopes: canvases:read, canvases:write, channels:history, channels:read, channels:write, chat:write, emoji:read, files:read, files:write, groups:history, groups:read, groups:write, im:history, im:read, im:write, lists:read, lists:write, mpim:history, mpim:read, mpim:write, reactions:read, reactions:write, search:read.files, search:read.im, search:read.mpim, search:read.private, search:read.public, search:read.users, users:read, users:read.email.",
-            "Open Basic Information and, under App Credentials, copy the Client ID and Client Secret into the boxes below."
+            "Open Basic Information and, under App Credentials, copy the Client ID and Client Secret."
           ]
         },
         "refresh": {

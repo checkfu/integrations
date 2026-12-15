@@ -66,7 +66,7 @@ export default {
         "setup": [
           "In Brevo create a webhook, either in the dashboard or with the Create a webhook request (POST /v3/webhooks), of type transactional or marketing, with this URL: {events_url}",
           "Choose the events to send.",
-          "Give the webhook a custom header, an entry in its headers list with a key and a value. Use the key X-Webhook-Token and a long random value you choose, then paste the same value in the box below."
+          "Give the webhook a custom header, an entry in its headers list with a key and a value. Use the key X-Webhook-Token and a long random value you choose, and keep a copy of the same value."
         ],
         "verify": {
           "type": "token",

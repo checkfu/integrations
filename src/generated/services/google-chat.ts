@@ -64,7 +64,7 @@ export default {
           "Under Connection settings, select HTTP endpoint URL and enter this address: {events_url}",
           "Under Authentication Audience, select Project Number, then save.",
           "Under Visibility, make the app available to the people who will write to it, then save. They find it in Google Chat under New chat, by its name.",
-          "Enter the project's number (not its ID), shown on the project's dashboard in the Google Cloud console, in the box below and connect."
+          "Copy the project's number (not its ID), shown on the project's dashboard in the Google Cloud console."
         ],
         "verify": {
           "type": "jwt",
@@ -268,7 +268,7 @@ export default {
             "Under Data Access, add the scopes chat.spaces.readonly, chat.memberships.readonly, chat.messages.readonly, chat.messages.create, chat.users.readstate and chat.users.spacesettings (each under https://www.googleapis.com/auth/).",
             "Under Clients choose Create Client, select the Web application type, and select \"Use this client for an AI-powered agent\".",
             "Add this authorized redirect URI: {redirect_url}",
-            "Copy the client ID and secret into the boxes below."
+            "Copy the client ID and secret."
           ]
         }
       },
@@ -293,7 +293,7 @@ export default {
             "Open the Google Auth Platform Clients page (https://console.developers.google.com/auth/clients) and choose Create Client.",
             "Select the Web application application type.",
             "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       },
@@ -323,7 +323,7 @@ export default {
           "setup": [
             "In the Google Cloud console, select the Chat app's project, open IAM & Admin, Service Accounts, and choose Create service account. Enter a name and finish; no role is needed.",
             "Open the service account, go to the Keys tab, choose Add key, Create new key, select JSON, and choose Create. The downloaded file is the only copy of the key.",
-            "Enter the contents of the downloaded JSON key file below."
+            "Keep the contents of the downloaded JSON key file, which are the credential."
           ]
         }
       }

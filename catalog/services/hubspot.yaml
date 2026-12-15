@@ -98,8 +98,7 @@ reference:
           crm.objects.deals.read for deal events.
         - Run "hs project upload".
         - In HubSpot, open Development, then Projects, your project, and the app under Project
-          Components. On the Auth tab, under Client credentials, copy the Client secret into the box
-          below.
+          Components. On the Auth tab, under Client credentials, copy the Client secret.
       by_hand: true
       verify:
         type: hmac_sha256
@@ -233,7 +232,7 @@ reference:
             choose Create MCP connector.
           - "Enter a name for the connector and, as its Redirect URL, this address: {redirect_url}"
           - Choose Create. HubSpot then shows the connector's details page.
-          - Copy the Client ID and Client secret from that page into the boxes below.
+          - Copy the Client ID and Client secret from that page.
           - While signing in, select the HubSpot account to connect and the permissions to grant.
     token:
       type: secret
@@ -248,7 +247,7 @@ reference:
             Add the scopes for the records the agent should reach. Include
             crm.objects.contacts.read: the connection is tested by reading one contact. The access
             token of an app built with static auth, shown on the app's Distribution tab after it is
-            installed, is sent the same way and can be pasted here instead."
+            installed, is sent the same way and can be used instead."
     app:
       type: oauth
       label: Sign in with your HubSpot app
@@ -284,7 +283,7 @@ reference:
           - In HubSpot, open Development, then Projects, your project, and the app under Project
             Components. On the Distribution tab choose Add approved account(s) and add the account
             you want to connect.
-          - On the app's Auth tab, copy the Client ID and Client secret into the boxes below.
+          - On the app's Auth tab, copy the Client ID and Client secret.
           - Sign in as a super admin, or as a user with the HubSpot Marketplace access permission.
             HubSpot lets only those users install an app.
       refresh:
@@ -302,7 +301,7 @@ reference:
           secret: true
           help: In HubSpot, open Development, then Projects, your project, and the app under Project
             Components. The Client secret is on the Auth tab under Client credentials. If you rotate
-            the secret in HubSpot, enter the new one here.
+            the secret in HubSpot, use the new one.
   sources:
     client_auth:
       read: 2026-12-12

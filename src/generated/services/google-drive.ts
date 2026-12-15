@@ -42,7 +42,7 @@ export default {
         ],
         "requires": "A Google account that can read the file or changes, and an OAuth access token allowed to call the Drive API's watch methods.",
         "setup": [
-          "Pick a channel token: any text up to 256 characters, and enter it in the box below.",
+          "Pick a channel token: any text up to 256 characters, and keep a copy of it.",
           "Send POST https://www.googleapis.com/drive/v3/files/FILE_ID/watch (one file) or POST https://www.googleapis.com/drive/v3/changes/watch (all changes) with an OAuth bearer token and a JSON body holding a unique id (up to 64 characters), type set to web_hook, address set to {events_url}, and token set to the channel token.",
           "Google sends a sync message first, then a notification each time the watched resource changes. A notification has no body: call the Drive API (files.get or changes.list) to read what changed.",
           "Google does not renew a channel. A files channel lasts at most one day and a changes channel at most one week (one hour if no expiration is given). Before it expires, call watch again with a new unique id."
@@ -96,7 +96,7 @@ export default {
             "In Google Cloud, create or choose a project, and enable the Google Drive API (drive.googleapis.com) and the Drive MCP API (drivemcp.googleapis.com).",
             "In Google Auth Platform, configure the OAuth consent screen (Branding, Audience, Data Access). Name the app \"Drive MCP Server\", set the audience to Internal, or to External with test users added, and under Data Access add the scopes drive.readonly and drive.file (each under https://www.googleapis.com/auth/).",
             "In Google Auth Platform, Clients, choose Create client, set the application type to Web application, and add this redirect URI: {redirect_url}",
-            "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret into the boxes below."
+            "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret."
           ]
         }
       },
@@ -119,7 +119,7 @@ export default {
             "Open the Google Auth Platform Clients page (https://console.developers.google.com/auth/clients) and choose Create Client.",
             "Select the Web application application type.",
             "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       },

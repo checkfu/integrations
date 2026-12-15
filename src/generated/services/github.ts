@@ -929,7 +929,7 @@ export default {
             "Register a GitHub App at github.com/settings/apps/new.",
             "Set its callback URL to: {redirect_url}",
             "Choose the repository and account permissions the agent should have.",
-            "Generate a client secret, then copy the client ID and secret into the boxes below."
+            "Generate a client secret, then copy the client ID and secret."
           ]
         },
         "refresh": {

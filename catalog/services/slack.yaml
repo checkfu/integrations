@@ -94,8 +94,7 @@ reference:
         is installed with the scope each subscribed event type needs. Slack sends only the events
         that the people who authorized the app, or its bot user, can see.
       setup:
-        - Open your Slack app's settings at api.slack.com/apps. On Basic Information, copy the
-          Signing Secret into the box below and connect.
+        - Open your Slack app's settings at api.slack.com/apps. On Basic Information, copy the Signing Secret.
         - Open Event Subscriptions and switch Enable Events on.
         - "Enter this address as the Request URL: {events_url}"
         - Slack posts a challenge to that address straight away and it is answered for you. Wait for
@@ -631,8 +630,7 @@ reference:
             reactions:write, search:read.files, search:read.im, search:read.mpim,
             search:read.private, search:read.public, search:read.users, users:read,
             users:read.email."
-          - Open Basic Information and, under App Credentials, copy the Client ID and Client Secret
-            into the boxes below.
+          - Open Basic Information and, under App Credentials, copy the Client ID and Client Secret.
       refresh:
         rotates: true
     token:

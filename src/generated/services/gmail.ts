@@ -44,7 +44,7 @@ export default {
         "setup": [
           "Create a Pub/Sub topic and grant gmail-api-push@system.gserviceaccount.com publish privileges on it.",
           "Create a push subscription on the topic with this endpoint URL: {events_url}",
-          "Turn on authentication for the subscription, choose a service account, and enter an audience. Copy the same audience and the service account's email into the boxes below and connect.",
+          "Turn on authentication for the subscription, choose a service account, and enter an audience. Copy the same audience and the service account's email.",
           "Call the Gmail API watch method for each mailbox, naming the topic, and repeat it at least every 7 days."
         ],
         "by_hand": true,
@@ -85,7 +85,7 @@ export default {
             "Under Data Access, add the scopes gmail.readonly, gmail.compose and gmail.modify, and gmail.settings.basic if the agent should create filters.",
             "Under Clients choose Create Client, select the Web application type, and select \"Use this client for an AI-powered agent\".",
             "Add this authorized redirect URI: {redirect_url}",
-            "Copy the client ID and secret into the boxes below."
+            "Copy the client ID and secret."
           ]
         }
       },
@@ -109,7 +109,7 @@ export default {
             "Open the Google Auth Platform Clients page (https://console.developers.google.com/auth/clients) and choose Create Client.",
             "Select the Web application application type.",
             "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       },

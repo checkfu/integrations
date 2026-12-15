@@ -107,7 +107,7 @@ export default {
           "Under config.subscriptions, list each event to receive with a subscriptionType and active set to true. Events in HubSpot's newer form (object.creation, object.propertyChange and so on, each with an objectType such as contact) go in the crmObjects list. The older types such as contact.creation or deal.propertyChange go in legacyCrmObjects, and contact.privacyDeletion and the conversation types go in hubEvents. A property change subscription also needs a propertyName.",
           "Check that requiredScopes in the project's app-hsmeta.json holds the scope HubSpot names for each subscription type, for example crm.objects.contacts.read for contact events and crm.objects.deals.read for deal events.",
           "Run \"hs project upload\".",
-          "In HubSpot, open Development, then Projects, your project, and the app under Project Components. On the Auth tab, under Client credentials, copy the Client secret into the box below."
+          "In HubSpot, open Development, then Projects, your project, and the app under Project Components. On the Auth tab, under Client credentials, copy the Client secret."
         ],
         "by_hand": true,
         "verify": {
@@ -327,7 +327,7 @@ export default {
             "In your HubSpot account, open Development, then MCP Connectors in the left sidebar, and choose Create MCP connector.",
             "Enter a name for the connector and, as its Redirect URL, this address: {redirect_url}",
             "Choose Create. HubSpot then shows the connector's details page.",
-            "Copy the Client ID and Client secret from that page into the boxes below.",
+            "Copy the Client ID and Client secret from that page.",
             "While signing in, select the HubSpot account to connect and the permissions to grant."
           ]
         }
@@ -341,7 +341,7 @@ export default {
             "id": "token",
             "label": "Service key",
             "secret": true,
-            "help": "In HubSpot, open Development, then Keys, then Service keys, and choose Create service key. Add the scopes for the records the agent should reach. Include crm.objects.contacts.read: the connection is tested by reading one contact. The access token of an app built with static auth, shown on the app's Distribution tab after it is installed, is sent the same way and can be pasted here instead."
+            "help": "In HubSpot, open Development, then Keys, then Service keys, and choose Create service key. Add the scopes for the records the agent should reach. Include crm.objects.contacts.read: the connection is tested by reading one contact. The access token of an app built with static auth, shown on the app's Distribution tab after it is installed, is sent the same way and can be used instead."
           }
         ]
       },
@@ -371,7 +371,7 @@ export default {
             "In the same file, set auth.requiredScopes to exactly: crm.objects.contacts.read, crm.objects.contacts.write, crm.objects.companies.read, crm.objects.companies.write, crm.objects.deals.read, crm.objects.deals.write, crm.objects.tickets.read, crm.objects.tickets.write. Leave optionalScopes and conditionallyRequiredScopes empty.",
             "Run \"hs project upload\".",
             "In HubSpot, open Development, then Projects, your project, and the app under Project Components. On the Distribution tab choose Add approved account(s) and add the account you want to connect.",
-            "On the app's Auth tab, copy the Client ID and Client secret into the boxes below.",
+            "On the app's Auth tab, copy the Client ID and Client secret.",
             "Sign in as a super admin, or as a user with the HubSpot Marketplace access permission. HubSpot lets only those users install an app."
           ]
         },
@@ -388,7 +388,7 @@ export default {
             "id": "client_secret",
             "label": "Client secret",
             "secret": true,
-            "help": "In HubSpot, open Development, then Projects, your project, and the app under Project Components. The Client secret is on the Auth tab under Client credentials. If you rotate the secret in HubSpot, enter the new one here."
+            "help": "In HubSpot, open Development, then Projects, your project, and the app under Project Components. The Client secret is on the Auth tab under Client credentials. If you rotate the secret in HubSpot, use the new one."
           }
         ]
       }

@@ -1028,7 +1028,15 @@ export function webhookPlan(
 			...(field_formats === undefined ? {} : { fieldFormats: field_formats }),
 			...(body_formats === undefined ? {} : { bodyFormats: body_formats }),
 			...(challenge === undefined ? {} : { handshake: challenge }),
-			...(setup === undefined ? {} : { instructions: setup }),
+			...(setup === undefined
+				? {}
+				: {
+						instructions: setup.map((step) =>
+							typeof step === "string"
+								? { text: step, when: "manual" as const }
+								: { text: step.text, when: step.when },
+						),
+					}),
 			...(sharedToken === undefined ? {} : { sharedToken }),
 			...(jwt === undefined ? {} : { jwt }),
 			...(claimedEventKeys === undefined ? {} : { claimedEventKeys }),

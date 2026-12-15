@@ -56,7 +56,7 @@ export default {
           "In that request's data, set resource to the gid of the task, project or other object to watch, and set target to: {events_url}",
           "For a team, portfolio, goal or workspace, also give filters, each naming a resource_type and an action. Asana requires filters on those.",
           "While that request is still waiting, Asana posts an X-Hook-Secret header to the address above. It is kept as the signing secret and echoed back for you, and the request then answers 201 Created.",
-          "The 201 answer carries the same X-Hook-Secret. Asana recommends checking that it equals the one kept here, and deleting the webhook if it does not.",
+          "The 201 answer carries the same X-Hook-Secret. Asana recommends checking that it equals the one kept from the handshake, and deleting the webhook if it does not.",
           "Use this address for one webhook only. Asana's handshake delivers a secret for each webhook it creates, one secret is kept per connection, and a later X-Hook-Secret is refused."
         ],
         "handshake": {
@@ -117,7 +117,7 @@ export default {
             "Enter an app name, select \"MCP app\" as the app type, and choose Create app.",
             "In the sidebar, open OAuth and add this redirect URL: {redirect_url}",
             "In the sidebar, open Manage distribution. Choose Specific workspaces and add each workspace that will use the app, or choose Any workspace. Save changes.",
-            "Copy the app's client ID and client secret into the boxes below.",
+            "Copy the app's client ID and client secret.",
             "If your organization blocks the app in Asana's app management, Asana asks you at sign-in to send your admin a request to unblock it."
           ]
         }
@@ -151,7 +151,7 @@ export default {
             "In the sidebar, open OAuth and add this redirect URL: {redirect_url}",
             "On the same OAuth page, under Permission scopes, turn on Full permissions. Asana refuses the sign-in (\"forbidden_scopes\") when the app is not registered for what is asked.",
             "In the sidebar, open Manage distribution. Choose Specific workspaces and add each workspace whose members will sign in, or choose Any workspace. Save changes.",
-            "Copy the client ID and client secret from the OAuth page into the boxes below."
+            "Copy the client ID and client secret from the OAuth page."
           ]
         },
         "refresh": {

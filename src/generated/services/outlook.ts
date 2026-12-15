@@ -432,7 +432,7 @@ export default {
         "setup": [
           "Create the subscription with POST https://graph.microsoft.com/v1.0/subscriptions, for example for the resource me/mailFolders('Inbox')/messages or me/events, with changeType created, updated or deleted.",
           "Set notificationUrl to: {events_url}",
-          "Set clientState to a secret text of your choice, up to 128 characters, and enter the same text as the client state below.",
+          "Set clientState to a secret text of your choice, up to 128 characters, and keep a copy of it as the client state.",
           "Set expirationDateTime. Outlook message, event and contact subscriptions last at most 10,080 minutes, so renew before it passes.",
           "Microsoft Graph first sends a validation request carrying a validationToken query value; it is answered automatically with that token as plain text."
         ],
@@ -585,10 +585,10 @@ export default {
             "Sign in to the Microsoft Entra admin center, go to Entra ID > App registrations and choose New registration.",
             "Name the app. Under Supported account types, choose \"Any Entra ID Tenant + Personal Microsoft accounts\" to allow both work or school and personal sign-ins, or a narrower option if you only need some. The common address this entry uses serves any account type the app allows.",
             "On the app's Overview page, copy the Application (client) ID.",
-            "Under Manage choose Authentication, then Add Redirect URI, select the Web tile and enter the address below, then choose Configure.",
+            "Under Manage choose Authentication, then Add Redirect URI, select the Web tile and enter the redirect address, then choose Configure.",
             "Redirect address: {redirect_url}",
             "Under Certificates & secrets choose New client secret, add it, and copy the secret Value at once; it is shown only once.",
-            "Paste the client ID and the secret value into the boxes below."
+            "Keep the client ID and the secret value."
           ]
         }
       },

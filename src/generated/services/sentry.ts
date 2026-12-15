@@ -53,11 +53,11 @@ export default {
         ],
         "requires": "Sentry's tutorial for creating an internal integration lists an organization-level role of Manager or Admin. An integration cannot be given permissions greater than your own. Error webhooks are available only on a Business or Enterprise plan.",
         "setup": [
-          "In Sentry, open Settings, then Custom Integrations (Sentry's documentation also calls this page Developer Settings). Open your internal integration, or choose Create New Integration, select Internal Integration, choose Next and give it a name.",
+          "In Sentry, open Settings, then Custom Integrations (Sentry's documentation also calls it Developer Settings). Open your internal integration, or choose Create New Integration, select Internal Integration, choose Next and give it a name.",
           "Webhook URL: {events_url}",
           "Under Permissions, select what the events you want need (preprod artifact webhooks, for example, need project:read or higher), then select the webhooks to receive, such as issue, comment, error, seer or preprod_artifact.",
           "To receive alerts as well, turn on Alert Action, and add \"Send a notification via\" followed by your integration's name as an action on each alert.",
-          "Choose Save Changes, then copy the integration's Client Secret into the box below."
+          "Choose Save Changes, then copy the integration's Client Secret."
         ],
         "by_hand": true,
         "verify": {
@@ -258,7 +258,7 @@ export default {
           "setup": [
             "In Sentry, open Settings, then API, then Applications (sentry.io/settings/account/api/applications/) and create an application.",
             "Add this under Authorized Redirect URIs: {redirect_url}",
-            "Note the Client ID and generate a Client secret, then copy both into the boxes below."
+            "Note the Client ID and generate a Client secret, then copy both."
           ]
         }
       },
@@ -271,7 +271,7 @@ export default {
             "id": "secret",
             "label": "Client Secret",
             "secret": true,
-            "help": "The Client Secret of the integration whose Webhook URL points here. Sentry signs every webhook with it."
+            "help": "The Client Secret of the integration whose Webhook URL points to the events address. Sentry signs every webhook with it."
           }
         ]
       }

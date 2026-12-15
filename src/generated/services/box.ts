@@ -58,7 +58,7 @@ export default {
         ],
         "requires": "A Box app with webhooks enabled in the Developer Console and a signature key generated there. Use the ID of the existing webhook for account matching. Creating a webhook through the API needs the manage_webhook scope.",
         "setup": [
-          "In the Box Developer Console, open your app, then the Webhooks tab, choose Manage signature keys and generate a key. Copy the primary key into the box below.",
+          "In the Box Developer Console, open your app, then the Webhooks tab, choose Manage signature keys and generate a key. Copy the primary key.",
           "For manual setup, use the ID of an existing Box webhook as the account field. Box includes that ID in its signed delivery body.",
           "Update that webhook’s address to: {events_url}"
         ],
@@ -383,7 +383,7 @@ export default {
             "A Box administrator turns on MCP in the Admin Console.",
             "In the Admin Console, open Integrations, search for Box MCP server and click Configure.",
             "Under Additional Configuration, click Add Integration Credentials and save the integration.",
-            "Copy the generated Client ID and Client Secret into the boxes below.",
+            "Copy the generated Client ID and Client Secret.",
             "Enter this as the Redirect URI: {redirect_url}",
             "Select the access scopes root_readwrite, ai.readwrite and docgen.readwrite (docgen needs an Enterprise Advanced license). Box says the scopes define the maximum set of actions."
           ]
@@ -413,7 +413,7 @@ export default {
         "client": {
           "setup": [
             "In the Box Developer Console, create a Custom App that uses User Authentication (OAuth 2.0).",
-            "Copy the Client ID and Client Secret into the boxes below.",
+            "Copy the Client ID and Client Secret.",
             "Add this as a redirect URI in the app's configuration: {redirect_url}",
             "Enable the application scopes you need, including manage_webhook if webhooks are to be created through the API."
           ]

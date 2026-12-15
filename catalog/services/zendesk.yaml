@@ -46,9 +46,9 @@ reference:
         - Under Authentication, None required is enough. This connection does not look at an API
           key, basic or bearer credential; it checks each request's signature.
         - Click Create webhook. A test sent with Test webhook before this point is signed with
-          Zendesk's static test secret, not the webhook's own, and is refused here.
+          Zendesk's static test secret, not the webhook's own, and is refused.
         - Open the new webhook from the Webhooks page. On its details page click Reveal secret and
-          copy the secret into the box below.
+          copy the secret.
         - Enter the decimal account ID from an invocation for this Zendesk instance. The captured
           request in the webhook's invocation attempts includes the account ID. Incoming deliveries
           are matched using the signed event payload.
@@ -573,7 +573,7 @@ reference:
             may use. Click Next, review, and click Save.
           - Open the connection's Setup tab and check that the MCP server URL under Tools is
             https://(your subdomain).zendesk.com/mcp, the address this connection uses.
-          - Copy the OAuth client's Identifier (the client ID) and Secret into the boxes below.
+          - Copy the OAuth client's Identifier (the client ID) and Secret.
     signing_secret:
       type: secret
       label: Webhook signing secret

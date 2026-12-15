@@ -52,7 +52,7 @@ export default {
           "setup": [
             "Register an application in the WordPress.com Applications Manager (developer.wordpress.com/apps).",
             "Add this as its redirect URL: {redirect_url}",
-            "Copy the client ID and the client secret into the boxes below."
+            "Copy the client ID and the client secret."
           ]
         }
       }

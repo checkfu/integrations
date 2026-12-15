@@ -64,7 +64,7 @@ export default {
           "In the Render Dashboard open Integrations, then Webhooks, and choose Create Webhook.",
           "Enter a name and this URL: {events_url}",
           "Select the events to send, then create the webhook.",
-          "On the webhook's Settings page copy the signing secret (it begins whsec_) into the box below."
+          "On the webhook's Settings page copy the signing secret (it begins whsec_)."
         ],
         "requires": "A workspace on the Pro plan or higher; only workspace admins can create or modify webhooks.",
         "subscribe": {

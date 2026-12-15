@@ -64,7 +64,7 @@ export default {
         ],
         "requires": "A Meta app with the WhatsApp product, an HTTPS endpoint with a valid TLS certificate (Meta does not support self-signed ones), and, for the messages field, the whatsapp_business_messaging permission. Each Meta app can have one endpoint.",
         "setup": [
-          "Copy the App Secret of your Meta app from the Meta App Dashboard into the box below and connect.",
+          "Copy the App Secret of your Meta app from the Meta App Dashboard.",
           "In the App Dashboard, open WhatsApp, Configuration, and enter this address as the Callback URL: {events_url}",
           "Enter the same verification token configured on the receiver, then choose Verify and save. The verification token is separate from the App Secret.",
           "Under Webhook fields, subscribe to messages, which carries incoming messages and the statuses of outgoing ones."
