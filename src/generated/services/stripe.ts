@@ -96,7 +96,7 @@ export default {
           "Choose the payload format, Thin or Snapshot. For Snapshot, also select the API version.",
           "Select the event types to send, then Continue, and choose Webhook endpoint as the destination type.",
           "Continue, and enter this as the Endpoint URL: {events_url}",
-          "On the destination's page, choose Reveal secret and copy the signing secret (it begins whsec_) into the box below."
+          "On the destination's page, choose Reveal secret and copy the signing secret (it begins whsec_)."
         ],
         "verify": {
           "type": "hmac_sha256",

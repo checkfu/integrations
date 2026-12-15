@@ -28,7 +28,7 @@ export default {
           "Under Data Access, add the scopes chat.spaces.readonly, chat.memberships.readonly, chat.messages.readonly, chat.messages.create, chat.users.readstate and chat.users.spacesettings (each under https://www.googleapis.com/auth/).",
           "Under Clients choose Create Client, select the Web application type, and select \"Use this client for an AI-powered agent\".",
           "Add this authorized redirect URI: {redirect_url}",
-          "Copy the client ID and secret into the boxes below."
+          "Copy the client ID and secret."
         ]
       }
     }

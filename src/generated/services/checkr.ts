@@ -35,7 +35,7 @@ export default {
           "In the Checkr Dashboard, open Account Settings, then Developer Settings, and add a webhook URL (up to two are allowed).",
           "URL: {events_url}",
           "The URL must be HTTPS and publicly reachable.",
-          "Paste the account's oldest Secret API key into the box below. Checkr has no separate webhook signing secret."
+          "Copy the account's oldest Secret API key. Checkr has no separate webhook signing secret."
         ],
         "verify": {
           "type": "hmac_sha256",

@@ -77,7 +77,7 @@ export const webhooks = {
     "instructions": [
       "Create a webhook with the Create a webhook request for your base, and send this address as its notificationUrl.",
       "Notification address: {events_url}",
-      "Copy the macSecretBase64 from the answer into the box below, because it cannot be retrieved later.",
+      "Copy the macSecretBase64 from the answer; it cannot be retrieved later.",
       "Airtable sends only a ping, so fetch the changes with List webhook payloads and keep the webhook alive by calling it or Refresh webhook within 7 days."
     ]
   },
@@ -113,7 +113,7 @@ export const webhooks = {
     "instructions": [
       "In Ashby, go to Admin, Integrations, Webhooks and click New.",
       "Set the request URL to {events_url} and choose the webhook event type from the dropdown.",
-      "Enter a secret token and paste the same value into the box below. Create one webhook for each event type you want.",
+      "Enter a secret token and keep a copy of the same value. Create one webhook for each event type you want.",
       "Ashby sends a ping when a webhook is created or edited. If the address does not answer, or answers with an error code above 400, the webhook is created but disabled; fix the address, check the enabled box and click Update."
     ]
   },
@@ -236,7 +236,7 @@ export const webhooks = {
       "account": "{body.webhook.id}"
     },
     "instructions": [
-      "In the Box Developer Console, open your app, then the Webhooks tab, choose Manage signature keys and generate a key. Copy the primary key into the box below.",
+      "In the Box Developer Console, open your app, then the Webhooks tab, choose Manage signature keys and generate a key. Copy the primary key.",
       "For manual setup, use the ID of an existing Box webhook as the account field. Box includes that ID in its signed delivery body.",
       "Update that webhook’s address to: {events_url}"
     ]
@@ -289,7 +289,7 @@ export const webhooks = {
     },
     "instructions": [
       "Create the webhook with a POST to /webhook_subscriptions holding url ({events_url}), events, organization, scope (organization, user or group) and, for a personal access token, a signing_key you choose.",
-      "Copy the signing key (the one you sent, or the one shown when the OAuth app was created) into the box below."
+      "Copy the signing key (the one you sent, or the one shown when the OAuth app was created)."
     ]
   },
   "canny": {
@@ -333,7 +333,7 @@ export const webhooks = {
       "In the Checkr Dashboard, open Account Settings, then Developer Settings, and add a webhook URL (up to two are allowed).",
       "URL: {events_url}",
       "The URL must be HTTPS and publicly reachable.",
-      "Paste the account's oldest Secret API key into the box below. Checkr has no separate webhook signing secret."
+      "Copy the account's oldest Secret API key. Checkr has no separate webhook signing secret."
     ]
   },
   "circleci": {
@@ -357,7 +357,7 @@ export const webhooks = {
       "In CircleCI open the project, then Project Settings, then Webhooks, and select Add Webhook.",
       "Enter a name and this as the receiver URL: {events_url}",
       "Choose certificate validation and select at least one event.",
-      "Type a secret token and copy the same value into the box below. CircleCI treats the token as optional, but without it nothing is signed."
+      "Type a secret token and keep a copy of the same value. CircleCI treats the token as optional, but without it nothing is signed."
     ]
   },
   "clerk": {
@@ -397,7 +397,7 @@ export const webhooks = {
       "In the Clerk Dashboard, open the Webhooks page and choose Add Endpoint.",
       "Enter this as the endpoint URL: {events_url}",
       "Under the subscribed events, select the event types to send, then choose Create.",
-      "Copy the Signing Secret from the endpoint's settings page into the box below."
+      "Copy the Signing Secret from the endpoint's settings page."
     ]
   },
   "clickfunnels": {
@@ -486,8 +486,8 @@ export const webhooks = {
       "id": "{body.id}"
     },
     "instructions": [
-      "Open your app in the Discord Developer Portal. On General Information, copy the Public Key into the box below and connect.",
-      "Paste this address into the Interactions Endpoint URL field on the same page and save: {events_url}",
+      "Open your app in the Discord Developer Portal. On General Information, copy the Public Key.",
+      "Enter this address in the Interactions Endpoint URL field on the same page and save: {events_url}",
       "Discord checks the address with a PING, and with requests signed wrongly on purpose; both are answered for you, and the address saves.",
       "Register a command people write to the agent with, such as /ask with one required text option (type 3), by POST /applications/{application.id}/commands with the bot token. Give it contexts [0, 1] so it works in servers and in a direct message with the bot.",
       "Install the app to a server with an install link whose scope includes applications.commands, from the Installation page; add bot to the scopes, with the Send Messages permission, if the agent should also post buttons in the server's channels.",
@@ -637,8 +637,7 @@ export const webhooks = {
       "On the Configurations tab, open or create a custom configuration.",
       "Enter this as the URL to publish to: {events_url}",
       "Choose the JSON SIM event format and the events to send.",
-      "Under Integration and Security Settings select Include HMAC Signature, then save the configuration.",
-      "Copy the key into the box below."
+      "Under Integration and Security Settings select Include HMAC Signature, then save the configuration."
     ]
   },
   "elevenlabs": {
@@ -727,7 +726,7 @@ export const webhooks = {
       }
     },
     "instructions": [
-      "Copy the App Secret of your Meta app from the Meta App Dashboard into the box below and connect.",
+      "Copy the App Secret of your Meta app from the Meta App Dashboard.",
       "In the App Dashboard, go to Products, Messenger, Settings, and enter this address in the Callback URL field: {events_url}",
       "Enter the same verification token configured on the receiver, then choose Verify and save. The verification token is separate from the App Secret.",
       "Subscribe the Page to the messages field."
@@ -1003,7 +1002,7 @@ export const webhooks = {
       "Under Connection settings, select HTTP endpoint URL and enter this address: {events_url}",
       "Under Authentication Audience, select Project Number, then save.",
       "Under Visibility, make the app available to the people who will write to it, then save. They find it in Google Chat under New chat, by its name.",
-      "Enter the project's number (not its ID), shown on the project's dashboard in the Google Cloud console, in the box below and connect."
+      "Copy the project's number (not its ID), shown on the project's dashboard in the Google Cloud console."
     ],
     "jwt": {
       "header": "Authorization",
@@ -1214,7 +1213,7 @@ export const webhooks = {
     "instructions": [
       "In incident.io, open Settings, then Webhooks, and create a webhook endpoint.",
       "URL: {events_url}",
-      "Copy the endpoint's Signing secret into the box below."
+      "Copy the endpoint's Signing secret."
     ]
   },
   "instagram": {
@@ -1252,7 +1251,7 @@ export const webhooks = {
       }
     },
     "instructions": [
-      "Copy the App Secret of your Meta app from App settings, Basic, in the Meta App Dashboard into the box below and connect.",
+      "Copy the App Secret of your Meta app from App settings, Basic, in the Meta App Dashboard.",
       "In the App Dashboard, open the Instagram API setup and enter this address as the Callback URL: {events_url}",
       "Enter the same verification token configured on the receiver, then verify and save. The verification token is separate from the App Secret.",
       "Subscribe the Instagram professional account to the messages field."
@@ -1286,7 +1285,7 @@ export const webhooks = {
       "Enter this as the endpoint URL: {events_url}",
       "Choose the topics to receive from the Webhook topics dropdown. If a topic shows a permissions error, select the permission it names on the app's Authentication page.",
       "Click Save. Notifications then arrive from every workspace where the app is installed.",
-      "On the app's Basic Information page, copy the client secret into the box below."
+      "On the app's Basic Information page, copy the client secret."
     ]
   },
   "lemonsqueezy": {
@@ -1307,7 +1306,7 @@ export const webhooks = {
     "instructions": [
       "In the Lemon Squeezy dashboard open Settings, then Webhooks, and add a webhook (or create one through the API).",
       "Set the callback URL to {events_url}.",
-      "Choose a signing secret of 6 to 40 characters, paste the same value into the box below, and pick the events to send."
+      "Choose a signing secret of 6 to 40 characters, keep a copy of the same value, and pick the events to send."
     ]
   },
   "line": {
@@ -1334,7 +1333,7 @@ export const webhooks = {
       "id": "opaque_id"
     },
     "instructions": [
-      "Copy the channel secret from the channel's Basic settings tab into the box below and connect.",
+      "Copy the channel secret from the channel's Basic settings tab.",
       "On the channel's Messaging API tab, enter this as the Webhook URL: {events_url}",
       "Turn on Use webhook, and choose Verify. LINE's check is an empty list of events, which is answered for you."
     ]
@@ -1370,7 +1369,7 @@ export const webhooks = {
       "In Linear, open Settings, then API, and choose New webhook.",
       "URL: {events_url}",
       "Give it a label, choose the teams and the kinds of data to send, and save.",
-      "Open the new webhook and copy its signing secret into the box below."
+      "Open the new webhook and copy its signing secret."
     ]
   },
   "linq": {
@@ -1430,7 +1429,7 @@ export const webhooks = {
       "claimedId": "{body.id}"
     },
     "instructions": [
-      "Copy the bot's Microsoft App ID into the box below and connect.",
+      "Copy the bot's Microsoft App ID.",
       "In Azure, enter this address as the web address where your bot is hosted: {events_url}",
       "On the Azure Bot resource blade, open Channels and select Microsoft Teams: agree to the terms of service, select the cloud environment on the Messaging tab, and select Apply.",
       "Add the bot to Teams as part of a Teams app whose manifest lists its App ID as botId, with the scopes personal, team and groupChat."
@@ -1494,7 +1493,7 @@ export const webhooks = {
     "instructions": [
       "In the Mux Dashboard, open Settings, Webhooks (dashboard.mux.com/settings/webhooks), in the environment whose events you want.",
       "Enter this as the webhook URL: {events_url}",
-      "Copy the webhook's signing secret into the box below."
+      "Copy the webhook's signing secret."
     ]
   },
   "notion": {
@@ -1527,7 +1526,7 @@ export const webhooks = {
       "Open your integration at app.notion.com/developers/connections and go to the Webhooks tab.",
       "Choose Create a subscription and enter this URL: {events_url}",
       "Select the event types and create the subscription.",
-      "Notion sends a one-time verification token here. Copy it from this page.",
+      "Notion sends a one-time verification token, verification_token, in the body of its first request to that address. Copy it.",
       "Back in Notion, choose Verify, paste the token, and confirm."
     ]
   },
@@ -1544,7 +1543,7 @@ export const webhooks = {
       "inputs": []
     },
     "instructions": [
-      "Connect an Okta Management API credential that can manage event hooks and read the System Log.",
+      "Use an Okta Management API credential that can manage event hooks and read the System Log.",
       "Event hooks require one-time verification of the callback endpoint.",
       "Incoming notifications wake the polling recipe for additions to groups."
     ],
@@ -1587,7 +1586,7 @@ export const webhooks = {
       "Enter this as the URL: {events_url}",
       "Choose the events you want to receive; only the events you check are sent.",
       "Click Save destination.",
-      "Paddle's page documents the destination's secret key only in the API response that creates it (endpoint_secret_key, beginning pdl_ntfset_). Copy it into the box below."
+      "Paddle's page documents the destination's secret key only in the API response that creates it (endpoint_secret_key, beginning pdl_ntfset_). Copy it."
     ]
   },
   "pagerduty": {
@@ -1609,7 +1608,7 @@ export const webhooks = {
     },
     "instructions": [
       "Create a webhook subscription with PagerDuty's Webhook Subscriptions API (POST /webhook_subscriptions). Give it the event types to send, a filter, and this as the destination URL: {events_url}",
-      "Copy the unique signing secret into the box below. PagerDuty shows it in the creation response or the dashboard confirmation."
+      "Copy the unique signing secret. PagerDuty shows it in the creation response or the dashboard confirmation."
     ]
   },
   "photon": {
@@ -1687,8 +1686,7 @@ export const webhooks = {
       "Enter this as the URL: {events_url}",
       "Leave the delivery format on Raw, which sends JSON.",
       "Select the events you want to receive and click Create webhook.",
-      "Open the endpoint and click Copy Secret. Polar generates the secret when it creates the endpoint; you cannot set your own. Secrets generated on or after 8 September 2026, 00:00 UTC follow Standard Webhooks; the endpoint page in the dashboard shows which scheme applies.",
-      "Paste the secret into the box below."
+      "Open the endpoint and click Copy Secret. Polar generates the secret when it creates the endpoint; you cannot set your own. Secrets generated on or after 8 September 2026, 00:00 UTC follow Standard Webhooks; the endpoint page in the dashboard shows which scheme applies."
     ]
   },
   "pusher": {
@@ -1745,7 +1743,7 @@ export const webhooks = {
       "Enter this as the Endpoint URL: {events_url}",
       "Open the Show webhooks dropdown, review the events and operations, and select the ones you want.",
       "Choose Save. The first notification can take up to five minutes to arrive.",
-      "Copy the Verifier Token shown on the same page into the box below."
+      "Copy the Verifier Token shown on the same page."
     ]
   },
   "razorpay": {
@@ -1768,7 +1766,7 @@ export const webhooks = {
       "In the Razorpay Dashboard, go to Accounts & Settings, then under Website and app settings click Webhooks.",
       "Click Add New Webhook.",
       "In the Webhook Setup pop-up, enter this as the URL: {events_url}",
-      "Enter a Secret (optional on Razorpay's side, but needed here to verify deliveries) and paste the same value into the box below.",
+      "Enter a Secret (optional on Razorpay's side, but needed to verify deliveries) and keep a copy of the same value.",
       "Enter an Alert Email, which receives notices of failures and deactivation.",
       "Under Active Events, select the events you want.",
       "Click Create Webhook."
@@ -1805,7 +1803,7 @@ export const webhooks = {
       "In the Render Dashboard open Integrations, then Webhooks, and choose Create Webhook.",
       "Enter a name and this URL: {events_url}",
       "Select the events to send, then create the webhook.",
-      "On the webhook's Settings page copy the signing secret (it begins whsec_) into the box below."
+      "On the webhook's Settings page copy the signing secret (it begins whsec_)."
     ]
   },
   "resend": {
@@ -1845,7 +1843,7 @@ export const webhooks = {
       "In the Resend dashboard, open the Webhooks page (resend.com/webhooks) and choose Add Webhook.",
       "Enter this as the endpoint URL: {events_url}",
       "Select the events you want to receive, then create the webhook.",
-      "On the webhook's details page, copy the signing secret (it begins whsec_) into the box below."
+      "On the webhook's details page, copy the signing secret (it begins whsec_)."
     ]
   },
   "shopify": {
@@ -1868,8 +1866,8 @@ export const webhooks = {
       "Open the Dev Dashboard (dev.shopify.com/dashboard), choose Apps, and select the app that is installed on your store. To make one, choose Create app, then Start from Dev Dashboard, name it, create a version whose Scopes cover the topics you want, choose Release, and then Install app on your store.",
       "Subscribe the app to the webhook topics you want, such as orders/create, with this address as the destination: {events_url}",
       "Shopify documents two ways to subscribe. With Shopify CLI, add a [[webhooks.subscriptions]] block to the app's shopify.app.toml, with topics set to the list of topics and uri set to the address above, then run shopify app deploy. Or call the GraphQL Admin API mutation webhookSubscriptionCreate with the topic (written like ORDERS_CREATE) and a webhookSubscription whose uri is the address above.",
-      "Use a webhook subscription, not an [[events.subscription]] block. Shopify's newer Events deliveries carry differently named headers and are not accepted here.",
-      "In the Dev Dashboard, open the app's Settings and copy the Client secret under Credentials into the box below."
+      "Use a webhook subscription, not an [[events.subscription]] block. Shopify's newer Events deliveries carry differently named headers and are not accepted.",
+      "In the Dev Dashboard, open the app's Settings and copy the Client secret under Credentials."
     ]
   },
   "slack": {
@@ -1911,7 +1909,7 @@ export const webhooks = {
       }
     },
     "instructions": [
-      "Open your Slack app's settings at api.slack.com/apps. On Basic Information, copy the Signing Secret into the box below and connect.",
+      "Open your Slack app's settings at api.slack.com/apps. On Basic Information, copy the Signing Secret.",
       "Open Event Subscriptions and switch Enable Events on.",
       "Enter this address as the Request URL: {events_url}",
       "Slack posts a challenge to that address straight away and it is answered for you. Wait for the green check mark; if the first attempt timed out, choose Retry.",
@@ -1968,7 +1966,7 @@ export const webhooks = {
       "In the left pane, under Webhooks, choose Subscriptions, then Add subscription.",
       "Enter a name and this as the notification URL: {events_url}",
       "Pick an API version that includes the events you need, select those events and choose Save.",
-      "Open the subscription you created to see its Endpoint Details, choose Show in the Signature Key box, and copy the key into the box below."
+      "Open the subscription you created to see its Endpoint Details, choose Show in the Signature Key box, and copy the key."
     ]
   },
   "squarespace": {
@@ -2030,7 +2028,7 @@ export const webhooks = {
       "Choose the payload format, Thin or Snapshot. For Snapshot, also select the API version.",
       "Select the event types to send, then Continue, and choose Webhook endpoint as the destination type.",
       "Continue, and enter this as the Endpoint URL: {events_url}",
-      "On the destination's page, choose Reveal secret and copy the signing secret (it begins whsec_) into the box below."
+      "On the destination's page, choose Reveal secret and copy the signing secret (it begins whsec_)."
     ]
   },
   "tally": {
@@ -2063,7 +2061,7 @@ export const webhooks = {
       "claimedId": "{body.update_id}"
     },
     "instructions": [
-      "Choose a secret token of 1 to 256 characters (letters, digits, underscore, hyphen), paste it into the box below and connect.",
+      "Choose a secret token of 1 to 256 characters (letters, digits, underscore, hyphen), and keep a copy of it.",
       "Call setWebhook for your bot with url set to this address and secret_token set to the same secret: {events_url}",
       "Telegram then sends every update to that address as an HTTPS POST with the header X-Telegram-Bot-Api-Secret-Token holding the secret."
     ],
@@ -2201,7 +2199,7 @@ export const webhooks = {
     "instructions": [
       "Create the webhook for one form with PUT https://api.typeform.com/forms/{form_id}/webhooks/{tag}, using a personal token or an OAuth access token that has the webhooks:write scope as a bearer token.",
       "Send a JSON body with url set to {events_url} and enabled set to true. The address must use https.",
-      "Set secret in the same body to the signing secret you entered here."
+      "Set secret in the same body to a signing secret you choose, and keep a copy of it."
     ]
   },
   "vercel": {
@@ -2225,7 +2223,7 @@ export const webhooks = {
       "Select the events to listen to, such as Deployment Created, Deployment Error or Project Created.",
       "Choose the target projects. Project events are available only when All Team Projects is selected.",
       "Enter this as the endpoint URL: {events_url}",
-      "Click Create Webhook. The Webhook Created dialog shows a secret key that is not shown again. Copy it into the box below, then click Done."
+      "Click Create Webhook. The Webhook Created dialog shows a secret key that is not shown again. Copy it, then click Done."
     ]
   },
   "viber": {
@@ -2248,7 +2246,7 @@ export const webhooks = {
       "id": "positive_int64"
     },
     "instructions": [
-      "Paste the bot's authentication token into the box below and connect.",
+      "Copy the bot's authentication token.",
       "Send a set_webhook request for the bot with url set to this address: {events_url}",
       "Viber answers the request by sending a callback whose event is webhook, and expects HTTP 200."
     ]
@@ -2317,7 +2315,7 @@ export const webhooks = {
       }
     },
     "instructions": [
-      "Copy the App Secret of your Meta app from the Meta App Dashboard into the box below and connect.",
+      "Copy the App Secret of your Meta app from the Meta App Dashboard.",
       "In the App Dashboard, open WhatsApp, Configuration, and enter this address as the Callback URL: {events_url}",
       "Enter the same verification token configured on the receiver, then choose Verify and save. The verification token is separate from the App Secret.",
       "Under Webhook fields, subscribe to messages, which carries incoming messages and the statuses of outgoing ones."
@@ -2353,8 +2351,8 @@ export const webhooks = {
       "Select Zendesk events, select every event type you want from the dropdown, and click Next. Each webhook has its own signing secret and this connection holds one, so put all the event types on this one webhook.",
       "Enter a Name, and as the Endpoint URL enter: {events_url}",
       "Under Authentication, None required is enough. This connection does not look at an API key, basic or bearer credential; it checks each request's signature.",
-      "Click Create webhook. A test sent with Test webhook before this point is signed with Zendesk's static test secret, not the webhook's own, and is refused here.",
-      "Open the new webhook from the Webhooks page. On its details page click Reveal secret and copy the secret into the box below.",
+      "Click Create webhook. A test sent with Test webhook before this point is signed with Zendesk's static test secret, not the webhook's own, and is refused.",
+      "Open the new webhook from the Webhooks page. On its details page click Reveal secret and copy the secret.",
       "Enter the decimal account ID from an invocation for this Zendesk instance. The captured request in the webhook's invocation attempts includes the account ID. Incoming deliveries are matched using the signed event payload."
     ]
   }

@@ -233,7 +233,7 @@ export default {
         "setup": [
           "Create the subscription with POST https://graph.microsoft.com/v1.0/subscriptions, with resource me/drive/root (or drives/{drive-id}/root), changeType updated, and expirationDateTime no more than 42,300 minutes ahead.",
           "Set notificationUrl to: {events_url}",
-          "Set clientState to a secret text of your choice, up to 128 characters, and enter the same text as the client state below.",
+          "Set clientState to a secret text of your choice, up to 128 characters, and keep a copy of it as the client state.",
           "Subscribe to a folder, never to a single file. OneDrive for Business allows only the root folder; personal OneDrive allows the root or a subfolder.",
           "Microsoft Graph first sends a validation request carrying a validationToken query value; it is answered automatically with that token as plain text.",
           "A notification does not say what changed. Read the changes with Graph, for example the drive's delta request."
@@ -364,9 +364,9 @@ export default {
           "setup": [
             "In the Microsoft Entra admin center, open Entra ID, then App registrations, and choose New registration.",
             "Enter a name, choose the supported account types (for personal OneDrive accounts, include personal Microsoft accounts), and select Register.",
-            "Copy the Application (client) ID from the Overview page into the box below.",
+            "Copy the Application (client) ID from the Overview page.",
             "Under Authentication, add a Web redirect URI: {redirect_url}",
-            "Under Certificates and secrets, create a client secret and copy its value into the box below.",
+            "Under Certificates and secrets, create a client secret and copy its value.",
             "Under API permissions, add the delegated Microsoft Graph permissions Files.ReadWrite and User.Read. Work or school accounts that use admin-restricted permissions need an administrator's consent."
           ]
         }

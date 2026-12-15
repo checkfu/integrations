@@ -66,7 +66,7 @@ export default {
         "setup": [
           "In incident.io, open Settings, then Webhooks, and create a webhook endpoint.",
           "URL: {events_url}",
-          "Copy the endpoint's Signing secret into the box below."
+          "Copy the endpoint's Signing secret."
         ],
         "verify": {
           "type": "standard_webhooks",

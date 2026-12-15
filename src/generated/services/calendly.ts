@@ -58,7 +58,7 @@ export default {
         "requires": "A webhook subscription made with the API (or an OAuth app, which has a signing key). The token or app needs the webhooks:write scope, and each event type needs its own read scope. Meeting recap and routing form submission events are paid plan features.",
         "setup": [
           "Create the webhook with a POST to /webhook_subscriptions holding url ({events_url}), events, organization, scope (organization, user or group) and, for a personal access token, a signing_key you choose.",
-          "Copy the signing key (the one you sent, or the one shown when the OAuth app was created) into the box below."
+          "Copy the signing key (the one you sent, or the one shown when the OAuth app was created)."
         ],
         "by_hand": true,
         "verify": {
@@ -191,7 +191,7 @@ export default {
             "Enter a name (letters, numbers, hyphens and spaces only), an environment type and one redirect URI.",
             "Use this as the redirect URI: {redirect_url}",
             "Choose at least one scope (webhooks:write and users:read are needed for webhooks and to connect), then create the app.",
-            "Copy the client ID and client secret into the boxes below. Calendly shows the secret and the webhook signing key once, so save the signing key as well."
+            "Copy the client ID and client secret. Calendly shows the secret and the webhook signing key once, so save the signing key as well."
           ]
         }
       },

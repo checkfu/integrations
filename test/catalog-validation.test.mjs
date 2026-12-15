@@ -327,3 +327,25 @@ void test("preserves the upstream Basic and path credential send forms", () => {
 		)
 	}
 })
+
+// A host returns these steps from its API, prints them in a terminal and shows them in a UI, so
+// a step says what to do at the vendor, never where something goes in one host's screens.
+const hostPhrasing =
+	/\bbox(?:es)?\s+below\b|\bbelow(?:[.,]|$)|\band\s+connect\b|\bhere\b|\bthis\s+(?:page|form|screen)\b/iu
+
+void test("no setup step or credential help points at one host's screens", () => {
+	for (const { folder, file, reference } of catalog) {
+		const texts = [
+			...(reference?.surfaces?.events?.setup ?? []).map((step) =>
+				typeof step === "string" ? step : step.text,
+			),
+			...Object.values(reference?.credentials ?? {}).flatMap((credential) => [
+				...(credential?.client?.setup ?? []),
+				...(credential?.fields ?? []).flatMap((field) => field.help ?? []),
+			]),
+		]
+		for (const text of texts) {
+			assert.doesNotMatch(text, hostPhrasing, `${folder}/${file}`)
+		}
+	}
+})

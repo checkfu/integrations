@@ -264,9 +264,9 @@ export default {
         ],
         "requires": "A webhook on a Postmark server, created with a custom header (the API takes HttpHeaders).",
         "setup": [
-          "Choose a long random value to be the shared token and paste it into the box below.",
+          "Choose a long random value to be the shared token, and keep a copy of it.",
           "Create the webhook with POST /webhooks (or edit one with PUT /webhooks/ plus the webhook ID) using your server API token. Set Url to {events_url}, turn on the triggers you want, and add one custom header in HttpHeaders whose Name is X-Webhook-Token and whose Value is your shared token.",
-          "Postmark checks the address when the webhook is saved (Verify defaults to true). Save the shared token here before creating the webhook so that check is accepted."
+          "Postmark checks the address when the webhook is saved (Verify defaults to true). Give the host the shared token before creating the webhook so that check is accepted."
         ],
         "verify": {
           "type": "token",
@@ -433,7 +433,7 @@ export default {
             "id": "token",
             "label": "Shared token",
             "secret": true,
-            "help": "A long random value you choose. Postmark does not make one; you put it in a custom header on the webhook (see the setup steps) and paste the same value here."
+            "help": "A long random value you choose. Postmark does not make one; you put it in a custom header on the webhook (see the setup steps) and use the same value for this credential."
           }
         ]
       }

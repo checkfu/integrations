@@ -27,7 +27,7 @@ export default {
           "Under Data Access, add the scopes gmail.readonly, gmail.compose and gmail.modify, and gmail.settings.basic if the agent should create filters.",
           "Under Clients choose Create Client, select the Web application type, and select \"Use this client for an AI-powered agent\".",
           "Add this authorized redirect URI: {redirect_url}",
-          "Copy the client ID and secret into the boxes below."
+          "Copy the client ID and secret."
         ]
       }
     }

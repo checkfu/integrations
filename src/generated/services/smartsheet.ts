@@ -56,7 +56,7 @@ export default {
         "setup": [
           "Create the webhook with the Create webhook request (POST /webhooks) with callbackUrl set to: {events_url}",
           "Set scope to sheet, scopeObjectId to the sheet's ID, version to 1 and events to the patterns to receive.",
-          "Copy the sharedSecret from the answer into the box below.",
+          "Copy the sharedSecret from the answer.",
           "Set enabled to true with Update webhook. The receiver echoes the challenge before Smartsheet starts sending sheet events."
         ],
         "handshake": {
@@ -255,7 +255,7 @@ export default {
             "In Smartsheet, open the Account icon, choose Developer Tools and create a developer profile.",
             "Choose Create New App and enter the app's details.",
             "Set the App redirect URL (also called the callback URL) to: {redirect_url}",
-            "Save, then copy the App client ID and App secret into the boxes below."
+            "Save, then copy the App client ID and App secret."
           ]
         }
       },

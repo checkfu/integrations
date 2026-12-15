@@ -17,7 +17,7 @@ reference:
       requires: A Google account that can read the spreadsheet, and an OAuth access token allowed to call
         the Drive API's files.watch method.
       setup:
-        - "Pick a channel token: any text up to 256 characters, and enter it in the box below."
+        - "Pick a channel token: any text up to 256 characters, and keep a copy of it."
         - Send POST https://www.googleapis.com/drive/v3/files/SPREADSHEET_ID/watch with an OAuth
           bearer token and a JSON body holding a unique id (up to 64 characters), type set to
           web_hook, address set to {events_url}, and token set to the channel token.
@@ -71,7 +71,7 @@ reference:
           - "In Google Auth Platform, Clients, choose Create client, set the application type to Web
             application, and add this redirect URI: {redirect_url}"
           - Select "Use this client for an AI-powered agent", create the client, then copy its
-            client ID and client secret into the boxes below.
+            client ID and client secret.
     channel_token:
       type: secret
       label: Notification channel token

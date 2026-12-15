@@ -120,7 +120,7 @@ export default {
           "In Linear, open Settings, then API, and choose New webhook.",
           "URL: {events_url}",
           "Give it a label, choose the teams and the kinds of data to send, and save.",
-          "Open the new webhook and copy its signing secret into the box below."
+          "Open the new webhook and copy its signing secret."
         ],
         "verify": {
           "type": "hmac_sha256",

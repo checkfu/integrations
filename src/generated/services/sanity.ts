@@ -336,7 +336,7 @@ export default {
         "setup": [
           "In sanity.io/manage, open the project's settings, API, Webhooks, and create a webhook.",
           "Enter this as the URL: {events_url}, and choose the dataset and the triggers (create, update, delete).",
-          "Set a secret on the webhook, and enter the same secret in the box below."
+          "Set a secret on the webhook, and keep a copy of it."
         ],
         "subscribe": {
           "credential": "token",

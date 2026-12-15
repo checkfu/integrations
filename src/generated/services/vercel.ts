@@ -65,7 +65,7 @@ export default {
           "Select the events to listen to, such as Deployment Created, Deployment Error or Project Created.",
           "Choose the target projects. Project events are available only when All Team Projects is selected.",
           "Enter this as the endpoint URL: {events_url}",
-          "Click Create Webhook. The Webhook Created dialog shows a secret key that is not shown again. Copy it into the box below, then click Done."
+          "Click Create Webhook. The Webhook Created dialog shows a secret key that is not shown again. Copy it, then click Done."
         ],
         "verify": {
           "type": "hmac_sha1",

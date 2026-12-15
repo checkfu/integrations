@@ -50,7 +50,7 @@ export default {
         "setup": [
           "In Greenhouse, create a webhook and give it a name, which is only a label.",
           "Set the endpoint URL to {events_url}. It must be a valid HTTPS URL. Greenhouse pings it when you save, and if the ping fails the webhook is created disabled and must be enabled by hand.",
-          "Enter a secret key, which Greenhouse uses to generate the signature, and paste the same value into the box below.",
+          "Enter a secret key, which Greenhouse uses to generate the signature, and paste the same value.",
           "Choose the events you want sent, then save."
         ],
         "verify": {
@@ -194,7 +194,7 @@ export default {
           "setup": [
             "In Greenhouse, create Harvest V3 (OAuth) credentials for a custom integration, which gives a Client ID and a Client Secret.",
             "In Greenhouse, set the scopes the credentials may use, such as the list scopes for users, jobs and candidates.",
-            "Enter the Client ID and Client Secret below."
+            "Copy the Client ID and Client Secret."
           ]
         }
       },

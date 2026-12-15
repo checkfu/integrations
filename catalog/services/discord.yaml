@@ -39,9 +39,8 @@ reference:
         slash command with a text option for people to write to the agent with. Discord sends
         interactions to that address instead of over the Gateway once it is saved.
       setup:
-        - Open your app in the Discord Developer Portal. On General Information, copy the Public Key
-          into the box below and connect.
-        - "Paste this address into the Interactions Endpoint URL field on the same page and save:
+        - Open your app in the Discord Developer Portal. On General Information, copy the Public Key.
+        - "Enter this address in the Interactions Endpoint URL field on the same page and save:
           {events_url}"
         - Discord checks the address with a PING, and with requests signed wrongly on purpose; both
           are answered for you, and the address saves.

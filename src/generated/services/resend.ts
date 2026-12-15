@@ -71,7 +71,7 @@ export default {
           "In the Resend dashboard, open the Webhooks page (resend.com/webhooks) and choose Add Webhook.",
           "Enter this as the endpoint URL: {events_url}",
           "Select the events you want to receive, then create the webhook.",
-          "On the webhook's details page, copy the signing secret (it begins whsec_) into the box below."
+          "On the webhook's details page, copy the signing secret (it begins whsec_)."
         ],
         "verify": {
           "type": "hmac_sha256",

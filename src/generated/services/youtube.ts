@@ -46,7 +46,7 @@ export default {
             "In Google Auth Platform, configure the OAuth consent screen and add the scope https://www.googleapis.com/auth/youtube.readonly.",
             "In Google Auth Platform, Clients, choose Create client and set the application type to Web application.",
             "Add this authorized redirect URI: {redirect_url}",
-            "Create the client, then copy its client ID and client secret into the boxes below."
+            "Create the client, then copy its client ID and client secret."
           ]
         }
       }

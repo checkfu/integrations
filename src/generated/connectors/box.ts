@@ -29,7 +29,7 @@ export default {
           "A Box administrator turns on MCP in the Admin Console.",
           "In the Admin Console, open Integrations, search for Box MCP server and click Configure.",
           "Under Additional Configuration, click Add Integration Credentials and save the integration.",
-          "Copy the generated Client ID and Client Secret into the boxes below.",
+          "Copy the generated Client ID and Client Secret.",
           "Enter this as the Redirect URI: {redirect_url}",
           "Select the access scopes root_readwrite, ai.readwrite and docgen.readwrite (docgen needs an Enterprise Advanced license). Box says the scopes define the maximum set of actions."
         ]

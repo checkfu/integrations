@@ -48,7 +48,6 @@ reference:
           endpoint; you cannot set your own. Secrets generated on or after 8 September 2026, 00:00
           UTC follow Standard Webhooks; the endpoint page in the dashboard shows which scheme
           applies.
-        - Paste the secret into the box below.
       verify:
         name: standard
         type: standard_webhooks

@@ -30,7 +30,7 @@ export default {
           "Add the OAuth scopes Access MCP servers (mcp_api) and Perform requests at any time (refresh_token).",
           "In the Security section, select Issue JSON Web Token (JWT)-based access tokens for named users, and deselect the other options that do not need Salesforce support to change.",
           "Choose Create. The app can take up to 30 minutes to start working.",
-          "Under Settings, then OAuth Settings, choose Consumer Key and Secret. Copy the consumer key into the Client ID box below. If you turned on Require Secret for Web Server Flow, copy the consumer secret too.",
+          "Under Settings, then OAuth Settings, choose Consumer Key and Secret. Copy the consumer key; it is the client ID. If you turned on Require Secret for Web Server Flow, copy the consumer secret too.",
           "In Setup, search for MCP Servers and enable the SObject server you want. Standard servers are disabled until an administrator enables them."
         ]
       }

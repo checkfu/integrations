@@ -31,7 +31,7 @@ reference:
           request to the address and creates the webhook only if it answers 200 over a valid SSL
           certificate.
         - "Callback address: {events_url}"
-        - Paste your application's secret into the box below.
+        - Copy your application's secret.
         - Trello deletes the webhook if the address answers 410 Gone.
       verify:
         type: hmac_sha1

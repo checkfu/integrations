@@ -99,7 +99,7 @@ export default {
         ],
         "requires": "An Okta org and a public HTTPS endpoint. Okta limits an org to 25 active, verified event hooks, each subscribed to at most 300 event types.",
         "setup": [
-          "Connect an Okta Management API credential that can manage event hooks and read the System Log.",
+          "Use an Okta Management API credential that can manage event hooks and read the System Log.",
           "Event hooks require one-time verification of the callback endpoint.",
           "Incoming notifications wake the polling recipe for additions to groups."
         ],
@@ -350,7 +350,7 @@ export default {
             "In the Okta Admin Console, go to Applications, Applications and choose Create App Integration.",
             "Choose OIDC - OpenID Connect as the sign-in method and Web Application as the application type, with the Authorization Code grant.",
             "Set this as the sign-in redirect URI: {redirect_url}",
-            "Save the app, then copy its client ID and client secret into the boxes below.",
+            "Save the app, then copy its client ID and client secret.",
             "On the app's Okta API Scopes tab, grant the scopes this connection asks for."
           ]
         }

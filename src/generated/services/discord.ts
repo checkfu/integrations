@@ -56,8 +56,8 @@ export default {
         ],
         "requires": "An application with an Interactions Endpoint URL that Discord can reach over HTTPS, and a slash command with a text option for people to write to the agent with. Discord sends interactions to that address instead of over the Gateway once it is saved.",
         "setup": [
-          "Open your app in the Discord Developer Portal. On General Information, copy the Public Key into the box below and connect.",
-          "Paste this address into the Interactions Endpoint URL field on the same page and save: {events_url}",
+          "Open your app in the Discord Developer Portal. On General Information, copy the Public Key.",
+          "Enter this address in the Interactions Endpoint URL field on the same page and save: {events_url}",
           "Discord checks the address with a PING, and with requests signed wrongly on purpose; both are answered for you, and the address saves.",
           "Register a command people write to the agent with, such as /ask with one required text option (type 3), by POST /applications/{application.id}/commands with the bot token. Give it contexts [0, 1] so it works in servers and in a direct message with the bot.",
           "Install the app to a server with an install link whose scope includes applications.commands, from the Installation page; add bot to the scopes, with the Send Messages permission, if the agent should also post buttons in the server's channels.",

@@ -31,7 +31,7 @@ export default {
           "In the X Developer Console, create an app (or open an existing one).",
           "In the app's authentication settings, turn on OAuth 2.0.",
           "Add this callback URL: {redirect_url}",
-          "Copy the app's OAuth 2.0 Client ID (and, for a confidential app, its Client Secret) into the boxes below."
+          "Copy the app's OAuth 2.0 Client ID (and, for a confidential app, its Client Secret)."
         ]
       }
     },

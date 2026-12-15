@@ -127,7 +127,7 @@ export default {
         "requires": "An account owner or admin can configure an account-level subscription. Managers can configure subscriptions for their permitted services or teams.",
         "setup": [
           "Create a webhook subscription with PagerDuty's Webhook Subscriptions API (POST /webhook_subscriptions). Give it the event types to send, a filter, and this as the destination URL: {events_url}",
-          "Copy the unique signing secret into the box below. PagerDuty shows it in the creation response or the dashboard confirmation."
+          "Copy the unique signing secret. PagerDuty shows it in the creation response or the dashboard confirmation."
         ],
         "verify": {
           "type": "hmac_sha256",
@@ -402,7 +402,7 @@ export default {
             "Register an OAuth app in PagerDuty, following PagerDuty's OAuth Functionality page.",
             "Add this redirect URL to the app: {redirect_url}",
             "Choose the scopes the agent needs. To use the ai-agents tool group, include pd_advance.write (Scoped OAuth), or enable write access (Classic User OAuth).",
-            "Copy the app's client ID and client secret into the boxes below."
+            "Copy the app's client ID and client secret."
           ]
         }
       },

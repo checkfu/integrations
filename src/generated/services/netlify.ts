@@ -49,7 +49,7 @@ export default {
         ],
         "requires": "A Netlify organization on the Enterprise plan, and a personal access token of an Organization Owner.",
         "setup": [
-          "Choose a signature secret and enter it in the box below.",
+          "Choose a signature secret and keep a copy of it.",
           "For each event, send POST https://api.netlify.com/api/v1/organizations/ORGANIZATION_ID/hooks with the Owner's personal access token and the body {\"event\": \"site_created\", \"data\": {\"url\": \"{events_url}\", \"signature_secret\": \"SECRET\"}}, and again with site_published.",
           "If deliveries keep failing Netlify disables the webhook; re-enable it with POST https://api.netlify.com/api/v1/organizations/hooks/HOOK_ID/enable."
         ],

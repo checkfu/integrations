@@ -64,7 +64,7 @@ reference:
           destination type.
         - "Continue, and enter this as the Endpoint URL: {events_url}"
         - On the destination's page, choose Reveal secret and copy the signing secret (it begins
-          whsec_) into the box below.
+          whsec_).
       verify:
         type: hmac_sha256
         encoding: hex

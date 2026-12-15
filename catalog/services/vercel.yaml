@@ -44,7 +44,7 @@ reference:
           selected.
         - "Enter this as the endpoint URL: {events_url}"
         - Click Create Webhook. The Webhook Created dialog shows a secret key that is not shown
-          again. Copy it into the box below, then click Done.
+          again. Copy it, then click Done.
       verify:
         type: hmac_sha1
         encoding: hex

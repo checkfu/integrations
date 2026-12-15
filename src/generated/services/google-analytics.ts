@@ -50,7 +50,7 @@ export default {
             "Select the Web application application type.",
             "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
             "Enable the Google Analytics Admin API in the same Google Cloud project.",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       }

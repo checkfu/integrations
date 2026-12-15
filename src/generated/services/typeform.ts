@@ -58,7 +58,7 @@ export default {
         "setup": [
           "Create the webhook for one form with PUT https://api.typeform.com/forms/{form_id}/webhooks/{tag}, using a personal token or an OAuth access token that has the webhooks:write scope as a bearer token.",
           "Send a JSON body with url set to {events_url} and enabled set to true. The address must use https.",
-          "Set secret in the same body to the signing secret you entered here."
+          "Set secret in the same body to a signing secret you choose, and keep a copy of it."
         ],
         "verify": {
           "type": "hmac_sha256",

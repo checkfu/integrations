@@ -60,7 +60,7 @@ export default {
         ],
         "requires": "An access token with the ZohoCRM.notifications scope and the API domain of the account; the watch request names the modules and operations to be notified of.",
         "setup": [
-          "Choose a notification token of up to 50 characters and enter it in the box below.",
+          "Choose a notification token of up to 50 characters and keep a copy of it.",
           "Send POST {api-domain}/crm/v8/actions/watch with a watch array holding one object per channel: a numeric channel_id, events such as Leads.create (module API name, a dot, then create, edit, delete or all), your token, notify_url and optionally channel_expiry.",
           "Set notify_url to this address: {events_url}",
           "Zoho sends a POST to the notify URL for each action, carrying your token and the channel_id. Channels expire after at most one week (one hour if no expiry is given), so send the update request (PUT) with a new channel_expiry before then. It replaces all of the channel's details, so repeat the rest of the body."
@@ -127,7 +127,7 @@ export default {
           "setup": [
             "In the Zoho Developer Console (API Console), click Get Started and choose the Server-based Applications client type.",
             "Enter a client name and a homepage URL, and add this redirect URI: {redirect_url}",
-            "Create the client, then copy the Client ID and Client Secret from its Client Secret tab into the boxes below."
+            "Create the client, then copy the Client ID and Client Secret from its Client Secret tab."
           ]
         }
       },

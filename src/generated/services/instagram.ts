@@ -45,7 +45,7 @@ export default {
         ],
         "requires": "A Meta app with Instagram API with Instagram Login, an Instagram professional account that granted it instagram_business_basic and instagram_business_manage_messages, a subscription of that account to the messages field, and the app set to Live to receive notifications for app users.",
         "setup": [
-          "Copy the App Secret of your Meta app from App settings, Basic, in the Meta App Dashboard into the box below and connect.",
+          "Copy the App Secret of your Meta app from App settings, Basic, in the Meta App Dashboard.",
           "In the App Dashboard, open the Instagram API setup and enter this address as the Callback URL: {events_url}",
           "Enter the same verification token configured on the receiver, then verify and save. The verification token is separate from the App Secret.",
           "Subscribe the Instagram professional account to the messages field."

@@ -19,7 +19,7 @@ export default {
         ],
         "setup": [
           "Register the endpoint with the Brex Webhooks API: send a request to register a webhook (POST /v1/webhooks) with the URL {events_url} and the event types you want. Brex allows one webhook endpoint per customer, which may subscribe to several event types.",
-          "Request the webhook signing secrets from the Webhooks API (GET /v1/webhooks/secrets) and copy the secret into the box below."
+          "Request the webhook signing secrets from the Webhooks API (GET /v1/webhooks/secrets) and copy the secret."
         ],
         "by_hand": true,
         "verify": {

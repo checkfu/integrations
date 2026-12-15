@@ -175,7 +175,7 @@ reference:
             Applications, then choose Add OAuth 2.0 Application.
           - Leave Is Public Client set to No. Enter a Display Name, a Description and a Homepage.
           - "Under Callback URLs, enter: {redirect_url}"
-          - Select Save, then copy the Client ID and Client Secret into the boxes below.
+          - Select Save, then copy the Client ID and Client Secret.
   sources:
     client_auth:
       read: 2026-12-12

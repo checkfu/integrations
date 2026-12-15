@@ -150,7 +150,7 @@ export default {
           "In Help Scout, choose the gear icon (Settings), then Workspace, then Apps, and open the Webhooks app.",
           "Set the callback URL to {events_url}.",
           "Choose a secret key and the events to send, then save.",
-          "Copy the same secret key into the box below."
+          "Copy the same secret key."
         ],
         "verify": {
           "type": "hmac_sha1",
@@ -293,7 +293,7 @@ export default {
           "setup": [
             "In Help Scout, open Your Profile, then My apps, and choose Create My App.",
             "Set the Redirection URL to this address: {redirect_url}",
-            "Copy the app ID (client ID) and app secret into the boxes below."
+            "Copy the app ID (client ID) and app secret."
           ]
         }
       },
@@ -307,7 +307,7 @@ export default {
           "setup": [
             "In Help Scout, open Your Profile, then My apps, and choose Create My App.",
             "Help Scout asks for a Redirection URL; if you only use this sign-in, a placeholder address is accepted.",
-            "Copy the app ID (client ID) and app secret into the boxes below."
+            "Copy the app ID (client ID) and app secret."
           ]
         }
       },

@@ -28,7 +28,7 @@ export default {
           "In the Zoom App Marketplace, choose Develop, then Build app, choose General app and create it.",
           "Under Basic Information, open OAuth Information and add {redirect_url} as the OAuth redirect URL.",
           "Under Scopes, add the scopes for the Zoom tools and API operations the agent will use.",
-          "Copy the app's client ID and client secret into the boxes below."
+          "Copy the app's client ID and client secret."
         ]
       }
     }

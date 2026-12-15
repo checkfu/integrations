@@ -272,7 +272,7 @@ export default {
             "On your Mattermost server, go to Product menu > Integrations, select OAuth 2.0 Applications, then choose Add OAuth 2.0 Application.",
             "Leave Is Public Client set to No. Enter a Display Name, a Description and a Homepage.",
             "Under Callback URLs, enter: {redirect_url}",
-            "Select Save, then copy the Client ID and Client Secret into the boxes below."
+            "Select Save, then copy the Client ID and Client Secret."
           ]
         }
       }

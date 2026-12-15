@@ -103,7 +103,7 @@ reference:
           ASCII characters). Each subscription takes one type.
         - Twitch then sends your callback a verification request containing a challenge, and the
           engine answers it with the challenge as plain text.
-        - Copy the secret you chose into the box below.
+        - Copy the secret you chose.
       handshake:
         when:
           method: POST
@@ -299,7 +299,7 @@ reference:
           - Register an application on the Twitch developer console (the register-app page linked
             from the client credentials page). Register it as a Confidential type, since it keeps a
             client secret.
-          - Enter the application's client ID and its client secret below.
+          - Copy the application's client ID and its client secret.
     webhook_secret:
       type: secret
       label: EventSub webhook secret

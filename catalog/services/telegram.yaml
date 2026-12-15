@@ -55,8 +55,7 @@ reference:
       requires: A bot, and an address that Telegram can reach over HTTPS (TLS 1.2 or newer) on port 443,
         80, 88 or 8443. While a webhook is set, getUpdates cannot be used for the same bot.
       setup:
-        - Choose a secret token of 1 to 256 characters (letters, digits, underscore, hyphen), paste
-          it into the box below and connect.
+        - Choose a secret token of 1 to 256 characters (letters, digits, underscore, hyphen), and keep a copy of it.
         - "Call setWebhook for your bot with url set to this address and secret_token set to the
           same secret: {events_url}"
         - Telegram then sends every update to that address as an HTTPS POST with the header

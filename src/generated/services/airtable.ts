@@ -190,7 +190,7 @@ export default {
         "setup": [
           "Create a webhook with the Create a webhook request for your base, and send this address as its notificationUrl.",
           "Notification address: {events_url}",
-          "Copy the macSecretBase64 from the answer into the box below, because it cannot be retrieved later.",
+          "Copy the macSecretBase64 from the answer; it cannot be retrieved later.",
           "Airtable sends only a ping, so fetch the changes with List webhook payloads and keep the webhook alive by calling it or Refresh webhook within 7 days."
         ],
         "verify": {

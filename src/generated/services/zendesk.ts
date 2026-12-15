@@ -65,8 +65,8 @@ export default {
           "Select Zendesk events, select every event type you want from the dropdown, and click Next. Each webhook has its own signing secret and this connection holds one, so put all the event types on this one webhook.",
           "Enter a Name, and as the Endpoint URL enter: {events_url}",
           "Under Authentication, None required is enough. This connection does not look at an API key, basic or bearer credential; it checks each request's signature.",
-          "Click Create webhook. A test sent with Test webhook before this point is signed with Zendesk's static test secret, not the webhook's own, and is refused here.",
-          "Open the new webhook from the Webhooks page. On its details page click Reveal secret and copy the secret into the box below.",
+          "Click Create webhook. A test sent with Test webhook before this point is signed with Zendesk's static test secret, not the webhook's own, and is refused.",
+          "Open the new webhook from the Webhooks page. On its details page click Reveal secret and copy the secret.",
           "Enter the decimal account ID from an invocation for this Zendesk instance. The captured request in the webhook's invocation attempts includes the account ID. Incoming deliveries are matched using the signed event payload."
         ],
         "verify": {
@@ -937,7 +937,7 @@ export default {
             "On the Connection details page, select the OAuth client you created under Authentication, enter a Provider, a Connection name and a Description, and choose who has access. Click Next.",
             "On the Tools and Zendesk AI agents page, click Add tools and select the tools the agent may use. Click Next, review, and click Save.",
             "Open the connection's Setup tab and check that the MCP server URL under Tools is https://(your subdomain).zendesk.com/mcp, the address this connection uses.",
-            "Copy the OAuth client's Identifier (the client ID) and Secret into the boxes below."
+            "Copy the OAuth client's Identifier (the client ID) and Secret."
           ]
         }
       },

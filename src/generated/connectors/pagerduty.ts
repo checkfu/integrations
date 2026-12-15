@@ -23,7 +23,7 @@ export default {
           "Register an OAuth app in PagerDuty, following PagerDuty's OAuth Functionality page.",
           "Add this redirect URL to the app: {redirect_url}",
           "Choose the scopes the agent needs. To use the ai-agents tool group, include pd_advance.write (Scoped OAuth), or enable write access (Classic User OAuth).",
-          "Copy the app's client ID and client secret into the boxes below."
+          "Copy the app's client ID and client secret."
         ]
       }
     }

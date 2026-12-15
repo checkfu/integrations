@@ -95,7 +95,7 @@ export default {
         ],
         "requires": "An Azure Bot resource with the Microsoft Teams channel, whose messaging endpoint Teams can reach over HTTPS, and a Teams app whose manifest names the bot's App ID.",
         "setup": [
-          "Copy the bot's Microsoft App ID into the box below and connect.",
+          "Copy the bot's Microsoft App ID.",
           "In Azure, enter this address as the web address where your bot is hosted: {events_url}",
           "On the Azure Bot resource blade, open Channels and select Microsoft Teams: agree to the terms of service, select the cloud environment on the Messaging tab, and select Apply.",
           "Add the bot to Teams as part of a Teams app whose manifest lists its App ID as botId, with the scopes personal, team and groupChat."
@@ -565,7 +565,7 @@ export default {
           "setup": [
             "In the Azure portal, create an Azure Bot resource: Create a resource, search for bot, choose the Azure Bot card, then Create. Under Microsoft App ID, manage the bot's identity as a single-tenant app.",
             "Open the bot's Configuration blade, choose Manage next to Microsoft App ID, then Certificates + secrets, and create a new client secret. Record its value at once.",
-            "Enter the Microsoft App ID as the client ID and the secret's value as the client secret below, and the bot's tenant ID as the App tenant ID."
+            "Enter the Microsoft App ID as the client ID and the secret's value as the client secret, and the bot's tenant ID as the App tenant ID."
           ]
         }
       },

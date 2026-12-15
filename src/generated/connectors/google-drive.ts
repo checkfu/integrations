@@ -24,7 +24,7 @@ export default {
           "In Google Cloud, create or choose a project, and enable the Google Drive API (drive.googleapis.com) and the Drive MCP API (drivemcp.googleapis.com).",
           "In Google Auth Platform, configure the OAuth consent screen (Branding, Audience, Data Access). Name the app \"Drive MCP Server\", set the audience to Internal, or to External with test users added, and under Data Access add the scopes drive.readonly and drive.file (each under https://www.googleapis.com/auth/).",
           "In Google Auth Platform, Clients, choose Create client, set the application type to Web application, and add this redirect URI: {redirect_url}",
-          "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret into the boxes below."
+          "Select \"Use this client for an AI-powered agent\", create the client, then copy its client ID and client secret."
         ]
       }
     }

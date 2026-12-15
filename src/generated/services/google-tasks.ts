@@ -47,7 +47,7 @@ export default {
             "Select Web application as the application type and enter a name.",
             "Under Authorized redirect URIs choose Add URI and add this address: {redirect_url}",
             "Check that \"Use this client for an AI-powered agent\" is selected.",
-            "Choose Create and copy the client ID and client secret into the boxes below."
+            "Choose Create and copy the client ID and client secret."
           ]
         }
       },
@@ -70,7 +70,7 @@ export default {
             "Open the Google Auth Platform Clients page (https://console.developers.google.com/auth/clients) and choose Create Client.",
             "Select the Web application application type.",
             "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create.",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       }

@@ -60,7 +60,7 @@ export default {
           "In CircleCI open the project, then Project Settings, then Webhooks, and select Add Webhook.",
           "Enter a name and this as the receiver URL: {events_url}",
           "Choose certificate validation and select at least one event.",
-          "Type a secret token and copy the same value into the box below. CircleCI treats the token as optional, but without it nothing is signed."
+          "Type a secret token and keep a copy of the same value. CircleCI treats the token as optional, but without it nothing is signed."
         ],
         "subscribe": {
           "credential": "api_token",
@@ -208,7 +208,7 @@ export default {
             "id": "secret",
             "label": "Secret token",
             "secret": true,
-            "help": "The secret token you typed when adding the webhook in the project's settings. It is optional there, but needed here to check signatures."
+            "help": "The secret token you typed when adding the webhook in the project's settings. It is optional there, but needed to check signatures."
           }
         ]
       }

@@ -63,7 +63,7 @@ export default {
           "From the Destinations page in the Segment app, click Add Destination, search for Webhooks, and confirm the source to connect.",
           "Enter this as one of the Webhook URLs (up to five are allowed): {events_url}",
           "Add any header values you want sent with the requests.",
-          "Enter a shared secret in the advanced settings, and copy the same value into the box below.",
+          "Enter a shared secret in the advanced settings, and copy the same value.",
           "Toggle on Webhooks. Segment then starts sending the requests its API receives."
         ],
         "by_hand": true,

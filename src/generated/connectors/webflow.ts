@@ -27,7 +27,7 @@ export default {
           "Register a Data Client App in your Webflow workspace.",
           "Set its redirect URI to: {redirect_url}",
           "Choose the scopes the agent should have.",
-          "Copy the client ID and client secret into the boxes below."
+          "Copy the client ID and client secret."
         ]
       }
     }

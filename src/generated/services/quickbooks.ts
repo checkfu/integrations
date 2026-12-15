@@ -29,7 +29,7 @@ export default {
           "Enter this as the Endpoint URL: {events_url}",
           "Open the Show webhooks dropdown, review the events and operations, and select the ones you want.",
           "Choose Save. The first notification can take up to five minutes to arrive.",
-          "Copy the Verifier Token shown on the same page into the box below."
+          "Copy the Verifier Token shown on the same page."
         ],
         "verify": {
           "type": "hmac_sha256",

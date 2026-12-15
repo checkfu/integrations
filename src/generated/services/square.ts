@@ -63,7 +63,7 @@ export default {
           "In the left pane, under Webhooks, choose Subscriptions, then Add subscription.",
           "Enter a name and this as the notification URL: {events_url}",
           "Pick an API version that includes the events you need, select those events and choose Save.",
-          "Open the subscription you created to see its Endpoint Details, choose Show in the Signature Key box, and copy the key into the box below."
+          "Open the subscription you created to see its Endpoint Details, choose Show in the Signature Key box, and copy the key."
         ],
         "verify": {
           "type": "hmac_sha256",
@@ -734,7 +734,7 @@ export default {
           "setup": [
             "In the Square Developer Console open your application (add one on the Applications page if needed) and choose Production at the top.",
             "In the left pane choose OAuth. Under the redirect URL setting choose Update, enter this exact address, then choose Confirm. {redirect_url}",
-            "On the same page copy the Application ID, then choose Show in the Application Secret box and copy the secret. Enter both here."
+            "On the same page copy the Application ID, then choose Show in the Application Secret box and copy the secret."
           ]
         }
       },

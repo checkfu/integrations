@@ -165,7 +165,7 @@ export default {
         "setup": [
           "In the Mux Dashboard, open Settings, Webhooks (dashboard.mux.com/settings/webhooks), in the environment whose events you want.",
           "Enter this as the webhook URL: {events_url}",
-          "Copy the webhook's signing secret into the box below."
+          "Copy the webhook's signing secret."
         ],
         "verify": {
           "type": "hmac_sha256",

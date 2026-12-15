@@ -59,7 +59,7 @@ export default {
           "In the app's settings, open Agents in the sidebar and switch on Slack Model Context Protocol (MCP) Server.",
           "Open OAuth & Permissions and, under Redirect URLs, add this address and save: {redirect_url}",
           "On the same page, under Scopes, add these as user scopes: canvases:read, canvases:write, channels:history, channels:read, channels:write, chat:write, emoji:read, files:read, files:write, groups:history, groups:read, groups:write, im:history, im:read, im:write, lists:read, lists:write, mpim:history, mpim:read, mpim:write, reactions:read, reactions:write, search:read.files, search:read.im, search:read.mpim, search:read.private, search:read.public, search:read.users, users:read, users:read.email.",
-          "Open Basic Information and, under App Credentials, copy the Client ID and Client Secret into the boxes below."
+          "Open Basic Information and, under App Credentials, copy the Client ID and Client Secret."
         ]
       },
       "refresh": {

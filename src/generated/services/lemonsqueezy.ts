@@ -171,7 +171,7 @@ export default {
         "setup": [
           "In the Lemon Squeezy dashboard open Settings, then Webhooks, and add a webhook (or create one through the API).",
           "Set the callback URL to {events_url}.",
-          "Choose a signing secret of 6 to 40 characters, paste the same value into the box below, and pick the events to send."
+          "Choose a signing secret of 6 to 40 characters, keep a copy of the same value, and pick the events to send."
         ],
         "verify": {
           "type": "hmac_sha256",
@@ -378,7 +378,7 @@ export default {
             "id": "secret",
             "label": "Signing secret",
             "secret": true,
-            "help": "You choose it when you create the webhook. Lemon Squeezy allows any string, normally random, of 6 to 40 characters, and never returns it; paste the same value here."
+            "help": "You choose it when you create the webhook. Lemon Squeezy allows any string, normally random, of 6 to 40 characters, and never returns it; use the same value."
           }
         ]
       }

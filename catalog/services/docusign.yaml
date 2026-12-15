@@ -38,7 +38,6 @@ reference:
         - Choose the JSON SIM event format and the events to send.
         - Under Integration and Security Settings select Include HMAC Signature, then save the
           configuration.
-        - Copy the key into the box below.
       by_hand: true
       verify:
         type: hmac_sha256
@@ -286,7 +285,7 @@ reference:
           - Under Authentication, add a secret key and copy it when it is shown. Docusign shows its
             full value only once.
           - "Add this as a redirect URI on the app: {redirect_url}"
-          - Copy the integration key and the secret key into the boxes below.
+          - Copy the integration key and the secret key.
           - For the MCP server, Docusign says a production account must request that the integration
             key be allowed before it can connect.
     connect_hmac_key:

@@ -62,7 +62,7 @@ export default {
           "Open your integration at app.notion.com/developers/connections and go to the Webhooks tab.",
           "Choose Create a subscription and enter this URL: {events_url}",
           "Select the event types and create the subscription.",
-          "Notion sends a one-time verification token here. Copy it from this page.",
+          "Notion sends a one-time verification token, verification_token, in the body of its first request to that address. Copy it.",
           "Back in Notion, choose Verify, paste the token, and confirm."
         ],
         "handshake": {

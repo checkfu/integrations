@@ -55,7 +55,7 @@ reference:
       requires: A Viber bot account and its authentication token. Viber accepts only an HTTPS address
         with a valid certificate from a trusted authority.
       setup:
-        - Paste the bot's authentication token into the box below and connect.
+        - Copy the bot's authentication token.
         - "Send a set_webhook request for the bot with url set to this address: {events_url}"
         - Viber answers the request by sending a callback whose event is webhook, and expects HTTP 200.
       subscribe:

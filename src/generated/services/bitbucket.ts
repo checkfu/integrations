@@ -384,7 +384,7 @@ export default {
             "Under Apps and features, select OAuth consumers, then Add consumer.",
             "Enter a name. Set the callback URL to {redirect_url}",
             "Choose the permissions the agent should have, including Webhooks if it will create webhooks, and save.",
-            "Expand the consumer, then copy its key and secret into the boxes below."
+            "Expand the consumer, then copy its key and secret."
           ]
         }
       },

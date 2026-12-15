@@ -17,8 +17,7 @@ reference:
           forms-notifications@system.gserviceaccount.com permission to publish to it.
         - "Create a push subscription on the topic with this endpoint URL: {events_url}"
         - Turn on authentication for the subscription, choose a service account, and enter an
-          audience. Copy the same audience and the service account's email into the boxes below and
-          connect.
+          audience. Copy the same audience and the service account's email.
         - For each form, call POST https://forms.googleapis.com/v1/forms/FORM_ID/watches with a body
           holding watch.target.topic.topicName (your topic) and watch.eventType (SCHEMA or
           RESPONSES).

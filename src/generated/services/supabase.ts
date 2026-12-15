@@ -90,7 +90,7 @@ export default {
             "In the Supabase dashboard, open your organization's settings and its OAuth Apps tab.",
             "Choose Add application, fill in the details and choose the scopes the app needs.",
             "Enter this as the redirect URI: {redirect_url}",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       }

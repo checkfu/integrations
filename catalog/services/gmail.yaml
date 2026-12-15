@@ -31,8 +31,7 @@ reference:
           privileges on it.
         - "Create a push subscription on the topic with this endpoint URL: {events_url}"
         - Turn on authentication for the subscription, choose a service account, and enter an
-          audience. Copy the same audience and the service account's email into the boxes below and
-          connect.
+          audience. Copy the same audience and the service account's email.
         - Call the Gmail API watch method for each mailbox, naming the topic, and repeat it at least
           every 7 days.
       by_hand: true
@@ -74,7 +73,7 @@ reference:
           - Under Clients choose Create Client, select the Web application type, and select "Use
             this client for an AI-powered agent".
           - "Add this authorized redirect URI: {redirect_url}"
-          - Copy the client ID and secret into the boxes below.
+          - Copy the client ID and secret.
     api_sign_in:
       type: oauth
       label: Sign in with your Google Cloud OAuth app
@@ -96,7 +95,7 @@ reference:
             (https://console.developers.google.com/auth/clients) and choose Create Client.
           - Select the Web application application type.
           - "Fill in the form, add this authorized redirect URI: {redirect_url}, and choose Create."
-          - Copy the client ID and client secret into the boxes below.
+          - Copy the client ID and client secret.
     audience:
       type: secret
       label: Push subscription audience

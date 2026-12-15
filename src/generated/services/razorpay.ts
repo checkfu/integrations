@@ -63,7 +63,7 @@ export default {
           "In the Razorpay Dashboard, go to Accounts & Settings, then under Website and app settings click Webhooks.",
           "Click Add New Webhook.",
           "In the Webhook Setup pop-up, enter this as the URL: {events_url}",
-          "Enter a Secret (optional on Razorpay's side, but needed here to verify deliveries) and paste the same value into the box below.",
+          "Enter a Secret (optional on Razorpay's side, but needed to verify deliveries) and keep a copy of the same value.",
           "Enter an Alert Email, which receives notices of failures and deactivation.",
           "Under Active Events, select the events you want.",
           "Click Create Webhook."

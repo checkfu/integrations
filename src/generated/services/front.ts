@@ -56,7 +56,7 @@ export default {
           "On the Features tab choose Add feature, then Webhook.",
           "Set the Webhook URL to {events_url}. Front sends a validation request when it is saved, and the change cannot be saved if the validation fails.",
           "Select the events to subscribe to and save.",
-          "Copy the webhook's token into the box below."
+          "Copy the webhook's token."
         ],
         "handshake": {
           "when": {
@@ -181,7 +181,7 @@ export default {
             "On the app's Features tab choose Add feature, then OAuth, then Enable OAuth.",
             "Under Add Redirect URL, add this address: {redirect_url}",
             "Choose the features, namespaces and permissions the token needs, then save.",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       },
@@ -201,7 +201,7 @@ export default {
             "Add the Front MCP feature to the app and note its client ID and client secret.",
             "Add this redirect URL: {redirect_url}",
             "Request only the resource permissions the use needs.",
-            "Copy the client ID and client secret into the boxes below."
+            "Copy the client ID and client secret."
           ]
         }
       },

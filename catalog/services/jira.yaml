@@ -41,11 +41,10 @@ reference:
       requires: The "Administer Jira" global permission.
       setup:
         - In Jira, choose Settings, then System, and under Advanced select WebHooks.
-        - Create a webhook with a name and the URL below.
+        - Create a webhook with a name and this URL.
         - "URL: {events_url}"
         - Enter the secret and choose which events to send. Jira cannot show the secret again once
           saved, so keep a copy.
-        - Paste the same secret into the box below.
       verify:
         type: hmac_sha256
         encoding: hex

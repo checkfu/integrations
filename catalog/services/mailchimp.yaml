@@ -59,7 +59,7 @@ reference:
           - "Fill out the form with this redirect URL: {redirect_url}"
           - Choose Create. The client ID and client secret appear at the bottom of the page; the
             secret is shown only once.
-          - Copy the client ID and client secret into the boxes below.
+          - Copy the client ID and client secret.
   sources:
     client_auth:
       read: 2026-12-12

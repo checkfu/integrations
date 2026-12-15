@@ -51,9 +51,9 @@ export default {
         ],
         "requires": "A personal access token or OAuth sign-in with the webhooks:write scope, held by someone Figma lets create a webhook where the events come from: a team admin for a team, or anyone with Can edit permission on the folder or file. Figma allows 20 webhooks for each team, 5 for each folder and 3 for each file.",
         "setup": [
-          "Choose a passcode of up to 100 characters and enter it in the box below.",
+          "Choose a passcode of up to 100 characters and keep a copy of it.",
           "Figma has no interface for webhooks. Create one through its API: send POST https://api.figma.com/v2/webhooks with a JSON body, using a personal access token or OAuth sign-in that has the webhooks:write scope.",
-          "In the body set event_type to one of FILE_UPDATE, FILE_DELETE, FILE_VERSION_UPDATE, LIBRARY_PUBLISH, FILE_COMMENT or DEV_MODE_STATUS_UPDATE; context to team, project (Figma's word here for a folder) or file; context_id to the id of that team, folder or file; and passcode to the passcode you chose.",
+          "In the body set event_type to one of FILE_UPDATE, FILE_DELETE, FILE_VERSION_UPDATE, LIBRARY_PUBLISH, FILE_COMMENT or DEV_MODE_STATUS_UPDATE; context to team, project (Figma's word for a folder) or file; context_id to the id of that team, folder or file; and passcode to the passcode you chose.",
           "Set endpoint in the same body to: {events_url}",
           "A webhook triggers on one event type, so create one for each type you want. A FILE_UPDATE webhook also receives FILE_DELETE.",
           "Figma sends a PING to the address as soon as a webhook is created. If nothing arrives, the webhook requests operation (GET /v2/webhooks/:webhook_id/requests) lists the deliveries of the last week and the answers they got."
@@ -321,7 +321,7 @@ export default {
         "client": {
           "setup": [
             "Go to figma.com/developers/apps and click Create a new app. Enter a name, select the team or organization the app belongs to, and click Create.",
-            "Copy the Client ID and Client Secret into the boxes below. Figma shows the secret only this once.",
+            "Copy the Client ID and Client Secret. Figma shows the secret only this once.",
             "In the app's configuration, on the OAuth credentials page, click Add a redirect URL and add: {redirect_url}",
             "On the OAuth scopes page, select: current_user:read, file_comments:read, file_comments:write, file_content:read, file_dev_resources:read, file_dev_resources:write, file_metadata:read, file_versions:read, folder_metadata:read, folders:read, library_assets:read, library_content:read, team_library_content:read, webhooks:read and webhooks:write.",
             "On the Publish page keep the app private, which is the default. Figma says the operations that need folders:read cannot be used with public apps, and it reviews a public app before it can sign anyone in.",
