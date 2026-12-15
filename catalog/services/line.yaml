@@ -60,6 +60,8 @@ reference:
             is off, and its API cannot turn it on.
           when: always
         - Choose Verify. LINE's check is an empty list of events, which is answered for you.
+      # LINE takes only a valid HTTPS endpoint and has no request that clears it or turns Use webhook
+      # off, so a registration cannot be removed with the channel's credentials.
       subscribe:
         credential: channel_access_token
         request: PUT /v2/bot/channel/webhook/endpoint

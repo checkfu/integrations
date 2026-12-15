@@ -4,6 +4,7 @@ import { channelAppManifest, channelSetupSteps, channels } from "@checkfu/integr
 import { setupSteps, webhooks } from "@checkfu/integrations/webhooks"
 import {
 	readSubscription,
+	readUnsubscribe,
 	subscribeRequest,
 	subscriptionSetup,
 	unsubscribeRequest,
@@ -131,6 +132,9 @@ const registrations = [
 		credential: "bot_token",
 		body: { interactions_endpoint_url: registered },
 		receipt: { id: "1234567890123456789", interactions_endpoint_url: registered },
+		// The application's interactions_endpoint_url is nullable, and null clears it.
+		// https://raw.githubusercontent.com/discord/discord-api-spec/main/specs/openapi.json
+		removal: { method: "PATCH", body: { interactions_endpoint_url: null } },
 	},
 	{
 		source: "line",
@@ -148,7 +152,12 @@ const registrations = [
 		body: { url: registered, send_name: true, send_photo: false },
 		receipt: { status: 0, status_message: "ok" },
 		refused: { status: 1, status_message: "invalidUrl" },
-		removal: { url: "" },
+		// https://developers.viber.com/docs/api/rest-bot-api/#removing-your-webhook
+		removal: {
+			method: "POST",
+			body: { url: "" },
+			refused: { status: 2, status_message: "invalidAuthToken" },
+		},
 	},
 ]
 
@@ -178,14 +187,33 @@ for (const row of registrations) {
 		}
 		const binding = { id: null, url: registered, events: [], inputs: {} }
 		const removal = unsubscribeRequest(row.source, binding)
+		assert.equal(subscriptionSetup(row.source)?.canRemove, row.removal !== undefined)
 		if (row.removal === undefined) {
+			// LINE takes only an HTTPS endpoint and has no request that clears it.
 			assert.equal(removal, null)
 		} else {
 			assert.ok(removal)
-			assert.deepEqual(JSON.parse(await removal.text()), row.removal)
+			assert.equal(removal.method, row.removal.method)
+			assert.equal(removal.url, row.url)
+			assert.deepEqual(JSON.parse(await removal.text()), row.removal.body)
+			const ok = { status: 0, status_message: "ok" }
+			assert.equal(await readUnsubscribe(row.source, Response.json(ok)), true)
+			if (row.removal.refused !== undefined) {
+				assert.equal(await readUnsubscribe(row.source, Response.json(row.removal.refused)), false)
+			}
 		}
 	})
 }
+
+void test("a registration asks only for the settings its own requests use", () => {
+	// Viber needs a sender name on every message it sends, not to set its webhook.
+	// https://developers.viber.com/docs/api/rest-bot-api/#setting-a-webhook
+	assert.deepEqual(subscriptionSetup("viber")?.settings, [])
+	assert.deepEqual(
+		subscriptionSetup("clickfunnels")?.settings.map(({ id }) => id),
+		["subdomain"],
+	)
+})
 
 // What each channel still needs once the host has registered its events address itself.
 // https://docs.discord.com/developers/interactions/application-commands

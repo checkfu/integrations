@@ -78,6 +78,10 @@ reference:
         secret:
           held: true
         response_callback_url: interactions_endpoint_url
+        # The application's interactions_endpoint_url takes null, which clears it.
+        unsubscribe: PATCH /api/v10/applications/@me
+        unsubscribe_body:
+          interactions_endpoint_url: null
         response_example:
           source: https://docs.discord.com/developers/resources/application#edit-current-application
           request_url: https://example.com/webhooks
@@ -90,6 +94,11 @@ reference:
               host_version: "1.0"
             body:
               interactions_endpoint_url: https://example.com/webhooks
+          cleanup_request:
+            method: PATCH
+            url: https://discord.com/api/v10/applications/@me
+            body:
+              interactions_endpoint_url: null
           body:
             id: "1234567890123456789"
             name: Fixture
@@ -302,3 +311,4 @@ reference:
         - https://docs.discord.com/developers/components/reference#button
         - https://docs.discord.com/developers/interactions/receiving-and-responding#interaction-response-object-interaction-callback-type
         - https://docs.discord.com/developers/resources/application#edit-current-application
+        - https://raw.githubusercontent.com/discord/discord-api-spec/main/specs/openapi.json

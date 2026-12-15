@@ -1,7 +1,7 @@
 import type { ApiSurface, ServiceDefinition, SettingField } from "./definition.js"
 import type { SubscriptionDefinition } from "./subscriptions.js"
 import { subscriptionEventSelection } from "./validation.ts"
-import { valueNames } from "./templates.js"
+import { settingNames, valueNames } from "./templates.js"
 import { subscriptionJsonMediaType } from "./subscription-template.js"
 import { webhookPlan } from "./webhook-plan.js"
 
@@ -122,9 +122,20 @@ export function configuredSubscription(source: ServiceDefinition): SubscriptionD
 			: declaredTypes?.filter(({ type }) => selection.has(type))
 	const send = api.accepts?.find((option) => option.credential === subscribe.credential)?.send
 	const headers = apiHeaderTemplates(api, api_headers, settings)
+	// Only the settings the registration requests read: a setting used elsewhere, such as in a
+	// reply, does not hold up registration.
+	const used = new Set([
+		...settingNames(api.base_url),
+		...Object.values(headers ?? {}).flatMap((template) => [...settingNames(template)]),
+		...Array.from(
+			JSON.stringify(subscribe).matchAll(/\{settings\.([a-z][a-z0-9_]*)/gu),
+			([, id]) => id,
+		),
+	])
+	const needed = settings?.filter(({ id }) => used.has(id))
 	return {
 		base: api.base_url,
-		...(settings === undefined ? {} : { settings }),
+		...(needed === undefined || needed.length === 0 ? {} : { settings: needed }),
 		...(types === undefined ? {} : { types }),
 		subscribe,
 		...(provisioningAcknowledgement ? { provisioningAcknowledgement: true } : {}),

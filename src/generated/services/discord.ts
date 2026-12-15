@@ -97,6 +97,10 @@ export default {
             "held": true
           },
           "response_callback_url": "interactions_endpoint_url",
+          "unsubscribe": "PATCH /api/v10/applications/@me",
+          "unsubscribe_body": {
+            "interactions_endpoint_url": null
+          },
           "response_example": {
             "source": "https://docs.discord.com/developers/resources/application#edit-current-application",
             "request_url": "https://example.com/webhooks",
@@ -110,6 +114,13 @@ export default {
               },
               "body": {
                 "interactions_endpoint_url": "https://example.com/webhooks"
+              }
+            },
+            "cleanup_request": {
+              "method": "PATCH",
+              "url": "https://discord.com/api/v10/applications/@me",
+              "body": {
+                "interactions_endpoint_url": null
               }
             },
             "body": {
@@ -410,7 +421,8 @@ export default {
           "https://raw.githubusercontent.com/discord/discord-api-docs/main/developers/resources/message.mdx",
           "https://docs.discord.com/developers/components/reference#button",
           "https://docs.discord.com/developers/interactions/receiving-and-responding#interaction-response-object-interaction-callback-type",
-          "https://docs.discord.com/developers/resources/application#edit-current-application"
+          "https://docs.discord.com/developers/resources/application#edit-current-application",
+          "https://raw.githubusercontent.com/discord/discord-api-spec/main/specs/openapi.json"
         ]
       }
     }
