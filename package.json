@@ -1,6 +1,6 @@
 {
 	"name": "@checkfu/integrations",
-	"version": "0.0.10",
+	"version": "0.0.11",
 	"description": "Catalogs and protocol helpers for model providers, MCP, webhooks, and channels.",
 	"keywords": [
 		"integrations",
