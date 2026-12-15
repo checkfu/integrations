@@ -104,7 +104,11 @@ export default {
         "setup": [
           "Copy the channel secret from the channel's Basic settings tab.",
           "On the channel's Messaging API tab, enter this as the Webhook URL: {events_url}",
-          "Turn on Use webhook, and choose Verify. LINE's check is an empty list of events, which is answered for you."
+          {
+            "text": "On the channel's Messaging API tab, turn on Use webhook. LINE sends no events while it is off, and its API cannot turn it on.",
+            "when": "always"
+          },
+          "Choose Verify. LINE's check is an empty list of events, which is answered for you."
         ],
         "subscribe": {
           "credential": "channel_access_token",

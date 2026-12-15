@@ -60,6 +60,11 @@ reference:
           same secret: {events_url}"
         - Telegram then sends every update to that address as an HTTPS POST with the header
           X-Telegram-Bot-Api-Secret-Token holding the secret.
+        - text: For a group, add the bot to it. With privacy mode on, the default for a bot that is
+            not an admin, the bot receives only commands meant for it and replies to its messages;
+            to receive every message, turn privacy mode off with /setprivacy in @BotFather, then
+            remove the bot from the group and add it again.
+          when: always
       verify:
         type: token
         header: X-Telegram-Bot-Api-Secret-Token
@@ -302,6 +307,7 @@ reference:
         - https://core.telegram.org/bots/api
         - https://core.telegram.org/bots/api/methods/setwebhook.md
         - https://core.telegram.org/bots/webhooks
+        - https://core.telegram.org/bots/features#privacy-mode
       quote: A secret token to be sent in a header
     channel:
       read: 2026-12-07

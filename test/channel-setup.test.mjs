@@ -1,10 +1,11 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { channelAppManifest, channels } from "@checkfu/integrations/channels"
+import { channelAppManifest, channelSetupSteps, channels } from "@checkfu/integrations/channels"
 import { setupSteps, webhooks } from "@checkfu/integrations/webhooks"
 import {
 	readSubscription,
 	subscribeRequest,
+	subscriptionSetup,
 	unsubscribeRequest,
 } from "@checkfu/integrations/subscriptions"
 
@@ -185,3 +186,53 @@ for (const row of registrations) {
 		}
 	})
 }
+
+// What each channel still needs once the host has registered its events address itself.
+// https://docs.discord.com/developers/interactions/application-commands
+// https://developers.line.biz/en/reference/messaging-api/#set-webhook-endpoint-url
+// https://core.telegram.org/bots/features#privacy-mode
+const afterRegistration = {
+	discord: [/^Register a command/u, /^Install the app to a server/u, /User Install/u],
+	line: [/^On the channel's Messaging API tab, turn on Use webhook\./u],
+	telegram: [/^For a group, add the bot to it\./u],
+	viber: [],
+	agentmail: [],
+	linq: [],
+	github: [],
+}
+
+void test("a registered channel keeps only the vendor steps registration does not do", () => {
+	for (const id of Object.keys(channels)) {
+		const manual = channelSetupSteps(id, { registered: false, url: eventsUrl })
+		assert.deepEqual(manual, setupSteps(id, { url: eventsUrl }), id)
+		const registeredSteps = channelSetupSteps(id, { registered: true, url: eventsUrl })
+		assert.ok(
+			registeredSteps.every((step) => manual.includes(step)),
+			`${id} keeps a subset of its steps`,
+		)
+		assert.ok(!registeredSteps.some((step) => step.includes(eventsUrl)), id)
+		const expected = Object.hasOwn(afterRegistration, id) ? afterRegistration[id] : []
+		assert.equal(registeredSteps.length, expected.length, id)
+		expected.forEach((pattern, index) => assert.match(registeredSteps[index] ?? "", pattern, id))
+		if (subscriptionSetup(id) === null) {
+			assert.deepEqual(registeredSteps, [], `${id} has no registration`)
+		}
+	}
+	assert.deepEqual(
+		Object.keys(afterRegistration).sort(),
+		Object.keys(channels)
+			.filter((id) => subscriptionSetup(id) !== null)
+			.sort(),
+	)
+})
+
+void test("channel steps keep the events placeholder until the host gives its address", () => {
+	const steps = channelSetupSteps("telegram", { registered: false })
+	assert.ok(steps.some((step) => step.includes("{events_url}")))
+	assert.deepEqual(channelSetupSteps("stripe", { registered: false }), [])
+	assert.deepEqual(channelSetupSteps("__proto__", { registered: true }), [])
+	assert.deepEqual(
+		setupSteps("discord", { url: eventsUrl, registered: true }),
+		channelSetupSteps("discord", { registered: true, url: eventsUrl }),
+	)
+})

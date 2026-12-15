@@ -840,6 +840,38 @@ function validateChannelManifest(surface: Record<string, unknown>, path: string)
 	}
 }
 
+function validateSetupSteps(setup: unknown, registers: boolean, path: string) {
+	if (setup === undefined) {
+		return
+	}
+	if (!Array.isArray(setup) || setup.length === 0) {
+		throw new Error(`${path}: expected a list of steps`)
+	}
+	for (const [index, step] of setup.entries()) {
+		if (nonempty(step)) {
+			continue
+		}
+		const at = `${path}.${index}`
+		if (
+			!isMapping(step) ||
+			!hasOnlyKeys(step, ["text", "when"]) ||
+			typeof step.text !== "string" ||
+			step.text.trim() === ""
+		) {
+			throw new Error(`${at}: expected a step's text, or a mapping of text and when`)
+		}
+		if (step.when !== "always") {
+			throw new Error(`${at}.when: expected always; a step written as text is manual`)
+		}
+		if (!registers) {
+			throw new Error(`${at}.when: always needs a subscribe request that registers the address`)
+		}
+		if (step.text.includes("{events_url}")) {
+			throw new Error(`${at}: a step naming {events_url} is manual, since registration sets it`)
+		}
+	}
+}
+
 function validateSubscriptionReceiptConditions(conditions: unknown, path: string) {
 	if (
 		!isMapping(conditions) ||
@@ -2571,6 +2603,7 @@ function validateSurface(
 		}
 		subscriptionEventSelection(surface, path)
 		const subscribe = isMapping(surface.subscribe) ? surface.subscribe : undefined
+		validateSetupSteps(surface.setup, typeof subscribe?.request === "string", `${path}.setup`)
 		if (typeof subscribe?.request === "string") {
 			validateSubscriptionTemplates(subscribe, `${path}.subscribe`)
 		}

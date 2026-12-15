@@ -213,6 +213,16 @@ are available as typed JavaScript objects through the per-definition exports.
   The source can record `requires`, `setup`, `by_hand`, `body`, `batch`,
   `deliveries_repeat`, `event_id`, `event_type`, `event_account`, and `type_from_key` with
   `in` and `keys`. `occurred_at` records a `value` and `unit`.
+  Each `setup` step says what to do at the vendor and which value to copy,
+  never where a value goes in a host's screens, since hosts show the steps in
+  an API response, a terminal or a UI. `{events_url}` stands for the events
+  address. A step written as text is needed only when the host does not
+  register the address itself. Write a step that is still needed after a
+  `subscribe` registration, such as installing the app, as `text` with
+  `when: always`. Such a step cannot name `{events_url}`, and a source without
+  a `subscribe` request has none. `setupSteps(source, { url, registered })`
+  and `channelSetupSteps(channel, { registered, url? })` return the steps for
+  either case.
   Set `delivery_types` when only some documented events have qualified
   identity and routing fields. The direct setup form offers that subset.
   With `event_id_from` set to `signed_body_without_timestamp`, the verifier derives a delivery ID from the
