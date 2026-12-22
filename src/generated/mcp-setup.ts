@@ -1427,6 +1427,18 @@ export const mcp_setup = {
       }
     ]
   },
+  "humanless": {
+    "name": "Humanless",
+    "url": "https://api.usehumanless.com/mcp",
+    "settings": [],
+    "authentication": [
+      {
+        "kind": "oauth",
+        "label": "Sign in to Humanless",
+        "permissions": "Review the identity and authenticator permissions on the consent screen. Identity read access can expose verification messages from connected email inboxes and SMS numbers."
+      }
+    ]
+  },
   "hunter": {
     "name": "Hunter",
     "url": "https://mcp.hunter.io/mcp",

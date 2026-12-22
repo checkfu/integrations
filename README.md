@@ -85,10 +85,10 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Surface | Listed | Supported | Evidence |
 | --- | ---: | ---: | --- |
 | Ranked definitions | 500 | 500 | 0 remaining |
-| Curated services | 501 | — | Vendor sources in definitions |
+| Curated services | 502 | — | Vendor sources in definitions |
 | Model providers | 12 | 12 |  |
 | Indexed model providers | 273 | 273 | Unreviewed; credential-free probes |
-| Curated MCP servers | 160 | 160 |  |
+| Curated MCP servers | 161 | 161 |  |
 | Indexed MCP servers | 1494 | 1474 | Credential-free probes |
 | Vendor webhook sources | 124 | 71 | Vendor SDK and documentation-based checks |
 | Standard Webhooks | 1 | 1 | Reference implementation check |
@@ -103,10 +103,10 @@ A capability is listed when the catalog describes it. Supported capabilities hav
 | Linked OpenAPI documents | 69 | 69 | Import metadata |
 | Channels | 15 | 15 | Vendor SDK and message examples |
 | Guided custom surfaces | 5 | 5 | Package forms for MCP, polls, channels, providers, and webhooks |
-| Executable catalog conformance | 810 | 810 | probe 315, contract 180, runtime 4, live 0 |
+| Executable catalog conformance | 811 | 811 | probe 315, contract 180, runtime 4, live 0 |
 | Model provider evidence | 12 | — | sdk 0, example 0, openapi 0, probe 0, none 12 |
 | API evidence | 476 | — | sdk 4, example 16, openapi 61, probe 145, none 250 |
-| MCP evidence | 160 | — | sdk 0, example 0, openapi 0, probe 122, none 38 |
+| MCP evidence | 161 | — | sdk 0, example 0, openapi 0, probe 122, none 39 |
 | CLI evidence | 10 | — | sdk 0, example 0, openapi 0, probe 0, none 10 |
 | Webhook evidence | 125 | — | sdk 14, example 58, openapi 0, probe 0, none 53 |
 | Polling evidence | 12 | — | sdk 0, example 12, openapi 0, probe 0, none 0 |

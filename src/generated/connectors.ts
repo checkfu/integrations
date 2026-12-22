@@ -79,6 +79,7 @@ import connector_highlevel from "./connectors/highlevel.js"
 import connector_honeycomb from "./connectors/honeycomb.js"
 import connector_hubspot from "./connectors/hubspot.js"
 import connector_hugging_face from "./connectors/hugging-face.js"
+import connector_humanless from "./connectors/humanless.js"
 import connector_hunter from "./connectors/hunter.js"
 import connector_incidentio from "./connectors/incidentio.js"
 import connector_insightly from "./connectors/insightly.js"
@@ -241,6 +242,7 @@ export const connectors = {
   "honeycomb": connector_honeycomb,
   "hubspot": connector_hubspot,
   "hugging-face": connector_hugging_face,
+  "humanless": connector_humanless,
   "hunter": connector_hunter,
   "incidentio": connector_incidentio,
   "insightly": connector_insightly,
