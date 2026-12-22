@@ -4773,6 +4773,23 @@ export const catalog: readonly CatalogEntry[] = [
     ]
   },
   {
+    "id": "humanless",
+    "name": "Humanless",
+    "domain": "usehumanless.com",
+    "categories": [
+      "email",
+      "communications"
+    ],
+    "capabilities": [
+      {
+        "kind": "connector",
+        "surface": "mcp",
+        "supported": true,
+        "evidence": "none"
+      }
+    ]
+  },
+  {
     "id": "hunter",
     "name": "Hunter",
     "domain": "hunter.io",
